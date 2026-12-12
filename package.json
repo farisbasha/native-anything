@@ -56,6 +56,6 @@
     "@biomejs/biome": "^2.6.11",
     "@types/node": "^22.0.0",
     "@types/pngjs": "^6.0.5",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   }
 }
