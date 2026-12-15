@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
-import type { Rect } from '../modes/app/comparators/pixel.js';
 import { DEFAULT_THRESHOLDS, type Thresholds } from './scoring.js';
+import type { Rect } from './types.js';
 import type { WaiverEntry } from './waivers/types.js';
 
 export interface ScreenConfig {

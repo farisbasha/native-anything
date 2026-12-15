@@ -56,8 +56,8 @@ jobs:
     timeout-minutes: 120
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -101,7 +101,7 @@ jobs:
 
       - name: Cache the built original (Release .app)
         id: appcache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/streakly-app
           key: streakly-app-${{ env.STREAKLY_SHA }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/ios-proof.yml') }}-${{ steps.sim.outputs.ios }}
@@ -117,7 +117,7 @@ jobs:
 
       - name: Save the built original to the cache
         if: steps.appcache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/streakly-app
           key: ${{ steps.appcache.outputs.cache-primary-key }}
@@ -156,7 +156,7 @@ jobs:
 
       - name: Upload the board and the reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ios-proof-board
           path: |

@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "express-to-fastify",
+  "title": "RealWorld (Conduit): Express 5 to Fastify 5",
+  "pack": "express-to-fastify",
+  "config": "express-vs-fastify.api.json",
+  "newImage": "rwa-ef-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any"
+}

@@ -28,9 +28,10 @@ A and B are one family (same frames, same offset, same colours). Rule: A at 48 p
 | `brand/logo/lockup-{horizontal,stacked}-*.svg`, `wordmark-*.svg` | Lockups, light, dark, mono. Text is outlined: no font needed. |
 | `brand/logo/png/` | PNG exports (1024 to 16 px, lockups at 2x, app icon, avatars). |
 | `brand/logo/favicon/` | `favicon.ico` (16/32/48), `favicon.svg` (follows the colour scheme), `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png`, `site.webmanifest`. |
-| `brand/tech/` | Technology layer: `allowlist.json`, `logos/` (allow-listed marks only), `chips/` (name chips, light and dark). |
-| `brand/posters/` | Hero (animated SVG and static PNG), pack cards, showcase posters, trust card, social previews, docs-site OG images (`og/manifest.json`). |
-| `launch/brand/` | Unpublished launch-size drafts (X, LinkedIn, Product Hunt). Not to be posted without the owner. |
+| `brand/tech/` | Technology layer: `allowlist.json` (decision, guideline URL and clause per technology), `logos/` (allow-listed marks only), `chips/` (light and dark). |
+| `brand/poster.mjs` | What `rwa poster <pack>` runs. One poster pipeline: `rwa poster` is the CLI, `brand/` is the renderer. |
+| `brand/posters/` | Hero (animated SVG and static PNG), pack cards, showcase posters, trust card, social previews, docs-site OG images (written to `site/public/og/`). |
+| `launch/` | Unpublished launch-size drafts (X, LinkedIn, Product Hunt). Not to be posted without the owner. |
 | `.github/assets/` | The copies the README and the repo social preview use. |
 
 ## Rules

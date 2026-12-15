@@ -1,7 +1,7 @@
 // Pack cards, showcase posters, trust card, API matrix, social previews, OG and launch sizes.
 // Every number is read from committed reports (src/data.mjs).
 import { pal, T, W, rect, pill, arrow, frame, doc, fit } from './scene.mjs';
-import { tile, entries } from './tech.mjs';
+import { tile, chip, entries } from './tech.mjs';
 
 const FW = { 'react-native-expo': 'react-native', swiftui: 'swiftui', 'jetpack-compose': 'jetpack-compose', 'react-web': 'react', expo: 'expo', gin: 'gin', express: 'express', flask: 'flask' };
 const statusPill = (p, status, x, y) => pill(status.toUpperCase(), { x, y, h: 28, size: 12, fill: status === 'experimental' ? 'none' : p.greenSoft, stroke: status === 'experimental' ? p.mute : null, color: status === 'experimental' ? p.mute : p.g, px: 14 });
@@ -33,7 +33,7 @@ export function packCard(theme, d, packId) {
     const b = d.android;
     const best = [...b.screens].sort((a, c) => c.ink - a.ink)[0];
     stats = [
-      { big: `${b.summary.pass}/${b.summary.total}`, label: 'screens PASS', sub: b.deviceName.replace(/, One UI$/, ''), col: p.red },
+      { big: `${b.summary.pass}/${b.summary.total}`, label: 'screens PASS', sub: b.deviceName.replace(/^Samsung /, ''), col: p.red },
       { big: `${b.summary.close}`, label: 'close', sub: `${best.route === '/' ? 'Today' : best.route} at ${best.ink.toFixed(1)}% ink` },
       { big: `${Math.min(...b.screens.map((s) => s.ink)).toFixed(1)}%`, label: 'lowest ink match', sub: `threshold ${b.thresholds.inkMatch}%` },
     ];
@@ -103,7 +103,7 @@ export function bothNatives(theme, d) {
   b += T('Each port is measured on its own platform against the original running there.', { x: 64, y: 204, size: 18, font: 'b', fill: p.mute });
   const cols = [
     { x: 64, d: d.ios, to: 'swiftui', title: 'SwiftUI', sub: `${d.ios.device}, iOS ${d.ios.tools.ios}` },
-    { x: 664, d: d.android, to: 'jetpack-compose', title: 'Jetpack Compose', sub: d.android.deviceName.replace(/ 5G \(.*?\)/, '').replace(/^Samsung /, '').replace(/, One UI$/, '') },
+    { x: 664, d: d.android, to: 'jetpack-compose', title: 'Jetpack Compose', sub: d.android.deviceName.replace(/^Samsung /, '') },
   ];
   cols.forEach((c) => {
     b += rect(c.x, 240, 552, 328, 18, p.panel, p.border, 1.5);
@@ -255,17 +255,56 @@ export function webToExpo(theme, d) {
 export { heroInner } from './posters-hero.mjs';
 
 /** Generic docs-site OG card. */
-export function ogCard(theme, d, { title, sub, stats = [] }) {
+export function ogCard(theme, d, { eyebrow, head, sub }) {
+  const p = pal(theme);
+  let b = T(eyebrow.toUpperCase(), { x: 64, y: 196, size: 16, font: 'mb', fill: p.g, track: 0.12 });
+  head.forEach((l, i) => (b += T(l, { x: 64, y: 280 + i * 76, size: 66, font: 'h', fill: i ? p.g : p.ink, track: -0.03 })));
+  const words = sub.split(' ');
+  let line = '';
+  let y = 456;
+  for (const w of words) {
+    if (W(`${line} ${w}`, { size: 22, font: 'b' }) > 960) {
+      b += T(line, { x: 64, y, size: 22, font: 'b', fill: p.mute });
+      y += 32;
+      line = w;
+    } else line = line ? `${line} ${w}` : w;
+  }
+  b += T(line, { x: 64, y, size: 22, font: 'b', fill: p.mute });
+  return frame(theme, b, { sources: [], tag: 'DOCS', uid: 'og', disclaimer: false });
+}
+
+/** Generic pack card for any pack (contributed ones too): tiles from poster.json, status from the checker, numbers only if given. */
+export function genericPackCard(theme, { title, subtitle, from, to, status }) {
   const p = pal(theme);
   let b = '';
-  const size = title.length > 22 ? 56 : 68;
-  const lines = title.split('\n');
-  lines.forEach((l, i) => (b += T(l, { x: 64, y: 232 + i * (size + 8), size, font: 'h', fill: i === lines.length - 1 && lines.length > 1 ? p.g : p.ink, track: -0.03 })));
-  b += T(sub, { x: 64, y: 232 + lines.length * (size + 8) + 12, size: 22, font: 'b', fill: p.mute });
-  stats.slice(0, 3).forEach((s, i) => {
-    b += rect(64 + i * 232, 470, 216, 84, 14, p.panel, p.border, 1.5);
-    b += T(s.big, { x: 84 + i * 232, y: 516, size: 32, font: 'mx', fill: s.col === 'red' ? p.red : p.g, track: -0.02 });
-    b += T(s.label, { x: 84 + i * 232, y: 540, size: 12.5, font: 'hm', fill: p.ink });
-  });
-  return frame(theme, b, { sources: [], tag: 'DOCS', uid: 'og', disclaimer: false });
+  b += T(title, { x: 64, y: 160, size: Math.min(48, (1152 * 48) / Math.max(W(title, { size: 48, font: 'h', track: -0.025 }), 1152)), font: 'h', fill: p.ink, track: -0.025 });
+  if (subtitle) b += T(subtitle, { x: 64, y: 200, size: 20, font: 'b', fill: p.mute });
+  b += `<g transform="translate(64 248)">${tile(from.tech, { theme, size: 136, label: from.label })}</g>`;
+  b += arrow({ x: 216, y: 316, len: 48, color: p.g, sw: 4 });
+  b += `<g transform="translate(284 248)">${tile(to.tech, { theme, size: 136, label: to.label })}</g>`;
+  b += statusPill(p, status, 464, 252).svg;
+  b += T('No branded proof card for this pack yet: its numbers live in its parity report.', { x: 464, y: 330, size: 16, font: 'b', fill: p.mute });
+  return frame(theme, b, { sources: [], tag: 'PACK CARD', uid: 'gp' });
+}
+
+/** Supported stacks: every technology as a chip; a logo only where the allow-list says so. */
+export function stacksCard(theme) {
+  const p = pal(theme);
+  let b = T('Stacks it knows.', { x: 64, y: 156, size: 46, font: 'h', fill: p.ink, track: -0.025 });
+  b += T('Names set as text; a logo only where the owner\'s guideline allows it.', { x: 64, y: 190, size: 18, font: 'b', fill: p.mute });
+  const groups = [['Mobile and web', ['react', 'react-native', 'expo', 'nextjs', 'vue', 'flutter']], ['Native', ['swift', 'swiftui', 'kotlin', 'jetpack-compose', 'android']], ['Backends', ['laravel', 'express', 'django', 'rails', 'nodejs', 'typescript', 'hono', 'nestjs', 'fastapi', 'spring', 'flask', 'gin']], ['Data and CI', ['postgresql', 'mysql', 'docker', 'github-actions']], ['Agents', ['claude', 'cursor', 'codex', 'copilot']]];
+  let y = 232;
+  for (const [name, ids] of groups) {
+    b += T(name.toUpperCase(), { x: 64, y: y + 26, size: 11, font: 'mb', fill: p.mute, track: 0.1 });
+    let x = 236;
+    let row = 0;
+    for (const id of ids) {
+      const c = chip(id, { theme, h: 40, size: 14 });
+      if (x + c.width > 1216) { x = 236; row++; }
+      b += `<g transform="translate(${x} ${y + row * 46})">${c.svg}</g>`;
+      x += c.width + 10;
+    }
+    y += (row + 1) * 46 + 10;
+  }
+  return frame(theme, b, { sources: ['brand/tech/allowlist.json'], tag: 'STACKS', uid: 'st' });
 }

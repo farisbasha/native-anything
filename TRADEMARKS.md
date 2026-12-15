@@ -22,7 +22,7 @@ Rules this repository follows:
 2. **A logo is drawn only when the owner's guidelines allow it** and the decision is recorded in
    [`brand/tech/allowlist.json`](brand/tech/allowlist.json): the guideline URL, the date it was read, and the
    decision (`logo` or `text`). When a guideline is missing, unclear or restrictive, the decision is `text`.
-3. **Unmodified.** A logo is the simple-icons path as shipped (CI checks the file matches it), in the owner's official colour,
+3. **Unmodified.** A logo is the owner's file (CI checks its sha256) or the simple-icons path as shipped (CI checks it matches), in the owner's official colour,
    on a plain white plate so the colour is the same on light and dark pages. Where an owner publishes an official file, that
    file is preferred over the simple-icons glyph and should replace it. It is never recoloured, rotated,
    cropped, animated, outlined, or merged into our own logo.
@@ -34,14 +34,17 @@ Rules this repository follows:
 
 ## Current decisions
 
-Read on 16 Dec 2026 (details, URLs and reasons in the allow-list):
+Re-read on 16 Dec 2026 with a "referential use" standard: show the unmodified logo wherever the owner's guideline permits
+saying "this works with X"; text only where the guideline forbids it or needs a licence. The clause behind every decision is
+in [`brand/tech/allowlist.json`](brand/tech/allowlist.json).
 
-| Decision | Technologies |
-| --- | --- |
-| Logo (unmodified, on a white plate) | TypeScript |
-| Text with a category icon | React, React Native, Expo, Next.js, Swift, SwiftUI, Kotlin, Jetpack Compose, Android, Flutter, Laravel, Express, Django, Ruby on Rails, Node.js, Hono, NestJS, FastAPI, Spring, Vue.js, PostgreSQL, MySQL, Docker, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, Gin, Flask |
+| Decision | Technologies | Why |
+| --- | --- | --- |
+| Logo, official file | Django (§1 Service Identification), Ruby on Rails ("we support Rails" use needs no permission), Vue.js (OK in open-source projects; art is CC BY-NC-SA 4.0, logo by Evan You), Kotlin (official logo bundle, full colour) | Owner's SVG, unmodified |
+| Logo, simple-icons glyph | TypeScript (branding page offers it for general marketing), Laravel (non-commercial open-source use permitted), Hono, NestJS, FastAPI (no trademark policy published; nominative use, removed on request) | Glyph is the official mark |
+| Text with a category icon | Node.js, Express (OpenJS: no logo "on posters, brochures ... websites, or other marketing materials" without permission), Docker (logos only after authorisation), PostgreSQL (logo not to be shown with other logos), Spring (logo reserved to Broadcom), Swift, SwiftUI (Apple), React, React Native (Meta: name only), Expo, Next.js, Flutter, Android, Jetpack Compose, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, MySQL, Gin, Flask | Guideline forbids it, needs a licence, or none could be read |
 
-The logo glyphs come from [simple-icons](https://github.com/simple-icons/simple-icons) 16.41.0 (CC0). simple-icons
+Glyphs for the simple-icons entries come from [simple-icons](https://github.com/simple-icons/simple-icons) 16.41.0 (CC0). simple-icons
 says that brand logos belong to their owners and that users must follow each owner's guidelines; the CC0 licence
 covers the artwork files only, not the trademarks.
 
@@ -65,4 +68,4 @@ switch the entry to `text` in the allow-list and regenerate the posters.
 
 ## Permission requests (owner step)
 
-The guideline review allows few logos. Owners that ask for written permission or reserve their marks, and would need an email before a logo is shown: Expo, Vercel (Next.js), Docker, OpenJS (Node.js, Express), Laravel, Anthropic, OpenAI, Google (Flutter, Android, Compose), Broadcom (Spring), Meta (React). Apple (Swift, SwiftUI) offers no programme for this use.
+Owners that ask for written permission or reserve their marks, and would need an email before a logo is shown: Expo, Vercel (Next.js), Docker, OpenJS (Node.js, Express), Laravel, Anthropic, OpenAI, Google (Flutter, Android, Compose), Broadcom (Spring), Meta (React). Apple (Swift, SwiftUI) offers no programme for this use.

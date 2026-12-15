@@ -13,8 +13,8 @@ jobs:
       matrix:
         node: [20, 22]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -34,6 +34,8 @@ jobs:
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
       - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
         run: npm run smoke:mcp
+      - name: API proof folders follow the contract (proof.json, pins, rig commands)
+        run: node scripts/api-proof/check.mjs
       - name: Check every pack in packs/ (warnings are shown, verified and stable packs must pass --strict)
         run: |
           node dist/src/cli.js pack check --all
@@ -87,8 +89,8 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -112,14 +114,31 @@ jobs:
           status: 'false'
           tag: api-gin-vs-express
 
+  # The one required check. Branch protection requires only `ci-ok`, so renaming or adding matrix jobs never blocks merges.
+  # Advisory jobs (changelog, macos-inventory) are deliberately not listed.
+  ci-ok:
+    if: always()
+    needs: [test, action]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded (or was skipped on purpose)
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -Eq '"result": "(failure|cancelled)"'; then
+            echo "a required job failed or was cancelled"; exit 1
+          fi
+
   macos-inventory:
     # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.
     runs-on: macos-26-intel
     timeout-minutes: 20
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm

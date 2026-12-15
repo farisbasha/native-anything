@@ -4,8 +4,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-
-import { assess } from '../src/core/assess/assess.js';
 import { detectProject } from '../src/core/assess/detect.js';
 import {
   cardModel,
@@ -15,6 +13,7 @@ import {
   wrap,
   xmlEscape,
 } from '../src/core/assess/render.js';
+import { assess } from '../src/modes/app/assess.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const fx = (name: string) => path.join(repo, 'test/fixtures/assess', name);

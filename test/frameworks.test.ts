@@ -3,8 +3,6 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-
-import { assess } from '../src/core/assess/assess.js';
 import { renderCard, renderMarkdown, renderSvg } from '../src/core/assess/render.js';
 import {
   ADAPTERS,
@@ -17,6 +15,7 @@ import {
 import { appHandlerMethods, pagesApiMethods, serverActionsIn } from '../src/core/frameworks/nextjs.js';
 import { maskComments, matchBracket, Src, splitTop } from '../src/core/frameworks/util.js';
 import { loadApiConfig } from '../src/modes/api/config.js';
+import { assess } from '../src/modes/app/assess.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const fx = (name: string) => path.join(repo, 'test/fixtures/frameworks', name);

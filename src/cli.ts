@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { agentsCommand, initCommand } from './agents/cmd.js';
-import { assess } from './core/assess/assess.js';
 import { detectProject } from './core/assess/detect.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
 import { badgeCommand, ciCommand } from './core/ci/cmd.js';
@@ -16,7 +15,7 @@ import {
   renderDiscovery,
 } from './core/frameworks/index.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
-import { posterCommand } from './core/poster/commands.js';
+import { posterCommand } from './core/poster-command.js';
 import { writeBothBoard } from './core/report/both.js';
 import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
@@ -28,6 +27,7 @@ import { loadApiConfig } from './modes/api/config.js';
 import { loadCorpus } from './modes/api/corpus/load.js';
 import { counts, SEVERITY_RANK } from './modes/api/findings.js';
 import { type FailOn, runApiParity } from './modes/api/parity.js';
+import { assess } from './modes/app/assess.js';
 import { doctor, formatChecks } from './modes/app/doctor.js';
 import { doctorAndroid } from './modes/app/doctor-android.js';
 import { shutdown } from './modes/app/drivers/ios/simctl.js';
@@ -120,7 +120,7 @@ ${BENCH_HELP}
                                           scaffold a framework profile (code) in src/modes/
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
-                                          SVG poster of a pack, numbers read from its proof report
+                                          poster of a pack (.svg or .png), numbers read from its proof report (needs a checkout + npm ci in brand/)
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project

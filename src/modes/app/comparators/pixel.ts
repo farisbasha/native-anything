@@ -1,15 +1,9 @@
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
-
+import type { Cluster, PixelResult, Rect } from '../../../core/types.js';
 import { hexToRgb, rgbToHex } from '../../../core/util/png.js';
 
-/** A rectangle in points (pt). Multiply by the screen scale for pixels. */
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+export type { Cluster, PixelResult, Rect } from '../../../core/types.js';
 
 export interface PixelOptions {
   /** Pixels per point (3 on current iPhones). */
@@ -32,42 +26,6 @@ export interface PixelOptions {
   autoFlatMinShare?: number;
   /** Diff pixels closer than this (px, Chebyshev) belong to the same cluster. */
   clusterGapPx?: number;
-}
-
-export interface Cluster {
-  /** Bounding box in px. */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** Solid diff pixels in the cluster (px²); edge slivers from sub-point shifts are not counted. */
-  pixels: number;
-}
-
-export interface PixelResult {
-  width: number;
-  height: number;
-  /** % of all pixels that match (lenient, shown for reference only). */
-  rawMatch: number;
-  /** % of unmasked pixels that match. */
-  maskedMatch: number;
-  /** % match over pixels that are not near-white in either image. */
-  contentMatch: number;
-  /** % match over pixels that are not a flat surface colour in either image (the honest score). */
-  inkMatch: number;
-  diffPx: number;
-  contentPx: number;
-  inkPx: number;
-  flats: string[];
-  /** Largest clusters first (at most 25). */
-  clusters: Cluster[];
-  largestClusterPx: number;
-  /**
-   * Largest solid area (px²) of FLAT surface (both captures uniform around the pixel) whose colour
-   * differs by more than `flatTolerance` per channel. pixelmatch forgives colour deltas under its
-   * threshold, so a whole background in the wrong shade would otherwise pass. 0 on a good port.
-   */
-  surfaceClusterPx: number;
 }
 
 const DEFAULTS = {

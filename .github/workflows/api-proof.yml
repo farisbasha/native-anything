@@ -1,0 +1,158 @@
+name: API proof (hosted)
+
+# Reproduces API-mode proofs on GitHub-hosted ubuntu runners (Docker). A proof is a folder examples/<name>/ with a
+# proof.json (docs/api-proofs.md); `pair: all` runs every one of them.
+#
+# Trust split (REVIEW-FABLE-COMMUNITY 5.1): the port is built in an unprivileged job (no token, no secrets) from
+# `port_ref`; the judge job checks out `judge_ref` only (default: the dispatched ref), builds rwa from it, builds the
+# original from its pinned commit, loads the port image as an opaque thing to run, and takes the config, the rig and
+# the corpus pin from judge_ref. A pull request therefore cannot change how it is judged.
+on:
+  workflow_dispatch:
+    inputs:
+      pair:
+        description: 'Proof id or folder name under examples/ (or all)'
+        default: all
+      port_ref:
+        description: 'Git ref whose port/ directory is built (default: the dispatched ref)'
+        default: ''
+      judge_ref:
+        description: 'Git ref that supplies rwa, the config, the rig and the pins (default: the dispatched ref)'
+        default: ''
+      fail_on:
+        description: 'Override the proof.json failOn: high, medium, any or none'
+        default: ''
+      extra_args:
+        description: 'Extra arguments for `rwa parity api` (for example --no-probes --noise-runs 0)'
+        default: ''
+      check_committed:
+        description: 'Fail when the run differs from the committed report of the proof'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - '.github/workflows/api-proof.yml'
+      - 'scripts/api-proof/**'
+      - 'examples/api-express-to-fastify/**'
+      - 'examples/api-flask-to-fastapi/**'
+      - 'examples/api-spring-to-nestjs/**'
+      - 'src/modes/api/**'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      judge: ${{ steps.refs.outputs.judge }}
+      port: ${{ steps.refs.outputs.port }}
+    steps:
+      - id: refs
+        env:
+          JUDGE: ${{ inputs.judge_ref || github.sha }}
+          PORT_REF: ${{ inputs.port_ref || github.sha }}
+        run: |
+          echo "judge=$JUDGE" >> "$GITHUB_OUTPUT"
+          echo "port=$PORT_REF" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.refs.outputs.judge }}
+      - id: plan
+        env:
+          PAIR: ${{ inputs.pair || 'all' }}
+        run: echo "matrix=$(node scripts/api-proof/plan.mjs "$PAIR")" >> "$GITHUB_OUTPUT"
+
+  build-port:
+    # Untrusted code builds here and nowhere else. Output: one image tarball.
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.judge }}
+          path: judge
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.port }}
+          path: port-src
+          persist-credentials: false
+      - name: Build the port image (Dockerfile from the judge checkout, sources from the port checkout)
+        run: |
+          # The judge's rig builds from the judge's tree; point it at the port checkout's port dir.
+          "judge/${{ matrix.proof.dir }}/rig/rig.sh" build-new "$PWD/port-src/${{ matrix.proof.dir }}/${{ matrix.proof.portDir }}"
+          docker save "${{ matrix.proof.newImage }}" | gzip > port-image.tgz
+          ls -l port-image.tgz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: port-image-${{ matrix.proof.id }}
+          path: port-image.tgz
+          retention-days: 3
+
+  judge:
+    needs: [plan, build-port]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.judge }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: actions/download-artifact@v7
+        with:
+          name: port-image-${{ matrix.proof.id }}
+      - name: Load the port image
+        run: gunzip -c port-image.tgz | docker load
+      - name: Run the proof (original from its pinned commit, port from the image)
+        id: run
+        env:
+          SKIP_BUILD_NEW: '1'
+          EXTRA_ARGS: ${{ inputs.extra_args }}
+          PROOF_DIR: ${{ matrix.proof.dir }}
+        run: scripts/api-proof/run.sh "$PROOF_DIR" "$RUNNER_TEMP/out" $EXTRA_ARGS
+      - name: Verdict and summary
+        id: verdict
+        if: always()
+        env:
+          FAIL_ON_INPUT: ${{ inputs.fail_on }}
+          FAIL_ON_PROOF: ${{ matrix.proof.failOn }}
+          PROOF_ID: ${{ matrix.proof.id }}
+          JUDGE_REF: ${{ needs.plan.outputs.judge }}
+          PORT_REF: ${{ needs.plan.outputs.port }}
+        run: |
+          FAIL_ON=${FAIL_ON_INPUT:-$FAIL_ON_PROOF}
+          REPORT="$RUNNER_TEMP/out/parity-report.v0.json"
+          [ -f "$REPORT" ] || { echo "no report was written" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          node dist/src/cli.js report validate "$REPORT"
+          node dist/src/cli.js ci check "$REPORT" --fail-on none --out "$RUNNER_TEMP/comment.md" || true
+          { echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})"; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
+          node scripts/api-proof/verdict.mjs "$REPORT" "$RUNNER_TEMP/out/findings.json" "${FAIL_ON:-any}" || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: Compare with the committed report
+        if: always()
+        run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/parity-report.v0.json" "$RUNNER_TEMP/out/parity-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: api-proof-${{ matrix.proof.id }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+      - name: Fail on the verdict
+        if: steps.verdict.outputs.failed == '1'
+        run: exit 2
