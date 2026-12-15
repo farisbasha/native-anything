@@ -35,8 +35,8 @@ PY
   node "$RWA" web capture "$work/mutants/$name/src-copy/dist" --flow "$work/mutants/flow.json" --device $device --out "$work/mutants/$name/out" >/dev/null
   local s p
   s=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
-  p=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
-  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --max-diff-px 0 --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
+  p=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --tolerant --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
+  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --noise "$work/out/$device/vue-a,$work/out/$device/vue-b" --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
   printf '%s\t%s\t%s\t%s\n' "$name" "$s" "$p" "${q##*$'\n'}" | tee -a "$work/mutants/results.tsv"
 }
 : > "$work/mutants/results.tsv"

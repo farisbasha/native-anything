@@ -9,6 +9,7 @@ import { type CompareResult, compareTrees, DEFAULT_TOLERANCES } from './structur
 import { deriveTolerances, measureNoise } from './structural/noise.js';
 import { inkRects, sampleStyles } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
+import { loadBudgetOverride, measurePixelNoise, type PixelBudget, resolvePixelBudget } from './web-budget.js';
 import { comparePixelState } from './web-pixel.js';
 
 export const WEB_HELP = `rwa web: capture and compare web apps (headless Chrome, phone viewport)
@@ -19,9 +20,15 @@ Usage
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
 Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
 
-  rwa web compare <original-dir> <port-dir> --pixel [--device <profile>] [--state a,b] [--out <file>] [--diff-dir <dir>] [--max-diff-px <n>]
+  rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--state a,b] [--out <file>] [--diff-dir <dir>]
                                           replica check for web-to-web pairs captured by the same browser: pixel match of
-                                          <name>.png (ink match, largest diff cluster, flat-surface colour)
+                                          <name>.png (ink match, largest diff cluster, flat-surface colour). The number of
+                                          differing pixels allowed is the worst difference between two captures of the
+                                          ORIGINAL (--noise): a clean original means 0 px. Without --noise the default
+                                          thresholds judge and the report says the floor was not measured.
+      [--max-diff-px <n> --justification "<why>"]   explicit budget; looser than the measured floor needs the justification
+      [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
+      [--tolerant]                                  default thresholds only, no budget (the native replica rule)
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
                                           structural parity of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
@@ -45,6 +52,9 @@ export async function webCommand(argv: string[]): Promise<number> {
       pixel: { type: 'boolean' },
       'diff-dir': { type: 'string' },
       'max-diff-px': { type: 'string' },
+      justification: { type: 'string' },
+      config: { type: 'string' },
+      tolerant: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -91,6 +101,9 @@ interface CompareFlags {
   device?: string;
   'diff-dir'?: string;
   'max-diff-px'?: string;
+  justification?: string;
+  config?: string;
+  tolerant?: boolean;
 }
 
 function loadState(dir: string, name: string): ElementTree {
@@ -188,22 +201,52 @@ function pixelCommand(
     return 1;
   }
   const device = flags.device ?? 'galaxy-a22-5g';
+  let budget: PixelBudget;
+  try {
+    const noiseDiffPx: number[] = [];
+    for (const spec of flags.noise ?? []) {
+      const [a, b] = spec.split(',');
+      if (!a || !b) throw new Error('--noise takes two folders joined by a comma: --noise <dirA>,<dirB>');
+      noiseDiffPx.push(...measurePixelNoise(a, b, device));
+    }
+    const override =
+      flags['max-diff-px'] !== undefined
+        ? { maxDiffPx: Number(flags['max-diff-px']), justification: flags.justification }
+        : flags.config
+          ? loadBudgetOverride(flags.config)
+          : undefined;
+    budget = resolvePixelBudget({ noiseDiffPx, override, tolerant: flags.tolerant });
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : String(e));
+    return 2;
+  }
+  if (budget.source === 'default-thresholds' && !flags.tolerant)
+    info(
+      c.yellow(
+        'noise floor not measured (no --noise pair): the default thresholds judge, which tolerate a few stray pixels. Capture the original twice and pass --noise <a>,<b> for the strict budget.',
+      ),
+    );
   const states = Object.fromEntries(
     names.map((n) => [
       n,
       comparePixelState(path.join(refDir, `${n}.png`), path.join(candDir, `${n}.png`), {
         device,
-        maxDiffPx: flags['max-diff-px'] === undefined ? undefined : Number(flags['max-diff-px']),
+        maxDiffPx: budget.maxDiffPx,
         diffOut: flags['diff-dir'] ? path.join(flags['diff-dir'], `${n}.diff.png`) : undefined,
       }),
     ]),
   );
   const failed = Object.values(states).filter((s) => s.verdict === 'fail').length;
-  const report = { schema: 'rwa.web-pixel-report.v0', device, states };
+  const report = { schema: 'rwa.web-pixel-report.v0', device, budget, states };
   if (flags.out) fs.writeFileSync(flags.out, `${JSON.stringify(report, null, 2)}\n`);
   if (flags.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
+    info(
+      budget.maxDiffPx === undefined
+        ? 'pixel budget: none (default thresholds only)'
+        : `pixel budget: ${budget.maxDiffPx} px per state (${budget.source === 'noise-floor' ? `measured noise floor of the original, ${budget.noisePairs} comparison(s)` : `explicit${budget.justification ? `: ${budget.justification}` : ''}`})`,
+    );
     for (const [k, s] of Object.entries(states)) {
       info(
         `${s.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  ink match ${s.pixel.inkMatch}%  diff ${s.pixel.diffPx} px  largest cluster ${s.pixel.largestClusterPx} px2`,

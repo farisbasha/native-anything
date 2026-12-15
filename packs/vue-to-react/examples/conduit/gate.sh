@@ -22,12 +22,13 @@ for device in galaxy-a22-5g desktop-1280; do
   for side in vue react; do
     dir=$([ $side = vue ] && echo "$work/vue-src/dist" || echo "$here/react-conduit/dist")
     # Two captures of one side must agree to the pixel before they are used (the noise floor). The page links third-party
-    # fonts and icons, and a font that arrives late shows up here; retry up to 3 times, then keep the last pair and say so.
+    # fonts and icons, and a font that arrives late shows up here; retry up to 3 times, then keep the last pair and say so
+    # (a pair that still differs widens the budget of the pixel check to its own noise, which the report shows).
     for attempt in 1 2 3; do
       for run in a b; do
         node "$RWA" web capture "$dir" --flow "$here/flow.json" --device $device --out "$work/out/$device/$side-$run" >/dev/null
       done
-      if node "$RWA" web compare "$work/out/$device/$side-a" "$work/out/$device/$side-b" --pixel --device $device >/dev/null 2>&1; then break; fi
+      if node "$RWA" web compare "$work/out/$device/$side-a" "$work/out/$device/$side-b" --pixel --device $device --max-diff-px 0 >/dev/null 2>&1; then break; fi
       echo "noise: $device/$side captures differ (attempt $attempt)" >&2
     done
   done
@@ -35,11 +36,14 @@ for device in galaxy-a22-5g desktop-1280; do
   node "$RWA" web compare "$work/out/$device/vue-a" "$work/out/$device/react-a" \
     --noise "$work/out/$device/vue-a,$work/out/$device/vue-b" --noise "$work/out/$device/react-a,$work/out/$device/react-b" \
     --out "$work/out/$device/structural.json" || true
+  # replica (pixel) verdict. The budget of differing pixels is the noise floor of the original: how far the Vue capture is
+  # from a second capture of itself (0 px when clean, which it is in one browser), so any differing pixel fails.
   node "$RWA" web compare "$work/out/$device/vue-a" "$work/out/$device/react-a" --pixel --device $device \
+    --noise "$work/out/$device/vue-a,$work/out/$device/vue-b" \
     --diff-dir "$work/out/$device/diff" --out "$work/out/$device/pixel.json" || true
-  # strict replica: the noise floor of one browser is 0 px, so any differing pixel is reported
-  node "$RWA" web compare "$work/out/$device/vue-a" "$work/out/$device/react-a" --pixel --device $device --max-diff-px 0 \
-    --out "$work/out/$device/pixel-strict.json" >/dev/null || true
-  # noise floor for pixel mode: the same app against itself
-  node "$RWA" web compare "$work/out/$device/vue-a" "$work/out/$device/vue-b" --pixel --device $device --out "$work/out/$device/pixel-noise-vue.json" || true
+  # the same pair under the default thresholds only (the native replica rule), for the comparison column of the summary
+  node "$RWA" web compare "$work/out/$device/vue-a" "$work/out/$device/react-a" --pixel --device $device --tolerant \
+    --out "$work/out/$device/pixel-tolerant.json" >/dev/null || true
+  # the original against itself: the table of the noise floor
+  node "$RWA" web compare "$work/out/$device/vue-a" "$work/out/$device/vue-b" --pixel --device $device --tolerant --out "$work/out/$device/pixel-noise-vue.json" || true
 done

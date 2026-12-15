@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { a11yKit, loadA11yInputs } from '../a11y/kit.js';
 import { flowKit, loadFlowInputs } from '../flows/kit.js';
+import { loadWebPixelInputs, webPixelKit } from '../web-pixel-kit.js';
 import type { ComparatorKit } from './kit.js';
 
 /**
@@ -35,6 +36,19 @@ KITS.push({
     fs.existsSync(path.join(dir, 'recorded'))
       ? (flowKit(loadFlowInputs(dir)) as unknown as ComparatorKit<never>)
       : null,
+});
+
+/** Recorded web captures: `<fixture>/web/` when the fixture has one, otherwise the shipped examples/web-trust. */
+const WEB_TRUST = path.resolve(import.meta.dirname, '../../../../../examples/web-trust');
+KITS.push({
+  id: 'web-pixel',
+  build(dir) {
+    const own = path.join(dir, 'web');
+    const from = fs.existsSync(own) ? own : WEB_TRUST;
+    return fs.existsSync(from)
+      ? (webPixelKit(loadWebPixelInputs(from)) as unknown as ComparatorKit<never>)
+      : null;
+  },
 });
 
 export const kitIds = () => KITS.map((k) => k.id);

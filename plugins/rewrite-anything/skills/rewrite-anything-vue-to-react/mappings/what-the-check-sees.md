@@ -24,4 +24,4 @@ Test those another way and say so in the report.
 
 ## Seeded defect catch rates
 
-Default structural and pixel thresholds miss a one-character text change and a lost space; `--max-diff-px 0` catches both. See [proof](../proof/README.md).
+Default structural and pixel thresholds miss a one-character text change and a lost space; the strict pixel budget (`--noise <a>,<b>`, 0 px for a clean original) catches both. See [proof](../proof/README.md).

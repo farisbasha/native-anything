@@ -50,7 +50,7 @@ A separate run once failed `register` at phone size at 73 %: the Vue original di
 | link text without its condensed spaces (same words) | not caught | not caught | caught |
 
 Default thresholds miss a one-character text change and a one-space gap: the structural matcher tolerates a near-identical
-text, and the pixel verdict allows a few small clusters. Use `--max-diff-px 0` on a same-browser pair; the noise floor is 0.
+text, and the pixel verdict allows a few small clusters. Pass the original's two captures as `--noise`: the budget is then its own noise floor, 0 px.
 This is a limit of the default thresholds, reported as found.
 
 ## Not measured
