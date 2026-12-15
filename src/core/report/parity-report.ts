@@ -27,7 +27,9 @@ export interface BoardJson {
 
 export interface ConvertOptions {
   toolVersion: string;
-  config?: Pick<NativeAnyConfig, 'device' | 'appearance' | 'screens'>;
+  config?: Pick<NativeAnyConfig, 'device' | 'appearance' | 'screens'> & {
+    platform?: NativeAnyConfig['platform'];
+  };
   environment?: Record<string, string>;
   direction?: { from: string; to: string };
   /** `noiseFloor` block of a measured floor (see noiseFloorForReport); default: not measured. */
@@ -42,6 +44,7 @@ const TEXT_BOX_WAIVER = 'text-box-rule';
  * comparator itself applies (the text-box rule) plus per-screen masks when a config is given.
  */
 export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record<string, unknown> {
+  const android = o.config?.platform === 'android';
   const counts = { pass: 0, candidate: 0, close: 0, fail: 0 } as Record<string, number>;
   const waivers: { id: string; scope: string; rule: string; reason: string }[] = [
     {
@@ -61,7 +64,7 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
       waivers.push({
         id,
         scope: s.screen,
-        rule: `ignore ${cfgScreen.masks.length} region(s), in pt: ${JSON.stringify(cfgScreen.masks)}`,
+        rule: `ignore ${cfgScreen.masks.length} region(s), in ${android ? 'dp' : 'pt'}: ${JSON.stringify(cfgScreen.masks)}`,
         reason: 'Content that differs by nature (for example a clock).',
       });
       applied.push(id);
@@ -95,7 +98,7 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
     boundary: {
       unit: 'screen, first viewport, still frame',
       covers: [
-        'Pixel "ink" match: pixels that are not a flat surface colour, status bar and home indicator masked',
+        `Pixel "ink" match: pixels that are not a flat surface colour, status bar and ${android ? 'navigation bar' : 'home indicator'} masked`,
         'Solid diff clusters (missing or moved elements)',
         'Labelled element frames (x, y, height) from the accessibility tree',
       ],
