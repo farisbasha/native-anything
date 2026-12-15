@@ -448,7 +448,7 @@ async function main(argv: string[]): Promise<number> {
       });
 
     case 'docs':
-      return docsCommand(rest, { json: values.json, dir: values.dir });
+      return docsCommand(rest, { json: values.json, dir: values.dir, strict: values.strict });
 
     case 'new':
       return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });

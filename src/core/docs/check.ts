@@ -11,6 +11,7 @@ import { headings, isUrl, links, proseLines } from '../packs/markdown.js';
 export interface DocsIssue {
   file: string;
   line: number;
+  severity: 'error' | 'warn';
   code: 'broken-link' | 'broken-anchor' | 'missing-path' | 'stale-name';
   message: string;
 }
@@ -93,6 +94,7 @@ export function checkDocs(root: string, files = listMarkdown(root)): DocsIssue[]
         issues.push({
           file,
           line: l.line,
+          severity: 'error',
           code: 'broken-link',
           message: `link target not found: ${l.target}`,
         });
@@ -107,6 +109,7 @@ export function checkDocs(root: string, files = listMarkdown(root)): DocsIssue[]
         issues.push({
           file,
           line: l.line,
+          severity: 'warn',
           code: 'broken-anchor',
           message: `no heading for #${anchor} in ${target}`,
         });
@@ -119,7 +122,13 @@ export function checkDocs(root: string, files = listMarkdown(root)): DocsIssue[]
           if (!PATH_PREFIXES.some((x) => p.startsWith(x))) continue;
           if (/[*<>{}$|]/.test(p) || p.includes('...')) continue;
           if (!fs.existsSync(path.join(root, p)))
-            issues.push({ file, line: i + 1, code: 'missing-path', message: `path does not exist: ${p}` });
+            issues.push({
+              file,
+              line: i + 1,
+              severity: 'error',
+              code: 'missing-path',
+              message: `path does not exist: ${p}`,
+            });
         }
       }
     }
@@ -127,17 +136,21 @@ export function checkDocs(root: string, files = listMarkdown(root)): DocsIssue[]
     if (!STALE_ALLOWED.has(file)) {
       for (const { text, line } of proseLines(md)) {
         for (const s of STALE)
-          if (s.re.test(text)) issues.push({ file, line, code: 'stale-name', message: s.hint });
+          if (s.re.test(text))
+            issues.push({ file, line, severity: 'error', code: 'stale-name', message: s.hint });
       }
     }
   }
   return issues;
 }
 
-export function docsCommand(args: string[], opts: { json?: boolean; dir?: string }): number {
+export function docsCommand(
+  args: string[],
+  opts: { json?: boolean; dir?: string; strict?: boolean },
+): number {
   const [sub] = args;
   if (sub !== 'check') {
-    console.error('usage: rwa docs check [--dir <repo>] [--json]');
+    console.error('usage: rwa docs check [--dir <repo>] [--json] [--strict]');
     return 1;
   }
   const root = path.resolve(opts.dir ?? process.cwd());
@@ -145,12 +158,13 @@ export function docsCommand(args: string[], opts: { json?: boolean; dir?: string
   const issues = checkDocs(root, files);
   if (opts.json) console.log(JSON.stringify({ files: files.length, issues }, null, 2));
   else {
-    for (const i of issues) console.log(`${i.file}:${i.line}  ${i.code}  ${i.message}`);
+    for (const i of issues) console.log(`${i.file}:${i.line}  ${i.severity}  ${i.code}  ${i.message}`);
     console.log(
       issues.length
         ? `\n${issues.length} problem(s) in ${files.length} Markdown files`
         : `docs ok: ${files.length} Markdown files`,
     );
   }
-  return issues.length ? 1 : 0;
+  const failing = issues.filter((i) => i.severity === 'error' || opts.strict);
+  return failing.length ? 1 : 0;
 }

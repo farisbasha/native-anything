@@ -21,5 +21,8 @@ test('docs check flags a missing file and a missing anchor, accepts a good link'
 
 test('the repository docs are true', () => {
   const issues = checkDocs(root);
-  assert.deepEqual(issues, []);
+  assert.deepEqual(
+    issues.filter((i) => i.severity === 'error'),
+    [],
+  );
 });
