@@ -82,6 +82,8 @@ fun RNText(
     shrink: Boolean = false,
     margin: RNPad = RNPad(),
     pad: RNPad = RNPad(),
+    /** RN `fontFamily`: the base typeface (an icon font, `Typeface.create("sans-serif-medium", NORMAL)`); null = the system font. */
+    typeface: Typeface? = null,
 ) {
     val density = LocalDensity.current
     val scale = density.density * density.fontScale
@@ -91,9 +93,9 @@ fun RNText(
     val padR = pad.end.value * density.density
     val padB = pad.bottom.value * density.density
     val box = remember { LayoutBox() }
-    val paint = remember(weight, sizePx, color, letterSpacingDp, tabularNums) {
+    val paint = remember(weight, sizePx, color, letterSpacingDp, tabularNums, typeface) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, weight, false) else Typeface.DEFAULT
+            this.typeface = (typeface ?: Typeface.DEFAULT).let { if (Build.VERSION.SDK_INT >= 28) Typeface.create(it, weight, false) else it }
             textSize = sizePx
             isSubpixelText = true // CustomStyleSpan sets both: unhinted, unrounded advances
             isLinearText = true

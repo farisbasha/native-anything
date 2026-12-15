@@ -1,66 +1,44 @@
 package dev.nativeanything.driftnote
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 // Ports of the screens under src/screens/ (first viewport; nothing typed, nothing tapped).
+// Layout is RNView (Yoga float sizes, pixel snapping), text is RNText (StaticLayout like React Native).
 
 @Composable
 private fun Title28(text: String, bottom: Int = 12) {
-    val p = LocalPalette.current
-    Txt(text, 28f, p.textPrimary, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = bottom.dp), weight = 800, kerning = -0.6f)
+    Txt(text, 28f, LocalPalette.current.textPrimary, weight = 800, kerning = -0.6f, pad = RNPad(20.dp, 16.dp, 20.dp, bottom.dp))
 }
 
-@Composable
-private fun H(text: String) { Box(Modifier.height(0.dp)) }
+private val Pad0 = RNPad()
 
 // ---------------------------------------------------------------- Notes
 
 @Composable
-fun NoteCard(note: Note, store: Store, onClick: () -> Unit) {
+fun NoteCard(note: Note, store: Store) {
     val p = LocalPalette.current
-    Box(Modifier.padding(bottom = 10.dp)) {
-        CardBox(Modifier.fillMaxWidth(), radius = 14.dp, padding = 16.dp) {
-            Column {
-                Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (note.isPinned) Box(Modifier.padding(end = 6.dp)) { Feather("bookmark", 13f, p.accent) }
-                        Txt(note.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, Modifier.weight(1f), weight = 700, kerning = -0.3f, maxLines = 1, family = MediumFamily)
-                    }
-                    SyncDot(note.isSynced, store.isOnline, 8.dp)
+    CardBox(radius = 14.dp, padding = 16.dp, margin = RNPad(bottom = 10.dp), snap = true) {
+        RNView {
+            RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
+                RNView(row = true, align = RNAlign.Center, flex = 1f, margin = RNPad(end = 10.dp)) {
+                    if (note.isPinned) Feather("bookmark", 13f, p.accent, margin = RNPad(end = 6.dp))
+                    Txt(note.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, kerning = -0.3f, maxLines = 1, flex = 1f, typeface = MediumFace)
                 }
-                Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, Modifier.fillMaxWidth().padding(bottom = 12.dp), lineHeight = 20f, maxLines = 2, family = MediumFamily)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, Modifier.weight(1f), weight = 500, family = MediumFamily)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Txt("${note.wordCount} ${if (note.wordCount == 1) "word" else "words"}", 12f, p.textMuted, family = MediumFamily)
-                        if (note.versions.isNotEmpty()) {
-                            Txt("v${note.versions.size}", 10f, p.accent, Modifier.background(p.accentMuted, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp), weight = 700, family = MediumFamily)
+                SyncDot(note.isSynced, store.isOnline, 8.dp)
+            }
+            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), typeface = MediumFace)
+            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween) {
+                Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, typeface = MediumFace)
+                RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
+                    Txt("${note.wordCount} ${if (note.wordCount == 1) "word" else "words"}", 12f, p.textMuted, typeface = MediumFace)
+                    if (note.versions.isNotEmpty()) {
+                        RNView(shape = RoundedCornerShape(6.dp), background = p.accentMuted) {
+                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), typeface = MediumFace)
                         }
                     }
                 }
@@ -70,47 +48,43 @@ fun NoteCard(note: Note, store: Store, onClick: () -> Unit) {
 }
 
 @Composable
-fun NotesScreen(store: Store, open: (String) -> Unit) {
+fun NotesScreen(store: Store) {
     val p = LocalPalette.current
     val pinned = store.notes.filter { it.isPinned }
     val rest = store.notes.filter { !it.isPinned }
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            Column(Modifier.background(p.surface)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Txt("Driftnote", 22f, p.textPrimary, weight = 800, kerning = -0.5f)
-                        Txt("${store.notes.size} ${if (store.notes.size == 1) "Note" else "Notes"}", 12f, p.textMuted, Modifier.padding(top = 2.dp), weight = 500)
+    RNView(flex = 1f) {
+        RNView(background = p.surface) {
+            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, pad = rnPad(h = 20.dp, v = 14.dp)) {
+                RNView {
+                    Txt("Driftnote", 22f, p.textPrimary, weight = 800, kerning = -0.5f)
+                    Txt("${store.notes.size} ${if (store.notes.size == 1) "Note" else "Notes"}", 12f, p.textMuted, weight = 500, margin = RNPad(top = 2.dp))
+                }
+                RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
+                    RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center,
+                        shape = RoundedCornerShape(12.dp), border = 1.dp, borderColor = p.surfaceBorder) {
+                        Feather("grid", 18f, p.textPrimary)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).border(1.dp, p.surfaceBorder, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                            Feather("grid", 18f, p.textPrimary)
-                        }
-                        Row(Modifier.height(36.dp).background(p.surfaceBorder, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            SyncDot(store.syncStatus == "Synced", store.isOnline, 7.dp)
-                            Txt(store.syncStatus, 12f, p.textSecondary, Modifier.padding(start = 6.dp), weight = 600)
-                        }
+                    RNView(row = true, align = RNAlign.Center, height = 36.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(12.dp), background = p.surfaceBorder) {
+                        SyncDot(store.syncStatus == "Synced", store.isOnline, 7.dp)
+                        Txt(store.syncStatus, 12f, p.textSecondary, weight = 600, margin = RNPad(start = 6.dp))
                     }
                 }
-                Hairline(p.surfaceBorder)
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Rule(p.surfaceBorder)
+        }
+        RNView(flex = 1f, scroll = true) {
+            RNView(pad = rnPad(16.dp)) {
                 if (pinned.isNotEmpty()) {
-                    Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RNView(row = true, align = RNAlign.Center, gap = 6.dp, margin = RNPad(bottom = 8.dp)) {
                         Feather("bookmark", 14f, p.accent)
                         Txt("PINNED (${pinned.size})", 13f, p.accent, weight = 700, kerning = 0.3f)
                     }
-                    pinned.forEach { NoteCard(it, store) { open("/editor?id=${it.id}") } }
-                    if (rest.isNotEmpty()) Txt("NOTES", 13f, p.textMuted, Modifier.padding(top = 16.dp, bottom = 8.dp), weight = 700, kerning = 0.3f)
+                    pinned.forEach { NoteCard(it, store) }
+                    if (rest.isNotEmpty()) Txt("NOTES", 13f, p.textMuted, weight = 700, kerning = 0.3f, margin = RNPad(top = 16.dp, bottom = 8.dp))
                 }
-                rest.forEach { NoteCard(it, store) { open("/editor?id=${it.id}") } }
+                rest.forEach { NoteCard(it, store) }
             }
         }
-        Box(
-            Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp).size(56.dp)
-                .shadow(6.dp, CircleShape).background(p.accent, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { Feather("plus", 24f, Color.White) }
     }
 }
 
@@ -119,55 +93,48 @@ fun NotesScreen(store: Store, open: (String) -> Unit) {
 @Composable
 fun SearchScreen(store: Store) {
     val p = LocalPalette.current
-    val filters = listOf("All", "Synced", "Pending", "Offline")
-    Column(Modifier.fillMaxSize()) {
+    RNView(flex = 1f) {
         Title28("Search", 10)
-        Row(
-            Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp).fillMaxWidth().height(48.dp)
-                .background(p.surface, RoundedCornerShape(12.dp)).border(1.dp, p.surfaceBorder, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.padding(end = 8.dp)) { Feather("search", 18f, p.textMuted) }
-            Txt("Search titles or content...", 15f, p.textMuted, Modifier.weight(1f))
+        RNView(row = true, align = RNAlign.Center, height = 48.dp, margin = RNPad(16.dp, 0.dp, 16.dp, 12.dp), pad = rnPad(h = 12.dp),
+            shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
+            Feather("search", 18f, p.textMuted, margin = RNPad(end = 8.dp))
+            RNView(flex = 1f, height = 46.dp, justify = RNJustify.Center) { Txt("Search titles or content...", 15f, p.textMuted) }
         }
-        Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            filters.forEach { f ->
+        RNView(row = true, gap = 8.dp, margin = RNPad(bottom = 12.dp), pad = rnPad(h = 16.dp)) {
+            listOf("All", "Synced", "Pending", "Offline").forEach { f ->
                 val sel = f == "All"
-                Box(
-                    Modifier.height(36.dp).background(if (sel) p.accent else p.surface, RoundedCornerShape(18.dp))
-                        .border(1.dp, if (sel) p.accent else p.surfaceBorder, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Txt(f, 13f, if (sel) Color.White else p.textSecondary, weight = 600) }
+                RNView(height = 36.dp, align = RNAlign.Center, justify = RNJustify.Center, shape = RoundedCornerShape(18.dp),
+                    background = if (sel) p.accent else p.surface, border = 1.dp, borderColor = if (sel) p.accent else p.surfaceBorder) {
+                    Txt(f, 13f, if (sel) Color.White else p.textSecondary, weight = 600, pad = rnPad(h = 14.dp))
+                }
             }
         }
         if (store.recentSearches.isNotEmpty()) {
-            Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Txt("RECENT SEARCHES", 13f, p.textMuted, Modifier.weight(1f), weight = 700, kerning = 0.3f)
-                    Box(Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) { Txt("Clear", 13f, p.accent, weight = 600) }
+            RNView(pad = RNPad(16.dp, 0.dp, 16.dp, 16.dp)) {
+                RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, margin = RNPad(bottom = 8.dp)) {
+                    Txt("RECENT SEARCHES", 13f, p.textMuted, weight = 700, kerning = 0.3f)
+                    RNView(height = 32.dp, justify = RNJustify.Center) { Txt("Clear", 13f, p.accent, weight = 600) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RNView(row = true, gap = 8.dp, wrap = true) {
                     store.recentSearches.forEach { s ->
-                        Row(
-                            Modifier.height(34.dp).background(p.surface, RoundedCornerShape(17.dp)).border(1.dp, p.surfaceBorder, RoundedCornerShape(17.dp)).padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(Modifier.padding(end = 6.dp)) { Feather("clock", 12f, p.textMuted) }
+                        RNView(row = true, align = RNAlign.Center, height = 34.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(17.dp),
+                            background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
+                            Feather("clock", 12f, p.textMuted, margin = RNPad(end = 6.dp))
                             Txt(s, 13f, p.textSecondary, weight = 500)
                         }
                     }
                 }
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            store.notes.forEach { n ->
-                CardBox(Modifier.fillMaxWidth(), radius = 12.dp, padding = 14.dp) {
-                    Column {
-                        Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, Modifier.weight(1f).padding(end = 8.dp), weight = 700, maxLines = 1)
+        RNView(flex = 1f, scroll = true) {
+            RNView(gap = 10.dp, pad = rnPad(h = 16.dp)) {
+                store.notes.forEach { n ->
+                    RNView(pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder, snap = true) {
+                        RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
+                            Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
                             SyncDot(n.isSynced, store.isOnline, 7.dp)
                         }
-                        Txt(n.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, Modifier.fillMaxWidth(), lineHeight = 20f, maxLines = 2)
+                        Txt(n.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2)
                     }
                 }
             }
@@ -184,58 +151,50 @@ fun SyncScreen(store: Store) {
     val online = store.isOnline
     val tone = if (!online) p.offline else if (unsynced.isNotEmpty()) p.pending else p.accent
     val toneBg = if (!online) p.offlineMuted else if (unsynced.isNotEmpty()) p.pendingMuted else p.accentMuted
-    Column(Modifier.fillMaxSize()) {
+    RNView(flex = 1f) {
         Title28("Sync Status")
-        Column(
-            Modifier.padding(horizontal = 20.dp).padding(bottom = 16.dp).fillMaxWidth()
-                .background(toneBg, RoundedCornerShape(16.dp)).border(1.dp, tone, RoundedCornerShape(16.dp)).padding(18.dp),
-        ) {
-            Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.padding(end = 8.dp)) { Feather(if (online) "wifi" else "wifi-off", 16f, tone) }
+        RNView(margin = RNPad(20.dp, 0.dp, 20.dp, 16.dp), pad = rnPad(18.dp), shape = RoundedCornerShape(16.dp), background = toneBg, border = 1.dp, borderColor = tone) {
+            RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
+                Feather(if (online) "wifi" else "wifi-off", 16f, tone, margin = RNPad(end = 8.dp))
                 Txt(if (!online) "Device Offline" else if (unsynced.isNotEmpty()) "Pending Synchronization" else "All Notes Synced", 16f, tone, weight = 700)
             }
             Txt(
                 if (!online) "Your edits are saved locally to SQLite and queued."
                 else if (unsynced.isNotEmpty()) "${unsynced.size} note(s) waiting to sync." else "Your local database is fully up to date.",
-                14f, p.textSecondary, Modifier.fillMaxWidth().padding(bottom = 8.dp), lineHeight = 20f,
+                14f, p.textSecondary, lineHeight = 20f, margin = RNPad(bottom = 8.dp),
             )
         }
-        Row(
-            Modifier.padding(horizontal = 20.dp).padding(bottom = 20.dp).fillMaxWidth().height(52.dp)
-                .background(if (online) p.accent else p.surfaceBorder, RoundedCornerShape(14.dp)),
-            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.padding(end = 8.dp)) { Feather("refresh-cw", 16f, if (online) Color.White else p.textMuted) }
+        RNView(row = true, align = RNAlign.Center, justify = RNJustify.Center, height = 52.dp, margin = RNPad(20.dp, 0.dp, 20.dp, 20.dp),
+            shape = RoundedCornerShape(14.dp), background = if (online) p.accent else p.surfaceBorder) {
+            Feather("refresh-cw", 16f, if (online) Color.White else p.textMuted, margin = RNPad(end = 8.dp))
             Txt("Sync Now", 16f, if (online) Color.White else p.textMuted, weight = 700)
         }
-        Txt("PENDING QUEUE (${unsynced.size})", 13f, p.textPrimary, Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp), weight = 700, kerning = 0.3f)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            if (unsynced.isEmpty()) {
-                Column(Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(56.dp).background(p.surfaceBorder, CircleShape), contentAlignment = Alignment.Center) { Feather("check", 24f, p.synced) }
-                    Txt("Queue is Empty", 17f, p.textPrimary, Modifier.padding(top = 12.dp, bottom = 4.dp), weight = 700)
-                    Txt("No unsynced edits pending. Everything is safely backed up.", 13f, p.textMuted, lineHeight = 18f, align = TextAlign.Center)
-                }
-            }
-            unsynced.forEach { n ->
-                Row(
-                    Modifier.padding(bottom = 10.dp).fillMaxWidth().background(p.surface, RoundedCornerShape(14.dp))
-                        .border(1.dp, p.surfaceBorder, RoundedCornerShape(14.dp)).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            SyncDot(false, online, 8.dp)
-                            Txt(n.title.ifEmpty { "Untitled Note" }, 15f, p.textPrimary, Modifier.weight(1f), weight = 700, maxLines = 1)
+        Txt("PENDING QUEUE (${unsynced.size})", 13f, p.textPrimary, weight = 700, kerning = 0.3f, pad = RNPad(20.dp, 0.dp, 20.dp, 12.dp))
+        RNView(flex = 1f, scroll = true) {
+            RNView(pad = rnPad(h = 20.dp)) {
+                if (unsynced.isEmpty()) {
+                    RNView(align = RNAlign.Center, pad = rnPad(h = 32.dp, v = 48.dp)) {
+                        RNView(width = 56.dp, height = 56.dp, align = RNAlign.Center, justify = RNJustify.Center, shape = CircleShape, background = p.surfaceBorder, margin = RNPad(bottom = 12.dp)) {
+                            Feather("check", 24f, p.synced)
                         }
-                        Txt("Updated ${formatRelativeTime(n.updatedAt)}", 12f, p.textMuted)
+                        Txt("Queue is Empty", 17f, p.textPrimary, weight = 700, margin = RNPad(bottom = 4.dp))
+                        Txt("No unsynced edits pending. Everything is safely backed up.", 13f, p.textMuted, lineHeight = 18f, align = TextAlign.Center)
                     }
-                    Row(
-                        Modifier.heightIn(min = 44.dp).background(if (online) p.accent else p.surfaceBorder, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.padding(end = 6.dp)) { Feather("refresh-cw", 14f, if (online) Color.White else p.textMuted) }
-                        Txt("Retry", 13f, if (online) Color.White else p.textMuted, weight = 700)
+                }
+                unsynced.forEach { n ->
+                    RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, pad = rnPad(14.dp), margin = RNPad(bottom = 10.dp),
+                        shape = RoundedCornerShape(14.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder, snap = true) {
+                        RNView(flex = 1f, margin = RNPad(end = 12.dp)) {
+                            RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 4.dp)) {
+                                SyncDot(false, online, 8.dp)
+                                Txt(n.title.ifEmpty { "Untitled Note" }, 15f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f)
+                            }
+                            Txt("Updated ${formatRelativeTime(n.updatedAt)}", 12f, p.textMuted)
+                        }
+                        RNView(row = true, align = RNAlign.Center, height = 44.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(10.dp), background = if (online) p.accent else p.surfaceBorder) {
+                            Feather("refresh-cw", 14f, if (online) Color.White else p.textMuted, margin = RNPad(end = 6.dp))
+                            Txt("Retry", 13f, if (online) Color.White else p.textMuted, weight = 700)
+                        }
                     }
                 }
             }
@@ -247,32 +206,33 @@ fun SyncScreen(store: Store) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    val p = LocalPalette.current
-    Txt(text, 12f, p.textMuted, Modifier.padding(start = 4.dp, end = 4.dp, top = 18.dp, bottom = 6.dp), weight = 700, kerning = 0.8f)
+    Txt(text, 12f, LocalPalette.current.textMuted, weight = 700, kerning = 0.8f, margin = RNPad(4.dp, 18.dp, 4.dp, 6.dp))
 }
 
 @Composable
 private fun SettingsRow(icon: String, title: String, sub: String, on: Boolean) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.padding(end = 10.dp)) { Feather(icon, 18f, p.accent) }
-        Column(Modifier.weight(1f)) {
-            Txt(title, 15f, p.textPrimary, weight = 600)
-            Txt(sub, 12f, p.textMuted, Modifier.padding(top = 2.dp))
+    RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 44.dp) {
+        RNView(row = true, align = RNAlign.Center, flex = 1f) {
+            Feather(icon, 18f, p.accent, margin = RNPad(end = 10.dp))
+            RNView {
+                Txt(title, 15f, p.textPrimary, weight = 600)
+                Txt(sub, 12f, p.textMuted, margin = RNPad(top = 2.dp))
+            }
         }
-        RNSwitch(on, p.accent, p.surfaceBorder)
+        RNSwitchTrack(on, p.accent, p.surfaceBorder)
     }
 }
 
 @Composable
 private fun ActionRow(icon: String, label: String, color: Color, sub: String? = null, chevron: Boolean = false) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.padding(end = 10.dp)) { Feather(icon, 16f, color) }
-            Column {
+    RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 44.dp) {
+        RNView(row = true, align = RNAlign.Center, flex = 1f) {
+            Feather(icon, 16f, color, margin = RNPad(end = 10.dp))
+            RNView {
                 Txt(label, 15f, color, weight = 600)
-                if (sub != null) Txt(sub, 12f, p.textMuted, Modifier.padding(top = 2.dp))
+                if (sub != null) Txt(sub, 12f, p.textMuted, margin = RNPad(top = 2.dp))
             }
         }
         if (chevron) Feather("chevron-right", 18f, p.textMuted)
@@ -282,80 +242,82 @@ private fun ActionRow(icon: String, label: String, color: Color, sub: String? = 
 @Composable
 private fun InfoRow(label: String, value: String, valueColor: Color) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(label, 14f, p.textSecondary, Modifier.weight(1f))
+    RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 36.dp) {
+        Txt(label, 14f, p.textSecondary)
         Txt(value, 15f, valueColor, weight = 700)
     }
 }
 
 @Composable
-private fun Divider12() { val p = LocalPalette.current; Box(Modifier.padding(vertical = 12.dp)) { Hairline(p.surfaceBorder) } }
+private fun Divider12() = Hair(LocalPalette.current.surfaceBorder, RNPad(top = 12.dp, bottom = 12.dp))
 
 @Composable
 fun SettingsScreen(store: Store) {
     val p = LocalPalette.current
     val dark = store.themeMode == "dark"
-    Column(Modifier.fillMaxSize()) {
+    RNView(flex = 1f) {
         Title28("Settings")
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 100.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle("ACCOUNT")
-            CardBox(Modifier.fillMaxWidth()) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.padding(end = 12.dp).size(44.dp).background(p.accentMuted, CircleShape), contentAlignment = Alignment.Center) {
-                            Txt((store.user?.name?.firstOrNull() ?: 'G').uppercase(), 18f, p.accent, weight = 800)
+        RNView(flex = 1f, scroll = true) {
+            RNView(gap = 8.dp, pad = RNPad(16.dp, 0.dp, 16.dp, 100.dp)) {
+                SectionTitle("ACCOUNT")
+                CardBox(radius = 14.dp) {
+                    RNView {
+                        RNView(row = true, align = RNAlign.Center) {
+                            RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center, shape = CircleShape, background = p.accentMuted, margin = RNPad(end = 12.dp)) {
+                                Txt((store.user?.name?.firstOrNull() ?: 'G').uppercase(), 18f, p.accent, weight = 800)
+                            }
+                            RNView(flex = 1f) {
+                                Txt(store.user?.name ?: "Guest User", 16f, p.textPrimary, weight = 700)
+                                Txt(store.user?.email ?: "guest@local.driftnote", 13f, p.textMuted, margin = RNPad(top = 2.dp))
+                            }
                         }
-                        Column(Modifier.weight(1f)) {
-                            Txt(store.user?.name ?: "Guest User", 16f, p.textPrimary, weight = 700)
-                            Txt(store.user?.email ?: "guest@local.driftnote", 13f, p.textMuted, Modifier.padding(top = 2.dp))
+                        Divider12()
+                        ActionRow("log-out", "Sign Out", p.danger)
+                    }
+                }
+                SectionTitle("APPEARANCE")
+                CardBox { SettingsRow(if (dark) "moon" else "sun", "Dark Mode", if (dark) "Dark theme active" else "Light theme active", dark) }
+                SectionTitle("FEEDBACK & HAPTICS")
+                CardBox { SettingsRow("smartphone", "Haptic Feedback", "Vibrate on save, delete, and sync events", store.haptics) }
+                SectionTitle("SYNCHRONIZATION")
+                CardBox {
+                    RNView {
+                        SettingsRow("refresh-cw", "Auto-Sync Edits", "Push offline queue automatically when online", store.autoSync)
+                        Divider12()
+                        SettingsRow("wifi", "Wi-Fi Only Sync", "Restrict background sync to Wi-Fi", store.wifiOnly)
+                    }
+                }
+                SectionTitle("DATA & TRASH")
+                CardBox {
+                    RNView {
+                        InfoRow("Active Notes (SQLite)", "${store.notes.size}", p.accent)
+                        Divider12()
+                        InfoRow("Pending Queue Edits", "${store.unsynced.size}", p.pending)
+                        Divider12()
+                        ActionRow("trash-2", "Trash (${store.trash.size})", p.textPrimary, chevron = true)
+                        Divider12()
+                        ActionRow("trash", "Empty Trash", p.danger)
+                        Divider12()
+                        ActionRow("alert-triangle", "Move All Active Notes to Trash", p.danger)
+                    }
+                }
+                SectionTitle("DEMOS & TESTING")
+                CardBox {
+                    RNView {
+                        ActionRow("git-merge", "Simulate Sync Conflict", p.accent, "Test the 3-way resolution modal", true)
+                        Divider12()
+                        ActionRow("book-open", "Replay Onboarding Guide", p.accent, chevron = true)
+                    }
+                }
+                SectionTitle("ABOUT")
+                CardBox {
+                    RNView {
+                        RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, margin = RNPad(bottom = 8.dp)) {
+                            Txt("Driftnote", 15f, p.textPrimary, weight = 600)
+                            Txt("v1.0.0", 12f, p.textMuted)
                         }
+                        Txt("Local-first note-taking application inspired by Bear and Apple Notes. Built with React Native, TypeScript strict mode, and on-device SQLite persistence.", 13f, p.textSecondary, lineHeight = 19f)
                     }
-                    Divider12()
-                    ActionRow("log-out", "Sign Out", p.danger)
-                }
-            }
-            SectionTitle("APPEARANCE")
-            CardBox(Modifier.fillMaxWidth()) { SettingsRow(if (dark) "moon" else "sun", "Dark Mode", if (dark) "Dark theme active" else "Light theme active", dark) }
-            SectionTitle("FEEDBACK & HAPTICS")
-            CardBox(Modifier.fillMaxWidth()) { SettingsRow("smartphone", "Haptic Feedback", "Vibrate on save, delete, and sync events", store.haptics) }
-            SectionTitle("SYNCHRONIZATION")
-            CardBox(Modifier.fillMaxWidth()) {
-                Column {
-                    SettingsRow("refresh-cw", "Auto-Sync Edits", "Push offline queue automatically when online", store.autoSync)
-                    Divider12()
-                    SettingsRow("wifi", "Wi-Fi Only Sync", "Restrict background sync to Wi-Fi", store.wifiOnly)
-                }
-            }
-            SectionTitle("DATA & TRASH")
-            CardBox(Modifier.fillMaxWidth()) {
-                Column {
-                    InfoRow("Active Notes (SQLite)", "${store.notes.size}", p.accent)
-                    Divider12()
-                    InfoRow("Pending Queue Edits", "${store.unsynced.size}", p.pending)
-                    Divider12()
-                    ActionRow("trash-2", "Trash (${store.trash.size})", p.textPrimary, chevron = true)
-                    Divider12()
-                    ActionRow("trash", "Empty Trash", p.danger)
-                    Divider12()
-                    ActionRow("alert-triangle", "Move All Active Notes to Trash", p.danger)
-                }
-            }
-            SectionTitle("DEMOS & TESTING")
-            CardBox(Modifier.fillMaxWidth()) {
-                Column {
-                    ActionRow("git-merge", "Simulate Sync Conflict", p.accent, "Test the 3-way resolution modal", true)
-                    Divider12()
-                    ActionRow("book-open", "Replay Onboarding Guide", p.accent, chevron = true)
-                }
-            }
-            SectionTitle("ABOUT")
-            CardBox(Modifier.fillMaxWidth()) {
-                Column {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Txt("Driftnote", 15f, p.textPrimary, Modifier.weight(1f), weight = 600)
-                        Txt("v1.0.0", 12f, p.textMuted)
-                    }
-                    Txt("Local-first note-taking application inspired by Bear and Apple Notes. Built with React Native, TypeScript strict mode, and on-device SQLite persistence.", 13f, p.textSecondary, Modifier.fillMaxWidth(), lineHeight = 19f)
                 }
             }
         }
@@ -365,18 +327,18 @@ fun SettingsScreen(store: Store) {
 // ---------------------------------------------------------------- Nav bar (trash, history)
 
 @Composable
-fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int = 500, trailing: @Composable () -> Unit = { Box(Modifier.size(44.dp)) }) {
+fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int = 500, trailing: @Composable () -> Unit = { RNView(width = 44.dp, height = 44.dp) {} }) {
     val p = LocalPalette.current
-    Column(Modifier.background(p.surface)) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+    RNView(background = p.surface) {
+        RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 56.dp - 1.dp, pad = rnPad(h = 16.dp)) {
+            RNView(row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
                 Feather("chevron-left", 22f, p.textPrimary)
-                Txt(back, backSize, p.textPrimary, Modifier.padding(start = 4.dp), weight = backWeight)
+                Txt(back, backSize, p.textPrimary, weight = backWeight, margin = RNPad(start = 4.dp))
             }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Txt(title, 17f, p.textPrimary, weight = 700) }
+            Txt(title, 17f, p.textPrimary, weight = 700)
             trailing()
         }
-        Hairline(p.surfaceBorder)
+        Rule(p.surfaceBorder)
     }
 }
 
@@ -385,35 +347,37 @@ fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int =
 @Composable
 fun TrashScreen(store: Store) {
     val p = LocalPalette.current
-    Column(Modifier.fillMaxSize()) {
+    RNView(flex = 1f) {
         NavBar("Back", "Trash", trailing = {
-            Box(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp), contentAlignment = Alignment.CenterEnd) {
-                Txt("Empty", 15f, p.danger, Modifier.then(if (store.trash.isEmpty()) Modifier else Modifier), weight = 600)
-            }
+            RNView(height = 44.dp, minWidth = 44.dp, align = RNAlign.End, justify = RNJustify.Center) { Txt("Empty", 15f, p.danger, weight = 600) }
         })
         if (store.trash.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Box(Modifier.size(64.dp).background(p.surfaceBorder, CircleShape), contentAlignment = Alignment.Center) { Feather("trash-2", 28f, p.textMuted) }
-                Txt("Trash is Empty", 18f, p.textPrimary, Modifier.padding(top = 16.dp, bottom = 8.dp), weight = 700)
+            RNView(flex = 1f, align = RNAlign.Center, justify = RNJustify.Center, pad = rnPad(h = 32.dp)) {
+                RNView(width = 64.dp, height = 64.dp, align = RNAlign.Center, justify = RNJustify.Center, shape = CircleShape, background = p.surfaceBorder, margin = RNPad(bottom = 16.dp)) {
+                    Feather("trash-2", 28f, p.textMuted)
+                }
+                Txt("Trash is Empty", 18f, p.textPrimary, weight = 700, margin = RNPad(bottom = 8.dp))
                 Txt("Notes you delete will appear here before permanent removal.", 14f, p.textMuted, lineHeight = 20f, align = TextAlign.Center)
             }
         } else {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                store.trash.forEach { n ->
-                    CardBox(Modifier.fillMaxWidth(), radius = 12.dp, padding = 16.dp) {
-                        Column {
-                            Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, Modifier.weight(1f).padding(end = 8.dp), weight = 700, maxLines = 1)
-                                Txt(formatTrashDate(n.updatedAt), 12f, p.textMuted)
-                            }
-                            if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, Modifier.fillMaxWidth().padding(bottom = 12.dp), lineHeight = 20f, maxLines = 2)
-                            Hairline(p.surfaceBorder)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)) {
-                                Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
+            RNView(flex = 1f, scroll = true) {
+                RNView(gap = 12.dp, pad = rnPad(16.dp)) {
+                    store.trash.forEach { n ->
+                        CardBox(radius = 12.dp, padding = 16.dp, snap = true) {
+                            RNView {
+                                RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 8.dp)) {
+                                    Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
+                                    Txt(formatTrashDate(n.updatedAt), 12f, p.textMuted)
                                 }
-                                Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
+                                if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
+                                Hair(p.surfaceBorder)
+                                RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, gap = 16.dp, pad = RNPad(top = 12.dp)) {
+                                    RNView(row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                        Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
+                                    }
+                                    RNView(row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                        Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
+                                    }
                                 }
                             }
                         }
@@ -431,37 +395,37 @@ fun HistoryScreen(store: Store, id: String) {
     val p = LocalPalette.current
     val note = store.notes.firstOrNull { it.id == id }
     val versions = note?.versions ?: emptyList()
-    Column(Modifier.fillMaxSize()) {
+    RNView(flex = 1f) {
         NavBar("Editor", "Version History", backSize = 15f, backWeight = 600)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp)) {
-            Txt(note?.title?.ifEmpty { "Untitled Note" } ?: "Untitled Note", 20f, p.textPrimary, Modifier.fillMaxWidth().padding(bottom = 4.dp), weight = 800, kerning = -0.4f, maxLines = 1)
+        RNView(pad = rnPad(h = 20.dp, v = 14.dp)) {
+            Txt(note?.title?.ifEmpty { "Untitled Note" } ?: "Untitled Note", 20f, p.textPrimary, weight = 800, kerning = -0.4f, maxLines = 1, margin = RNPad(bottom = 4.dp))
             Txt("${versions.size} immutable snapshot(s) in local SQLite", 13f, p.textMuted, weight = 500)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            versions.forEachIndexed { i, v ->
-                val cur = i == 0
-                CardBox(Modifier.fillMaxWidth(), radius = 14.dp, padding = 16.dp) {
-                    Column {
-                        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Txt(if (cur) "Current" else "v${versions.size - i}", 11f, if (cur) p.accent else p.textSecondary,
-                                    Modifier.background(if (cur) p.accentMuted else p.surfaceBorder, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp), weight = 700)
-                                Txt(formatRelativeTime(v.timestamp), 12f, p.textMuted, weight = 500)
+        RNView(flex = 1f, scroll = true) {
+            RNView(gap = 12.dp, pad = RNPad(16.dp, 0.dp, 16.dp, 40.dp)) {
+                versions.forEachIndexed { i, v ->
+                    val cur = i == 0
+                    CardBox(radius = 14.dp, padding = 16.dp, snap = true) {
+                        RNView {
+                            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, margin = RNPad(bottom = 10.dp)) {
+                                RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
+                                    RNView(shape = RoundedCornerShape(6.dp), background = if (cur) p.accentMuted else p.surfaceBorder) {
+                                        Txt(if (cur) "Current" else "v${versions.size - i}", 11f, if (cur) p.accent else p.textSecondary, weight = 700, pad = RNPad(8.dp, 3.dp, 8.dp, 3.dp))
+                                    }
+                                    Txt(formatRelativeTime(v.timestamp), 12f, p.textMuted, weight = 500)
+                                }
+                                RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, height = 44.dp, minWidth = 44.dp) {
+                                    Feather("eye", 14f, p.accent, margin = RNPad(end = 4.dp))
+                                    Txt("Preview", 13f, p.accent, weight = 600)
+                                }
                             }
-                            Row(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.padding(end = 4.dp)) { Feather("eye", 14f, p.accent) }
-                                Txt("Preview", 13f, p.accent, weight = 600)
+                            Txt(v.title.ifEmpty { "Untitled Snapshot" }, 16f, p.textPrimary, weight = 700, maxLines = 1, margin = RNPad(bottom = 6.dp))
+                            Txt(v.body.ifEmpty { "Empty content" }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
+                            Hair(p.surfaceBorder)
+                            RNView(row = true, align = RNAlign.Center, justify = RNJustify.Center, height = 40.dp, margin = RNPad(top = 12.dp), shape = RoundedCornerShape(10.dp), background = p.accentMuted) {
+                                Feather("rotate-ccw", 14f, p.accent, margin = RNPad(end = 6.dp))
+                                Txt("Restore this snapshot", 13f, p.accent, weight = 700)
                             }
-                        }
-                        Txt(v.title.ifEmpty { "Untitled Snapshot" }, 16f, p.textPrimary, Modifier.fillMaxWidth().padding(bottom = 6.dp), weight = 700, maxLines = 1)
-                        Txt(v.body.ifEmpty { "Empty content" }, 14f, p.textSecondary, Modifier.fillMaxWidth().padding(bottom = 12.dp), lineHeight = 20f, maxLines = 2)
-                        Hairline(p.surfaceBorder)
-                        Row(
-                            Modifier.padding(top = 12.dp).fillMaxWidth().height(40.dp).background(p.accentMuted, RoundedCornerShape(10.dp)),
-                            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(Modifier.padding(end = 6.dp)) { Feather("rotate-ccw", 14f, p.accent) }
-                            Txt("Restore this snapshot", 13f, p.accent, weight = 700)
                         }
                     }
                 }
@@ -482,36 +446,36 @@ fun EditorScreen(store: Store, id: String?) {
     val pillFg = if (offline) p.offline else if (!synced) p.pending else p.accent
     val body = note?.body ?: ""
     val words = if (body.isBlank()) 0 else body.trim().split(Regex("\\s+")).size
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.background(p.surface)) {
-            Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+    RNView(flex = 1f) {
+        RNView(background = p.surface) {
+            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 56.dp - 1.dp, pad = rnPad(h = 16.dp)) {
+                RNView(row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
                     Feather("chevron-left", 22f, p.textPrimary)
-                    Txt("Notes", 16f, p.textPrimary, Modifier.padding(start = 2.dp), weight = 600)
+                    Txt("Notes", 16f, p.textPrimary, weight = 600, margin = RNPad(start = 2.dp))
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Row(Modifier.background(pillBg, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SyncDot(synced, !offline, 7.dp)
-                        Txt(status, 12f, pillFg, weight = 600)
+                RNView(row = true, align = RNAlign.Center, shape = RoundedCornerShape(12.dp), background = pillBg, pad = rnPad(h = 10.dp, v = 4.dp)) {
+                    SyncDot(synced, !offline, 7.dp)
+                    Txt(status, 12f, pillFg, weight = 600)
+                }
+                RNView(row = true, align = RNAlign.Center, gap = 4.dp) {
+                    for ((icon, c) in listOf("bookmark" to (if (note?.isPinned == true) p.accent else p.textMuted), "clock" to p.textSecondary, "trash-2" to p.danger)) {
+                        RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) { Feather(icon, 18f, c) }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Feather("bookmark", 18f, if (note?.isPinned == true) p.accent else p.textMuted) }
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Feather("clock", 18f, p.textSecondary) }
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Feather("trash-2", 18f, p.danger) }
-                }
             }
-            Hairline(p.surfaceBorder)
+            Rule(p.surfaceBorder)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 40.dp)) {
-            Txt(note?.title ?: "", 26f, p.textPrimary, Modifier.fillMaxWidth().padding(vertical = 8.dp).padding(bottom = 8.dp), weight = 800, kerning = -0.6f)
-            Txt(body, 16f, p.textSecondary, Modifier.fillMaxWidth().heightIn(min = 300.dp).padding(top = 8.dp), lineHeight = 26f)
+        RNView(flex = 1f, scroll = true) {
+            RNView(pad = RNPad(20.dp, 16.dp, 20.dp, 40.dp)) {
+                Txt(note?.title ?: "", 26f, p.textPrimary, weight = 800, kerning = -0.6f, pad = rnPad(v = 8.dp), margin = RNPad(bottom = 8.dp))
+                RNView(height = 300.dp, pad = RNPad(top = 8.dp)) { Txt(body, 16f, p.textSecondary, lineHeight = 26f) }
+            }
         }
-        Column(Modifier.background(p.surface)) {
-            Hairline(p.surfaceBorder)
-            Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        RNView(height = 48.dp, background = p.surface) {
+            Hair(p.surfaceBorder)
+            RNView(row = true, align = RNAlign.Center, gap = 4.dp, pad = rnPad(h = 12.dp), flex = 1f) {
                 listOf("bold", "italic", "H1", "H2", "check-square", "list", "”", "code", "minus").forEach { t ->
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                    RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) {
                         when (t) {
                             "H1", "H2" -> Txt(t, 14f, p.textPrimary, weight = 800)
                             "”" -> Txt(t, 18f, p.textPrimary, weight = 800)
@@ -521,10 +485,10 @@ fun EditorScreen(store: Store, id: String?) {
                 }
             }
         }
-        Column(Modifier.background(p.surface)) {
-            Hairline(p.surfaceBorder)
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Txt("$words ${if (words == 1) "word" else "words"} · ${body.length} chars", 12f, p.textMuted, Modifier.weight(1f), weight = 500)
+        RNView(background = p.surface) {
+            Hair(p.surfaceBorder)
+            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, pad = RNPad(16.dp, 8.dp, 16.dp, 8.dp)) {
+                Txt("$words ${if (words == 1) "word" else "words"} · ${body.length} chars", 12f, p.textMuted, weight = 500)
                 Txt("Local SQLite", 12f, p.textMuted, weight = 500)
             }
         }
