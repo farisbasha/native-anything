@@ -14,6 +14,7 @@ import { type BoardJson, boardToParityReport } from './core/report/parity-report
 import { validateParityReport } from './core/schema/validate.js';
 import { c, info, setQuiet } from './core/util/log.js';
 import { waiversCommand } from './core/waivers/cmd.js';
+import { mcpCommand } from './mcp/index.js';
 import { loadApiConfig } from './modes/api/config.js';
 import { loadCorpus } from './modes/api/corpus/load.js';
 import { counts, SEVERITY_RANK } from './modes/api/findings.js';
@@ -95,6 +96,8 @@ Usage
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
+  rwa mcp                                 MCP server on stdio: assess, inventory, parity_app, parity_api, report_summary,
+                                          pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
 Options
@@ -108,6 +111,7 @@ Docs: https://github.com/farisbasha/rewrite-anything`;
 
 async function main(argv: string[]): Promise<number> {
   if (argv[0] === 'web') return webCommand(argv.slice(1));
+  if (argv[0] === 'mcp') return mcpCommand(VERSION);
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,

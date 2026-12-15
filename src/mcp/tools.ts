@@ -1,0 +1,381 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { assess } from '../core/assess/assess.js';
+import { findConfig, loadConfig } from '../core/config.js';
+import { scanProject } from '../modes/app/profiles/rn-expo/inventory/scan.js';
+import { runCli } from './exec.js';
+import { listPacks, showPack } from './packs.js';
+import type { ResourceDef, ToolContext, ToolDef, ToolResult } from './protocol.js';
+import { summarize } from './summary.js';
+
+const MAX_TEXT = 60_000;
+
+export const text = (s: string, structured?: Record<string, unknown>, isError = false): ToolResult => ({
+  content: [
+    {
+      type: 'text',
+      text:
+        s.length > MAX_TEXT
+          ? `${s.slice(0, MAX_TEXT)}\n... truncated (${s.length - MAX_TEXT} more characters)`
+          : s,
+    },
+  ],
+  structuredContent: structured,
+  isError: isError || undefined,
+});
+export const json = (o: Record<string, unknown>, isError = false): ToolResult =>
+  text(JSON.stringify(o, null, 2), o, isError);
+
+const cwdProp = {
+  type: 'string',
+  description: 'Project folder to run in (absolute path). Defaults to the folder the server was started in.',
+};
+const configProp = {
+  type: 'string',
+  description: 'Path to rewrite-anything.config.json, relative to cwd. Default: search upwards from cwd.',
+};
+
+const resolveCwd = (args: Record<string, any>): string => path.resolve(args.cwd ?? process.cwd());
+
+function parseJson(s: string): unknown {
+  try {
+    return JSON.parse(s);
+  } catch {
+    return undefined;
+  }
+}
+
+const lastLines = (s: string, n = 12): string => s.trim().split('\n').slice(-n).join('\n');
+
+/** findings.json of the newest parity_api run in this server session (config may live anywhere). */
+const session: { lastFindings?: string } = {};
+
+export function buildTools(): ToolDef[] {
+  return [
+    {
+      name: 'assess',
+      title: 'Assess portability',
+      description:
+        'Zero-build portability card for a project folder: detected framework, size, risky native modules with target equivalents, rough effort range, and which packs cover the move. Read-only, takes seconds. Start here.',
+      inputSchema: {
+        type: 'object',
+        properties: { dir: { type: 'string', description: 'Folder to assess (absolute). Default: cwd.' } },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        const dir = path.resolve(args.dir ?? process.cwd());
+        if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
+        return json(assess(dir) as unknown as Record<string, unknown>);
+      },
+    },
+    {
+      name: 'inventory',
+      title: 'Inventory a React Native / Expo app',
+      description:
+        'Routes, deep links, native modules (with their SwiftUI/Compose equivalents) and a suggested port order for a React Native / Expo app. Read-only; writes nothing.',
+      inputSchema: {
+        type: 'object',
+        properties: { dir: { type: 'string', description: 'App folder (absolute). Default: cwd.' } },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        const dir = path.resolve(args.dir ?? process.cwd());
+        if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
+        return json(scanProject(dir) as unknown as Record<string, unknown>);
+      },
+    },
+    {
+      name: 'parity_app',
+      title: 'Parity check for app screens',
+      description:
+        'Builds the native screen, captures it and the original, and diffs them (pixel ink match, solid diff clusters, element frames). Needs the simulator or an Android device and a config. Slow (about a minute per screen): sends progress per screen and can be cancelled. Returns PASS/CLOSE/FAIL per screen with fix hints. A screen is done only when its status is pass; never edit thresholds, masks or flats to get there.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: cwdProp,
+          config: configProp,
+          screens: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Screen names from the config. Omit with all=true for every screen.',
+          },
+          all: { type: 'boolean', description: 'Check every screen in the config.' },
+          noBuild: {
+            type: 'boolean',
+            description: 'Skip rebuilding the native app (use after the first screen when nothing changed).',
+          },
+          refresh: {
+            type: 'boolean',
+            description: "Recapture the original even if today's reference exists.",
+          },
+          frames: {
+            type: 'string',
+            enum: ['auto', 'always', 'never'],
+            description: 'Element frames check. Default auto (on pixel pass).',
+          },
+        },
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      async handler(args, ctx) {
+        const cwd = resolveCwd(args);
+        const cfgArgs = args.config ? ['--config', args.config] : [];
+        let names: string[] = args.screens ?? [];
+        if (args.all) {
+          const f = args.config ? path.resolve(cwd, args.config) : findConfig(cwd);
+          if (!f) return text('No rewrite-anything.config.json found (pass `config`).', undefined, true);
+          names = loadConfig(f).screens.map((x) => x.name);
+        }
+        if (!names.length)
+          return text('Name at least one screen in `screens`, or pass all=true.', undefined, true);
+        const results: Record<string, unknown>[] = [];
+        let built = false;
+        for (const [i, name] of names.entries()) {
+          if (ctx.signal.aborted) break;
+          ctx.progress(i, names.length, `parity ${name} (${i + 1}/${names.length})`);
+          const a = ['parity', name, '--json', ...cfgArgs];
+          if (args.noBuild || built) a.push('--no-build');
+          if (args.refresh) a.push('--refresh');
+          if (args.frames === 'always') a.push('--frames');
+          if (args.frames === 'never') a.push('--no-frames');
+          const r = await runCli(a, {
+            cwd,
+            signal: ctx.signal,
+            onLine: (l) => ctx.progress(i + 0.5, names.length, `${name}: ${l.slice(0, 160)}`),
+          });
+          built = true;
+          if (r.cancelled) return text(`Cancelled during ${name}.`, undefined, true);
+          const recs = parseJson(r.stdout) as any[] | undefined;
+          if (!recs || (r.code !== 0 && r.code !== 2)) {
+            results.push({ screen: name, status: 'error', error: lastLines(r.stderr) || `exit ${r.code}` });
+            continue;
+          }
+          for (const rec of recs)
+            results.push({
+              screen: rec.screen,
+              status: rec.status,
+              inkMatch: rec.pixel?.inkMatch,
+              reasons: rec.reasons,
+              offsets: (rec.offsets ?? []).slice(0, 3),
+              frames: rec.frames,
+              iteration: rec.iteration,
+            });
+        }
+        ctx.progress(names.length, names.length, 'done');
+        const pass = results.filter((r) => r.status === 'pass').length;
+        return json({
+          verdict: pass === results.length ? 'pass' : 'fail',
+          pass,
+          total: results.length,
+          results,
+          next:
+            pass === results.length
+              ? 'All requested screens PASS.'
+              : 'Call report_summary for ordered fix hints, fix the native screen, then call parity_app again for it.',
+        });
+      },
+    },
+    {
+      name: 'parity_api',
+      title: 'Parity check for a backend rewrite',
+      description:
+        'Replays one request corpus against the OLD and the NEW backend and diffs responses, database state, side effects (mail, HTTP) and access rules. Needs both backends running and an api config. Returns findings sorted by severity with a fix hint each; a finding keeps its id until fixed. Never edit OLD. Slow: progress notifications, cancellable. Use plan=true to see what would run.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: cwdProp,
+          config: configProp,
+          failOn: {
+            type: 'string',
+            enum: ['high', 'medium', 'low', 'none'],
+            description: 'Lowest severity that makes the run fail. Default low.',
+          },
+          noProbes: { type: 'boolean', description: 'Skip the generated probe requests.' },
+          noiseRuns: {
+            type: 'integer',
+            description: 'Extra runs against OLD to measure noise. Default from config.',
+          },
+          plan: {
+            type: 'boolean',
+            description: 'Only print what would run (requests, probes, db, sinks); sends nothing.',
+          },
+          limit: { type: 'integer', description: 'Findings to return, highest severity first. Default 15.' },
+        },
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      async handler(args, ctx) {
+        const cwd = resolveCwd(args);
+        const a = ['parity', 'api', '--json'];
+        if (args.config) a.push('--config', args.config);
+        if (args.failOn) a.push('--fail-on', args.failOn);
+        if (args.noProbes) a.push('--no-probes');
+        if (args.noiseRuns !== undefined) a.push('--noise-runs', String(args.noiseRuns));
+        if (args.plan) a.push('--plan');
+        ctx.progress(0, 1, 'starting api parity');
+        let n = 0;
+        const r = await runCli(a, {
+          cwd,
+          signal: ctx.signal,
+          onLine: (l) => ctx.progress(0.1 + Math.min(0.8, ++n / 200), 1, l.slice(0, 160)),
+        });
+        if (r.cancelled) return text('Cancelled.', undefined, true);
+        const out = parseJson(r.stdout) as Record<string, any> | undefined;
+        if (!out || (r.code !== 0 && r.code !== 2))
+          return text(`parity api failed (exit ${r.code}):\n${lastLines(r.stderr)}`, undefined, true);
+        ctx.progress(1, 1, 'done');
+        if (args.plan) return json(out);
+        const wrote = /wrote (\S*findings\.json)/.exec(r.stderr);
+        if (wrote) session.lastFindings = path.resolve(cwd, wrote[1]);
+        const limit = args.limit ?? 15;
+        const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+        const real = ((out.findings ?? []) as any[])
+          .filter((f) => !f.noise && !f.cascade && !f.waiver)
+          .sort((a, b) => (rank[a.severity] ?? 3) - (rank[b.severity] ?? 3));
+        return json({
+          verdict: out.verdict,
+          totals: out.totals,
+          noiseFloor: out.noiseFloor,
+          findings: real.slice(0, limit).map((f) => ({
+            id: f.id,
+            severity: f.severity,
+            area: f.area,
+            summary: f.summary,
+            fix: f.fixHint,
+          })),
+          omitted: Math.max(0, real.length - limit),
+          next: out.howToLoop,
+        });
+      },
+    },
+    {
+      name: 'report_summary',
+      title: 'Compact findings of the latest report',
+      description:
+        'Compact list of what is still wrong, highest severity first, each with a fix hint. Reads the latest app run records or API findings.json of the project (or a given parity-report.v0.json / findings.json). Cheap and read-only: call it after every parity run instead of reading the HTML board.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: cwdProp,
+          config: configProp,
+          report: {
+            type: 'string',
+            description: 'A specific parity-report.v0.json or API findings.json (relative to cwd).',
+          },
+          limit: { type: 'integer', description: 'Findings to return. Default 15.' },
+        },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        try {
+          const last = session.lastFindings;
+          const report = args.report ?? (!args.config && last && fs.existsSync(last) ? last : undefined);
+          return json(
+            summarize(resolveCwd(args), {
+              report,
+              config: args.config,
+              limit: args.limit,
+            }) as unknown as Record<string, unknown>,
+          );
+        } catch (e) {
+          return text(e instanceof Error ? e.message : String(e), undefined, true);
+        }
+      },
+    },
+    {
+      name: 'pack_list',
+      title: 'List migration packs',
+      description:
+        'Every pack (a migration pair with its method, mappings and checklists): id, title, mode, status (experimental, verified, stable), from and to. Use pack_show for the details.',
+      inputSchema: { type: 'object', properties: { mode: { type: 'string', enum: ['app', 'api', 'lib'] } } },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        const packs = listPacks().filter((p) => !args.mode || p.mode === args.mode);
+        return json({ packs });
+      },
+    },
+    {
+      name: 'pack_show',
+      title: 'Show a pack: mapping and checklist',
+      description:
+        'The method for one migration pair: SKILL.md (the loop and guardrails), mappings (layout and API equivalents with evidence), checklists (per-screen, thresholds, done-when) and the commands. Narrow with `sections` to save tokens.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Pack id from pack_list, e.g. expo-to-swiftui.' },
+          sections: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Any of: manifest, skill, mappings, checklists. Default all.',
+          },
+        },
+        required: ['id'],
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        try {
+          return json(showPack(args.id, args.sections) as unknown as Record<string, unknown>);
+        } catch (e) {
+          return text(e instanceof Error ? e.message : String(e), undefined, true);
+        }
+      },
+    },
+    {
+      name: 'waivers_audit',
+      title: 'Audit waivers, masks and offsets',
+      description:
+        'Lists every waiver, mask, calibrated offset and tolerance the proof relies on and flags any without a real justification. Run before claiming a port is done: a pass that leans on unjustified waivers is not a pass.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          cwd: cwdProp,
+          config: configProp,
+          report: {
+            type: 'string',
+            description:
+              'Parity report to cross-check (default parity/parity-report.v0.json next to the config).',
+          },
+          strict: { type: 'boolean' },
+        },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args, ctx) {
+        const a = ['waivers', 'audit', '--json'];
+        if (args.config) a.push('--config', args.config);
+        if (args.report) a.push('--report', args.report);
+        if (args.strict) a.push('--strict');
+        const r = await runCli(a, { cwd: resolveCwd(args), signal: ctx.signal, timeoutMs: 60_000 });
+        const out = parseJson(r.stdout) as Record<string, unknown> | undefined;
+        if (!out)
+          return text(`waivers audit failed (exit ${r.code}):\n${lastLines(r.stderr)}`, undefined, true);
+        return json(out);
+      },
+    },
+  ];
+}
+
+export function buildResources(cwd: string): ResourceDef[] {
+  return [
+    {
+      uri: 'rwa://report/latest',
+      name: 'Latest report summary',
+      description: 'Compact findings of the newest parity run in the server folder, highest severity first.',
+      mimeType: 'application/json',
+      read: () => {
+        try {
+          return JSON.stringify(summarize(cwd, {}), null, 2);
+        } catch (e) {
+          return JSON.stringify({ error: e instanceof Error ? e.message : String(e) });
+        }
+      },
+    },
+    {
+      name: 'PACKS catalog',
+      uri: 'rwa://packs',
+      description: 'The pack catalog: every migration pair, its status and where its files are.',
+      mimeType: 'application/json',
+      read: () => JSON.stringify({ packs: listPacks() }, null, 2),
+    },
+  ];
+}
+
+export type { ToolContext };

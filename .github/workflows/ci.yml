@@ -32,6 +32,8 @@ jobs:
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
+      - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
+        run: npm run smoke:mcp
       - name: Check every pack in packs/ (warnings are shown, verified and stable packs must pass --strict)
         run: |
           node dist/src/cli.js pack check --all

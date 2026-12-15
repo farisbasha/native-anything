@@ -12,7 +12,13 @@
 - CI tiers: tier 1 also runs `pack check --strict` on verified and stable packs; new tier 2 workflow
   (`proofs.yml`, `scripts/check-proofs.mjs`) re-validates the proof every pack points at when packs, proofs or the
   schema change.
-
+- **MCP server: `rwa mcp`** (stdio, zero extra dependencies). Tools `assess`, `inventory`, `parity_app`
+  (one screen or all; progress per screen, cancellable), `parity_api` (progress, cancellable, `plan`), `report_summary`
+  (compact findings, highest severity first, fix hints), `pack_list`, `pack_show`, `waivers_audit`; resources
+  `rwa://report/latest` and `rwa://packs`. Long runs go through the CLI as a child process, so the server and the
+  command line cannot disagree. Tested with a fake transport (`test/mcp.test.ts`) and a scripted smoke test
+  (`npm run smoke:mcp`, in CI) that spawns the real server and calls every tool on fixtures, including a real
+  `parity_api` run against two loopback backends.
 - **Android driver (alpha)**: `"platform": "android"` in the config runs the parity loop on a device over adb
   (`rwa doctor --platform android`, `rwa capture`, `rwa parity`, `rwa seed`, `rwa shutdown`). Install, cold
   start with a route extra or a deep link, `exec-out screencap` until stable (blank and splash frames rejected, a lock screen
