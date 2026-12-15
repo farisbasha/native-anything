@@ -17,11 +17,13 @@ const { Tag } = require("./models");
 const { appendTagList } = require("./helper/helpers");
 
 const app = Fastify({
-  // the Express app matched case-insensitively and ignored a trailing slash, and used node's querystring
-  bodyLimit: 102400,
-  caseSensitive: false,
-  ignoreTrailingSlash: true,
-  routerOptions: { querystringParser: (str) => querystring.parse(str) },
+  bodyLimit: 102400, // express.json() default (100 kb)
+  // the Express app matched case-insensitively and ignored a trailing slash, and parsed queries with node's querystring
+  routerOptions: {
+    caseSensitive: false,
+    ignoreTrailingSlash: true,
+    querystringParser: (str) => querystring.parse(str),
+  },
 });
 
 // cors(): every response carries the header, every OPTIONS request is answered with 204
