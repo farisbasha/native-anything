@@ -32,6 +32,8 @@ jobs:
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-hono/results/nextjs-vs-hono/parity-report.v0.json
       - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
         run: npm run smoke:mcp
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
@@ -78,6 +80,25 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
+
+  # The two Next.js backend extractions compile and their session code passes its tests (no database needed).
+  nextjs-backends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        app: [nextjs-realworld-express, nextjs-realworld-hono]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install, build and test examples/${{ matrix.app }}/new
+        working-directory: examples/${{ matrix.app }}/new
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
 
   # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
   action:
