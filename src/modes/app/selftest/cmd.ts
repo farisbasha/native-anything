@@ -65,9 +65,29 @@ export function selftestProblems(
   return problems;
 }
 
+/** Hosted-runner noise floor committed next to the fixture (trust/noise-floor-hosted.json), if present. */
+export function loadNoiseFloor(fixtureDir: string): SelftestResult['noiseFloor'] | undefined {
+  const f = path.join(path.resolve(fixtureDir), 'noise-floor-hosted.json');
+  if (!fs.existsSync(f)) return undefined;
+  const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const n = j.noiseFloor;
+  if (n?.status !== 'measured') return undefined;
+  const env = `${j.runner}, iOS ${j.ios}, ${j.xcode}, ${j.device}, ${j.appearance} mode (${j.source})`;
+  return {
+    status: 'measured',
+    note: `The original was captured ${n.captures} times per screen on ${env} and compared with itself: worst ink match ${n.worstInkMatch}%, largest diff cluster ${n.worstClusterPx} px², worst frame delta ${n.worstFrameDeltaPt} pt. Measured on iOS ${j.ios}; the committed local proof ran on iOS 26.4. Dark mode not measured here.`,
+    environment: env,
+    worstInkMatch: n.worstInkMatch,
+    worstClusterPx: n.worstClusterPx,
+    worstFrameDeltaPt: n.worstFrameDeltaPt,
+    captures: n.captures,
+    screens: n.items.length,
+  };
+}
+
 export function selftestCommand(o: SelftestOptions): number {
   const fx = loadFixture(o.fixture);
-  const result = runSelftest(fx, o.toolVersion);
+  const result = runSelftest(fx, o.toolVersion, loadNoiseFloor(o.fixture));
   const text = `${JSON.stringify(result, null, 2)}\n`;
   if (o.out) {
     fs.mkdirSync(path.resolve(o.out), { recursive: true });
