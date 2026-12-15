@@ -75,7 +75,10 @@ jobs:
         id: add
         run: |
           : > "$RUNNER_TEMP/added.jsonl"
-          for d in "$RUNNER_TEMP"/artifacts/*/; do
+          # one matching artifact is extracted straight into the folder, several into one sub-folder each
+          dirs=("$RUNNER_TEMP"/artifacts/*/)
+          [ -f "$RUNNER_TEMP/artifacts/proof-meta.json" ] && dirs=("$RUNNER_TEMP/artifacts/")
+          for d in "${dirs[@]}"; do
             [ -f "$d/proof-meta.json" ] || { echo "skip $d: no proof-meta.json"; continue; }
             node dist/src/cli.js ledger add --artifact "$d" --ledger "$RUNNER_TEMP/ledger" \
               --run-id "$RUN_ID" --run-url "$RUN_URL" --event "$RUN_EVENT" --workflow "$RUN_NAME" \
