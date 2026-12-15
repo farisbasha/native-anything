@@ -1,0 +1,159 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { PLACEHOLDER_HANDLE } from './check.js';
+import { findPacksRoot, type PackMode } from './manifest.js';
+
+const ID_PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const FRAMEWORK_RE = new RegExp(`^${ID_PART}$`);
+
+/** `<from>-to-<to>` -> { from, to }. Exactly one `-to-` so the split is never a guess. */
+export function parsePackId(raw: string): { id: string; from: string; to: string } {
+  const id = raw.trim().toLowerCase();
+  const parts = id.split('-to-');
+  if (parts.length !== 2)
+    throw new Error(
+      `pack name "${raw}" must look like <from>-to-<to> with exactly one "-to-" (for example expo-to-swiftui)`,
+    );
+  const [from, to] = parts;
+  if (!FRAMEWORK_RE.test(from) || !FRAMEWORK_RE.test(to))
+    throw new Error(`pack name "${raw}" may only use lower-case letters, digits and single hyphens`);
+  return { id, from, to };
+}
+
+/** `react-native` -> `React Native`. */
+export const titleCase = (slug: string): string =>
+  slug
+    .split('-')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(' ');
+
+export const pascalCase = (slug: string): string => titleCase(slug).replace(/ /g, '');
+
+/** Where the templates live: <package>/templates, both in the repo and in an installed package. */
+export function templatesDir(): string {
+  const root = path.resolve(import.meta.dirname, '../../../..');
+  const dir = path.join(root, 'templates');
+  if (!fs.existsSync(dir)) throw new Error(`templates folder not found at ${dir}`);
+  return dir;
+}
+
+function readTree(dir: string, base = dir): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) for (const [k, v] of readTree(p, base)) out.set(k, v);
+    else out.set(path.relative(base, p).split(path.sep).join('/'), fs.readFileSync(p, 'utf8'));
+  }
+  return out;
+}
+
+function render(text: string, vars: Record<string, string>): string {
+  return text.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => {
+    if (!(k in vars)) throw new Error(`unknown template variable {{${k}}}`);
+    return vars[k];
+  });
+}
+
+/** Overlay: later layers win. Output paths drop the `.tpl` suffix. */
+function renderLayers(layers: string[], vars: Record<string, string>): Map<string, string> {
+  const merged = new Map<string, string>();
+  for (const layer of layers) for (const [k, v] of readTree(layer)) merged.set(k.replace(/\.tpl$/, ''), v);
+  const out = new Map<string, string>();
+  for (const [k, v] of merged) out.set(k, render(v, vars));
+  return new Map([...out].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function writeAll(dest: string, files: Map<string, string>): void {
+  for (const [rel, text] of files) {
+    const f = path.join(dest, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, text, { flag: 'wx' });
+  }
+}
+
+export interface ScaffoldPackOptions {
+  name: string;
+  mode?: PackMode;
+  maintainer?: string;
+  /** Folder that holds (or will hold) `packs/`. Default: the repo root found from `cwd`. */
+  root?: string;
+  cwd?: string;
+}
+
+export interface ScaffoldResult {
+  dir: string;
+  files: string[];
+}
+
+/** Files a new pack would get, without writing anything (also used by the snapshot test). */
+export function renderPack(o: ScaffoldPackOptions): { id: string; files: Map<string, string> } {
+  const { id, from, to } = parsePackId(o.name);
+  const mode = o.mode ?? 'app';
+  if (mode !== 'app' && mode !== 'api') throw new Error(`--mode must be app or api (got "${mode}")`);
+  const maintainer = o.maintainer?.replace(/^@/, '') || PLACEHOLDER_HANDLE;
+  const vars = {
+    id,
+    from,
+    to,
+    fromTitle: titleCase(from),
+    toTitle: titleCase(to),
+    title: `${titleCase(from)} to ${titleCase(to)}`,
+    mode,
+    maintainer,
+  };
+  const t = path.join(templatesDir(), 'pack');
+  return { id, files: renderLayers([path.join(t, 'common'), path.join(t, mode)], vars) };
+}
+
+export function scaffoldPack(o: ScaffoldPackOptions): ScaffoldResult {
+  const { id, files } = renderPack(o);
+  const cwd = o.cwd ?? process.cwd();
+  const root = o.root ? path.resolve(cwd, o.root) : (findPacksRoot(cwd) ?? cwd);
+  const dir = path.join(root, 'packs', id);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists; pick another name or delete it first`);
+  writeAll(dir, files);
+  return { dir, files: [...files.keys()] };
+}
+
+export interface ScaffoldProfileOptions {
+  framework: string;
+  mode?: 'app' | 'api';
+  /** Repository root (needs src/modes). Default: the current folder. */
+  root?: string;
+  cwd?: string;
+}
+
+export function renderProfile(o: ScaffoldProfileOptions): { files: Map<string, string>; testFile: string } {
+  const framework = o.framework.trim().toLowerCase();
+  if (!FRAMEWORK_RE.test(framework))
+    throw new Error(`framework "${o.framework}" may only use lower-case letters, digits and single hyphens`);
+  const mode = o.mode ?? 'app';
+  if (mode !== 'app' && mode !== 'api') throw new Error(`--mode must be app or api (got "${mode}")`);
+  const vars = { framework, pascal: pascalCase(framework), title: titleCase(framework) };
+  const t = path.join(templatesDir(), 'profile');
+  const files = renderLayers([path.join(t, 'common'), path.join(t, mode)], vars);
+  const testFile = `test/profile-${framework}.test.ts`;
+  const test = files.get('profile.test.ts');
+  files.delete('profile.test.ts');
+  if (test) files.set(`../../../../../${testFile}`, test);
+  return { files, testFile };
+}
+
+export function scaffoldProfile(o: ScaffoldProfileOptions): ScaffoldResult {
+  const framework = o.framework.trim().toLowerCase();
+  const mode = o.mode ?? 'app';
+  const { files } = renderProfile(o);
+  const root = path.resolve(o.cwd ?? process.cwd(), o.root ?? '.');
+  if (!fs.existsSync(path.join(root, 'src', 'modes')))
+    throw new Error(
+      `${root} does not look like the rewrite-anything repository (no src/modes): run this from its root`,
+    );
+  const dir = path.join(root, 'src', 'modes', mode, 'profiles', framework);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists`);
+  writeAll(dir, files);
+  return {
+    dir,
+    files: [...files.keys()].map((k) => path.relative(root, path.join(dir, k)).split(path.sep).join('/')),
+  };
+}

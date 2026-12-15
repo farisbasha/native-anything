@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadConfig, screenByName } from './core/config.js';
-import { packCommand } from './core/packs/commands.js';
+import { newCommand, packCommand } from './core/packs/commands.js';
 import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
 import { validateParityReport } from './core/schema/validate.js';
@@ -42,6 +42,10 @@ Usage
   rwa report validate <file>              check a parity report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
   rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
+  rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
+                                          scaffold a community pack in packs/
+  rwa new profile <framework> [--mode app|api]
+                                          scaffold a framework profile (code) in src/modes/
   rwa shutdown                            shut the simulator down
 
 Options
@@ -72,6 +76,9 @@ async function main(argv: string[]): Promise<number> {
       refresh: { type: 'boolean' },
       all: { type: 'boolean' },
       strict: { type: 'boolean' },
+      mode: { type: 'string' },
+      maintainer: { type: 'string' },
+      dir: { type: 'string' },
       'no-gif': { type: 'boolean' },
       json: { type: 'boolean' },
       quiet: { type: 'boolean', short: 'q' },
@@ -221,6 +228,9 @@ async function main(argv: string[]): Promise<number> {
 
     case 'pack':
       return packCommand(rest, { all: values.all, strict: values.strict, json: values.json });
+
+    case 'new':
+      return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });
 
     case 'shutdown': {
       const cfg = loadConfig(values.config);

@@ -1,0 +1,160 @@
+===== AGENTS.md =====
+## Alpha to Beta (rewrite-anything pack `alpha-to-beta`)
+
+Paste this block into your project's `AGENTS.md` / `CLAUDE.md` / Cursor rules / Codex instructions.
+
+- Method: follow `packs/alpha-to-beta/SKILL.md`.
+- Run `rwa doctor` first.
+- Port ONE unit at a time. TODO(pack): say what counts as done and which command proves it.
+- Do not edit the original; it is the reference.
+- TODO(pack): link the two or three mapping files an agent must read first.
+
+===== checklists/done-when.md =====
+# Done when
+
+- Every unit in scope passes its check on a fresh run.
+- You wrote down what the check does not cover and tested that another way.
+- The report is saved next to the port.
+- TODO(pack): replace these lines with conditions a command can show.
+
+===== checklists/per-unit.md =====
+# Per unit
+
+- Read the original unit and everything it calls.
+- Port the logic (formatters, derived values), not only the look.
+- Run the check for this unit and fix one cause per iteration.
+- Note every rule you used in `MAPPING.md`.
+- TODO(pack): add the steps that are specific to this pair.
+
+===== checklists/pre-port.md =====
+# Before the port
+
+- The original builds and runs on this machine.
+- Tests of the original pass, or the failing ones are listed.
+- The same seed data is available to both sides.
+- TODO(pack): add the checks that matter for Alpha and Beta.
+
+===== examples/LICENSE.md =====
+# Licence of the sample
+
+TODO(pack): name the sample, its author and its licence, and link the licence text. The sample must
+be this project's own reference or third-party code under a permissive licence (MIT, Apache-2.0,
+BSD, ISC, CC0, CC-BY). No copyleft. Read the licence of fonts, images and brand terms separately.
+Then set `examples.licence` and `examples.source` in `pack.yaml` to match.
+
+===== examples/README.md =====
+# Example
+
+TODO(pack): point at the sample port for this pack (a folder in this repository, or a URL and a
+commit). Keep the pack under 1 MB: link big samples instead of copying them. Licence: see
+[LICENSE.md](LICENSE.md).
+
+===== mappings/concepts.md =====
+# Alpha to Beta: concepts
+
+TODO(pack): one or two lines on what this file covers. Split big areas into more files (navigation,
+state, data, forms ...) and list each one in `README.md`.
+
+## Routing
+
+| Alpha | Beta | Why |
+|---|---|---|
+| TODO(pack): the source pattern, as it appears in code | TODO(pack): the target pattern | TODO(pack): the pitfall, in one sentence |
+
+Mark measured numbers as **calibrated** and say which versions you measured on.
+
+===== mappings/README.md =====
+# Mappings and their evidence
+
+Every mapping in this pack must point at evidence: a parity run, a sample port, or an upstream doc.
+A mapping without evidence is a guess and does not belong here. List each mapping file below with its
+evidence. `rwa pack check` warns about a file with no evidence link, and the pack cannot be
+`verified` until every file has one.
+
+| Mapping | What it covers | Evidence |
+|---|---|---|
+| [concepts.md](concepts.md) | TODO(pack): what the file covers | TODO(pack): link a parity run, a sample port or an upstream doc |
+
+===== pack.yaml =====
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/alpha-to-beta` after every change. Every TODO(pack) is a warning until you remove it.
+schema_version: 0
+id: alpha-to-beta
+title: Alpha to Beta   # TODO(pack): use the real product names
+mode: app
+from:
+  framework: alpha
+  tested_versions: ["TODO(pack): the exact version you tested, for example 'Framework 5.2'"]
+to:
+  framework: beta
+  tested_versions: ["TODO(pack): the exact version you tested"]
+profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
+maintainers:
+  - octocat
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: NOASSERTION   # TODO(pack): SPDX id of the sample (MIT, Apache-2.0 ...). No copyleft.
+  source: TODO(pack) URL of the sample, or "this repository"
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+proof:
+  # report: proof/parity-report.v0.json   # TODO(pack): add once `rwa report validate` accepts your report
+  reproduced_in_ci: false
+
+===== poster.json =====
+{
+  "title": "Alpha to Beta",
+  "subtitle": "TODO(pack): one line, what this pack proves",
+  "from": { "label": "Alpha" },
+  "to": { "label": "Beta" },
+  "status": "experimental"
+}
+
+===== proof/README.md =====
+# Proof
+
+TODO(pack): link the parity report that backs this pack (schema v0, check it with
+`rwa report validate <file>`) and say where and when it was produced.
+
+Status: experimental until the report is reproduced in this project's CI. See
+[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
+
+===== SKILL.md =====
+---
+name: rewrite-anything-alpha-to-beta
+description: Port a Alpha app to Beta one screen at a time and check each screen against the original with rwa. Use when asked to rewrite, migrate or port a Alpha app (or some of its screens) to Beta.
+---
+
+# Alpha to Beta
+
+TODO(pack): one paragraph in the imperative. Say what you port, what checks it, and when a screen
+is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
+
+## Guardrails
+
+- Do not change the original app. It is the reference.
+- A screen is done only when `rwa parity <screen>` prints PASS. Never edit thresholds to make it pass.
+- Keep a `MAPPING.md` next to the new app: every original file, the new file, every rule used.
+- TODO(pack): add the guardrails that are specific to Alpha and Beta.
+
+## Method
+
+1. **Inventory.** TODO(pack): how to list screens, routes and native modules of a Alpha app.
+2. **Build the original once.** TODO(pack): the exact commands, and the traps you hit.
+3. **Scaffold the Beta app.** TODO(pack): what to create, and which `snippets/` to copy.
+4. **Port one screen.** TODO(pack): read the original screen and everything it renders, then use `mappings/`.
+5. **Parity loop.** Run `rwa parity <screen>`, fix one cause per iteration, rerun.
+6. **Report.** Run `rwa report` and `rwa report convert` to keep the proof with the port.
+
+===== snippets/README.md =====
+# Snippets
+
+TODO(pack): code the agent copies into the new app (router, layout helpers, a build script). Keep
+each file small and say in `SKILL.md` when to use it. Scripts may live here and in `examples/` only.

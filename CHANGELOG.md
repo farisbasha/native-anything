@@ -6,6 +6,8 @@
   schema, required files, links, voice and heading lint, evidence per mapping, licence rules, and a
   status ladder (experimental, verified, stable) that demotes claims it cannot back up. Static only:
   it never runs anything from a pack.
+- `rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]` and `rwa new profile <framework>`:
+  scaffolders that copy `templates/` with TODO markers. A fresh pack passes `rwa pack check` as experimental.
 - `docs/packs/STYLE.md`: the pack style guide.
 - `pack.yaml` of `expo-to-swiftui` moved to schema v0 (`schema_version`, `tested_versions`,
   `examples`, `commands`).

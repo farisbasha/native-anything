@@ -3,7 +3,8 @@ import path from 'node:path';
 
 import { c } from '../util/log.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
-import { findPacksRoot, listPackDirs } from './manifest.js';
+import { findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
+import { scaffoldPack, scaffoldProfile } from './scaffold.js';
 
 export interface PackFlags {
   all?: boolean;
@@ -78,4 +79,48 @@ export function packCommand(rest: string[], flags: PackFlags): number {
     default:
       throw new Error('usage: rwa pack check [path|--all] [--strict] [--json]');
   }
+}
+
+export interface NewFlags {
+  mode?: string;
+  maintainer?: string;
+  dir?: string;
+}
+
+/** `rwa new pack <from>-to-<to>` and `rwa new profile <framework>`. */
+export function newCommand(rest: string[], flags: NewFlags): number {
+  const [kind, name] = rest;
+  if (kind === 'pack' && name) {
+    const r = scaffoldPack({
+      name,
+      mode: flags.mode as PackMode | undefined,
+      maintainer: flags.maintainer,
+      root: flags.dir,
+    });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack check packs/${path.basename(r.dir)}`)}.`,
+    );
+    console.log('Guide: docs/packs/WRITING-A-PACK.md');
+    return 0;
+  }
+  if (kind === 'profile' && name) {
+    const r = scaffoldProfile({
+      framework: name,
+      mode: flags.mode as 'app' | 'api' | undefined,
+      root: flags.dir,
+    });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log('\nNext: fill every TODO(profile) and read the README in the new folder.');
+    return 0;
+  }
+  throw new Error(
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new profile <framework> [--mode app|api]',
+  );
 }

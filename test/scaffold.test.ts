@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, it } from 'node:test';
+
+import { checkPack } from '../src/core/packs/check.js';
+import {
+  parsePackId,
+  pascalCase,
+  renderPack,
+  renderProfile,
+  scaffoldPack,
+  scaffoldProfile,
+  titleCase,
+} from '../src/core/packs/scaffold.js';
+
+const repo = path.resolve(import.meta.dirname, '../..');
+const expectedDir = path.join(repo, 'test/expected');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-scaffold-'));
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+/** One text blob per tree: easy to diff, stable order. Regenerate with UPDATE_SNAPSHOTS=1. */
+const dump = (files: Map<string, string>): string =>
+  [...files].map(([k, v]) => `===== ${k} =====\n${v}`).join('\n');
+
+function snapshot(name: string, actual: string): void {
+  const f = path.join(expectedDir, name);
+  if (process.env.UPDATE_SNAPSHOTS) {
+    fs.mkdirSync(expectedDir, { recursive: true });
+    fs.writeFileSync(f, actual);
+  }
+  assert.equal(
+    actual,
+    fs.readFileSync(f, 'utf8'),
+    `${name} changed: run with UPDATE_SNAPSHOTS=1 if intended`,
+  );
+}
+
+describe('names', () => {
+  it('parses <from>-to-<to>', () => {
+    assert.deepEqual(parsePackId('Expo-to-SwiftUI'), { id: 'expo-to-swiftui', from: 'expo', to: 'swiftui' });
+    assert.deepEqual(parsePackId('react-native-to-jetpack-compose'), {
+      id: 'react-native-to-jetpack-compose',
+      from: 'react-native',
+      to: 'jetpack-compose',
+    });
+  });
+  it('rejects ambiguous or malformed names', () => {
+    for (const bad of [
+      'expo',
+      'a-to-b-to-c',
+      '-to-b',
+      'a-to-',
+      'a_b-to-c',
+      'a--b-to-c',
+      'a b-to-c',
+      '../x-to-y',
+    ])
+      assert.throws(() => parsePackId(bad), /pack name|exactly one/, bad);
+  });
+  it('title and pascal case', () => {
+    assert.equal(titleCase('react-native'), 'React Native');
+    assert.equal(pascalCase('react-native'), 'ReactNative');
+  });
+});
+
+describe('pack scaffold', () => {
+  it('app pack tree matches the committed snapshot', () => {
+    snapshot('pack-app.txt', dump(renderPack({ name: 'alpha-to-beta', maintainer: 'octocat' }).files));
+  });
+  it('api pack tree matches the committed snapshot', () => {
+    snapshot(
+      'pack-api.txt',
+      dump(renderPack({ name: 'alpha-to-beta', mode: 'api', maintainer: 'octocat' }).files),
+    );
+  });
+  it('writes the folder, and a fresh pack passes pack check as experimental (warnings only)', () => {
+    const r = scaffoldPack({ name: 'alpha-to-beta', maintainer: '@octocat', root: tmp });
+    assert.equal(r.dir, path.join(tmp, 'packs', 'alpha-to-beta'));
+    assert.ok(r.files.includes('SKILL.md') && r.files.includes('snippets/README.md'));
+    const c = checkPack(r.dir);
+    // the only way a fresh pack can fail is the repo-relative proof link: it uses an https URL
+    assert.deepEqual(
+      c.findings.filter((f) => f.level === 'error'),
+      [],
+    );
+    assert.equal(c.ok, true);
+    assert.equal(c.effective, 'experimental');
+    assert.ok(c.findings.some((f) => f.code === 'todo'));
+    assert.ok(c.findings.some((f) => f.code === 'evidence'));
+    assert.equal(fs.readFileSync(path.join(r.dir, 'pack.yaml'), 'utf8').includes('- octocat'), true);
+  });
+  it('api packs have no snippets folder and pass the check too', () => {
+    const r = scaffoldPack({ name: 'gamma-to-delta', mode: 'api', root: tmp });
+    assert.ok(!r.files.some((f) => f.startsWith('snippets/')));
+    assert.equal(checkPack(r.dir).ok, true);
+  });
+  it('a verified claim on a fresh scaffold is demoted', () => {
+    const r = scaffoldPack({ name: 'eps-to-zeta', root: tmp });
+    const y = path.join(r.dir, 'pack.yaml');
+    fs.writeFileSync(y, fs.readFileSync(y, 'utf8').replace('status: experimental', 'status: verified'));
+    const c = checkPack(r.dir);
+    assert.equal(c.effective, 'experimental');
+    assert.equal(c.ok, true);
+  });
+  it('refuses to overwrite and rejects an unknown mode', () => {
+    assert.throws(() => scaffoldPack({ name: 'alpha-to-beta', root: tmp }), /already exists/);
+    assert.throws(() => renderPack({ name: 'a-to-b', mode: 'web' as 'app' }), /--mode/);
+  });
+});
+
+describe('profile scaffold', () => {
+  it('app profile tree matches the committed snapshot', () => {
+    const { files } = renderProfile({ framework: 'flutter' });
+    snapshot('profile-app.txt', dump(files));
+  });
+  it('api profile tree matches the committed snapshot', () => {
+    snapshot('profile-api.txt', dump(renderProfile({ framework: 'laravel', mode: 'api' }).files));
+  });
+  it('writes into src/modes/<mode>/profiles and a test file, and refuses outside the repo', () => {
+    assert.throws(() => scaffoldProfile({ framework: 'flutter', root: tmp }), /src\/modes/);
+    fs.mkdirSync(path.join(tmp, 'src/modes/app'), { recursive: true });
+    const r = scaffoldProfile({ framework: 'flutter', root: tmp });
+    assert.ok(fs.existsSync(path.join(tmp, 'src/modes/app/profiles/flutter/build.ts')));
+    assert.ok(fs.existsSync(path.join(tmp, 'test/profile-flutter.test.ts')));
+    assert.ok(r.files.includes('test/profile-flutter.test.ts'));
+    assert.throws(() => scaffoldProfile({ framework: 'flutter', root: tmp }), /already exists/);
+  });
+  it('rejects bad framework names', () => {
+    assert.throws(() => renderProfile({ framework: 'Foo Bar' }), /framework/);
+  });
+});
