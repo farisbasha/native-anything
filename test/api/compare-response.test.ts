@@ -77,6 +77,14 @@ describe('normalise', () => {
       userId: '<id>',
     });
   });
+  it('masks a timestamp in a non-standard shape but keeps the shape visible', () => {
+    const odd = '2026-12-15T19:29:40+00.000000Z';
+    const v = normaliseJson(
+      { createdAt: odd, other: '2026-12-15T19:29:40.000000Z' },
+      { opts, captured: none },
+    );
+    assert.deepEqual(v, { createdAt: '<ts:9999-99-99T99:99:99+99.999999Z>', other: '<ts>' });
+  });
   it('replaces captured values (slugs, tokens) by their variable name, also inside longer strings', () => {
     const c = capturedValues([{ slug: 'hello-world-1', tok: 'abcdef', runId: 'r1' }]);
     const v = normaliseJson(

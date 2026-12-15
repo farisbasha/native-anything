@@ -156,7 +156,9 @@ state, outbound side effects and access** (who may call what), with a fix hint p
 can loop on. Response diffing alone is not new (Diffy, Keploy, GoReplay); the DB-state diff through a logical
 mapping, the side-effect sinks and the agent-loop report are the point. OLD is run twice to measure a noise floor.
 
-Proven so far: three MIT RealWorld backends (Gin, Express, Flask) in Docker, two pairs, see
+Laravel to Express: the `laravel-to-express` pack and a real port, 451 of 455 items passing with no counted finding, mail and webhooks captured, write methods in the access matrix; see [examples/api-laravel-express](examples/api-laravel-express).
+
+Also proven: three MIT RealWorld backends (Gin, Express, Flask) in Docker, two pairs, see
 [examples/api-realworld](examples/api-realworld) (it found Gin's soft-deleted rows behind identical `204`s, invalid
 users stored by Express and Flask, Flask leaking emails, Express 500s). One pair is **reproduced in this repository's
 CI** on a hosted runner: [Express to Fastify](examples/api-express-to-fastify), 436 of 436 items pass (workflow

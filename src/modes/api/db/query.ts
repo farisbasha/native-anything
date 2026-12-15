@@ -35,7 +35,7 @@ export function commandFor(c: DbConnection): { line: string; wrap: (sql: string)
 }
 
 const unescapeMysql = (v: string): string | null =>
-  v === '\\N'
+  v === '\\N' || v === 'NULL' // `mysql --batch` prints NULL as the word NULL (a text value 'NULL' is ambiguous)
     ? null
     : v.replace(
         /\\([tn0\\r])/g,

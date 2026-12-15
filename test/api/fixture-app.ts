@@ -15,6 +15,8 @@ export interface FixtureOptions {
     putCrash: boolean;
     /** anonymous GET /api/admin/users is allowed (opened door) */
     openDoor: boolean;
+    /** a user who does not own an item may delete it */
+    strangerDelete: boolean;
     /** leaks email in public profile */
     leakEmail: boolean;
     /** slug scheme differs */
@@ -162,7 +164,8 @@ export async function startFixtureApp(o: FixtureOptions): Promise<FixtureApp> {
         if (req.method === 'DELETE') {
           if (!me) return json(res, 401, { errors: { token: ['missing'] } });
           if (!item) return json(res, 404, { errors: { item: ['not found'] } });
-          if (item.owner !== me.id) return json(res, 403, { errors: { item: ['forbidden'] } });
+          if (item.owner !== me.id && !d.strangerDelete)
+            return json(res, 403, { errors: { item: ['forbidden'] } });
           item.deleted = true;
           if (o.variant === 'old') app.items.splice(app.items.indexOf(item), 1);
           return res.writeHead(204).end();

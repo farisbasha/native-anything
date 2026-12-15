@@ -386,6 +386,7 @@ export function parseApiConfig(raw: unknown, root: string, env: NodeJS.ProcessEn
     methods: (p.strs(matrix, 'methods', '$.matrix') ?? ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']).map((x) =>
       x.toUpperCase(),
     ),
+    isolatedWrites: p.bool(matrix, 'isolatedWrites', '$.matrix') ?? false,
   };
   const cfg: ApiConfig = {
     title: p.str(o, 'title', '$') ?? 'API parity',
@@ -394,6 +395,7 @@ export function parseApiConfig(raw: unknown, root: string, env: NodeJS.ProcessEn
     old: side(p, o, 'old'),
     new: side(p, o, 'new'),
     corpus: corpus(p, o),
+    headers: p.rec(o, 'headers', '$') ?? {},
     probes: {
       enabled: p.bool(probes, 'enabled', '$.probes') ?? true,
       kinds: p.strs(probes, 'kinds', '$.probes'),

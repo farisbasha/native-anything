@@ -199,6 +199,12 @@ export interface MatrixConfig {
   /** Headers that carry credentials; they are removed for the `anon` role. */
   authHeaders: string[];
   methods: string[];
+  /**
+   * Write methods (POST, PUT, PATCH, DELETE) are tried in isolation: for every endpoint and role the side is
+   * reset, the corpus is replayed up to that request, and only then is the role's request sent. State
+   * changed by one role never reaches the next trial. Slower (one reset per endpoint and role).
+   */
+  isolatedWrites: boolean;
 }
 
 export interface Waiver {
@@ -222,6 +228,8 @@ export interface ApiConfig {
   old: SideConfig;
   new: SideConfig;
   corpus: CorpusSource[];
+  /** Headers added to every request that does not set them itself (e.g. `Accept: application/json`). */
+  headers: Record<string, string>;
   probes: ProbesConfig;
   chain: ChainConfig;
   determinism: DeterminismConfig;

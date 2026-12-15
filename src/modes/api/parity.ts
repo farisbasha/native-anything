@@ -50,6 +50,7 @@ export function mergeHooks(...hs: RunHooks[]): RunHooks {
     beforeStep: seq(hs.map((h) => h.beforeStep)),
     afterStep: seq(hs.map((h) => h.afterStep)),
     afterRun: seq(hs.map((h) => h.afterRun)),
+    finish: seq(hs.map((h) => h.finish)),
     lifecycleEnv: () => Object.assign({}, ...hs.map((h) => h.lifecycleEnv?.() ?? {})),
   };
 }
