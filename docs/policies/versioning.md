@@ -34,7 +34,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 ## Schemas
 
 - Schemas are versioned by name (`parity-report.v0.json`, later `v1`). A **v1** schema is frozen once the
-  outsider gate has passed (see `docs/readiness.md` once the readiness audit lands); until then `v0` can still change.
+  outsider gate has passed ([docs/readiness.md](../readiness.md)); until then `v0` can still change.
 - Adding an optional field is not breaking. Removing a field, changing a type, or making a field required is.
 - A new schema version is added next to the old one, and the tools read both for at least one MINOR release. `rwa report validate`
   says which version a file uses. `rwa report convert` and `rwa upgrade` helpers (when they exist for the change) migrate old files.
