@@ -27,5 +27,6 @@ allprojects {
 }
 GRADLE
 flutter pub get
+rm -rf test   # the generated sample test is for a different app
 flutter analyze --no-fatal-infos --no-fatal-warnings
 flutter build apk --release --target-platform android-arm64

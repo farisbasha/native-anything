@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
-import 'model.dart';
 import 'screens.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -47,8 +46,8 @@ class StreaklyApp extends StatelessWidget {
       opaque: true,
       transitionDuration: slide ? const Duration(milliseconds: 280) : Duration.zero,
       reverseTransitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (_, __, ___) => page,
-      transitionsBuilder: (_, anim, __, child) => SlideTransition(
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, anim, _, child) => SlideTransition(
         position: Tween(begin: const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: ease)).animate(anim),
         child: child,
       ),

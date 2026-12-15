@@ -162,7 +162,7 @@ class ProgressCard extends StatelessWidget {
           tween: Tween(end: due > 0 ? done / due : 0),
           duration: const Duration(milliseconds: 400),
           curve: ease,
-          builder: (_, v, __) => FractionallySizedBox(
+          builder: (_, v, _) => FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: v,
             child: DecoratedBox(decoration: BoxDecoration(color: p.tint, borderRadius: BorderRadius.circular(5))),
@@ -846,7 +846,7 @@ class _FieldState extends State<Field> {
         child: Stack(alignment: Alignment.centerLeft, children: [
           ListenableBuilder(
             listenable: c,
-            builder: (_, __) =>
+            builder: (_, _) =>
                 c.text.isEmpty ? Txt(widget.placeholder, color: p.textMuted, size: 16, weight: 400) : const SizedBox(),
           ),
           EditableText(
