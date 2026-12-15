@@ -39,7 +39,8 @@ jobs:
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
         run: node scripts/api-proof/check.mjs
       - name: Pull the proof ledger (statuses are computed from it, never typed in a pack)
-        run: node dist/src/cli.js ledger pull || echo "no ledger yet: every pack counts as experimental"
+        run: |
+          node dist/src/cli.js ledger pull || echo "no ledger yet, every pack counts as experimental"
       - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
         run: |
           node dist/src/cli.js pack check --all

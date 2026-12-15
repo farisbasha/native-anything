@@ -10,9 +10,9 @@
     "examples/api-realworld/results/gin-vs-flask/parity-report.v0.json": "954fe5ddb739a784",
     "docs/trust/selftest.json": "8f66fb1e8df46142",
     "packs/react-web-to-expo/proof/README.md": "274e66537bcc0903",
-    "packs/expo-to-swiftui/pack.yaml": "cb10952271da2139",
-    "packs/expo-to-compose/pack.yaml": "ee093979c534f92f",
-    "packs/react-web-to-expo/pack.yaml": "d120e894bc397f90",
+    "packs/expo-to-swiftui/pack.yaml": "bea96c9c6244e943",
+    "packs/expo-to-compose/pack.yaml": "c6d74a4727992f94",
+    "packs/react-web-to-expo/pack.yaml": "3702ca4c51a2ed3e",
     "brand/tech/allowlist.json": "80d514a18344bdab",
     "brand/posters/og-pages.json": "109c899305a57dc3"
   }

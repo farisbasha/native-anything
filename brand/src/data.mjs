@@ -58,7 +58,8 @@ function selftest() {
 function packInfo(id) {
   const y = fs.readFileSync(R('packs', id, 'pack.yaml'), 'utf8');
   const g = (re) => (y.match(re) ?? [])[1]?.trim();
-  return { id, title: g(/^title: (.+)$/m), status: g(/^status: (\w+)/m) ?? 'experimental', // the brand kit is standalone: no ledger here, these three packs are experimental fromFw: g(/^from:\n\s+framework: (.+)$/m), toFw: g(/^to:\n\s+framework: (.+)$/m), mode: g(/^mode: (.+)$/m) };
+  // The brand kit is standalone (no ledger here): these three packs are experimental, so that is the default.
+  return { id, title: g(/^title: (.+)$/m), status: g(/^status: (\w+)/m) ?? 'experimental', fromFw: g(/^from:\n\s+framework: (.+)$/m), toFw: g(/^to:\n\s+framework: (.+)$/m), mode: g(/^mode: (.+)$/m) };
 }
 
 export function loadData() {
