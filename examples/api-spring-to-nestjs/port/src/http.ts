@@ -52,6 +52,17 @@ function mediaTypeOf(header: string | undefined): { type: string; subtype: strin
 const isJsonType = (mt: { type: string; subtype: string }): boolean =>
   mt.type === 'application' && (mt.subtype === 'json' || /^.+\+json$/.test(mt.subtype));
 
+const NOT_ALLOWED = /[\p{Cc}\p{Cn}]/u;
+
+/**
+ * For a form POST, Spring's `ServletServerHttpRequest.getBody()` rebuilds the body from the request parameters, and
+ * Spring Security's StrictHttpFirewall refuses parameter names and values with control or unassigned characters: a JSON
+ * body sent as a form has a newline in its first "name", so the original answers 500 (RequestRejectedException).
+ */
+function rejectUnprintableFormFields(raw: Buffer): void {
+  for (const [k, v] of new URLSearchParams(raw.toString('utf8'))) if (NOT_ALLOWED.test(k) || NOT_ALLOWED.test(v)) throw bootError(500);
+}
+
 function coerceString(v: unknown): string | null {
   if (v === null) return null;
   if (typeof v === 'string') return v;
@@ -70,6 +81,8 @@ export function readBean(req: Request, root: string, fields: Record<string, Fiel
     if (raw.length === 0) throw badRequest();
     throw new HttpFail(415, undefined, { accept: 'application/json, application/*+json' });
   }
+  if (mt && mt.type === 'application' && mt.subtype === 'x-www-form-urlencoded' && req.method === 'POST')
+    rejectUnprintableFormFields(raw);
   if (mt === null || !isJsonType(mt)) throw new HttpFail(415, undefined, { accept: 'application/json, application/*+json' });
   if (raw.length === 0) throw badRequest();
   let doc: unknown;
