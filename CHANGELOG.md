@@ -36,14 +36,10 @@
   night mode / font scale / demo mode set and restored. Compose profile and Release-APK build profile for
   Expo apps. Docs: `docs/android.md`.
 - **`expo-to-compose` pack (experimental)** and the Streakly port to Jetpack Compose (`examples/streakly-compose`),
-  measured on a Samsung Galaxy A22 5G: 5 of 5 screens pass (ink 98.6 to 99.9%), the original compared with itself
-  scores 100%. Three Kotlin helpers close the gap that a first version left at 85 to 97%:
-  `RNView` (`snippets/RNLayout.kt`: Yoga's float layout and pixel snapping, text offsets rounded down, margins, flex,
-  shrink, wrap, scroll), `RNText` (`snippets/RNText.kt`: React Native's own `StaticLayout` text path with its paint
-  flags and line-height span) and `RNTextInput` (a platform `EditText`). The earlier root-density and padding nudges
-  are removed. Layout rules and evidence: `packs/expo-to-compose/mappings/layout-rules.md`. Driver additions that
-  came from the port: system bar heights from `dumpsys window`, pages covered by a front-most page dropped from the
-  frame check, on-device noise floor.
+  measured on a Samsung Galaxy A22 5G: 0 of 5 screens pass (ink 84.96 to 97.57%, Today is "close"), the original
+  compared with itself scores 100%. Layout rules from the runs: RN's rounded font size and line box, pixel-snapping
+  drift, Pressable labels, field labels, minimum touch target. Driver additions that came from it: system bar
+  heights from `dumpsys window`, pages covered by a front-most page dropped from the frame check, on-device noise floor.
 - `rwa report both <ios-dir> <android-dir>`: the both-natives board (one app, SwiftUI and Compose, each measured
   on its own platform). The HTML board labels follow the platform.
 - **Docs: how the judge is tested** (`docs/trust.md`) and a README "Trust card" section with the real catch rate,
