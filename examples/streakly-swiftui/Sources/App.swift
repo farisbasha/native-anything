@@ -36,6 +36,18 @@ final class Router {
     func push(_ r: Route) { path.append(r) }
 }
 
+/// `useTheme()` in the original: `Colors[useColorScheme() === 'dark' ? 'dark' : 'light']`, following the system appearance.
+private struct SystemTheme: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content.environment(\.theme, scheme == .dark ? .dark : .light)
+    }
+}
+
+extension View {
+    func themedBySystem() -> some View { modifier(SystemTheme()) }
+}
+
 @main
 struct StreaklyNativeApp: App {
     @State private var store = HabitStore()
@@ -58,7 +70,7 @@ struct StreaklyNativeApp: App {
             }
             .environment(store)
             .environment(router)
-            .environment(\.theme, .light)
+            .themedBySystem()
             .onOpenURL { router.open($0.absoluteString) }
         }
     }
