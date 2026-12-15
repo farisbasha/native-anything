@@ -23,6 +23,8 @@ export interface ParityOptions {
   failOn?: FailOn;
   /** Write files to cfg.outDir. */
   write?: boolean;
+  /** Overrides the report's `direction` (upgrade parity names the framework and both versions). */
+  direction?: { from: { framework: string; version?: string }; to: { framework: string; version?: string } };
 }
 
 export interface ParityOutcome {
@@ -154,6 +156,8 @@ export async function runApiParity(
   const { report, agent } = buildReports(
     { cfg, corpus, runs, response, effects, db, matrix, findings, unusedWaivers: unused, warnings },
     opts.toolVersion,
+    new Date(),
+    opts.direction,
   );
   const errs = validateParityReport(report);
   if (errs.length)

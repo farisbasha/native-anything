@@ -1,0 +1,9 @@
+{
+  "task": "realworld-gin-to-express",
+  "agent": {
+    "kind": "baseline",
+    "name": "noop",
+    "version": "1",
+    "note": "Scripted: 404 for every request. No model, no port."
+  }
+}

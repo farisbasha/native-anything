@@ -49,6 +49,8 @@ import {
 } from './modes/app/run-android.js';
 import { selftestCommand } from './modes/app/selftest/cmd.js';
 import { webCommand } from './modes/app/web-cli.js';
+import { BENCH_HELP, benchCommand } from './modes/bench/cmd.js';
+import { loadUpgradeConfig, type UpgradeInfo } from './modes/upgrade/config.js';
 
 const VERSION = '0.2.0-alpha.1';
 
@@ -73,6 +75,10 @@ Usage
   rwa parity --noise-floor [screen...|--all]
                 [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
                                               derive per-mode thresholds; --offline uses recorded captures only
+  rwa upgrade [--config <file>] [--out <dir>] [--fail-on high|medium|low|none] [--plan]
+                                          upgrade parity (alpha, API): the same service before and after a
+                                          framework upgrade, OLD = before, NEW = after (rewrite-anything.upgrade.json)
+${BENCH_HELP}
   rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>] [--docs a.md,b.md]
                                           plant ~27 defects in recorded captures, report the judge's catch rate
                                           (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
@@ -160,6 +166,20 @@ async function main(argv: string[]): Promise<number> {
       'noise-runs': { type: 'string' },
       plan: { type: 'boolean' },
       'noise-floor': { type: 'boolean' },
+      bench: { type: 'string' },
+      task: { type: 'string' },
+      submission: { type: 'string' },
+      seed: { type: 'string' },
+      'seed-file': { type: 'string' },
+      round: { type: 'string' },
+      trust: { type: 'string' },
+      result: { type: 'string' },
+      cache: { type: 'string' },
+      results: { type: 'string' },
+      'keep-report': { type: 'boolean' },
+      'skip-hidden': { type: 'boolean' },
+      'ref-port': { type: 'string' },
+      'sub-port': { type: 'string' },
       noise: { type: 'string' },
       captures: { type: 'string' },
       offline: { type: 'boolean' },
@@ -271,6 +291,12 @@ async function main(argv: string[]): Promise<number> {
       }
       return 0;
     }
+
+    case 'bench':
+      return benchCommand(rest, values, VERSION);
+
+    case 'upgrade':
+      return apiParity(values, true);
 
     case 'selftest': {
       const fixture =
@@ -505,19 +531,28 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
-async function apiParity(values: {
-  config?: string;
-  out?: string;
-  json?: boolean;
-  'fail-on'?: string;
-  'no-probes'?: boolean;
-  'noise-runs'?: string;
-  plan?: boolean;
-}): Promise<number> {
+async function apiParity(
+  values: {
+    config?: string;
+    out?: string;
+    json?: boolean;
+    'fail-on'?: string;
+    'no-probes'?: boolean;
+    'noise-runs'?: string;
+    plan?: boolean;
+  },
+  upgradeMode = false,
+): Promise<number> {
   const failOn = (values['fail-on'] ?? 'low') as FailOn;
   if (!['high', 'medium', 'low', 'none'].includes(failOn))
     throw new Error('--fail-on must be high, medium, low or none');
-  const cfg = loadApiConfig(values.config);
+  let upgrade: UpgradeInfo | undefined;
+  let cfg: ReturnType<typeof loadApiConfig>;
+  if (upgradeMode) {
+    const u = loadUpgradeConfig(values.config);
+    cfg = u.cfg;
+    upgrade = u.upgrade;
+  } else cfg = loadApiConfig(values.config);
   if (values.out) cfg.outDir = path.resolve(values.out);
   if (values['no-probes']) cfg.probes.enabled = false;
   if (values['noise-runs'] !== undefined) {
@@ -542,7 +577,13 @@ async function apiParity(values: {
     console.log(JSON.stringify(plan, null, 2));
     return 0;
   }
-  const out = await runApiParity(cfg, { toolVersion: VERSION, failOn }, corpus);
+  const direction = upgrade
+    ? {
+        from: { framework: upgrade.framework, version: upgrade.from },
+        to: { framework: upgrade.framework, version: upgrade.to },
+      }
+    : undefined;
+  const out = await runApiParity(cfg, { toolVersion: VERSION, failOn, direction }, corpus);
   const real = out.findings
     .filter(counts)
     .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || a.id.localeCompare(b.id));
@@ -558,7 +599,7 @@ async function apiParity(values: {
   }
   const nf = out.report.noiseFloor as { status: string; differing?: number; total?: number };
   info(
-    `${s.verdict === 'pass' ? c.green('PARITY') : c.red('NOT AT PARITY')}: ${s.pass}/${s.total} items pass; ${sev('high')} high, ${sev('medium')} medium, ${sev('low')} low finding(s); noise floor ${nf.status === 'measured' ? `${nf.differing}/${nf.total} differ` : 'not measured'}`,
+    `${upgrade ? `${upgrade.framework} ${upgrade.from} -> ${upgrade.to}: ` : ''}${s.verdict === 'pass' ? c.green('PARITY') : c.red('NOT AT PARITY')}: ${s.pass}/${s.total} items pass; ${sev('high')} high, ${sev('medium')} medium, ${sev('low')} low finding(s); noise floor ${nf.status === 'measured' ? `${nf.differing}/${nf.total} differ` : 'not measured'}`,
   );
   for (const f of out.files.filter((x) => /report\.html|findings\.json|parity-report/.test(x)))
     info(`${c.green('wrote')} ${f}`);

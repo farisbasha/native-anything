@@ -62,6 +62,7 @@ export function buildReports(
   d: ApiParityData,
   toolVersion: string,
   now = new Date(),
+  direction?: { from: { framework: string; version?: string }; to: { framework: string; version?: string } },
 ): { report: Record<string, unknown>; agent: Record<string, unknown> } {
   const { cfg } = d;
   const oldRun = d.runs.find((r) => r.label === 'old');
@@ -155,7 +156,7 @@ export function buildReports(
     tool: { name: 'rewrite-anything', version: toolVersion },
     title: cfg.title,
     mode: 'api',
-    direction: { from: { framework: cfg.old.name }, to: { framework: cfg.new.name } },
+    direction: direction ?? { from: { framework: cfg.old.name }, to: { framework: cfg.new.name } },
     boundary: {
       unit: 'request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell',
       covers,

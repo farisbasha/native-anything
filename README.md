@@ -131,6 +131,23 @@ users stored by Express and Flask, Flask leaking emails, Express 500s). Not prov
 real server, side-effect capture against a real app (unit-tested only). Details and limits:
 [docs/api-mode.md](docs/api-mode.md).
 
+## Upgrade parity (alpha, API)
+
+`rwa upgrade` runs the same service before and after a framework upgrade through API mode (OLD = before, NEW = after) and
+puts both versions in the report. Proven on one toy service: Express 4.21.2 to 5.1.0, a bare `npm install express@5`
+passes 43 of 74 items (20 high, 27 medium findings: removed `req.param`, `req.body` undefined, `res.send(status, body)`,
+parser defaults), the migrated service passes 74 of 74, original against itself 0 of 74 differ
+([examples/upgrade-express](examples/upgrade-express), [docs/upgrade.md](docs/upgrade.md)). Not built: app-mode upgrades (Expo SDK, React Native).
+
+## ParityBench (v1, API tasks)
+
+`rwa bench` scores a port of a reference service on a visible suite and a hidden suite generated from a seed at scoring
+time, in Docker on Linux, with no model in the scorer. Two task cards (RealWorld Gin to Express and to FastAPI), a
+run manifest, a leaderboard JSON and a static page. The table today has two scripted baselines (a server answering 404
+to everything scores 2.4; an echo stub 3.3) and one run by the benchmark's author (96.9, the hidden suite found a Gin
+quirk the visible corpus misses). **No independent agent has been run yet**, the one seed used so far is public, and
+FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how leakage is limited and what is not.
+
 ## Roadmap (honest)
 
 | Area | Status |
@@ -282,6 +299,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)
 - [How the judge is tested](docs/trust.md): catch rate, noise floor, waiver audit, limits
+- [ParityBench](docs/parity-bench.md) and [upgrade parity](docs/upgrade.md)
 
 ## Legal
 
