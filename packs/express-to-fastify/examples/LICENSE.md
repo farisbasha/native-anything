@@ -1,6 +1,10 @@
 # Licence of the sample
 
-TODO(pack): name the sample, its author and its licence, and link the licence text. The sample must
-be this project's own reference or third-party code under a permissive licence (MIT, Apache-2.0,
-BSD, ISC, CC0, CC-BY). No copyleft. Read the licence of fonts, images and brand terms separately.
-Then set `examples.licence` and `examples.source` in `pack.yaml` to match.
+The original is [TonyMckes/conduit-realworld-example-app](https://github.com/TonyMckes/conduit-realworld-example-app)
+at commit `5e127d8569b300e0a21dc2c20ea680da4967b1aa`, MIT licence (the licence text is in that repository and in
+`examples/api-express-to-fastify/port/LICENSE-original`). It implements the RealWorld ("Conduit") API.
+
+The port in `examples/api-express-to-fastify/port` keeps the original's models, helpers and config files unchanged
+and rewrites the HTTP layer for Fastify. It is MIT licensed under the same terms. The RealWorld specification and
+its Bruno collection (gothinkster/realworld) have no clear licence; they are cloned at run time from a pinned commit
+and are not copied into this repository.

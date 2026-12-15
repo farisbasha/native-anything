@@ -133,13 +133,17 @@ jobs:
         env:
           FAIL_ON_INPUT: ${{ inputs.fail_on }}
           FAIL_ON_PROOF: ${{ matrix.proof.failOn }}
+          PROOF_ID: ${{ matrix.proof.id }}
+          JUDGE_REF: ${{ needs.plan.outputs.judge }}
+          PORT_REF: ${{ needs.plan.outputs.port }}
         run: |
           FAIL_ON=${FAIL_ON_INPUT:-$FAIL_ON_PROOF}
           REPORT="$RUNNER_TEMP/out/parity-report.v0.json"
           [ -f "$REPORT" ] || { echo "no report was written" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
           node dist/src/cli.js report validate "$REPORT"
-          node dist/src/cli.js ci check "$REPORT" --fail-on "${FAIL_ON:-any}" --out "$RUNNER_TEMP/comment.md" || echo "failed=1" >> "$GITHUB_OUTPUT"
-          { echo "### ${{ matrix.proof.id }} (judge ${{ needs.plan.outputs.judge }}, port ${{ needs.plan.outputs.port }})"; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
+          node dist/src/cli.js ci check "$REPORT" --fail-on none --out "$RUNNER_TEMP/comment.md" || true
+          { echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})"; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
+          node scripts/api-proof/verdict.mjs "$REPORT" "$RUNNER_TEMP/out/findings.json" "${FAIL_ON:-any}" || echo "failed=1" >> "$GITHUB_OUTPUT"
       - name: Compare with the committed report
         if: always()
         run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/parity-report.v0.json" "$RUNNER_TEMP/out/parity-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}

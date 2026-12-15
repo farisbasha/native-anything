@@ -2,15 +2,15 @@
 # Run `rwa pack check packs/express-to-fastify` after every change. Every TODO(pack) is a warning until you remove it.
 schema_version: 0
 id: express-to-fastify
-title: Express to Fastify   # TODO(pack): use the real product names
+title: Express to Fastify
 mode: api
 from:
   framework: express
-  tested_versions: ["TODO(pack): the exact version you tested, for example 'Framework 5.2'"]
+  tested_versions: ["Express 5.2", "Sequelize 6.37", "Node 22", "Postgres 17"]
 to:
   framework: fastify
-  tested_versions: ["TODO(pack): the exact version you tested"]
-profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+  tested_versions: ["Fastify 5.x", "Node 22", "Sequelize 6.37", "Postgres 17"]
+profiles: []
 status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
@@ -21,11 +21,13 @@ entry:
   agents_snippet: AGENTS.md
   poster: poster.json
 examples:
-  licence: NOASSERTION   # TODO(pack): SPDX id of the sample (MIT, Apache-2.0 ...). No copyleft.
-  source: TODO(pack) URL of the sample, or "this repository"
+  licence: MIT
+  source: https://github.com/TonyMckes/conduit-realworld-example-app
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
+  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
 proof:
   # report: proof/parity-report.v0.json   # TODO(pack): add once `rwa report validate` accepts your report
   reproduced_in_ci: false

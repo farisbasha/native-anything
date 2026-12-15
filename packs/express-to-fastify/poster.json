@@ -1,6 +1,6 @@
 {
   "title": "Express to Fastify",
-  "subtitle": "TODO(pack): one line, what this pack proves",
+  "subtitle": "Same API, same rows: a Fastify port proven against the Express original in hosted CI",
   "from": { "label": "Express" },
   "to": { "label": "Fastify" },
   "status": "experimental"

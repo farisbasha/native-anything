@@ -1,7 +1,8 @@
 # Per unit
 
-- Read the original unit and everything it calls.
-- Port the logic (formatters, derived values), not only the look.
-- Run the check for this unit and fix one cause per iteration.
+- Read the original handler and everything it calls, including middleware and model hooks.
+- Port the handler with the statements in the same order.
+- Run `rwa parity api` and fix one cause per run.
 - Note every rule you used in `MAPPING.md`.
-- TODO(pack): add the steps that are specific to this pair.
+- Check the database table the endpoint writes: rows equal on both sides.
+- Check the access matrix row of the endpoint: no door opened.

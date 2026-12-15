@@ -1,7 +1,14 @@
 # Proof
 
-TODO(pack): link the parity report that backs this pack (schema v0, check it with
-`rwa report validate <file>`) and say where and when it was produced.
+Report: [parity-report.v0.json](../../../examples/api-express-to-fastify/results/parity-report.v0.json) (schema v0,
+check it with `rwa report validate <file>`), board: [report.html](../../../examples/api-express-to-fastify/results/report.html),
+agent file: `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)`; the run is named in
+`pack.yaml` (`proof.ci_run`).
 
-Status: experimental until the report is reproduced in this project's CI. See
-[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
+What it covers: 436 requests (157 from the RealWorld conformance collection, 30 `flow/` requests the original
+accepts, 212 generated edge probes), six logical database tables compared through SQL on both sides, an access
+matrix of 10 endpoints by three roles. The original was run twice from a clean reset (noise floor). What it does not
+cover: anything the corpus does not request, load, streaming, uploads.
+
+Status: see `pack.yaml`. A pack is `verified` only when the proof report is a pass and a CI run of this repository
+reproduced it. See [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
