@@ -14,6 +14,7 @@ import { Adb, type DeviceState } from './drivers/android/adb.js';
 import { captureScreen } from './drivers/android/capture.js';
 import { extractAndroidElements, parseUiDump, systemInsets } from './drivers/android/uidump.js';
 import { buildCompose } from './profiles/compose/build.js';
+import { buildFlutter } from './profiles/flutter/build.js';
 import { buildOriginalAndroid } from './profiles/rn-expo/build-android.js';
 import { printRecord, today } from './run.js';
 
@@ -91,9 +92,11 @@ export async function ensureOriginalAndroid(s: AndroidSession, force = false): P
   await adb.install(resolvePath(cfg, cfg.original.app));
 }
 
-/** Builds the original Release APK (see profiles/rn-expo/build-android.ts) and installs it. */
+/** Builds the original Release APK (profiles/rn-expo/build-android.ts, or profiles/flutter/build.ts when `original.project` holds a pubspec.yaml) and installs it. */
 export async function buildOriginalAndroidApp(s: AndroidSession): Promise<void> {
-  const r = await buildOriginalAndroid(s.cfg);
+  const isFlutter =
+    !!s.cfg.original.project && fs.existsSync(path.join(resolvePath(s.cfg, s.cfg.original.project), 'pubspec.yaml'));
+  const r = isFlutter ? await buildFlutter(s.cfg, 'original') : await buildOriginalAndroid(s.cfg);
   if (!r.ok) throw new Error(`original build failed after ${r.seconds}s:\n${r.log.slice(-3000)}`);
   info(`original built in ${r.seconds}s: ${r.apk}`);
   s.cfg.original.app = r.apk;

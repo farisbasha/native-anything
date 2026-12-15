@@ -4,6 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { assess } from './core/assess/assess.js';
+import { detectProject } from './core/assess/detect.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
 import { badgeCommand, ciCommand } from './core/ci/cmd.js';
 import { loadConfig, screenByName } from './core/config.js';
@@ -25,6 +26,11 @@ import { shutdown } from './modes/app/drivers/ios/simctl.js';
 import { applyNoiseFloor, noiseFloorForReport, readNoiseFloor } from './modes/app/noise.js';
 import { noiseFloorAndroid } from './modes/app/noise-android.js';
 import { noiseFloorCommand } from './modes/app/noise-cmd.js';
+import { renderMarkdown as renderFlutterMarkdown } from './modes/app/profiles/flutter/inventory/render.js';
+import {
+  scanFlutter,
+  starterConfig as flutterStarterConfig,
+} from './modes/app/profiles/flutter/inventory/scan.js';
 import { renderMarkdown } from './modes/app/profiles/rn-expo/inventory/render.js';
 import { scanProject, starterConfig } from './modes/app/profiles/rn-expo/inventory/scan.js';
 import {
@@ -204,6 +210,27 @@ async function main(argv: string[]): Promise<number> {
 
     case 'inventory': {
       const dir = path.resolve(rest[0] ?? '.');
+      const det = detectProject(dir).detection;
+      if (det.kind === 'flutter') {
+        const fdir = det.dir === '.' ? dir : path.join(dir, det.dir);
+        const finv = scanFlutter(fdir);
+        const fout = path.resolve(values.out ?? path.join(fdir, '.nativeany'));
+        fs.mkdirSync(fout, { recursive: true });
+        fs.writeFileSync(path.join(fout, 'inventory.json'), `${JSON.stringify(finv, null, 2)}\n`);
+        fs.writeFileSync(path.join(fout, 'inventory.md'), renderFlutterMarkdown(finv));
+        if (values.init) {
+          const f = path.join(process.cwd(), 'nativeany.config.json');
+          if (fs.existsSync(f)) info(c.yellow(`kept existing ${f}`));
+          else {
+            fs.writeFileSync(f, `${JSON.stringify(flutterStarterConfig(finv, fdir, process.cwd()), null, 2)}\n`);
+            info(`wrote ${f}`);
+          }
+        }
+        if (values.json) console.log(JSON.stringify(finv, null, 2));
+        else console.log(renderFlutterMarkdown(finv));
+        info(c.dim(`wrote ${path.join(fout, 'inventory.json')} and inventory.md`));
+        return 0;
+      }
       const inv = scanProject(dir);
       const out = path.resolve(values.out ?? path.join(dir, '.nativeany'));
       fs.mkdirSync(out, { recursive: true });

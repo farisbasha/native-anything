@@ -4,6 +4,7 @@
         android:label="Streakly Flutter"
         android:name="${applicationName}"
         android:allowBackup="false"
+        android:debuggable="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

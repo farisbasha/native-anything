@@ -15,17 +15,8 @@ if [ -n "${FLUTTER_BUILD_HOST:-}" ]; then
 fi
 [ -d android ] || flutter create --platforms=android --org dev.nativeanything --project-name streakly_flutter --no-overwrite . >/dev/null
 cp -R android-overlay/. android/
-# debuggable Release: lets the seed hook write app data through `adb shell run-as` (same trick as the Compose port)
-mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
-cat > "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/rwa-debuggable.gradle" <<'GRADLE'
-allprojects {
-    afterEvaluate { p ->
-        if (p.plugins.hasPlugin("com.android.application")) {
-            p.android.buildTypes.release.debuggable = true
-        }
-    }
-}
-GRADLE
+# (the manifest overlay sets android:debuggable="true": the seed hook writes app data through `adb shell run-as`;
+#  a Gradle init script that flips the release build type makes Flutter build in debug mode, so do not use one)
 flutter pub get
 rm -rf test   # the generated sample test is for a different app
 flutter analyze --no-fatal-infos --no-fatal-warnings
