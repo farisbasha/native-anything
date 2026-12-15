@@ -36,7 +36,8 @@ struct SyncDot: View {
 
 struct Hairline: View {
     var color: Color
-    var body: some View { color.frame(height: 1.0 / 3) }
+    var width: CGFloat = 1.0 / 3   // StyleSheet.hairlineWidth; pass 1 for `borderWidth: 1`
+    var body: some View { color.frame(height: width) }
 }
 
 /// Rounded bordered surface (the `card` style used all over the original).

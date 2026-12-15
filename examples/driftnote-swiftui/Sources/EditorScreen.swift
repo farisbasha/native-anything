@@ -51,8 +51,8 @@ struct EditorScreen: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16).frame(height: 56)
-                Hairline(color: theme.surfaceBorder)
+                .padding(.horizontal, 16).frame(height: 56 - 1)
+                Hairline(color: theme.surfaceBorder, width: 1)
             }
             .background(theme.surface)
             ScrollView {

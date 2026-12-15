@@ -72,7 +72,7 @@ struct NotesScreen: View {
                         }
                     }
                     .padding(.horizontal, 20).padding(.vertical, 14)
-                    Hairline(color: theme.surfaceBorder)
+                    Hairline(color: theme.surfaceBorder, width: 1)
                 }
                 .background(theme.surface)
                 ScrollView {
