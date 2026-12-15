@@ -1,7 +1,7 @@
 {
   "name": "rewrite-anything",
   "description": "Port an app or backend with your agent and prove it still behaves the same: rwa-loop skill, one skill per pack, MCP server.",
-  "version": "0.3.0-alpha.1",
+  "version": "0.3.0-alpha.2",
   "author": {
     "name": "Faris Basha"
   },

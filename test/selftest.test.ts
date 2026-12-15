@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { before, describe, it } from 'node:test';
 
+import { VERSION } from '../src/cli-help.js';
 import { DEFAULT_THRESHOLDS } from '../src/core/scoring.js';
 import { createImage, fillRect } from '../src/core/util/png.js';
 import { loadNoiseFloor, selftestProblems } from '../src/modes/app/selftest/cmd.js';
@@ -27,7 +28,7 @@ describe('selftest: recorded Streakly captures', () => {
   let result: SelftestResult;
   before(() => {
     fx = loadFixture(fixtureDir);
-    result = runSelftest(fx, '0.2.0-alpha.1', loadNoiseFloor(fixtureDir));
+    result = runSelftest(fx, VERSION, loadNoiseFloor(fixtureDir));
   });
 
   it('re-judging the recorded final pairs reproduces the recorded verdicts and numbers exactly', () => {
