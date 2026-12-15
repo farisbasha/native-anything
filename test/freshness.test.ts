@@ -8,9 +8,9 @@ import { freshness } from '../src/core/ledger/freshness.js';
 import { loadLedger } from '../src/core/ledger/ledger.js';
 import { buildCatalog, renderCatalog } from '../src/core/packs/catalog.js';
 import { checkPack } from '../src/core/packs/check.js';
+import { scaffoldPack } from '../src/core/packs/scaffold.js';
 import { writeEntry } from './helpers/ledger.js';
 import { goldReport, makePack, repo, tmpRoot } from './helpers/pack.js';
-import { scaffoldPack } from '../src/core/packs/scaffold.js';
 
 const issues = (await import(pathToFileURL(path.join(repo, 'scripts/proof-issues.mjs')).href)) as {
   ARCHIVED_DAYS: number;
@@ -18,8 +18,8 @@ const issues = (await import(pathToFileURL(path.join(repo, 'scripts/proof-issues
   // biome-ignore lint/suspicious/noExplicitAny: the script is plain JavaScript
   decide: (entries: any[], open: Map<string, number>) => any[];
   maintainersOf: (text: string) => string[];
-  // biome-ignore lint/suspicious/noExplicitAny: the script is plain JavaScript
   sweep: (
+    // biome-ignore lint/suspicious/noExplicitAny: the script is plain JavaScript
     issues: any[],
     existing: Set<string>,
     now: Date,

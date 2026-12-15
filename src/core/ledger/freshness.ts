@@ -1,4 +1,4 @@
-import { type Ledger, type LedgerEntry, type StackVersion } from './ledger.js';
+import type { Ledger, LedgerEntry, StackVersion } from './ledger.js';
 
 /** Days after which a proof counts as old, and the quiet times that flag a pack. */
 export const STALE_DAYS = 120;

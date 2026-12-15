@@ -180,7 +180,7 @@ export function loadLedger(root: string): Ledger {
       try {
         const m = JSON.parse(fs.readFileSync(f, 'utf8')) as Marker;
         if (typeof m.since === 'string' && !Number.isNaN(Date.parse(m.since)))
-          (markers[pack.name] ??= {})[k] = m;
+          markers[pack.name] = { ...markers[pack.name], [k]: m };
       } catch {
         skipped.push({ key: `${pack.name}/${k}.json`, reason: 'not JSON' });
       }
