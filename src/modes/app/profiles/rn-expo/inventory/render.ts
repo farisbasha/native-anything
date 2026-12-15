@@ -15,7 +15,9 @@ function routeRow(r: RouteInfo): string[] {
   return [
     code(r.route),
     code(r.file),
-    r.dynamic.length ? r.dynamic.join(', ') : '-',
+    [...r.dynamic, ...r.query.map((q) => (q.endsWith('?') ? `?${q.slice(0, -1)} (optional)` : `?${q}`))].join(
+      ', ',
+    ) || '-',
     where ? esc(where) : '-',
     `${r.difficulty}/5`,
     r.needsFixture ? 'yes' : 'no',

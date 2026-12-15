@@ -8,6 +8,7 @@ import {
   parseImports,
   parseJsonLoose,
   parseLiteral,
+  queryParamsOf,
   scanProject,
   screenSlug,
   starterConfig,
@@ -211,4 +212,13 @@ test('helpers: loose json, imports, literals, slugs, module table', () => {
   assert.equal(lookupModule('react-native-track-player')?.effort, 'hard');
   assert.equal(lookupModule('@notifee/react-native')?.effort, 'medium');
   assert.equal(lookupModule('left-pad'), undefined);
+});
+
+test('expo-router: query parameters read through useLocalSearchParams', () => {
+  assert.deepEqual(queryParamsOf('const params = useLocalSearchParams<{ id?: string; mode: string }>();'), [
+    'id?',
+    'mode',
+  ]);
+  assert.deepEqual(queryParamsOf('const { id, tab } = useLocalSearchParams();'), ['id', 'tab']);
+  assert.deepEqual(queryParamsOf('const router = useRouter();'), []);
 });

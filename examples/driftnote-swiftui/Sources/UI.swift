@@ -1,0 +1,87 @@
+import SwiftUI
+import UIKit
+
+// Shared pieces: RN-style Text, cards, dots, the bottom tab bar (expo-router Tabs).
+
+/// `<Text style={{ fontSize, fontWeight, letterSpacing, lineHeight }}>`
+struct Txt: View {
+    let text: String
+    var size: CGFloat = 14
+    var weight: UIFont.Weight = .regular
+    var color: Color
+    var kerning: CGFloat = 0
+    var lineHeight: CGFloat? = nil
+    var lines = 0
+    var align: NSTextAlignment = .natural
+    var fill = false   // flex: 1 (take the remaining width) instead of the intrinsic width
+
+    var body: some View {
+        let t = RNText(text: text, font: rnFont(size, weight), color: UIColor(color), alignment: align,
+                       lineHeight: lineHeight, kerning: kerning, numberOfLines: lines)
+        if fill { t.frame(maxWidth: .infinity, alignment: .leading) } else { t.fixedSize(horizontal: lines != 0 || true, vertical: true) }
+    }
+}
+
+/// `SyncDot`: a coloured circle with marginRight 6 (RN style).
+struct SyncDot: View {
+    @Environment(\.theme) private var theme
+    var isSynced: Bool
+    var isOnline = true
+    var size: CGFloat = 8
+    var body: some View {
+        let c = !isOnline ? theme.offline : (!isSynced ? theme.pending : theme.synced)
+        Circle().fill(c).frame(width: size, height: size).padding(.trailing, 6)
+    }
+}
+
+struct Hairline: View {
+    var color: Color
+    var body: some View { color.frame(height: 1.0 / 3) }
+}
+
+/// Rounded bordered surface (the `card` style used all over the original).
+struct CardBox<Content: View>: View {
+    @Environment(\.theme) private var theme
+    var radius: CGFloat = 14
+    var padding: CGFloat = 16
+    var fill: Color? = nil
+    var border: Color? = nil
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .padding(padding)
+            .background(fill ?? theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(border ?? theme.surfaceBorder, lineWidth: 1))
+    }
+}
+
+enum TabId: String, CaseIterable { case notes, search, sync, settings }
+
+/// `(tabs)/_layout.tsx`: bottom tabs, height 60, paddingTop 6, paddingBottom 8, 12 pt semibold labels.
+struct TabBar: View {
+    @Environment(\.theme) private var theme
+    var active: TabId
+    private let items: [(TabId, String, String)] = [
+        (.notes, "Notes", "file-text"), (.search, "Search", "search"),
+        (.sync, "Sync", "refresh-cw"), (.settings, "Settings", "settings"),
+    ]
+    var body: some View {
+        VStack(spacing: 0) {
+            Hairline(color: theme.surfaceBorder)
+            HStack(spacing: 0) {
+                ForEach(items, id: \.0) { id, label, icon in
+                    let c = id == active ? theme.accent : theme.textMuted
+                    VStack(spacing: 0) {
+                        Feather(name: icon, size: 20, color: c)
+                        Txt(text: label, size: 12, weight: .semibold, color: c)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 60 - 1.0 / 3, alignment: .top)
+            .padding(.top, 6)
+        }
+        .background(theme.surface)
+    }
+}
