@@ -1,9 +1,14 @@
 import { BENCH_HELP } from './modes/bench/cmd.js';
 
-export const VERSION = '0.2.0-alpha.1';
+import { readFileSync } from 'node:fs';
+
+/** The package version, read from package.json so --version and help never go stale. */
+export const VERSION: string = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+).version;
 
 export const HELP = `rewrite-anything ${VERSION} (alias: rwa, nativeany): rewrite an app with any agent, then prove it still works the same.
-App mode today: React Native / Expo to SwiftUI, one verified screen at a time (pre-release).
+App mode (iOS, Android, web), API mode, upgrade checks and ParityBench (pre-release).
 
 Usage
   rwa assess [dir] [--json|--md] [--svg <file>]
