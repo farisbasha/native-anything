@@ -12,6 +12,7 @@ computed by `rwa pack check`, not taken on trust:
 
 | Pack | Mode | Status | Maintainers | Tested versions | Proof |
 | --- | --- | --- | --- | --- | --- |
+| [expo-to-compose](packs/expo-to-compose) | app | experimental | [@farisbasha](https://github.com/farisbasha) | react-native-expo: Expo SDK 58, React Native 0.88, Expo Router; jetpack-compose: Compose BOM 2024.12.01, Android 13, AGP 8.7.2, Kotlin 2.1.20 | [report](examples/streakly-compose/parity/parity-report.v0.json), not reproduced in CI |
 | [expo-to-swiftui](packs/expo-to-swiftui) | app | experimental | [@farisbasha](https://github.com/farisbasha) | react-native-expo: Expo SDK 58, React Native 0.88, Expo Router; swiftui: iOS 26.4, Xcode 26.4 | [report](examples/streakly-swiftui/parity/parity-report.v0.json), not reproduced in CI |
 | [react-web-to-expo](packs/react-web-to-expo) | app | experimental | [@farisbasha](https://github.com/farisbasha) | react-web: React 18.3, Vite 6, headless Chrome 158 (mobile emulation); expo: Expo SDK 58, React Native 0.88, Expo Go 58.0.7 (development bundle), Android 13 | none yet |
 

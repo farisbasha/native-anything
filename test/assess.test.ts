@@ -70,10 +70,13 @@ describe('assess: counts and estimates', () => {
     );
     assert.ok(r.effort[1].hoursHigh > r.effort[0].hoursHigh, 'compose costs more than swiftui');
     assert.deepEqual(r.effort[0].pack, { id: 'expo-to-swiftui', status: 'experimental' });
-    assert.equal(r.effort[1].pack, undefined);
+    assert.deepEqual(r.effort[1].pack, { id: 'expo-to-compose', status: 'experimental' });
     assert.deepEqual(
       r.packs.map((p) => [p.id, p.shipped]),
-      [['expo-to-swiftui', false]],
+      [
+        ['expo-to-compose', false],
+        ['expo-to-swiftui', false],
+      ],
     );
     assert.match(r.effortNote, /Rough hands-on hours/);
   });

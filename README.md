@@ -38,6 +38,12 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
 - **App mode, iOS: React Native / Expo to SwiftUI.** Open the same route in the original and in
   the SwiftUI app on one simulator and compare them: pixel "ink" match, solid diff clusters with
   the offset that would fix them, element frames from the accessibility tree. Then draw a board.
+- **App mode, Android (alpha): React Native / Expo to Jetpack Compose, on a real device over adb.** Same loop and
+  thresholds as iOS; measured on one phone with the Streakly sample: 0 of 5 screens pass, Today is close
+  (97.6% ink), the rest sit at 85 to 96% ([example](examples/streakly-compose), [docs/android.md](docs/android.md)).
+  Emulators are untested.
+- **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
+  each measured on its own platform against the original running there.
 - **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
   Codex, Cursor and others: the method, layout rules learned from real parity runs, Swift helpers.
 - **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
@@ -104,7 +110,7 @@ real server, side-effect capture against a real app (unit-tested only). Details 
 | App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
 | Parity report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | next |
-| Android emulator driver, Jetpack Compose profile | planned |
+| Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, no screen at parity yet; emulator and CI not done |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
 | API mode (HTTP corpus replay against old and new backend) | planned, gated on a feasibility spike |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |

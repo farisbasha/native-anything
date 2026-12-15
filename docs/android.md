@@ -4,8 +4,10 @@
 open one screen in each, capture, diff pixels (ink match), compare element frames. Set
 `"platform": "android"` in the config.
 
-Status: the driver ran on one device (Samsung Galaxy A22, Android 13, One UI). Emulators are not
-tested yet. Pack: [`packs/expo-to-compose`](../packs/expo-to-compose) (experimental).
+Status: the driver ran on one device (Samsung Galaxy A22 5G, Android 13, One UI): install, seed, capture, frames,
+noise floor, report and restore all ran through the CLI. Emulators are not tested yet. Pack:
+[`packs/expo-to-compose`](../packs/expo-to-compose) (experimental). Sample result: [examples/streakly-compose](../examples/streakly-compose)
+(0 of 5 screens pass, Today close).
 
 ## Requirements
 
@@ -49,6 +51,14 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 | capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
 | device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
+
+## Frames
+
+Elements are labelled nodes (content description, else text) in dp. An RN Pressable is one element whose label
+joins its child texts with ", "; give the Compose clickable the same `contentDescription`. A page kept mounted
+under a transparent-modal page is dropped when an earlier (front-most) full-screen sibling covers it
+(heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
+from `dumpsys window`.
 
 ## Known limits
 
