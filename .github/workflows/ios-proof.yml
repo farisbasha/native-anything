@@ -41,10 +41,17 @@ on:
   pull_request:
     paths:
       - '.github/workflows/ios-proof.yml'
-      - 'examples/streakly-swiftui/**'
-      - 'packs/expo-to-swiftui/**'
+      - 'examples/streakly-swiftui/**/*.swift'
+      - 'examples/streakly-swiftui/*.config.json'
+      - 'packs/expo-to-swiftui/snippets/**'
       - 'src/modes/app/drivers/ios/**'
       - 'scripts/compare-reports.mjs'
+
+# Hosted macOS slots are scarce: a newer push to the same pull request cancels the older run, and a
+# pull request only runs this when the pack's Swift sources or the iOS driver change (not docs or pack.yaml).
+concurrency:
+  group: ios-proof-${{ github.event_name }}-${{ github.ref }}-${{ inputs.config }}-${{ inputs.appearance }}-${{ inputs.screens }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CONFIG: ${{ inputs.config || 'examples/streakly-swiftui/nativeany.config.json' }}
