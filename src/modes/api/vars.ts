@@ -17,7 +17,7 @@ export function findVars(text: string | undefined): string[] {
   return [...out];
 }
 
-function escape(value: string, mode: SubstMode): string {
+function esc(value: string, mode: SubstMode): string {
   if (mode === 'url') return encodeURIComponent(value);
   if (mode === 'json') return JSON.stringify(value).slice(1, -1);
   return value;
@@ -36,7 +36,7 @@ export function substitute(
       unresolved.add(name);
       return `UNSET_${name}`;
     }
-    return escape(v, mode);
+    return esc(v, mode);
   });
   return { text: out, unresolved: [...unresolved] };
 }
