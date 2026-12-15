@@ -20,7 +20,7 @@ What is under which licence, and what is not. Plain statements, not legal advice
 - Samples must be permissive (MIT, Apache-2.0, BSD, ISC, CC0, CC-BY). No copyleft and no non-commercial material.
   `rwa pack check` enforces this for packs. For `examples/` it is a review rule today, to be checked mechanically later.
 - Framework and company names appear as **text only**. No third-party logos, in packs, posters or docs (`rwa pack check`
-  fails a poster that names a brand icon).
+  warns when a poster names a brand icon, colours or a badge).
 - Never commit screenshots or recordings of private apps.
 - A new runtime dependency needs a core maintainer's approval and a licence check.
 
