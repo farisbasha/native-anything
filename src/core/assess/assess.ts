@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { scanFlutter } from '../../modes/app/profiles/flutter/inventory/scan.js';
 import { scanProject } from '../../modes/app/profiles/rn-expo/inventory/scan.js';
 import { loadPackIndex, type PackIndexEntry, REPO_URL } from '../packs/catalog.js';
 import { detectProject, readJson, readText, SKIP_DIRS, type SourceKind } from './detect.js';
@@ -252,6 +253,14 @@ function assessRn(abs: string, packs: PackIndexEntry[]): Partial_ {
       packs,
       'expo-to-compose',
     ),
+    estimate(
+      'flutter',
+      'Flutter (Android first)',
+      base * 1.3,
+      [...basis, '+30%: one measured port (Streakly), no per-package table for Flutter yet'],
+      packs,
+      'expo-to-flutter',
+    ),
   ];
   if (inv.routes.length === 0)
     notes.push('No routes found: is this the folder with app.json and the router?');
@@ -272,6 +281,67 @@ function assessRn(abs: string, packs: PackIndexEntry[]): Partial_ {
       'rwa inventory . --init     (routes, deep links, port order, starter config)',
       'rwa doctor                  (Xcode, simulator, Maestro, ffmpeg)',
       'Port the easiest screen first; it is done when rwa parity <screen> prints PASS',
+    ],
+  };
+}
+
+function assessFlutter(abs: string, packs: PackIndexEntry[]): Partial_ {
+  const inv = scanFlutter(abs);
+  const used = inv.modules.filter(
+    (m) => m.status !== 'sdk' && (m.usedBy.length > 0 || m.status === 'mapped'),
+  );
+  const risks: Risk[] = inv.modules
+    .filter((m) => m.status === 'unmapped' || m.effort === 'hard')
+    .map((m) => ({
+      package: m.package,
+      effort: m.status === 'unmapped' ? ('unmapped' as const) : ('hard' as const),
+      equivalent: m.expo,
+      note: m.note,
+      usedBy: m.usedBy.length,
+    }))
+    .sort((a, b) => b.usedBy - a.usedBy || a.package.localeCompare(b.package));
+  const screenHours = inv.routes.reduce(
+    (sum, r) => sum + SCREEN_HOURS[Math.max(0, Math.min(4, r.difficulty - 1))],
+    0,
+  );
+  const moduleHours = used.reduce((sum, m) => sum + MODULE_HOURS[m.effort], 0);
+  const base = screenHours + moduleHours + APP_SHELL_HOURS;
+  const basis = [
+    `${inv.routes.length} screens by difficulty: ${screenHours} h`,
+    `${used.length} plugins and packages in use: ${moduleHours} h`,
+    `app shell (navigation, theme, build): ${APP_SHELL_HOURS} h`,
+  ];
+  const notes = [...inv.warnings];
+  if (inv.routes.length === 0) notes.push('No screens found: is this the folder with pubspec.yaml?');
+  return {
+    counts: {
+      unit: 'screens',
+      units: inv.routes.length,
+      approximate: inv.routes.some((r) => r.source === 'class'),
+      dependencies: inv.modules.filter((m) => m.status !== 'sdk').length,
+      nativeModules: inv.modules.filter((m) => m.status === 'mapped').length,
+      extra: [
+        { label: 'dart files', count: inv.dartFiles },
+        ...(inv.platformChannels.length
+          ? [{ label: 'platform channels', count: inv.platformChannels.length }]
+          : []),
+      ],
+    },
+    risks,
+    effort: [
+      estimate(
+        'react-native-expo',
+        'React Native / Expo',
+        base * 1.2,
+        [...basis, '+20%: Flutter-to-Expo has no measured proof yet (pack is experimental)'],
+        packs,
+        'flutter-to-expo',
+      ),
+    ],
+    notes,
+    steps: [
+      'rwa inventory .            (routes, router, packages, platform channels, port order)',
+      'Port the easiest screen first; check each screen against the original on a device',
     ],
   };
 }
@@ -326,14 +396,6 @@ function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
         : countMatches(abs, files, /@(?:Get|Post|Put|Patch|Delete)\s*\(/g);
     extra.push({ label: 'source files', count: files.length });
     deps = runtimeDeps(abs);
-  } else if (kind === 'flutter') {
-    const dart = walk(path.join(abs, 'lib'), ['.dart']);
-    units = dart.filter((f) => /_(screen|page|view)\.dart$/.test(f)).length;
-    extra.push({ label: 'dart files', count: dart.length });
-    const pub = readText(path.join(abs, 'pubspec.yaml')) ?? '';
-    const block = /^dependencies:\s*\n((?:[ \t]+.*\n?|\n)*)/m.exec(pub)?.[1] ?? '';
-    deps = block.split('\n').filter((l) => /^ {2}[\w_]+:/.test(l)).length;
-    notes.push('Screens are files named *_screen.dart, *_page.dart or *_view.dart.');
   } else if (kind === 'rails') {
     const rb = walk(path.join(abs, 'config'), ['routes.rb']);
     units = countMatches(
@@ -359,7 +421,7 @@ function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
   const isBackend = ['laravel', 'django', 'flask', 'fastapi', 'express', 'nestjs', 'rails'].includes(kind);
   return {
     counts: {
-      unit: isBackend ? 'endpoints' : kind === 'flutter' ? 'screens' : 'routes',
+      unit: isBackend ? 'endpoints' : 'routes',
       units,
       approximate: true,
       dependencies: deps,
@@ -395,6 +457,18 @@ export function assess(root: string): AssessReport {
         risks: [],
         effort: [],
         notes: [`The React Native scan failed (${(e as Error).message}); only detection is reported.`],
+        steps: ['Run rwa inventory . to see the full error'],
+      };
+    }
+  } else if (k === 'flutter') {
+    try {
+      part = assessFlutter(proj, index);
+    } catch (e) {
+      part = {
+        counts: { unit: 'screens', units: 0, approximate: true, dependencies: 0, extra: [] },
+        risks: [],
+        effort: [],
+        notes: [`The Flutter scan failed (${(e as Error).message}); only detection is reported.`],
         steps: ['Run rwa inventory . to see the full error'],
       };
     }

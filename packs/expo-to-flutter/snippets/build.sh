@@ -1,0 +1,23 @@
+#!/bin/sh
+# Builds the Flutter Release APK (arm64). The repository keeps only lib/, pubspec.yaml and a small Android overlay;
+# `flutter create` generates the rest. Flutter builds are heavy: do not run this on a small machine, use
+# the "Flutter build" GitHub workflow (workflow_dispatch) or set FLUTTER_BUILD_HOST=user@host.
+set -eu
+cd "$(dirname "$0")"
+APK=build/app/outputs/flutter-apk/app-release.apk
+[ -f "$APK" ] && [ -z "${REBUILD:-}" ] && { echo "$APK exists (REBUILD=1 to rebuild)"; exit 0; }
+if [ -n "${FLUTTER_BUILD_HOST:-}" ]; then
+  rsync -a --delete --exclude build --exclude android --exclude .dart_tool ./ "$FLUTTER_BUILD_HOST:rwa-flutter/streakly-flutter/"
+  ssh "$FLUTTER_BUILD_HOST" 'cd rwa-flutter/streakly-flutter && ./build.sh'
+  mkdir -p "$(dirname "$APK")"
+  scp -q "$FLUTTER_BUILD_HOST:rwa-flutter/streakly-flutter/$APK" "$APK"
+  exit 0
+fi
+[ -d android ] || flutter create --platforms=android --org dev.nativeanything --project-name streakly_flutter --no-overwrite . >/dev/null
+cp -R android-overlay/. android/
+# (the manifest overlay sets android:debuggable="true": the seed hook writes app data through `adb shell run-as`;
+#  a Gradle init script that flips the release build type makes Flutter build in debug mode, so do not use one)
+flutter pub get
+rm -rf test   # the generated sample test is for a different app
+flutter analyze --no-fatal-infos --no-fatal-warnings
+flutter build apk --release --target-platform "${FLUTTER_TARGET_PLATFORM:-android-arm64}"

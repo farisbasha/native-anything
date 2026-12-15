@@ -208,6 +208,82 @@ More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checkl
 
 ---
 
+## Pack skill: rewrite-anything-expo-to-flutter
+
+# rewrite-anything pack: React Native to Flutter, one checked screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
+masks or flats to make a screen pass.
+
+Flutter paints with its own engine (Skia / Impeller), not with the platform's views, so two things differ from the
+Compose pack: the element tree comes from Flutter's accessibility tree (you must keep it on), and text is laid out
+by Flutter, so the RN line boxes have to be reproduced on purpose (`mappings/text-and-fonts.md`).
+Android first; iOS is not measured yet.
+
+Requirements: Node 20+, `adb`, one Android device with USB debugging. The Flutter SDK is only needed to build: do not
+build on a small machine. Use the GitHub workflow `flutter-build.yml` (`snippets/flutter-build.yml`) and download
+the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you control. Run
+`npx rewrite-anything doctor --platform android` first and fix every FAIL line.
+
+## Guardrails
+
+- **Do not change the React Native app.** It is the reference. Read it; never edit it. The one build-time change
+  is outside the app source: the Release APK must be debuggable so `adb shell run-as` can seed the same fixture
+  into both apps (`checklists/fixtures.md`).
+- **Keep a mapping file** (`MAPPING.md` next to the Flutter app): every RN file to Dart file, every layout rule
+  used, every calibrated offset with the parity run that justified it.
+- **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same fixture into both apps.
+- **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down why. Do not crop,
+  mask or re-shoot to hide a difference. Masks are only for content that is different by nature (clock, live date).
+- **The device is shared.** `rwa parity` changes night mode, font scale and status-bar demo mode and puts them back with
+  `rwa shutdown`. Never touch apps that are not part of the port.
+- **Real Flutter.** Idiomatic widgets, `ChangeNotifier` or the state package the team already uses, immutable models.
+  Draw a control yourself only where the Material widget differs from the RN one, and note each use.
+- **Dependencies.** Prefer no pub.dev package until you need one: the sample port has none beyond the SDK. Every package
+  you add must be licence-checked and pinned by the committed `pubspec.lock`.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`: routes, deep-link
+   scheme, native modules, suggested port order. Set `"platform": "android"`, the package names and the APK paths.
+2. **Build the original once.** Release APK, bundle embedded, no Metro: `npx expo prebuild -p android`, then
+   `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` (see the Compose pack's build notes).
+3. **Scaffold the Flutter app** next to the RN app: `pubspec.yaml`, the theme tokens first (same names and hex values as
+   the RN constants), then the Android overlay from `snippets/` (`MainActivity.kt`: route intent extra and the two
+   platform channels), `snippets/build.sh`, and `main.dart` with `SemanticsBinding.instance.ensureSemantics()`.
+4. **Capture references.** `rwa capture` opens every route in the original app and saves a screenshot plus the
+   uiautomator element list (cached per day).
+5. **Port one screen** in inventory order. Read the RN screen and every component it renders. Translate layout with
+   `mappings/layout-rules.md` and text with `snippets/rn_text.dart`. Port the data logic too.
+6. **Build and check.** Push the branch (or run the workflow by hand), download the artifact to the path the config names,
+   then `rwa parity <screen> --no-build`. Read the cluster lines: each says where (dp) and by how much the Flutter
+   content is off. Fix one cause per iteration. A Flutter CI build is minutes, not seconds: batch several fixes per
+   build, and use the cluster offsets to decide them.
+7. **Next screen.** Shared widgets fixed on one screen improve the others; rerun earlier screens before you finish.
+8. **Report.** `rwa report` writes the board; `rwa report convert` writes the parity report (schema v0). Run `rwa shutdown`.
+
+## Reading parity output
+
+On Android the `pt` in parity lines are dp (`wm density / 160`). **ink** is the score that counts (mismatched pixels over
+pixels that are not a flat surface colour). A **cluster** over 150 px² fails even at high ink. Frame rows: `ok` within 2 dp,
+`box` = RN reports a stretched box and Flutter the text box (fine), `OFF` = misplaced, `MISS` = no element with that label.
+Mirror RN's label with `Semantics(label: ...)` (see `mappings/layout-rules.md`, Accessibility).
+
+Details: `checklists/parity-loop.md`, thresholds and their evidence: `checklists/thresholds.md`.
+
+## References
+
+- `mappings/layout-rules.md`: RN Yoga layout to Flutter widgets, with evidence.
+- `mappings/text-and-fonts.md`: line boxes, font size rounding, weights, emoji, letter spacing.
+- `mappings/navigation-and-state.md`: expo-router / React Navigation to Navigator, stores to `ChangeNotifier`, deep links.
+- `mappings/native-modules.md`: Expo modules and their Flutter counterparts; platform channels.
+- `mappings/theming-and-assets.md`: tokens, dark mode, fonts, images, icons.
+- `checklists/`: pre-port, per-screen, fixtures, parity loop, thresholds, done-when.
+- `snippets/`: `MainActivity.kt`, `rn_text.dart`, `build.sh`, `flutter-build.yml`.
+
+---
+
 ## Pack skill: rewrite-anything-expo-to-swiftui
 
 # rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
@@ -295,6 +371,69 @@ More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checkl
 - `checklists/thresholds.md`: what pass / close / fail mean and where the numbers come from.
 - `mappings/mapping-file-template.md`: the mapping file template.
 - Native modules -> iOS frameworks: run `rwa inventory`; the table is in its output.
+
+---
+
+## Pack skill: rewrite-anything-flutter-to-expo
+
+# rewrite-anything pack: Flutter to Expo, one checked screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
+masks or flats to make a screen pass.
+
+**Status: experimental, not measured.** The Flutter profile (inventory, assess, build) is tested on fixtures. The
+checking loop was run on the other direction (Streakly, Expo to Flutter: `packs/expo-to-flutter/proof`). Nothing here
+has been run end to end with a Flutter original; the first port that does so should record its numbers in `proof/`.
+Read `proof/README.md` for what to expect.
+
+Android first. Requirements: Node 20+, `adb`, one Android device with USB debugging. The Flutter SDK is needed only to build the
+original: do not build on a small machine (use `snippets/flutter-build.yml` as a GitHub workflow, or a build host).
+Run `npx rewrite-anything doctor --platform android` first and fix every FAIL line.
+
+## Guardrails
+
+- **Do not change the Flutter app's behaviour.** It is the reference. Two build-time edits are allowed and must be listed
+  in `MAPPING.md`: an intent filter so a deep link opens each route, and `SemanticsBinding.instance.ensureSemantics()` in
+  `main()` so the accessibility tree (what the frame check reads) is always on (`snippets/`). Do them in a scratch copy.
+- **Keep a mapping file** (`MAPPING.md` next to the Expo app): every Dart file to TS file, every rule used.
+- **Same data on both sides.** The Flutter app's storage differs per package; write the same fixture into both
+  (`checklists/fixtures.md`).
+- **Honest results.** If a screen cannot reach the threshold, leave it `close` and write down why. Charts and
+  `CustomPaint` screens are drawn, not composed: compare them by pixels only and say so.
+- **The device is shared.** `rwa parity` changes night mode, font scale and demo mode; `rwa shutdown` puts them back.
+- **Real React Native.** Function components, hooks, expo-router, typed props. Use an Expo module only where the
+  Flutter app used a plugin for the same thing (`mappings/native-modules.md`).
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <flutter-app> --init`. It reads `pubspec.yaml`, finds routes (go_router,
+   auto_route, named routes, `onGenerateRoute`, or widgets named `*Screen`/`*Page`/`*View`), follows imports to size each
+   screen, lists platform channels and custom painters, and proposes a port order. `rwa assess <flutter-app>` gives the card.
+2. **Build the original once.** `flutter build apk --release --target-platform android-arm64` (the CI workflow in `snippets/`
+   does this). The APK must be debuggable for the seed (`checklists/fixtures.md`).
+3. **Scaffold the Expo app**: `npx create-expo-app`, expo-router, the theme tokens first (names and values from the Dart
+   theme), then `snippets/` helpers. Add the route hook so each screen can be opened for the capture.
+4. **Capture references** with `rwa capture`; the original opens through its deep link.
+5. **Port one screen** in inventory order. Read the widget and everything it builds. Use `mappings/layout-rules.md` and
+   `mappings/widgets.md`. Port the data logic too (formatters, derived values).
+6. **Parity loop.** `rwa parity <screen>`. Fix one cause per iteration. Expo builds take minutes: use a Release build with the
+   bundle embedded, not Expo Go, for the final numbers.
+7. **Next screen, then report.** `rwa report`, `rwa report convert`, `rwa shutdown`.
+
+## What to expect
+
+Flutter draws every pixel itself, so its text layout (its own line boxes) and the Material widgets' default sizes differ from
+React Native's views. The reverse of the Expo-to-Flutter findings applies (`packs/expo-to-flutter/mappings/text-and-fonts.md`).
+A Flutter screen can be pixel-matched by an RN screen only with care for text boxes; if ink stays below the line after
+the layout is right, report it as `close` instead of tuning against the diff.
+
+## References
+
+- `mappings/layout-rules.md`, `mappings/widgets.md`, `mappings/text-and-fonts.md`, `mappings/navigation-and-state.md`,
+  `mappings/native-modules.md`, `mappings/theming-and-assets.md`.
+- `checklists/`: pre-port, per-screen, fixtures, thresholds, done-when.
+- `snippets/`: original-side changes and the build workflow.
 
 ---
 

@@ -1,0 +1,10 @@
+<!-- Scratch copy of the Flutter original only: lets `am start -a VIEW -d myapp://<route> <package>` open every route.
+     Add inside the <activity> of android/app/src/main/AndroidManifest.xml. Replace `myapp` with your scheme (config: original.scheme).
+     With go_router the route is read from the URI automatically (Flutter 3.27+ turns deep linking on by default);
+     with a plain Navigator, handle it in onGenerateInitialRoutes. List this edit in MAPPING.md. -->
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="myapp" />
+</intent-filter>

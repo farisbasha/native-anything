@@ -1,0 +1,10 @@
+{
+  "title": "Flutter to Expo",
+  "subtitle": "Port one screen at a time. Check each one on a real device.",
+  "from": { "label": "Flutter", "icon": "flutter" },
+  "to": { "label": "React Native / Expo", "icon": "react" },
+  "status": "experimental",
+  "colors": { "from": "#02569B", "to": "#61DAFB", "background": "#0B0F14" },
+  "badge": "not measured yet",
+  "note": "Placeholder: the real poster is generated from the brand kit (not built yet)."
+}
