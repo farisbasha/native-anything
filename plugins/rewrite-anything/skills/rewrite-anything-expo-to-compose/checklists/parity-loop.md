@@ -38,4 +38,6 @@ crashes, run `rwa shutdown` before you use the device for anything else.
 | uiautomator dump fails ("could not get idle state") | A running animation: wait, or stop it for the capture. |
 | `MISS` on a card, row or field | RN exposes one element per Pressable, labelled with its child texts joined by ", ". Add `contentDescription` with the same text to the clickable (`layout-rules.md`). |
 | `MISS` on every element of the previous page | A transparent-modal stack keeps the page below mounted: `rwa` drops it when an earlier full-screen page covers it; check the dump if it does not. |
-| Every frame row `OFF` by 1 to 3 dp, growing down the page | Pixel snapping drift (`layout-rules.md`). |
+| Every frame row `OFF` by 1 to 3 dp, growing down the page | Pixel snapping drift: build the screen from `RNView` (`snippets/RNLayout.kt`), not `Column` / `Row` / `padding` (`layout-rules.md`). |
+| Frames match to the pixel but ink stays below the line, text edges red | Text drawn by `BasicText`: use `RNText` (`snippets/RNText.kt`), it sets the paint flags RN sets. |
+| Every text is `MISS` after switching to `RNText` | Canvas-drawn text has no semantics text: `RNText` adds it; a hand-written canvas text needs `semantics { text = ... }`. |

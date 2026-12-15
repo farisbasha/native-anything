@@ -11,5 +11,8 @@ Paste this block into your project's `AGENTS.md` / `CLAUDE.md` / Cursor rules / 
 - Do not edit the React Native app; it is the reference.
 - The device is shared: `rwa parity` changes night mode, font scale and demo mode; `rwa shutdown` restores them.
 - Keep `MAPPING.md` next to the native app (template: `mappings/mapping-file-template.md`).
+- Build screens from `snippets/RNLayout.kt`, `RNText.kt`, `RNTextInput.kt` (copy them first), not plain
+  `Column`/`Row`/`Text`: they keep Yoga's float sizes and pixel snapping and call RN's text engine. No density tricks,
+  no per-screen nudges.
 - Layout traps and their evidence: `mappings/layout-rules.md`. Navigation and state:
   `mappings/navigation-and-state.md`. Seeding the same data in both apps: `checklists/fixtures.md`.
