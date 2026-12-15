@@ -46,9 +46,11 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   the SwiftUI app on one simulator and compare them: pixel "ink" match, solid diff clusters with
   the offset that would fix them, element frames from the accessibility tree. Then draw a board.
 - **App mode, Android (alpha): React Native / Expo to Jetpack Compose, on a real device over adb.** Same loop and
-  thresholds as iOS; measured on one phone with the Streakly sample: 0 of 5 screens pass, Today is close
-  (97.6% ink), the rest sit at 85 to 96% ([example](examples/streakly-compose), [docs/android.md](docs/android.md)).
-  Emulators are untested.
+  thresholds as iOS; measured on one phone with the Streakly sample: 5 of 5 screens pass (ink 98.6 to 99.9%), with
+  no per-screen or per-device constants except one measured switch-thumb colour. Layout and text go through two
+  helpers that reproduce Yoga's pixel snapping and React Native's text engine
+  ([example](examples/streakly-compose), [docs/android.md](docs/android.md)). One device, light mode, first
+  viewport; emulators are untested.
 - **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
   each measured on its own platform against the original running there.
 - **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a parity report on every
@@ -158,7 +160,7 @@ FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how
 | App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
 | Parity report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor on live captures not measured yet |
-| Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, no screen at parity yet; emulator and CI not done |
+| Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, 5 of 5 screens at parity; emulator and CI not done |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
 | API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker; Express to Fastify reproduced in hosted CI (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |

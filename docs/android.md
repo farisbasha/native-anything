@@ -7,7 +7,7 @@ open one screen in each, capture, diff pixels (ink match), compare element frame
 Status: the driver ran on one device (Samsung Galaxy A22 5G, Android 13, One UI): install, seed, capture, frames,
 noise floor, report and restore all ran through the CLI. Emulators are not tested yet. Pack:
 [`packs/expo-to-compose`](../packs/expo-to-compose) (experimental). Sample result: [examples/streakly-compose](../examples/streakly-compose)
-(0 of 5 screens pass, Today close).
+(5 of 5 screens pass, ink 98.6 to 99.9%).
 
 ## Requirements
 
@@ -59,6 +59,14 @@ joins its child texts with ", "; give the Compose clickable the same `contentDes
 under a transparent-modal page is dropped when an earlier (front-most) full-screen sibling covers it
 (heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
 from `dumpsys window`.
+
+## Porting tip: layout and text helpers
+
+A Compose port built from `Column`, `Row`, `padding` and `Text` stays at 85 to 97% ink on a phone whose density gives
+half pixels (2.8125 px per dp): Compose rounds every size on its own, Yoga keeps floats and snaps once, and RN draws text
+through `StaticLayout` with two paint flags Compose does not set. The pack ships the helpers that remove the
+gap (`RNView`, `RNText`, `RNTextInput`); see the pack's `mappings/layout-rules.md` for the Yoga and React Native
+sources and the before/after numbers. The driver does not depend on them.
 
 ## Known limits
 
