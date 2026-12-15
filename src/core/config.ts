@@ -31,6 +31,8 @@ export interface OriginalApp {
   workspace?: string;
   xcodeScheme?: string;
   derivedData?: string;
+  /** Android: shell command (run from the config folder) that builds the Release APK `app`. */
+  build?: string;
 }
 
 export interface NativeApp {
@@ -50,7 +52,9 @@ export interface NativeApp {
 export interface NativeAnyConfig {
   /** Board title, e.g. "Streakly: React Native to SwiftUI". */
   title: string;
-  /** Simulator name or UDID. */
+  /** `ios` (default, simulator) or `android` (a device over adb). */
+  platform: 'ios' | 'android';
+  /** iOS: simulator name or UDID. Android: adb serial or model (empty = the only online device). */
   device: string;
   appearance: 'light' | 'dark';
   original: OriginalApp;
@@ -59,9 +63,11 @@ export interface NativeAnyConfig {
   seed?: string;
   screens: ScreenConfig[];
   thresholds: Thresholds;
-  /** Pixels per point of the device (3 for iPhone 16). */
+  /** Pixels per point of the device (3 for iPhone 16). Android: 0 = read from `wm density` (dp). */
   scale: number;
+  /** Android: 0 = read the status bar height from the screen. Units are dp there. */
   statusBarPt: number;
+  /** Android: bottom navigation bar; 0 = read from the screen. */
   homeIndicatorPt: number;
   /** Surface colours excluded from the ink score; `auto` = colours covering >= 10 % of the screen. */
   flats: string[] | 'auto';
@@ -128,18 +134,20 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     if (typeof s.route !== 'string') errors.push(`screen "${s.name}" needs a route`);
   }
   if (errors.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${errors.join('\n  - ')}`);
+  const platform = c.platform === 'android' ? 'android' : 'ios';
   return {
     title: (c.title as string | undefined) || path.basename(root),
-    device: c.device || 'iPhone 16',
+    platform,
+    device: c.device || (platform === 'android' ? '' : 'iPhone 16'),
     appearance: c.appearance ?? 'light',
     original: c.original!,
     native: { routeMode: 'launch-arg', ...c.native! },
     seed: c.seed,
     screens: c.screens!,
     thresholds: { ...DEFAULT_THRESHOLDS, ...(c.thresholds ?? {}) },
-    scale: c.scale ?? 3,
-    statusBarPt: c.statusBarPt ?? 62,
-    homeIndicatorPt: c.homeIndicatorPt ?? 34,
+    scale: c.scale ?? (platform === 'android' ? 0 : 3),
+    statusBarPt: c.statusBarPt ?? (platform === 'android' ? 0 : 62),
+    homeIndicatorPt: c.homeIndicatorPt ?? (platform === 'android' ? 0 : 34),
     flats: c.flats ?? 'auto',
     outDir: path.resolve(
       root,

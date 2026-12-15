@@ -59,6 +59,7 @@ export async function writeReport(cfg: NativeAnyConfig, opts: { gif: boolean }):
   fs.mkdirSync(img, { recursive: true });
   const all = loadRuns(cfg);
   const t = cfg.thresholds;
+  const nativeName = cfg.platform === 'android' ? 'Jetpack Compose' : 'SwiftUI';
 
   const cards: string[] = [];
   const summary: Array<Record<string, unknown>> = [];
@@ -110,7 +111,7 @@ export async function writeReport(cfg: NativeAnyConfig, opts: { gif: boolean }):
 ${screen.note ? `<p class="note">${esc(screen.note)}</p>` : ''}
 <div class="trip">
 <figure><img src="img/${n}-original.png" alt="${esc(n)}: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
-<figure><img src="img/${n}-native.png" alt="${esc(n)}: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure><img src="img/${n}-native.png" alt="${esc(n)}: ${nativeName} port" loading="lazy"><figcaption>${nativeName} (port)</figcaption></figure>
 <figure class="flip"><img src="img/${n}-diff.png" alt="${esc(n)}: differences in red, latest iteration" loading="lazy"><img class="before" src="img/${n}-first-diff.png" alt="${esc(n)}: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #${first.iteration}</figcaption></figure>
 </div>
 <dl class="nums">
@@ -156,11 +157,11 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 </style></head><body><main>
 <h1>${esc(cfg.title)}</h1>
 <p class="sub"><span class="total${done === cfg.screens.length ? ' all' : ''}">${done}/${cfg.screens.length} screens at parity</span>
-&nbsp; iOS simulator, ${cfg.appearance} mode, status bar and home indicator masked. Generated ${generated} UTC.</p>
+&nbsp; ${cfg.platform === 'android' ? 'Android device' : 'iOS simulator'}, ${cfg.appearance} mode, status bar and ${cfg.platform === 'android' ? 'navigation bar' : 'home indicator'} masked. Generated ${generated} UTC.</p>
 ${cards.join('\n')}
 <footer>
 <p><b>Pass</b> = ink match &ge; ${t.inkMatch}% (pixels that are not a flat surface colour: ${Array.isArray(cfg.flats) ? cfg.flats.map(esc).join(', ') : 'auto'}),
-no solid diff cluster over ${t.maxClusterPx} px&sup2;, and every labelled React Native element found in the SwiftUI accessibility tree within ${t.framePt} pt.
+no solid diff cluster over ${t.maxClusterPx} px&sup2;, and every labelled React Native element found in the ${nativeName} accessibility tree within ${t.framePt} pt.
 <b>Close</b> = ink &ge; ${t.closeInkMatch}%. Raw % is shown for reference only (a white background inflates it).</p>
 <p>Made with <a href="https://github.com/farisbasha/native-anything">native-anything</a>.</p>
 </footer></main></body></html>
