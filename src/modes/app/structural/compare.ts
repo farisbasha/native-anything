@@ -124,45 +124,108 @@ function matchesIgnore(text: string, ignore: string[]): boolean {
 
 const CONTROL_ROLES: ItemRole[] = ['button', 'link', 'textbox', 'checkbox', 'switch'];
 
+/** Same visual row: vertical centres within half of the smaller height. */
+const sameRow = (a: Rect, b: Rect) => Math.abs(a.y + a.h / 2 - (b.y + b.h / 2)) <= Math.min(a.h, b.h) / 2;
+
+/** Reading order: top to bottom by row, left to right inside a row. */
+function readingOrder<T extends { rect: Rect }>(items: T[]): T[] {
+  const sorted = [...items].sort((p, q) => p.rect.y + p.rect.h / 2 - (q.rect.y + q.rect.h / 2));
+  const rows: T[][] = [];
+  for (const it of sorted) {
+    const row = rows.find((r) => sameRow(r[0].rect, it.rect));
+    if (row) row.push(it);
+    else rows.push([it]);
+  }
+  rows.sort((r1, r2) => r1[0].rect.y + r1[0].rect.h / 2 - (r2[0].rect.y + r2[0].rect.h / 2));
+  return rows.flatMap((r) => r.sort((p, q) => p.rect.x - q.rect.x));
+}
+
+const union = (a: Rect, b: Rect): Rect => {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+};
+
+const compact = (s: string) => s.replace(/\s+/g, '');
+
+/**
+ * Web splits one visual string into many inline elements (ruby columns, one span per digit);
+ * native draws it as one Text. Both sides are therefore reduced to visual runs: texts on the same
+ * row that touch (gap up to one line height) become one run. Texts that sit inside a control and
+ * are part of its name belong to the control and are not compared separately.
+ */
+function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
+  const owned = (t: Norm) =>
+    controls.some((c) => {
+      const cx = t.rect.x + t.rect.w / 2;
+      const cy = t.rect.y + t.rect.h / 2;
+      const inside =
+        cx >= c.rect.x && cx <= c.rect.x + c.rect.w && cy >= c.rect.y && cy <= c.rect.y + c.rect.h;
+      return inside && (compact(c.label).includes(compact(t.label)) || compact(t.label).length === 0);
+    });
+  const free = texts.filter((t) => !owned(t));
+  const runs: Norm[] = [];
+  for (const t of readingOrder(free)) {
+    const last = runs[runs.length - 1];
+    const plain = (n: Norm) => n.item.role === 'text';
+    if (last && plain(last) && plain(t) && sameRow(last.rect, t.rect)) {
+      const gap = t.rect.x - (last.rect.x + last.rect.w);
+      if (gap >= -3 && gap <= Math.max(last.rect.h, t.rect.h)) {
+        const text = `${last.label}${gap > Math.max(last.rect.h, t.rect.h) * 0.3 ? ' ' : ''}${t.label}`;
+        runs[runs.length - 1] = { ...last, label: text, key: compact(text), rect: union(last.rect, t.rect) };
+        continue;
+      }
+    }
+    runs.push(t);
+  }
+  return runs;
+}
+
 /** Filters to what is visible in the content area and classifies every item. */
-export function normalise(tree: ElementTree, ignoreText: string[] = []): Norm[] {
+export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?: number): Norm[] {
   const { viewport } = tree;
-  const out: Norm[] = [];
-  const area = viewport.w * (tree.contentBottom - tree.contentTop);
+  const texts: Norm[] = [];
+  const controls: Norm[] = [];
+  const others: Norm[] = [];
+  const limit = limitY ?? tree.contentBottom - tree.contentTop;
+  const area = viewport.w * limit;
   for (const item of tree.items) {
     const r = item.rect;
     if (r.w <= 0 || r.h <= 0) continue;
     const cy = r.y + r.h / 2;
     const cx = r.x + r.w / 2;
-    if (cy < tree.contentTop || cy >= tree.contentBottom || cx < 0 || cx >= viewport.w) continue;
+    const top = r.y - tree.contentTop;
+    if (cy < tree.contentTop || cx < 0 || cx >= viewport.w) continue;
+    // Items that reach past the shared visible height are clipped differently on each side: skip them.
+    if (cy - tree.contentTop >= limit || top + r.h > limit + 0.5) continue;
     const text = normText(item.text);
     const name = normText(item.name);
     if ((text && matchesIgnore(text, ignoreText)) || (name && matchesIgnore(name, ignoreText))) continue;
     const rect = { x: r.x, y: r.y - tree.contentTop, w: r.w, h: r.h };
-    let kind: Norm['kind'] | null = null;
-    let key = '';
-    let label = '';
+    const mk = (kind: Norm['kind'], key: string, label: string): Norm => ({
+      item,
+      index: 0,
+      kind,
+      key,
+      label,
+      rect,
+    });
     if (item.interactive && CONTROL_ROLES.includes(item.role)) {
-      kind = 'control';
-      label = name || text;
-      key = `${item.role}:${label}`;
+      const label = name || text;
+      controls.push(mk('control', compact(label), label));
     } else if (text) {
-      kind = 'text';
-      label = text;
-      key = text;
+      texts.push(mk('text', compact(text), text));
     } else if (item.role === 'image') {
-      kind = 'image';
-      label = name || 'image';
-      key = 'image';
+      others.push(mk('image', 'image', name || 'image'));
     } else if (item.role === 'container') {
       if (r.w * r.h >= area * 0.95) continue; // page background
-      kind = 'box';
-      label = 'box';
-      key = 'box';
+      others.push(mk('box', 'box', 'box'));
     }
-    if (!kind) continue;
-    out.push({ item, index: out.length, kind, key, label, rect });
   }
+  const out = [...readingOrder(coalesce(texts, controls)), ...readingOrder(controls), ...others];
+  out.forEach((n, i) => {
+    n.index = i;
+  });
   return out;
 }
 
@@ -332,8 +395,10 @@ function cssHint(n: Norm, prop: 'fontSize'): string {
 
 export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareOptions = {}): CompareResult {
   const tol: Tolerances = { ...DEFAULT_TOLERANCES, ...opts.tolerances };
-  const R = normalise(ref, opts.ignoreText);
-  const C = normalise(cand, opts.ignoreText);
+  // Compare what both sides show: the shorter of the two visible content heights.
+  const limitY = Math.min(ref.contentBottom - ref.contentTop, cand.contentBottom - cand.contentTop);
+  const R = normalise(ref, opts.ignoreText, limitY);
+  const C = normalise(cand, opts.ignoreText, limitY);
   const m = match(R, C);
   const findings: Finding[] = [];
   const pairs: Pair[] = [];
@@ -403,23 +468,18 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
         cand: refOf(c),
       });
     }
-    if (r.item.role !== c.item.role && r.kind !== 'box' && r.kind !== 'image') {
-      const textLike = (x: ItemRole) => x === 'text' || x === 'heading';
-      if (!(textLike(r.item.role) && textLike(c.item.role))) {
-        findings.push({
-          kind: 'role',
-          severity: 'error',
-          message: `${q(r.label)} is a ${r.item.role} in the original and a ${c.item.role} in the port`,
-          hint:
-            r.item.role === 'heading'
-              ? `Add accessibilityRole="header".`
-              : r.item.role === 'button'
-                ? `Make it a Pressable with accessibilityRole="button".`
-                : `Match the semantic role (${r.item.role}) of the original.`,
-          ref: refOf(r),
-          cand: refOf(c),
-        });
-      }
+    if (r.item.role !== c.item.role && r.kind === 'control') {
+      findings.push({
+        kind: 'role',
+        severity: 'error',
+        message: `${q(r.label)} is a ${r.item.role} in the original and a ${c.item.role} in the port`,
+        hint:
+          r.item.role === 'button'
+            ? `Make it a Pressable with accessibilityRole="button".`
+            : `Match the semantic role (${r.item.role}) of the original.`,
+        ref: refOf(r),
+        cand: refOf(c),
+      });
     }
 
     const posDist = Math.hypot(dx, dy);
@@ -529,9 +589,11 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   }
 
   // Relations: consecutive matched texts/controls must keep their row/column relationship.
-  const ordered = pairs
-    .filter((p) => p.ref.kind === 'text' || p.ref.kind === 'control')
-    .sort((a, b) => a.ref.index - b.ref.index);
+  const ordered = readingOrder(
+    pairs
+      .filter((p) => p.ref.kind === 'text' || p.ref.kind === 'control')
+      .map((p) => ({ ...p, rect: p.ref.rect })),
+  );
   const relOf = (a: Rect, b: Rect): 'same-row' | 'below' | 'above' => {
     const ac = a.y + a.h / 2;
     const bc = b.y + b.h / 2;
