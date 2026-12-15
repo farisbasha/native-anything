@@ -30,7 +30,7 @@ commands:
     purpose: Capture the Vue original in headless Chrome at desktop size, one screenshot and one element tree per state.
   - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device galaxy-a22-5g --out out/phone/vue
     purpose: Capture the original at phone size (384 x 762 dp, touch emulation).
-  - run: npx rewrite-anything web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --max-diff-px 0 --diff-dir out/desktop/diff
-    purpose: Replica check, same browser on both sides - pixel match per state, diff images for the failures.
+  - run: npx rewrite-anything web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --noise out/desktop/vue,out/desktop/vue-b --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides - pixel match per state with the budget measured from the original against itself (0 px when clean), diff images for the failures.
   - run: npx rewrite-anything web compare out/desktop/vue out/desktop/react --noise out/desktop/vue,out/desktop/vue-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.

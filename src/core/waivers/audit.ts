@@ -77,6 +77,12 @@ export function declaredByConfig(
         what: `labels skipped in the frame check on ${s.name}: ${s.ignoreLabels.join(', ')}`,
       });
   }
+  if (cfg.web?.pixelBudget && cfg.web.pixelBudget.maxDiffPx !== undefined)
+    out.push({
+      id: 'web-pixel-budget',
+      kind: 'threshold',
+      what: `web pixel budget = ${cfg.web.pixelBudget.maxDiffPx} px per state (strict default: the measured noise floor of the original, 0 px for a clean one)`,
+    });
   for (const k of Object.keys(DEFAULT_THRESHOLDS) as (keyof Thresholds)[]) {
     if (cfg.thresholds[k] !== DEFAULT_THRESHOLDS[k])
       out.push({

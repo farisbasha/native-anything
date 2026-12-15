@@ -7,7 +7,7 @@ same browser**. The same Chrome, the same fonts, the same viewport, the same dat
 
 | Check | Command | What it reads | Use it for |
 |---|---|---|---|
-| Replica (pixel) | `rwa web compare <orig> <port> --pixel --device <profile>` | The screenshot of each state: ink match, largest diff cluster, flat-surface colour (the rule of the native replica mode) | The default. It sees a one-space gap, a 4 px shift and a slightly different green |
+| Replica (pixel) | `rwa web compare <orig> <port> --pixel --noise <a>,<b> --device <profile>` | The screenshot of each state: ink match, largest diff cluster, flat-surface colour (the rule of the native replica mode), and a budget of differing pixels = the original against itself (0 px when clean) | The default. It sees a one-space gap, a 4 px shift, a split text node and a slightly different green |
 | Structure | `rwa web compare <orig> <port> [--noise a,b]` | The element tree: texts, controls (name, role), order, frames, colours | Where pixels cannot match for a reason you can name, and for the findings with fix hints |
 
 Run replica first, structure second, and report them separately.
@@ -21,7 +21,7 @@ rwa web capture ./vue-dist --flow flow.json --device desktop-1280 --out out/desk
 # 2. port, build, capture the port with the same flow
 rwa web capture ./react-dist --flow flow.json --device desktop-1280 --out out/desktop/react
 # 3. compare
-rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --diff-dir out/desktop/diff
+rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --noise out/desktop/vue,out/desktop/vue-b --diff-dir out/desktop/diff
 rwa web compare out/desktop/vue out/desktop/react --noise out/desktop/vue,out/desktop/vue-b
 ```
 
@@ -44,13 +44,34 @@ and names the pack that covers the pair, or says there is none. Svelte has no pa
 
 ## Strict or default thresholds?
 
-**Recommendation: strict (`--max-diff-px 0`) should become the default for same-browser pairs, once the noise floor is measured as 0 px
-for the original.** On the Conduit sample the default thresholds missed a one-word text change, a lost space and two text-node
-splits that strict mode caught, and the original differs from itself by 0 px, so a differing pixel is a real signal. The 4 px that
-`article` differed by were found and fixed in the port (Vue and JSX build different text nodes for the same words, see
-[what the check sees](../packs/vue-to-react/mappings/what-the-check-sees.md)); strict now passes 22 of 22 states. Making `--pixel`
-derive its budget from `--noise` pairs (0 when the noise runs are clean), with the explicit flag as a justified override, is the next
-change. Until then `gate.sh` reports both columns.
+**Strict is the default for same-browser pairs.** Both sides run in one browser, so the original captured twice differs from itself
+by exactly 0 px, and `rwa web compare --pixel` takes the number of differing pixels it allows from that measurement:
+
+```bash
+rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --noise out/desktop/vue,out/desktop/vue-b
+```
+
+- The budget is the worst difference between the two captures of the **original**, over every state. A clean original means a
+  budget of **0 px**: any differing pixel in the port fails. It only ever tightens the default thresholds (ink match, cluster size,
+  flat-surface colour), it never replaces them.
+- A noisy original (a canvas clock, an animation that was not frozen) widens the budget to exactly its own noise, and the report
+  says so (`budget.source: noise-floor`). Better: mask or freeze what moves.
+- **Without `--noise` the floor is not measured**, the default thresholds judge and the report and the console say so. That is not a
+  proof; capture the original twice.
+- `--tolerant` is the old rule on purpose (default thresholds only), kept to show what strict adds: on the Conduit sample the default
+  thresholds missed a one-word text change, a lost space and two text-node splits that strict mode caught.
+- **Explicit override.** `--max-diff-px <n>` replaces the derived budget. A number looser than the measured floor (or above 0 when
+  nothing was measured) is refused unless it carries `--justification "<why>"`, checked like every other waiver (a placeholder or a
+  one-liner fails). In a config file the same override is `{"web": {"pixelBudget": {"maxDiffPx": 5}}}` plus a waiver entry with the id
+  `web-pixel-budget` (`kind: "threshold"`, a justification and what it could hide); `rwa waivers audit --config <file>` fails when the
+  entry is missing or unjustified, and a justified override is listed in the report's `waivers`.
+- The comparator itself is measured: `rwa conformance web-pixel` plants 7 kinds of defect in recorded Conduit screenshots
+  (a changed glyph, a missing line, a shifted block, a brand colour 5 to 10 levels off, a lost space, a 1 px shift, one pixel over the
+  budget) and 2 benign probes; table in [docs/trust/comparator-web-pixel.md](trust/comparator-web-pixel.md). It is a judge change
+  and ships with the committed table; a first version of the colour case missed because it shifted white, see the limits there.
+
+The 4 px that `article` differed by in the first strict runs were found and fixed in the port (Vue and JSX build different text nodes
+for the same words, see [what the check sees](../packs/vue-to-react/mappings/what-the-check-sees.md)); strict passes 22 of 22 states.
 
 ## Reproduce in CI
 
