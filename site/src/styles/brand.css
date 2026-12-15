@@ -1,0 +1,177 @@
+/* rewrite-anything brand tokens (brand/final/tokens.json) mapped onto Starlight. */
+:root {
+  --sl-font: -apple-system, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --rwa-green: #19c37d;
+  --rwa-red: #ff6b70;
+  --rwa-amber: #f2b33d;
+  --rwa-radius: 16px;
+  --sl-content-width: 46rem;
+  --sl-text-h1: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+}
+
+:root,
+:root[data-theme='dark'] {
+  --sl-color-white: #f2f4fb;
+  --sl-color-gray-1: #e6eaf7;
+  --sl-color-gray-2: #c3c9e2;
+  --sl-color-gray-3: #8b93b8;
+  --sl-color-gray-4: #5e6690;
+  --sl-color-gray-5: #2a3157;
+  --sl-color-gray-6: #161c38;
+  --sl-color-gray-7: #10152b;
+  --sl-color-black: #0b0f1e;
+  --sl-color-accent-low: #0d3326;
+  --sl-color-accent: #19c37d;
+  --sl-color-accent-high: #2fd68f;
+  --sl-color-bg: #0b0f1e;
+  --sl-color-bg-nav: #0b0f1e;
+  --sl-color-bg-sidebar: #0b0f1e;
+  --sl-color-bg-inline-code: #161c38;
+  --sl-color-hairline: #232a4d;
+  --sl-color-hairline-light: #2a3157;
+  --rwa-panel: #12172e;
+  --rwa-border: #2a3157;
+  --rwa-grid: #161c38;
+  --rwa-ok: #2fd68f;
+  --rwa-bad: #ff6b70;
+  --rwa-warn: #f2b33d;
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: #141a33;
+  --sl-color-gray-1: #1d2445;
+  --sl-color-gray-2: #3a4266;
+  --sl-color-gray-3: #5b6382;
+  --sl-color-gray-4: #8189a8;
+  --sl-color-gray-5: #c3c9de;
+  --sl-color-gray-6: #e6e9f3;
+  --sl-color-gray-7: #eef0f7;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #d5f5e7;
+  --sl-color-accent: #0b7f4f;
+  --sl-color-accent-high: #0b7f4f;
+  --sl-color-bg: #f6f7fb;
+  --sl-color-bg-nav: #f6f7fb;
+  --sl-color-bg-sidebar: #f6f7fb;
+  --sl-color-bg-inline-code: #e6e9f3;
+  --sl-color-hairline: #dde1ee;
+  --sl-color-hairline-light: #e6e9f3;
+  --rwa-panel: #ffffff;
+  --rwa-border: #d9deee;
+  --rwa-grid: #e6e9f3;
+  --rwa-ok: #0b7f4f;
+  --rwa-bad: #c62f35;
+  --rwa-warn: #8a5a00;
+}
+
+body {
+  background-image: linear-gradient(var(--rwa-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rwa-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
+  background-color: var(--sl-color-bg);
+}
+:root[data-theme='dark'] body,
+:root:not([data-theme]) body {
+  background-image: linear-gradient(#10152b 1px, transparent 1px), linear-gradient(90deg, #10152b 1px, transparent 1px);
+}
+.page,
+.sidebar-pane,
+header.header {
+  background-color: color-mix(in srgb, var(--sl-color-bg) 88%, transparent);
+}
+header.header {
+  backdrop-filter: blur(10px);
+}
+
+h1,
+h2,
+h3,
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.sl-markdown-content h2 {
+  margin-top: 2.2em;
+}
+.site-title {
+  font-family: var(--sl-font-mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+}
+.sl-markdown-content code {
+  font-family: var(--sl-font-mono);
+}
+.sl-markdown-content :not(pre) > code {
+  border-radius: 6px;
+  font-size: 0.86em;
+}
+.expressive-code {
+  --ec-brdRad: 12px;
+}
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--rwa-border);
+  font-size: var(--sl-text-sm);
+}
+.sl-markdown-content :is(th, td) {
+  padding: 0.6rem 0.8rem;
+}
+.sl-markdown-content thead {
+  background: color-mix(in srgb, var(--rwa-panel) 80%, transparent);
+}
+.sl-markdown-content blockquote {
+  border-radius: 0 12px 12px 0;
+  background: var(--rwa-panel);
+  padding: 0.9rem 1.1rem;
+  border-inline-start-color: var(--rwa-green);
+}
+:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+a.sl-link-button.primary,
+.sl-link-button.primary {
+  font-weight: 700;
+}
+
+/* status pills usable in markdown: <span class="pill ok">PASS</span> */
+.pill {
+  display: inline-block;
+  font-family: var(--sl-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  line-height: 1.4;
+}
+.pill.ok {
+  color: var(--rwa-ok);
+}
+.pill.warn {
+  color: var(--rwa-warn);
+}
+.pill.bad {
+  color: var(--rwa-bad);
+}
+
+/* theme-aware images: <img class="on-dark"> / <img class="on-light"> */
+:root[data-theme='light'] .on-dark,
+:root:not([data-theme='light']) .on-light {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

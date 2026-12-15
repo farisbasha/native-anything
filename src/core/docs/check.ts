@@ -57,7 +57,13 @@ export function listMarkdown(root: string): string[] {
     });
     return out
       .split('\0')
-      .filter((f) => f && !f.split('/').some((p) => SKIP_DIRS.has(p)) && fs.existsSync(path.join(root, f)))
+      .filter(
+        (f) =>
+          f &&
+          !f.startsWith('site/') &&
+          !f.split('/').some((p) => SKIP_DIRS.has(p)) &&
+          fs.existsSync(path.join(root, f)),
+      )
       .sort();
   } catch {
     return walkMarkdown(root);
@@ -67,7 +73,8 @@ export function listMarkdown(root: string): string[] {
 export function walkMarkdown(root: string, dir = root, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) {
-      if (SKIP_DIRS.has(e.name)) continue;
+      // the docs site (site/) has its own absolute, base-prefixed links and its own link check
+      if (SKIP_DIRS.has(e.name) || path.relative(root, path.join(dir, e.name)) === 'site') continue;
       walkMarkdown(root, path.join(dir, e.name), out);
     } else if (e.name.endsWith('.md'))
       out.push(path.relative(root, path.join(dir, e.name)).split(path.sep).join('/'));
