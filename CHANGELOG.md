@@ -2,16 +2,6 @@
 
 ## Unreleased
 
-- **`rwa routes` and a framework adapter interface** (`src/core/frameworks/`, `FRAMEWORK_ADAPTER_API = 1`): static route
-  discovery with file:line evidence and deterministic JSON for Next.js (App Router and Pages Router: pages, route groups,
-  dynamic and catch-all segments, `[locale]`, per-verb route handlers, `pages/api` verbs, server actions, middleware,
-  edge runtime, server vs client components, Prisma/Drizzle/Supabase, Auth.js, caching, env, uploads) and React web
-  (react-router object and JSX routes, wouter, TanStack file routes, heavy packages). `rwa routes --openapi` and
-  `--requests` turn discovered API routes into an OpenAPI skeleton or an API-mode corpus entry. Docs and the
-  "how to add an adapter" checklist: `docs/assess-frameworks.md`; template: `templates/framework-adapter/`.
-- `rwa assess` for Next.js and React web projects: route list, pages / API operations / server actions, backend vs front
-  end split, rewrite paths with honest pack status (nothing proven yet) and separate effort for an API server and for Expo.
-
 - **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
   updates one sticky pull request comment per report (summary table, worst findings with fix hints, board link),
   uploads the HTML board as an artifact, sets a commit status and fails at `fail-on` (high, medium, any, none).
