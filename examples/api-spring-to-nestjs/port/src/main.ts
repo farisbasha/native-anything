@@ -1,8 +1,9 @@
 import 'reflect-metadata';
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { ExpressAdapter } from '@nestjs/platform-express';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { raw } from 'express';
+import express, { raw } from 'express';
 import type { Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { Db } from './db';
@@ -54,10 +55,15 @@ class SpringErrorFilter implements ExceptionFilter {
 }
 
 async function main(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false, logger: ['error', 'warn'] });
-  app.set('case sensitive routing', true);
-  app.set('etag', false);
-  app.disable('x-powered-by');
+  // the router is created lazily, so the settings go on the express instance before Nest registers any route
+  const instance = express();
+  instance.set('case sensitive routing', true);
+  instance.set('etag', false);
+  instance.disable('x-powered-by');
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, new ExpressAdapter(instance), {
+    bodyParser: false,
+    logger: ['error', 'warn'],
+  });
   const server = app.getHttpAdapter().getInstance();
   // Spring writes `application/json` without a charset
   server.use((_req: Request, res: Response, next: () => void) => {
@@ -73,6 +79,14 @@ async function main(): Promise<void> {
   server.use(raw({ type: () => true, limit: '100mb' }));
   server.use(jwtFilter(app.get(Db), app.get(JwtService)));
   server.use(securityGate());
+  // OPTIONS on a route the original has: Spring MVC answers 200 with Allow and no body
+  server.use((req: Request, res: Response, next: () => void) => {
+    if (req.method !== 'OPTIONS') return next();
+    const allowed = ROUTES.filter(([, re]) => re.test(req.path)).map(([m]) => m);
+    if (allowed.length === 0) return next();
+    res.setHeader('Allow', [...new Set(['OPTIONS', ...(allowed.includes('GET') ? ['GET', 'HEAD'] : []), ...allowed])].join(','));
+    res.status(200).end();
+  });
   app.useGlobalFilters(new SpringErrorFilter());
   await app.listen(Number(process.env.PORT ?? 8080), '0.0.0.0');
 }
