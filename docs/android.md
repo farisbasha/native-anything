@@ -46,7 +46,7 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 |---|---|
 | install | `adb install -r -t -d <apk>` |
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
-| capture | `adb exec-out screencap -p` until three identical frames; black, one-colour (splash) and lock-screen frames are rejected |
+| capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
 | device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
 

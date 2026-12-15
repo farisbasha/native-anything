@@ -6,6 +6,7 @@ import { PNG } from 'pngjs';
 
 import { parseConfig } from '../src/core/config.js';
 import { createImage, fillRect } from '../src/core/util/png.js';
+import { extractElements } from '../src/modes/app/comparators/frames.js';
 import {
   Adb,
   type AdbExec,
@@ -19,6 +20,7 @@ import {
 } from '../src/modes/app/drivers/android/adb.js';
 import { isBlankFrame, routeUrl } from '../src/modes/app/drivers/android/capture.js';
 import {
+  elementsToHierarchy,
   extractAndroidElements,
   parseUiDump,
   systemInsets,
@@ -253,5 +255,29 @@ describe('blank frames and config', () => {
     assert.equal(cfg.device, 'iPhone 16');
     assert.equal(cfg.scale, 3);
     assert.equal(cfg.statusBarPt, 62);
+  });
+});
+
+describe('parity loop parity with iOS', () => {
+  const src = (f: string) => fs.readFileSync(new URL(`../../src/modes/app/${f}`, import.meta.url), 'utf8');
+  it('the Android loop applies the same pixel-pass rule as the iOS one (surface check included)', () => {
+    for (const f of ['run.ts', 'run-android.ts']) {
+      const code = src(f);
+      assert.match(code, /pixel\.inkMatch >= cfg\.thresholds\.inkMatch/, f);
+      assert.match(code, /pixel\.largestClusterPx <= cfg\.thresholds\.maxClusterPx/, f);
+      assert.match(code, /pixel\.surfaceClusterPx <= cfg\.thresholds\.maxClusterPx/, f);
+    }
+  });
+
+  it('the noise-floor hierarchy round-trips through the frame extractor', () => {
+    const els = [
+      { label: 'Today', x: 16, y: 64, w: 91, h: 28 },
+      { label: 'Settings', x: 300, y: 60, w: 48, h: 48 },
+    ];
+    const back = extractElements(elementsToHierarchy(els, { w: 384, h: 856 }), { topPt: 24, bottomPt: 800 });
+    assert.deepEqual(
+      back.map((e) => [e.label, e.x, e.y, e.w, e.h]),
+      [...els].sort((p, q) => p.y - q.y || p.x - q.x).map((e) => [e.label, e.x, e.y, e.w, e.h]),
+    );
   });
 });

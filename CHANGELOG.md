@@ -4,8 +4,8 @@
 
 - **Android driver (alpha)**: `"platform": "android"` in the config runs the parity loop on a device over adb
   (`rwa doctor --platform android`, `rwa capture`, `rwa parity`, `rwa seed`, `rwa shutdown`). Install, cold
-  start with a route extra or a deep link, `exec-out screencap` until stable (blank, splash and lock-screen
-  frames rejected), uiautomator element frames in dp, scale and system bar heights read from the device,
+  start with a route extra or a deep link, `exec-out screencap` until stable (blank and splash frames rejected, a lock screen
+  stops the run), uiautomator element frames in dp, scale and system bar heights read from the device,
   night mode / font scale / demo mode set and restored. Compose profile and Release-APK build profile for
   Expo apps. Docs: `docs/android.md`.
 - `rwa report both <ios-dir> <android-dir>`: the both-natives board (one app, SwiftUI and Compose, each measured

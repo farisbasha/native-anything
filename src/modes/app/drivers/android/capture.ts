@@ -17,7 +17,7 @@ export interface StableShot {
   ms: number;
 }
 
-/** A cold launch is black, a splash is one colour with a logo, a lock screen is a wallpaper: none may count. */
+/** A cold launch is black and a splash is one colour with a logo: neither may count as a settled frame. */
 export function isBlankFrame(img: PNG): boolean {
   return lumaStdDev(img) < 0.01 || dominantShare(img) > 0.985;
 }
@@ -74,6 +74,11 @@ export async function captureScreen(
   out: string,
 ): Promise<StableShot> {
   fs.mkdirSync(path.dirname(out), { recursive: true });
+  if (await adb.isLocked()) {
+    throw new Error(
+      'the device shows its lock screen; dismiss it (a PIN cannot be dismissed over adb) and rerun',
+    );
+  }
   await adb.terminate(cfg.original.bundleId);
   await adb.terminate(cfg.native.bundleId);
   if (side === 'original') {

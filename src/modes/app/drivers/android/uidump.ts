@@ -103,3 +103,17 @@ export function extractAndroidElements(
     })
     .sort((p, q) => p.y - q.y || p.x - q.x);
 }
+
+/**
+ * Elements as the Maestro-shaped tree the noise-floor loader reads (`original-hierarchy.json`):
+ * one root the size of the screen, one child per element, bounds in dp rounded to whole units.
+ * Only the noise-floor files use it; parity runs keep the exact one-decimal dp values.
+ */
+export function elementsToHierarchy(els: Element[], screenDp: { w: number; h: number }): unknown {
+  const b = (x: number, y: number, w: number, h: number) =>
+    `[${Math.round(x)},${Math.round(y)}][${Math.round(x + w)},${Math.round(y + h)}]`;
+  return {
+    attributes: { bounds: b(0, 0, screenDp.w, screenDp.h) },
+    children: els.map((e) => ({ attributes: { text: e.label, bounds: b(e.x, e.y, e.w, e.h) } })),
+  };
+}

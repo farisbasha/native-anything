@@ -134,7 +134,7 @@ export async function seedAndroid(s: AndroidSession): Promise<void> {
   s.seeded = (await adb.isInstalled(cfg.original.bundleId)) && (await adb.isInstalled(cfg.native.bundleId));
 }
 
-async function elementsNow(s: AndroidSession, screen: ScreenConfig): Promise<Element[]> {
+export async function elementsNow(s: AndroidSession, screen: ScreenConfig): Promise<Element[]> {
   const { cfg } = s;
   return extractAndroidElements(parseUiDump(await s.adb.uiDump()), cfg.scale, s.screen, {
     topPt: cfg.statusBarPt,
@@ -259,7 +259,9 @@ export async function parityAndroid(
 
   let frames: FrameResult | null = null;
   const pixelPass =
-    pixel.inkMatch >= cfg.thresholds.inkMatch && pixel.largestClusterPx <= cfg.thresholds.maxClusterPx;
+    pixel.inkMatch >= cfg.thresholds.inkMatch &&
+    pixel.largestClusterPx <= cfg.thresholds.maxClusterPx &&
+    pixel.surfaceClusterPx <= cfg.thresholds.maxClusterPx;
   const wantFrames = opts.frames === 'always' || ((opts.frames ?? 'auto') === 'auto' && pixelPass);
   if (wantFrames && ref.elements) {
     t = Date.now();

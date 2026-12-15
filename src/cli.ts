@@ -21,6 +21,7 @@ import { doctor, formatChecks } from './modes/app/doctor.js';
 import { doctorAndroid } from './modes/app/doctor-android.js';
 import { shutdown } from './modes/app/drivers/ios/simctl.js';
 import { applyNoiseFloor, noiseFloorForReport, readNoiseFloor } from './modes/app/noise.js';
+import { noiseFloorAndroid } from './modes/app/noise-android.js';
 import { noiseFloorCommand } from './modes/app/noise-cmd.js';
 import { renderMarkdown } from './modes/app/profiles/rn-expo/inventory/render.js';
 import { scanProject, starterConfig } from './modes/app/profiles/rn-expo/inventory/scan.js';
@@ -290,7 +291,8 @@ async function main(argv: string[]): Promise<number> {
         const n = values.captures === undefined ? undefined : Number(values.captures);
         if (n !== undefined && (!Number.isInteger(n) || n < 2))
           throw new Error('--captures must be a whole number >= 2');
-        return noiseFloorCommand(cfg, values.all ? [] : rest, {
+        const run = cfg.platform === 'android' ? noiseFloorAndroid : noiseFloorCommand;
+        return run(cfg, values.all ? [] : rest, {
           captures: n,
           offline: values.offline,
           json: values.json,
