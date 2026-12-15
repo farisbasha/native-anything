@@ -31,11 +31,11 @@ fun NoteCard(note: Note, store: Store) {
                 }
                 SyncDot(note.isSynced, store.isOnline, 8.dp)
             }
-            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), typeface = MediumFace)
+            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, weight = 500, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), typeface = MediumFace)
             RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween) {
                 Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, typeface = MediumFace)
                 RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
-                    Txt("${note.wordCount} ${if (note.wordCount == 1) "word" else "words"}", 12f, p.textMuted, typeface = MediumFace)
+                    Txt("${note.wordCount} ${if (note.wordCount == 1) "word" else "words"}", 12f, p.textMuted, weight = 500, typeface = MediumFace)
                     if (note.versions.isNotEmpty()) {
                         RNView(shape = RoundedCornerShape(6.dp), background = p.accentMuted) {
                             Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), typeface = MediumFace)
@@ -498,7 +498,7 @@ fun EditorScreen(store: Store, id: String?) {
         }
         RNView(background = p.surface) {
             Hair(p.surfaceBorder)
-            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, pad = RNPad(16.dp, 8.dp, 16.dp, 8.dp)) {
+            RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, pad = RNPad(16.dp, 8.dp, 16.dp, maxOf(rnNavBarBottom(), 8.dp))) {
                 Txt("$words ${if (words == 1) "word" else "words"} · ${body.length} chars", 12f, p.textMuted, weight = 500)
                 Txt("Local SQLite", 12f, p.textMuted, weight = 500)
             }

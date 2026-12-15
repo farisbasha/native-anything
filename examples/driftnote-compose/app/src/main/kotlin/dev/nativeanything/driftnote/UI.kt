@@ -2,6 +2,8 @@ package dev.nativeanything.driftnote
 
 import android.graphics.Typeface
 import androidx.appcompat.widget.SwitchCompat
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -121,4 +123,11 @@ fun RNSwitchTrack(checked: Boolean, onColor: Color, offColor: Color, thumb: Colo
         },
         modifier = Modifier.rnLeaf(),
     )
+}
+
+/** `useSafeAreaInsets().bottom` as a Dp (the navigation bar when the app draws edge to edge). */
+@Composable
+fun rnNavBarBottom(): Dp {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    return with(d) { WindowInsets.navigationBars.getBottom(d).toDp() }
 }
