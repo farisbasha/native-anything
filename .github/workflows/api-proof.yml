@@ -57,7 +57,7 @@ jobs:
         run: |
           echo "judge=$JUDGE" >> "$GITHUB_OUTPUT"
           echo "port=$PORT_REF" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ steps.refs.outputs.judge }}
       - id: plan
@@ -76,12 +76,12 @@ jobs:
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.judge }}
           path: judge
           persist-credentials: false
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.port }}
           path: port-src
@@ -92,7 +92,7 @@ jobs:
           "judge/${{ matrix.proof.dir }}/rig/rig.sh" build-new "$PWD/port-src/${{ matrix.proof.dir }}/${{ matrix.proof.portDir }}"
           docker save "${{ matrix.proof.newImage }}" | gzip > port-image.tgz
           ls -l port-image.tgz
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: port-image-${{ matrix.proof.id }}
           path: port-image.tgz
@@ -107,15 +107,15 @@ jobs:
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.judge }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: port-image-${{ matrix.proof.id }}
       - name: Load the port image
@@ -147,7 +147,7 @@ jobs:
       - name: Compare with the committed report
         if: always()
         run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/parity-report.v0.json" "$RUNNER_TEMP/out/parity-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: api-proof-${{ matrix.proof.id }}
