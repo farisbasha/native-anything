@@ -100,3 +100,10 @@ states once; the fields now disable autofill.
 - Ionicons glyphs are not drawn in the port (width only); the check cannot see them.
 - iOS, WebKit, Pages Router, other component libraries and Tailwind-styled originals are not measured.
 - The `role` limit makes a PASS impossible for any app with links until the comparator or adapter treats link and button as one family when the Android side cannot tell them apart. Proposal (not applied: the rule for this run was no comparator changes).
+
+## After this run: role precision
+
+The comparator was later given a role capability model (link and button are one actionable family when a tree cannot tell them apart; an info note
+records it). The captures above, re-judged with real screenshots and no new capture: **4 of 12 states pass** (home, home-feed, home-tag, profile); the other 8 fail on
+`relation` findings from the footer (7) and the article page (see the table above). The comparator was changed after this port failed, so this port is not
+an independent test of it.

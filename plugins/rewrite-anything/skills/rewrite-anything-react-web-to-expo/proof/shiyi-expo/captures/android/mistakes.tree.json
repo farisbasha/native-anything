@@ -1,0 +1,203 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "数学练习乐园",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 36.977777777777774,
+        "w": 167.46666666666667,
+        "h": 48
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "✦",
+      "text": "✦",
+      "rect": {
+        "x": 34.48888888888889,
+        "y": 49.06666666666667,
+        "w": 14.933333333333334,
+        "h": 23.822222222222223
+      },
+      "depth": 13,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "数学练习乐园",
+      "text": "数学练习乐园",
+      "rect": {
+        "x": 67.91111111111111,
+        "y": 48.355555555555554,
+        "w": 97.42222222222222,
+        "h": 24.88888888888889
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n3",
+      "role": "button",
+      "name": "回首页",
+      "text": "",
+      "rect": {
+        "x": 291.55555555555554,
+        "y": 39.111111111111114,
+        "w": 80.71111111111111,
+        "h": 44.08888888888889
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n4",
+      "role": "text",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 307.55555555555554,
+        "y": 48.355555555555554,
+        "w": 48.71111111111111,
+        "h": 24.88888888888889
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n5",
+      "role": "button",
+      "name": "回首页",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 125.15555555555555,
+        "w": 80.71111111111111,
+        "h": 44.08888888888889
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n6",
+      "role": "text",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 28.08888888888889,
+        "y": 134.4,
+        "w": 48.71111111111111,
+        "h": 24.88888888888889
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "错题再练",
+      "text": "错题再练",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 189.15555555555557,
+        "w": 291.9111111111111,
+        "h": 24.88888888888889
+      },
+      "depth": 11,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "text",
+      "name": "把容易混的题再练稳",
+      "text": "把容易混的题再练稳",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 224,
+        "w": 291.9111111111111,
+        "h": 38.4
+      },
+      "depth": 11,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "✓",
+      "text": "✓",
+      "rect": {
+        "x": 175.2888888888889,
+        "y": 330.6666666666667,
+        "w": 33.422222222222224,
+        "h": 55.111111111111114
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "现在没有待练错题",
+      "text": "现在没有待练错题",
+      "rect": {
+        "x": 99.91111111111111,
+        "y": 413.5111111111111,
+        "w": 183.82222222222222,
+        "h": 35.2
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "完成练习后，需要再想一想的题会来到这里。",
+      "text": "完成练习后，需要再想一想的题会来到这里。",
+      "rect": {
+        "x": 46.93333333333333,
+        "y": 468.6222222222222,
+        "w": 289.77777777777777,
+        "h": 46.22222222222222
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "mistakes"
+  }
+}
