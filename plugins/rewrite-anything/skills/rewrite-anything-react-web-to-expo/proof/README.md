@@ -149,9 +149,9 @@ of the expected kind appears and names the element; the `role` findings of the f
 | title larger (40 dp) | yes | size | size, position | "Your Notes List" |
 | control shorter (28 dp) | yes | size | size | "Edit Tags" |
 | wrong text colour | yes | color | color (dE 91) | "Your Notes List" |
-| wrong control background | not captured | background | | |
+| wrong control background ("Create Note" green) | yes | background | background (dE 121) | button "Create Note" |
 
-**Nine of ten caught; the tenth (wrong control background) was built but its phone capture was lost to another lane's use of the shared phone, so it is not counted.** Every finding names the element, the measured value and a fix hint (C4). Removing or adding a block also reports the
+**Ten of ten caught**, 0 missed; the reports are in [notes-expo/mutations](notes-expo/mutations). Every finding names the element, the measured value and a fix hint (C4). Removing or adding a block also reports the
 `position` of everything below it, so one defect gives many findings; the kind that names the cause is always among them.
 
 False positives: the faithful build produces no finding other than the `role` kind in any of the seven states. If `role` is
@@ -168,7 +168,7 @@ counted as a false positive, every state has one or two.
 | Phone | same | same |
 | Faithful port | 5 of 5 pass | **0 of 7 pass, only `role` findings; geometry, size and colour inside the floor** |
 | Noise | 0 / 0 | 0 / 0 |
-| Seeded defects | 10 of 10 | 9 of 9 captured (10th not captured) |
+| Seeded defects | 10 of 10 | 10 of 10 |
 | Comparator changes needed | 9 (logged as deviations) | none made; one is proposed below |
 
 ### Does the comparator generalise?

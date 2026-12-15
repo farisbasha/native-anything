@@ -33,7 +33,7 @@ Two samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and n
   a dialog), ported with Expo Router, run with the comparator unchanged. Seven states: **none pass**, and the only finding left in
   every state is `role` (an anchor wrapping a button is a link plus a button on the web and two buttons in `uiautomator`).
   Coverage is 100 %, positions within 1.8 dp (one dialog at 7.9 dp of 8), text size within 3 %, colours within dE 2.
-  Noise: web twice and Android twice, no difference. Seeded defects: 9 of 9 captured defects caught (the wrong-background defect is built but was not captured), each naming the element.
+  Noise: web twice and Android twice, no difference. Seeded defects: 10 of 10 caught, each naming the element.
 
 So: text, order, geometry, size, colour and the noise floor generalised to a second app without changes; the role check did not,
 because the Android tree has no link role. Proposals are in the proof; nothing was changed.

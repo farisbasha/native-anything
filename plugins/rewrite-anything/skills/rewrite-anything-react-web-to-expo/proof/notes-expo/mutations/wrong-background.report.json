@@ -1,0 +1,150 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "list": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 12,
+        "cand": 12,
+        "matched": 12,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.7777777777777715,
+        "textSize": 0.016949152542372836,
+        "boxSize": 0.07506561679790025,
+        "color": 120.53035229034799,
+        "typeScale": 0.016949152542372836
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Create Note\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n2",
+            "role": "link",
+            "label": "Create Note",
+            "rect": {
+              "x": 161.8125,
+              "y": 58.96875,
+              "w": 110.828125,
+              "h": 38
+            }
+          },
+          "cand": {
+            "id": "n1",
+            "role": "button",
+            "label": "Create Note",
+            "rect": {
+              "x": 161.42222222222222,
+              "y": 59.37777777777778,
+              "w": 110.93333333333334,
+              "h": 38.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "background",
+          "severity": "error",
+          "message": "control \"Create Note\" background #198754 vs #0d6efd in the original (dE 121)",
+          "hint": "Use backgroundColor: '#0d6efd'.",
+          "ref": {
+            "id": "n2",
+            "role": "link",
+            "label": "Create Note",
+            "rect": {
+              "x": 161.8125,
+              "y": 58.96875,
+              "w": 110.828125,
+              "h": 38
+            }
+          },
+          "cand": {
+            "id": "n1",
+            "role": "button",
+            "label": "Create Note",
+            "rect": {
+              "x": 161.42222222222222,
+              "y": 59.37777777777778,
+              "w": 110.93333333333334,
+              "h": 38.044444444444444
+            }
+          },
+          "value": 120.53035229034799,
+          "tolerance": 14
+        },
+        {
+          "kind": "background",
+          "severity": "error",
+          "message": "control \"Create Note\" background #198754 vs #0d6efd in the original (dE 121)",
+          "hint": "Use backgroundColor: '#0d6efd'.",
+          "ref": {
+            "id": "n3",
+            "role": "button",
+            "label": "Create Note",
+            "rect": {
+              "x": 161.8125,
+              "y": 58.96875,
+              "w": 110.828125,
+              "h": 38
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Create Note",
+            "rect": {
+              "x": 161.42222222222222,
+              "y": 59.37777777777778,
+              "w": 110.93333333333334,
+              "h": 38.044444444444444
+            }
+          },
+          "value": 120.53035229034799,
+          "tolerance": 14
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Groceries\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n13",
+            "role": "link",
+            "label": "Groceries",
+            "rect": {
+              "x": 12,
+              "y": 283.78125,
+              "w": 360,
+              "h": 64
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "button",
+            "label": "Groceries",
+            "rect": {
+              "x": 12.088888888888889,
+              "y": 284.44444444444446,
+              "w": 359.8222222222222,
+              "h": 64.35555555555555
+            }
+          }
+        }
+      ]
+    }
+  }
+}
