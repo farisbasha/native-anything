@@ -6,7 +6,7 @@ Thanks for helping. rewrite-anything lets any agent port an app and then proves 
 
 [GOVERNANCE.md](GOVERNANCE.md) (roles, decisions), [MAINTAINERS.md](MAINTAINERS.md), [SUPPORT.md](SUPPORT.md) (where to ask),
 [rfcs/](rfcs/README.md) (big changes), [docs/policies/judge-changes.md](docs/policies/judge-changes.md) (anything that can flip a
-verdict), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+verdict), [docs/policies/licensing.md](docs/policies/licensing.md) (what is under which licence), [docs/policies/ai-contributions.md](docs/policies/ai-contributions.md), [TRADEMARK.md](TRADEMARK.md) (draft), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Setup
 
