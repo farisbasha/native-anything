@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const mod = (await import(path.join(root, 'scripts', 'proof-request.mjs'))) as {
+  planProofs(
+    files: string[],
+    onBase: (f: string) => boolean,
+    base: string,
+    head: string,
+  ): { pair: string; judge: string; port: string }[];
+};
+
+test('a proof folder that exists on the base is judged by the base, the port comes from the head', () => {
+  const r = mod.planProofs(
+    ['examples/api-express-to-fastify/port/index.js', 'README.md'],
+    (f) => f === 'api-express-to-fastify',
+    'BASE',
+    'HEAD',
+  );
+  assert.deepEqual(r, [{ pair: 'api-express-to-fastify', judge: 'BASE', port: 'HEAD' }]);
+});
+
+test('a new proof folder is judged by its own head (a preview)', () => {
+  const r = mod.planProofs(
+    [
+      'examples/api-express-to-hono/rig/rig.sh',
+      'examples/api-express-to-hono/proof.json',
+      'packs/x/pack.yaml',
+    ],
+    () => false,
+    'BASE',
+    'HEAD',
+  );
+  assert.deepEqual(r, [{ pair: 'api-express-to-hono', judge: 'HEAD', port: 'HEAD' }]);
+});
+
+test('only api-* folders under examples/ count, once each, sorted', () => {
+  const r = mod.planProofs(
+    [
+      'examples/streakly-swiftui/a',
+      'examples/api-b/x',
+      'examples/api-a/y',
+      'examples/api-b/z',
+      'src/modes/api/a.ts',
+      'examples/api-../x',
+    ],
+    () => true,
+    'B',
+    'H',
+  );
+  assert.deepEqual(
+    r.map((x) => x.pair),
+    ['api-a', 'api-b'],
+  );
+  assert.deepEqual(
+    mod.planProofs(['README.md'], () => true, 'B', 'H'),
+    [],
+  );
+});
+
+test('the workflow runs no pull request code and the label exists', () => {
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/proof-request.yml'), 'utf8');
+  assert.match(wf, /pull_request_target/);
+  assert.doesNotMatch(
+    wf,
+    /ref:\s*\$\{\{\s*github\.event\.pull_request\.head/,
+    'no checkout of the pull request',
+  );
+  assert.doesNotMatch(wf, /^\s+secrets:/m);
+  assert.match(fs.readFileSync(path.join(root, '.github/labels.yml'), 'utf8'), /name: "run-proof"/);
+});

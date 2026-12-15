@@ -1,0 +1,93 @@
+name: Proof request
+
+# How an outside contributor gets a hosted API proof without any right to start workflows: a maintainer reads the
+# pull request, then adds the label `run-proof`. This workflow runs the existing "API proof (hosted)" workflow
+# (a reusable call, so that file is not changed) for every examples/api-*/ folder the pull request touches.
+#
+# Safety (REVIEW-FABLE-COMMUNITY 4.16, 5.1):
+# - pull_request_target, but nothing here checks out or runs pull request code: the only checkout is the BASE branch,
+#   and the pull request is read through the API (file names, two commit ids).
+# - Only people with triage or write access can add a label, so the label is the maintainer's consent. The run is pinned to
+#   the head commit as it was when the label was added; newer pushes are not judged. The label is removed at the end so a
+#   maintainer must read the new commits and add it again.
+# - The judge job of the called workflow has a read-only token and no secrets. When the proof folder already exists on the
+#   base commit, the BASE supplies rwa, config, rig and pins and only the port comes from the pull request. A folder that is new
+#   in the pull request is judged by its own rig (a preview): the maintainer must have read rig/ and port/Dockerfile first.
+# - Nothing here writes the proof ledger: prove-publish.yml only reacts to dispatched and scheduled runs of "API proof (hosted)".
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proof-request-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: github.event.label.name == 'run-proof'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # no `ref:`: for pull_request_target this is the base branch
+        with:
+          persist-credentials: false
+      - id: plan
+        run: echo "matrix=$(node scripts/proof-request.mjs "$NUMBER")" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  proof:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/api-proof.yml
+    with:
+      pair: ${{ matrix.pair }}
+      judge_ref: ${{ matrix.judge }}
+      port_ref: ${{ matrix.port }}
+      kind: prove
+      pr: ${{ github.event.pull_request.number }}
+
+  report:
+    needs: [plan, proof]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment the result and remove the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ needs.proof.result }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$MATRIX" = "[]" ]; then
+            body="Proof request: this pull request changes no \`examples/api-*/\` folder, so there is nothing to run. Add the proof folder with \`rwa new proof <pack-id>\` (docs/api-proofs.md)."
+          else
+            body="Hosted API proof for \`${HEAD_SHA:0:12}\`: **${RESULT}**. Report, board and both sides' logs are the artifacts of [this run](${RUN_URL}). This is a pull request preview: it does not write the proof ledger and does not make the pack verified. After the merge a maintainer runs the proof from main for that."
+          fi
+          gh pr comment "$NUMBER" --body "$body"
+          gh pr edit "$NUMBER" --remove-label run-proof || true
