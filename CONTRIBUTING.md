@@ -2,6 +2,12 @@
 
 Thanks for helping. rewrite-anything lets any agent port an app and then proves it still works the same. Today: React Native / Expo to SwiftUI, one verified screen at a time, plus the pack kit so anyone can add a migration. Small, evidence-backed changes are the easiest to merge.
 
+## How the project works
+
+[GOVERNANCE.md](GOVERNANCE.md) (roles, decisions), [MAINTAINERS.md](MAINTAINERS.md), [SUPPORT.md](SUPPORT.md) (where to ask),
+[rfcs/](rfcs/README.md) (big changes), [docs/policies/judge-changes.md](docs/policies/judge-changes.md) (anything that can flip a
+verdict), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 You need Node 20 or newer.
