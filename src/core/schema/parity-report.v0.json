@@ -111,6 +111,54 @@
           "minimum": 0,
           "description": "Of those, how many differed between the two runs of the original (api mode)."
         },
+        "mode": {
+          "type": "string",
+          "description": "Appearance or capture mode the floor was measured in (app mode), e.g. light."
+        },
+        "captures": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Captures of each original state (app mode)."
+        },
+        "pairs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Original-vs-original comparisons made per item (app mode)."
+        },
+        "worstClusterPx": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Largest solid diff cluster (px²) between two captures of the original."
+        },
+        "worstFrameDeltaPt": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Largest element-frame offset (pt) between two captures of the original."
+        },
+        "unstable": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Items whose original differs too much from itself to be judged (mask the changing region first)."
+        },
+        "items": {
+          "type": "array",
+          "description": "Per corpus item noise (app mode).",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "worstInkMatch": { "type": "number", "minimum": 0, "maximum": 100 },
+              "worstClusterPx": { "type": "number", "minimum": 0 },
+              "worstFrameDeltaPt": { "type": ["number", "null"], "minimum": 0 }
+            }
+          }
+        },
+        "thresholds": {
+          "type": "object",
+          "description": "Thresholds derived from the floor for this mode (never looser than needed, never tighter than the defaults)."
+        },
         "note": { "type": "string" }
       }
     },

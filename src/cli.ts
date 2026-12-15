@@ -17,6 +17,8 @@ import { counts } from './modes/api/findings.js';
 import { type FailOn, runApiParity } from './modes/api/parity.js';
 import { doctor, formatChecks } from './modes/app/doctor.js';
 import { shutdown } from './modes/app/drivers/ios/simctl.js';
+import { applyNoiseFloor, noiseFloorForReport, readNoiseFloor } from './modes/app/noise.js';
+import { noiseFloorCommand } from './modes/app/noise-cmd.js';
 import { renderMarkdown } from './modes/app/profiles/rn-expo/inventory/render.js';
 import { scanProject, starterConfig } from './modes/app/profiles/rn-expo/inventory/scan.js';
 import {
@@ -48,6 +50,9 @@ Usage
   rwa parity api [--config <file>]        API mode (alpha): replay one corpus on OLD and NEW backends, diff
                  [--out <dir>] [--fail-on high|medium|low|none]   responses, DB state, side effects, access
                  [--no-probes] [--noise-runs <n>] [--plan]        exit 0 parity, 2 differences, 1 error
+  rwa parity --noise-floor [screen...|--all]
+                [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
+                                              derive per-mode thresholds; --offline uses recorded captures only
   rwa seed                                run the config's seed hook (same data in both apps)
   rwa report [--no-gif]                   HTML parity board + red-to-green GIF
   rwa report validate <file>              check a parity report (v0) against the schema
@@ -100,6 +105,10 @@ async function main(argv: string[]): Promise<number> {
       'no-probes': { type: 'boolean' },
       'noise-runs': { type: 'string' },
       plan: { type: 'boolean' },
+      'noise-floor': { type: 'boolean' },
+      noise: { type: 'string' },
+      captures: { type: 'string' },
+      offline: { type: 'boolean' },
       json: { type: 'boolean' },
       quiet: { type: 'boolean', short: 'q' },
       help: { type: 'boolean', short: 'h' },
@@ -192,6 +201,17 @@ async function main(argv: string[]): Promise<number> {
     case 'parity': {
       if (rest[0] === 'api') return apiParity(values);
       const cfg = loadConfig(values.config);
+      if (values['noise-floor']) {
+        const n = values.captures === undefined ? undefined : Number(values.captures);
+        if (n !== undefined && (!Number.isInteger(n) || n < 2))
+          throw new Error('--captures must be a whole number >= 2');
+        return noiseFloorCommand(cfg, values.all ? [] : rest, {
+          captures: n,
+          offline: values.offline,
+          json: values.json,
+        });
+      }
+      for (const a of applyNoiseFloor(cfg)) info(c.dim(`noise floor: threshold ${a}`));
       const names = values.all ? cfg.screens.map((x) => x.name) : rest;
       if (names.length === 0) throw new Error('name a screen (or --all)');
       const s = await openSession(cfg);
@@ -231,6 +251,12 @@ async function main(argv: string[]): Promise<number> {
             'usage: rwa report convert <board.json> [--out <file>] [--config <file>] [--env k=v]',
           );
         const board = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')) as BoardJson;
+        // --noise <noise-floor.json> (or the config's measured floor) fills noiseFloor in the report.
+        const noise = values.noise
+          ? JSON.parse(fs.readFileSync(path.resolve(values.noise), 'utf8'))
+          : values.config
+            ? readNoiseFloor(loadConfig(values.config))
+            : null;
         const environment = Object.fromEntries(
           (values.env ?? []).map((kv) => {
             const i = kv.indexOf('=');
@@ -242,6 +268,7 @@ async function main(argv: string[]): Promise<number> {
           config: values.config ? loadConfig(values.config) : undefined,
           environment,
           direction: values.from && values.to ? { from: values.from, to: values.to } : undefined,
+          noiseFloor: noise ? noiseFloorForReport(noise) : undefined,
         });
         const errs = validateParityReport(report);
         if (errs.length) throw new Error(`converted report is invalid:\n  - ${errs.join('\n  - ')}`);

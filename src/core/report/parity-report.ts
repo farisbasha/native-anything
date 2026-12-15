@@ -29,6 +29,8 @@ export interface ConvertOptions {
   config?: Pick<NativeAnyConfig, 'device' | 'appearance' | 'screens'>;
   environment?: Record<string, string>;
   direction?: { from: string; to: string };
+  /** `noiseFloor` block of a measured floor (see noiseFloorForReport); default: not measured. */
+  noiseFloor?: Record<string, unknown>;
 }
 
 const TEXT_BOX_WAIVER = 'text-box-rule';
@@ -113,9 +115,9 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
         ...(s.note ? { note: s.note } : {}),
       })),
     },
-    noiseFloor: {
+    noiseFloor: o.noiseFloor ?? {
       status: 'not-measured',
-      note: 'The original is not yet captured twice to measure its own run-to-run difference. Planned (PLAN task 5).',
+      note: 'The original was not captured repeatedly to measure its own run-to-run difference (run `rwa parity --noise-floor`).',
     },
     comparator: {
       id: 'replica',

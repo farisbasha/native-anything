@@ -70,6 +70,8 @@ export interface NativeAnyConfig {
   root: string;
   /** Seconds to wait for a stable frame. */
   settleTimeout: number;
+  /** Noise floor settings (original captured N times, compared with itself). */
+  noiseFloor?: Partial<{ captures: number; unstableInk: number; inkMargin: number; clusterFactor: number }>;
 }
 
 /** Legacy name, still written by `inventory --init` and always accepted. */
@@ -145,6 +147,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     ),
     root,
     settleTimeout: c.settleTimeout ?? 25,
+    ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
   };
 }
 

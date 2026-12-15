@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Noise floor (app mode)**: `rwa parity --noise-floor [--captures n] [--offline]` captures each original state
+  N times (default 3), compares every pair with the judge's own pixel and frame comparators, and derives
+  per-mode thresholds (light/dark): defaults are never tightened, only loosened as far as the floor requires;
+  an original too unstable to judge keeps the defaults and is listed. Works offline on recorded captures in
+  `<out>/noise/<mode>/<screen>/<nn>/`. `rwa parity` applies a measured floor; `rwa report convert --noise f`
+  fills `noiseFloor` in the v0 report (new optional fields: mode, captures, pairs, worstClusterPx,
+  worstFrameDeltaPt, unstable, items, thresholds). Streakly stays `not-measured` until a live run.
 - **API mode (alpha)**: `rwa parity api` replays one corpus against an OLD and a NEW backend, each from a clean
   reset, and diffs responses, database state, side effects and access, in a v0 parity report (boundary `api`)
   plus `findings.json` for agents and an HTML board. Docs: `docs/api-mode.md`.

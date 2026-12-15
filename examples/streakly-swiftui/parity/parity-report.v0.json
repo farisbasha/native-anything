@@ -62,7 +62,7 @@
   },
   "noiseFloor": {
     "status": "not-measured",
-    "note": "The original is not yet captured twice to measure its own run-to-run difference. Planned (PLAN task 5)."
+    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa parity --noise-floor`)."
   },
   "comparator": {
     "id": "replica",
