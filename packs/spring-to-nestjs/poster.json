@@ -1,0 +1,7 @@
+{
+  "title": "Spring Boot to NestJS",
+  "subtitle": "Same API, same rows: a NestJS port proven against the Spring Boot original in hosted CI",
+  "from": { "label": "Spring Boot" },
+  "to": { "label": "NestJS" },
+  "status": "experimental"
+}

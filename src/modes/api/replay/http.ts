@@ -13,6 +13,8 @@ export interface WireResponse {
   headers: Record<string, string>;
   bodyText: string;
   json?: unknown;
+  /** Every `Set-Cookie` header, one entry each (the merged `headers['set-cookie']` is only for display). */
+  setCookies?: string[];
   ms: number;
   error?: string;
 }
@@ -40,6 +42,7 @@ export async function send(baseUrl: string, req: WireRequest, timeoutMs: number)
       headers,
       bodyText,
       json: parseJson(bodyText, headers['content-type']),
+      setCookies: res.headers.getSetCookie?.() ?? [],
       ms: Date.now() - t0,
     };
   } catch (e) {
@@ -66,3 +69,16 @@ export function parseJson(text: string, contentType?: string): unknown {
 }
 
 export type { SinkEvent };
+
+/** Value of the cookie `name` from `Set-Cookie` headers (attributes dropped, last one wins, `Max-Age=0` deletions skipped). */
+export function cookieValue(setCookies: string[] | undefined, name: string): string | undefined {
+  let found: string | undefined;
+  for (const line of setCookies ?? []) {
+    const first = line.split(';', 1)[0] ?? '';
+    const eq = first.indexOf('=');
+    if (eq <= 0 || first.slice(0, eq).trim() !== name) continue;
+    if (/;\s*max-age=0\b/i.test(line)) continue;
+    found = first.slice(eq + 1).trim();
+  }
+  return found;
+}

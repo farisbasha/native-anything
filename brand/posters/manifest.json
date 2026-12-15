@@ -4,8 +4,8 @@
   "inputs": {
     "examples/streakly-swiftui/parity/parity-report.v0.json": "c87828f4271b4e62",
     "examples/streakly-swiftui/parity/board.json": "d73a1e3c6cf888df",
-    "examples/streakly-compose/parity/parity-report.v0.json": "f762c0514a3f500d",
-    "examples/streakly-compose/parity/board.json": "e00dfb1253a53e99",
+    "examples/streakly-compose/parity/parity-report.v0.json": "0e6deaad9664e32f",
+    "examples/streakly-compose/parity/board.json": "2e6ad6356b41a330",
     "examples/api-realworld/results/gin-vs-express/parity-report.v0.json": "f8c157787c1e8969",
     "examples/api-realworld/results/gin-vs-flask/parity-report.v0.json": "954fe5ddb739a784",
     "docs/trust/selftest.json": "8f66fb1e8df46142",

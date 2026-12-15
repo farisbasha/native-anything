@@ -1,0 +1,836 @@
+{
+  "title": "RealWorld (Conduit): Flask to FastAPI",
+  "outDir": "results",
+  "old": {
+    "name": "flask",
+    "baseUrl": "http://127.0.0.1:18101",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "fastapi",
+    "baseUrl": "http://127.0.0.1:18102",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
+    },
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "flow/01-register-ann",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "ann_{{uid}}",
+              "email": "ann_{{uid}}@flow.test",
+              "password": "password123",
+              "bio": "ann bio"
+            }
+          },
+          "captures": [
+            {
+              "var": "ann",
+              "from": "body.user.token"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/02-register-bob",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "bob_{{uid}}",
+              "email": "bob_{{uid}}@flow.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "bob",
+              "from": "body.user.token"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/02b-register-cat",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "cat_{{uid}}",
+              "email": "cat_{{uid}}@flow.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "cat",
+              "from": "body.user.token"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/02c-register-duplicate",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "ann_{{uid}}",
+              "email": "ann_{{uid}}@flow.test",
+              "password": "password123"
+            }
+          }
+        },
+        {
+          "id": "flow/02d-register-empty-password",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "nopw_{{uid}}",
+              "email": "nopw_{{uid}}@flow.test",
+              "password": ""
+            }
+          }
+        },
+        {
+          "id": "flow/02e-register-bad-image",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "img_{{uid}}",
+              "email": "img_{{uid}}@flow.test",
+              "password": "password123",
+              "image": "not a url"
+            }
+          }
+        },
+        {
+          "id": "flow/03-login-ann",
+          "method": "POST",
+          "path": "/api/users/login",
+          "json": {
+            "user": {
+              "email": "ann_{{uid}}@flow.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "ann2",
+              "from": "body.user.token"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/04-login-wrong-password",
+          "method": "POST",
+          "path": "/api/users/login",
+          "json": {
+            "user": {
+              "email": "ann_{{uid}}@flow.test",
+              "password": "nope"
+            }
+          }
+        },
+        {
+          "id": "flow/04b-login-unknown",
+          "method": "POST",
+          "path": "/api/users/login",
+          "json": {
+            "user": {
+              "email": "zz_{{uid}}@flow.test",
+              "password": "nope"
+            }
+          }
+        },
+        {
+          "id": "flow/05-current-user",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/05b-current-user-second-token",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{ann2}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/06-update-user",
+          "method": "PUT",
+          "path": "/api/user",
+          "json": {
+            "user": {
+              "bio": "new bio",
+              "image": "https://img.test/a.png",
+              "password": "password456"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/06b-update-user-email",
+          "method": "PUT",
+          "path": "/api/user",
+          "json": {
+            "user": {
+              "email": "cat2_{{uid}}@flow.test"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{cat}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/06c-update-user-taken-username",
+          "method": "PUT",
+          "path": "/api/user",
+          "json": {
+            "user": {
+              "username": "bob_{{uid}}"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{cat}}"
+          }
+        },
+        {
+          "id": "flow/06d-login-new-password",
+          "method": "POST",
+          "path": "/api/users/login",
+          "json": {
+            "user": {
+              "email": "ann_{{uid}}@flow.test",
+              "password": "password456"
+            }
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/07-create-article",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Flow Article {{uid}}",
+              "description": "about flows",
+              "body": "the body",
+              "tagList": [
+                "flow",
+                "Test Tag",
+                "ab"
+              ]
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "captures": [
+            {
+              "var": "sa",
+              "from": "body.article.slug"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/07b-create-article-second",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Second Flow Article {{uid}}",
+              "description": "about flows",
+              "body": "the body",
+              "tagList": [
+                "flow",
+                "other"
+              ]
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "captures": [
+            {
+              "var": "sb",
+              "from": "body.article.slug"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/07c-create-article-no-tags",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Cat Article {{uid}}",
+              "description": "about flows",
+              "body": "the body"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{cat}}"
+          },
+          "captures": [
+            {
+              "var": "sc",
+              "from": "body.article.slug"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/08-create-article-duplicate-title",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Flow Article {{uid}}",
+              "description": "dup",
+              "body": "dup",
+              "tagList": []
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/08b-create-article-unicode-title",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Café Crème & Co: 100% !! ~ _x_ {{uid}}",
+              "description": "about flows",
+              "body": "the body",
+              "tagList": []
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "captures": [
+            {
+              "var": "sd",
+              "from": "body.article.slug"
+            }
+          ]
+        },
+        {
+          "id": "flow/08c-get-unicode-article",
+          "method": "GET",
+          "path": "/api/articles/{{sd}}",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/09-get-article",
+          "method": "GET",
+          "path": "/api/articles/{{sa}}",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/10-get-article-authed",
+          "method": "GET",
+          "path": "/api/articles/{{sa}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/11-list-articles",
+          "method": "GET",
+          "path": "/api/articles",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/12-list-by-tag",
+          "method": "GET",
+          "path": "/api/articles?tag=flow&limit=2&offset=0",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/13-list-by-author",
+          "method": "GET",
+          "path": "/api/articles?author=ann_{{uid}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/14-favorite",
+          "method": "POST",
+          "path": "/api/articles/{{sa}}/favorite",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/14b-favorite-second-article",
+          "method": "POST",
+          "path": "/api/articles/{{sb}}/favorite",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/14c-view-first-authed",
+          "method": "GET",
+          "path": "/api/articles/{{sa}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/14d-view-second-authed",
+          "method": "GET",
+          "path": "/api/articles/{{sb}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/15-list-favorited",
+          "method": "GET",
+          "path": "/api/articles?favorited=bob_{{uid}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/15b-list-authed",
+          "method": "GET",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/16-follow-ann",
+          "method": "POST",
+          "path": "/api/profiles/ann_{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/16b-follow-self",
+          "method": "POST",
+          "path": "/api/profiles/bob_{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/17-profile-authed",
+          "method": "GET",
+          "path": "/api/profiles/ann_{{uid}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/17b-profile-anon",
+          "method": "GET",
+          "path": "/api/profiles/ann_{{uid}}",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/18-feed",
+          "method": "GET",
+          "path": "/api/articles/feed",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/19-comment",
+          "method": "POST",
+          "path": "/api/articles/{{sa}}/comments",
+          "json": {
+            "comment": {
+              "body": "first!"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "captures": [
+            {
+              "var": "cm1",
+              "from": "body.comment.id"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/19b-comment-second",
+          "method": "POST",
+          "path": "/api/articles/{{sa}}/comments",
+          "json": {
+            "comment": {
+              "body": "second"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "captures": [
+            {
+              "var": "cm2",
+              "from": "body.comment.id"
+            }
+          ],
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/20-comments",
+          "method": "GET",
+          "path": "/api/articles/{{sa}}/comments",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/21-delete-comment-not-author",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}/comments/{{cm1}}",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/22-delete-comment",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}/comments/{{cm1}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/22b-delete-article-with-comment",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/23-update-article-not-author",
+          "method": "PUT",
+          "path": "/api/articles/{{sa}}",
+          "json": {
+            "article": {
+              "title": "hijack"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/24-update-article",
+          "method": "PUT",
+          "path": "/api/articles/{{sa}}",
+          "json": {
+            "article": {
+              "description": "changed",
+              "body": "changed body"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/24b-update-article-title",
+          "method": "PUT",
+          "path": "/api/articles/{{sa}}",
+          "json": {
+            "article": {
+              "title": "Renamed {{uid}}"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/25-unfavorite",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}/favorite",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/25b-unfavorite-not-favorited",
+          "method": "DELETE",
+          "path": "/api/articles/{{sb}}/favorite",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/25c-unfavorite-by-other-user",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}/favorite",
+          "headers": {
+            "Authorization": "Token {{cat}}"
+          }
+        },
+        {
+          "id": "flow/26-unfollow",
+          "method": "DELETE",
+          "path": "/api/profiles/ann_{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/27-tags",
+          "method": "GET",
+          "path": "/api/tags",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/28-delete-article-not-author",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/29-delete-article",
+          "method": "DELETE",
+          "path": "/api/articles/{{sa}}",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/29b-delete-article-second",
+          "method": "DELETE",
+          "path": "/api/articles/{{sb}}",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/30-get-deleted-article",
+          "method": "GET",
+          "path": "/api/articles/{{sa}}"
+        },
+        {
+          "id": "flow/31-trailing-slash",
+          "method": "GET",
+          "path": "/api/tags/",
+          "expectStatus": 200
+        },
+        {
+          "id": "flow/32-unknown-route",
+          "method": "GET",
+          "path": "/api/nothing-here"
+        },
+        {
+          "id": "flow/33-options-preflight",
+          "method": "OPTIONS",
+          "path": "/api/articles"
+        },
+        {
+          "id": "flow/34-head-tags",
+          "method": "HEAD",
+          "path": "/api/tags"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 30000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "location"
+    ]
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py ${RIG_DIR}/data/old/flask.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tn,',') from (select tg.tagname tn from tag_assoc ta join tags tg on tg.id=ta.tag where ta.article=a.id order by tg.tagname)) as tags, 0 as deleted from article a join userprofile p on p.id=a.author_id join users u on u.id=p.user_id",
+        "comments": "select a.title as article,u.username as author,c.body,0 as deleted from comment c join article a on a.id=c.article_id join userprofile p on p.id=c.author_id join users u on u.id=p.user_id",
+        "follows": "select u1.username as follower,u2.username as followed,0 as deleted from followers_assoc fa join users u1 on u1.id=fa.follower join users u2 on u2.id=fa.followed_by",
+        "favorites": "select u.username,a.title as article,0 as deleted from favoritor_assoc fa join userprofile p on p.id=fa.favoriter join users u on u.id=p.user_id join article a on a.id=fa.favorited_article",
+        "tags": "select tagname as tag from tags"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${PAIR_DIR}/rig/sqlq.py ${RIG_DIR}/data/new/fastapi.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tn,',') from (select tg.tagname tn from tag_assoc ta join tags tg on tg.id=ta.tag where ta.article=a.id order by tg.tagname)) as tags, 0 as deleted from article a join userprofile p on p.id=a.author_id join users u on u.id=p.user_id",
+        "comments": "select a.title as article,u.username as author,c.body,0 as deleted from comment c join article a on a.id=c.article_id join userprofile p on p.id=c.author_id join users u on u.id=p.user_id",
+        "follows": "select u1.username as follower,u2.username as followed,0 as deleted from followers_assoc fa join users u1 on u1.id=fa.follower join users u2 on u2.id=fa.followed_by",
+        "favorites": "select u.username,a.title as article,0 as deleted from favoritor_assoc fa join userprofile p on p.id=fa.favoriter join users u on u.id=p.user_id join article a on a.id=fa.favorited_article",
+        "tags": "select tagname as tag from tags"
+      }
+    }
+  },
+  "matrix": {
+    "methods": [
+      "GET"
+    ]
+  },
+  "waivers": [
+    {
+      "id": "corpus-cascade-both-sides",
+      "area": "response",
+      "category": "cascade",
+      "match": "never captured on either side",
+      "reason": "errors-articles/20-delete-slug2 of the RealWorld collection deletes {{slug2}}, which the collection never creates (its create step sends no tagList, and the original answers 500 for that). The same placeholder is sent to both sides and both answer alike; the flow/ requests cover deleting an article that exists."
+    }
+  ],
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+[
+  {
+    "id": "expo-to-compose",
+    "title": "React Native / Expo to Jetpack Compose",
+    "mode": "app",
+    "declared": "experimental",
+    "status": "experimental",
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "react-native-expo",
+      "tested_versions": [
+        "Expo SDK 58",
+        "React Native 0.88",
+        "Expo Router"
+      ]
+    },
+    "to": {
+      "framework": "jetpack-compose",
+      "platform": "android",
+      "tested_versions": [
+        "Compose BOM 2024.12.01",
+        "Android 13",
+        "AGP 8.7.2",
+        "Kotlin 2.1.20"
+      ]
+    },
+    "path": "packs/expo-to-compose",
+    "proof": "examples/streakly-compose/parity/parity-report.v0.json",
+    "reproducedInCi": false,
+    "demotions": [],
+    "subtitle": "Same loop on a real Android phone. Honest numbers, screens still red.",
+    "posterDark": "/rewrite-anything/posters/pack-expo-to-compose-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-expo-to-compose-light.png",
+    "hasPoster": true,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/parity/parity-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-compose",
+    "facts": {
+      "kind": "report",
+      "title": "Streakly: React Native to Jetpack Compose",
+      "mode": "app",
+      "total": 5,
+      "pass": 0,
+      "close": 1,
+      "fail": 4,
+      "generated": "2026-12-15",
+      "source": "examples/streakly-compose/parity/parity-report.v0.json",
+      "noise": {
+        "status": "measured"
+      },
+      "items": [
+        {
+          "id": "settings",
+          "label": "Settings",
+          "status": "fail",
+          "ink": 90.08,
+          "firstInk": 70.02
+        },
+        {
+          "id": "new",
+          "label": "New habit",
+          "status": "fail",
+          "ink": 85.81,
+          "firstInk": 82.4
+        },
+        {
+          "id": "edit",
+          "label": "Edit habit",
+          "status": "fail",
+          "ink": 84.96,
+          "firstInk": 82.47
+        },
+        {
+          "id": "today",
+          "label": "Today",
+          "status": "close",
+          "ink": 97.57,
+          "firstInk": 82.8
+        },
+        {
+          "id": "habit",
+          "label": "Habit detail",
+          "status": "fail",
+          "ink": 96.4,
+          "firstInk": 94.11
+        }
+      ]
+    }
+  },
+  {
+    "id": "expo-to-swiftui",
+    "title": "React Native / Expo to SwiftUI",
+    "mode": "app",
+    "declared": "experimental",
+    "status": "experimental",
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "react-native-expo",
+      "tested_versions": [
+        "Expo SDK 58",
+        "React Native 0.88",
+        "Expo Router"
+      ]
+    },
+    "to": {
+      "framework": "swiftui",
+      "platform": "ios",
+      "tested_versions": [
+        "iOS 26.4",
+        "Xcode 26.4"
+      ]
+    },
+    "path": "packs/expo-to-swiftui",
+    "proof": "examples/streakly-swiftui/parity/parity-report.v0.json",
+    "reproducedInCi": false,
+    "demotions": [],
+    "subtitle": "Port one screen at a time. Prove each one matches the original.",
+    "posterDark": "/rewrite-anything/posters/pack-expo-to-swiftui-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-expo-to-swiftui-light.png",
+    "hasPoster": true,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/parity-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-swiftui",
+    "facts": {
+      "kind": "report",
+      "title": "Streakly: React Native to SwiftUI",
+      "mode": "app",
+      "total": 5,
+      "pass": 5,
+      "close": 0,
+      "fail": 0,
+      "generated": "2026-12-12",
+      "source": "examples/streakly-swiftui/parity/parity-report.v0.json",
+      "noise": {
+        "status": "not-measured"
+      },
+      "items": [
+        {
+          "id": "settings",
+          "label": "Settings",
+          "status": "pass",
+          "ink": 98.94,
+          "firstInk": 89.25
+        },
+        {
+          "id": "new",
+          "label": "New habit",
+          "status": "pass",
+          "ink": 99.83,
+          "firstInk": 94.79
+        },
+        {
+          "id": "edit",
+          "label": "Edit habit",
+          "status": "pass",
+          "ink": 99.82,
+          "firstInk": 94.71
+        },
+        {
+          "id": "today",
+          "label": "Today",
+          "status": "pass",
+          "ink": 98.93,
+          "firstInk": 96.43
+        },
+        {
+          "id": "habit",
+          "label": "Habit detail",
+          "status": "pass",
+          "ink": 99.67,
+          "firstInk": 99.56
+        }
+      ]
+    }
+  },
+  {
+    "id": "express-to-fastify",
+    "title": "Express to Fastify",
+    "mode": "api",
+    "declared": "verified",
+    "status": "verified",
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "express",
+      "tested_versions": [
+        "Express 5.2",
+        "Sequelize 6.37",
+        "Node 22",
+        "Postgres 17"
+      ]
+    },
+    "to": {
+      "framework": "fastify",
+      "tested_versions": [
+        "Fastify 5.x",
+        "Node 22",
+        "Sequelize 6.37",
+        "Postgres 17"
+      ]
+    },
+    "path": "packs/express-to-fastify",
+    "proof": "examples/api-express-to-fastify/results/parity-report.v0.json",
+    "reproducedInCi": true,
+    "ciRun": "https://github.com/farisbasha/rewrite-anything/actions/runs/49635901012",
+    "demotions": [],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-express-to-fastify-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-express-to-fastify-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-express-to-fastify/results/parity-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/express-to-fastify",
+    "facts": null
+  },
+  {
+    "id": "react-web-to-expo",
+    "title": "React Web to Expo",
+    "mode": "app",
+    "declared": "experimental",
+    "status": "experimental",
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "react-web",
+      "tested_versions": [
+        "React 18.3",
+        "Vite 6",
+        "headless Chrome 158 (mobile emulation)"
+      ]
+    },
+    "to": {
+      "framework": "expo",
+      "platform": "android",
+      "tested_versions": [
+        "Expo SDK 58",
+        "React Native 0.88",
+        "Expo Go 58.0.7 (development bundle)",
+        "Android 13"
+      ]
+    },
+    "path": "packs/react-web-to-expo",
+    "reproducedInCi": false,
+    "demotions": [],
+    "subtitle": "Port the web app to phones. Compare structure, not pixels.",
+    "posterDark": "/rewrite-anything/posters/pack-react-web-to-expo-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-react-web-to-expo-light.png",
+    "hasPoster": true,
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/react-web-to-expo",
+    "facts": {
+      "kind": "prose",
+      "rows": [
+        {
+          "label": "States that pass",
+          "value": "5 of 5"
+        },
+        {
+          "label": "Seeded defects caught",
+          "value": "10 of 10"
+        }
+      ],
+      "source": "packs/react-web-to-expo/proof/README.md"
+    }
+  }
+]

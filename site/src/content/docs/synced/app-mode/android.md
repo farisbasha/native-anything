@@ -1,0 +1,77 @@
+---
+title: "Android app mode (alpha)"
+slug: app-mode/android
+editUrl: https://github.com/farisbasha/rewrite-anything/edit/main/docs/android.md
+sidebar:
+  order: 3
+---
+
+`rwa parity` also works on a real Android device over adb. The same loop as iOS: install both apps,
+open one screen in each, capture, diff pixels (ink match), compare element frames. Set
+`"platform": "android"` in the config.
+
+Status: the driver ran on one device (Samsung Galaxy A22 5G, Android 13, One UI): install, seed, capture, frames,
+noise floor, report and restore all ran through the CLI. Emulators are not tested yet. Pack:
+[`packs/expo-to-compose`](https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-compose) (experimental). Sample result: [examples/streakly-compose](https://github.com/farisbasha/rewrite-anything/tree/main/examples/streakly-compose)
+(0 of 5 screens pass, Today close).
+
+## Requirements
+
+- Node 20+, `adb` (set `ADB` or `ANDROID_HOME`, or put platform-tools on PATH), one device with USB
+  debugging on. If several are online, set `"device"` to a serial. `rwa doctor --platform android` checks this.
+- The two apps as APKs. The builds need a JDK 17 and the Android SDK; they can run on another machine
+  (`native.build` and `original.build` are shell commands, so a script may build over ssh and copy the APK back).
+
+## Config
+
+```json
+{
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "original": { "bundleId": "com.example.app", "scheme": "exampleapp", "app": "${ORIGINAL_APK}" },
+  "native": {
+    "bundleId": "com.example.app.compose",
+    "app": "app/build/outputs/apk/release/app-release.apk",
+    "build": "./build.sh",
+    "routeMode": "launch-arg"
+  },
+  "seed": "node seed/seed.mjs",
+  "screens": [{ "name": "today", "route": "/" }]
+}
+```
+
+`bundleId` is the Android package. `scale`, `statusBarPt` and `homeIndicatorPt` default to values read
+from the device (px per dp from `wm density`, bar heights from `dumpsys window`); all lengths in the
+report are dp. `native.routeMode: "launch-arg"` starts the native app with
+`am start -n <package>/<launcher> --es NativeAnyRoute <route>`; `"deeplink"` uses
+`am start -a VIEW -d <scheme>://<route> <package>`. The original app always opens through its deep link.
+`seed` runs once per session with `NATIVEANY_SERIAL`, `NATIVEANY_ORIGINAL_PKG` and `NATIVEANY_NATIVE_PKG`;
+app data is reachable through `adb shell run-as` only if the APKs are debuggable.
+
+## What the driver does
+
+| Step | Command |
+|---|---|
+| install | `adb install -r -t -d <apk>` |
+| cold start a screen | `am force-stop` both apps, then `am start -S -W` |
+| capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
+| element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
+| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
+
+## Frames
+
+Elements are labelled nodes (content description, else text) in dp. An RN Pressable is one element whose label
+joins its child texts with ", "; give the Compose clickable the same `contentDescription`. A page kept mounted
+under a transparent-modal page is dropped when an earlier (front-most) full-screen sibling covers it
+(heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
+from `dumpsys window`.
+
+## Known limits
+
+- The status-bar demo mode (`sysui_demo_allowed`, the `com.android.systemui.demo` broadcasts) is best effort:
+  One UI ignored it on the A22 (real clock and battery stay). The status bar and the navigation bar are masked
+  in the diff, so the score does not depend on it.
+- uiautomator needs an idle UI: a looping animation makes the dump fail.
+- Only the first viewport of each screen is compared, light mode, one font scale.
+- The device is shared with whatever else you run on it: `rwa parity` changes night mode and font scale
+  while it runs. `rwa shutdown` restores them. If a run crashes, run `rwa shutdown` before anything else.

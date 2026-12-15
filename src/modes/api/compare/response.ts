@@ -15,17 +15,16 @@ export interface CompareCtx {
 
 const SENSITIVE = /e-?mail|pass(word)?|secret|token|hash|salt|phone|address|ssn|birth|iban|card/i;
 const SECRET_FIELD = /pass(word)?|secret|token|hash|salt/i;
-const REDACT_HEADER = /^(authorization|cookie|x-api-key|proxy-authorization)$/i;
+const REDACT_HEADER = /^(authorization|cookie|set-cookie|x-api-key|proxy-authorization)$/i;
 
 const clip = (s: string, n = 160) => (s.length > n ? `${s.slice(0, n)}...` : s);
 const classOf = (s: number) => (s === 0 ? 'none' : `${Math.floor(s / 100)}xx`);
 
 function redactBody(body: string | undefined): string | undefined {
   if (!body) return body;
-  return body.replace(
-    /("(?:[^"\\]*(?:pass(?:word)?|secret|token|hash)[^"\\]*)"\s*:\s*)"[^"]*"/gi,
-    '$1"<redacted>"',
-  );
+  return body
+    .replace(/("(?:[^"\\]*(?:pass(?:word)?|secret|token|hash)[^"\\]*)"\s*:\s*)"[^"]*"/gi, '$1"<redacted>"')
+    .replace(/((?:^|&)[^=&]*(?:pass(?:word)?|secret|token|hash)[^=&]*=)[^&]*/gi, '$1<redacted>');
 }
 
 export function repro(req: CorpusRequest | undefined, ex: Exchange): Finding['repro'] {

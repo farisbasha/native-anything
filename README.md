@@ -30,6 +30,34 @@
   <img src="examples/streakly-swiftui/parity/parity.gif" alt="Parity board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
 </p>
 
+## Try it in five minutes
+
+```sh
+npx rewrite-anything assess ../my-expo-app   # no build: framework, screens, risky modules, rough effort, packs
+```
+
+That prints a portability card for a React Native / Expo or React web project (nothing is built or run; estimates are
+rough). To see what a finished proof looks like, open the [Streakly board](examples/streakly-swiftui/parity/index.html).
+To run the loop on your own app: [Install](#install), then ask your agent to port one screen and run `rwa parity <screen>`
+until it prints PASS. Longer walk-through: [docs/agents.md](docs/agents.md) and the [pack](packs/expo-to-swiftui/SKILL.md).
+
+## Proof, by showcase
+
+Every card links to the committed report it is drawn from. Numbers are read from the reports, not typed.
+
+<table>
+<tr>
+<td width="50%"><a href="examples/streakly-swiftui/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="React Native to SwiftUI: 5 of 5 screens pass on the Streakly sample"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/parity/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="React Native to Jetpack Compose: 0 of 5 screens pass on a real phone"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 0 of 5 pass on a real phone; published red on purpose. <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/showcase-api-matrix-dark.png"><img src="brand/posters/showcase/showcase-api-matrix-light.png" alt="Identical backends that are not: Gin against Express and Flask"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="docs/trust.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/trust-card-dark.png"><img src="brand/posters/showcase/trust-card-light.png" alt="Trust card: planted defects the judge catches"></picture></a><br><sub><b>Trust card.</b> How many planted defects the judge catches, with the misses listed. <a href="docs/trust/selftest.json">result</a></sub></td>
+</tr>
+</table>
+
+Web to Expo has [its own proof page](docs/web-to-expo.md); the full [pack catalog](PACKS.md) lists every migration and its status.
+
 ## The idea
 
 Coding agents can rewrite an app in a new framework or language. The hard part is knowing the
@@ -46,9 +74,11 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   the SwiftUI app on one simulator and compare them: pixel "ink" match, solid diff clusters with
   the offset that would fix them, element frames from the accessibility tree. Then draw a board.
 - **App mode, Android (alpha): React Native / Expo to Jetpack Compose, on a real device over adb.** Same loop and
-  thresholds as iOS; measured on one phone with the Streakly sample: 0 of 5 screens pass, Today is close
-  (97.6% ink), the rest sit at 85 to 96% ([example](examples/streakly-compose), [docs/android.md](docs/android.md)).
-  Emulators are untested.
+  thresholds as iOS; measured on one phone with the Streakly sample: 5 of 5 screens pass (ink 98.6 to 99.9%), with
+  no per-screen or per-device constants except one measured switch-thumb colour. Layout and text go through two
+  helpers that reproduce Yoga's pixel snapping and React Native's text engine
+  ([example](examples/streakly-compose), [docs/android.md](docs/android.md)). One device, light mode, first
+  viewport; emulators are untested.
 - **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
   each measured on its own platform against the original running there.
 - **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a parity report on every
@@ -158,7 +188,7 @@ FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how
 | App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
 | Parity report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor on live captures not measured yet |
-| Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, no screen at parity yet; emulator and CI not done |
+| Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, 5 of 5 screens at parity; emulator and CI not done |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
 | API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker; Express to Fastify reproduced in hosted CI (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
@@ -292,6 +322,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 
 ## Docs
 
+- [Docs site](https://farisbasha.github.io/rewrite-anything/): getting started, concepts, app and API mode, pack gallery, CLI and schema reference, the real proof boards
 - [Skill and method](packs/expo-to-swiftui/SKILL.md)
 - [Layout rules](packs/expo-to-swiftui/mappings/layout-rules.md),
   [navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md),

@@ -1,0 +1,35 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/spring-to-nestjs` after every change. 
+schema_version: 0
+id: spring-to-nestjs
+title: Spring Boot to NestJS
+mode: api
+from:
+  framework: spring
+  tested_versions: ["Spring Boot 2.6.3", "Spring Security 5.6", "MyBatis 2.2.2", "Java 11", "SQLite (sqlite-jdbc 3.36)"]
+to:
+  framework: nestjs
+  tested_versions: ["NestJS 11", "Express 5", "Node 22", "node:sqlite"]
+profiles: []
+status: verified   # experimental -> verified -> stable; see docs/packs/STYLE.md
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/gothinkster/spring-boot-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+proof:
+  report: ../../examples/api-spring-to-nestjs/results/parity-report.v0.json
+  board: ../../examples/api-spring-to-nestjs/results/report.html
+  reproduced_in_ci: true
+  ci_run: https://github.com/farisbasha/rewrite-anything/actions/runs/49642903752

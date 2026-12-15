@@ -158,10 +158,16 @@ the Android SDK for the builds (they can run on another machine: see step 2). Ru
 3. **Scaffold the Compose app** next to the RN app: a one-module Gradle project, the theme
    tokens first (same names and hex values as the RN constants), then the route hook from
    `snippets/NativeAnyRoute.kt` so `--es NativeAnyRoute <route>` opens any screen, and `snippets/build.sh`.
+   Copy the three layout helpers before the first screen: `snippets/RNLayout.kt` (`RNView`: Yoga's float layout and
+   pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
+   `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:
+   Compose rounds each size on its own and drifts 1 to 3 px against RN (`mappings/layout-rules.md`).
 4. **Capture references.** `rwa capture` opens every route in the original app with its deep link and
    saves a screenshot plus the uiautomator element list (cached per day: dates on screen change at midnight).
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
-   Translate layout with `mappings/layout-rules.md`. Port the data logic too (formatters,
+   Translate layout with `mappings/layout-rules.md`: RN `View` -> `RNView(row, gap, pad, margin, align, justify, flex,
+   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
+   per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
 6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
    - Read the reasons and the cluster lines: each cluster says where (dp) and by how much the
@@ -430,6 +436,60 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 
 ---
 
+## Pack skill: rewrite-anything-flask-to-fastapi
+
+# Flask to FastAPI
+
+You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa parity api` replays one
+request corpus against both and compares status, headers, body, database rows and the permission matrix. An endpoint
+is done when the same request returns the same response from both services, the rows each side stored are the same, and
+the access matrix shows no new open door. Never edit the original, a tolerance or a waiver to get a pass.
+
+The proof here was measured on one pair (the RealWorld backend: 19 endpoints, SQLite through SQLAlchemy). It does not
+cover streaming, uploads, websockets, background jobs, load, or the OpenAPI document FastAPI generates.
+
+## Guardrails
+
+- **Do not change the original service.** Read it, run it, never edit it.
+- **Keep the schema.** Same table and column names, same types, same constraints, so the logical DB mapping reads the
+  same on both sides. Port the HTTP layer first; change the data layer in a second port.
+- **Reproduce before you improve.** Flask applications rarely handle errors fully. Werkzeug HTML pages for 404, 405 and
+  500, marshmallow or webargs failures as bare 422 pages, flask-jwt-extended `{"msg": ...}` bodies, an unhandled
+  exception for a missing row: clients may depend on each. Reproduce it, list it in `MAPPING.md`, and change it later as
+  an intended difference. FastAPI's own defaults (JSON `{"detail": ...}`, 422 for body problems, redirect on trailing
+  slash) are all different from the original.
+- **A waiver needs a reason a reader can verify.** One waiver is accepted: a request whose variable could not be
+  captured on either side because the original fails earlier in the flow. Never waive a difference between the sides.
+- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
+
+## Method
+
+1. **Inventory.** List blueprints and routes (`@blueprint.route`, `methods=`), decorators in their order
+   (`jwt_required`, `use_kwargs`, `marshal_with`), models, schemas (marshmallow fields and `pre_load`/`post_dump`
+   hooks), error handlers, `strict_slashes`, CORS and every config value that changes behaviour.
+2. **Run the original once.** Build it from its pinned commit in a container with its own database (an archived
+   project needs a patched dependency set; see `examples/api-flask-to-fastapi/rig`). Replay the corpus and read the
+   exchanges (`exchanges/old.jsonl`) before writing the port. Most answers you need (the exact error body, the
+   content type, the status for a missing row) are there, not in the source.
+3. **Scaffold FastAPI.** Same port, same environment variables (`DATABASE_URL`, secret), tables created at start. Turn
+   off the docs and OpenAPI routes (`docs_url=None, redoc_url=None, openapi_url=None`): the original has none.
+4. **Port the global behaviour first:** exception handlers for HTTP errors and validation errors, the not-found and
+   method-not-allowed pages, trailing slashes, `OPTIONS` and `Allow`, then the token check. Most first-run findings are here
+   (`mappings/concepts.md`).
+5. **Port one endpoint.** Read the handler and everything its decorators do, then the body loading and the dump. Keep the
+   statement order: it decides which error a bad request produces.
+6. **Compare.** `npx rewrite-anything parity api --config <config>`. One cause per run. `--no-probes --noise-runs 0` for a
+   fast loop, the full run for the proof. When the original crashes, read its log for the exception and reproduce the
+   status, not the stack trace.
+7. **Report.** Keep the report, board and exchanges with the port. Say what the corpus does not reach.
+
+## Where to run it
+
+In containers on a CI runner or a throw-away host, never against production: the corpus writes and deletes.
+`docs/api-proofs.md` describes the hosted workflow.
+
+---
+
 ## Pack skill: rewrite-anything-flutter-to-expo
 
 # rewrite-anything pack: Flutter to Expo, one checked screen at a time
@@ -555,6 +615,70 @@ build of your port). Run `npx rewrite-anything doctor` first.
 - Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
 
 Pitfalls and rules with their evidence are in `mappings/`.
+
+---
+
+## Pack skill: rewrite-anything-spring-to-nestjs
+
+# Spring Boot to NestJS
+
+You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa parity api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
+An endpoint is done when the same request returns the same response from both services, the rows each side stored
+are the same, and the access matrix shows no new open door. Never edit the original, a tolerance or a waiver to get
+a pass.
+
+Status: experimental until a hosted CI run of the proof is committed (see `proof/README.md`). The proof here was
+measured on one pair: the RealWorld backend (the REST part, 19 endpoints, SQLite through MyBatis). It does not cover
+GraphQL, streaming, uploads, websockets, scheduled jobs or performance.
+
+## Guardrails
+
+- **Do not change the original service.** Read it, run it, never edit it. Its configuration may be set from outside
+  (environment variables such as `SPRING_DATASOURCE_URL`), not in its sources.
+- **Keep the schema.** Run the same DDL (the Flyway migration) in the port and write the same rows. The database then
+  matches by construction and the check spends its effort on the HTTP behaviour. Change the schema in a second,
+  separate port.
+- **Reproduce before you improve.** Spring Security answers before Spring MVC does, Jackson and Bean Validation have
+  their own rules, and Spring Boot renders its own error page. Every place the original is odd (a 500 for a missing
+  list, plaintext passwords, an error JSON for a 404) is behaviour a client may depend on. Reproduce it, write it in
+  `MAPPING.md`, and change it in a later change that the report shows as an intended difference.
+- **A waiver needs a reason a reader can verify.** One waiver is accepted without discussion: a request whose
+  variable could not be captured on either side because the original itself fails earlier in the flow
+  (`mappings/behaviour-to-keep.md`, last row). Never waive a difference between the two sides.
+- **GraphQL is its own proof.** If the service also serves GraphQL (the RealWorld sample does, through DGS), say that
+  it is outside the boundary of this run, and port it separately with its own corpus.
+- Keep a `MAPPING.md` next to the new service: every original class, the new file, every rule used.
+
+## Method
+
+1. **Inventory.** List the `@RestController` classes and their `@RequestMapping` paths (note a missing `/api`
+   prefix), the `SecurityFilterChain` or `WebSecurityConfigurerAdapter` rules (which paths are public, which
+   methods), custom filters (how a token is read), the `@RestControllerAdvice` handlers, the validation annotations,
+   the MyBatis mappers or JPA repositories, and `application.properties` (Jackson options such as
+   `UNWRAP_ROOT_VALUE`, error settings, the database URL).
+2. **Run the original once.** Build it from its pinned commit in a container with a mounted data directory, call it
+   with the corpus, and read `exchanges/old.jsonl` of a run. Do this before you write a line of the port: the real
+   answers settle every question the source leaves open (what a 404 looks like, whether an empty list is `[]`).
+3. **Scaffold the Nest service.** Same port inside the container, same database file or schema, same tables.
+   Disable Nest's body parser and read the raw body yourself: Jackson's rules (root wrapper, scalar coercion, 400
+   with an empty body) are not the ones of `express.json()`.
+4. **Port the global behaviour first**, before any endpoint: the security gate (which requests may be anonymous,
+   401 with an empty body, decided before routing), the token filter, the error mapping (Spring's empty 400 and 415,
+   the 422 validation body, Spring Boot's JSON error page, 405 with `Allow`), the media type `application/json`
+   without a charset. These cause most of the differences a first run shows.
+5. **Port one endpoint.** Move the controller method, then the query it calls. Keep the SQL of the mapper as it is:
+   joins, missing `order by` and `limit` over joined rows are behaviour. Keep the statement order: it decides which
+   error a malformed request produces (body validation runs before the 404 lookup).
+6. **Compare.** `npx rewrite-anything parity api --config <config>`. Each finding names the request, what differs
+   and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
+   proof.
+7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
 
 ---
 

@@ -16,6 +16,7 @@ from the original are used here; icons are system emoji.
 | `src/lib/habits-store.tsx`, `settings-store.tsx` | `Store.kt` |
 | `src/app/_layout.tsx` | `MainActivity.kt` (`NavHost`, slide transitions, route extra) |
 | `src/components/ui.tsx`, `screen.tsx` | `UI.kt`, `Screens.kt` (`PageShell`) |
+| (RN's layout engine and text path) | `RNLayout.kt`, `RNText.kt`, `RNTextInput.kt` (copies of the pack snippets) |
 | `src/app/index.tsx`, `progress-card.tsx`, `habit-card.tsx`, `day-colors.ts` | `Screens.kt` (`TodayScreen`, `ProgressCard`, `HabitCard`) |
 | `src/components/settings-screen.tsx` | `Screens.kt` (`SettingsScreen`) |
 | `src/components/habit-editor.tsx`, `habit-form.tsx` | `Screens.kt` (`HabitEditorScreen`) |
@@ -33,27 +34,30 @@ from the original are used here; icons are system emoji.
 
 ## Layout rules used
 
-- `Txt` (`UI.kt`): font size rounded up to a whole pixel, RN line box, exact `lineHeight` boxes for glyph buttons.
-- `Modifier.tap(label = ...)`: RN Pressable label (child texts joined by ", ") on cards, segments, rows, icon cells, check button.
+- `RNView` (`RNLayout.kt`, from the pack's `snippets/RNLayout.kt`): every container. Float sizes in px, offsets snapped
+  the way Yoga snaps them (round half up; text offsets down), margins, `flex`, `shrink`, `gap`, `wrap`, scroll.
+- `RNText` (`RNText.kt`): every text, drawn from `StaticLayout` with the paint flags and line-height span of React Native.
+- `RNTextInput` (`RNTextInput.kt`): the two fields, a platform `EditText`.
+- `Modifier.tap(label = ...)`: RN Pressable label (child texts joined by ", ") on cards, segments, rows, icon cells,
+  check button, the Edit button.
 - Field box labelled with the placeholder (`Field` in `Screens.kt`).
 - `RNSwitch` (hosted `SwitchCompat`) for Settings > Reminders.
 - No minimum touch target (`AppTheme`).
+- Insets: the root `RNView` of a page takes `rnStatusBarTop()` as top padding, like RN's `useSafeAreaInsets()`.
 
-## Calibrated offsets (measured on a Samsung Galaxy A22 5G, 2.8125 px per dp)
+## Constants that are not derived
 
-| Where | Value | Evidence (ink match, run -> run) |
+| Where | Value | Evidence |
 |---|---|---|
-| root `Density` x 0.9999 so x.5 px rounds down | all screens | Today 86.6% -> 97.6%, Settings 77.9% -> 83.3%, New 67.4% -> 75.9%, Habit 88.3% -> 91.2% (6 -> 7) |
-| header row top padding +0.4 dp | pushed pages | Settings 83.3% -> 90.1%, New 75.9% -> 85.8%, Habit 91.2% -> 96.4% (7 -> 9) |
-| switch thumb on `#008275` | Settings | measured from the RN capture, not derived |
+| switch thumb on `#008275` | Settings, `RNSwitch` | measured from the RN capture; the RN app's AppCompat accent (`#009688`) shaded by the thumb drawable. The same theme drew a white thumb here (Settings ink 99.5% -> 96.2%), so it is set explicitly |
 
-Tried and reverted: 8.1 dp / 18.1 dp padding nudges (Today 97.6% -> 85.7%).
+Retired in the 16 Dec rewrite (they were device-specific hacks for the missing float layout): root `Density x 0.9999`,
+`+0.4 dp` above the header row, the `8.1 dp` / `18.1 dp` nudges, the forced line boxes for emoji, `Modifier.size`/`padding`
+based layout. How and why: the pack's [layout-rules.md](../../packs/expo-to-compose/mappings/layout-rules.md).
 
 ## Not ported / known differences
 
 - Only the first viewport of each screen is compared; `/habit/h1` continues below the fold.
 - Drag-to-reorder and swipe actions, confetti, the reminder time wheels, reminder scheduling, the splash
   overlay, haptics, dark mode (the board is light mode), the switch's off state (never in a first viewport).
-- `Daily progress` (Today) and the habit detail info rows are `OFF` in the frame check: the RN label box is
-  stretched (flex), the Compose box is not.
 - The device status bar shows the real clock: One UI ignored the demo-mode broadcasts. It is masked.

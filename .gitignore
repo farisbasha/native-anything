@@ -8,4 +8,13 @@ dist/
 *.log
 .DS_Store
 examples/*/build/
-examples/*/work/
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/content/docs/synced/
+site/src/generated/
+site/public/art/
+site/public/boards/
+site/public/posters/
+site/public/reports/
+site/public/og/

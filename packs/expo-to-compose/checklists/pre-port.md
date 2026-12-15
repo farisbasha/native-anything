@@ -8,3 +8,4 @@
 - [ ] `flats` hold only surface colours, no text colours.
 - [ ] You know who else uses the device: it is shared (booking, night mode, font scale).
 - [ ] `rwa capture --build` produced a reference for every route you will port.
+- [ ] `RNLayout.kt`, `RNText.kt` (and `RNTextInput.kt` for text fields) are copied into the app; screens use `RNView`/`RNText`.

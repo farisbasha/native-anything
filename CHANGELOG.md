@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- API mode: `cookie.<name>` captures (a `Set-Cookie` value into a variable, for session-cookie logins such as NextAuth),
+  `Set-Cookie` and form-encoded `password`/`token` fields redacted in evidence.
 - **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
   updates one sticky pull request comment per report (summary table, worst findings with fix hints, board link),
   uploads the HTML board as an artifact, sets a commit status and fails at `fail-on` (high, medium, any, none).

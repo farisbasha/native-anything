@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Streakly: one Expo app, SwiftUI and Jetpack Compose</title>
+<title>One Expo app, two native ports</title>
 <style>
 :root{--ink:#18181f;--muted:#6e7079;--bg:#f7f7f9;--card:#fff;--line:#e4e4ea;--pass:#22a05a;--close:#d69614;--fail:#dc3c3c}
 @media (prefers-color-scheme:dark){:root{--ink:#ececf1;--muted:#9a9ca6;--bg:#111114;--card:#1b1b20;--line:#2c2c33}}
@@ -21,8 +21,8 @@ figcaption{font-size:12px;color:var(--muted);margin-top:4px}.num{font-size:13px;
 footer{color:var(--muted);font-size:13px;margin-top:28px}
 @media (max-width:860px){.cols{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>Streakly: one Expo app, SwiftUI and Jetpack Compose</h1>
-<p class="sub"><span class="tot">iOS: 5/5 at parity</span><span class="tot">Android: 0/5 at parity</span>
+<h1>One Expo app, two native ports</h1>
+<p class="sub"><span class="tot">iOS: 5/5 at parity</span><span class="tot">Android: 5/5 at parity</span>
 One Expo app, two native ports. Each port is measured on its own platform against the original running there.</p>
 <section class="card"><header><h2>settings</h2><code>/settings</code></header>
 <p class="note">Settings page (no fixture data)</p>
@@ -33,13 +33,13 @@ One Expo app, two native ports. Each port is measured on its own platform agains
 <figure><img src="img/ios/settings-native.png" alt="settings: SwiftUI on iOS" loading="lazy"><figcaption>SwiftUI</figcaption></figure>
 </div>
 <p class="num"><b>98.94%</b> ink (first run 89.25%, 5 runs) &middot; 14/14 elements &middot; largest cluster 0 px&sup2;</p>
-</div><div class="side s-fail">
-<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">Not yet</span></h3>
+</div><div class="side s-pass">
+<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">PASS</span></h3>
 <div class="pair">
 <figure><img src="img/android/settings-original.png" alt="settings: React Native on Android" loading="lazy"><figcaption>React Native</figcaption></figure>
 <figure><img src="img/android/settings-native.png" alt="settings: Jetpack Compose on Android" loading="lazy"><figcaption>Jetpack Compose</figcaption></figure>
 </div>
-<p class="num"><b>90.08%</b> ink (first run 70.02%, 10 runs) &middot; 21/21 elements &middot; largest cluster 41 px&sup2;</p>
+<p class="num"><b>99.49%</b> ink (first run 91.09%, 6 runs) &middot; 21/21 elements &middot; largest cluster 3 px&sup2;</p>
 </div></div></section>
 <section class="card"><header><h2>new</h2><code>/new</code></header>
 <p class="note">New habit form, empty</p>
@@ -50,13 +50,13 @@ One Expo app, two native ports. Each port is measured on its own platform agains
 <figure><img src="img/ios/new-native.png" alt="new: SwiftUI on iOS" loading="lazy"><figcaption>SwiftUI</figcaption></figure>
 </div>
 <p class="num"><b>99.83%</b> ink (first run 94.79%, 9 runs) &middot; 39/39 elements &middot; largest cluster 0 px&sup2;</p>
-</div><div class="side s-fail">
-<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">Not yet</span></h3>
+</div><div class="side s-pass">
+<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">PASS</span></h3>
 <div class="pair">
 <figure><img src="img/android/new-original.png" alt="new: React Native on Android" loading="lazy"><figcaption>React Native</figcaption></figure>
 <figure><img src="img/android/new-native.png" alt="new: Jetpack Compose on Android" loading="lazy"><figcaption>Jetpack Compose</figcaption></figure>
 </div>
-<p class="num"><b>85.81%</b> ink (first run 82.4%, 10 runs) &middot; 66/66 elements &middot; largest cluster 108 px&sup2;</p>
+<p class="num"><b>98.64%</b> ink (first run 97.35%, 6 runs) &middot; 66/66 elements &middot; largest cluster 0 px&sup2;</p>
 </div></div></section>
 <section class="card"><header><h2>edit</h2><code>/edit/h1</code></header>
 <p class="note">Edit form prefilled with the seeded &quot;Drink water&quot; habit</p>
@@ -67,13 +67,13 @@ One Expo app, two native ports. Each port is measured on its own platform agains
 <figure><img src="img/ios/edit-native.png" alt="edit: SwiftUI on iOS" loading="lazy"><figcaption>SwiftUI</figcaption></figure>
 </div>
 <p class="num"><b>99.82%</b> ink (first run 94.71%, 6 runs) &middot; 41/41 elements &middot; largest cluster 0 px&sup2;</p>
-</div><div class="side s-fail">
-<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">Not yet</span></h3>
+</div><div class="side s-pass">
+<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">PASS</span></h3>
 <div class="pair">
 <figure><img src="img/android/edit-original.png" alt="edit: React Native on Android" loading="lazy"><figcaption>React Native</figcaption></figure>
 <figure><img src="img/android/edit-native.png" alt="edit: Jetpack Compose on Android" loading="lazy"><figcaption>Jetpack Compose</figcaption></figure>
 </div>
-<p class="num"><b>84.96%</b> ink (first run 82.47%, 10 runs) &middot; 66/66 elements &middot; largest cluster 108 px&sup2;</p>
+<p class="num"><b>98.87%</b> ink (first run 96.89%, 6 runs) &middot; 66/66 elements &middot; largest cluster 1 px&sup2;</p>
 </div></div></section>
 <section class="card"><header><h2>today</h2><code>/</code></header>
 <p class="note">Home with 3 seeded habits (live date)</p>
@@ -84,13 +84,13 @@ One Expo app, two native ports. Each port is measured on its own platform agains
 <figure><img src="img/ios/today-native.png" alt="today: SwiftUI on iOS" loading="lazy"><figcaption>SwiftUI</figcaption></figure>
 </div>
 <p class="num"><b>98.93%</b> ink (first run 96.43%, 7 runs) &middot; 9/9 elements &middot; largest cluster 57 px&sup2;</p>
-</div><div class="side s-close">
-<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">Close</span></h3>
+</div><div class="side s-pass">
+<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">PASS</span></h3>
 <div class="pair">
 <figure><img src="img/android/today-original.png" alt="today: React Native on Android" loading="lazy"><figcaption>React Native</figcaption></figure>
 <figure><img src="img/android/today-native.png" alt="today: Jetpack Compose on Android" loading="lazy"><figcaption>Jetpack Compose</figcaption></figure>
 </div>
-<p class="num"><b>97.57%</b> ink (first run 82.8%, 10 runs) &middot; 42/43 elements &middot; largest cluster 148 px&sup2;</p>
+<p class="num"><b>99.95%</b> ink (first run 95.64%, 6 runs) &middot; 43/43 elements &middot; largest cluster 0 px&sup2;</p>
 </div></div></section>
 <section class="card"><header><h2>habit</h2><code>/habit/h1</code></header>
 <p class="note">Habit detail with 52 days of seeded history; top of the scroll view</p>
@@ -101,13 +101,13 @@ One Expo app, two native ports. Each port is measured on its own platform agains
 <figure><img src="img/ios/habit-native.png" alt="habit: SwiftUI on iOS" loading="lazy"><figcaption>SwiftUI</figcaption></figure>
 </div>
 <p class="num"><b>99.67%</b> ink (first run 99.56%, 5 runs) &middot; 41/41 elements &middot; largest cluster 32 px&sup2;</p>
-</div><div class="side s-fail">
-<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">Not yet</span></h3>
+</div><div class="side s-pass">
+<h3>Android <small>Samsung Galaxy A22 5G</small><span class="badge">PASS</span></h3>
 <div class="pair">
 <figure><img src="img/android/habit-original.png" alt="habit: React Native on Android" loading="lazy"><figcaption>React Native</figcaption></figure>
 <figure><img src="img/android/habit-native.png" alt="habit: Jetpack Compose on Android" loading="lazy"><figcaption>Jetpack Compose</figcaption></figure>
 </div>
-<p class="num"><b>96.4%</b> ink (first run 94.11%, 10 runs) &middot; 35/39 elements, 1 missing &middot; largest cluster 18 px&sup2;</p>
+<p class="num"><b>99.8%</b> ink (first run 97.75%, 6 runs) &middot; 39/39 elements &middot; largest cluster 0 px&sup2;</p>
 </div></div></section>
 <footer><p><b>Pass</b> = ink match &ge; 98.5%, no solid diff cluster over 150 px&sup2;, and every labelled React Native element found in the native accessibility tree within 2 pt (dp on Android). Same thresholds on both platforms. Light mode, first viewport only, status and navigation bars masked. Made with <a href="https://github.com/farisbasha/rewrite-anything">rewrite-anything</a>.</p></footer>
 </main></body></html>

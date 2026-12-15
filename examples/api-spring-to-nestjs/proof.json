@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "spring-to-nestjs",
+  "title": "RealWorld (Conduit): Spring Boot 2.6 to NestJS 11",
+  "pack": "spring-to-nestjs",
+  "config": "spring-vs-nestjs.api.json",
+  "newImage": "rwa-sn-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any"
+}

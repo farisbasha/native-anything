@@ -1,0 +1,414 @@
+---
+import facts from '../generated/facts.json';
+import packs from '../generated/packs.json';
+
+const b = facts.base;
+const sw = facts.swiftui;
+const co = facts.compose;
+const t = facts.trust;
+const today = co.items.find((i) => i.id === 'today');
+const pct = (n: number) => `${n.toFixed(2)}%`;
+const tiles = [
+  { tone: 'ok', big: `${sw.pass} of ${sw.total}`, label: 'SwiftUI screens pass', note: `Streakly, React Native to SwiftUI, iPhone 16 simulator. First run ${pct(Math.min(...sw.items.map((i) => i.firstInk)))} ink at worst, final ${pct(Math.min(...sw.items.map((i) => i.ink)))} at worst.`, href: `${b}/boards/streakly-swiftui/`, cta: 'Open the board' },
+  { tone: 'bad', big: `${co.pass} of ${co.total}`, label: 'Compose screens pass', note: `Same app on a real Android phone. Today is close (${pct(today.ink)}). Published red on purpose.`, href: `${b}/boards/streakly-compose/`, cta: 'Open the board' },
+  { tone: 'neutral', big: `${facts.ginExpress.pass} of ${facts.ginExpress.total}`, label: 'requests identical', note: `Two RealWorld backends that claim to be the same API (Gin and Express). Noise floor: ${facts.ginExpress.noise.differing} of ${facts.ginExpress.noise.total} differ between two runs of the original.`, href: `${b}/boards/gin-vs-express/`, cta: 'Open the report' },
+  { tone: 'ok', big: `${t.planted.catchRate}%`, label: 'planted defects caught', note: `${t.planted.caught} of ${t.planted.trials} defects we planted on purpose. ${t.benign.falseAlarms} of ${t.benign.trials} benign probes flagged. Misses are listed.`, href: `${b}/trust/`, cta: 'How the judge is tested' },
+];
+const claim = [
+  ['Boundary', 'The line a claim holds inside, and what it excludes.', 'concepts/boundary'],
+  ['Corpus', 'The exact inputs that were compared.', 'concepts/corpus'],
+  ['Noise floor', 'How different the original is from itself.', 'concepts/noise-floor'],
+  ['Comparators', 'Scripts that decide pass or fail.', 'concepts/comparators'],
+  ['Waivers', 'Every excused difference, listed.', 'concepts/waivers'],
+];
+const showcase = [
+  { id: 'pack-expo-to-swiftui', alt: 'React Native to SwiftUI poster: 5 of 5 screens pass', href: `${b}/packs/` },
+  { id: 'pack-expo-to-compose', alt: 'React Native to Jetpack Compose poster: 0 of 5 screens pass', href: `${b}/app-mode/android/` },
+  { id: 'showcase-api-matrix', alt: 'Identical backends that are not: 42 and 18 of 385 requests identical', href: `${b}/api-mode/` },
+  { id: 'trust-card', alt: 'Trust card: 71.3 percent of planted defects caught', href: `${b}/trust/` },
+];
+---
+
+<div class="rwa">
+  <section class="hero">
+    <div class="copy">
+      <p class="eyebrow"><span class="dot"></span>Pre-release · {facts.version}</p>
+      <p class="h" role="presentation">Rewrite it with any agent.<br /><span class="g">Prove it still works.</span></p>
+      <p class="lede">
+        rewrite-anything is the open proof layer for rewrites. Your agent writes the port. A script compares the old and
+        the new app or backend and tells the agent what to fix. A model never decides pass or fail.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href={`${b}/getting-started/`}>Get started</a>
+        <a class="btn" href={`${b}/boards/`}>See the proof</a>
+        <a class="btn ghost" href={facts.repo}>GitHub</a>
+      </div>
+      <pre class="term" aria-label="Quick start command"><code><span class="p">$</span> npx rewrite-anything assess ../my-expo-app</code></pre>
+    </div>
+    <div class="art">
+      <img class="on-dark" src={`${b}/art/hero-board-dark.svg`} width="1280" height="640" alt="Five screens of a rewritten app turn from red to green as the port converges on the original." />
+      <img class="on-light" src={`${b}/art/hero-board-light.svg`} width="1280" height="640" alt="Five screens of a rewritten app turn from red to green as the port converges on the original." />
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Every number links to a report you can open</h2>
+    <div class="tiles">
+      {tiles.map((x) => (
+        <a class={`tile ${x.tone}`} href={x.href}>
+          <span class="big">{x.big}</span>
+          <span class="lab">{x.label}</span>
+          <span class="note">{x.note}</span>
+          <span class="go">{x.cta} →</span>
+        </a>
+      ))}
+    </div>
+    <p class="fine">
+      One sample app per direction, first viewport, still frames. Read the limits on the <a href={`${b}/roadmap/`}>roadmap</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="sec">How it works</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>An agent rewrites</h3><p>Claude Code, Codex, Cursor or you. A pack gives it the method for one migration. We never write the port.</p></div>
+      <div class="step"><span class="n">2</span><h3>A script compares</h3><p>Old and new run side by side. Pixels, element frames, HTTP responses, database rows, side effects. Deterministic, no model.</p></div>
+      <div class="step"><span class="n">3</span><h3>The report says what to fix</h3><p>Each finding has a measured value, a tolerance and a fix hint. The agent loops until the script prints PASS.</p></div>
+    </div>
+    <pre class="out"><code><span class="bad">FAIL</span> today #4  ink 97.19%  content 99.31%  raw 99.82%  largest cluster 121 px²
+  - ink match 97.19% &lt; 98.5%
+  cluster 121 px² at [150,87 6x9] pt: native is off by dx=-2.33 dy=0.00 pt (aligning fixes 29%)
+<span class="ok">PASS</span> today #6  ink 98.93%  content 99.74%  raw 99.93%  largest cluster 57 px²</code></pre>
+  </section>
+
+  <section>
+    <h2 class="sec">A claim has five parts</h2>
+    <div class="claim">
+      {claim.map(([n, d, s]) => (<a href={`${b}/${s}/`}><strong>{n}</strong><span>{d}</span></a>))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec">Showcases, drawn from the reports</h2>
+    <div class="posters">
+      {showcase.map((p) => (
+        <a href={p.href}>
+          <img class="on-dark" src={`${b}/posters/${p.id}-dark.png`} alt={p.alt} width="1280" height="640" />
+          <img class="on-light" src={`${b}/posters/${p.id}-light.png`} alt={p.alt} width="1280" height="640" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="packs">
+    <div>
+      <h2 class="sec">Add a migration in one folder</h2>
+      <p>
+        A pack is the unit of contribution: a method for the agent, mappings with evidence, checklists and a proof report.{' '}
+        {packs.length} packs exist today ({packs.filter((p) => p.status === 'verified' || p.status === 'stable').length} verified, {packs.filter((p) => p.status === 'experimental').length} experimental). Anyone can add one without touching the engine.
+      </p>
+      <pre class="term"><code><span class="p">$</span> rwa new pack rails-to-laravel
+<span class="p">$</span> rwa pack check
+<span class="p">$</span> rwa poster rails-to-laravel</code></pre>
+      <div class="cta">
+        <a class="btn primary" href={`${b}/packs/`}>Pack gallery</a>
+        <a class="btn" href={`${b}/packs/writing-a-pack/`}>Write a pack</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits">
+    <h2 class="sec">What this is not</h2>
+    <ul>
+      <li>Not a transpiler and not an agent. It measures; your agent writes.</li>
+      <li>Not a promise: nothing counts as supported without a published report. Packs are experimental until one is reproduced in CI.</li>
+      <li>First viewport and still frames only. Animations, gestures, scrolling content and behaviour still need your tests.</li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .rwa {
+    --w: 76rem;
+    margin-inline: auto;
+    max-width: var(--w);
+    display: grid;
+    gap: 4.5rem;
+    padding-block: 1rem 3rem;
+  }
+  .rwa :global(a) {
+    text-decoration: none;
+  }
+  .rwa :global(:where(.step, .tile, .claim a, .posters a)) {
+    margin-top: 0 !important;
+  }
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-accent-high);
+    margin: 0;
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--rwa-green);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--rwa-green) 25%, transparent);
+  }
+  .h {
+    margin: 0.9rem 0 0;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    color: var(--sl-color-white);
+  }
+  .g {
+    color: var(--rwa-green);
+  }
+  :global(:root[data-theme='light']) .g {
+    color: #0b7f4f;
+  }
+  .lede {
+    margin: 1.3rem 0 0;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+    max-width: 34rem;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.6rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--rwa-border);
+    color: var(--sl-color-white);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover {
+    border-color: var(--sl-color-accent-high);
+  }
+  .btn.primary {
+    background: var(--rwa-green);
+    border-color: var(--rwa-green);
+    color: #04210f;
+    font-weight: 700;
+  }
+  :global(:root[data-theme='light']) .btn.primary {
+    background: #0b7f4f;
+    border-color: #0b7f4f;
+    color: #fff;
+  }
+  .btn.ghost {
+    border-color: transparent;
+    color: var(--sl-color-gray-2);
+  }
+  pre.term,
+  pre.out {
+    margin: 1.4rem 0 0;
+    padding: 1rem 1.2rem;
+    border-radius: 14px;
+    background: var(--rwa-panel);
+    border: 1px solid var(--rwa-border);
+    font-family: var(--sl-font-mono);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: var(--sl-color-gray-1);
+  }
+  pre.out {
+    margin-top: 1.5rem;
+    font-size: 0.82rem;
+  }
+  .p {
+    color: var(--rwa-green);
+    user-select: none;
+  }
+  .ok {
+    color: var(--rwa-ok);
+    font-weight: 700;
+  }
+  .bad {
+    color: var(--rwa-bad);
+    font-weight: 700;
+  }
+  .art img {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    border: 1px solid var(--rwa-border);
+  }
+  .sec {
+    margin: 0 0 1.4rem;
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+    letter-spacing: -0.03em;
+    color: var(--sl-color-white);
+    border: 0;
+  }
+  .tiles {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.4rem;
+    border-radius: var(--rwa-radius);
+    background: var(--rwa-panel);
+    border: 1.5px solid var(--rwa-border);
+    color: var(--sl-color-gray-2);
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--sl-color-accent-high);
+  }
+  .big {
+    font-size: 2.7rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--sl-color-white);
+  }
+  .tile.ok .big {
+    color: var(--rwa-ok);
+  }
+  .tile.bad .big {
+    color: var(--rwa-bad);
+  }
+  .lab {
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  .note {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    flex: 1;
+  }
+  .go {
+    margin-top: 0.7rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    color: var(--sl-color-accent-high);
+  }
+  .fine {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-3);
+    margin-top: 1rem;
+  }
+  .steps {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+  .step {
+    padding: 1.3rem 1.4rem;
+    border-radius: var(--rwa-radius);
+    border: 1px solid var(--rwa-border);
+    background: color-mix(in srgb, var(--rwa-panel) 70%, transparent);
+  }
+  .step h3 {
+    margin: 0.6rem 0 0.3rem;
+    font-size: 1.1rem;
+    color: var(--sl-color-white);
+  }
+  .step p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .n {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--rwa-green);
+    color: #04210f;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .claim {
+    display: grid;
+    gap: 0.8rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+  .claim a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid var(--rwa-border);
+    background: var(--rwa-panel);
+    color: var(--sl-color-gray-2);
+    font-size: 0.9rem;
+    transition: border-color 0.15s;
+  }
+  .claim a:hover {
+    border-color: var(--sl-color-accent-high);
+  }
+  .claim strong {
+    color: var(--sl-color-white);
+    font-size: 1rem;
+  }
+  .posters {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  }
+  .posters img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--rwa-border);
+    transition: transform 0.15s;
+  }
+  .posters a:hover img {
+    transform: translateY(-2px);
+  }
+  .packs p {
+    max-width: 40rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.6;
+  }
+  .limits ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.8;
+    max-width: 48rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile,
+    .posters img,
+    .btn {
+      transition: none;
+    }
+  }
+</style>

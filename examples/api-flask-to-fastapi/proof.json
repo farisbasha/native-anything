@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "flask-to-fastapi",
+  "title": "RealWorld (Conduit): Flask 2.0 to FastAPI",
+  "pack": "flask-to-fastapi",
+  "config": "flask-vs-fastapi.api.json",
+  "newImage": "rwa-ff-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any"
+}
