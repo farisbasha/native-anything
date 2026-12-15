@@ -57,7 +57,7 @@ export function selftestProblems(
   if (o.check) {
     const f = path.resolve(o.check);
     if (!fs.existsSync(f)) problems.push(`${o.check} does not exist (run rwa selftest --out)`);
-    else if (fs.readFileSync(f, 'utf8') !== text)
+    else if (withoutToolVersion(fs.readFileSync(f, 'utf8')) !== withoutToolVersion(text))
       problems.push(
         `${o.check} is stale: re-run \`rwa selftest --fixture ${o.fixture} --out ${path.dirname(o.check)}\` and commit`,
       );
@@ -105,4 +105,9 @@ export function selftestCommand(o: SelftestOptions): number {
         });
   for (const p of problems) info(c.red(`selftest: ${p}`));
   return problems.length || comparatorStatus ? 2 : 0;
+}
+
+/** A release bump changes `toolVersion` only; that alone must not make the committed result stale. */
+function withoutToolVersion(json: string): string {
+  return json.replace(/^\s*"toolVersion": "[^"]*",?\n/m, '');
 }

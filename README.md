@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
-  <a href="examples/streakly-compose"><img src="docs/badges/parity-android.svg" alt="parity android: 0/5"></a>
+  <a href="examples/streakly-compose"><img src="docs/badges/parity-android.svg" alt="parity android: 5/5 PASS"></a>
   <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="api parity: 42/385"></a>
   <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="api parity express to fastify: 436/436"></a>
 </p>
