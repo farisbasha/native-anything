@@ -49,6 +49,8 @@ export function run(cmd: string, args: string[], opts: ExecOptions = {}): Promis
       if (timer) clearTimeout(timer);
       resolve({ code: code ?? 1, stdout, stderr, ms: Date.now() - start });
     });
+    // a command that exits without reading its input must not crash us with EPIPE
+    child.stdin?.on('error', () => {});
     if (opts.input !== undefined) child.stdin?.end(opts.input);
     else child.stdin?.end();
   });
