@@ -109,10 +109,12 @@ jobs:
           sed -i 's/compose-bom:[0-9.]*/compose-bom:${{ steps.v.outputs.bom }}/' app/build.gradle.kts
           # The newest Compose needs the newest compileSdk: install the newest stable platform and use it.
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          API=$("$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+ ' | grep -oE '[0-9]+' | sort -n | tail -1)
-          echo "compileSdk $API"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$API" > /dev/null || true
+          PLAT=$("$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+(\.[0-9]+)?[ |]' | grep -oE '[0-9]+(\.[0-9]+)?' | sort -V | tail -1)
+          API=${PLAT%%.*}
+          echo "newest platform $PLAT, compileSdk $API"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$PLAT" > /dev/null || true
           sed -i "s/compileSdk = [0-9]*/compileSdk = $API/; /buildToolsVersion/d" app/build.gradle.kts
+          echo "android.suppressUnsupportedCompileSdk=$API" >> gradle.properties
           git diff --stat
           chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace -q
 
