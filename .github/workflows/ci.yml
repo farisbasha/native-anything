@@ -68,7 +68,7 @@ jobs:
         run: node scripts/stage-packs.mjs && node scripts/check-package.mjs
       - name: Assess card on a fixture
         run: node dist/src/cli.js assess test/fixtures/expo-router-app --json > /tmp/assess.json && node dist/src/cli.js assess test/fixtures/expo-router-app --svg /tmp/card.svg > /dev/null
-      - name: Launch readiness audit (informational: table in the job summary, never fails the build)
+      - name: "Launch readiness audit (informational, table in the job summary, never fails the build)"
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
