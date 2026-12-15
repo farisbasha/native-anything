@@ -1,0 +1,77 @@
+name: Release
+
+# Tag-driven release: push a tag `vX.Y.Z` (or `vX.Y.Z-alpha.N`) that matches package.json and this workflow tests,
+# checks the package and publishes it to npm with provenance (`npm publish --provenance`), then creates a GitHub release.
+# Pre-release versions (with a hyphen) go to the `next` dist-tag, stable versions to `latest`.
+#
+# Authentication, in order of preference (docs/policies/versioning.md#releasing):
+#   1. npm trusted publishing (OIDC): configure the package on npmjs.com once, no secret needed. OWNER STEP.
+#   2. an NPM_TOKEN repository secret, used only when it exists. This workflow never creates secrets.
+# `workflow_dispatch` with dry_run (default true) runs every step except the publish itself.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run everything except the publish'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # the GitHub release
+      id-token: write # npm provenance and trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Tag matches package.json
+        if: github.ref_type == 'tag'
+        run: |
+          want="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package.json ($want)"; exit 1
+          fi
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Package check (templates, schemas, no experimental pack, no install scripts)
+        run: npm run check:package
+      - name: Publish with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag=latest
+          case "$version" in *-*) tag=next ;; esac
+          args="--provenance --access public --tag $tag"
+          if [ "$DRY_RUN" = "true" ]; then args="$args --dry-run"; fi
+          # An empty NODE_AUTH_TOKEN means trusted publishing (OIDC); drop the variable so npm does not try to use it.
+          if [ -z "$NODE_AUTH_TOKEN" ]; then unset NODE_AUTH_TOKEN; fi
+          npm publish $args
+      - name: GitHub release (notes from the changelog)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          pre=""
+          case "$version" in *-*) pre="--prerelease" ;; esac
+          node -e '
+            const fs=require("fs");const v=process.argv[1];
+            const t=fs.readFileSync("CHANGELOG.md","utf8");
+            const m=t.split(/^## /m).find((s)=>s.startsWith("["+v+"]")||s.startsWith(v));
+            fs.writeFileSync("/tmp/notes.md", m ? m.replace(/^[^\n]*\n/,"") : "See CHANGELOG.md.");
+          ' "$version"
+          gh release create "$GITHUB_REF_NAME" $pre --title "$GITHUB_REF_NAME" --notes-file /tmp/notes.md || gh release edit "$GITHUB_REF_NAME" --notes-file /tmp/notes.md
