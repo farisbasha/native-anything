@@ -15,7 +15,7 @@ function appBoard(dir) {
     summary: report.summary,
     device: report.environment.device,
     appearance: report.environment.appearance,
-    deviceName: report.environment.tools.device ?? report.environment.device,
+    deviceName: (report.environment.tools.device ?? report.environment.device).replace(/ \([^)]*\)/, '').replace(/, One UI$/, ''),
     tools: report.environment.tools,
     generated: report.generated,
     noise: report.noiseFloor,

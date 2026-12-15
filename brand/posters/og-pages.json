@@ -1,0 +1,92 @@
+[
+  {
+    "name": "default",
+    "eyebrow": "rewrite-anything",
+    "head": [
+      "Rewrite it with any agent.",
+      "Prove it still works."
+    ],
+    "sub": "The open proof layer for app and backend rewrites. A script decides pass or fail, never the model."
+  },
+  {
+    "name": "getting-started",
+    "eyebrow": "Getting started",
+    "head": [
+      "Your first result",
+      "in five minutes."
+    ],
+    "sub": "npx rewrite-anything assess, then your first parity run."
+  },
+  {
+    "name": "concepts",
+    "eyebrow": "Concepts",
+    "head": [
+      "What a claim",
+      "is made of."
+    ],
+    "sub": "Boundary, corpus, noise floor, comparators and waivers."
+  },
+  {
+    "name": "app-mode",
+    "eyebrow": "App mode",
+    "head": [
+      "Screens that",
+      "match, proven."
+    ],
+    "sub": "iOS simulator, Android device, web in headless Chrome."
+  },
+  {
+    "name": "api-mode",
+    "eyebrow": "API mode",
+    "head": [
+      "Backends that",
+      "behave the same."
+    ],
+    "sub": "Replay one corpus on old and new: responses, database state, side effects, access."
+  },
+  {
+    "name": "trust",
+    "eyebrow": "Trust",
+    "head": [
+      "The judge is",
+      "tested too."
+    ],
+    "sub": "Planted defects, noise floor and a waiver audit, with the misses listed."
+  },
+  {
+    "name": "packs",
+    "eyebrow": "Packs",
+    "head": [
+      "Migrations anyone",
+      "can add."
+    ],
+    "sub": "One folder, one fixed shape, one proof report."
+  },
+  {
+    "name": "reference",
+    "eyebrow": "Reference",
+    "head": [
+      "Every command,",
+      "every field."
+    ],
+    "sub": "CLI help and the parity report schema, generated from the code."
+  },
+  {
+    "name": "agents",
+    "eyebrow": "Agents",
+    "head": [
+      "Any agent writes.",
+      "The script judges."
+    ],
+    "sub": "Skills, AGENTS.md and the loop your agent follows."
+  },
+  {
+    "name": "roadmap",
+    "eyebrow": "Roadmap",
+    "head": [
+      "What exists,",
+      "what does not."
+    ],
+    "sub": "Nothing is claimed until a report in this repository shows it."
+  }
+]

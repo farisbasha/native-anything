@@ -1,5 +1,6 @@
 // Technology layer: allow-list driven. A third-party logo is drawn ONLY when allowlist.json says decision "logo".
 // Everything else is set as text with an original category glyph. Marks are never modified or merged into our logo.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -13,7 +14,7 @@ export const entries = Object.fromEntries(allow.entries.map((e) => [e.id, e]));
 const siKey = (slug) => `si${slug[0].toUpperCase()}${slug.slice(1)}`;
 export const siIcon = (id) => (entries[id]?.simpleIconsSlug ? si[siKey(entries[id].simpleIconsSlug)] : null);
 
-export const isLogo = (id) => entries[id]?.decision === 'logo' && !!siIcon(id);
+export const isLogo = (id) => entries[id]?.decision === 'logo' && (entries[id].source === 'official' ? !!entries[id].file : !!siIcon(id));
 
 // Original category glyphs, 24 x 24, stroke only.
 const GLYPH = {
@@ -31,13 +32,30 @@ const GLYPH = {
 export const glyph = (cat, { size = 24, x = 0, y = 0, stroke = '#5B6382' } = {}) =>
   `<g transform="translate(${x} ${y}) scale(${size / 24})" fill="none" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${GLYPH[cat] ?? GLYPH.meta}</g>`;
 
-/** Official logo on its white plate, centred in a box of `size`. Throws for any mark whose decision is not "logo". */
+let gid = 0;
+/** Artwork as { vb, inner, title, ratio }. Official files are read as shipped; ids are made unique per use. */
+export function artwork(id) {
+  const e = entries[id];
+  if (e.source === 'official') {
+    const raw = fs.readFileSync(out('tech', 'logos', e.file), 'utf8').replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->|<!DOCTYPE[\s\S]*?\]>/g, '');
+    const m = /<svg\b([^>]*)>([\s\S]*)<\/svg>/.exec(raw);
+    const vb = /viewBox="([^"]+)"/.exec(m[1])?.[1] ?? `0 0 ${/width="([\d.]+)"/.exec(m[1])?.[1]} ${/height="([\d.]+)"/.exec(m[1])?.[1]}`;
+    const n = ++gid;
+    const inner = m[2].replace(/\bid="([^"]+)"/g, `id="$1-g${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-g${n})`);
+    const [, , w, h] = vb.split(/[ ,]+/).map(Number);
+    return { vb, inner, title: e.name, ratio: w / h };
+  }
+  const ic = siIcon(id);
+  return { vb: '0 0 24 24', inner: `<path fill="#${ic.hex}" d="${ic.path}"/>`, title: ic.title, ratio: 1 };
+}
+
+/** Logo on its white plate, centred in a box of `size`. Throws for any mark whose decision is not "logo". */
 export function logoMark(id, { size = 44, x = 0, y = 0, plate = true } = {}) {
   if (!isLogo(id)) throw new Error(`tech logo "${id}" is not allow-listed as "logo" in brand/tech/allowlist.json`);
-  const ic = siIcon(id);
-  const inner = size * 0.62;
+  const a = artwork(id);
+  const inner = size * (a.ratio > 1.5 ? 0.84 : 0.62);
   const o = (size - inner) / 2;
-  return `<g transform="translate(${x} ${y})">${plate ? `<rect width="${size}" height="${size}" rx="${(size * 0.27).toFixed(1)}" fill="#fff" stroke="${T['panel-border-light']}" stroke-width="1"/>` : ''}<svg x="${o}" y="${o}" width="${inner}" height="${inner}" viewBox="0 0 24 24"><title>${ic.title} logo</title><path fill="#${ic.hex}" d="${ic.path}"/></svg></g>`;
+  return `<g transform="translate(${x} ${y})">${plate ? `<rect width="${size}" height="${size}" rx="${(size * 0.27).toFixed(1)}" fill="#fff" stroke="${T['panel-border-light']}" stroke-width="1"/>` : ''}<svg x="${o}" y="${o}" width="${inner}" height="${inner}" viewBox="${a.vb}" preserveAspectRatio="xMidYMid meet"><title>${a.title} logo</title>${a.inner}</svg></g>`;
 }
 
 /** A chip: icon slot + name. Returns { svg, width, height }. theme: 'light' | 'dark'. */
@@ -62,8 +80,8 @@ export function chip(id, { theme = 'light', h = 44, size = 15 } = {}) {
 }
 
 /** A big tile for from / to slots on posters: official logo (if allowed) or the name set large on a glyph tile. */
-export function tile(id, { theme = 'dark', size = 120 } = {}) {
-  const e = entries[id];
+export function tile(id, { theme = 'dark', size = 120, label = id } = {}) {
+  const e = entries[id] ?? { id, name: label, category: 'meta', decision: 'text' };
   const dark = theme === 'dark';
   if (isLogo(id)) return `<g>${logoMark(id, { size })}</g>`;
   const fill = dark ? T['panel-dark'] : T['panel-light'];
@@ -81,7 +99,7 @@ export const wrapSvg = (w, h, body, bg) => `<svg xmlns="http://www.w3.org/2000/s
 export function writeTech() {
   const files = [];
   for (const e of allow.entries) {
-    if (e.decision === 'logo') {
+    if (e.decision === 'logo' && e.source !== 'official') {
       const ic = siIcon(e.id);
       files.push(
         write(out('tech', 'logos', `${e.id}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 24 24"><title>${ic.title}</title><path fill="#${ic.hex}" d="${ic.path}"/></svg>\n`),
@@ -101,12 +119,17 @@ export function checkTech() {
   const problems = [];
   if (allow.simpleIconsVersion !== JSON.parse(fs.readFileSync(path.join(BRAND, 'node_modules', 'simple-icons', 'package.json'), 'utf8')).version) problems.push('simple-icons version differs from allowlist.json');
   for (const e of allow.entries) {
-    if (!/^https:\/\//.test(e.guidelineUrl) || !/^\d{4}-\d{2}-\d{2}$/.test(e.checked) || !['logo', 'text', 'meta'].includes(e.decision)) problems.push(`${e.id}: incomplete allow-list entry`);
+    if (!/^https:\/\//.test(e.guidelineUrl) || !/^\d{4}-\d{2}-\d{2}$/.test(e.checked) || !['logo', 'text', 'meta'].includes(e.decision) || !e.clause) problems.push(`${e.id}: incomplete allow-list entry`);
     if (e.decision === 'logo') {
-      const ic = siIcon(e.id);
+      if (!e.clause || !e.source) problems.push(`${e.id}: logo needs a clause and a source`);
       const f = out('tech', 'logos', `${e.id}.svg`);
-      if (!ic) problems.push(`${e.id}: simple-icons has no icon`);
-      else if (!fs.existsSync(f) || !fs.readFileSync(f, 'utf8').includes(`d="${ic.path}"`)) problems.push(`${e.id}: logo file is not the unmodified simple-icons path`);
+      if (e.source === 'official') {
+        if (!fs.existsSync(f) || crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') !== e.sha256) problems.push(`${e.id}: official file missing or changed (sha256 differs)`);
+      } else {
+        const ic = siIcon(e.id);
+        if (!ic) problems.push(`${e.id}: simple-icons has no icon`);
+        else if (!fs.existsSync(f) || !fs.readFileSync(f, 'utf8').includes(`d="${ic.path}"`)) problems.push(`${e.id}: logo file is not the unmodified simple-icons path`);
+      }
     } else if (fs.existsSync(out('tech', 'logos', `${e.id}.svg`))) problems.push(`${e.id}: a logo file exists but the decision is ${e.decision}`);
   }
   return problems;

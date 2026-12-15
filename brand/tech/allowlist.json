@@ -1,5 +1,5 @@
 {
-  "schema": "rewrite-anything/tech-allowlist@1",
+  "schema": "rewrite-anything/tech-allowlist@2",
   "simpleIconsVersion": "16.41.0",
   "defaultDecision": "text",
   "entries": [
@@ -12,7 +12,8 @@
       "guidelineUrl": "https://opensource.fb.com/legal/trademark/",
       "checked": "2026-12-16",
       "reason": "Meta: the name may be used, but not the stylised wording or the logo.",
-      "owner": "Meta Platforms, Inc."
+      "owner": "Meta Platforms, Inc.",
+      "clause": "Meta policy: \"the name may be used, but not the stylized wording or the logo\""
     },
     {
       "id": "react-native",
@@ -23,7 +24,8 @@
       "guidelineUrl": "https://opensource.fb.com/legal/trademark/",
       "checked": "2026-12-16",
       "reason": "Same Meta policy; no logo for nominative use.",
-      "owner": "Meta Platforms, Inc."
+      "owner": "Meta Platforms, Inc.",
+      "clause": "Meta policy: name only, not the logo"
     },
     {
       "id": "expo",
@@ -34,7 +36,8 @@
       "guidelineUrl": "https://expo.dev/brand",
       "checked": "2026-12-16",
       "reason": "Expo's brand page asks for prior written permission for its trademarks and logos.",
-      "owner": "650 Industries, Inc."
+      "owner": "650 Industries, Inc.",
+      "clause": "\"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\""
     },
     {
       "id": "nextjs",
@@ -45,7 +48,8 @@
       "guidelineUrl": "https://vercel.com/geist/brands",
       "checked": "2026-12-16",
       "reason": "Other uses need written permission; attribution notice required.",
-      "owner": "Vercel, Inc."
+      "owner": "Vercel, Inc.",
+      "clause": "Vercel brand page: other uses need written permission; page did not load on 16 Dec, so treated as not permitted"
     },
     {
       "id": "swift",
@@ -56,7 +60,8 @@
       "guidelineUrl": "https://developer.apple.com/swift/resources/",
       "checked": "2026-12-16",
       "reason": "Swift logo is limited to educators, publishers and Apple Developer Program members promoting Swift in their apps. Apple marks are never used as logos here.",
-      "owner": "Apple Inc."
+      "owner": "Apple Inc.",
+      "clause": "Logo limited to educators, publishers and Apple Developer Program members (Swift Logo Guidelines)"
     },
     {
       "id": "swiftui",
@@ -67,18 +72,24 @@
       "guidelineUrl": "https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html",
       "checked": "2026-12-16",
       "reason": "Apple trademark, no logo programme; Apple logo and graphic symbols not allowed.",
-      "owner": "Apple Inc."
+      "owner": "Apple Inc.",
+      "clause": "Apple trademark guidelines: no use of the Apple logo or other Apple-owned graphic symbols"
     },
     {
       "id": "kotlin",
       "name": "Kotlin",
       "category": "lang",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "kotlin",
       "guidelineUrl": "https://kotlinlang.org/docs/kotlin-brand-assets.html",
       "checked": "2026-12-16",
-      "reason": "The official logo must be used unmodified in full colour; the simple-icons glyph is a one-colour simplification, so text is used.",
-      "owner": "JetBrains s.r.o."
+      "reason": "Official Kotlin icon (Primary) from the JetBrains logo bundle, unmodified, full colour, on a plain white plate.",
+      "owner": "JetBrains s.r.o.",
+      "clause": "Brand assets page publishes the official logo bundle; rules: full-colour version, do not repaint, outline, change transparency or separate mark from text; keep protective field",
+      "source": "official",
+      "file": "kotlin.svg",
+      "sha256": "d8028c48b8e1d20a6ebe7c19354dd1b48945e8721316cbacfd763bdc8decd7c2",
+      "officialUrl": "https://resources.jetbrains.com/storage/products/kotlin/docs/kotlin_logos.zip"
     },
     {
       "id": "jetpack-compose",
@@ -89,7 +100,8 @@
       "guidelineUrl": "https://developer.android.com/distribute/marketing-tools/brand-guidelines",
       "checked": "2026-12-16",
       "reason": "No Compose-specific logo policy found; Google asks that creatives referencing its marks are reviewed.",
-      "owner": "Google LLC"
+      "owner": "Google LLC",
+      "clause": "No Compose-specific logo policy; Google asks that creatives referencing its marks be reviewed"
     },
     {
       "id": "android",
@@ -100,7 +112,8 @@
       "guidelineUrl": "https://developer.android.com/distribute/marketing-tools/brand-guidelines",
       "checked": "2026-12-16",
       "reason": "Wordmark barred; the robot needs a fixed CC BY attribution line. Text only.",
-      "owner": "Google LLC"
+      "owner": "Google LLC",
+      "clause": "Android robot only under CC BY with attribution; wordmark barred; Google asks that creatives be reviewed"
     },
     {
       "id": "flutter",
@@ -111,18 +124,21 @@
       "guidelineUrl": "https://flutter.dev/brand",
       "checked": "2026-12-16",
       "reason": "Only approved lockups, never the most prominent element. Text only.",
-      "owner": "Google LLC"
+      "owner": "Google LLC",
+      "clause": "Only approved lockups, never the most prominent element"
     },
     {
       "id": "laravel",
       "name": "Laravel",
       "category": "backend",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "laravel",
       "guidelineUrl": "https://laravel.com/trademark",
       "checked": "2026-12-16",
-      "reason": "Policy does not list logo use; anything not listed needs permission.",
-      "owner": "Laravel LLC"
+      "reason": "Non-commercial open-source reference to Laravel. The simple-icons glyph is the official Laravel mark shape in its official red. Removed on request; revisit if the project becomes commercial.",
+      "owner": "Laravel LLC",
+      "clause": "Permitted use: \"most of the open source discussion and development areas are for non-commercial purposes and will allow the use of the Trademarks in this context\" if no commercial intent, no suggestion of approval or affiliation; \"Building on Laravel or for Laravel\" may indicate intent",
+      "source": "simple-icons"
     },
     {
       "id": "express",
@@ -133,20 +149,26 @@
       "guidelineUrl": "https://trademark-policy.openjsf.org/",
       "checked": "2026-12-16",
       "reason": "OpenJS policy: no logo on posters or marketing materials without written permission.",
-      "owner": "OpenJS Foundation"
+      "owner": "OpenJS Foundation",
+      "clause": "Same OpenJS policy as Node.js (posters, brochures, websites, marketing materials need written permission)"
     },
     {
       "id": "django",
       "name": "Django",
       "category": "backend",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "django",
       "guidelineUrl": "https://www.djangoproject.com/trademarks/",
       "checked": "2026-12-16",
-      "reason": "Section 1 allows the name and logo to list supported tools if endorsement is not implied. The simple-icons glyph is not verified to be the owner's official artwork, so text is used until the official file is vendored.",
+      "reason": "Official wordmark SVG from static.djangoproject.com/img/logos/django-logo-positive.svg, unmodified.",
       "owner": "Django Software Foundation",
       "logoColour": "official",
-      "note": "Link to djangoproject.com where the logo is shown on a page."
+      "note": "Link to djangoproject.com where the logo is shown on a page.",
+      "clause": "1. Service Identification: \"You may use the Django name and logo on a list of services, tools, or supported platforms\" if no endorsement is implied and the logo links to djangoproject.com where possible",
+      "source": "official",
+      "file": "django.svg",
+      "sha256": "58f48afff7856ee6c25c38160ebd14552de71da2dfbf8eb668a3472e2bddbc4c",
+      "officialUrl": "https://static.djangoproject.com/img/logos/django-logo-positive.svg"
     },
     {
       "id": "nodejs",
@@ -157,7 +179,8 @@
       "guidelineUrl": "https://trademark-policy.openjsf.org/",
       "checked": "2026-12-16",
       "reason": "OpenJS policy: no logo on posters or marketing materials without written permission.",
-      "owner": "OpenJS Foundation"
+      "owner": "OpenJS Foundation",
+      "clause": "OpenJS policy: \"Do not use a logo of the OpenJS Foundation on posters, brochures, signs, websites, crowdfunding sites, or other marketing materials to promote your events, products or services without written permission\"; logos only \"as a link to the home page\" with official artwork"
     },
     {
       "id": "typescript",
@@ -167,54 +190,67 @@
       "simpleIconsSlug": "typescript",
       "guidelineUrl": "https://www.typescriptlang.org/branding/",
       "checked": "2026-12-16",
-      "reason": "Page offers the logo for blog posts, news articles and general marketing; do not use as your own product logo, do not modify, do not imply endorsement. Official blue with white letters (plate is white).",
+      "reason": "Referential use allowed. simple-icons glyph is the official single-colour variant (blue, TS cut out); shown unmodified.",
       "owner": "Microsoft Corporation",
-      "logoColour": "official"
+      "logoColour": "official",
+      "clause": "\"the right logo for blog posts, news articles ... and general marketing\"; do not modify, do not imply endorsement",
+      "source": "simple-icons"
     },
     {
       "id": "hono",
       "name": "Hono",
       "category": "backend",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "hono",
       "guidelineUrl": "https://github.com/honojs/hono",
       "checked": "2026-12-16",
-      "reason": "No brand policy found (MIT code licence only). Text by default.",
-      "owner": "Hono contributors"
+      "reason": "No brand policy found on the repo or site (MIT code licence only). Referential, unmodified use of the project logo; removed on request.",
+      "owner": "Hono contributors",
+      "clause": "No trademark policy published: nominative reference only, no endorsement implied",
+      "source": "simple-icons"
     },
     {
       "id": "nestjs",
       "name": "NestJS",
       "category": "backend",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "nestjs",
       "guidelineUrl": "https://nestjs.com/",
       "checked": "2026-12-16",
-      "reason": "No brand policy found. Text by default.",
-      "owner": "Kamil Mysliwiec"
+      "reason": "No brand policy found on nestjs.com (MIT code licence only). Referential, unmodified use of the project logo; removed on request.",
+      "owner": "Kamil Mysliwiec",
+      "clause": "No trademark policy published: nominative reference only, no endorsement implied",
+      "source": "simple-icons"
     },
     {
       "id": "fastapi",
       "name": "FastAPI",
       "category": "backend",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "fastapi",
       "guidelineUrl": "https://fastapi.tiangolo.com/",
       "checked": "2026-12-16",
-      "reason": "No brand policy found. Text by default.",
-      "owner": "Sebastian Ramirez"
+      "reason": "No brand policy found (MIT code licence only). Referential, unmodified use of the project logo; removed on request.",
+      "owner": "Sebastian Ramirez",
+      "clause": "No trademark policy published: nominative reference only, no endorsement implied",
+      "source": "simple-icons"
     },
     {
       "id": "rails",
       "name": "Ruby on Rails",
       "category": "backend",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "rubyonrails",
       "guidelineUrl": "https://rubyonrails.org/trademarks",
       "checked": "2026-12-16",
-      "reason": "Policy allows the logo on a page to say you support Rails if it is clear you are only referring to the project. The simple-icons glyph is not verified to be the owner's official artwork, so text is used until the official file is vendored.",
+      "reason": "Official logo SVG from rubyonrails.org/assets/images/logo.svg, unmodified.",
       "owner": "David Heinemeier Hansson / Rails core team",
-      "logoColour": "official"
+      "logoColour": "official",
+      "clause": "Examples that do not need permission: \"Including the Ruby on Rails logo on product pages to say 'we support Ruby on Rails'\"; no commercial endorsement implied",
+      "source": "official",
+      "file": "rails.svg",
+      "sha256": "c128e3f8cff46b4cf3a34dbc8c98959ec2342120e9a7f588058ce426cb97374b",
+      "officialUrl": "https://rubyonrails.org/assets/images/logo.svg"
     },
     {
       "id": "spring",
@@ -225,18 +261,24 @@
       "guidelineUrl": "https://spring.io/trademarks",
       "checked": "2026-12-16",
       "reason": "Logo use is reserved solely for Broadcom in unaltered form.",
-      "owner": "Broadcom"
+      "owner": "Broadcom",
+      "clause": "\"Use of any Spring Marks logo is reserved solely for use by Broadcom in its unaltered form\""
     },
     {
       "id": "vue",
       "name": "Vue.js",
       "category": "web",
-      "decision": "text",
+      "decision": "logo",
       "simpleIconsSlug": "vuedotjs",
       "guidelineUrl": "https://github.com/vuejs/art",
       "checked": "2026-12-16",
-      "reason": "Artwork is CC BY-NC-SA 4.0 with extra terms; the simple-icons glyph is a one-colour variant of the two-colour logo, so text is used until the official files are vendored.",
-      "owner": "Evan You"
+      "reason": "Official logo.svg from vuejs/art, unmodified. Credit: logo by Evan You, CC BY-NC-SA 4.0 (this applies to the artwork file only; this project is non-commercial MIT).",
+      "owner": "Evan You",
+      "clause": "\"It is OK to use the Vue logo ... in open source / non-profit projects related to Vue.js\" (artwork CC BY-NC-SA 4.0 with extra conditions)",
+      "source": "official",
+      "file": "vue.svg",
+      "sha256": "2367ae20c4a1fe95fea9b03def3b11097bcebaf60ebb744eb96667990599153a",
+      "officialUrl": "https://raw.githubusercontent.com/vuejs/art/master/logo.svg"
     },
     {
       "id": "postgresql",
@@ -247,7 +289,8 @@
       "guidelineUrl": "https://www.postgresql.org/about/policies/trademarks/",
       "checked": "2026-12-16",
       "reason": "Logos should not be presented with other trademarks or logos, which conflicts with a from/to pair or a strip.",
-      "owner": "PostgreSQL Community Association of Canada"
+      "owner": "PostgreSQL Community Association of Canada",
+      "clause": "\"They should not be presented with other trademarks or logos\" (every poster shows several)"
     },
     {
       "id": "mysql",
@@ -258,7 +301,8 @@
       "guidelineUrl": "https://www.mysql.com/about/legal/trademark.html",
       "checked": "2026-12-16",
       "reason": "Only the conditional Powered-by/Includes badges are allowed; not for promoting your own product.",
-      "owner": "Oracle"
+      "owner": "Oracle",
+      "clause": "Only the \"Powered by MySQL\" / \"Includes MySQL\" conditional-use badges are allowed; not for promoting your own product"
     },
     {
       "id": "docker",
@@ -269,7 +313,8 @@
       "guidelineUrl": "https://www.docker.com/legal/trademark-guidelines/",
       "checked": "2026-12-16",
       "reason": "Logos only after Docker authorises use; may not be modified or recombined.",
-      "owner": "Docker, Inc."
+      "owner": "Docker, Inc.",
+      "clause": "\"Our word Marks (but not logo marks or other graphic depictions of our Marks) may be used in an informational context\"; logos only \"following authorization from us\""
     },
     {
       "id": "github-actions",
@@ -280,7 +325,8 @@
       "guidelineUrl": "https://brand.github.com/foundations/logo",
       "checked": "2026-12-16",
       "reason": "GitHub logo rules: only black, white or limited colours, secondary position, integration only; no Actions-specific guidance.",
-      "owner": "GitHub, Inc."
+      "owner": "GitHub, Inc.",
+      "clause": "GitHub logo rules: black or white only, secondary position, integration only; no Actions-specific rule"
     },
     {
       "id": "claude",
@@ -291,7 +337,8 @@
       "guidelineUrl": "https://www.anthropic.com/legal/trademark-guidelines",
       "checked": "2026-12-16",
       "reason": "Anthropic permits its marks only as it specifically permits; no alterations.",
-      "owner": "Anthropic PBC"
+      "owner": "Anthropic PBC",
+      "clause": "Anthropic: marks only \"as Anthropic specifically permits\"; no alterations"
     },
     {
       "id": "cursor",
@@ -302,7 +349,8 @@
       "guidelineUrl": "https://cursor.com/brand",
       "checked": "2026-12-16",
       "reason": "No third-party logo rules on the brand page; refer to the product as Cursor. Re-check before publishing.",
-      "owner": "Anysphere Inc."
+      "owner": "Anysphere Inc.",
+      "clause": "No third-party logo rules on the brand page"
     },
     {
       "id": "codex",
@@ -313,7 +361,8 @@
       "guidelineUrl": "https://openai.com/brand/",
       "checked": "2026-12-16",
       "reason": "OpenAI logos only where directly related to OpenAI services; use text for third-party projects.",
-      "owner": "OpenAI"
+      "owner": "OpenAI",
+      "clause": "OpenAI: logos only where directly related to OpenAI services"
     },
     {
       "id": "copilot",
@@ -324,7 +373,8 @@
       "guidelineUrl": "https://brand.github.com/brand-identity/copilot",
       "checked": "2026-12-16",
       "reason": "No standalone third-party logo rules. Text only.",
-      "owner": "GitHub, Inc."
+      "owner": "GitHub, Inc.",
+      "clause": "No standalone third-party logo rules"
     },
     {
       "id": "gin",
@@ -335,7 +385,8 @@
       "guidelineUrl": "https://github.com/gin-gonic/gin",
       "checked": "2026-12-16",
       "reason": "No brand policy found (MIT code licence only). Text by default.",
-      "owner": "Gin contributors"
+      "owner": "Gin contributors",
+      "clause": "No brand policy found; mascot art, text used"
     },
     {
       "id": "flask",
@@ -346,7 +397,8 @@
       "guidelineUrl": "https://flask.palletsprojects.com/",
       "checked": "2026-12-16",
       "reason": "No logo policy read; Pallets marks. Text by default.",
-      "owner": "Pallets"
+      "owner": "Pallets",
+      "clause": "No logo policy read for Pallets marks; text used"
     },
     {
       "id": "simple-icons",
@@ -357,7 +409,8 @@
       "guidelineUrl": "https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md",
       "checked": "2026-12-16",
       "reason": "Logo glyphs come from simple-icons 16.41.0 (CC0 artwork). simple-icons says brand logos are trademarks of their owners and users must follow each owner's guidelines.",
-      "owner": "simple-icons contributors"
+      "owner": "simple-icons contributors",
+      "clause": "DISCLAIMER.md: \"seek the correct permissions to use the icons relevant to their project\""
     }
   ]
 }

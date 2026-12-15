@@ -1,0 +1,44 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export interface PosterFlags {
+  theme?: string;
+  out?: string;
+  size?: string;
+}
+
+/** Walk up from this file to the repository root that holds brand/poster.mjs (a git checkout; the npm package has no brand kit). */
+function findBrandPoster(): string | undefined {
+  let dir = path.dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 8; i++) {
+    const f = path.join(dir, 'brand', 'poster.mjs');
+    if (fs.existsSync(f)) return f;
+    dir = path.dirname(dir);
+  }
+  return undefined;
+}
+
+/** `rwa poster <pack>`: the one poster pipeline lives in brand/ (logo kit, tech layer, real numbers); this runs it. */
+export function posterCommand(args: string[], flags: PosterFlags, cwd = process.cwd()): number {
+  const script = findBrandPoster();
+  if (!script) {
+    console.error(
+      'rwa poster needs a checkout of the repository (the brand kit in brand/ is not in the npm package).',
+    );
+    return 1;
+  }
+  if (!fs.existsSync(path.join(path.dirname(script), 'node_modules'))) {
+    console.error('Run `npm ci` in brand/ first (it installs the pinned fonts and simple-icons).');
+    return 1;
+  }
+  const a = [script, ...args];
+  if (flags.theme) a.push('--theme', flags.theme);
+  if (flags.out) a.push('--out', flags.out);
+  if (flags.size) a.push('--size', flags.size);
+  return (
+    spawnSync(process.execPath, a, { stdio: 'inherit', cwd, env: { ...process.env, RWA_CWD: cwd } }).status ??
+    1
+  );
+}

@@ -15,7 +15,7 @@ import {
   renderDiscovery,
 } from './core/frameworks/index.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
-import { posterCommand } from './core/poster/commands.js';
+import { posterCommand } from './core/poster-command.js';
 import { writeBothBoard } from './core/report/both.js';
 import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
@@ -114,7 +114,7 @@ ${BENCH_HELP}
                                           scaffold a framework profile (code) in src/modes/
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
-                                          SVG poster of a pack, numbers read from its proof report
+                                          poster of a pack (.svg or .png), numbers read from its proof report (needs a checkout + npm ci in brand/)
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project

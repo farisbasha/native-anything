@@ -12,6 +12,8 @@
     "packs/react-web-to-expo/proof/README.md": "274e66537bcc0903",
     "packs/expo-to-swiftui/pack.yaml": "cb10952271da2139",
     "packs/expo-to-compose/pack.yaml": "ee093979c534f92f",
-    "packs/react-web-to-expo/pack.yaml": "d120e894bc397f90"
+    "packs/react-web-to-expo/pack.yaml": "d120e894bc397f90",
+    "brand/tech/allowlist.json": "80d514a18344bdab",
+    "brand/posters/og-pages.json": "109c899305a57dc3"
   }
 }
