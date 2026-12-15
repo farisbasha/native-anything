@@ -66,10 +66,12 @@ export function parseUiDump(xml: string): UiNode[] {
 
 /**
  * Drops nodes that another screen covers. A navigator that keeps the previous page mounted under
- * a transparent-modal page (expo-router `transparentModal`) leaves its views in the dump although
- * nothing of them is visible. Rule: a node is covered when it, or one of its ancestors, has a later
- * sibling that spans at least 90 % of the screen and holds a labelled element. Page overlays count;
- * an empty full-screen overlay (confetti layer, touch shield) does not.
+ * a transparent-modal page (expo-router `transparentModal`, react-native-screens) leaves its views in
+ * the dump although nothing of them is visible. uiautomator lists the front-most sibling first (seen
+ * on react-native-screens stacks, Android 13), so: a node is covered when it, or one of its
+ * ancestors, has an EARLIER sibling that spans at least 90 % of the screen and holds a labelled
+ * element. Page overlays count; an empty full-screen overlay (confetti layer, touch shield) does not.
+ * Heuristic: validated on react-native-screens only.
  */
 export function dropCovered(nodes: UiNode[], screen: { w: number; h: number }): UiNode[] {
   const labelled = (n: UiNode) => !!(n.text || n.desc);
@@ -82,7 +84,7 @@ export function dropCovered(nodes: UiNode[], screen: { w: number; h: number }): 
   const coveredNode = new Array<boolean>(nodes.length).fill(false);
   nodes.forEach((s, j) => {
     if (!bleed(s) || !holdsLabel[j] || s.pkg === SYSTEMUI) return;
-    for (let i = 0; i < j; i++) if (nodes[i].parent === s.parent) coveredNode[i] = true;
+    for (let i = j + 1; i < nodes.length; i++) if (nodes[i].parent === s.parent) coveredNode[i] = true;
   });
   const covered = (i: number): boolean => {
     for (let k = i; k >= 0; k = nodes[k].parent) if (coveredNode[k]) return true;

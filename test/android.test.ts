@@ -214,10 +214,10 @@ describe('covered pages', () => {
   const page = (label: string, body = '') =>
     `<node text="" content-desc="" package="p" class="V" bounds="[0,0][1080,2408]"><node text="${label}" package="p" class="T" bounds="[40,100][400,160]" />${body}</node>`;
 
-  it('drops a page that a later full-screen sibling covers (transparent-modal stack)', () => {
+  it('drops a page that an earlier (front-most) full-screen sibling covers (transparent-modal stack)', () => {
     const nodes = parseUiDump(
       node(
-        `<node text="" content-desc="" package="p" class="F" bounds="[0,0][1080,2408]">${page('Today')}${page('Settings')}</node>`,
+        `<node text="" content-desc="" package="p" class="F" bounds="[0,0][1080,2408]">${page('Settings')}${page('Today')}</node>`,
       ),
     );
     const els = extractAndroidElements(nodes, 1, { w: 1080, h: 2408 }, { topPt: 0, bottomPt: 5000 });
@@ -227,11 +227,11 @@ describe('covered pages', () => {
     );
   });
 
-  it('keeps a page when the later full-screen sibling holds no label (empty overlay)', () => {
+  it('keeps a page when the earlier full-screen sibling holds no label (empty overlay)', () => {
     const empty = '<node text="" content-desc="" package="p" class="V" bounds="[0,0][1080,2408]" />';
     const nodes = parseUiDump(
       node(
-        `<node text="" content-desc="" package="p" class="F" bounds="[0,0][1080,2408]">${page('Today')}${empty}</node>`,
+        `<node text="" content-desc="" package="p" class="F" bounds="[0,0][1080,2408]">${empty}${page('Today')}</node>`,
       ),
     );
     const els = extractAndroidElements(nodes, 1, { w: 1080, h: 2408 }, { topPt: 0, bottomPt: 5000 });
