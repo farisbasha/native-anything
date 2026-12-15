@@ -27,7 +27,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           npx --yes create-expo-app@latest probe --template default --no-install --yes
-          cd probe && npm install --no-audit --no-fund
+          cd probe && (npm install --no-audit --no-fund || { echo "::warning::npm install of the newest Expo template failed upstream (see log); retrying once"; sleep 60; npm install --no-audit --no-fund; })
           echo "### Versions" >> "$GITHUB_STEP_SUMMARY"
           node -e 'const p=require("./package.json").dependencies;console.log("expo "+p.expo+", react-native "+p["react-native"]+", expo-router "+p["expo-router"])' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: assess reads it as an Expo app
@@ -59,7 +59,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           npx --yes create-expo-app@latest probe --template default --no-install --yes
-          cd probe && npm install --no-audit --no-fund
+          cd probe && (npm install --no-audit --no-fund || { echo "::warning::npm install of the newest Expo template failed upstream (see log); retrying once"; sleep 60; npm install --no-audit --no-fund; })
           node -e 'const f="app.json",j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.nativeanything.versionci.probe"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
           npx expo prebuild -p ios --no-install
           (cd ios && pod install)
@@ -83,20 +83,29 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import re, urllib.request
-          def newest(url):
+          def newest(url, major=None):
               x = urllib.request.urlopen(url, timeout=60).read().decode()
               vs = [v for v in re.findall(r'<version>([^<]+)</version>', x) if re.fullmatch(r'\d+(\.\d+)*', v)]
+              if major is not None:
+                  vs = [v for v in vs if v.split('.')[0] == str(major)]
               key = lambda v: [int(p) for p in v.split('.')]
               return sorted(vs, key=key)[-1]
-          print('agp=' + newest('https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml'))
+          AGP = 'https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml'
+          # The port is written for AGP 8 (kotlin.android plugin, kotlinOptions); a new major needs a migration, not a smoke test.
+          print('agp=' + newest(AGP, 8))
+          print('agp_latest=' + newest(AGP))
+          x = urllib.request.urlopen('https://services.gradle.org/versions/all', timeout=60).read().decode()
+          g = sorted({v for v in re.findall(r'"version"\s*:\s*"(\d+\.\d+(?:\.\d+)?)"', x) if v.startswith('8.')}, key=lambda v: [int(p) for p in v.split('.')])
+          print('gradle=' + g[-1])
           print('kotlin=' + newest('https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml'))
           print('bom=' + newest('https://dl.google.com/android/maven2/androidx/compose/compose-bom/maven-metadata.xml'))
           PY
       - name: Build with them (debug APK)
         working-directory: examples/streakly-compose
         run: |
-          echo "AGP ${{ steps.v.outputs.agp }}, Kotlin ${{ steps.v.outputs.kotlin }}, Compose BOM ${{ steps.v.outputs.bom }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "AGP ${{ steps.v.outputs.agp }} (newest 8.x; newest overall is ${{ steps.v.outputs.agp_latest }}), Gradle ${{ steps.v.outputs.gradle }}, Kotlin ${{ steps.v.outputs.kotlin }}, Compose BOM ${{ steps.v.outputs.bom }}" | tee -a "$GITHUB_STEP_SUMMARY"
           sed -i 's/"com.android.application") version "[^"]*"/"com.android.application") version "${{ steps.v.outputs.agp }}"/; s/"org.jetbrains.kotlin.android") version "[^"]*"/"org.jetbrains.kotlin.android") version "${{ steps.v.outputs.kotlin }}"/; s/"org.jetbrains.kotlin.plugin.compose") version "[^"]*"/"org.jetbrains.kotlin.plugin.compose") version "${{ steps.v.outputs.kotlin }}"/' build.gradle.kts
+          sed -i 's#gradle-[0-9.]*-bin.zip#gradle-${{ steps.v.outputs.gradle }}-bin.zip#' gradle/wrapper/gradle-wrapper.properties
           sed -i 's/compose-bom:[0-9.]*/compose-bom:${{ steps.v.outputs.bom }}/' app/build.gradle.kts
           git diff --stat
           chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace -q
