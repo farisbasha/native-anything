@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0-alpha.1 (2026-12-16)
+
 - API mode: `cookie.<name>` captures (a `Set-Cookie` value into a variable, for session-cookie logins such as NextAuth),
   `Set-Cookie` and form-encoded `password`/`token` fields redacted in evidence.
 - **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
@@ -114,6 +116,50 @@
   `direction.from/to.version`. Real example `examples/upgrade-express`: Express 4.21.2 to 5.1.0 bare bump 43 of 74 items
   pass (20 high, 27 medium), migrated 74 of 74, noise 0 of 74. App-mode upgrades are not implemented
   (the command says so). Docs: `docs/upgrade.md`.
+
+### Added
+
+- **API proofs on hosted runners** (`.github/workflows/api-proof.yml`, `scripts/api-proof/`, `docs/api-proofs.md`): any
+  `examples/*/proof.json` is reproduced on a GitHub-hosted ubuntu runner with Docker. The port is built in an
+  unprivileged job (no token) from `port_ref`; the judge job checks out `judge_ref` only, builds the original from its
+  pinned commit, loads the port image and runs `rwa parity api`; the board, report, exchanges and both sides' logs are
+  uploaded as an artifact. A new proof folder needs no workflow edit; `scripts/api-proof/check.mjs` (tier 1) checks its
+  shape. This is how an API pack reaches `verified`: a green run named in `proof.ci_run`.
+- `rwa assess` understands Next.js and React web apps: route list, pages / API operations / server actions, backend vs front end split, rewrite paths with honest pack status (none proven yet) and separate effort estimates for an API server and for Expo. Routes of react-router apps are now read from the router, not counted by pattern.
+- `expo-to-compose` pack: three Kotlin helpers close the pixel-grid gap: `RNView` (Yoga's float layout and pixel snapping), `RNText` (React Native's `StaticLayout` text path with its paint flags) and `RNTextInput` (platform `EditText`). The Streakly Compose port uses them (no density or padding nudges) and passes 5 of 5 screens on a Samsung Galaxy A22 5G, ink 98.64 to 99.95% (was 84.96 to 97.57%, none passing). One device, light mode, first viewport; the pack stays experimental. Rules and evidence: `packs/expo-to-compose/mappings/layout-rules.md`.
+- **`express-to-fastify` pack (verified)** and its example `examples/api-express-to-fastify`: the RealWorld backend as
+  Express 5 + Sequelize + Postgres and as a Fastify 5 port. 436 of 436 items pass in a hosted CI run (noise floor 0 of
+  419; one visible waiver for 22 requests the original itself cannot serve). The first run scored 357 of 385 with 6 low
+  findings and one cause (Fastify's built-in text/plain parser).
+- **`flask-to-fastapi` pack (verified)** and its example `examples/api-flask-to-fastapi`: the RealWorld backend as Flask 2.0 +
+  SQLAlchemy 1.3 + SQLite and as a FastAPI port that reproduces the original's error pages and quirks. 541 of 541 items
+  pass in a hosted CI run (noise floor 0 of 518; one visible waiver for a collection step the original itself cannot serve).
+- `rwa routes` and a framework adapter interface (`src/core/frameworks/`): static route discovery with file:line evidence and deterministic JSON for Next.js (App Router and Pages Router: pages, route groups, dynamic and catch-all segments, `[locale]`, per-verb route handlers, `pages/api` verbs, server actions, middleware, edge runtime, server vs client components, Prisma/Drizzle/Supabase, Auth.js, caching, env, uploads) and React web (react-router object and JSX routes, wouter, TanStack file routes, heavy packages). `rwa routes --openapi` and `--requests` turn discovered API routes into an OpenAPI skeleton or an API-mode corpus entry. Guide and the "add an adapter" checklist: `docs/assess-frameworks.md`.
+- **`spring-to-nestjs` pack** and its example `examples/api-spring-to-nestjs`: the RealWorld backend as Spring Boot 2.6
+  (MyBatis, SQLite) and as a NestJS 11 port, proven by the hosted API proof workflow. The REST API is in the boundary; the
+  original's GraphQL endpoint is not.
+
+### Fixed
+
+- `rwa docs check` reads only git-tracked Markdown files, so local ignored notes no longer fail it.
+
+### Changed
+
+- New logo (interlocked frames), a generated brand kit and posters under `brand/` (numbers read from the committed reports), a technology allow-list with TRADEMARKS.md (text by default, logos only where the owner allows), and a README hero that animates the parity board.
+- `rwa poster <pack>` now runs the brand renderer (`brand/poster.mjs`, SVG or PNG) so there is one poster pipeline; the old `scripts/posters` is gone. Needs a checkout and `npm ci` in `brand/`. More technology logos are shown where the owner guidelines allow (Django, Rails, Vue, Kotlin, Laravel, TypeScript, Hono, NestJS, FastAPI); the rest stay text.
+
+### Docs
+
+- Docs site (Astro Starlight, deployed to GitHub Pages): getting started, concepts, app and API mode, trust, a pack gallery generated from `packs/*/pack.yaml` and each proof, CLI and schema reference generated from the code, and the real parity boards embedded. `rwa docs check` skips `site/`.
+- README: five-minute quickstart and showcase cards that link the committed reports.
+
+### Internal
+
+- Pin the actions of the API proof workflow to commit SHAs.
+- CI: aggregate `ci-ok` check (the only required one), every action pinned by commit hash (Dependabot keeps them current).
+- `src/cli.ts` is now a small dispatcher over a command table (`src/commands/index.ts`), with help in `src/cli-help.ts` and flags in `src/cli-options.ts`. A new command is a new file plus one line in the table.
+- Changelog fragments in `changes/` (assembled by `scripts/changelog.mjs` at release) and recursive test discovery (`scripts/test.mjs`), so pull requests stop conflicting on CHANGELOG.md and package.json.
+- Core no longer imports from modes: shared result types moved to `src/core/types.ts`, the Expo scanner is injected into `assess`, `npm run lint` enforces the boundary, and `package.json` `exports` limits deep imports to `package.json` and `schema/*`.
 
 ## 0.2.0-alpha.2 (2026-12-16)
 

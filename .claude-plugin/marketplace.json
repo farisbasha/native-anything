@@ -10,7 +10,7 @@
       "name": "rewrite-anything",
       "source": "./plugins/rewrite-anything",
       "description": "Skills and an MCP server for porting apps and backends with a parity proof: the rwa-loop skill plus one skill per migration pack.",
-      "version": "0.2.0-alpha.2",
+      "version": "0.3.0-alpha.1",
       "category": "development",
       "keywords": [
         "migration",
