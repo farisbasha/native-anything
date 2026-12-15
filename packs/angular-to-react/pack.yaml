@@ -13,7 +13,7 @@ to:
 profiles: []
 driver: web
 comparator: structural
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
+status: experimental   # deprecated, ignored: the status is computed from the proof ledger (docs/proof-ledger.md)
 maintainers:
   - farisbasha
 targets_schema:
@@ -32,6 +32,3 @@ commands:
     purpose: Replica check, same browser on both sides - pixel match per state.
   - run: npx rewrite-anything web compare out/desktop/angular out/desktop/react --noise out/desktop/angular,out/desktop/angular-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
-proof:
-  # No proof yet: no Angular app has been ported with this pack. See proof/README.md and the open issue for contributors.
-  reproduced_in_ci: false

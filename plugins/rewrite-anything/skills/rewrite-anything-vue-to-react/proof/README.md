@@ -50,5 +50,4 @@ This is a limit of the default thresholds, reported as found.
 ## Not measured
 
 Other Vue apps, Nuxt, scrolling below the first viewport, hover and focus, animations, behaviour after load (favourite, follow,
-comments, editing), other browsers or machines. Not yet reproduced on a hosted runner: `proof.reproduced_in_ci` is false until a
-web-proof run is linked.
+comments, editing), other browsers or machines. Not in the proof ledger: web reports are not parity reports yet (see docs/proof-requirements.md), so the pack stays `experimental` by computation. Hosted run: see below once dispatched.

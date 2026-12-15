@@ -42,6 +42,15 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)
 and names the pack that covers the pair, or says there is none. Svelte has no pack yet.
 
+## Strict or default thresholds?
+
+**Recommendation: strict (`--max-diff-px 0`) should become the default for same-browser pairs, once the noise floor is measured as 0 px
+for the original.** On the Conduit sample the default thresholds missed a one-word text change and a lost space that strict mode
+caught, and the original differs from itself by 0 px, so a differing pixel is a real signal. It is **not applied yet**: strict
+mode fails one state of the proven pair (`article`, 4 px of antialiasing at both sizes, cause unknown) and the default is a
+verdict rule shared with the native replica mode. Next step: find the 4 px, then make `--pixel` derive its budget from `--noise`
+pairs (0 when the noise runs are clean) with the explicit flag as an override. Until then `gate.sh` reports both columns.
+
 ## Reproduce in CI
 
 The [web-proof workflow](../.github/workflows/web-proof.yml) builds both apps with the pair's `gate.sh` on a hosted Ubuntu runner,
@@ -53,6 +62,10 @@ gh workflow run web-proof.yml -f gate=packs/vue-to-react/examples/conduit/gate.s
 ```
 
 Dispatch it only for refs a maintainer has read: the gate runs the port's own build.
+
+**It does not write the proof ledger yet.** The ledger ([proof-ledger.md](proof-ledger.md)) takes only `parity-report.v0.json` from a
+judge job that is separate from the port build. This workflow builds and judges in one job and emits web report formats, so a
+run is evidence for the pack's README, not a ledger entry; see the web row in [proof-requirements.md](proof-requirements.md).
 
 ## Contributing a pair
 
