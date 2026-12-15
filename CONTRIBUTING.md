@@ -8,6 +8,14 @@ Thanks for helping. rewrite-anything lets any agent port an app and then proves 
 [rfcs/](rfcs/README.md) (big changes), [docs/policies/judge-changes.md](docs/policies/judge-changes.md) (anything that can flip a
 verdict), [docs/policies/licensing.md](docs/policies/licensing.md) (what is under which licence), [docs/policies/ai-contributions.md](docs/policies/ai-contributions.md), [TRADEMARK.md](TRADEMARK.md) (draft), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
+## Which path is yours?
+
+| You want to | Path | Time | Needs |
+| --- | --- | --- | --- |
+| Fix a bug, a doc, a test, a small feature | [Your first pull request](#your-first-pull-request) | about five minutes plus CI | Node 20 |
+| Add a migration pair (a pack) | [If you add a pack](#if-you-add-a-pack) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20, and for a backend pair Docker, git, curl |
+| Add a profile, driver, comparator, framework adapter | [Packs, profiles and drivers](#packs-profiles-and-drivers) | days; talk to us in an issue first | Node 20, Xcode or Android tools for app drivers |
+
 ## Setup
 
 You need Node 20 or newer.
@@ -32,7 +40,8 @@ Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`
 
 ## Your first pull request
 
-About five minutes of work after `npm ci` (which takes one to two minutes). No simulator, device or Docker needed.
+This path is for small changes: about five minutes of work after `npm ci` (which takes one to two minutes). No simulator,
+device or Docker needed. Adding a pack is a different path: see [If you add a pack](#if-you-add-a-pack).
 
 1. Pick an issue: [good first issues](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
    (or [help wanted](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)).
@@ -56,6 +65,39 @@ About five minutes of work after `npm ci` (which takes one to two minutes). No s
    Plain imperative commit message. One logical change.
 
 If a step does not work as written, that is a bug in this page: open an issue or fix it in your pull request.
+
+## What "green" means
+
+CI shows many jobs, but only one is required: **`ci-ok`**. It waits for the others, so a renamed or added job never changes what
+you have to watch. A pull request merges when `ci-ok` is green and a maintainer approves. The first pull request of a new
+contributor waits for a maintainer to approve the CI run; that is normal. `npm run lint` alone takes about two minutes on a
+laptop, `npm test` about two, and a full CI round about five.
+
+## If you add a pack
+
+A pack is data (Markdown, a manifest, snippets); no engine code. Steps: [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md)
+and, for a backend pair, [Add another pair](docs/api-proofs.md#add-another-pair) (eight commands, including `rwa new proof`).
+
+The checks a pack pull request must pass, all run for you by one command, `rwa pack ready <pack-id>`:
+
+```sh
+node dist/src/cli.js pack ready <pack-id>   # checker + stale generated files + proof folder contract + changelog fragment
+node dist/src/cli.js agents sync            # regenerate plugins/ and llms-full.txt, then commit what it wrote (CI fails if you forget)
+node dist/src/cli.js pack check --all       # every pack in packs/
+node scripts/api-proof/check.mjs            # backend packs: proof folders follow the contract
+node dist/src/cli.js report validate <examples/.../parity-report.v0.json>   # the report your pack links
+node dist/src/cli.js docs check             # links and paths in Markdown
+npm run lint && npm run typecheck && npm test
+```
+
+Open the pull request with the pack template: add `?template=pack.md` to the pull request URL. Add a changelog fragment
+`changes/pack-<id>.md`.
+
+**Who runs the hosted proof?** You cannot start workflows from a fork. Run the proof on your machine, commit the report,
+and ask in the pull request; a maintainer reads `rig/` and `port/` and adds the label `run-proof`, which runs the hosted proof
+([details](docs/api-proofs.md#who-runs-the-hosted-proof)). The hosted run never blocks the merge. The pack stays `experimental` until a
+proof run from `main` is attested in the ledger; that is normal, not a failure. Evidence for every mapping file is a
+warning in `pack check`, but reviewers treat it as required.
 
 ## Packs, profiles and drivers
 

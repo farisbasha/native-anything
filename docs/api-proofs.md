@@ -7,6 +7,18 @@ report. This page describes how a proof is reproduced in this repository's CI on
 Nothing runs on a maintainer's machine, and nothing here needs a macOS runner or a device: a proof is two
 containers (the original, the port), their databases, and `rwa parity api`.
 
+## What you need on your machine
+
+| Tool | Why |
+|---|---|
+| Node 20 or newer | builds `rwa`; `scripts/api-proof/run.sh` reads `proof.json` with `node -e` |
+| git | the rig clones the original at its pinned commit |
+| curl | the rig waits for each side to answer |
+| Docker (a running daemon) | both sides and their databases run in containers; no Docker, no local run |
+| bash | the proof scripts start with `#!/bin/bash`; the Express proof rigs and everything `rwa new proof` writes work with the stock macOS bash 3.2. The other rigs (`api-flask-to-fastapi`, `api-spring-to-nestjs`, `api-realworld`, `api-laravel-express`) still use bash 4 arrays: on a Mac run them on Linux or put a newer bash first in `PATH` and start them with `bash scripts/api-proof/run.sh ...` |
+
+A Linux box with Docker is the easiest place. You do not need a macOS runner, a device or any secret.
+
 ## A proof is a folder
 
 `examples/api-<from>-to-<to>/` (the name is a convention; any `examples/*/proof.json` is picked up):
@@ -56,8 +68,9 @@ Extra arguments go to `rwa parity api`, for example `--no-probes --noise-runs 0`
 
 ## The hosted workflow
 
-`.github/workflows/api-proof.yml`, started by hand (Actions tab, "API proof (hosted)", `pair` = an id or `all`) or
-by a pull request that touches a proof folder, the workflow or the API engine. Three jobs:
+`.github/workflows/api-proof.yml`, started by hand (Actions tab, "API proof (hosted)", `pair` = an id or `all`), by a
+pull request that touches the workflow, the API engine or one of the three first showcase folders, or by the
+`run-proof` label (next section). Three jobs:
 
 | job | token | runs | output |
 |---|---|---|---|
@@ -71,6 +84,21 @@ port, never how the port is judged. This is the shape the community review asks 
 pull request's code, judge job runs only the base commit and treats the port as an opaque thing to run). The
 privileged publish step (ledger and attestation) is `.github/workflows/prove-publish.yml`; see
 [the proof ledger](proof-ledger.md).
+
+## Who runs the hosted proof
+
+| You are | How you get a hosted run |
+|---|---|
+| An outside contributor (a fork) | You cannot start workflows. Run the proof on your own machine first (it is the same script), commit the report, and write "please run the hosted proof" in your pull request. A maintainer reads your `rig/` and `port/` and adds the label **`run-proof`** to the pull request. |
+| A maintainer or a contributor with write access | Actions tab, "API proof (hosted)", **Run workflow**, `pair` = your folder name (for example `api-express-to-hono`), `port_ref` = your branch. Rebase your branch on `main` first: a branch cut before the workflow got its current shape can end in `startup_failure` after two seconds with no log. |
+
+What the label does (`.github/workflows/proof-request.yml`): for every `examples/api-*/` folder the pull request touches
+it runs the hosted proof pinned to the head commit the label was added to, with a read-only token and no secrets.
+If the folder already exists on `main`, `main` judges it (its config, rig and pins) and only the port comes from the
+pull request. If the folder is new in the pull request, its own rig judges it: that is a preview, which is why a
+maintainer reads `rig/` and the Dockerfiles before labelling. The workflow comments the result on the pull request,
+removes the label (new commits need a new look), and never writes the proof ledger. A preview never makes a pack
+`verified`: after the merge a maintainer runs the proof from `main` (next section).
 
 ## What makes a pack `verified`
 
@@ -99,14 +127,54 @@ honest report; the README of the proof says so in its first line.
 
 ## Add another pair
 
-1. `node dist/src/cli.js new pack <from>-to-<to> --mode api --maintainer <you>`, then fill the pack
-   ([WRITING-A-PACK](packs/WRITING-A-PACK.md)).
-2. Copy the closest `examples/api-*/` folder, change `pins.env`, the Dockerfiles, the DB mapping in the config and
-   `proof.json`. Keep the contract commands of `rig.sh`; use your own container and network names (prefix them
-   with a short id) so two proofs can never collide.
-3. Run `scripts/api-proof/run.sh` on any Docker host, or open a pull request and let the workflow do it.
-4. Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). A corpus or spec with no
-   clear licence is cloned at run time from its pinned commit and never copied into the repository.
+Eight commands from nothing to a pull request (replace `express-to-hono` with your pair). You need the prerequisites
+above and a checkout with `npm ci && npm run build`.
 
-`node scripts/api-proof/check.mjs` (run in CI) fails when a `proof.json` is malformed, a file it names is missing,
-`pins.env` lacks a pin, or `rig.sh` does not implement the commands above.
+```bash
+RWA="node dist/src/cli.js"
+$RWA new pack express-to-hono --mode api --maintainer <your-github-handle>   # 1. the pack (knowledge)
+$RWA new proof express-to-hono                                               # 2. examples/api-express-to-hono/ (the proof folder)
+# 3. write the port in examples/api-express-to-hono/port/ (see below)
+scripts/api-proof/run.sh examples/api-express-to-hono out                    # 4. the proof, locally: report, board, logs in ./out
+# 5. fill the pack (SKILL.md, mappings, checklists, proof/README.md), see WRITING-A-PACK
+$RWA report validate out/parity-report.v0.json                               # 6. the report is valid schema v0
+$RWA pack ready express-to-hono                                              # 7. everything else a pull request needs
+node scripts/api-proof/check.mjs examples/api-express-to-hono                # 8. the proof folder follows the contract
+```
+
+What each step does and what to know:
+
+1. **The pack.** [WRITING-A-PACK](packs/WRITING-A-PACK.md). The gold pack for backends is `packs/express-to-fastify`.
+   The scaffold already lists the `parity api` command and says "an Express".
+2. **The proof folder.** `rwa new proof <pack-id>` copies the gold folder `examples/api-express-to-fastify/` (not its port,
+   not its results) and rewrites what must be unique: the container prefix (`rwa-<initials>-`, a digit is added when it is
+   taken), the network, the image names, the config file name (`<from>-vs-<to>.api.json`), `proof.json`, and the two host
+   ports (a pair that no folder in `examples/` uses and that is free on this machine now). `--from <folder>` copies another
+   proof folder instead. Then edit by hand what the generator cannot know: `pins.env` and `rig/Dockerfile.old` (they build
+   the original at a pinned commit; the gold folder's original is the RealWorld Express app), the target framework entry in
+   `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not Node. Keep the contract commands of `rig.sh`.
+3. **The port.** Keep what the corpus cannot tell apart (models, helpers) and rewrite the layer the pair is about.
+   Source only: no `node_modules`, no build outputs. The original's licence goes next to it as `port/LICENSE-original`.
+4. **The run.** Extra arguments go to `rwa parity api`: `--no-probes --noise-runs 0` is a fast loop while fixing. A first
+   run takes a couple of minutes (fetch, two image builds, three corpus passes). It must reach the `failOn` of `proof.json`.
+5. **The pack.** Every command your skill runs goes under `commands` in `pack.yaml`. After a green run copy
+   `out/parity-report.v0.json`, `out/report.html` and `out/findings.json` to `examples/api-<id>/results/` and set
+   `proof.report` and `proof.board` in `pack.yaml` (the scaffold has them commented out). Numbers in the READMEs come from
+   that report and nowhere else. The generated `README.md` of the proof folder is a template with `TODO(proof)` lines:
+   replace each one or delete it.
+6. **`rwa report validate`** checks a report against `parity-report.v0.json`; `pack check` validates the linked report too.
+7. **`rwa pack ready <pack-id>`** prints one list: the checker result, **stale generated files** (CI fails when
+   `rwa agents sync` was not run and its output committed), the proof folder contract, the report link, the changelog
+   fragment, and what to run before you push. Fix every red line.
+8. **The contract check** (`scripts/api-proof/check.mjs`, also run in CI) fails when a `proof.json` is malformed, a file it
+   names is missing, `pins.env` lacks a full 40-character SHA, or `rig.sh` does not implement `fetch`, `build-old`,
+   `build-new`, `up`, `reset`, `logs` and `down`.
+
+Then open the pull request with the pack template (`?template=pack.md`) and ask for the hosted proof (see "Who runs the
+hosted proof"). A local run and a hosted run produce the same report.
+
+Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). A corpus or spec with no clear licence is
+cloned at run time from its pinned commit and never copied into the repository.
+
+The copied config carries the corpus waiver `corpus-cascade-both-sides`. Keep it when the original is the same RealWorld
+app (the corpus then behaves the same way); delete it and say so in the proof README when it is not.

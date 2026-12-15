@@ -2,8 +2,16 @@
 
 A pack teaches an agent to port one pair, for example Vue to React or Laravel to Express. It is data
 only: Markdown, a manifest and a few snippets. You do not touch the engine. Read
-[STYLE.md](STYLE.md) first (five minutes), then follow these steps. The gold pack to copy is
-[`packs/expo-to-swiftui`](../../packs/expo-to-swiftui).
+[STYLE.md](STYLE.md) first (five minutes), then follow these steps. There is one gold pack per mode; copy the one
+that matches yours:
+
+| Mode | Gold pack | Its proof |
+| --- | --- | --- |
+| App (screens, `--mode app`, the default) | [`packs/expo-to-swiftui`](../../packs/expo-to-swiftui) | a parity report on the Streakly sample |
+| Backend (endpoints, `--mode api`) | [`packs/express-to-fastify`](../../packs/express-to-fastify) | [`examples/api-express-to-fastify`](../../examples/api-express-to-fastify), reproduced in hosted CI |
+
+A backend pair also needs a proof folder: after step 2 run `rwa new proof <pack-id>` and follow
+[Add another pair](../api-proofs.md#add-another-pair), which is the eight-command version of this page for backends.
 
 Never fear the checker: `rwa pack check` runs on your machine and in CI, reads files and nothing
 else, and tells you what to fix. Nothing in your pack is ever executed by the project.
@@ -25,7 +33,8 @@ Use `--mode api` for a backend pair. You get `packs/vue-to-react/` with every fi
 and a `TODO(pack)` wherever you must write something. Run the checker now and often:
 
 ```sh
-node dist/src/cli.js pack check packs/vue-to-react
+node dist/src/cli.js pack ready vue-to-react     # the checker plus everything else a pull request needs, with the fix for each item
+node dist/src/cli.js pack check packs/vue-to-react   # only the checker
 ```
 
 A fresh scaffold passes as `experimental` with warnings. Each warning is a to-do.
@@ -37,7 +46,10 @@ Copy the shape of the gold pack's [`pack.yaml`](../../packs/expo-to-swiftui/pack
 - `from` and `to`: framework names and the exact versions you tested (`tested_versions`).
 - `maintainers`: your GitHub handle. You are the person we ask when a new version breaks the pack.
 - `examples.licence` and `examples.source`: see step 6.
-- `commands`: every shell command your skill tells an agent to run. Readers audit this list.
+- `commands`: every shell command your skill tells an agent to run. Readers audit this list. A backend pack lists
+  `parity api` (the scaffold already does).
+- `proof.report` and `proof.board` (backend packs): paths to the committed run in `examples/api-<id>/results/`, added once you have a
+  green run. They are not a claim; the status comes from the ledger.
 - Do not add a `status`. It is computed from the [proof ledger](../proof-ledger.md); you earn the levels, you do not claim them.
 
 ## 4. Write the mappings
@@ -84,14 +96,24 @@ normal and not a failure.
 ## 8. Open the pull request
 
 ```sh
+node dist/src/cli.js pack ready vue-to-react   # lists what is left, with the command for each item
+node dist/src/cli.js agents sync               # regenerates plugins/, the marketplace and llms-full.txt from your pack
 node dist/src/cli.js pack check --all
-node dist/src/cli.js pack catalog        # prints the catalog (generated, never committed)
-npm run lint && npm test
+node dist/src/cli.js pack catalog              # prints the catalog (generated, never committed)
+npm run lint && npm test                       # lint alone takes about two minutes on a laptop
+node dist/src/cli.js docs check
 ```
 
-Fill in the pull request template. CI runs the same checks and builds the catalog. A maintainer
+**Run `agents sync` and commit what it writes.** A new or changed pack changes generated files
+(`plugins/rewrite-anything/skills/<pack>/`, `llms-full.txt`); CI fails three tests ("plugin, marketplace and
+llms-full.txt are up to date", "every skill has front matter", "llms-full.txt carries every pack skill") when they are
+stale. `rwa pack check` prints a note and `rwa pack ready` a red line when this is due.
+
+Add a changelog fragment (`changes/pack-<id>.md`, see [changes/README.md](../../changes/README.md)).
+Fill in the pull request template (open the pull request with `?template=pack.md` added to the URL). CI runs the same checks and builds the catalog. A maintainer
 reads every file in the pack, because a skill instructs an agent that runs on someone's machine.
-The review list is in [CONTRIBUTING.md](../../CONTRIBUTING.md#reviewing-a-pack).
+The review list is in [CONTRIBUTING.md](../../CONTRIBUTING.md#reviewing-a-pack). Which checks must pass
+before a merge is in [CONTRIBUTING.md](../../CONTRIBUTING.md#if-you-add-a-pack).
 
 ## What the checker looks at
 
@@ -104,6 +126,7 @@ The review list is in [CONTRIBUTING.md](../../CONTRIBUTING.md#reviewing-a-pack).
 | Evidence | Every mapping file has an evidence link in `mappings/README.md` | warning (blocks `verified`) |
 | Style | One `#` heading, no skipped levels, no em dashes, emoji, hype words or exclamation marks | warning |
 | TODOs | `TODO(pack)` markers left | warning (blocks `verified`) |
+| Generated files | `plugins/` skills and `llms-full.txt` match the packs (`rwa agents sync`) | CI error; `pack check` notes it, `pack ready` lists it |
 | Status | A claim of `verified` or `stable` that the files do not back up is counted at the lower status | warning; `--strict` fails |
 
 ## New framework, not just a new pair?
