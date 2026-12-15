@@ -3,6 +3,7 @@
  * Relative links and anchors resolve, repo paths named in contributor docs exist, and old project
  * names do not creep back. Static only: reads files, never runs anything.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -46,11 +47,28 @@ const STALE: { re: RegExp; hint: string }[] = [
 ];
 const STALE_ALLOWED = new Set(['CHANGELOG.md']);
 
-export function listMarkdown(root: string, dir = root, out: string[] = []): string[] {
+/** Tracked Markdown files (`git ls-files`), so git-ignored local notes are never checked. Falls back to a walk outside git. */
+export function listMarkdown(root: string): string[] {
+  try {
+    const out = execFileSync('git', ['ls-files', '-z', '--', '*.md'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    return out
+      .split('\0')
+      .filter((f) => f && !f.split('/').some((p) => SKIP_DIRS.has(p)) && fs.existsSync(path.join(root, f)))
+      .sort();
+  } catch {
+    return walkMarkdown(root);
+  }
+}
+
+export function walkMarkdown(root: string, dir = root, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) {
       if (SKIP_DIRS.has(e.name)) continue;
-      listMarkdown(root, path.join(dir, e.name), out);
+      walkMarkdown(root, path.join(dir, e.name), out);
     } else if (e.name.endsWith('.md'))
       out.push(path.relative(root, path.join(dir, e.name)).split(path.sep).join('/'));
   }
