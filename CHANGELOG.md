@@ -7,6 +7,13 @@
   ink score. The pixel comparator now also clusters flat pixels (uniform 5x5 in both captures) that differ by more
   than the flat-colour tolerance (6 levels); a cluster above `maxClusterPx` fails the screen (`pixel.surfaceClusterPx`).
   All 32 recorded Streakly run verdicts are unchanged. Self-test catch rate 63.5% to 71.3%.
+- **Waiver audit**: `rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]` lists every allowance a
+  parity proof relies on: the judge's built-in rules and tolerances (text-box rule, flat colours, pixelmatch threshold,
+  anti-aliasing, erosion, system chrome, unjudged extras, first viewport), what the config declares (flat colours,
+  masks, ignored labels, threshold overrides) and a project ledger (`waivers` in the config) for calibrated offsets.
+  Exit 1 when anything lacks a real justification, an offset is gone from the source, or evidence runs do not match
+  the recorded numbers. CI audits the Streakly proof (two calibrated offsets, verified against 32 recorded runs in
+  `examples/streakly-swiftui/trust/runs/`).
 - **Judge self-test (app mode)**: `rwa selftest` plants 27 deterministic defects (shifts, colours, dropped or
   swapped rows, truncation, font weight, icons, corner radius, safe-area insets, off-by-one lists, accessibility
   labels) in recorded Streakly captures, runs the production comparators and writes a catch-rate table

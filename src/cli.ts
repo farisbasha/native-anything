@@ -11,6 +11,7 @@ import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
 import { validateParityReport } from './core/schema/validate.js';
 import { c, info, setQuiet } from './core/util/log.js';
+import { waiversCommand } from './core/waivers/cmd.js';
 import { loadApiConfig } from './modes/api/config.js';
 import { loadCorpus } from './modes/api/corpus/load.js';
 import { counts, SEVERITY_RANK } from './modes/api/findings.js';
@@ -57,6 +58,9 @@ Usage
   rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>]
                                           plant ~27 defects in recorded captures, report the judge's catch rate
                                           (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
+  rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]
+                                          list every waiver, mask, offset and tolerance the proof relies on;
+                                          exit 1 when one has no (or a placeholder) justification
   rwa seed                                run the config's seed hook (same data in both apps)
   rwa report [--no-gif]                   HTML parity board + red-to-green GIF
   rwa report validate <file>              check a parity report (v0) against the schema
@@ -114,6 +118,7 @@ async function main(argv: string[]): Promise<number> {
       captures: { type: 'string' },
       offline: { type: 'boolean' },
       fixture: { type: 'string' },
+      report: { type: 'string' },
       compare: { type: 'string' },
       'min-catch': { type: 'string' },
       json: { type: 'boolean' },
@@ -215,6 +220,15 @@ async function main(argv: string[]): Promise<number> {
         check: values.compare,
       });
     }
+
+    case 'waivers':
+      return waiversCommand(rest, {
+        config: values.config,
+        report: values.report,
+        json: values.json,
+        md: values.md,
+        strict: values.strict,
+      });
 
     case 'seed': {
       const cfg = loadConfig(values.config);

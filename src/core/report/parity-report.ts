@@ -1,5 +1,6 @@
 import type { NativeAnyConfig } from '../config.js';
 import { PARITY_REPORT_SCHEMA_ID } from '../schema/validate.js';
+import { TEXT_BOX_REASON, TEXT_BOX_RULE } from '../waivers/builtin.js';
 
 /** The legacy `board.json` written by `rwa report` (what the Streakly example committed). */
 export interface BoardJson {
@@ -46,9 +47,8 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
     {
       id: TEXT_BOX_WAIVER,
       scope: 'all',
-      rule: 'An element passes when its origin (or centre or trailing edge) and height match.',
-      reason:
-        'React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox.',
+      rule: TEXT_BOX_RULE,
+      reason: TEXT_BOX_REASON,
     },
   ];
   const results = board.screens.map((s) => {

@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { Rect } from '../modes/app/comparators/pixel.js';
 import { DEFAULT_THRESHOLDS, type Thresholds } from './scoring.js';
+import type { WaiverEntry } from './waivers/types.js';
 
 export interface ScreenConfig {
   /** Short id used for folders and the board (e.g. `today`, `habit`). */
@@ -70,6 +71,8 @@ export interface NativeAnyConfig {
   root: string;
   /** Seconds to wait for a stable frame. */
   settleTimeout: number;
+  /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
+  waivers?: WaiverEntry[];
   /** Noise floor settings (original captured N times, compared with itself). */
   noiseFloor?: Partial<{ captures: number; unstableInk: number; inkMargin: number; clusterFactor: number }>;
 }
@@ -148,6 +151,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     root,
     settleTimeout: c.settleTimeout ?? 25,
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
+    ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),
   };
 }
 

@@ -1,0 +1,45 @@
+{
+  "screen": "new",
+  "route": "/new",
+  "iteration": 9,
+  "at": "2026-12-12T22:44:22.757Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.98,
+    "inkMatch": 99.83,
+    "diffPx": 331,
+    "contentPx": 1850608,
+    "inkPx": 196424,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 39,
+    "nativeElements": 64,
+    "matched": 39,
+    "missing": 0,
+    "withinPt": 34,
+    "textBox": 5,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "reference": 25552,
+    "build": 768,
+    "capture": 5544,
+    "pixel": 489,
+    "frames": 17306
+  },
+  "referenceDay": "2026-12-13",
+  "note": "New habit form, empty"
+}
