@@ -1,0 +1,3 @@
+script:pre-request {
+  if (!bru.getVar("uid")) { bru.setVar("uid", "x"); }
+}
