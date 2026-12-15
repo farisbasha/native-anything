@@ -16,7 +16,16 @@ export interface DocsIssue {
   message: string;
 }
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'fixtures', 'expected', '.changes-out']);
+// plugins/ holds generated copies of the packs (rwa agents sync); the sources in packs/ are checked.
+const SKIP_DIRS = new Set([
+  'node_modules',
+  'dist',
+  '.git',
+  'fixtures',
+  'expected',
+  '.changes-out',
+  'plugins',
+]);
 /** Docs whose backticked repo paths must exist (contributor-facing, easy to let rot). */
 const PATH_CHECKED = new Set(['AGENTS.md', 'CONTRIBUTING.md', 'docs/good-first-issues.md']);
 const PATH_PREFIXES = [
