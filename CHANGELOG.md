@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Android driver (alpha)**: `"platform": "android"` in the config runs the parity loop on a device over adb
+  (`rwa doctor --platform android`, `rwa capture`, `rwa parity`, `rwa seed`, `rwa shutdown`). Install, cold
+  start with a route extra or a deep link, `exec-out screencap` until stable (blank, splash and lock-screen
+  frames rejected), uiautomator element frames in dp, scale and system bar heights read from the device,
+  night mode / font scale / demo mode set and restored. Compose profile and Release-APK build profile for
+  Expo apps. Docs: `docs/android.md`.
+- `rwa report both <ios-dir> <android-dir>`: the both-natives board (one app, SwiftUI and Compose, each measured
+  on its own platform). The HTML board labels follow the platform.
 - **Docs: how the judge is tested** (`docs/trust.md`) and a README "Trust card" section with the real catch rate,
   generated from `docs/trust/selftest.json`; CI fails when the numbers in README.md or docs/trust.md are stale
   (`rwa selftest --docs`). Live simulator noise-floor run is marked pending.
