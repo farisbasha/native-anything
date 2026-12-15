@@ -11,7 +11,7 @@ import { COMMANDS } from '../src/commands/index.js';
 // The public CLI surface (commands, flags, usage lines) and the contract files (schemas and their required fields)
 // are pinned in test/expected/cli-surface.json. Changing any of them on purpose means regenerating the snapshot in
 // the same pull request, which makes the change visible in review and in the changelog:
-//   UPDATE_SURFACE=1 npm test            (see docs/policies/versioning.md)
+//   UPDATE_SURFACE=1 npm test && npx biome format --write test/expected   (see docs/policies/versioning.md)
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const snapshotFile = path.join(root, 'test', 'expected', 'cli-surface.json');
 
@@ -56,7 +56,7 @@ test('the CLI surface matches the committed snapshot', () => {
   assert.deepEqual(
     now,
     want,
-    'the CLI surface changed. If that is deliberate, run `UPDATE_SURFACE=1 npm test`, commit test/expected/cli-surface.json, ' +
+    'the CLI surface changed. If that is deliberate, run `UPDATE_SURFACE=1 npm test && npx biome format --write test/expected`, commit test/expected/cli-surface.json, ' +
       'add a changes/ fragment of type breaking (or feature) and follow docs/policies/versioning.md.',
   );
 });

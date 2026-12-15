@@ -177,16 +177,7 @@
       "title",
       "visible"
     ],
-    "pack.v0.json": [
-      "examples",
-      "from",
-      "id",
-      "maintainers",
-      "mode",
-      "schema_version",
-      "title",
-      "to"
-    ],
+    "pack.v0.json": ["examples", "from", "id", "maintainers", "mode", "schema_version", "title", "to"],
     "parity-report.v0.json": [
       "boundary",
       "comparator",

@@ -57,7 +57,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 3. **Remove**: removed in a later release, listed under *breaking* in the changelog. The CLI snapshot test, the schema
    files and the docs change in the same pull request.
 4. A change that only the snapshot test notices is still a change: update the snapshot on purpose
-   (`UPDATE_SURFACE=1 npm test`), add a `changes/` fragment of type `breaking` or `feature`, and say why in the pull request.
+   (`UPDATE_SURFACE=1 npm test && npx biome format --write test/expected`), add a `changes/` fragment of type `breaking` or `feature`, and say why in the pull request.
 
 ## Deprecations
 
