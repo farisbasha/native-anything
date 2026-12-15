@@ -33,7 +33,7 @@ let inner;
 if (d.packs.some((p) => p.id === id)) inner = packCard(theme, d, id);
 else {
   const y = fs.readFileSync(path.join(dir, 'pack.yaml'), 'utf8');
-  inner = genericPackCard(theme, { title: poster.title, subtitle: poster.subtitle, from: { tech: poster.from?.tech ?? poster.from?.label, label: poster.from?.label }, to: { tech: poster.to?.tech ?? poster.to?.label, label: poster.to?.label }, status: (y.match(/^status: (\w+)/m) ?? [])[1] ?? 'experimental' });
+  inner = genericPackCard(theme, { title: poster.title, subtitle: poster.subtitle, from: { tech: poster.from?.tech ?? poster.from?.label, label: poster.from?.label }, to: { tech: poster.to?.tech ?? poster.to?.label, label: poster.to?.label }, status: process.env.RWA_POSTER_STATUS ?? (y.match(/^status: (\w+)/m) ?? [])[1] ?? 'experimental' });
 }
 const out = path.resolve(cwd, opt('--out', `${id}-poster-${theme}.svg`));
 fs.mkdirSync(path.dirname(out), { recursive: true });
