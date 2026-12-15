@@ -7,13 +7,13 @@ import { describe, it } from 'node:test';
 import { PNG } from 'pngjs';
 import { loadConfig } from '../src/core/config.js';
 import { auditWaivers } from '../src/core/waivers/audit.js';
-import { webCommand } from '../src/modes/app/web-cli.js';
 import {
   loadBudgetOverride,
   measurePixelNoise,
   resolvePixelBudget,
   WEB_PIXEL_BUDGET_WAIVER,
 } from '../src/modes/app/web-budget.js';
+import { webCommand } from '../src/modes/app/web-cli.js';
 
 const WHY =
   'The original has a canvas clock that repaints eight pixels on every capture, measured over three runs.';

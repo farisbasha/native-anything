@@ -1,10 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
+import type { PNG } from 'pngjs';
 import { DEFAULT_THRESHOLDS, judge } from '../../core/scoring.js';
 import type { PixelResult } from '../../core/types.js';
 import { readPng, writePng } from '../../core/util/png.js';
-import type { PNG } from 'pngjs';
 import { comparePngs } from './comparators/pixel.js';
 import { PROFILES } from './drivers/web/capture.js';
 
