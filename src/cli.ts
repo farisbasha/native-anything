@@ -7,6 +7,7 @@ import { assess } from './core/assess/assess.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
 import { loadConfig, screenByName } from './core/config.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
+import { writeBothBoard } from './core/report/both.js';
 import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
 import { validateParityReport } from './core/schema/validate.js';
@@ -75,6 +76,8 @@ Usage
                                           exit 1 when one has no (or a placeholder) justification
   rwa seed                                run the config's seed hook (same data in both apps)
   rwa report [--no-gif]                   HTML parity board + red-to-green GIF
+  rwa report both <ios-dir> <android-dir> [--out <dir>] [--device <name>]
+                                          both-natives board from an iOS and an Android board
   rwa report validate <file>              check a parity report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
   rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
@@ -105,6 +108,7 @@ async function main(argv: string[]): Promise<number> {
       config: { type: 'string' },
       device: { type: 'string' },
       platform: { type: 'string' },
+      title: { type: 'string' },
       out: { type: 'string' },
       env: { type: 'string', multiple: true },
       from: { type: 'string' },
@@ -342,6 +346,29 @@ async function main(argv: string[]): Promise<number> {
           errs.length ? c.red(`INVALID ${file} (${errs.length} problem(s))`) : `${c.green('valid')} ${file}`,
         );
         return errs.length ? 1 : 0;
+      }
+      if (rest[0] === 'both') {
+        const [, iosDir, androidDir] = rest;
+        if (!iosDir || !androidDir)
+          throw new Error('usage: rwa report both <ios-board-dir> <android-board-dir> [--out <dir>]');
+        const r = writeBothBoard(
+          values.title ?? 'One Expo app, two native ports',
+          {
+            dir: path.resolve(iosDir),
+            platform: 'iOS',
+            nativeName: 'SwiftUI',
+            device: 'iPhone 16 simulator',
+          },
+          {
+            dir: path.resolve(androidDir),
+            platform: 'Android',
+            nativeName: 'Jetpack Compose',
+            device: values.device ?? 'Android device',
+          },
+          path.resolve(values.out ?? 'both-natives'),
+        );
+        info(`${c.green('board')} ${r.html} (${r.screens} screens)`);
+        return 0;
       }
       if (rest[0] === 'convert') {
         const file = rest[1];
