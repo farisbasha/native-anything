@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { scanProject } from '../../modes/app/profiles/rn-expo/inventory/scan.js';
 import { loadPackIndex, type PackIndexEntry, REPO_URL } from '../packs/catalog.js';
 import { detectProject, readJson, readText, SKIP_DIRS, type SourceKind } from './detect.js';
 import { assessWebProject } from './web.js';
@@ -169,6 +168,27 @@ export const EFFORT_NOTE =
   'The range is -30% / +50% around the model value. Screens are scored by the inventory (1-5), modules by their effort.';
 
 const SCREEN_HOURS = [2, 3, 5, 8, 12];
+/** What the React Native / Expo scan must return for the portability card. The scanner lives in `src/modes/`; core only sees this shape. */
+export interface ExpoScan {
+  routes: { difficulty: number }[];
+  navigators: string[];
+  warnings: string[];
+  modules: {
+    package: string;
+    effort: 'drop' | 'easy' | 'medium' | 'hard';
+    status: 'mapped' | 'unmapped-native' | 'js-only';
+    swiftui: string;
+    note: string;
+    usedBy: string[];
+    usedInLayouts: boolean;
+  }[];
+}
+
+/** Scanners are injected so `src/core` never imports `src/modes`. See `src/modes/app/assess.ts`. */
+export interface AssessOptions {
+  scanExpo: (dir: string) => ExpoScan;
+}
+
 const MODULE_HOURS = { drop: 0, easy: 1, medium: 4, hard: 12 } as const;
 const APP_SHELL_HOURS = 8;
 
@@ -209,9 +229,9 @@ interface Partial_ {
   steps: string[];
 }
 
-function assessRn(abs: string, packs: PackIndexEntry[]): Partial_ {
+function assessRn(abs: string, packs: PackIndexEntry[], scanExpo: AssessOptions['scanExpo']): Partial_ {
   const notes: string[] = [];
-  const inv = scanProject(abs);
+  const inv = scanExpo(abs);
   const used = inv.modules.filter((m) => m.usedBy.length > 0 || m.usedInLayouts);
   const native = inv.modules.filter((m) => m.status !== 'js-only');
   const risks: Risk[] = inv.modules
@@ -377,7 +397,7 @@ function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
   };
 }
 
-export function assess(root: string): AssessReport {
+export function assess(root: string, opts: AssessOptions): AssessReport {
   const abs = path.resolve(root);
   if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new Error(`${root} is not a folder`);
   const { detection, others } = detectProject(abs);
@@ -388,7 +408,7 @@ export function assess(root: string): AssessReport {
   const k = detection.kind;
   if (k === 'expo' || k === 'react-native') {
     try {
-      part = assessRn(proj, index);
+      part = assessRn(proj, index, opts.scanExpo);
     } catch (e) {
       part = {
         counts: { unit: 'screens', units: 0, approximate: true, dependencies: 0, extra: [] },

@@ -8,6 +8,10 @@
     "rwa": "dist/src/cli.js",
     "nativeany": "dist/src/cli.js"
   },
+  "exports": {
+    "./package.json": "./package.json",
+    "./schema/*": "./dist/src/core/schema/*"
+  },
   "files": [
     "dist/src",
     "dist/packs",
@@ -25,7 +29,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "biome check src test",
+    "lint": "biome check src test && node scripts/check-boundaries.mjs",
     "smoke:mcp": "node scripts/smoke-mcp.mjs",
     "test": "npm run build && node scripts/test.mjs",
     "prepublishOnly": "npm run lint && npm test",

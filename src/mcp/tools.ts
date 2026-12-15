@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
-import { assess } from '../core/assess/assess.js';
 import { findConfig, loadConfig } from '../core/config.js';
+import { assess } from '../modes/app/assess.js';
 import { scanProject } from '../modes/app/profiles/rn-expo/inventory/scan.js';
 import { runCli } from './exec.js';
 import { listPacks, showPack } from './packs.js';

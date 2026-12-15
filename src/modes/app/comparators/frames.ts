@@ -3,36 +3,9 @@
  * must exist in the native screen (same accessibility label) at the same place and height.
  */
 
-export interface Element {
-  label: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+import type { Element, FrameResult, FrameRow, RowStatus } from '../../../core/types.js';
 
-export type RowStatus = 'ok' | 'text-box' | 'off' | 'missing';
-
-export interface FrameRow {
-  label: string;
-  status: RowStatus;
-  /** Largest of |dx|, |dy|, |dw|, |dh| in pt (null when missing). */
-  delta: number | null;
-  rn: Element;
-  native: Element | null;
-}
-
-export interface FrameResult {
-  rnElements: number;
-  nativeElements: number;
-  matched: number;
-  missing: number;
-  withinPt: number;
-  textBox: number;
-  worstDeltaPt: number;
-  rows: FrameRow[];
-  extra: string[];
-}
+export type { Element, FrameResult, FrameRow, RowStatus } from '../../../core/types.js';
 
 interface HierNode {
   attributes?: Record<string, string>;
