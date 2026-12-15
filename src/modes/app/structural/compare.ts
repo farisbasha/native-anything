@@ -581,9 +581,7 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     if (!opts.skipColors) {
       const rs = r.item.style;
       const cs = c.item.style;
-      // A glyph with under 60 dp2 of ink (a hyphen, a dot) is mostly anti-aliasing: its colour cannot be measured.
-      const measurable = !r.ink || !c.ink || (r.ink.w * r.ink.h >= 60 && c.ink.w * c.ink.h >= 60);
-      if (r.kind === 'text' && rs?.fg && cs?.fg && measurable) {
+      if (r.kind === 'text' && rs?.fg && cs?.fg) {
         const d = deltaE(rs.fg, cs.fg);
         pair.colorDelta = d;
         worst.color = Math.max(worst.color, d);

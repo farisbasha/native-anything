@@ -99,13 +99,20 @@ export function sampleRegion(
 export function sampleStyles(tree: ElementTree, png: PNG | string, scale = tree.viewport.scale): ElementTree {
   const img = typeof png === 'string' ? PNG.sync.read(fs.readFileSync(png)) : png;
   const items = tree.items.map((item) => {
-    const s = sampleRegion(
-      img,
-      item.rect.x * scale,
-      item.rect.y * scale,
-      item.rect.w * scale,
-      item.rect.h * scale,
-    );
+    // Text with a measured ink box: sample the ink plus 3 px of margin, background from the outer
+    // ring of that frame (the inside is mostly glyph). Everything else: the whole frame.
+    const m = 3;
+    const ink = item.ink;
+    const s = ink
+      ? sampleRegion(
+          img,
+          ink.x * scale - m,
+          ink.y * scale - m,
+          ink.w * scale + 2 * m,
+          ink.h * scale + 2 * m,
+          true,
+        )
+      : sampleRegion(img, item.rect.x * scale, item.rect.y * scale, item.rect.w * scale, item.rect.h * scale);
     if (!s) return item;
     const isText = item.text.length > 0 || item.interactive;
     return {
