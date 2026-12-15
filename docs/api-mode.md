@@ -1,0 +1,215 @@
+# API mode (alpha)
+
+`rwa parity api` answers one question about a backend rewrite: **does NEW behave like OLD**, measured by
+replaying the same requests against both and diffing what comes back, **what ended up in the database** and
+**what left the process** (emails, webhooks), in a report an agent can loop on.
+
+Diffing responses alone is not new: [Diffy](https://github.com/opendiffy/diffy), Keploy and GoReplay do
+versions of it. What this adds is the combination: a DB-state diff through a logical mapping, side-effect
+capture, an access matrix ("did the rewrite open a door?"), a noise floor, and fix hints per finding in an
+open report format (`rewrite-anything/parity-report@0`, boundary `api`).
+
+Status: alpha. Proven so far on the RealWorld/Conduit backends, see [examples/api-realworld](../examples/api-realworld).
+Read [Limits](#limits-honestly) before you trust a green result.
+
+## How a run works
+
+1. Import the corpus (Bruno, Postman v2.1, OpenAPI 3, or requests written in the config) and generate edge
+   probes from it.
+2. Run it on **OLD**, then **NEW**, then **OLD again** (the noise floor), each time starting from the side's
+   `reset` command (a fresh database). Variables (ids, slugs, tokens) are captured from each side's own
+   responses, so a rewrite that makes different slugs still gets correlated.
+3. After every run, snapshot the database through the per-side logical mapping.
+4. Compare. Findings that also differ between the two OLD runs are marked **noise** and not counted.
+5. Write `parity-report.v0.json`, `findings.json`, `report.html` and the raw `exchanges/*.jsonl`.
+
+OLD is always the reference. A spec (OpenAPI, the collection's own assertions) only breaks ties: a rewrite
+that matches the spec but not OLD is reported, and you waive it deliberately.
+
+Exit codes: `0` parity, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
+(bad config, a backend that never came up).
+
+```bash
+rwa parity api --config rewrite-anything.api.json            # run
+rwa parity api --plan                                        # show what would run, touch nothing
+rwa parity api --fail-on high                                # only high findings fail CI
+rwa parity api --no-probes --noise-runs 0 --out ./out        # fast loop while fixing
+rwa parity api --json                                        # findings.json on stdout
+```
+
+Run it on Linux or in CI, in containers. Never point it at production: it sends writes and, with the access
+matrix, requests that may delete data. The database queries are read-only (`SELECT`/`WITH` only), but give
+the connection a read-only role anyway.
+
+## The corpus
+
+| source | what is read |
+|---|---|
+| `bruno` | a collection folder: method, URL, headers, JSON/text/form body, `bearer` auth, `res.status` asserts, `vars:post-response` and `bru.setVar(...)` captures, environment variables, `seq` order |
+| `postman` | collection v2.1 JSON (folders, request auth inheritance, raw/urlencoded bodies, `pm.environment.set(...)` captures from `pm.response.json()` and headers, status asserts), optional environment file |
+| `openapi` | OpenAPI 3 JSON/YAML: one valid-looking request per operation (examples, enums, formats), path and required query parameters, bearer/apiKey security headers, auth first and DELETE last |
+| `requests` | requests written in the config |
+
+`{{name}}` is substituted per side. Built-ins: `{{runId}}` and `{{uid}}` (both the configured run id, equal
+on both sides), `{{host}}`/`{{baseUrl}}` (the side's base URL). A variable that was never captured on a side
+turns the request into a **cascade**: it is reported once, as "fix the earlier request", not as its own
+difference.
+
+Chaining: explicit captures from the source collection, plus **auto-capture** of the keys in
+`chain.autoCaptureKeys` (default `id, slug, uuid, token, accessToken, access_token`) from every 2xx JSON
+response, shallowest match first.
+
+### Generated probes
+
+From each distinct endpoint (its first request): `auth-missing`, `auth-garbage`, `auth-wrong-scheme`,
+`body-empty-object`, `body-null`, `body-bad-json`, `body-wrong-content-type`, `body-no-content-type`,
+`field-missing`, `field-null`, `field-wrong-type`, `field-empty-string`, `field-too-long` (per leaf field of a
+JSON body), `unknown-id` (every `{{var}}` in the path replaced), `pagination` (`limit` 0, -1, abc, 1000000),
+`method-unsupported`, plus one `unknown-route`. Each probe names what it changed, so a finding reads
+"`PUT /api/user` (user.password omitted) returns 500 on express; gin returns 200". Probes run after the main
+corpus and do not feed captures into later requests. `probes.maxPerRequest` (default 12) caps them.
+
+## Comparators
+
+- **Status**, **content type**, and the headers in `normalise.headers` (default `content-type`,
+  `www-authenticate`, `allow`, `location`). Everything else is ignored.
+- **Body** (JSON): normalised, then diffed structurally. Categories: `field-added` (a leaked `email` is
+  high), `field-removed`, `field-type`, `value`, `error-shape` (different envelope) vs `error-text` (different
+  wording, low). When the status already differs, the status finding carries the bodies.
+- **Normalisation**: ids, timestamps, JWTs/opaque tokens, UUIDs, and every value captured from that side's
+  responses (replaced by `<name>`), plus your `mask`, `ignore` and `sortArrays` paths (`articles[].slug`,
+  `*`, `**`), float tolerance, `nullEqualsMissing`, `allowExtraFields`.
+- **Database**: per side, SQL maps the physical schema to one logical table keyed by natural keys. Reported:
+  rows stored by one side only (high), changed columns, `null` vs `''`, soft-delete retention, duplicate keys
+  and invalid stored values (same predicate on both sides: `notEmpty`, `pattern`), and named count checks.
+- **Side effects**: an SMTP sink and an HTTP sink capture outbound mail and calls per request. Reported:
+  missing or extra effects (high), changed subject or recipient, changed payload or body.
+- **Access matrix**: before each endpoint's first request, the same request is sent anonymously and as each
+  configured role. Allowed (2xx/3xx), denied (401/403), rejected (other 4xx), error (5xx) are compared:
+  `door-opened` (NEW allows what OLD denied) is high.
+- **Noise floor**: OLD is run `noiseRuns` more times (default 1). Anything that differs there is not
+  attributable to the rewrite and is listed under "Not counted".
+- **Waivers**: a finding is excused only by a listed waiver (area, step glob, category, text). Waivers are
+  in the report, and waivers that match nothing are reported as stale.
+
+## Config reference (`rewrite-anything.api.json`, or an `api` section in `rewrite-anything.config.json`)
+
+String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve against the config file.
+
+```jsonc
+{
+  "title": "Conduit: gin to express",
+  "outDir": ".rewrite-anything/api",
+  "old": {
+    "name": "gin",
+    "baseUrl": "http://127.0.0.1:18081",
+    "start": "docker compose up -d gin",          // optional, run once before the runs
+    "stop": "docker compose stop",                  // optional, run once after
+    "reset": "./rig.sh reset gin",                  // required in practice: fresh DB, service running
+    "ready": { "path": "/api/tags", "timeoutMs": 60000 },
+    "env": { "KEY": "value" }                       // extra env for the three commands
+  },
+  "new": { "name": "express", "baseUrl": "http://127.0.0.1:18083", "reset": "./rig.sh reset express" },
+  "corpus": [
+    { "kind": "bruno", "path": "spec/specs/api/bruno" },
+    { "kind": "openapi", "path": "openapi.yml" },
+    { "kind": "postman", "path": "collection.json", "environment": "env.json" },
+    { "kind": "requests", "requests": [
+      { "id": "health", "method": "GET", "path": "/health", "expectStatus": 200 },
+      { "method": "POST", "path": "/api/users", "json": { "user": { "email": "{{uid}}@x.com" } },
+        "captures": [{ "var": "tok", "from": "body.user.token" }] }
+    ] }
+  ],
+  "probes": { "enabled": true, "kinds": ["auth-missing", "field-missing"], "maxPerRequest": 12 },
+  "chain": { "autoCaptureKeys": ["id", "slug", "token"], "vars": { "tenant": "acme" } },
+  "determinism": {
+    "runId": "r1",                                  // {{runId}} / {{uid}}, same on both sides and in noise runs
+    "clockHeader": "X-Fake-Time", "clock": "2026-01-01T00:00:00Z",   // only if the app honours a header
+    "env": { "TZ": "UTC", "SEED": "1" }             // extra env for start/reset (seed, frozen time, ...)
+  },
+  "normalise": {
+    "headers": ["content-type", "www-authenticate", "allow", "location"],
+    "body": {
+      "ids": true, "timestamps": true, "tokens": true, "uuids": true, "captured": true,
+      "mask": ["user.token"], "ignore": ["meta.*"],
+      "sortArrays": [{ "path": "articles", "by": ["slug"] }],
+      "floatTolerance": 1e-9, "nullEqualsMissing": false, "allowExtraFields": false
+    }
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": ["username"], "ignore": ["id"], "softDelete": "deleted",
+        "columns": { "email": { "pattern": "@" }, "username": { "notEmpty": true }, "password": { "as": "bcrypt-cost" } }
+      }
+    },
+    "old": {
+      "connection": { "kind": "sqlite", "path": "data/gin.db" },
+      "tables": { "users": "select username, email, password, deleted_at is not null as deleted from user_models" },
+      "checks": { "orphan_tags": "select count(*) from tag_models where ..." }
+    },
+    "new": {
+      "connection": { "kind": "postgres", "args": "-h 127.0.0.1 -U app appdb", "exec": "docker exec -i pg" },
+      "tables": { "users": "select username, email, password, false as deleted from \"Users\"" },
+      "checks": { "orphan_tags": "select count(*) from \"Tags\" t where ..." }
+    },
+    "checks": { "orphan_tags": { "description": "tags on no live article" } }
+  },
+  "sinks": { "smtp": {}, "http": {}, "settleMs": 50 },
+  "roles": [
+    { "name": "bob",
+      "setup": [{ "method": "POST", "path": "/api/users", "json": { "user": { "username": "bob{{uid}}", "email": "bob{{uid}}@x.com", "password": "pw" } },
+                  "captures": [{ "var": "tok_bob", "from": "body.user.token" }] }],
+      "headers": { "Authorization": "Token {{tok_bob}}" } }
+  ],
+  "matrix": { "enabled": true, "authHeaders": ["authorization", "cookie", "x-api-key"], "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+  "waivers": [
+    { "id": "login-422", "area": "response", "step": "auth/*", "category": "status", "match": "login", "reason": "ADR 7: login failures return 422" }
+  ],
+  "noiseRuns": 1,
+  "timeoutMs": 30000
+}
+```
+
+Environment of the `start`/`stop`/`reset` commands: `RWA_SIDE` (`old`/`new`), `RWA_NAME`, `RWA_BASE_URL`,
+`RWA_RUN_ID`, `RWA_CLOCK`, and with sinks `RWA_SMTP_HOST`, `RWA_SMTP_PORT`, `RWA_HTTP_SINK_URL`. Point the
+application's SMTP host and webhook URL at those (an env var in your compose file is enough).
+
+Database connections: `sqlite` (the `sqlite3` CLI, opened read-only), `postgres` (`psql`), `mysql` (`mysql
+--batch`), or `command` (any shell command that reads SQL on stdin and prints a JSON array of row objects).
+`exec` is a prefix such as `docker exec -i <container>` so the CLI runs where the database is. Column
+treatments: `ignore`, `bcrypt-cost` (compare the cost, not the hash), `timestamp`, `presence`, `lower`, `trim`.
+Cells are compared as text, so make booleans and dates comparable in the SQL (`case when ... then 1 else 0 end`).
+
+## Output
+
+- `parity-report.v0.json`: [schema v0](../src/core/schema/parity-report.v0.json), boundary `api`. One result
+  per corpus request, logical table (`db:<table>`, `db:checks`) and endpoint (`permission:<METHOD path>`);
+  `reasons` are the fix hints; `metrics.findings` lists the findings. Validate with `rwa report validate`.
+- `findings.json`: `rewrite-anything/api-findings@0`. Everything above plus `nextActions` (top fixes in order),
+  evidence, a redacted repro request per finding, the access matrix, DB table counts and checks, side-effect
+  totals. Stable finding ids: the same defect keeps its id until fixed, so an agent can tell progress from churn.
+- `report.html`: the board for people.
+- `exchanges/<run>.jsonl`: every request and response of each run, credentials and password/token fields redacted.
+
+The agent loop: run, read `findings.json`, fix NEW (never OLD), restart NEW, run again, repeat until
+`verdict: pass`; add waivers for differences that are intended and record why.
+
+## Limits, honestly
+
+- It only proves what the corpus reaches. A thin collection gives a thin proof; the generated probes widen it
+  but they are generic.
+- OLD must be runnable, with a reset that really gives a fresh database. That environment is often the
+  hardest part.
+- Writes by the access matrix and by probes change state. A non-owner that is wrongly allowed to delete an
+  item deletes it for the requests after it. Restrict `matrix.methods` (for example to `GET` and `DELETE`) when
+  your corpus depends on resources that role requests could create or remove.
+- The DB mapping is hand-written SQL per side (an agent can propose it; you confirm it against the report).
+  Unmapped tables are not compared.
+- Normalisation is policy. A value masked by the captured-value rule or `mask` cannot differ. The noise floor
+  shows whether it was enough for your app, not that it is correct.
+- Not covered: live traffic, performance, streaming and websockets, uploads, background jobs, OAuth flows,
+  password-hash portability, gRPC, queues. Boundary and exclusions are written into every report.
+- Auto-capture and the keys `id`, `slug`, `token` fit common JSON APIs; unusual APIs need explicit captures.
+- `openapi` input generates one request per operation and best-effort bodies; it is a starting corpus, not a
+  test plan.
