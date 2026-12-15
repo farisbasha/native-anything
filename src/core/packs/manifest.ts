@@ -1,0 +1,81 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import YAML from 'yaml';
+
+import { validateAgainst } from '../schema/validate.js';
+
+export type PackStatus = 'experimental' | 'verified' | 'stable';
+export type PackMode = 'app' | 'api' | 'lib';
+
+export interface PackSide {
+  framework: string;
+  platform?: string;
+  tested_versions: string[];
+}
+
+export interface PackManifest {
+  schema_version: 0;
+  id: string;
+  title: string;
+  mode: PackMode;
+  from: PackSide;
+  to: PackSide;
+  profiles?: string[];
+  driver?: string;
+  comparator?: string;
+  status: PackStatus;
+  maintainers: string[];
+  targets_schema?: { parity_report?: number };
+  entry?: { skill?: string; agents_snippet?: string; poster?: string };
+  examples: { licence: string; source: string };
+  commands?: { run: string; purpose: string }[];
+  proof: { report?: string; board?: string; reproduced_in_ci: boolean; ci_run?: string };
+}
+
+export const PACK_SCHEMA_ID = 'rewrite-anything/pack@0';
+
+export function loadPackSchema(): object {
+  return JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../schema/pack.v0.json'), 'utf8'));
+}
+
+export type ManifestResult = { ok: true; manifest: PackManifest } | { ok: false; errors: string[] };
+
+/** Parses pack.yaml text and validates it against pack.v0.json. Never throws. */
+export function parseManifest(text: string): ManifestResult {
+  let doc: unknown;
+  try {
+    doc = YAML.parse(text);
+  } catch (e) {
+    return { ok: false, errors: [`pack.yaml is not valid YAML: ${(e as Error).message.split('\n')[0]}`] };
+  }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc))
+    return { ok: false, errors: ['pack.yaml must hold a mapping at the top level'] };
+  const errors = validateAgainst(doc, loadPackSchema());
+  return errors.length ? { ok: false, errors } : { ok: true, manifest: doc as PackManifest };
+}
+
+/** Folder that relative paths in a pack must stay inside: the nearest ancestor with .git or package.json. */
+export function boundaryRoot(packDir: string): string {
+  for (let d = path.resolve(packDir, '..'); ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, '.git')) || fs.existsSync(path.join(d, 'package.json'))) return d;
+    if (path.dirname(d) === d) return path.resolve(packDir, '..');
+  }
+}
+
+/** The repository root for `--all`: nearest ancestor of `from` that has a packs/ folder. */
+export function findPacksRoot(from: string): string | undefined {
+  for (let d = path.resolve(from); ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, 'packs')) && fs.statSync(path.join(d, 'packs')).isDirectory()) return d;
+    if (path.dirname(d) === d) return undefined;
+  }
+}
+
+export function listPackDirs(root: string): string[] {
+  const dir = path.join(root, 'packs');
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+    .map((e) => path.join(dir, e.name))
+    .sort();
+}

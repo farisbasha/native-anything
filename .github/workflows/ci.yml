@@ -24,6 +24,8 @@ jobs:
       - run: npm test
       - name: Validate the committed Streakly parity report (schema v0)
         run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
+      - name: Check every pack in packs/
+        run: node dist/src/cli.js pack check --all
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 

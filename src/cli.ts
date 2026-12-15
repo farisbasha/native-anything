@@ -4,6 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadConfig, screenByName } from './core/config.js';
+import { packCommand } from './core/packs/commands.js';
 import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
 import { validateParityReport } from './core/schema/validate.js';
@@ -40,6 +41,7 @@ Usage
   rwa report [--no-gif]                   HTML parity board + red-to-green GIF
   rwa report validate <file>              check a parity report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
+  rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
   rwa shutdown                            shut the simulator down
 
 Options
@@ -69,6 +71,7 @@ async function main(argv: string[]): Promise<number> {
       'no-frames': { type: 'boolean' },
       refresh: { type: 'boolean' },
       all: { type: 'boolean' },
+      strict: { type: 'boolean' },
       'no-gif': { type: 'boolean' },
       json: { type: 'boolean' },
       quiet: { type: 'boolean', short: 'q' },
@@ -215,6 +218,9 @@ async function main(argv: string[]): Promise<number> {
       if (out.gif) info(`${c.green('gif')}   ${out.gif}`);
       return 0;
     }
+
+    case 'pack':
+      return packCommand(rest, { all: values.all, strict: values.strict, json: values.json });
 
     case 'shutdown': {
       const cfg = loadConfig(values.config);

@@ -1,15 +1,15 @@
-# Pack manifest, shape v0 (see PLAN section 9). Packs hold knowledge, never engine code.
-schema: rewrite-anything/pack@0
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
 id: expo-to-swiftui
 title: React Native / Expo to SwiftUI
 mode: app
 from:
   framework: react-native-expo
-  versions_tested: ["Expo SDK 58", "React Native 0.88", "Expo Router"]
+  tested_versions: ["Expo SDK 58", "React Native 0.88", "Expo Router"]
 to:
   framework: swiftui
   platform: ios
-  versions_tested: ["iOS 26.4", "Xcode 26.4"]
+  tested_versions: ["iOS 26.4", "Xcode 26.4"]
 profiles: [rn-expo, swiftui]
 driver: ios
 comparator: replica
@@ -22,12 +22,16 @@ entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
   poster: poster.json
-contents:
-  mappings: mappings/
-  checklists: checklists/
-  snippets: snippets/
-  examples: examples/
-  proof: proof/
+examples:
+  licence: MIT
+  source: https://github.com/TanturliMatteo/streakly
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check Xcode, the simulator, Maestro and ffmpeg before the first port.
+  - run: npx rewrite-anything inventory
+    purpose: List routes, deep links and native modules of the original app.
+  - run: npx rewrite-anything parity <screen>
+    purpose: Build and capture the native screen and diff it against the original.
 proof:
   report: ../../examples/streakly-swiftui/parity/parity-report.v0.json
   board: ../../examples/streakly-swiftui/parity/index.html

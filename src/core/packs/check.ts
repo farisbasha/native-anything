@@ -1,0 +1,447 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import YAML from 'yaml';
+
+import { validateParityReport } from '../schema/validate.js';
+import { boundaryRoot, type PackManifest, type PackStatus, parseManifest } from './manifest.js';
+import { frontmatter, headings, isUrl, links, proseLines } from './markdown.js';
+
+export type Level = 'error' | 'warn';
+
+export interface Finding {
+  level: Level;
+  code: string;
+  message: string;
+  file?: string;
+}
+
+export interface PackCheckResult {
+  dir: string;
+  id?: string;
+  declared?: PackStatus;
+  /** What the pack can back up today. Equal to `declared` unless the check demoted it. */
+  effective?: PackStatus;
+  demotions: string[];
+  findings: Finding[];
+  /** Number of mapping files and how many of them have evidence. */
+  mappings: { total: number; withEvidence: number };
+  manifest?: PackManifest;
+  ok: boolean;
+}
+
+export interface CheckOptions {
+  /** Clock for the stable-status report age rule (tests). */
+  now?: Date;
+}
+
+export const TODO_MARK = 'TODO(pack)';
+export const PLACEHOLDER_HANDLE = 'your-github-handle';
+const STABLE_MAX_REPORT_AGE_DAYS = 180;
+const WARN_BYTES = 1_000_000;
+const MAX_BYTES = 5_000_000;
+const SCRIPT_EXT = /\.(sh|bash|zsh|js|mjs|cjs|ts|py|rb|php|ps1|bat|cmd)$/i;
+const SCRIPT_OK_DIRS = new Set(['snippets', 'examples']);
+const PERMISSIVE = new Set([
+  'mit',
+  'apache-2.0',
+  'bsd-2-clause',
+  'bsd-3-clause',
+  'isc',
+  'unlicense',
+  'cc0-1.0',
+  '0bsd',
+  'cc-by-4.0',
+  'zlib',
+  'blueoak-1.0.0',
+]);
+const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
+
+/** Words and marks the voice rules in docs/packs/STYLE.md rule out. Checked in prose, not in code. */
+const BANNED_WORDS = [
+  'simply',
+  'obviously',
+  'seamless',
+  'seamlessly',
+  'leverage',
+  'robust',
+  'blazing',
+  'effortless',
+  'effortlessly',
+  'magical',
+  'revolutionary',
+  'cutting-edge',
+  'world-class',
+  'delve',
+  'unlock',
+  'game-changer',
+];
+const BANNED_RE = new RegExp(`\\b(${BANNED_WORDS.join('|')})\\b`, 'i');
+
+const rel = (dir: string, f: string): string => path.relative(dir, f).split(path.sep).join('/');
+
+function walk(dir: string): { file: string; stat: fs.Stats }[] {
+  const out: { file: string; stat: fs.Stats }[] = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    const stat = fs.lstatSync(p);
+    out.push({ file: p, stat });
+    if (stat.isDirectory()) out.push(...walk(p));
+  }
+  return out;
+}
+
+const within = (root: string, p: string): boolean => {
+  const r = path.relative(root, p);
+  return r === '' || (!r.startsWith('..') && !path.isAbsolute(r));
+};
+
+/** Resolve a path written in pack.yaml: relative only, and it must stay inside the boundary. */
+function safePath(dir: string, root: string, p: string): { abs?: string; problem?: string } {
+  if (path.isAbsolute(p) || /^[a-z]:[\\/]/i.test(p))
+    return { problem: `"${p}" is absolute; use a relative path` };
+  const abs = path.resolve(dir, p);
+  if (!within(root, abs)) return { problem: `"${p}" leaves the repository` };
+  return { abs };
+}
+
+export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult {
+  dir = path.resolve(dir);
+  const now = opts.now ?? new Date();
+  const findings: Finding[] = [];
+  const add = (level: Level, code: string, message: string, file?: string) =>
+    findings.push({ level, code, message, file });
+  const result: PackCheckResult = {
+    dir,
+    demotions: [],
+    findings,
+    mappings: { total: 0, withEvidence: 0 },
+    ok: false,
+  };
+  const finish = (): PackCheckResult => {
+    result.ok = !findings.some((f) => f.level === 'error');
+    return result;
+  };
+
+  // 1. manifest ---------------------------------------------------------------------------
+  const manifestFile = path.join(dir, 'pack.yaml');
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+    add('error', 'no-pack-dir', `${dir} is not a folder`);
+    return finish();
+  }
+  if (!fs.existsSync(manifestFile)) {
+    add('error', 'no-manifest', 'pack.yaml is missing', 'pack.yaml');
+    return finish();
+  }
+  const parsed = parseManifest(fs.readFileSync(manifestFile, 'utf8'));
+  if (!parsed.ok) {
+    for (const e of parsed.errors) add('error', 'manifest-schema', e, 'pack.yaml');
+    return finish();
+  }
+  const m = parsed.manifest;
+  result.manifest = m;
+  result.id = m.id;
+  result.declared = m.status;
+  const root = boundaryRoot(dir);
+  if (m.id !== path.basename(dir))
+    add('error', 'id-folder', `id "${m.id}" must equal the folder name "${path.basename(dir)}"`, 'pack.yaml');
+  if (m.maintainers.includes(PLACEHOLDER_HANDLE))
+    add(
+      'warn',
+      'todo',
+      `replace the maintainer placeholder "${PLACEHOLDER_HANDLE}" with your GitHub handle`,
+      'pack.yaml',
+    );
+
+  // 2. tree: symlinks, size, engine code, logos ---------------------------------------------
+  const tree = walk(dir);
+  let bytes = 0;
+  for (const { file, stat } of tree) {
+    const r = rel(dir, file);
+    if (stat.isSymbolicLink()) {
+      add('error', 'symlink', 'symbolic links are not allowed in a pack', r);
+      continue;
+    }
+    if (!stat.isFile()) continue;
+    bytes += stat.size;
+    const top = r.split('/')[0];
+    if (SCRIPT_EXT.test(r) && !SCRIPT_OK_DIRS.has(top))
+      add(
+        'error',
+        'engine-code',
+        'packs hold knowledge, not code: scripts belong in snippets/ or examples/',
+        r,
+      );
+    if (/(^|[-_./])(logo|wordmark|brandmark)([-_.]|$)/i.test(path.basename(r)))
+      add('warn', 'logo', 'looks like a logo: packs must not include third-party logos', r);
+  }
+  if (bytes > MAX_BYTES) add('error', 'too-large', `pack is ${(bytes / 1e6).toFixed(1)} MB; the cap is 5 MB`);
+  else if (bytes > WARN_BYTES)
+    add('warn', 'large', `pack is ${(bytes / 1e6).toFixed(1)} MB; link big samples instead of copying them`);
+
+  // 3. required files and folders ---------------------------------------------------------
+  const skillRel = m.entry?.skill ?? 'SKILL.md';
+  const agentsRel = m.entry?.agents_snippet ?? 'AGENTS.md';
+  const entryFiles: string[] = [];
+  for (const [what, r] of [
+    ['skill', skillRel],
+    ['agents snippet', agentsRel],
+  ] as const) {
+    const sp = safePath(dir, dir, r);
+    if (sp.problem) add('error', 'entry-path', `entry ${what}: ${sp.problem}`, 'pack.yaml');
+    else if (!fs.existsSync(sp.abs as string)) add('error', 'missing-file', `${r} is missing`, r);
+    else entryFiles.push(r);
+  }
+  const requiredDirs = ['mappings', 'checklists', 'examples', 'proof'] as const;
+  for (const d of requiredDirs) {
+    const p = path.join(dir, d);
+    if (!fs.existsSync(p) || !fs.statSync(p).isDirectory())
+      add('error', 'missing-dir', `${d}/ is missing`, `${d}/`);
+  }
+  const mdIn = (d: string): string[] =>
+    fs.existsSync(path.join(dir, d))
+      ? fs
+          .readdirSync(path.join(dir, d))
+          .filter((f) => f.endsWith('.md'))
+          .sort()
+      : [];
+  const mappingFiles = mdIn('mappings').filter((f) => f !== 'README.md' && !/template/i.test(f));
+  if (fs.existsSync(path.join(dir, 'mappings')) && mappingFiles.length === 0)
+    add('error', 'no-mappings', 'mappings/ needs at least one mapping file (besides README.md)', 'mappings/');
+  if (fs.existsSync(path.join(dir, 'checklists')) && mdIn('checklists').length === 0)
+    add('error', 'no-checklists', 'checklists/ needs at least one .md file', 'checklists/');
+  const licenceFiles = fs.existsSync(path.join(dir, 'examples'))
+    ? fs.readdirSync(path.join(dir, 'examples')).filter((f) => /^licen[cs]e([-_.].*)?$/i.test(f))
+    : [];
+  if (fs.existsSync(path.join(dir, 'examples'))) {
+    if (licenceFiles.length === 0)
+      add(
+        'error',
+        'no-licence-file',
+        'examples/ needs a LICENSE file (or LICENSE.md) for the sample code',
+        'examples/',
+      );
+    else if (fs.statSync(path.join(dir, 'examples', licenceFiles[0])).size < 20)
+      add('error', 'empty-licence-file', 'the examples licence file is empty', `examples/${licenceFiles[0]}`);
+  }
+  const posterRel =
+    m.entry?.poster ?? (fs.existsSync(path.join(dir, 'poster.json')) ? 'poster.json' : undefined);
+  if (posterRel) {
+    const sp = safePath(dir, dir, posterRel);
+    if (sp.problem) add('error', 'entry-path', `entry poster: ${sp.problem}`, 'pack.yaml');
+    else if (!fs.existsSync(sp.abs as string))
+      add('error', 'missing-file', `${posterRel} is missing`, posterRel);
+    else
+      try {
+        const j = JSON.parse(fs.readFileSync(sp.abs as string, 'utf8'));
+        if (!j || typeof j !== 'object' || typeof j.title !== 'string')
+          add('error', 'poster', 'poster.json needs an object with a "title"', posterRel);
+      } catch {
+        add('error', 'poster', 'poster.json is not valid JSON', posterRel);
+      }
+  }
+
+  // 4. SKILL.md frontmatter ---------------------------------------------------------------
+  if (entryFiles.includes(skillRel)) {
+    const text = fs.readFileSync(path.join(dir, skillRel), 'utf8');
+    const fm = frontmatter(text);
+    let meta: Record<string, unknown> | undefined;
+    try {
+      meta = fm ? (YAML.parse(fm) as Record<string, unknown>) : undefined;
+    } catch {
+      meta = undefined;
+    }
+    if (!meta || typeof meta !== 'object')
+      add(
+        'error',
+        'skill-frontmatter',
+        `${skillRel} must start with YAML front matter (name, description)`,
+        skillRel,
+      );
+    else {
+      const want = `rewrite-anything-${m.id}`;
+      if (meta.name !== want) add('error', 'skill-name', `front matter name must be "${want}"`, skillRel);
+      const d = typeof meta.description === 'string' ? meta.description : '';
+      if (d.length < 40 || d.length > 1024)
+        add('error', 'skill-description', 'front matter description must be 40 to 1024 characters', skillRel);
+      else if (!/\buse when\b/i.test(d))
+        add('warn', 'style', 'description should say when to use the skill ("Use when ...")', skillRel);
+    }
+  }
+  if (entryFiles.includes(agentsRel) && fs.readFileSync(path.join(dir, agentsRel), 'utf8').trim().length < 20)
+    add('error', 'agents-empty', `${agentsRel} is empty`, agentsRel);
+
+  // 5. markdown: links, headings, voice, TODOs ----------------------------------------------
+  let todos = 0;
+  const mdFiles = tree.filter((t) => t.stat.isFile() && t.file.endsWith('.md')).map((t) => t.file);
+  for (const f of mdFiles) {
+    const r = rel(dir, f);
+    const text = fs.readFileSync(f, 'utf8');
+    todos += text.split(TODO_MARK).length - 1;
+    for (const l of links(text)) {
+      if (l.target.startsWith('#')) continue;
+      if (isUrl(l.target)) {
+        let ok = false;
+        try {
+          const u = new URL(l.target);
+          ok = u.protocol === 'https:' || u.protocol === 'mailto:';
+          if (!ok) add('warn', 'link-scheme', `${l.target} should be https`, `${r}:${l.line}`);
+        } catch {
+          add('error', 'link-url', `${l.target} is not a valid URL`, `${r}:${l.line}`);
+        }
+        continue;
+      }
+      const target = l.target.split('#')[0];
+      if (!target) continue;
+      const sp = safePath(path.dirname(f), root, target);
+      if (sp.problem) add('error', 'link-path', `link ${sp.problem}`, `${r}:${l.line}`);
+      else if (!fs.existsSync(sp.abs as string))
+        add('error', 'broken-link', `${l.target} does not exist`, `${r}:${l.line}`);
+    }
+    // the agents snippet is pasted into another file, so it may start at any heading level
+    const hs = headings(text);
+    const h1 = hs.filter((h) => h.level === 1).length;
+    if (hs.length && h1 !== 1 && r !== agentsRel)
+      add('warn', 'style', `needs exactly one # heading (found ${h1})`, r);
+    for (let i = 1; i < hs.length; i++)
+      if (hs[i].level > hs[i - 1].level + 1)
+        add(
+          'warn',
+          'style',
+          `heading level jumps from ${hs[i - 1].level} to ${hs[i].level}: "${hs[i].text}"`,
+          `${r}:${hs[i].line}`,
+        );
+    for (const { text: t, line } of proseLines(text)) {
+      if (t.includes('—'))
+        add('warn', 'style', 'no em dashes: use a full stop, comma or colon', `${r}:${line}`);
+      if (/\p{Extended_Pictographic}/u.test(t)) add('warn', 'style', 'no emoji in packs', `${r}:${line}`);
+      const b = BANNED_RE.exec(t);
+      if (b) add('warn', 'style', `avoid "${b[1]}": say what the thing does instead`, `${r}:${line}`);
+      if (/!\s*$/.test(t) && !/^\s*!?\[/.test(t))
+        add('warn', 'style', 'no exclamation marks', `${r}:${line}`);
+    }
+  }
+  for (const f of ['pack.yaml', 'poster.json']) {
+    const p = path.join(dir, f);
+    if (fs.existsSync(p)) todos += fs.readFileSync(p, 'utf8').split(TODO_MARK).length - 1;
+  }
+  if (todos > 0) add('warn', 'todo', `${todos} ${TODO_MARK} marker(s) left: finish them or delete the lines`);
+
+  // 6. evidence per mapping ---------------------------------------------------------------
+  // mappings/README.md is the index: every mapping file has a row linking the file and at least one evidence link.
+  const idxPath = path.join(dir, 'mappings', 'README.md');
+  const idxRows = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, 'utf8').split('\n') : [];
+  result.mappings.total = mappingFiles.length;
+  const missingEvidence: string[] = [];
+  for (const f of mappingFiles) {
+    const row = idxRows.find((r) => r.trim().startsWith('|') && r.includes(`](${f})`));
+    const evidence = row ? links(row).filter((l) => l.target.split('#')[0] !== f) : [];
+    if (evidence.length > 0) result.mappings.withEvidence++;
+    else missingEvidence.push(f);
+  }
+  if (missingEvidence.length)
+    add(
+      'warn',
+      'evidence',
+      `no evidence link in mappings/README.md for: ${missingEvidence.join(', ')} (a parity run, a sample port or an upstream doc)`,
+      'mappings/README.md',
+    );
+
+  // 7. examples licence -------------------------------------------------------------------
+  const lic = m.examples.licence;
+  if (lic.split(/ (?:and|or|with) /i).some((p) => COPYLEFT.test(p)))
+    add(
+      'error',
+      'licence-copyleft',
+      `sample licence "${lic}" is copyleft: samples must be permissive`,
+      'pack.yaml',
+    );
+  else if (lic === 'NOASSERTION')
+    add('warn', 'licence', 'examples.licence is not decided yet (NOASSERTION)', 'pack.yaml');
+  else if (!lic.split(/ (?:and|or|with) /i).every((p) => PERMISSIVE.has(p.toLowerCase())))
+    add(
+      'warn',
+      'licence',
+      `"${lic}" is not on the permissive list: a maintainer will review it`,
+      'pack.yaml',
+    );
+
+  // 8. proof and status ladder --------------------------------------------------------------
+  let reportOk = false;
+  let reportAgeDays: number | undefined;
+  if (m.proof.report) {
+    const sp = safePath(dir, root, m.proof.report);
+    if (sp.problem) add('error', 'proof-path', `proof.report ${sp.problem}`, 'pack.yaml');
+    else if (!fs.existsSync(sp.abs as string))
+      add('error', 'proof-missing', `proof.report ${m.proof.report} does not exist`, 'pack.yaml');
+    else {
+      try {
+        const rep = JSON.parse(fs.readFileSync(sp.abs as string, 'utf8')) as {
+          generated?: string;
+          summary?: { verdict?: string };
+        };
+        const errs = validateParityReport(rep);
+        if (errs.length)
+          add('warn', 'proof-invalid', `proof report is not a valid v0 report: ${errs[0]}`, m.proof.report);
+        else if (rep.summary?.verdict !== 'pass')
+          add(
+            'warn',
+            'proof-verdict',
+            `proof report verdict is "${rep.summary?.verdict}", not "pass"`,
+            m.proof.report,
+          );
+        else {
+          reportOk = true;
+          const t = Date.parse(rep.generated ?? '');
+          if (!Number.isNaN(t)) reportAgeDays = (now.getTime() - t) / 86_400_000;
+        }
+      } catch {
+        add('warn', 'proof-invalid', 'proof report is not valid JSON', m.proof.report);
+      }
+    }
+  }
+  if (m.proof.board) {
+    const sp = safePath(dir, root, m.proof.board);
+    if (sp.problem) add('error', 'proof-path', `proof.board ${sp.problem}`, 'pack.yaml');
+    else if (!fs.existsSync(sp.abs as string))
+      add('error', 'proof-missing', `proof.board ${m.proof.board} does not exist`, 'pack.yaml');
+  }
+
+  const hardErrors = findings.filter((f) => f.level === 'error').length;
+  const gaps: string[] = [];
+  if (!m.proof.report) gaps.push('no proof.report');
+  else if (!reportOk) gaps.push('the proof report is missing, invalid or not a pass');
+  if (!m.proof.reproduced_in_ci) gaps.push('proof.reproduced_in_ci is false');
+  if (!m.proof.ci_run) gaps.push('no proof.ci_run (the CI run that reproduced it)');
+  if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
+  if (todos > 0) gaps.push(`${todos} ${TODO_MARK} marker(s) left`);
+  if (lic === 'NOASSERTION') gaps.push('examples.licence is not decided');
+  if (hardErrors > 0) gaps.push(`${hardErrors} error(s) in this check`);
+  const stableGaps: string[] = [];
+  if (m.maintainers.length < 2) stableGaps.push('stable needs at least two maintainers');
+  if (reportAgeDays === undefined || reportAgeDays > STABLE_MAX_REPORT_AGE_DAYS)
+    stableGaps.push(`stable needs a proof report generated in the last ${STABLE_MAX_REPORT_AGE_DAYS} days`);
+
+  let effective: PackStatus = m.status;
+  if (m.status !== 'experimental' && gaps.length) {
+    effective = 'experimental';
+    result.demotions = gaps;
+  } else if (m.status === 'stable' && stableGaps.length) {
+    effective = 'verified';
+    result.demotions = stableGaps;
+  }
+  result.effective = effective;
+  if (effective !== m.status)
+    add(
+      'warn',
+      'status-demoted',
+      `declared ${m.status}, counted as ${effective}: ${result.demotions.join('; ')}`,
+      'pack.yaml',
+    );
+  return finish();
+}
+
+/** Single source of truth for "what status does this pack get today" (catalog, packaging, assess). */
+export const effectiveStatus = (dir: string, opts?: CheckOptions): PackStatus | undefined =>
+  checkPack(dir, opts).effective;
+
+export const isShipped = (s: PackStatus | undefined): boolean => s === 'verified' || s === 'stable';

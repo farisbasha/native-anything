@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Pack manifest schema v0 (`src/core/schema/pack.v0.json`) and `rwa pack check [path|--all] [--strict]`:
+  schema, required files, links, voice and heading lint, evidence per mapping, licence rules, and a
+  status ladder (experimental, verified, stable) that demotes claims it cannot back up. Static only:
+  it never runs anything from a pack.
+- `docs/packs/STYLE.md`: the pack style guide.
+- `pack.yaml` of `expo-to-swiftui` moved to schema v0 (`schema_version`, `tested_versions`,
+  `examples`, `commands`).
+
 ## 0.2.0-alpha.1 (pre-release)
 
 Renamed from native-anything to **rewrite-anything** (commands `rewrite-anything`, `rwa`; `nativeany` still works).

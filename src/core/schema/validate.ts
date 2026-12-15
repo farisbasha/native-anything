@@ -15,6 +15,9 @@ interface Schema {
   minimum?: number;
   maximum?: number;
   minLength?: number;
+  pattern?: string;
+  minItems?: number;
+  maxItems?: number;
   $defs?: Record<string, Schema>;
 }
 
@@ -56,6 +59,12 @@ function check(v: Json, s: Schema, root: Schema, at: string, errs: string[]): vo
   }
   if (typeof v === 'string' && s.minLength !== undefined && v.length < s.minLength)
     errs.push(`${at}: must not be shorter than ${s.minLength}`);
+  if (typeof v === 'string' && s.pattern !== undefined && !new RegExp(s.pattern, 'u').test(v))
+    errs.push(`${at}: "${v}" does not match ${s.pattern}`);
+  if (Array.isArray(v) && s.minItems !== undefined && v.length < s.minItems)
+    errs.push(`${at}: needs at least ${s.minItems} item(s)`);
+  if (Array.isArray(v) && s.maxItems !== undefined && v.length > s.maxItems)
+    errs.push(`${at}: allows at most ${s.maxItems} item(s)`);
   if (Array.isArray(v) && s.items) {
     for (const [i, x] of v.entries()) check(x, s.items, root, `${at}[${i}]`, errs);
   }
