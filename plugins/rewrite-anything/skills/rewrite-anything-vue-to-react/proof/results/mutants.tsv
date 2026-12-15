@@ -1,0 +1,6 @@
+mutant	structural	pixel	pixel-strict
+text-changed	pass	pass	fail
+element-missing	fail	fail	fail
+block-shifted	fail	fail	fail
+colour-slightly-off	pass	fail	fail
+whitespace-lost	pass	pass	fail

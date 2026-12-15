@@ -266,3 +266,61 @@ describe('assess: CLI', () => {
     assert.match(out.stdout, /Flutter 3\.24\.0/);
   });
 });
+
+describe('assess: Vue, Angular and Svelte front ends', () => {
+  it('detects the three frameworks with versions', () => {
+    const v = detectProject(fx('vue-app')).detection;
+    assert.equal(v.kind, 'vue');
+    assert.equal(v.frameworkId, 'vue');
+    assert.deepEqual(v.versions, ['Vue 3.5.0']);
+    const a = detectProject(fx('angular-app')).detection;
+    assert.equal(a.kind, 'angular');
+    assert.deepEqual(a.versions, ['Angular 21.2.0']);
+    assert.ok(a.evidence.includes('angular.json'));
+    const s = detectProject(fx('svelte-app')).detection;
+    assert.equal(s.kind, 'svelte');
+    assert.deepEqual(s.versions, ['Svelte 5.0.0', 'SvelteKit 2.8.0']);
+  });
+
+  it('vue: reads the router, counts SFC habits and lists libraries to replace', () => {
+    const r = assess(fx('vue-app'));
+    assert.equal(r.counts.units, 3);
+    assert.deepEqual(
+      r.web?.routes.map((x) => x.route),
+      ['/', '/article/:slug', '/login'],
+    );
+    assert.match(r.web?.adapter.routers[0] ?? '', /vue-router 4\.4\.0 \(hash history\)/);
+    assert.equal(r.web?.adapter.bundler, 'vite');
+    assert.deepEqual(r.risks.map((x) => x.package).sort(), ['pinia', 'vee-validate', 'vuetify']);
+    const frontend = r.web?.split.frontend.join('\n') ?? '';
+    assert.match(frontend, /1 options API/);
+    assert.match(frontend, /1 scoped styles/);
+    assert.match(frontend, /1 transitions/);
+    assert.equal(r.web?.paths[0].id, 'vue-to-react');
+    assert.equal(r.web?.paths[0].proven, false);
+    assert.ok(r.nextSteps.some((s) => /web capture/.test(s)));
+  });
+
+  it('angular: reads routes, signals, rxjs and the NgModule-free shape', () => {
+    const r = assess(fx('angular-app'));
+    assert.deepEqual(
+      r.web?.routes.map((x) => x.route),
+      ['/', '/article/:slug', '/settings'],
+    );
+    assert.equal(r.web?.adapter.bundler, 'esbuild (Angular CLI)');
+    assert.deepEqual(r.risks.map((x) => x.package).sort(), ['@angular/material', '@ngrx/store']);
+    const frontend = r.web?.split.frontend.join('\n') ?? '';
+    assert.match(frontend, /2 components/);
+    assert.match(frontend, /1 rxjs pipes/);
+    assert.match(frontend, /1 route guards/);
+    assert.equal(r.web?.paths[0].to, 'react');
+  });
+
+  it('svelte: file-based routes become paths; no pack is claimed', () => {
+    const r = assess(fx('svelte-app'));
+    assert.deepEqual(r.web?.routes.map((x) => x.route).sort(), ['/', '/about', '/blog/:slug']);
+    assert.equal(r.web?.paths[0].pack, null);
+    assert.match(r.web?.split.frontend.join('\n') ?? '', /1 runes/);
+    assert.equal(r.packs.length, 0);
+  });
+});

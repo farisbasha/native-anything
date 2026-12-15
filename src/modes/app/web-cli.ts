@@ -9,6 +9,7 @@ import { type CompareResult, compareTrees, DEFAULT_TOLERANCES } from './structur
 import { deriveTolerances, measureNoise } from './structural/noise.js';
 import { inkRects, sampleStyles } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
+import { comparePixelState } from './web-pixel.js';
 
 export const WEB_HELP = `rwa web: capture and compare web apps (headless Chrome, phone viewport)
 
@@ -18,6 +19,9 @@ Usage
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
 Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
 
+  rwa web compare <original-dir> <port-dir> --pixel [--device <profile>] [--state a,b] [--out <file>] [--diff-dir <dir>] [--max-diff-px <n>]
+                                          replica check for web-to-web pairs captured by the same browser: pixel match of
+                                          <name>.png (ink match, largest diff cluster, flat-surface colour)
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
                                           structural parity of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
@@ -38,6 +42,9 @@ export async function webCommand(argv: string[]): Promise<number> {
       ignore: { type: 'string', multiple: true },
       noise: { type: 'string', multiple: true },
       json: { type: 'boolean' },
+      pixel: { type: 'boolean' },
+      'diff-dir': { type: 'string' },
+      'max-diff-px': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -80,6 +87,10 @@ interface CompareFlags {
   noise?: string[];
   out?: string;
   json?: boolean;
+  pixel?: boolean;
+  device?: string;
+  'diff-dir'?: string;
+  'max-diff-px'?: string;
 }
 
 function loadState(dir: string, name: string): ElementTree {
@@ -104,6 +115,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     return 1;
   }
   const wanted = flags.state?.split(',');
+  if (flags.pixel) return pixelCommand(refDir, candDir, wanted, flags);
   const names = stateNames(refDir).filter(
     (n) => (wanted ? wanted.includes(n) : true) && fs.existsSync(path.join(candDir, `${n}.tree.json`)),
   );
@@ -154,6 +166,54 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
       failed === 0
         ? c.green(`all ${names.length} states pass`)
         : c.red(`${failed} of ${names.length} states fail`),
+    );
+  }
+  return failed === 0 ? 0 : 1;
+}
+
+function pixelCommand(
+  refDir: string,
+  candDir: string,
+  wanted: string[] | undefined,
+  flags: CompareFlags,
+): number {
+  const names = fs
+    .readdirSync(refDir)
+    .filter((f) => f.endsWith('.png'))
+    .map((f) => f.slice(0, -4))
+    .filter((n) => (wanted ? wanted.includes(n) : true) && fs.existsSync(path.join(candDir, `${n}.png`)))
+    .sort();
+  if (names.length === 0) {
+    console.error('no state has a <name>.png in both folders');
+    return 1;
+  }
+  const device = flags.device ?? 'galaxy-a22-5g';
+  const states = Object.fromEntries(
+    names.map((n) => [
+      n,
+      comparePixelState(path.join(refDir, `${n}.png`), path.join(candDir, `${n}.png`), {
+        device,
+        maxDiffPx: flags['max-diff-px'] === undefined ? undefined : Number(flags['max-diff-px']),
+        diffOut: flags['diff-dir'] ? path.join(flags['diff-dir'], `${n}.diff.png`) : undefined,
+      }),
+    ]),
+  );
+  const failed = Object.values(states).filter((s) => s.verdict === 'fail').length;
+  const report = { schema: 'rwa.web-pixel-report.v0', device, states };
+  if (flags.out) fs.writeFileSync(flags.out, `${JSON.stringify(report, null, 2)}\n`);
+  if (flags.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    for (const [k, s] of Object.entries(states)) {
+      info(
+        `${s.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  ink match ${s.pixel.inkMatch}%  diff ${s.pixel.diffPx} px  largest cluster ${s.pixel.largestClusterPx} px2`,
+      );
+      for (const r of s.reasons) info(`     ${r}`);
+    }
+    info(
+      failed === 0
+        ? c.green(`all ${names.length} states pass (pixel)`)
+        : c.red(`${failed} of ${names.length} states fail (pixel)`),
     );
   }
   return failed === 0 ? 0 : 1;

@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { loadPackIndex, type PackIndexEntry, REPO_URL } from '../packs/catalog.js';
 import { detectProject, readJson, readText, SKIP_DIRS, type SourceKind } from './detect.js';
+import { assessFrontend } from './frontend.js';
 import { assessWebProject } from './web.js';
 
 const REQUEST_URL = `${REPO_URL.replace('https://', '')}/issues/new/choose`;
@@ -419,6 +420,8 @@ export function assess(root: string, opts: AssessOptions): AssessReport {
       };
     }
   } else if (k === 'next' || k === 'react-web') part = assessWeb(proj, k, index);
+  else if (k === 'vue' || k === 'angular' || k === 'svelte')
+    part = assessFrontend(proj, k, index, depsOf(proj), estimate);
   else if (k === 'unknown')
     part = {
       counts: { unit: 'routes', units: 0, approximate: true, dependencies: 0, extra: [] },

@@ -1,0 +1,26 @@
+# What the check sees
+
+`rwa web compare` reads text, controls (accessible name and role), reading order, frames and colours; `--pixel` reads the
+screenshots. These Vue habits changed one of those and had to be reproduced. Each row was found while porting the sample.
+
+| Vue habit | What the port must do | How it shows |
+|---|---|---|
+| A wrapper component sets `:aria-label="props.name"` on every link (the sample's `AppLink`). Callers that pass no `aria-label` get the **route name** as the accessible name ("register", "article", "profile"). | Keep the label in the React `AppLink` (default `aria-label={name}`). Do not "fix" it unless the task says so. | `text` or `role` findings on every link of a page |
+| `<RouterLink>` marks the current link with `aria-current="page"` and a class | Use `NavLink` with `end` | `active` tab style in the pixel run |
+| `javascript:` href on a pagination link | A real `href` (`#/`) with `preventDefault` in the click handler; React blocks `javascript:` URLs | The link role stays in the tree |
+| `<Suspense>` fallback text, then content | Show the same loading texts, or none; the check captures after the page settles | A state captured too early shows the loading text. Add a `wait` action if a request is slow |
+| Template whitespace: Vue condenses runs of whitespace between elements to one space; JSX drops whitespace that has a newline in it | Put `{' '}` or a literal space where the original shows a gap (`<i /> {title}`) | `text` finding or a 4 px shift in the pixel run |
+| `v-for` over a number range (`v-for="n in 50"`) | `Array.from({ length: 50 }, (_, i) => i + 1)` | `missing` or `extra` findings |
+| Dates formatted with `toLocaleDateString()` | Same call; the driver fixes the locale and time zone | Same text on both sides |
+| Images from a remote host | Serve both from the same local mock | Pixel diffs in avatars |
+| Random ids and keys | Seed `Math.random` (the driver does); do not put random values in text | Unstable noise runs |
+
+## Not covered
+
+Scrolling below the first viewport, hover and focus styles, animations and transitions (switched off for capture), form
+validation messages, behaviour after the first load (favourite, follow, comments, editing), dark mode, Safari and Firefox.
+Test those another way and say so in the report.
+
+## Seeded defect catch rates
+
+Default structural and pixel thresholds miss a one-character text change and a lost space; `--max-diff-px 0` catches both. See [proof](../proof/README.md).

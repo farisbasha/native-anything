@@ -25,6 +25,8 @@ export interface DeviceProfile {
 export const PROFILES: Record<string, DeviceProfile> = {
   'galaxy-a22-5g': { width: 384, height: 762, scale: 2.8125, mobile: true },
   'iphone-16': { width: 393, height: 852, scale: 3, mobile: true },
+  /** A laptop window: 1280 x 900 CSS px, 1x, no touch emulation. For web-to-web pairs, where both sides run in this browser. */
+  'desktop-1280': { width: 1280, height: 900, scale: 1, mobile: false },
 };
 
 export interface Determinism {
@@ -208,6 +210,15 @@ export class WebSession {
   }
 
   async goto(url: string): Promise<void> {
+    // A hash-only change (`/#/login` after `/#/`) never fires a load event: set the hash and let the router react.
+    const current = await this.eval<string>('location.href');
+    const [curBase] = current.split('#');
+    const [nextBase, nextHash] = url.split('#');
+    if (current !== 'about:blank' && curBase === nextBase && nextHash !== undefined) {
+      await this.eval(`location.hash = ${JSON.stringify(`#${nextHash}`)}`);
+      await this.settle();
+      return;
+    }
     const loaded = this.cdp.waitFor('Page.loadEventFired', 30_000);
     await this.send('Page.navigate', { url });
     await loaded;

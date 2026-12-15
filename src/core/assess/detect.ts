@@ -204,10 +204,27 @@ export function detectAt(abs: string, rel = '.'): Detection | undefined {
     if (deps.next)
       return make('next', rel, [`Next.js ${v('next')}`, `React ${v('react')}`], ['package.json']);
     if (deps.react) return make('react-web', rel, [`React ${v('react')}`], ['package.json']);
-    if (deps.vue) return make('vue', rel, [`Vue ${v('vue')}`], ['package.json']);
-    if (deps['@angular/core'])
-      return make('angular', rel, [`Angular ${v('@angular/core')}`], ['package.json']);
-    if (deps.svelte) return make('svelte', rel, [`Svelte ${v('svelte')}`], ['package.json']);
+    if (deps.vue || deps.nuxt || deps['@vue/cli-service'])
+      return make(
+        'vue',
+        rel,
+        [deps.vue && `Vue ${v('vue')}`, deps.nuxt && `Nuxt ${v('nuxt')}`],
+        ['package.json'],
+      );
+    if (deps['@angular/core'] || exists('angular.json'))
+      return make(
+        'angular',
+        rel,
+        [deps['@angular/core'] && `Angular ${v('@angular/core')}`],
+        [exists('angular.json') ? 'angular.json' : 'package.json'],
+      );
+    if (deps.svelte || deps['@sveltejs/kit'])
+      return make(
+        'svelte',
+        rel,
+        [deps.svelte && `Svelte ${v('svelte')}`, deps['@sveltejs/kit'] && `SvelteKit ${v('@sveltejs/kit')}`],
+        ['package.json'],
+      );
     if (deps['@nestjs/core']) return make('nestjs', rel, [`NestJS ${v('@nestjs/core')}`], ['package.json']);
     if (deps.express) return make('express', rel, [`Express ${v('express')}`], ['package.json']);
   }

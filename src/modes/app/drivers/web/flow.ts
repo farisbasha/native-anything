@@ -13,6 +13,8 @@ export type FlowAction =
 
 export interface FlowState {
   name: string;
+  /** Path to open first, overriding the flow's `start` (e.g. `/#/login` for a hash-routed app). */
+  start?: string;
   actions?: FlowAction[];
   note?: string;
 }
@@ -56,7 +58,7 @@ export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string,
       const userDataDir = o.userDataRoot ? fs.mkdtempSync(path.join(o.userDataRoot, 'chrome-')) : undefined;
       const s = await WebSession.open({ profile, determinism: o.determinism, userDataDir });
       try {
-        await s.goto(base + (o.flow.start ?? '/'));
+        await s.goto(base + (state.start ?? o.flow.start ?? '/'));
         for (const a of state.actions ?? []) {
           if ('tap' in a) await s.tapText(a.tap, a.nth ?? 0);
           else if ('type' in a) await s.type(a.type.selector, a.type.text);

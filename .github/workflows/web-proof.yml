@@ -1,0 +1,67 @@
+name: Web proof (hosted)
+
+# Reproduces a web-to-web pair (Vue to React, Angular to React, ...) on a GitHub-hosted ubuntu runner with the Chrome that
+# ships on the image: the same browser captures the original and the port, so the structural compare and the pixel
+# (replica) compare both run. A pair is a folder with a gate.sh (see packs/vue-to-react/examples/conduit/gate.sh).
+#
+# Trust: the gate builds the port with its own npm scripts. Dispatch it for refs a maintainer has read, never for an
+# unreviewed fork. Reusable: other workflows call it with `uses: ./.github/workflows/web-proof.yml`.
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: 'Path of the pair gate script, relative to the repository root'
+        default: packs/vue-to-react/examples/conduit/gate.sh
+      allow_fail:
+        description: 'Report failing states without failing the job'
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      gate:
+        type: string
+        default: packs/vue-to-react/examples/conduit/gate.sh
+      allow_fail:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  web-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build rwa
+        run: npm ci && npm run build
+      - name: Chrome version
+        run: google-chrome --version
+      - name: Capture both sides and compare
+        env:
+          GATE: ${{ inputs.gate }}
+        run: |
+          corepack enable
+          RWA="$PWD/dist/src/cli.js" bash "$GATE" "$RUNNER_TEMP/web-proof"
+      - name: Summary
+        if: always()
+        env:
+          ALLOW_FAIL: ${{ inputs.allow_fail }}
+        run: |
+          flags=--markdown
+          [ "$ALLOW_FAIL" = "true" ] && flags="$flags --allow-fail"
+          node scripts/web-proof-summary.mjs "$RUNNER_TEMP/web-proof/out" $flags
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: web-proof
+          path: ${{ runner.temp }}/web-proof/out
+          retention-days: 14

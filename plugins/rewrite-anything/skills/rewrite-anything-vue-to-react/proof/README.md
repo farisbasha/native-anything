@@ -1,0 +1,54 @@
+# Proof
+
+Experimental. One sample, one machine, measured 16 December 2026.
+
+- Original: the Conduit (RealWorld) app, Vue 3.5, vue-router 5 (hash history), Pinia 3, built with Vite, pinned at
+  `741c215ef0f674f90fcb03c5493a1b3a3a7f1b03` (MIT).
+- Port: [react-conduit](../examples/conduit/react-conduit), React 19, react-router 7, Zustand 5, CSS modules.
+- Both built against [one offline mock API](../examples/conduit/mock-api) and captured by `rwa web capture` in the same headless Chromium
+  (Playwright build 1254, Linux, Roboto-matched system fonts), frozen clock, seeded random, animations off.
+- Viewports: phone 384 x 762 dp at 2.8125x (touch) and desktop 1280 x 900 at 1x.
+- 11 states: home, tag feed, article, profile, profile favourites, login, register, not found, home signed in, settings, editor.
+- Reproduce: [gate.sh](../examples/conduit/gate.sh), or the [web-proof workflow](../../../.github/workflows/web-proof.yml).
+- Raw reports: [results/](results).
+
+## Result (final run)
+
+| Viewport | Structure (11 states) | Replica, default thresholds (11 states) | Replica, strict (0 px budget) |
+|---|---|---|---|
+| desktop-1280 | 11 PASS | 11 PASS (ink match 100 %, article 100 % with 4 px) | 10 of 11 at 0 px; article differs by 4 px |
+| galaxy-a22-5g | 11 PASS | 11 PASS | 10 of 11 at 0 px; article differs by 4 px |
+
+The 4 px on the article state are antialiasing on a heading in the comment list and are not understood further.
+
+Noise floor: the Vue original captured twice differs by 0 px in every state at both sizes; the structural noise run covers 22 pairs.
+
+## How it got there (honest)
+
+Replica failed first. The first port passed the structural check in all 11 states while the pixel check failed 3 desktop states:
+a missing space between an icon and a label (`<i /> {title}` in Vue keeps the space, JSX drops it) in the navigation, the
+favourite button and the comment footer. The structural check with default tolerances did not see any of them. That is the
+reason to run replica first. After the three fixes (documented in [what-the-check-sees.md](../mappings/what-the-check-sees.md)) every
+state matches.
+A separate run once failed `register` at phone size at 73 %: the Vue original differed from itself between two captures
+(a late third-party font), so the gate now retries a noisy pair up to three times before using it.
+
+## Seeded defects (home and article, desktop)
+
+| Defect | Structure | Replica | Replica strict |
+|---|---|---|---|
+| tab text changed (Global Feed to Global Feeds) | not caught | not caught | caught |
+| element removed ("Read more...") | caught | caught | caught |
+| block shifted 40 px | caught | caught | caught |
+| brand colour a few levels off | not caught | caught | caught |
+| lost space between icon and label | not caught | not caught | caught |
+
+Default thresholds miss a one-character text change and a one-space gap: the structural matcher tolerates a near-identical
+text, and the pixel verdict allows a few small clusters. Use `--max-diff-px 0` on a same-browser pair; the noise floor is 0.
+This is a limit of the default thresholds, reported as found.
+
+## Not measured
+
+Other Vue apps, Nuxt, scrolling below the first viewport, hover and focus, animations, behaviour after load (favourite, follow,
+comments, editing), other browsers or machines. Not yet reproduced on a hosted runner: `proof.reproduced_in_ci` is false until a
+web-proof run is linked.
