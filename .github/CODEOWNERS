@@ -1,0 +1,13 @@
+# Paths where a mistake damages trust. Reviewed by core maintainers (the owner, today).
+/src/core/schema/              @farisbasha
+/src/core/scoring.ts           @farisbasha
+/src/core/waivers/             @farisbasha
+/src/modes/app/comparators/    @farisbasha
+/src/modes/app/structural/     @farisbasha
+/src/modes/api/compare/        @farisbasha
+/src/core/packs/check.ts       @farisbasha
+/.github/                      @farisbasha
+/SECURITY.md                   @farisbasha
+/GOVERNANCE.md                 @farisbasha
+/docs/policies/                @farisbasha
+/reference/                    @farisbasha

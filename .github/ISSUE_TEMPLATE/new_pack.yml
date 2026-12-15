@@ -1,12 +1,13 @@
 name: New pack
 description: Propose a pack you will write (it gets tracked here)
-labels: ["pack:new"]
+labels: ["pack:new", "status:needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
         Read [WRITING-A-PACK.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/WRITING-A-PACK.md)
         first. You can open the pull request straight away; this issue is only for agreeing on the pair and the sample.
+        Only want to ask for a migration someone else writes? Use Discussions, category "Migration requests".
   - type: input
     id: id
     attributes:
@@ -36,7 +37,14 @@ body:
     id: sample
     attributes:
       label: Sample app or service
-      description: Its URL and licence (permissive only: MIT, Apache-2.0, BSD, ISC, CC0, CC-BY).
+      description: "Its URL and licence (permissive only, for example MIT, Apache-2.0, BSD, ISC, CC0, CC-BY)."
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof path
+      description: "Which driver and comparator would show the port matches (iOS simulator, Android, web, HTTP corpus)? Is there one today?"
     validations:
       required: true
   - type: input

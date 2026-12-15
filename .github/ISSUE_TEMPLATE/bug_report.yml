@@ -1,7 +1,28 @@
 name: Bug report
-description: Something in nativeany does not work as expected
-labels: [bug]
+description: Something in rwa (rewrite-anything) does not work as expected
+labels: ["type:bug", "status:needs-triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions go to [Discussions](https://github.com/farisbasha/rewrite-anything/discussions). If the judge gave a wrong
+        PASS or FAIL, use the "Wrong verdict" form instead. Security problems: see SECURITY.md, not here.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where
+      options:
+        - app, iOS
+        - app, Android
+        - app, web
+        - API mode
+        - packs (check, catalog, scaffold)
+        - CLI in general
+        - MCP server
+        - GitHub Action
+        - docs
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
@@ -12,27 +33,26 @@ body:
   - type: textarea
     id: repro
     attributes:
-      label: Steps to reproduce
-      description: Commands, and the relevant part of nativeany.config.json (remove secrets).
+      label: Smallest way to reproduce
+      description: Commands, and the relevant part of rewrite-anything.config.json (remove secrets).
     validations:
       required: true
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `nativeany doctor`
-      render: text
+      label: Output of `rwa doctor --json`
+      render: json
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: nativeany version
-      placeholder: "0.1.0"
+      label: rwa version (`rwa --version`)
+      placeholder: "0.2.0-alpha.2"
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: Node, macOS, Xcode and simulator versions
-    validations:
-      required: true
+      label: Only for app mode, Xcode and simulator or Android device versions
+      description: Leave empty for other modes.

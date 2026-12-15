@@ -114,7 +114,7 @@ proof:
   "subtitle": "TODO(pack): one line, what this pack proves",
   "from": { "label": "Alpha" },
   "to": { "label": "Beta" },
-  "status": "experimental"
+  "example": "TODO(pack): name of the sample the proof ran on"
 }
 
 ===== proof/README.md =====

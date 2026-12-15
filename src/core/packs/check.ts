@@ -235,6 +235,15 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
         const j = JSON.parse(fs.readFileSync(sp.abs as string, 'utf8'));
         if (!j || typeof j !== 'object' || typeof j.title !== 'string')
           add('error', 'poster', 'poster.json needs an object with a "title"', posterRel);
+        else
+          for (const k of ['icon', 'colors', 'badge'])
+            if (k in j)
+              add(
+                'warn',
+                'poster',
+                `poster.json "${k}" is ignored: posters use the brand kit and numbers from the proof report`,
+                posterRel,
+              );
       } catch {
         add('error', 'poster', 'poster.json is not valid JSON', posterRel);
       }

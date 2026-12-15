@@ -11,5 +11,11 @@
       "complexity": { "noForEach": "off" },
       "suspicious": { "noControlCharactersInRegex": "off" }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/mcp/**", "test/mcp*.ts"],
+      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+    }
+  ]
 }

@@ -16,8 +16,14 @@
 
 > **Pre-release, not announced yet.** `rewrite-anything` is the new name of `native-anything`
 > (renamed 15 Dec 2026). What exists today is *app mode* for one direction, React Native / Expo to
-> SwiftUI on iOS. Everything else on the roadmap below is not built yet. Interfaces and the report
+> SwiftUI on iOS. Everything else is alpha or experimental, marked in the roadmap below. Interfaces and the report
 > format may still change (`0.2.0-alpha`).
+
+<p align="center">
+  <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
+  <a href="examples/streakly-compose"><img src="docs/badges/parity-android.svg" alt="parity android: 0/5"></a>
+  <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="api parity: 42/385"></a>
+</p>
 
 <p align="center">
   <img src="examples/streakly-swiftui/parity/parity.gif" alt="Parity board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
@@ -44,6 +50,10 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   Emulators are untested.
 - **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
   each measured on its own platform against the original running there.
+- **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a parity report on every
+  pull request, keeps one sticky comment with the worst findings and fix hints, uploads the board and fails the check
+  at the level you choose (`fail-on`). `rwa badge <report>` writes the badges above from the committed reports.
+  It runs on this repository's own reports in CI.
 - **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
   Codex, Cursor and others: the method, layout rules learned from real parity runs, Swift helpers.
 - **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
@@ -109,14 +119,14 @@ real server, side-effect capture against a real app (unit-tested only). Details 
 |---|---|
 | App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
 | Parity report format v0 + validator | alpha, in this release |
-| Noise floor (capture each original twice) and mutation self-test of the judge | next |
+| Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor on live captures not measured yet |
 | Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, no screen at parity yet; emulator and CI not done |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
-| API mode (HTTP corpus replay against old and new backend) | planned, gated on a feasibility spike |
+| API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
-| MCP server, GitHub Action with PR report | planned |
+| MCP server, GitHub Action with PR report | in review (open pull requests), not released |
 
-Nothing in "planned" is claimed to work. A direction becomes "supported" only with a published
+Nothing marked "planned" or "in review" is claimed to work. A direction becomes "supported" only with a published
 parity board reproduced in CI.
 
 ## Example: Streakly

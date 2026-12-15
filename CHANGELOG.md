@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
+  updates one sticky pull request comment per report (summary table, worst findings with fix hints, board link),
+  uploads the HTML board as an artifact, sets a commit status and fails at `fail-on` (high, medium, any, none).
+  Dogfooded on the committed Streakly and Gin vs Express reports in CI. Docs: `docs/ci.md`.
+- `rwa ci check <report>` (validate, summarise, write the comment body; exit 2 over the threshold) and
+  `rwa badge <report>` (shields-style SVG and shields.io endpoint JSON: `parity 5/5 PASS`, `api parity 42/385`).
+  Committed badges in `docs/badges/`, checked for staleness in CI (`scripts/badges.mjs --check`).
+- CI tiers: tier 1 also runs `pack check --strict` on verified and stable packs; new tier 2 workflow
+  (`proofs.yml`, `scripts/check-proofs.mjs`) re-validates the proof every pack points at when packs, proofs or the
+  schema change.
+- **MCP server: `rwa mcp`** (stdio, zero extra dependencies). Tools `assess`, `inventory`, `parity_app`
+  (one screen or all; progress per screen, cancellable), `parity_api` (progress, cancellable, `plan`), `report_summary`
+  (compact findings, highest severity first, fix hints), `pack_list`, `pack_show`, `waivers_audit`; resources
+  `rwa://report/latest` and `rwa://packs`. Long runs go through the CLI as a child process, so the server and the
+  command line cannot disagree. Tested with a fake transport (`test/mcp.test.ts`) and a scripted smoke test
+  (`npm run smoke:mcp`, in CI) that spawns the real server and calls every tool on fixtures, including a real
+  `parity_api` run against two loopback backends.
+
+- **Posters**: `rwa poster <pack>` draws a pack's poster (SVG, dark or light) from `poster.json` and the numbers of its proof report. `node scripts/posters/build.mjs` regenerates the README hero (animated: screens go red to green), the pack, API and trust posters and the docs social cards from the committed reports (`--check` finds stale ones); `scripts/posters/render.mjs` rasterises the PNGs with headless Chrome. `poster.json` no longer carries icon, colours or a badge string: numbers are never typed by hand.
 - **Android driver (alpha)**: `"platform": "android"` in the config runs the parity loop on a device over adb
   (`rwa doctor --platform android`, `rwa capture`, `rwa parity`, `rwa seed`, `rwa shutdown`). Install, cold
   start with a route extra or a deep link, `exec-out screencap` until stable (blank and splash frames rejected, a lock screen

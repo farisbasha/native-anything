@@ -3,15 +3,9 @@
 ## Checklist
 
 - [ ] `npm run lint`, `npm run typecheck` and `npm test` pass
-- [ ] For a rule change: parity numbers before and after are in this description
-- [ ] No parity threshold changed, or the evidence for it is included
+- [ ] I ran what I am submitting (an AI-written change is fine; the person submitting is accountable for it)
+- [ ] Docs updated where behaviour changed (`rwa docs check` is green)
+- [ ] No parity threshold changed, or the evidence for it is included (use the judge-change template)
 - [ ] No screenshots of private apps
 
-### Pack pull requests
-
-- [ ] `rwa pack check packs/<id>` has no errors and I fixed or can explain each warning
-- [ ] `rwa pack catalog` was rerun and `PACKS.md` is committed
-- [ ] Every mapping file has an evidence link in `mappings/README.md`
-- [ ] The sample licence is permissive and written in `pack.yaml` and `examples/LICENSE.md`
-- [ ] `status` is `experimental` (verified is earned in CI, never claimed)
-- [ ] No scripts outside `snippets/` and `examples/`, no third-party logos
+Other templates: add `?template=pack.md`, `adapter.md`, `judge-change.md` or `docs.md` to the pull request URL.

@@ -5,14 +5,18 @@ import { parseArgs } from 'node:util';
 
 import { assess } from './core/assess/assess.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
+import { badgeCommand, ciCommand } from './core/ci/cmd.js';
 import { loadConfig, screenByName } from './core/config.js';
+import { docsCommand } from './core/docs/check.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
+import { posterCommand } from './core/poster/commands.js';
 import { writeBothBoard } from './core/report/both.js';
 import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
 import { validateParityReport } from './core/schema/validate.js';
 import { c, info, setQuiet } from './core/util/log.js';
 import { waiversCommand } from './core/waivers/cmd.js';
+import { mcpCommand } from './mcp/index.js';
 import { loadApiConfig } from './modes/api/config.js';
 import { loadCorpus } from './modes/api/corpus/load.js';
 import { counts, SEVERITY_RANK } from './modes/api/findings.js';
@@ -81,6 +85,11 @@ Usage
                                           both-natives board from an iOS and an Android board
   rwa report validate <file>              check a parity report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
+  rwa ci check <report> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]
+                                          validate + summarise a report, write the PR comment body;
+                                          exit 2 when it fails the threshold (used by the GitHub Action)
+  rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
+                                          write a parity badge (SVG + shields.io endpoint JSON)
   rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
   rwa pack catalog [--out PACKS.md] [--check]
                                           write PACKS.md (or check it is up to date)
@@ -88,7 +97,12 @@ Usage
                                           scaffold a community pack in packs/
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
+  rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
+  rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
+                                          SVG poster of a pack, numbers read from its proof report
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
+  rwa mcp                                 MCP server on stdio: assess, inventory, parity_app, parity_api, report_summary,
+                                          pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
 Options
@@ -102,6 +116,7 @@ Docs: https://github.com/farisbasha/rewrite-anything`;
 
 async function main(argv: string[]): Promise<number> {
   if (argv[0] === 'web') return webCommand(argv.slice(1));
+  if (argv[0] === 'mcp') return mcpCommand(VERSION);
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -128,6 +143,8 @@ async function main(argv: string[]): Promise<number> {
       svg: { type: 'string' },
       maintainer: { type: 'string' },
       dir: { type: 'string' },
+      theme: { type: 'string' },
+      size: { type: 'string' },
       'no-gif': { type: 'boolean' },
       'fail-on': { type: 'string' },
       'no-probes': { type: 'boolean' },
@@ -138,6 +155,10 @@ async function main(argv: string[]): Promise<number> {
       captures: { type: 'string' },
       offline: { type: 'boolean' },
       fixture: { type: 'string' },
+      tag: { type: 'string' },
+      'board-url': { type: 'string' },
+      name: { type: 'string' },
+      label: { type: 'string' },
       report: { type: 'string' },
       compare: { type: 'string' },
       docs: { type: 'string' },
@@ -414,6 +435,18 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
 
+    case 'ci':
+      return ciCommand(rest, {
+        failOn: values['fail-on'],
+        tag: values.tag,
+        boardUrl: values['board-url'],
+        out: values.out,
+        json: values.json,
+      });
+
+    case 'badge':
+      return badgeCommand(rest, { out: values.out, name: values.name, label: values.label });
+
     case 'pack':
       return packCommand(rest, {
         all: values.all,
@@ -422,6 +455,11 @@ async function main(argv: string[]): Promise<number> {
         out: values.out,
         check: values.check,
       });
+
+    case 'docs':
+      return docsCommand(rest, { json: values.json, dir: values.dir, strict: values.strict });
+    case 'poster':
+      return posterCommand(rest, { theme: values.theme, out: values.out, size: values.size });
 
     case 'new':
       return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });

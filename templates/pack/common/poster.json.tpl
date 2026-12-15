@@ -3,5 +3,5 @@
   "subtitle": "TODO(pack): one line, what this pack proves",
   "from": { "label": "{{fromTitle}}" },
   "to": { "label": "{{toTitle}}" },
-  "status": "experimental"
+  "example": "TODO(pack): name of the sample the proof ran on"
 }

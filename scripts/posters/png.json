@@ -1,0 +1,98 @@
+[
+  {
+    "svg": "site/public/og/default.svg",
+    "png": "site/public/og/default.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/getting-started.svg",
+    "png": "site/public/og/getting-started.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/concepts.svg",
+    "png": "site/public/og/concepts.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/app-mode.svg",
+    "png": "site/public/og/app-mode.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/api-mode.svg",
+    "png": "site/public/og/api-mode.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/trust.svg",
+    "png": "site/public/og/trust.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/packs.svg",
+    "png": "site/public/og/packs.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/reference.svg",
+    "png": "site/public/og/reference.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/agents.svg",
+    "png": "site/public/og/agents.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "site/public/og/roadmap.svg",
+    "png": "site/public/og/roadmap.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": ".github/assets/social-preview.svg",
+    "png": ".github/assets/social-preview.png",
+    "w": 1280,
+    "h": 640
+  },
+  {
+    "svg": "launch/hn-link-preview.svg",
+    "png": "launch/hn-link-preview.png",
+    "w": 1200,
+    "h": 630
+  },
+  {
+    "svg": "launch/x-card.svg",
+    "png": "launch/x-card.png",
+    "w": 1600,
+    "h": 900
+  },
+  {
+    "svg": "launch/linkedin.svg",
+    "png": "launch/linkedin.png",
+    "w": 1200,
+    "h": 627
+  },
+  {
+    "svg": "launch/reddit.svg",
+    "png": "launch/reddit.png",
+    "w": 1200,
+    "h": 675
+  },
+  {
+    "svg": "launch/square.svg",
+    "png": "launch/square.png",
+    "w": 1080,
+    "h": 1080
+  }
+]

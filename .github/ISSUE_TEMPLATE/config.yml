@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Request a migration
+    url: https://github.com/farisbasha/rewrite-anything/discussions/new?category=migration-requests
+    about: Ask for a pack for a pair of frameworks. Say what "the same" means for you. It becomes an issue when someone commits to write it.
   - name: Questions and ideas
     url: https://github.com/farisbasha/rewrite-anything/discussions
     about: Ask a question or talk through an idea before opening an issue.
+  - name: Report a vulnerability
+    url: https://github.com/farisbasha/rewrite-anything/security/advisories/new
+    about: Private report. Not in a public issue.
