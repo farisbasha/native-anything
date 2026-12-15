@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in nativeany does not work as expected
+description: Something in rwa (rewrite-anything) does not work as expected
 labels: [bug]
 body:
   - type: textarea
@@ -13,21 +13,21 @@ body:
     id: repro
     attributes:
       label: Steps to reproduce
-      description: Commands, and the relevant part of nativeany.config.json (remove secrets).
+      description: Commands, and the relevant part of rewrite-anything.config.json (remove secrets).
     validations:
       required: true
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `nativeany doctor`
+      label: Output of `rwa doctor --json`
       render: text
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: nativeany version
-      placeholder: "0.1.0"
+      label: rwa version (`rwa --version`)
+      placeholder: "0.2.0-alpha.2"
     validations:
       required: true
   - type: input

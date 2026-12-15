@@ -6,4 +6,4 @@ In short: be respectful, assume good faith, and keep feedback about the work.
 
 ## Enforcement
 
-To report unacceptable behaviour, contact the maintainer, Faris Basha ([@farisbasha](https://github.com/farisbasha)), through GitHub: open a private security advisory at https://github.com/farisbasha/native-anything/security/advisories/new and say it is a conduct report. Reports are handled privately.
+To report unacceptable behaviour, contact the maintainer, Faris Basha ([@farisbasha](https://github.com/farisbasha)), through GitHub: open a private security advisory at https://github.com/farisbasha/rewrite-anything/security/advisories/new and say it is a conduct report. Reports are handled privately.

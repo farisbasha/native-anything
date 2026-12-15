@@ -7,6 +7,7 @@ import { assess } from './core/assess/assess.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
 import { badgeCommand, ciCommand } from './core/ci/cmd.js';
 import { loadConfig, screenByName } from './core/config.js';
+import { docsCommand } from './core/docs/check.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
 import { writeBothBoard } from './core/report/both.js';
 import { writeReport } from './core/report/html.js';
@@ -94,6 +95,7 @@ Usage
                                           scaffold a community pack in packs/
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
+  rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
@@ -444,6 +446,9 @@ async function main(argv: string[]): Promise<number> {
         out: values.out,
         check: values.check,
       });
+
+    case 'docs':
+      return docsCommand(rest, { json: values.json, dir: values.dir });
 
     case 'new':
       return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });

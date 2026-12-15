@@ -16,7 +16,7 @@
 
 > **Pre-release, not announced yet.** `rewrite-anything` is the new name of `native-anything`
 > (renamed 15 Dec 2026). What exists today is *app mode* for one direction, React Native / Expo to
-> SwiftUI on iOS. Everything else on the roadmap below is not built yet. Interfaces and the report
+> SwiftUI on iOS. Everything else is alpha or experimental, marked in the roadmap below. Interfaces and the report
 > format may still change (`0.2.0-alpha`).
 
 <p align="center">
@@ -119,14 +119,14 @@ real server, side-effect capture against a real app (unit-tested only). Details 
 |---|---|
 | App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
 | Parity report format v0 + validator | alpha, in this release |
-| Noise floor (capture each original twice) and mutation self-test of the judge | next |
+| Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor on live captures not measured yet |
 | Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, no screen at parity yet; emulator and CI not done |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
-| API mode (HTTP corpus replay against old and new backend) | planned, gated on a feasibility spike |
+| API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
-| MCP server, GitHub Action with PR report | planned |
+| MCP server, GitHub Action with PR report | in review (open pull requests), not released |
 
-Nothing in "planned" is claimed to work. A direction becomes "supported" only with a published
+Nothing marked "planned" or "in review" is claimed to work. A direction becomes "supported" only with a published
 parity board reproduced in CI.
 
 ## Example: Streakly

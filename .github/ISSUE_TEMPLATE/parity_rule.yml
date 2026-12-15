@@ -21,7 +21,7 @@ body:
     id: numbers
     attributes:
       label: Parity numbers before and after
-      description: Ink match and element-frame results from `nativeany parity`, before and after the rule.
+      description: Ink match and element-frame results from `rwa parity`, before and after the rule.
     validations:
       required: true
   - type: input

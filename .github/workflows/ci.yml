@@ -41,6 +41,8 @@ jobs:
           done
       - name: Committed parity badges are current
         run: node scripts/badges.mjs --check
+      - name: Docs are true (Markdown links, anchors, repo paths)
+        run: node dist/src/cli.js docs check
       - name: PACKS.md is up to date
         run: node dist/src/cli.js pack catalog --check
       - name: npm package holds templates and schemas, and no experimental pack

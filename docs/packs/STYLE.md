@@ -20,7 +20,7 @@ packs/<from>-to-<to>/
 
 - Folder name = `id` = `<from>-to-<to>`, lower case, words joined with `-`.
 - A pack is data. No scripts outside `snippets/` and `examples/`. No symbolic links.
-- Keep a pack under 1 MB. Link big samples (URL and commit) instead of copying them.
+- Keep a pack under 1 MB (the checker warns above 1 MB and fails above 5 MB). Link big samples (URL and commit) instead of copying them.
 
 ## Voice
 

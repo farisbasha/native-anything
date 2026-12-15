@@ -50,7 +50,7 @@ Maintainers and co-reviewers tick these before merging:
 - [ ] `rwa pack check --all` and `rwa pack catalog --check` are green in CI.
 - [ ] I read `SKILL.md`, `AGENTS.md` and every command in `pack.yaml` `commands`: nothing asks an agent to download and run unknown code, read secrets, or touch files outside the project.
 - [ ] Every mapping has evidence I opened (a parity run, a sample port or an upstream doc).
-- [ ] The sample licence is permissive and matches `examples/LICENSE.md`; no third-party logos or private screenshots.
+- [ ] The sample licence is permissive and matches the licence file kept in the pack's `examples/` folder; no third-party logos or private screenshots.
 - [ ] The status is honest: `experimental` unless the proof was reproduced in this repository's CI.
 - [ ] The maintainer is reachable (a GitHub handle that will answer when a new version breaks the pack).
 - [ ] The text follows the voice rules; the pack is small (under 1 MB).

@@ -9,7 +9,7 @@
 ## Reporting a vulnerability
 
 Please report privately through GitHub security advisories:
-https://github.com/farisbasha/native-anything/security/advisories/new
+https://github.com/farisbasha/rewrite-anything/security/advisories/new
 
 Do not open a public issue for a vulnerability. Include steps to reproduce and the version. I will reply as soon as I can.
 
