@@ -12,6 +12,7 @@ import {
   type AdbResult,
   DEMO_COMMANDS,
   parseDevices,
+  parseInsets,
   parseResolvedActivity,
   parseWmDensity,
   parseWmSize,
@@ -77,6 +78,25 @@ describe('adb parsing', () => {
       'com.matteo.streakly/.MainActivity',
     );
     assert.equal(parseResolvedActivity('No activity found'), null);
+  });
+});
+
+describe('system bar insets', () => {
+  it('reads Android 13 InsetsSource lines', () => {
+    const text = `        InsetsSource type=ITYPE_STATUS_BAR frame=[0,0][1080,65] visible=false
+        InsetsSource type=ITYPE_NAVIGATION_BAR frame=[0,2273][1080,2408] visible=false
+        InsetsSource type=ITYPE_IME frame=[0,0][0,0] visible=false`;
+    assert.deepEqual(parseInsets(text, 2408), { top: 65, bottom: 135 });
+  });
+
+  it('reads Android 14+ lines and gesture navigation', () => {
+    const text = `InsetsSource: {type=statusBars frame=[0,0][1080,118] visible=true}
+InsetsSource: {type=navigationBars frame=[0,2336][1080,2400] visible=true}`;
+    assert.deepEqual(parseInsets(text, 2400), { top: 118, bottom: 64 });
+  });
+
+  it('returns null when the dump has no insets', () => {
+    assert.equal(parseInsets('nothing here', 2408), null);
   });
 });
 

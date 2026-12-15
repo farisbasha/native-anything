@@ -128,6 +128,25 @@ export function parseResolvedActivity(text: string): string | null {
   return lines.length ? lines[lines.length - 1] : null;
 }
 
+/**
+ * Status bar and navigation bar heights in px from `dumpsys window` InsetsSource lines. Android 13
+ * writes `type=ITYPE_STATUS_BAR frame=[0,0][1080,65]`, Android 14+ `type=statusBars frame=[...]`.
+ * One UI keeps the system bars out of the uiautomator dump, so this is the reliable source.
+ */
+export function parseInsets(text: string, screenH: number): { top: number; bottom: number } | null {
+  const frame = (names: string): number[] | null => {
+    const m = new RegExp(
+      `InsetsSource[^\\n]*type=(?:ITYPE_)?(?:${names})[^\\n]*?frame=\\[(-?\\d+),(-?\\d+)\\]\\[(-?\\d+),(-?\\d+)\\]`,
+      'i',
+    ).exec(text);
+    return m ? m.slice(1, 5).map(Number) : null;
+  };
+  const top = frame('STATUS_BAR|statusBars');
+  const nav = frame('NAVIGATION_BAR|navigationBars');
+  if (!top && !nav) return null;
+  return { top: top ? top[3] : 0, bottom: nav && nav[3] >= screenH - 1 ? screenH - nav[1] : 0 };
+}
+
 /** What `prepare` changed on the device, so `restore` can put it back (night yes, font 1.0 on the shared A22). */
 export interface DeviceState {
   serial: string;
@@ -251,6 +270,10 @@ export class Adb {
     const d = parseWmDensity(await this.sh('wm density'));
     if (!d) throw new Error('could not read `wm density`');
     return d;
+  }
+
+  async insets(screenH: number): Promise<{ top: number; bottom: number } | null> {
+    return parseInsets(await this.sh('dumpsys window | grep "InsetsSource type="'), screenH);
   }
 
   async night(): Promise<string> {

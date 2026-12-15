@@ -46,14 +46,18 @@ export async function openAndroidSession(cfg: NativeAnyConfig): Promise<AndroidS
   const scale = cfg.scale || (await adb.density()) / 160;
   let { statusBarPt, homeIndicatorPt } = cfg;
   if (!statusBarPt || !homeIndicatorPt) {
-    // read the system bars from the screen (needs the demo status bar up, so after prepare)
-    try {
-      const ins = systemInsets(parseUiDump(await adb.uiDump()), screen.h);
-      statusBarPt = statusBarPt || Math.round((ins.top / scale) * 10) / 10 || 24;
-      homeIndicatorPt = homeIndicatorPt || Math.round((ins.bottom / scale) * 10) / 10;
-    } catch {
-      statusBarPt = statusBarPt || 24;
+    // system bars: dumpsys window insets first (One UI hides them from uiautomator), then the dump
+    let ins = await adb.insets(screen.h).catch(() => null);
+    if (!ins) {
+      try {
+        ins = systemInsets(parseUiDump(await adb.uiDump()), screen.h);
+      } catch {
+        ins = null;
+      }
     }
+    const dp = (px: number) => Math.round((px / scale) * 10) / 10;
+    statusBarPt = statusBarPt || (ins?.top ? dp(ins.top) : 24);
+    homeIndicatorPt = homeIndicatorPt || (ins?.bottom ? dp(ins.bottom) : 0);
   }
   info(
     `device ${adb.serial}: ${screen.w}x${screen.h}, ${scale.toFixed(4)} px/dp, bars ${statusBarPt} dp top / ${homeIndicatorPt} dp bottom`,
