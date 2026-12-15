@@ -1,6 +1,5 @@
-import { BENCH_HELP } from './modes/bench/cmd.js';
-
 import { readFileSync } from 'node:fs';
+import { BENCH_HELP } from './modes/bench/cmd.js';
 
 /** The package version, read from package.json so --version and help never go stale. */
 export const VERSION: string = JSON.parse(
