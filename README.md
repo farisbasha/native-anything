@@ -30,6 +30,34 @@
   <img src="examples/streakly-swiftui/parity/parity.gif" alt="Parity board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
 </p>
 
+## Try it in five minutes
+
+```sh
+npx rewrite-anything assess ../my-expo-app   # no build: framework, screens, risky modules, rough effort, packs
+```
+
+That prints a portability card for a React Native / Expo or React web project (nothing is built or run; estimates are
+rough). To see what a finished proof looks like, open the [Streakly board](examples/streakly-swiftui/parity/index.html).
+To run the loop on your own app: [Install](#install), then ask your agent to port one screen and run `rwa parity <screen>`
+until it prints PASS. Longer walk-through: [docs/agents.md](docs/agents.md) and the [pack](packs/expo-to-swiftui/SKILL.md).
+
+## Proof, by showcase
+
+Every card links to the committed report it is drawn from. Numbers are read from the reports, not typed.
+
+<table>
+<tr>
+<td width="50%"><a href="examples/streakly-swiftui/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="React Native to SwiftUI: 5 of 5 screens pass on the Streakly sample"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/parity/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="React Native to Jetpack Compose: 0 of 5 screens pass on a real phone"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 0 of 5 pass on a real phone; published red on purpose. <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/showcase-api-matrix-dark.png"><img src="brand/posters/showcase/showcase-api-matrix-light.png" alt="Identical backends that are not: Gin against Express and Flask"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="docs/trust.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/trust-card-dark.png"><img src="brand/posters/showcase/trust-card-light.png" alt="Trust card: planted defects the judge catches"></picture></a><br><sub><b>Trust card.</b> How many planted defects the judge catches, with the misses listed. <a href="docs/trust/selftest.json">result</a></sub></td>
+</tr>
+</table>
+
+Web to Expo has [its own proof page](docs/web-to-expo.md); the full [pack catalog](PACKS.md) lists every migration and its status.
+
 ## The idea
 
 Coding agents can rewrite an app in a new framework or language. The hard part is knowing the
