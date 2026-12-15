@@ -54,6 +54,22 @@ jobs:
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 
+  # Every pull request that changes code or packs adds a fragment in changes/ (or says no-changelog: reason).
+  # Advisory for now (continue-on-error); becomes required with ci-ok once every lane knows the rule.
+  changelog:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - run: node scripts/changelog.mjs check --base "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+
   # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
   action:
     needs: test

@@ -100,6 +100,7 @@ Never commit screenshots or recordings of private apps. Use the sample app or an
 
 ## Commits and pull requests
 
+- Changelog: add one file `changes/<slug>.md` instead of editing `CHANGELOG.md` (see [changes/README.md](changes/README.md)). Nothing to say: write `no-changelog: <reason>` in the description.
 - Plain imperative commit messages, for example `Fix element frame offset in safe area`.
 - One logical change per pull request.
 - Fill in the pull request template.
