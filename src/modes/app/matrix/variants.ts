@@ -70,7 +70,11 @@ export function expandMatrix(
     }
   }
   const seen = new Set<string>();
-  out = out.filter((v) => (seen.has(v.id) ? false : (seen.add(v.id), true)));
+  out = out.filter((v) => {
+    if (seen.has(v.id)) return false;
+    seen.add(v.id);
+    return true;
+  });
   if (out.length > max)
     throw new Error(
       `the matrix expands to ${out.length} variants (limit ${max}); use strategy "one-axis", list "variants", or raise "maxVariants"`,
