@@ -1,0 +1,1980 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "w": 368,
+        "h": 136.59375
+      },
+      "id": "n0",
+      "depth": 1,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "w": 58.171875,
+        "h": 22
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 46,
+        "w": 368,
+        "h": 98.59375
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 46,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 48,
+        "y": 46,
+        "w": 45.609375,
+        "h": 22
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 68,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 48,
+        "y": 68,
+        "w": 52.359375,
+        "h": 22
+      },
+      "id": "n6",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 90,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n7",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 48,
+        "y": 90,
+        "w": 56.90625,
+        "h": 22
+      },
+      "id": "n8",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 112,
+        "w": 328,
+        "h": 32.59375
+      },
+      "id": "n9",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 112,
+        "w": 66,
+        "h": 32.59375
+      },
+      "id": "n10",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "select"
+    },
+    {
+      "role": "heading",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8,
+        "y": 166.03125,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n11",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "A place to share your knowledge.",
+      "rect": {
+        "x": 8,
+        "y": 230.46875,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n12",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 268.46875,
+        "w": 368,
+        "h": 66
+      },
+      "id": "n13",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 268.46875,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n14",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 290.46875,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n15",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Global Feed",
+      "text": "Global Feed",
+      "rect": {
+        "x": 48,
+        "y": 290.46875,
+        "w": 89.3125,
+        "h": 22
+      },
+      "id": "n16",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 312.46875,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n17",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 350.46875,
+        "w": 44.890625,
+        "h": 22
+      },
+      "id": "n18",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "bob",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 350.46875,
+        "w": 44.890625,
+        "h": 22
+      },
+      "id": "n19",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "bob",
+      "text": "bob",
+      "rect": {
+        "x": 8,
+        "y": 372.46875,
+        "w": 28.890625,
+        "h": 22
+      },
+      "id": "n20",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "January 9, 2026",
+      "rect": {
+        "x": 36.890625,
+        "y": 372.46875,
+        "w": 117.828125,
+        "h": 22
+      },
+      "id": "n21",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "0",
+      "text": "0",
+      "rect": {
+        "x": 8,
+        "y": 396.46875,
+        "w": 40.96875,
+        "h": 22
+      },
+      "id": "n22",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "Bob's first post Hello. Read more...",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 439.90625,
+        "w": 368,
+        "h": 124.4375
+      },
+      "id": "n23",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "Bob's first post",
+      "text": "Bob's first post",
+      "rect": {
+        "x": 8,
+        "y": 439.90625,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n24",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Hello.",
+      "rect": {
+        "x": 8,
+        "y": 504.34375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n25",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Read more...",
+      "rect": {
+        "x": 8,
+        "y": 542.34375,
+        "w": 94.5,
+        "h": 22
+      },
+      "id": "n26",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 580.34375,
+        "w": 54.609375,
+        "h": 22
+      },
+      "id": "n27",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "carol",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 580.34375,
+        "w": 54.609375,
+        "h": 22
+      },
+      "id": "n28",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "carol",
+      "text": "carol",
+      "rect": {
+        "x": 8,
+        "y": 602.34375,
+        "w": 38.609375,
+        "h": 22
+      },
+      "id": "n29",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "January 8, 2026",
+      "rect": {
+        "x": 46.609375,
+        "y": 602.34375,
+        "w": 117.828125,
+        "h": 22
+      },
+      "id": "n30",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "0",
+      "text": "0",
+      "rect": {
+        "x": 8,
+        "y": 626.34375,
+        "w": 40.96875,
+        "h": 22
+      },
+      "id": "n31",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "Commuting by bike Gear and routes. Read more... bikes",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 669.78125,
+        "w": 368,
+        "h": 162.4375
+      },
+      "id": "n32",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "Commuting by bike",
+      "text": "Commuting by bike",
+      "rect": {
+        "x": 8,
+        "y": 669.78125,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n33",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Gear and routes.",
+      "rect": {
+        "x": 8,
+        "y": 734.21875,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n34",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Read more...",
+      "rect": {
+        "x": 8,
+        "y": 772.21875,
+        "w": 94.5,
+        "h": 22
+      },
+      "id": "n35",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 810.21875,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n36",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "bikes",
+      "rect": {
+        "x": 48,
+        "y": 810.21875,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n37",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 848.21875,
+        "w": 54.609375,
+        "h": 22
+      },
+      "id": "n38",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "carol",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 848.21875,
+        "w": 54.609375,
+        "h": 22
+      },
+      "id": "n39",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "carol",
+      "text": "carol",
+      "rect": {
+        "x": 8,
+        "y": 870.21875,
+        "w": 38.609375,
+        "h": 22
+      },
+      "id": "n40",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "January 7, 2026",
+      "rect": {
+        "x": 46.609375,
+        "y": 870.21875,
+        "w": 117.828125,
+        "h": 22
+      },
+      "id": "n41",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "0",
+      "text": "0",
+      "rect": {
+        "x": 8,
+        "y": 894.21875,
+        "w": 40.96875,
+        "h": 22
+      },
+      "id": "n42",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "Spring beds Getting the soil ready. Read more... garden",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 937.65625,
+        "w": 368,
+        "h": 162.4375
+      },
+      "id": "n43",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "Spring beds",
+      "text": "Spring beds",
+      "rect": {
+        "x": 8,
+        "y": 937.65625,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n44",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Getting the soil ready.",
+      "rect": {
+        "x": 8,
+        "y": 1002.09375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n45",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Read more...",
+      "rect": {
+        "x": 8,
+        "y": 1040.09375,
+        "w": 94.5,
+        "h": 22
+      },
+      "id": "n46",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1078.09375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n47",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "garden",
+      "rect": {
+        "x": 48,
+        "y": 1078.09375,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n48",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1116.09375,
+        "w": 51.53125,
+        "h": 22
+      },
+      "id": "n49",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "alice",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1116.09375,
+        "w": 51.53125,
+        "h": 22
+      },
+      "id": "n50",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "alice",
+      "text": "alice",
+      "rect": {
+        "x": 8,
+        "y": 1138.09375,
+        "w": 35.53125,
+        "h": 22
+      },
+      "id": "n51",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "January 6, 2026",
+      "rect": {
+        "x": 43.53125,
+        "y": 1138.09375,
+        "w": 117.828125,
+        "h": 22
+      },
+      "id": "n52",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "0",
+      "text": "0",
+      "rect": {
+        "x": 8,
+        "y": 1162.09375,
+        "w": 40.96875,
+        "h": 22
+      },
+      "id": "n53",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "A pot of oolong Brewing notes. Read more... tea",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1205.53125,
+        "w": 368,
+        "h": 162.4375
+      },
+      "id": "n54",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "A pot of oolong",
+      "text": "A pot of oolong",
+      "rect": {
+        "x": 8,
+        "y": 1205.53125,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n55",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Brewing notes.",
+      "rect": {
+        "x": 8,
+        "y": 1269.96875,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n56",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Read more...",
+      "rect": {
+        "x": 8,
+        "y": 1307.96875,
+        "w": 94.5,
+        "h": 22
+      },
+      "id": "n57",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1345.96875,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n58",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "tea",
+      "rect": {
+        "x": 48,
+        "y": 1345.96875,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n59",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1383.96875,
+        "w": 51.53125,
+        "h": 22
+      },
+      "id": "n60",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "alice",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1383.96875,
+        "w": 51.53125,
+        "h": 22
+      },
+      "id": "n61",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "alice",
+      "text": "alice",
+      "rect": {
+        "x": 8,
+        "y": 1405.96875,
+        "w": 35.53125,
+        "h": 22
+      },
+      "id": "n62",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "January 5, 2026",
+      "rect": {
+        "x": 43.53125,
+        "y": 1405.96875,
+        "w": 117.828125,
+        "h": 22
+      },
+      "id": "n63",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "1",
+      "text": "1",
+      "rect": {
+        "x": 8,
+        "y": 1429.96875,
+        "w": 40.96875,
+        "h": 22
+      },
+      "id": "n64",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "Why types help A short case for static types. Read more... typescript tea",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1473.40625,
+        "w": 368,
+        "h": 184.4375
+      },
+      "id": "n65",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "Why types help",
+      "text": "Why types help",
+      "rect": {
+        "x": 8,
+        "y": 1473.40625,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n66",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "A short case for static types.",
+      "rect": {
+        "x": 8,
+        "y": 1537.84375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n67",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Read more...",
+      "rect": {
+        "x": 8,
+        "y": 1575.84375,
+        "w": 94.5,
+        "h": 22
+      },
+      "id": "n68",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1613.84375,
+        "w": 368,
+        "h": 44
+      },
+      "id": "n69",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "typescript",
+      "rect": {
+        "x": 48,
+        "y": 1613.84375,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n70",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "tea",
+      "rect": {
+        "x": 48,
+        "y": 1635.84375,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n71",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1673.84375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n72",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1673.84375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n73",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 1673.84375,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n74",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "1",
+      "text": "1",
+      "rect": {
+        "x": 48,
+        "y": 1673.84375,
+        "w": 8.953125,
+        "h": 22
+      },
+      "id": "n75",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Popular Tags",
+      "rect": {
+        "x": 8,
+        "y": 1711.84375,
+        "w": 368,
+        "h": 22
+      },
+      "id": "n76",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "link",
+      "name": "typescript",
+      "text": "typescript",
+      "rect": {
+        "x": 8,
+        "y": 1749.84375,
+        "w": 76.265625,
+        "h": 22
+      },
+      "id": "n77",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "tea",
+      "text": "tea",
+      "rect": {
+        "x": 84.265625,
+        "y": 1749.84375,
+        "w": 23.203125,
+        "h": 22
+      },
+      "id": "n78",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "garden",
+      "text": "garden",
+      "rect": {
+        "x": 107.46875,
+        "y": 1749.84375,
+        "w": 53.859375,
+        "h": 22
+      },
+      "id": "n79",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "bikes",
+      "text": "bikes",
+      "rect": {
+        "x": 161.328125,
+        "y": 1749.84375,
+        "w": 39.765625,
+        "h": 22
+      },
+      "id": "n80",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 1771.84375,
+        "w": 368,
+        "h": 44
+      },
+      "id": "n81",
+      "depth": 1,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "footer"
+    },
+    {
+      "role": "link",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8,
+        "y": 1771.84375,
+        "w": 58.171875,
+        "h": 22
+      },
+      "id": "n82",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "An interactive learning project from . Code & design licensed under MIT.",
+      "rect": {
+        "x": 8,
+        "y": 1771.84375,
+        "w": 337.171875,
+        "h": 44
+      },
+      "id": "n83",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "link",
+      "name": "Thinkster",
+      "text": "Thinkster",
+      "rect": {
+        "x": 8,
+        "y": 1793.84375,
+        "w": 71.640625,
+        "h": 22
+      },
+      "id": "n84",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 1824
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

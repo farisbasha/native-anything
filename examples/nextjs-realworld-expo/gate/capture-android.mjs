@@ -28,6 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // web CSS selector of a field -> accessible name of the same field in the port
 const FIELD_NAMES = { 'input[name=email]': 'Email', 'input[name=password]': 'Password' };
+const READY_TEXT = process.env.RWA_READY_TEXT ?? 'conduit';
 const API_PORT = process.env.RWA_API_PORT ?? '18092';
 
 const [, , flowFile, outDir, variant = 'faithful'] = process.argv;
@@ -96,7 +97,8 @@ async function settle(label, timeoutMs = 120000) {
     const sig = JSON.stringify(
       tree.items.map((i) => [i.text || i.name, Math.round(i.rect.x), Math.round(i.rect.y)]),
     );
-    const hasApp = tree.items.length >= 3;
+    // The Expo Go loading screen also has a few stable texts: wait until a text of the app itself is on screen.
+    const hasApp = tree.items.length >= 3 && tree.items.some((i) => (i.text || i.name) === READY_TEXT);
     same = hasApp && sig === prev ? same + 1 : 0;
     prev = sig;
     if (same >= 3) return tree;

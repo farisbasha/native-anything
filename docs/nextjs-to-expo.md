@@ -22,7 +22,20 @@ What the pack adds to the React web method:
 
 ## What is proven
 
-TO FILL FROM THE PROOF RUN.
+One sample: [next-fullstack-realworld-app](https://github.com/likui628/next-fullstack-realworld-app) (MIT, Next.js 14 App Router, next-auth, next-intl), its
+front end ported to Expo SDK 58 / Expo Router and its back end extracted to Express. Twelve states (logged out, logged in, tag filter, article, profile, forms,
+settings, editor, not-found), headless Chromium against Expo Go on one Samsung SM-A226B, comparator and tolerances unchanged.
+
+- **No state passes**, for one reason: the Android tree has no link role, so each web link reads "link in the original, button in the port" (`role`, 6 to 12 findings per state).
+- Without `role`: home, home-feed, home-tag and profile have no finding at all; seven states have one or two footer `relation` findings (a 0.05 dp rounding at the
+  tolerance); the logged-out article has nine (a bold run inside a paragraph and a wrapped sentence with inline links).
+- Coverage 100 % in 11 of 12 states, positions within 4.3 dp (article: 14.1 dp), text size within 11 %, colours within dE 1.
+- Noise: the web captured three times and the Android twice, no difference in any state; tolerances stayed at their defaults.
+- Seeded defects: 5 of 5 caught (missing text, changed text, shifted block, larger type, wrong link colour), each by a finding other than `role`.
+- The logged-in states work by typing credentials into the real forms on both sides (NextAuth csrf + callback from the phone, token in `expo-secure-store`).
+- A finding about the original: its stylesheet (`main.css` of the Conduit theme) returns 404, so it draws with browser defaults; the port matches what is drawn.
+
+Details, the iteration log and limits: [proof](../packs/nextjs-to-expo/proof/README.md).
 
 ## What is not proven
 

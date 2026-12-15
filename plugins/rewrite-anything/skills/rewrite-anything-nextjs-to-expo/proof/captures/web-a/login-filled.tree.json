@@ -1,0 +1,531 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "w": 368,
+        "h": 136.59375
+      },
+      "id": "n0",
+      "depth": 1,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8,
+        "y": 8,
+        "w": 58.171875,
+        "h": 22
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 46,
+        "w": 368,
+        "h": 98.59375
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 46,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 48,
+        "y": 46,
+        "w": 45.609375,
+        "h": 22
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 68,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 48,
+        "y": 68,
+        "w": 52.359375,
+        "h": 22
+      },
+      "id": "n6",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 90,
+        "w": 328,
+        "h": 22
+      },
+      "id": "n7",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 48,
+        "y": 90,
+        "w": 56.90625,
+        "h": 22
+      },
+      "id": "n8",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 112,
+        "w": 328,
+        "h": 32.59375
+      },
+      "id": "n9",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48,
+        "y": 112,
+        "w": 66,
+        "h": 32.59375
+      },
+      "id": "n10",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "select"
+    },
+    {
+      "role": "heading",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 8,
+        "y": 166.03125,
+        "w": 368,
+        "h": 43
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "link",
+      "name": "Need an account?",
+      "text": "Need an account?",
+      "rect": {
+        "x": 8,
+        "y": 230.46875,
+        "w": 134.484375,
+        "h": 22
+      },
+      "id": "n12",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 10,
+        "y": 268.46875,
+        "w": 364,
+        "h": 43.59375
+      },
+      "id": "n13",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "fieldset"
+    },
+    {
+      "role": "textbox",
+      "name": "Email",
+      "text": "bob@example.com",
+      "rect": {
+        "x": 24,
+        "y": 279.0625,
+        "w": 199,
+        "h": 21
+      },
+      "id": "n14",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 10,
+        "y": 312.0625,
+        "w": 364,
+        "h": 43.59375
+      },
+      "id": "n15",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "fieldset"
+    },
+    {
+      "role": "textbox",
+      "name": "Password",
+      "text": "secret123",
+      "rect": {
+        "x": 24,
+        "y": 322.65625,
+        "w": 199,
+        "h": 21
+      },
+      "id": "n16",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "button",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 8,
+        "y": 358.65625,
+        "w": 55.921875,
+        "h": 21
+      },
+      "id": "n17",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#efefef",
+        "fontSize": 13.3333,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8,
+        "y": 379.65625,
+        "w": 368,
+        "h": 44
+      },
+      "id": "n18",
+      "depth": 1,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "footer"
+    },
+    {
+      "role": "link",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8,
+        "y": 379.65625,
+        "w": 58.171875,
+        "h": 22
+      },
+      "id": "n19",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "An interactive learning project from . Code & design licensed under MIT.",
+      "rect": {
+        "x": 8,
+        "y": 379.65625,
+        "w": 337.171875,
+        "h": 44
+      },
+      "id": "n20",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "link",
+      "name": "Thinkster",
+      "text": "Thinkster",
+      "rect": {
+        "x": 8,
+        "y": 401.65625,
+        "w": 71.640625,
+        "h": 22
+      },
+      "id": "n21",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#0000ee",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

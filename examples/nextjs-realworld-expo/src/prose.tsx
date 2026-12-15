@@ -79,7 +79,15 @@ export function Prose({ pieces }: { pieces: Piece[] }) {
               ),
           )
         : null}
-      <Txt onTextLayout={(e) => setLines(e.nativeEvent.lines)}>{text}</Txt>
+      <Txt
+        onTextLayout={(e) => {
+          // layout fires again after every render: only a changed measure may set state, or this loops forever
+          const next = e.nativeEvent.lines.map((l) => ({ text: l.text, y: l.y }));
+          setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+        }}
+      >
+        {text}
+      </Txt>
       {ready
         ? placed.map((g) =>
             g.row ? (

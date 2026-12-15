@@ -703,7 +703,7 @@ text engines, fonts, system bars), so `rwa web compare` reads both sides as elem
 which texts and controls exist, in what order, where, how big, and in which colours. A state is done only when
 `rwa web compare` prints **PASS** for it. Never edit tolerances to make a state pass.
 
-Status: experimental. Measured on one sample (a RealWorld blog, 13 states) with headless Chrome against an Expo app in
+Status: experimental. Measured on one sample (a RealWorld blog, 12 states) with headless Chrome against an Expo app in
 Expo Go on one Android phone. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, SSR and
 streaming, behaviour after the first frame. Say so in your report. The proof and its numbers are in `proof/README.md`.
 
@@ -757,7 +757,11 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
   happens after the first frame are invisible to it.
 - It cannot see SSR, streaming, caching, metadata, or what a server action does. A state passing says the screen looks
   the same, not that a button writes the same row. Test behaviour against the API (`rwa parity api` covers the API side).
-- The Android tree comes from `uiautomator`: no painted boxes, font sizes or headings.
+- The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. A web link is always "a link in the original and a
+  button in the port": expect `role` findings in every state of a page with links, and report them as the known limit, not as a defect of the port.
+- Dump with `--compressed` (`RWA_COMPRESSED=1` in the sample's capture script) so decorative text you hide with `importantForAccessibility` stays out of the tree.
+- Point the capture browser at the phone's own fonts (a fontconfig file mapping serif, monospace and sans-serif to the phone's Noto Serif, Droid Sans Mono and Roboto);
+  otherwise the font difference alone moves headings by 17 %.
 
 ---
 

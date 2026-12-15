@@ -1,0 +1,639 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "conduit",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 31.288888888888888,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 31.288888888888888,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Home",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 69.33333333333333,
+        "w": 45.86666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 69.33333333333333,
+        "w": 45.86666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Sign in",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 91.37777777777778,
+        "w": 52.62222222222222,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 91.37777777777778,
+        "w": 52.62222222222222,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Sign up",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 113.42222222222222,
+        "w": 56.888888888888886,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 113.42222222222222,
+        "w": 56.888888888888886,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 50.13333333333333,
+        "y": 137.24444444444444,
+        "w": 62.22222222222222,
+        "h": 29.155555555555555
+      },
+      "depth": 3,
+      "interactive": true,
+      "disabled": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "Why types help",
+      "text": "Why types help",
+      "rect": {
+        "x": 7.822222222222222,
+        "y": 189.51111111111112,
+        "w": 368,
+        "h": 43.733333333333334
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n10",
+      "role": "button",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 254.93333333333334,
+        "w": 51.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n11",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 254.93333333333334,
+        "w": 51.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n12",
+      "role": "button",
+      "name": "alice",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 276.97777777777776,
+        "w": 35.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "alice",
+      "text": "alice",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 276.97777777777776,
+        "w": 35.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n14",
+      "role": "text",
+      "name": "January 5, 2026",
+      "text": "January 5, 2026",
+      "rect": {
+        "x": 43.733333333333334,
+        "y": 276.97777777777776,
+        "w": 118.04444444444445,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n15",
+      "role": "button",
+      "name": "Follow alice",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 301.8666666666667,
+        "w": 105.6,
+        "h": 20.977777777777778
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "Follow alice",
+      "text": "Follow alice",
+      "rect": {
+        "x": 28.08888888888889,
+        "y": 304.7111111111111,
+        "w": 77.86666666666666,
+        "h": 15.28888888888889
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n17",
+      "role": "button",
+      "name": "Favorite Article (1)",
+      "text": "",
+      "rect": {
+        "x": 130.13333333333333,
+        "y": 301.8666666666667,
+        "w": 145.42222222222222,
+        "h": 20.977777777777778
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "Favorite Article (1)",
+      "text": "Favorite Article (1)",
+      "rect": {
+        "x": 150.04444444444445,
+        "y": 304.7111111111111,
+        "w": 117.33333333333333,
+        "h": 15.28888888888889
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "Types document intent.\\n\\nThey also catch mistakes early.",
+      "text": "Types document intent.\\n\\nThey also catch mistakes early.",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 338.84444444444443,
+        "w": 368,
+        "h": 44.08888888888889
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "typescript",
+      "text": "typescript",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 398.93333333333334,
+        "w": 76.44444444444444,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "tea",
+      "text": "tea",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 420.97777777777776,
+        "w": 23.466666666666665,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n22",
+      "role": "button",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 481.06666666666666,
+        "w": 51.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n23",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 481.06666666666666,
+        "w": 51.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n24",
+      "role": "button",
+      "name": "alice",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 503.1111111111111,
+        "w": 35.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n25",
+      "role": "text",
+      "name": "alice",
+      "text": "alice",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 503.1111111111111,
+        "w": 35.55555555555556,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n26",
+      "role": "text",
+      "name": "January 5, 2026",
+      "text": "January 5, 2026",
+      "rect": {
+        "x": 43.733333333333334,
+        "y": 503.1111111111111,
+        "w": 118.04444444444445,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n27",
+      "role": "button",
+      "name": "Follow alice",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 528,
+        "w": 105.6,
+        "h": 21.333333333333332
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n28",
+      "role": "text",
+      "name": "Follow alice",
+      "text": "Follow alice",
+      "rect": {
+        "x": 28.08888888888889,
+        "y": 530.8444444444444,
+        "w": 77.86666666666666,
+        "h": 15.644444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n29",
+      "role": "button",
+      "name": "Favorite Article (1)",
+      "text": "",
+      "rect": {
+        "x": 130.13333333333333,
+        "y": 528,
+        "w": 145.42222222222222,
+        "h": 21.333333333333332
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n30",
+      "role": "text",
+      "name": "Favorite Article (1)",
+      "text": "Favorite Article (1)",
+      "rect": {
+        "x": 150.04444444444445,
+        "y": 530.8444444444444,
+        "w": 117.33333333333333,
+        "h": 15.644444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n31",
+      "role": "text",
+      "name": "or to add comments on this article.",
+      "text": "or to add comments on this article.",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 565.3333333333334,
+        "w": 368,
+        "h": 44.08888888888889
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n32",
+      "role": "button",
+      "name": "Sign in",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 565.3333333333334,
+        "w": 52.62222222222222,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n33",
+      "role": "text",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 565.3333333333334,
+        "w": 52.62222222222222,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n34",
+      "role": "button",
+      "name": "Sign up",
+      "text": "",
+      "rect": {
+        "x": 87.11111111111111,
+        "y": 565.3333333333334,
+        "w": 56.888888888888886,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n35",
+      "role": "text",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 87.11111111111111,
+        "y": 565.3333333333334,
+        "w": 56.888888888888886,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n36",
+      "role": "text",
+      "name": "An interactive learning project from .Code & design licensed under MIT.",
+      "text": "An interactive learning project from .Code & design licensed under MIT.",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 609.4222222222222,
+        "w": 368,
+        "h": 44.08888888888889
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n37",
+      "role": "button",
+      "name": "conduit",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 609.4222222222222,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n38",
+      "role": "text",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 609.4222222222222,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n39",
+      "role": "button",
+      "name": "Thinkster",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 631.4666666666667,
+        "w": 73.95555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n40",
+      "role": "text",
+      "name": "Thinkster",
+      "text": "Thinkster",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 631.4666666666667,
+        "w": 73.95555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "r6a",
+    "flowState": "article"
+  }
+}

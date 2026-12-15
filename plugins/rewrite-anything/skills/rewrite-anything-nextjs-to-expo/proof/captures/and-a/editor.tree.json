@@ -1,0 +1,369 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "conduit",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 31.288888888888888,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 31.288888888888888,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Home",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 69.33333333333333,
+        "w": 45.86666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 69.33333333333333,
+        "w": 45.86666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "New Post",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 91.37777777777778,
+        "w": 88.53333333333333,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "New Post",
+      "text": "New Post",
+      "rect": {
+        "x": 62.22222222222222,
+        "y": 91.37777777777778,
+        "w": 74.66666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Settings",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 113.42222222222222,
+        "w": 77.86666666666666,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Settings",
+      "text": "Settings",
+      "rect": {
+        "x": 62.22222222222222,
+        "y": 113.42222222222222,
+        "w": 64,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "button",
+      "name": "bob",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 135.46666666666667,
+        "w": 74.31111111111112,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n9",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 135.46666666666667,
+        "w": 45.15555555555556,
+        "h": 21.68888888888889
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "bob",
+      "text": "bob",
+      "rect": {
+        "x": 93.5111111111111,
+        "y": 135.46666666666667,
+        "w": 29.155555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 50.13333333333333,
+        "y": 159.2888888888889,
+        "w": 62.22222222222222,
+        "h": 29.155555555555555
+      },
+      "depth": 3,
+      "interactive": true,
+      "disabled": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n12",
+      "role": "textbox",
+      "name": "Article Title",
+      "text": "Article Title",
+      "rect": {
+        "x": 40.17777777777778,
+        "y": 224,
+        "w": 199.46666666666667,
+        "h": 21.333333333333332
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n13",
+      "role": "textbox",
+      "name": "What's this article about?",
+      "text": "What's this article about?",
+      "rect": {
+        "x": 40.17777777777778,
+        "y": 267.73333333333335,
+        "w": 199.46666666666667,
+        "h": 21.333333333333332
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n14",
+      "role": "textbox",
+      "name": "Write your article (in markdown)",
+      "text": "Write your article (in markdown)",
+      "rect": {
+        "x": 40.17777777777778,
+        "y": 311.46666666666664,
+        "w": 170.3111111111111,
+        "h": 126.57777777777778
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n15",
+      "role": "textbox",
+      "name": "Enter tags",
+      "text": "Enter tags",
+      "rect": {
+        "x": 40.17777777777778,
+        "y": 462.22222222222223,
+        "w": 199.46666666666667,
+        "h": 21.333333333333332
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n16",
+      "role": "button",
+      "name": "Publish Article",
+      "text": "",
+      "rect": {
+        "x": 24.177777777777777,
+        "y": 498.4888888888889,
+        "w": 103.11111111111111,
+        "h": 20.977777777777778
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "Publish Article",
+      "text": "Publish Article",
+      "rect": {
+        "x": 32,
+        "y": 501.3333333333333,
+        "w": 87.11111111111111,
+        "h": 15.28888888888889
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "An interactive learning project from .Code & design licensed under MIT.",
+      "text": "An interactive learning project from .Code & design licensed under MIT.",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 531.9111111111112,
+        "w": 368,
+        "h": 44.08888888888889
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "button",
+      "name": "conduit",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 531.9111111111112,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 531.9111111111112,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n21",
+      "role": "button",
+      "name": "Thinkster",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 553.9555555555555,
+        "w": 73.95555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "Thinkster",
+      "text": "Thinkster",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 553.9555555555555,
+        "w": 73.95555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "r6a",
+    "flowState": "editor"
+  }
+}

@@ -1,0 +1,265 @@
+FAIL article  coverage 96%  matched 27/28  worst: position 14.1 dp, text size 2%, colour dE 0
+     missing: text "early" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=336 (check it is not clipped, hidden or split differently).
+     position: "An interactive learning project from ..." is higher by 13.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=600 x=8.
+     text: text differs: original "Types document intent.\n\nThey also c...", port "Types document intent.\n\nThey also c..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     position: "conduit" is higher by 14.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=600 x=8.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     position: "Thinkster" is higher by 14.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=622 x=8.
+     relation: "or to add comments on this article." is beside "Sign in" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Sign up" is beside "or to add comments on this article." in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "An interactive learning project from ..." is beside "conduit" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Thinkster" is beside "An interactive learning project from ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL article-in  coverage 100%  matched 28/28  worst: position 3.8 dp, text size 11%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "New Post" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Settings" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "bob" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "An interactive learning project from ..." is beside "conduit" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Thinkster" is beside "An interactive learning project from ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL editor  coverage 100%  matched 15/15  worst: position 3.4 dp, text size 11%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "New Post" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Settings" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "bob" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "An interactive learning project from ..." is beside "conduit" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL home  coverage 100%  matched 21/21  worst: position 2.5 dp, text size 10%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Global Feed" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "bob" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Bob's first post Hello. Read more..." is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "carol" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL home-feed  coverage 100%  matched 22/22  worst: position 2.6 dp, text size 1%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "New Post" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Settings" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "bob" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Your Feed" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Global Feed" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "A pot of oolong Brewing notes. Read m..." is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL home-tag  coverage 100%  matched 21/21  worst: position 2.5 dp, text size 1%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Global Feed" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "# tea" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "A pot of oolong Brewing notes. Read m..." is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL login  coverage 100%  matched 13/13  worst: position 1.6 dp, text size 11%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Need an account?" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "Thinkster" is beside "An interactive learning project from ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL login-filled  coverage 100%  matched 13/13  worst: position 1.6 dp, text size 11%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Need an account?" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "Thinkster" is beside "An interactive learning project from ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL not-found  coverage 100%  matched 11/11  worst: position 1.1 dp, text size 1%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "An interactive learning project from ..." is beside "conduit" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Thinkster" is beside "An interactive learning project from ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL profile  coverage 100%  matched 22/22  worst: position 1.6 dp, text size 1%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "My Articles" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Favorited Articles" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "A pot of oolong Brewing notes. Read m..." is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "alice" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL register  coverage 100%  matched 14/14  worst: position 1.4 dp, text size 1%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign in" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Sign up" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Have an account?" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "Thinkster" is beside "An interactive learning project from ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL settings  coverage 100%  matched 18/18  worst: position 4.3 dp, text size 1%, colour dE 0
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Home" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "New Post" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Settings" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "bob" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "conduit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Thinkster" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     relation: "An interactive learning project from ..." is beside "conduit" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+12 of 12 states fail

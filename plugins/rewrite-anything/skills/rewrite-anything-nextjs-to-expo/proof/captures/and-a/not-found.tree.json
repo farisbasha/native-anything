@@ -1,0 +1,294 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "conduit",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 31.288888888888888,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 31.288888888888888,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Home",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 69.33333333333333,
+        "w": 45.86666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 69.33333333333333,
+        "w": 45.86666666666667,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Sign in",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 91.37777777777778,
+        "w": 52.62222222222222,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 91.37777777777778,
+        "w": 52.62222222222222,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Sign up",
+      "text": "",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 113.42222222222222,
+        "w": 56.888888888888886,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 48.355555555555554,
+        "y": 113.42222222222222,
+        "w": 56.888888888888886,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 50.13333333333333,
+        "y": 137.24444444444444,
+        "w": 62.22222222222222,
+        "h": 29.155555555555555
+      },
+      "depth": 3,
+      "interactive": true,
+      "disabled": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "This page could not be found.",
+      "text": "This page could not be found.",
+      "rect": {
+        "x": 12.8,
+        "y": 372.97777777777776,
+        "w": 359.1111111111111,
+        "h": 33.06666666666667
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "Sorry, but it looks like that page doesn't exist.",
+      "text": "Sorry, but it looks like that page doesn't exist.",
+      "rect": {
+        "x": 12.8,
+        "y": 425.9555555555556,
+        "w": 359.1111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "button",
+      "name": "Return Home",
+      "text": "",
+      "rect": {
+        "x": 12.8,
+        "y": 464,
+        "w": 168.88888888888889,
+        "h": 50.84444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "Return Home",
+      "text": "Return Home",
+      "rect": {
+        "x": 37.68888888888889,
+        "y": 476.8,
+        "w": 118.75555555555556,
+        "h": 25.244444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "An interactive learning project from .Code & design licensed under MIT.",
+      "text": "An interactive learning project from .Code & design licensed under MIT.",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 684.4444444444445,
+        "w": 368,
+        "h": 44.08888888888889
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n14",
+      "role": "button",
+      "name": "conduit",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 684.4444444444445,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "conduit",
+      "text": "conduit",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 684.4444444444445,
+        "w": 58.31111111111111,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "button",
+      "name": "Thinkster",
+      "text": "",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 706.4888888888889,
+        "w": 73.95555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 3,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "Thinkster",
+      "text": "Thinkster",
+      "rect": {
+        "x": 8.177777777777777,
+        "y": 706.4888888888889,
+        "w": 73.95555555555555,
+        "h": 22.044444444444444
+      },
+      "depth": 4,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "r6a",
+    "flowState": "not-found"
+  }
+}

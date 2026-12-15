@@ -1,0 +1,3779 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": {
+    "runs": 24
+  },
+  "states": {
+    "article": {
+      "verdict": "fail",
+      "coverage": 0.9642857142857143,
+      "counts": {
+        "ref": 28,
+        "cand": 27,
+        "matched": 27,
+        "missing": 1,
+        "extra": 0
+      },
+      "worst": {
+        "position": 14.114314094739694,
+        "textSize": 0.021739130434782483,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.021739130434782483
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"early\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=336 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n20",
+            "role": "text",
+            "label": "early",
+            "rect": {
+              "x": 79.078125,
+              "y": 336.46875,
+              "w": 41.984375,
+              "h": 22
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is higher by 13.9 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=600 x=8.",
+          "ref": {
+            "id": "n36",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 600.46875,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n36",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 586.3111111111111,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          },
+          "value": 13.871224322226498,
+          "tolerance": 8
+        },
+        {
+          "kind": "text",
+          "severity": "error",
+          "message": "text differs: original \"Types document intent.\\n\\nThey also c...\", port \"Types document intent.\\n\\nThey also c...\"",
+          "hint": "Use the original string exactly (copy from the web source or i18n file).",
+          "ref": {
+            "id": "n19",
+            "role": "text",
+            "label": "Types document intent.\\n\\nThey also catch mistakes .",
+            "rect": {
+              "x": 8,
+              "y": 314.46875,
+              "w": 368,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "text",
+            "label": "Types document intent.\\n\\nThey also catch mistakes early.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 315.73333333333335,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n12",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 230.46875,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n10",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 231.82222222222222,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n14",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 252.46875,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n12",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 253.86666666666665,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n24",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 456.46875,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n22",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 457.9555555555556,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n26",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 478.46875,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 480,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n32",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 8,
+              "y": 540.46875,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n32",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 542.2222222222223,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n33",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 85.484375,
+              "y": 540.46875,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n34",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 87.11111111111111,
+              "y": 542.2222222222223,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n35",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 600.46875,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n37",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 586.3111111111111,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"conduit\" is higher by 14.1 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=600 x=8.",
+          "ref": {
+            "id": "n35",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 600.46875,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n37",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 586.3111111111111,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 14.114314094739694,
+          "tolerance": 8
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n37",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 622.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n39",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 608.3555555555556,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Thinkster\" is higher by 14.1 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=622 x=8.",
+          "ref": {
+            "id": "n37",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 622.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n39",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 608.3555555555556,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          },
+          "value": 14.06987318708911,
+          "tolerance": 8
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"or to add comments on this article.\" is beside \"Sign in\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n31",
+            "role": "text",
+            "label": "or to add comments on this article.",
+            "rect": {
+              "x": 8,
+              "y": 540.46875,
+              "w": 368,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n31",
+            "role": "text",
+            "label": "or to add comments on this article.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 542.2222222222223,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Sign up\" is beside \"or to add comments on this article.\" in the original but above it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n33",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 85.484375,
+              "y": 540.46875,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n34",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 87.11111111111111,
+              "y": 542.2222222222223,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n36",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 600.46875,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n36",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 586.3111111111111,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n37",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 622.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n39",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 608.3555555555556,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "article-in": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 28,
+        "cand": 28,
+        "matched": 28,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.837038077418814,
+        "textSize": 0.11111111111111116,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.11111111111111116
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"New Post\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "New Post",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 86.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "New Post",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 88.53333333333333,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Settings\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Settings",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 75.96875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Settings",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 77.86666666666666,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"bob\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n10",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 48,
+              "y": 112,
+              "w": 73.78125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n8",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 112.35555555555555,
+              "w": 74.31111111111112,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n15",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 252.46875,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 253.86666666666665,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n17",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 274.46875,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n15",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 275.91111111111115,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n25",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 434.46875,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 435.91111111111115,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n27",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 456.46875,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n26",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 457.9555555555556,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n36",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 582.46875,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n36",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 584.1777777777778,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n38",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 604.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n40",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 606.2222222222223,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n37",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 582.46875,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n35",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 584.1777777777778,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n38",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 604.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n40",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 606.2222222222223,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "editor": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 15,
+        "cand": 15,
+        "matched": 15,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.391468238007482,
+        "textSize": 0.1074380165289257,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.1074380165289257
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"New Post\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "New Post",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 86.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "New Post",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 88.53333333333333,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Settings\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Settings",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 75.96875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Settings",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 77.86666666666666,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"bob\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n10",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 48,
+              "y": 112,
+              "w": 73.78125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n8",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 112.35555555555555,
+              "w": 74.31111111111112,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n25",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 507.5625,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 508.80000000000007,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n27",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 529.5625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n21",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 530.8444444444444,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n26",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 507.5625,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 508.80000000000007,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        }
+      ]
+    },
+    "home": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 21,
+        "cand": 21,
+        "matched": 21,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.514157444218883,
+        "textSize": 0.09756097560975607,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.09756097560975607
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Global Feed\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n16",
+            "role": "link",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48,
+              "y": 290.46875,
+              "w": 89.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n11",
+            "role": "button",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 291.91111111111115,
+              "w": 89.6,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n18",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 350.46875,
+              "w": 44.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 352,
+              "w": 45.15555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"bob\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n20",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 8,
+              "y": 372.46875,
+              "w": 28.890625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n15",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 374.0444444444445,
+              "w": 29.155555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Bob's first post Hello. Read more...\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n23",
+            "role": "link",
+            "label": "Bob's first post Hello. Read more...",
+            "rect": {
+              "x": 8,
+              "y": 439.90625,
+              "w": 368,
+              "h": 124.4375
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Bob's first post Hello. Read more...",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 441.6,
+              "w": 368,
+              "h": 125.5111111111111
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n27",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 580.34375,
+              "w": 54.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n24",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 582.7555555555556,
+              "w": 54.75555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"carol\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n29",
+            "role": "link",
+            "label": "carol",
+            "rect": {
+              "x": 8,
+              "y": 602.34375,
+              "w": 38.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n26",
+            "role": "button",
+            "label": "carol",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 604.8000000000001,
+              "w": 38.75555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "home-feed": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 22,
+        "cand": 22,
+        "matched": 22,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.5513402168284616,
+        "textSize": 0.006060606060605989,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"New Post\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "New Post",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 86.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "New Post",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 88.53333333333333,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Settings\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Settings",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 75.96875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Settings",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 77.86666666666666,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"bob\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n10",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 48,
+              "y": 112,
+              "w": 73.78125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n8",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 112.35555555555555,
+              "w": 74.31111111111112,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Your Feed\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n18",
+            "role": "link",
+            "label": "Your Feed",
+            "rect": {
+              "x": 48,
+              "y": 290.46875,
+              "w": 75.71875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n14",
+            "role": "button",
+            "label": "Your Feed",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 291.91111111111115,
+              "w": 75.73333333333333,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Global Feed\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n20",
+            "role": "link",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48,
+              "y": 312.46875,
+              "w": 89.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n16",
+            "role": "button",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 313.9555555555556,
+              "w": 89.6,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n22",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 372.46875,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 374.0444444444445,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n24",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 394.46875,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 396.0888888888889,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"A pot of oolong Brewing notes. Read m...\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n27",
+            "role": "link",
+            "label": "A pot of oolong Brewing notes. Read more... tea",
+            "rect": {
+              "x": 8,
+              "y": 461.90625,
+              "w": 368,
+              "h": 162.4375
+            }
+          },
+          "cand": {
+            "id": "n25",
+            "role": "button",
+            "label": "A pot of oolong Brewing notes. Read more... tea",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 463.64444444444445,
+              "w": 368,
+              "h": 163.55555555555554
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n33",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 640.34375,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n30",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 642.8444444444444,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n35",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 662.34375,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n32",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 664.8888888888889,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "home-tag": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 21,
+        "cand": 21,
+        "matched": 21,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.5070057125477123,
+        "textSize": 0.006060606060605989,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Global Feed\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n16",
+            "role": "link",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48,
+              "y": 290.46875,
+              "w": 89.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n11",
+            "role": "button",
+            "label": "Global Feed",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 291.91111111111115,
+              "w": 89.6,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"# tea\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n18",
+            "role": "link",
+            "label": "# tea",
+            "rect": {
+              "x": 48,
+              "y": 312.46875,
+              "w": 36.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "button",
+            "label": "# tea",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 313.9555555555556,
+              "w": 36.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n19",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 350.46875,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n15",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 352,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 372.46875,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n17",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 374.0444444444445,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"A pot of oolong Brewing notes. Read m...\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n24",
+            "role": "link",
+            "label": "A pot of oolong Brewing notes. Read more... tea",
+            "rect": {
+              "x": 8,
+              "y": 439.90625,
+              "w": 368,
+              "h": 162.4375
+            }
+          },
+          "cand": {
+            "id": "n22",
+            "role": "button",
+            "label": "A pot of oolong Brewing notes. Read more... tea",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 441.6,
+              "w": 368,
+              "h": 163.55555555555554
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n30",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 618.34375,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n27",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 620.8000000000001,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n32",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 640.34375,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n29",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 642.8444444444444,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "login": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 13,
+        "cand": 13,
+        "matched": 13,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.5539527022312312,
+        "textSize": 0.11475409836065587,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.11475409836065587
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Need an account?\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n12",
+            "role": "link",
+            "label": "Need an account?",
+            "rect": {
+              "x": 8,
+              "y": 230.46875,
+              "w": 134.484375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n10",
+            "role": "button",
+            "label": "Need an account?",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 231.82222222222222,
+              "w": 135.11111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n19",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 379.65625,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n17",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 381.15555555555557,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 401.65625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 403.20000000000005,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 401.65625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 403.20000000000005,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "login-filled": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 13,
+        "cand": 13,
+        "matched": 13,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.5539527022312312,
+        "textSize": 0.11475409836065587,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.11475409836065587
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Need an account?\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n12",
+            "role": "link",
+            "label": "Need an account?",
+            "rect": {
+              "x": 8,
+              "y": 230.46875,
+              "w": 134.484375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n10",
+            "role": "button",
+            "label": "Need an account?",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 231.82222222222222,
+              "w": 135.11111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n19",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 379.65625,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n17",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 381.15555555555557,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 401.65625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 403.20000000000005,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 401.65625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 403.20000000000005,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "not-found": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 11,
+        "cand": 11,
+        "matched": 11,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.1243653902820685,
+        "textSize": 0.014492753623188248,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.014492753623188248
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n15",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 660.59375,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n14",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 661.3333333333334,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n17",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 682.59375,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n16",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 683.3777777777779,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n16",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 660.59375,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 661.3333333333334,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n17",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 682.59375,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n16",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 683.3777777777779,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 22,
+        "cand": 22,
+        "matched": 22,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.631934397132232,
+        "textSize": 0.009523809523809712,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"My Articles\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n17",
+            "role": "link",
+            "label": "My Articles",
+            "rect": {
+              "x": 48,
+              "y": 325.125,
+              "w": 86.390625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n14",
+            "role": "button",
+            "label": "My Articles",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 325.6888888888889,
+              "w": 86.4,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Favorited Articles\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n19",
+            "role": "link",
+            "label": "Favorited Articles",
+            "rect": {
+              "x": 48,
+              "y": 347.125,
+              "w": 135.3125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n16",
+            "role": "button",
+            "label": "Favorited Articles",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 347.73333333333335,
+              "w": 135.46666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n20",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 385.125,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 385.7777777777778,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n22",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 407.125,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 407.82222222222225,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"A pot of oolong Brewing notes. Read m...\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n25",
+            "role": "link",
+            "label": "A pot of oolong Brewing notes. Read more... tea",
+            "rect": {
+              "x": 8,
+              "y": 474.5625,
+              "w": 368,
+              "h": 162.4375
+            }
+          },
+          "cand": {
+            "id": "n25",
+            "role": "button",
+            "label": "A pot of oolong Brewing notes. Read more... tea",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 475.3777777777778,
+              "w": 368,
+              "h": 163.2
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n31",
+            "role": "link",
+            "label": "",
+            "rect": {
+              "x": 8,
+              "y": 653,
+              "w": 51.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n30",
+            "role": "button",
+            "label": "",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 654.5777777777778,
+              "w": 51.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"alice\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n33",
+            "role": "link",
+            "label": "alice",
+            "rect": {
+              "x": 8,
+              "y": 675,
+              "w": 35.53125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n32",
+            "role": "button",
+            "label": "alice",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 676.6222222222223,
+              "w": 35.55555555555556,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "register": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 14,
+        "cand": 14,
+        "matched": 14,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.3650977967159594,
+        "textSize": 0.010570824524312794,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.009345794392523255
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign in\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Sign in",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 52.359375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "Sign in",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 52.62222222222222,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Sign up\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Have an account?\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n12",
+            "role": "link",
+            "label": "Have an account?",
+            "rect": {
+              "x": 8,
+              "y": 230.46875,
+              "w": 134.859375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n10",
+            "role": "button",
+            "label": "Have an account?",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 231.82222222222222,
+              "w": 135.46666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 423.25,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 424.53333333333336,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n23",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 445.25,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 446.5777777777778,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n23",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 445.25,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 446.5777777777778,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ]
+    },
+    "settings": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 18,
+        "cand": 18,
+        "matched": 18,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 4.271062606763723,
+        "textSize": 0.010570824524312794,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n1",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n0",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 8.177777777777777,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Home\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n4",
+            "role": "link",
+            "label": "Home",
+            "rect": {
+              "x": 48,
+              "y": 46,
+              "w": 45.609375,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n2",
+            "role": "button",
+            "label": "Home",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 46.222222222222214,
+              "w": 45.86666666666667,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"New Post\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "New Post",
+            "rect": {
+              "x": 48,
+              "y": 68,
+              "w": 86.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n4",
+            "role": "button",
+            "label": "New Post",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 68.26666666666667,
+              "w": 88.53333333333333,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Settings\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Settings",
+            "rect": {
+              "x": 48,
+              "y": 90,
+              "w": 75.96875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n6",
+            "role": "button",
+            "label": "Settings",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 90.3111111111111,
+              "w": 77.86666666666666,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"bob\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n10",
+            "role": "link",
+            "label": "bob",
+            "rect": {
+              "x": 48,
+              "y": 112,
+              "w": 73.78125,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n8",
+            "role": "button",
+            "label": "bob",
+            "rect": {
+              "x": 48.355555555555554,
+              "y": 112.35555555555555,
+              "w": 74.31111111111112,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"conduit\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n29",
+            "role": "link",
+            "label": "conduit",
+            "rect": {
+              "x": 8,
+              "y": 667.03125,
+              "w": 58.171875,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n23",
+            "role": "button",
+            "label": "conduit",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 668.8000000000001,
+              "w": 58.31111111111111,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "role",
+          "severity": "error",
+          "message": "\"Thinkster\" is a link in the original and a button in the port",
+          "hint": "Match the semantic role (link) of the original.",
+          "ref": {
+            "id": "n31",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 689.03125,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n25",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 690.8444444444444,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n30",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 667.03125,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n22",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 668.8000000000001,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -12,6 +12,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { is } from './rwa-defects';
+
 /**
  * The original's stylesheet (demo.productionready.io/main.css, the Conduit theme) is gone: the host answers 404.
  * Next.js still imports it, so the app renders with the browser's own default styles: serif text, blue underlined
@@ -23,7 +25,10 @@ import {
 export const LINK = '#0000ee';
 /** `Noto Serif` is the Android `serif`; the capture browser is pointed at the same font (see the proof). */
 const base: TextStyle = { fontFamily: 'serif', fontSize: 16, lineHeight: 22, color: '#000' };
-const linkStyle: TextStyle = { color: LINK, textDecorationLine: 'underline' };
+const linkStyle: TextStyle = {
+  color: is('wrong-text-color') ? '#cc0000' : LINK,
+  textDecorationLine: 'underline',
+};
 
 /** Inside an `<a>`, every text is blue and underlined, block children included (the original's preview card). */
 const InLink = createContext(false);

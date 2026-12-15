@@ -7,6 +7,7 @@ import { useAuth } from '../../src/auth';
 import { ArticlePreview, Pagination } from '../../src/components/Article';
 import { A, H1, Li, P, Txt, Ul } from '../../src/html';
 import { useTranslations } from '../../src/i18n';
+import { is } from '../../src/rwa-defects';
 import type { ArticlesResp, TagItem } from '../../src/types';
 
 // app/(browse)/[locale]/(home)/page.tsx + FeedToggle + ArticleList + PopularTags
@@ -41,8 +42,20 @@ export default function Home() {
   if (!data || !tags) return null;
   return (
     <>
-      <H1 style={{ marginTop: 21.44 }}>conduit</H1>
-      <P style={{ marginTop: 21.44 }}>{t('description')}</P>
+      <H1
+        style={{
+          marginTop: is('shifted-block') ? 61.44 : 21.44,
+          fontSize: is('larger-type') ? 43 : 32,
+          lineHeight: is('larger-type') ? 59 : 43.6,
+        }}
+      >
+        conduit
+      </H1>
+      {is('missing-text') ? null : (
+        <P style={{ marginTop: 21.44 }}>
+          {is('changed-text') ? 'A place to share knowledge.' : t('description')}
+        </P>
+      )}
       <Ul style={{ marginTop: 16 }}>
         {/* The original renders the three <li> even when one is empty; an empty item still draws its bullet. */}
         <Li>
