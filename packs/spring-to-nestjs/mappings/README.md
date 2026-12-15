@@ -1,10 +1,8 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a parity run, a sample port, or an upstream doc.
-A mapping without evidence is a guess and does not belong here. List each mapping file below with its
-evidence. `rwa pack check` warns about a file with no evidence link, and the pack cannot be
-`verified` until every file has one.
+Every mapping in this pack points at evidence: a parity run, a sample port, or an upstream doc.
 
 | Mapping | What it covers | Evidence |
 |---|---|---|
-| [concepts.md](concepts.md) | TODO(pack): what the file covers | TODO(pack): link a parity run, a sample port or an upstream doc |
+| [concepts.md](concepts.md) | Spring Boot constructs and their NestJS 11 equivalents: security gate, token filter, Jackson and validation rules, error mapping, MyBatis SQL | [port](../../../examples/api-spring-to-nestjs/port), [report](../../../examples/api-spring-to-nestjs/results/parity-report.v0.json), [Spring Security reference](https://docs.spring.io/spring-security/reference/5.6/servlet/exploits/firewall.html) |
+| [behaviour-to-keep.md](behaviour-to-keep.md) | Quirks of the original that the port reproduces, with the request that showed each | [first run](https://github.com/farisbasha/rewrite-anything/actions/runs/49637033217), [proof run](RUN_URL) |

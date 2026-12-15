@@ -577,6 +577,196 @@
           "headers": {
             "Authorization": "Token {{ann}}"
           }
+        },
+        {
+          "id": "flow/40-register-dan",
+          "method": "POST",
+          "path": "/users",
+          "json": {
+            "user": {
+              "username": "dan_{{uid}}",
+              "email": "dan_{{uid}}@flow.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "dan",
+              "from": "body.user.token"
+            }
+          ]
+        },
+        {
+          "id": "flow/41-dan-follows-cat",
+          "method": "POST",
+          "path": "/profiles/cat_{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{dan}}"
+          }
+        },
+        {
+          "id": "flow/42-dan-feed-no-articles-in-page",
+          "method": "GET",
+          "path": "/articles/feed",
+          "headers": {
+            "Authorization": "Token {{dan}}"
+          }
+        },
+        {
+          "id": "flow/43-create-article-special-title",
+          "method": "POST",
+          "path": "/articles",
+          "json": {
+            "article": {
+              "title": "H\u00e9llo & w\u00f6rld\u2019s \u2018q\u2019 ? yes, 100%. {{uid}}",
+              "description": "special",
+              "body": "b",
+              "tagList": [
+                "dup",
+                "dup",
+                "x"
+              ]
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "captures": [
+            {
+              "var": "slug3",
+              "from": "body.article.slug"
+            }
+          ]
+        },
+        {
+          "id": "flow/44-get-special-article",
+          "method": "GET",
+          "path": "/articles/{{slug3}}"
+        },
+        {
+          "id": "flow/45-update-title-to-taken-slug",
+          "method": "PUT",
+          "path": "/articles/{{slug3}}",
+          "json": {
+            "article": {
+              "title": "Second, Flow? Article. {{uid}}"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/46-list-limit-1000",
+          "method": "GET",
+          "path": "/articles?limit=1000",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/47-list-limit-0-offset-negative",
+          "method": "GET",
+          "path": "/articles?limit=0&offset=-5",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/48-update-user-bad-email",
+          "method": "PUT",
+          "path": "/user",
+          "json": {
+            "user": {
+              "email": "not-an-email"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/49-update-user-taken-username",
+          "method": "PUT",
+          "path": "/user",
+          "json": {
+            "user": {
+              "username": "cat_{{uid}}"
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/50-update-user-empty-strings",
+          "method": "PUT",
+          "path": "/user",
+          "json": {
+            "user": {
+              "bio": "",
+              "image": "",
+              "username": ""
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "flow/51-register-text-plain",
+          "method": "POST",
+          "path": "/users",
+          "body": "{\"user\":{\"username\":\"x\",\"email\":\"x@x.com\",\"password\":\"p\"}}",
+          "headers": {
+            "Content-Type": "text/plain"
+          }
+        },
+        {
+          "id": "flow/52-register-charset-and-numeric-password",
+          "method": "POST",
+          "path": "/users",
+          "json": {
+            "user": {
+              "username": "eve_{{uid}}",
+              "email": "eve_{{uid}}@flow.test",
+              "password": 12345
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json;charset=UTF-8"
+          }
+        },
+        {
+          "id": "flow/53-options-users-anon",
+          "method": "OPTIONS",
+          "path": "/users"
+        },
+        {
+          "id": "flow/54-head-tags-anon",
+          "method": "HEAD",
+          "path": "/tags"
+        },
+        {
+          "id": "flow/55-tags-trailing-slash-anon",
+          "method": "GET",
+          "path": "/tags/"
+        },
+        {
+          "id": "flow/56-tags-trailing-slash-authed",
+          "method": "GET",
+          "path": "/tags/",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "flow/57-tags-wrong-case-authed",
+          "method": "GET",
+          "path": "/Tags",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
         }
       ]
     }
