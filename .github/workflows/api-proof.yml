@@ -78,11 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      matrix: ${{ steps.ports.outputs.matrix }}
       judge: ${{ steps.refs.outputs.judge }}
       port: ${{ steps.refs.outputs.port }}
       judge_sha: ${{ steps.sha.outputs.judge_sha }}
-      ports: ${{ steps.ports.outputs.ports }}
     steps:
       - id: refs
         env:
@@ -109,7 +108,7 @@ jobs:
       - id: ports
         env:
           MATRIX: ${{ steps.plan.outputs.matrix }}
-        run: echo "ports=$(node scripts/api-proof/meta.mjs trees port-src "$MATRIX")" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(node scripts/api-proof/meta.mjs trees port-src "$MATRIX")" >> "$GITHUB_OUTPUT"
 
   build-port:
     # Untrusted code builds here and nowhere else. Output: one image tarball.
@@ -191,7 +190,10 @@ jobs:
           REPORT="$RUNNER_TEMP/out/parity-report.v0.json"
           [ -f "$REPORT" ] || { echo "no report was written" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
           node dist/src/cli.js report validate "$REPORT"
-          node dist/src/cli.js ci check "$REPORT" --fail-on none --out "$RUNNER_TEMP/comment.md" || true
+          # Only the summary table is wanted here; the gate is verdict.mjs below with the proof's own failOn. The check row
+          # (always "fail-on none" in this call) is removed so the summary never says "ok" for a threshold that is not the gate.
+          node dist/src/cli.js ci check "$REPORT" --fail-on none --out "$RUNNER_TEMP/comment.md" > /dev/null || true
+          sed -i '/^| Check |/d' "$RUNNER_TEMP/comment.md"
           { echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})"; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
           node scripts/api-proof/verdict.mjs "$REPORT" "$RUNNER_TEMP/out/findings.json" "${FAIL_ON:-any}" || echo "failed=1" >> "$GITHUB_OUTPUT"
       - name: One automatic retry (scheduled kinds only; a pass on retry replaces the failed attempt)
@@ -215,14 +217,15 @@ jobs:
         env:
           KIND: ${{ inputs.kind || 'prove' }}
           JUDGE_SHA: ${{ needs.plan.outputs.judge_sha }}
-          PORT_META: ${{ toJSON(fromJSON(needs.plan.outputs.ports)[matrix.proof.id]) }}
+          PORT_SHA: ${{ matrix.proof.portSha }}
+          PORT_TREE: ${{ matrix.proof.portTree }}
           PROOF_DIR: ${{ matrix.proof.dir }}
           IMAGE: ${{ matrix.proof.newImage }}
           PR: ${{ inputs.pr }}
         run: |
           node scripts/api-proof/meta.mjs write --proof "$PROOF_DIR" --out "$RUNNER_TEMP/out" --kind "$KIND" \
-            --judge-sha "$JUDGE_SHA" --port-sha "$(echo "$PORT_META" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).sha')" \
-            --port-tree "$(echo "$PORT_META" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).tree')" --image "$IMAGE" --pr "$PR"
+            --judge-sha "$JUDGE_SHA" --port-sha "$PORT_SHA" \
+            --port-tree "$PORT_TREE" --image "$IMAGE" --pr "$PR"
       - name: Compare with the committed report
         if: always()
         run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/parity-report.v0.json" "$RUNNER_TEMP/out/parity-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}

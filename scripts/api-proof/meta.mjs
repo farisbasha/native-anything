@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Metadata of an API proof run, for the proof ledger (docs/proof-ledger.md).
 //   meta.mjs trees <port-checkout> '<matrix json>'
-//       prints {"<id>": {"sha": "<port commit>", "tree": "<git tree of the port folder>"}}; runs git only, never port code
+//       prints the matrix with portSha and portTree added to each item; runs git only, never port code
 //   meta.mjs write --proof <dir> --out <dir> --kind prove|repro|fresh --judge-sha <sha> [--port-sha <sha>] [--port-tree <hash>] [--pr <number>] [--image <name>]
 //       writes <out>/proof-meta.json next to the report. The publish workflow treats it as data and recomputes the verdict.
 // Stack versions come from `stack` in proof.json: { id, version, probe? }. A probe is a shell command run inside the
@@ -13,12 +13,13 @@ import path from 'node:path';
 const [cmd, ...rest] = process.argv.slice(2);
 
 function trees(portDir, matrixJson) {
-  const out = {};
+  // Returns the matrix with portSha and portTree added to every item (one flat JSON array: nothing is indexed by id in expressions).
+  const out = [];
   const git = (...a) => spawnSync('git', ['-C', portDir, ...a], { encoding: 'utf8' });
   const sha = git('rev-parse', 'HEAD').stdout.trim();
   for (const p of JSON.parse(matrixJson)) {
     const t = git('rev-parse', `HEAD:${p.dir}/${p.portDir}`);
-    out[p.id] = { sha, tree: t.status === 0 ? t.stdout.trim() : '' };
+    out.push({ ...p, portSha: sha, portTree: t.status === 0 ? t.stdout.trim() : '' });
   }
   return out;
 }
