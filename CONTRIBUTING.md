@@ -25,7 +25,7 @@ npm run lint        # biome
 npm run typecheck   # tsc --noEmit
 npm test            # builds, then runs node --test
 node dist/src/cli.js pack check --all      # every pack in packs/
-node dist/src/cli.js pack catalog --check  # PACKS.md is up to date
+node dist/src/cli.js pack catalog > /dev/null  # the catalog builds (generated, not committed)
 ```
 
 Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
@@ -53,7 +53,7 @@ app that the project owns. If your pack needs a build script or a seed hook, dec
 
 Maintainers and co-reviewers tick these before merging:
 
-- [ ] `rwa pack check --all` and `rwa pack catalog --check` are green in CI.
+- [ ] `rwa pack check --all` is green in CI and the catalog builds.
 - [ ] I read `SKILL.md`, `AGENTS.md` and every command in `pack.yaml` `commands`: nothing asks an agent to download and run unknown code, read secrets, or touch files outside the project.
 - [ ] Every mapping has evidence I opened (a parity run, a sample port or an upstream doc).
 - [ ] The sample licence is permissive and matches the licence file kept in the pack's `examples/` folder; no third-party logos or private screenshots.
@@ -74,7 +74,7 @@ listed in [PACKS.md](PACKS.md).
 | `packs/` | Community packs. `packs/expo-to-swiftui/` is the gold pack to copy. |
 | `templates/` | What `rwa new pack` and `rwa new profile` copy. |
 | `docs/packs/` | Pack style guide and the step-by-step guide. |
-| `PACKS.md` | Generated catalog (`rwa pack catalog`). Do not edit by hand. |
+| `PACKS.md` | Short page about packs. The catalog itself is generated (`rwa pack catalog`), never committed. |
 | `examples/streakly-swiftui/` | Sample port with its parity results. |
 | `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |
 

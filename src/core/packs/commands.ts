@@ -83,7 +83,7 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       return packCatalog(flags);
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json]\n       rwa pack catalog [--out PACKS.md] [--check]',
+        'usage: rwa pack check [path|--all] [--strict] [--json]\n       rwa pack catalog [--out <file>] [--check]',
       );
   }
 }
@@ -132,7 +132,10 @@ export function newCommand(rest: string[], flags: NewFlags): number {
   );
 }
 
-/** `rwa pack catalog`: writes PACKS.md (or checks it is up to date with --check). `--json` prints the index. */
+/**
+ * `rwa pack catalog`: prints the catalog (Markdown) to stdout; `--out <file>` writes it; `--check` (with `--out`) verifies a
+ * committed copy is current. `--json` prints the index. The catalog is generated, not committed to the repository.
+ */
 export function packCatalog(flags: PackFlags, cwd = process.cwd()): number {
   const root = findPacksRoot(cwd);
   if (!root) throw new Error('no packs/ folder found: run from the repository root');
@@ -141,15 +144,22 @@ export function packCatalog(flags: PackFlags, cwd = process.cwd()): number {
     process.stdout.write(renderIndex(entries));
     return 0;
   }
-  const out = path.resolve(cwd, flags.out ?? path.join(root, 'PACKS.md'));
   const text = renderCatalog(entries);
+  if (!flags.out) {
+    if (flags.check) throw new Error('--check needs --out <file> (the committed copy to compare with)');
+    process.stdout.write(text);
+    return 0;
+  }
+  const out = path.resolve(cwd, flags.out);
   if (flags.check) {
     const have = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
     if (have === text) {
       console.log(`${c.green('up to date')} ${path.relative(cwd, out)}`);
       return 0;
     }
-    console.error(c.red(`${path.relative(cwd, out)} is out of date: run \`rwa pack catalog\` and commit it`));
+    console.error(
+      c.red(`${path.relative(cwd, out)} is out of date: run \`rwa pack catalog --out <file>\` and commit it`),
+    );
     return 1;
   }
   fs.writeFileSync(out, text);

@@ -19,7 +19,7 @@ experimental and not in the npm package).
 - `src/mcp/`: the MCP server (`rwa mcp`): `protocol.ts` (JSON-RPC over stdio, zero deps), `tools.ts`, `summary.ts`, `packs.ts`, `exec.ts` (long runs spawn the CLI). `npm run smoke:mcp` is the scripted check.
 - `src/agents/`: `rwa init` (writes agent files into a user's project) and `rwa agents sync` (generates `plugins/rewrite-anything`, `.claude-plugin/marketplace.json`, `llms-full.txt`). Templates in `templates/agents/`. After changing a template, a pack's SKILL.md, `llms.txt` or `docs/agents.md` run `node dist/src/cli.js agents sync`; CI checks it is current.
 - `src/core/packs/`: pack tools (`check.ts` status ladder + lint, `catalog.ts`, `scaffold.ts`). `templates/` holds what the scaffolders copy.
-- `packs/expo-to-swiftui/`: the gold pack (pack.yaml, SKILL.md, mappings, checklists, snippets). `PACKS.md` is generated: `rwa pack catalog`.
+- `packs/expo-to-swiftui/`: the gold pack (pack.yaml, SKILL.md, mappings, checklists, snippets). The pack catalog is generated, never committed: `rwa pack catalog`. `PACKS.md` is a short hand-written page.
 - `docs/packs/`: STYLE.md and WRITING-A-PACK.md for contributors.
 - `examples/streakly-swiftui/`: the sample port, its parity board and `parity-report.v0.json`.
 - `test/`: unit tests (`node:test`), fixtures for the inventory scanner.
@@ -31,7 +31,7 @@ npm ci
 npm run lint        # biome
 npm run typecheck   # tsc --noEmit
 npm test            # builds, then node --test
-node dist/src/cli.js pack check --all && node dist/src/cli.js pack catalog --check
+node dist/src/cli.js pack check --all && node dist/src/cli.js pack catalog > /dev/null
 ```
 
 Unit tests run on any OS. Simulator features need macOS, Xcode, an iOS runtime and Maestro.

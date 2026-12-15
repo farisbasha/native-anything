@@ -10,7 +10,7 @@ else, and tells you what to fix. Nothing in your pack is ever executed by the pr
 
 ## 1. Check the pair is not taken
 
-Look at [PACKS.md](../../PACKS.md) and the open issues labelled `pack:new`. If someone has the pair,
+Look at [PACKS.md](../../PACKS.md), the folders in [packs/](../../packs) and the open issues labelled `pack:new`. If someone has the pair,
 offer to co-maintain. If you only want one, open a "Request a migration" issue.
 
 ## 2. Scaffold
@@ -84,11 +84,11 @@ run link (`proof.ci_run`, `reproduced_in_ci: true`). Until then the checker coun
 
 ```sh
 node dist/src/cli.js pack check --all
-node dist/src/cli.js pack catalog        # rewrites PACKS.md: commit it
+node dist/src/cli.js pack catalog        # prints the catalog (generated, never committed)
 npm run lint && npm test
 ```
 
-Fill in the pull request template. CI runs the same checks plus the catalog check. A maintainer
+Fill in the pull request template. CI runs the same checks and builds the catalog. A maintainer
 reads every file in the pack, because a skill instructs an agent that runs on someone's machine.
 The review list is in [CONTRIBUTING.md](../../CONTRIBUTING.md#reviewing-a-pack).
 

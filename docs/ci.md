@@ -6,7 +6,7 @@ Three tiers, plus the GitHub Action other projects use to put a parity report on
 
 | Tier | Workflow | Runs | What it checks |
 |---|---|---|---|
-| 1 | `.github/workflows/ci.yml` | every push and pull request | build, lint, typecheck, unit tests, committed reports validate (schema v0), judge self-test is current, waiver audit, every pack (`pack check`, `--strict` for verified and stable packs), `PACKS.md`, npm package contents, committed badges are current, the Action itself (dogfood, below) |
+| 1 | `.github/workflows/ci.yml` | every push and pull request | build, lint, typecheck, unit tests, committed reports validate (schema v0), judge self-test is current, waiver audit, every pack (`pack check`, `--strict` for verified and stable packs), the pack catalog builds, npm package contents, committed badges are current, the Action itself (dogfood, below) |
 | 2 | `.github/workflows/proofs.yml` | when `packs/`, an example proof, the schema or the badges change | `scripts/check-proofs.mjs`: every proof report a pack points at validates and its board exists; a pack that claims `reproduced_in_ci` names a green run of this repository; verified and stable packs pass `--strict` |
 | 3 | `.github/workflows/version-ci.yml` | monthly, and on demand | newest Expo, React Native, Xcode and Compose versions: assess and build smoke; opens (or updates) one issue when something breaks. See [Monthly version CI](#monthly-version-ci) |
 

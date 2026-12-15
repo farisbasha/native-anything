@@ -27,13 +27,11 @@ function makeRoot(name: string, claim: (m: Manifest) => void = verified): string
 }
 
 describe('catalog', () => {
-  it('PACKS.md in the repository is up to date', () => {
-    const want = renderCatalog(buildCatalog(repo));
-    assert.equal(
-      fs.readFileSync(path.join(repo, 'PACKS.md'), 'utf8'),
-      want,
-      'run `rwa pack catalog` and commit PACKS.md',
-    );
+  it('the catalog builds for the repository packs; PACKS.md is a short page, not a generated table', () => {
+    const text = renderCatalog(buildCatalog(repo));
+    for (const d of fs.readdirSync(path.join(repo, 'packs'))) assert.match(text, new RegExp(`\\[${d}\\]`));
+    const page = fs.readFileSync(path.join(repo, 'PACKS.md'), 'utf8');
+    assert.ok(!page.includes('| Pack | Mode |'), 'PACKS.md must not carry the generated table');
   });
 
   it('renders a sorted, deterministic table with status, maintainers, versions and proof', () => {
@@ -81,11 +79,11 @@ describe('catalog', () => {
     console.log = () => {};
     console.error = () => {};
     try {
-      assert.equal(packCatalog({ check: true }, root), 1, 'missing file counts as stale');
-      assert.equal(packCatalog({}, root), 0);
-      assert.equal(packCatalog({ check: true }, root), 0);
-      fs.appendFileSync(path.join(root, 'PACKS.md'), 'x\n');
-      assert.equal(packCatalog({ check: true }, root), 1);
+      assert.equal(packCatalog({ check: true, out: 'CAT.md' }, root), 1, 'missing file counts as stale');
+      assert.equal(packCatalog({ out: 'CAT.md' }, root), 0);
+      assert.equal(packCatalog({ check: true, out: 'CAT.md' }, root), 0);
+      fs.appendFileSync(path.join(root, 'CAT.md'), 'x\n');
+      assert.equal(packCatalog({ check: true, out: 'CAT.md' }, root), 1);
     } finally {
       console.log = log;
       console.error = err;

@@ -66,7 +66,7 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   range per target and the packs that exist. `--json`, `--md` and `--svg card.svg` for sharing. Rough
   estimates, never a promise; effort is only estimated for Expo/React Native and React web.
 - **A pack kit** so anyone can add a migration: `rwa new pack <from>-to-<to>`, `rwa pack check`, a style guide
-  and a generated catalog ([PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
+  and a generated catalog (`rwa pack catalog`; see [PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
 - **A report format, v0**: `rwa report validate <file>` checks a parity report against the
   [JSON Schema](src/core/schema/parity-report.v0.json).
 - **A CLI**: `rewrite-anything`, short alias `rwa`; the old `nativeany` command still works, and

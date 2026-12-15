@@ -91,8 +91,8 @@ Usage
   rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
                                           write a parity badge (SVG + shields.io endpoint JSON)
   rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
-  rwa pack catalog [--out PACKS.md] [--check]
-                                          write PACKS.md (or check it is up to date)
+  rwa pack catalog [--out <file>] [--check]
+                                          print the pack catalog (Markdown), or write it to --out
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
                                           scaffold a community pack in packs/
   rwa new profile <framework> [--mode app|api]
