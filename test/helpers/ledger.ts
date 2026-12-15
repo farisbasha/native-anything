@@ -24,6 +24,8 @@ export interface EntryOptions {
   /** The report text to store (default: the Streakly gold report, a passing one). */
   report?: string;
   portTree?: string;
+  stack?: { id: string; version: string }[];
+  waivers?: number;
   /** Corrupt the stored report after hashing. */
   tamper?: boolean;
 }
@@ -56,7 +58,8 @@ export function writeEntry(root: string, o: EntryOptions = {}): string {
       verdict: parsed.summary?.verdict ?? 'pass',
       generated: parsed.generated,
     },
-    stack: [],
+    stack: o.stack ?? [],
+    waivers: o.waivers,
     provenance: o.provenance ?? 'attested',
     ...((o.provenance ?? 'attested') === 'attested'
       ? { attestation: { repo: LEDGER_REPO, subjectDigest: `sha256:${sha256(raw)}` } }

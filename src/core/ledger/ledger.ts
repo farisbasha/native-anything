@@ -66,8 +66,16 @@ export interface LedgerEntry {
   counts: boolean;
 }
 
+/** Markers the scheduled sweep writes next to a pack's entries: `<pack>/unmaintained.json`, `<pack>/archived.json`. */
+export interface Marker {
+  since: string;
+  issue?: number;
+}
+
 export interface Ledger {
   root?: string;
+  /** Pack id to markers (`unmaintained`, `archived`). */
+  markers: Record<string, { unmaintained?: Marker; archived?: Marker }>;
   entries: LedgerEntry[];
   /** Folders that looked like entries but were unreadable, with the reason. */
   skipped: { key: string; reason: string }[];
@@ -77,7 +85,12 @@ export interface Ledger {
 
 export const sha256 = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
 
-export function makeLedger(entries: LedgerEntry[], root?: string, skipped: Ledger['skipped'] = []): Ledger {
+export function makeLedger(
+  entries: LedgerEntry[],
+  root?: string,
+  skipped: Ledger['skipped'] = [],
+  markers: Ledger['markers'] = {},
+): Ledger {
   const sorted = [...entries].sort((a, b) =>
     b.meta.recorded === a.meta.recorded
       ? b.key.localeCompare(a.key)
@@ -85,6 +98,7 @@ export function makeLedger(entries: LedgerEntry[], root?: string, skipped: Ledge
   );
   return {
     root,
+    markers,
     entries: sorted,
     skipped,
     forPack: (id) => sorted.filter((e) => e.meta.pack === id),
@@ -156,9 +170,21 @@ export function loadLedger(root: string): Ledger {
   const dir = path.resolve(root);
   const entries: LedgerEntry[] = [];
   const skipped: Ledger['skipped'] = [];
+  const markers: Ledger['markers'] = {};
   if (!fs.existsSync(dir)) return makeLedger([], dir);
   for (const pack of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!pack.isDirectory() || pack.name.startsWith('.')) continue;
+    for (const k of ['unmaintained', 'archived'] as const) {
+      const f = path.join(dir, pack.name, `${k}.json`);
+      if (!fs.existsSync(f)) continue;
+      try {
+        const m = JSON.parse(fs.readFileSync(f, 'utf8')) as Marker;
+        if (typeof m.since === 'string' && !Number.isNaN(Date.parse(m.since)))
+          (markers[pack.name] ??= {})[k] = m;
+      } catch {
+        skipped.push({ key: `${pack.name}/${k}.json`, reason: 'not JSON' });
+      }
+    }
     for (const f of fs.readdirSync(path.join(dir, pack.name), { withFileTypes: true })) {
       if (!f.isDirectory()) continue;
       const r = readEntry(dir, pack.name, f.name);
@@ -166,7 +192,7 @@ export function loadLedger(root: string): Ledger {
       else entries.push(r);
     }
   }
-  return makeLedger(entries, dir, skipped);
+  return makeLedger(entries, dir, skipped, markers);
 }
 
 /** `--ledger <dir>`, then `RWA_LEDGER`, then `<root>/proofs` when it exists. */

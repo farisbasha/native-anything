@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import type { Freshness } from '../ledger/freshness.js';
 import { type Ledger, loadLedgerFor } from '../ledger/ledger.js';
 import { checkPack, isShipped, type PackCheckResult } from './check.js';
 import { listPackDirs, type PackMode, type PackSide, type PackStatus } from './manifest.js';
@@ -29,6 +30,9 @@ export interface CatalogEntry {
   ciRun?: string;
   /** `attested` (written by the publish workflow) or `migrated` (seeded from the old typed fields), from the ledger entry. */
   provenance?: string;
+  /** Date of the proof the status rests on (YYYY-MM-DD). */
+  provenOn?: string;
+  freshness?: Freshness;
   demotions: string[];
 }
 
@@ -65,6 +69,8 @@ function entryOf(root: string, r: PackCheckResult): CatalogEntry {
     reproducedInCi: !!r.proof,
     ciRun: r.proof?.run,
     provenance: r.proof?.provenance,
+    provenOn: r.proof?.recorded.slice(0, 10),
+    freshness: r.freshness,
     demotions: r.demotions,
   };
 }
@@ -80,7 +86,48 @@ export function buildCatalog(root: string, opts: CatalogOptions = {}): CatalogEn
 const cell = (s: string): string => s.replace(/\|/g, '\\|');
 const side = (s: PackSide): string => `${s.framework}: ${s.tested_versions.join(', ')}`;
 
-/** The pack catalog (Markdown). Generated on demand, never committed. Deterministic: no dates, no absolute paths. */
+const rate = (e: CatalogEntry): string => {
+  const f = e.freshness;
+  if (!f?.items) return 'no proof yet';
+  const flaky = f.flaky.length ? `, ${f.flaky.length} flaky item${f.flaky.length === 1 ? '' : 's'}` : '';
+  return `${f.items.passed}/${f.items.total} items pass, last ${f.items.runs} run${f.items.runs === 1 ? '' : 's'}${flaky}`;
+};
+
+/**
+ * Per pack: the stack versions of the latest proof with its date against the newest versions the monthly fresh run saw,
+ * the waiver count and the pass rate. One green badge over an old proof is how the claim would quietly stop being true.
+ */
+export function renderMatrix(entries: CatalogEntry[]): string {
+  const rows: string[] = [];
+  for (const e of entries) {
+    const f = e.freshness;
+    if (!f || f.matrix.length === 0) continue;
+    for (const [i, r] of f.matrix.entries()) {
+      const cur = r.current
+        ? `${r.current} (${r.currentOn}, ${r.currentResult === 'pass' ? 'passes' : 'does not pass'})`
+        : 'not checked yet';
+      rows.push(
+        `| ${i === 0 ? `[${e.id}](${e.path})` : ''} | ${cell(r.id)} | ${cell(r.proven)} | ${r.provenOn} | ${cell(cur)} | ${
+          i === 0 ? `${f.waivers ?? 0} | ${rate(e)} | ${cell(f.notes.join('; ') || 'none')}` : ' |  | '
+        } |`,
+      );
+    }
+  }
+  if (rows.length === 0) return '';
+  return `
+## Version matrix
+
+What each proof ran on, against the newest versions the monthly fresh run found. \`stale\` means the proof is older than
+120 days or the newest versions fail; \`demoted\` means the latest scheduled proof did not pass; \`unmaintained\` means no
+maintainer answered the failure issue for 60 days. Dates come from the [proof ledger](docs/proof-ledger.md).
+
+| Pack | Stack | Proven on | Proof date | Newest seen | Waivers | Pass rate | Flags |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+${rows.join('\n')}
+`;
+}
+
+/** The pack catalog (Markdown). Generated on demand, never committed. Deterministic for a given ledger: dates appear only in the version matrix, never absolute paths. */
 export function renderCatalog(entries: CatalogEntry[]): string {
   const rows = entries.map((e) => {
     const status = [e.status, ...e.flags].join(', ');
@@ -106,7 +153,7 @@ computed from the proof ledger by \`rwa pack check\`, never typed into a pack (s
 | Pack | Mode | Status | Maintainers | Tested versions | Proof |
 | --- | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
-
+${renderMatrix(entries)}
 Want one that is not here? Ask in [Discussions](${REPO_URL}/discussions/new?category=migration-requests)
 or [write the pack](docs/packs/WRITING-A-PACK.md).
 `;
@@ -119,7 +166,7 @@ export function renderIndex(entries: CatalogEntry[]): string {
     title: e.title,
     mode: e.mode,
     status: e.status,
-    shipped: isShipped(e.status),
+    shipped: isShipped(e.status) && !e.flags.includes('archived'),
     from: e.from,
     to: e.to,
     maintainers: e.maintainers,
@@ -152,7 +199,7 @@ export function stagePacks(
   const shipped: string[] = [];
   const skipped: string[] = [];
   for (const e of entries) {
-    if (isShipped(e.status)) {
+    if (isShipped(e.status) && !e.flags.includes('archived')) {
       fs.cpSync(path.join(root, e.path), path.join(outDir, e.id), { recursive: true });
       shipped.push(e.id);
     } else skipped.push(e.id);

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
+import { type Freshness, freshness } from '../ledger/freshness.js';
 import type { Ledger } from '../ledger/ledger.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
@@ -26,8 +27,10 @@ export interface PackCheckResult {
   effective?: PackStatus;
   /** Why the pack is not higher on the ladder. */
   demotions: string[];
-  /** Orthogonal flags: `port-changed` (the checked-out port differs from the proven one). */
+  /** Orthogonal flags: `port-changed`, `stale`, `demoted`, `unmaintained`, `archived`. */
   flags: string[];
+  /** Version matrix, flakiness and notes behind the flags. */
+  freshness?: Freshness;
   /** The ledger entry the status rests on. */
   proof?: { entry: string; kind: string; provenance: string; run: string; recorded: string; streak: number };
   findings: Finding[];
@@ -435,6 +438,9 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
   if (gaps.length === 0) effective = ladder.stable ? 'stable' : 'verified';
   result.demotions = gaps.length ? gaps : effective === 'verified' ? ladder.stableGaps : [];
   if (ps.portChanged) result.flags.push('port-changed');
+  const fr = freshness(opts.ledger, m.id, now);
+  result.flags.push(...fr.flags);
+  result.freshness = fr;
   if (ps.entry)
     result.proof = {
       entry: ps.entry.key,

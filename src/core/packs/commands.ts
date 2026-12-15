@@ -49,7 +49,8 @@ export function formatResult(r: PackCheckResult, cwd = process.cwd()): string {
     (f) =>
       `  ${f.level === 'error' ? c.red('error') : c.yellow('warn ')} ${f.file ? `${f.file}: ` : ''}${f.message}`,
   );
-  return [head, ...lines].join('\n');
+  const notes = (r.freshness?.notes ?? []).map((n) => `  ${c.yellow('flag ')} ${n}`);
+  return [head, ...lines, ...notes].join('\n');
 }
 
 /** `rwa pack check [path|--all]`. Exit 1 on any error; with --strict also on warnings (including demotion). */

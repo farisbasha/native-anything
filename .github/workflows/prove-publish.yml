@@ -10,6 +10,10 @@ on:
   workflow_run:
     workflows: ['API proof (hosted)', 'Proof schedule']
     types: [completed]
+  # Weekly sweep of the quiet-time markers (unmaintained after 60 days, archived after 180) next to the entries.
+  schedule:
+    - cron: '31 5 * * 3'
+  workflow_dispatch:
 
 permissions: {}
 
@@ -20,6 +24,7 @@ concurrency:
 jobs:
   publish:
     if: >-
+      github.event_name == 'workflow_run' &&
       github.event.workflow_run.repository.full_name == github.repository &&
       (github.event.workflow_run.event == 'workflow_dispatch' || github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
@@ -30,6 +35,7 @@ jobs:
       id-token: write
       attestations: write
       pull-requests: write
+      issues: write
     env:
       RUN_ID: ${{ github.event.workflow_run.id }}
       RUN_URL: ${{ github.event.workflow_run.html_url }}
@@ -99,3 +105,38 @@ jobs:
               gh pr comment "$pr" --body "Proof ledger: **${pack}** ${kind} proof **${result}** ([run](${RUN_URL})). The report is in the ledger with an attestation: \`gh attestation verify report.json --repo ${GITHUB_REPOSITORY}\`." || true
             fi
           done < "$RUNNER_TEMP/added.jsonl"
+      - name: Failure issue for scheduled runs (one per pack, closed when a proof passes again)
+        if: github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch'
+        run: node scripts/proof-issues.mjs report "$RUNNER_TEMP/added.jsonl" --packs packs
+
+  sweep:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Check out the ledger branch
+        run: |
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git config --local http.https://github.com/.extraheader "$AUTH"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin proofs:refs/remotes/origin/proofs
+          git worktree add -B proofs "$RUNNER_TEMP/ledger" origin/proofs
+      - name: Write or remove the unmaintained and archived markers
+        run: node scripts/proof-issues.mjs sweep --ledger "$RUNNER_TEMP/ledger" --packs packs
+      - name: Commit and push when something changed
+        working-directory: ${{ runner.temp }}/ledger
+        run: |
+          git add -A
+          git diff --cached --quiet && { echo "no marker changes"; exit 0; }
+          git commit -q -m "proof: sweep markers"
+          for i in 1 2 3; do git push origin HEAD:refs/heads/proofs && break; git pull --rebase origin proofs; done

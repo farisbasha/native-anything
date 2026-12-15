@@ -68,7 +68,7 @@ export function proofStatus(
     );
   const errs = validateParityReport(latest.report as never);
   if (errs.length) st.reasons.push(`the latest report is not a valid parity report: ${errs[0]}`);
-  const t = Date.parse(latest.meta.report.generated ?? latest.meta.recorded);
+  const t = Date.parse(latest.meta.recorded);
   if (!Number.isNaN(t)) st.ageDays = (now.getTime() - t) / day;
   if (portTree && latest.meta.port.tree && portTree !== latest.meta.port.tree) st.portChanged = true;
   return st;

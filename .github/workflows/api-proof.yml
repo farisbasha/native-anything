@@ -194,6 +194,22 @@ jobs:
           node dist/src/cli.js ci check "$REPORT" --fail-on none --out "$RUNNER_TEMP/comment.md" || true
           { echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})"; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
           node scripts/api-proof/verdict.mjs "$REPORT" "$RUNNER_TEMP/out/findings.json" "${FAIL_ON:-any}" || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: One automatic retry (scheduled kinds only; a pass on retry replaces the failed attempt)
+        id: retry
+        if: always() && steps.verdict.outputs.failed == '1' && (inputs.kind == 'repro' || inputs.kind == 'fresh')
+        env:
+          FAIL_ON_PROOF: ${{ matrix.proof.failOn }}
+          PROOF_DIR: ${{ matrix.proof.dir }}
+          EXTRA_ARGS: ${{ inputs.extra_args }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out-first" && cp -r "$RUNNER_TEMP/out/." "$RUNNER_TEMP/out-first/"
+          SKIP_BUILD_NEW=1 scripts/api-proof/run.sh "$PROOF_DIR" "$RUNNER_TEMP/out-retry" $EXTRA_ARGS || true
+          if node scripts/api-proof/verdict.mjs "$RUNNER_TEMP/out-retry/parity-report.v0.json" "$RUNNER_TEMP/out-retry/findings.json" "${FAIL_ON_PROOF:-any}"; then
+            echo "recovered=1" >> "$GITHUB_OUTPUT"
+            cp -r "$RUNNER_TEMP/out-retry/." "$RUNNER_TEMP/out/"
+            mkdir -p "$RUNNER_TEMP/out/first-attempt" && cp -r "$RUNNER_TEMP/out-first/." "$RUNNER_TEMP/out/first-attempt/"
+            echo "the retry passed: the first attempt is kept in the artifact (first-attempt/)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Proof metadata for the ledger (data only, the publish workflow recomputes the verdict)
         if: always()
         env:
@@ -217,5 +233,5 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
       - name: Fail on the verdict
-        if: steps.verdict.outputs.failed == '1'
+        if: steps.verdict.outputs.failed == '1' && steps.retry.outputs.recovered != '1'
         run: exit 2
