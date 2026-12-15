@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **API proofs on hosted runners** (`.github/workflows/api-proof.yml`, `scripts/api-proof/`, `docs/api-proofs.md`): any
+  `examples/*/proof.json` is reproduced on a GitHub-hosted ubuntu runner with Docker. The port is built in an
+  unprivileged job (no token) from `port_ref`; the judge job checks out `judge_ref` only, builds the original from its
+  pinned commit, loads the port image and runs `rwa parity api`; the board, report, exchanges and both sides' logs are
+  uploaded as an artifact. A new proof folder needs no workflow edit; `scripts/api-proof/check.mjs` (tier 1) checks its
+  shape. This is how an API pack reaches `verified` (a green run named in `proof.ci_run`).
+- **`express-to-fastify` pack, verified** and its example (`examples/api-express-to-fastify`): the RealWorld backend as
+  Express 5 + Sequelize + Postgres and as a Fastify 5 port. 436 of 436 items pass in a hosted CI run (noise floor 0 of
+  419; one visible waiver for 22 requests the original itself cannot serve). First run 357 of 385 with 6 low findings,
+  one cause (Fastify's built-in text/plain parser).
+
 - **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
   updates one sticky pull request comment per report (summary table, worst findings with fix hints, board link),
   uploads the HTML board as an artifact, sets a commit status and fails at `fail-on` (high, medium, any, none).

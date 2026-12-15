@@ -12,6 +12,7 @@ const BADGES = [
   ['examples/streakly-compose/parity/parity-report.v0.json', 'parity-android', 'parity android'],
   ['examples/api-realworld/results/gin-vs-express/parity-report.v0.json', 'api-gin-vs-express', 'api parity'],
   ['examples/api-realworld/results/gin-vs-flask/parity-report.v0.json', 'api-gin-vs-flask', 'api parity'],
+  ['examples/api-express-to-fastify/results/parity-report.v0.json', 'api-express-to-fastify', 'api parity'],
 ];
 const check = process.argv.includes('--check');
 const out = check ? fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-badges-')) : path.join(root, 'docs/badges');

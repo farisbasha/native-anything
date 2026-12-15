@@ -23,6 +23,7 @@
   <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
   <a href="examples/streakly-compose"><img src="docs/badges/parity-android.svg" alt="parity android: 0/5"></a>
   <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="api parity: 42/385"></a>
+  <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="api parity express to fastify: 436/436"></a>
 </p>
 
 <p align="center">
@@ -127,7 +128,9 @@ mapping, the side-effect sinks and the agent-loop report are the point. OLD is r
 
 Proven so far: three MIT RealWorld backends (Gin, Express, Flask) in Docker, two pairs, see
 [examples/api-realworld](examples/api-realworld) (it found Gin's soft-deleted rows behind identical `204`s, invalid
-users stored by Express and Flask, Flask leaking emails, Express 500s). Not proven: other stacks, MySQL against a
+users stored by Express and Flask, Flask leaking emails, Express 500s). One pair is **reproduced in this repository's
+CI** on a hosted runner: [Express to Fastify](examples/api-express-to-fastify), 436 of 436 items pass (workflow
+`API proof (hosted)`, design in [docs/api-proofs.md](docs/api-proofs.md)). Not proven: other stacks, MySQL against a
 real server, side-effect capture against a real app (unit-tested only). Details and limits:
 [docs/api-mode.md](docs/api-mode.md).
 
@@ -157,7 +160,7 @@ FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how
 | Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor on live captures not measured yet |
 | Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, no screen at parity yet; emulator and CI not done |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
-| API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker (see above) |
+| API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker; Express to Fastify reproduced in hosted CI (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
 | MCP server, GitHub Action with PR report | in review (open pull requests), not released |
 
