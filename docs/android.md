@@ -60,6 +60,13 @@ under a transparent-modal page is dropped when an earlier (front-most) full-scre
 (heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
 from `dumpsys window`.
 
+## Emulator and CI
+
+The same driver runs on an Android emulator. `.github/workflows/android-proof.yml` boots an API 34 x86_64 emulator on a hosted runner, builds
+the apps for x86_64, runs `rwa parity` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
+Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
+apart. Flutter apps: [docs/flutter.md](flutter.md).
+
 ## Known limits
 
 - The status-bar demo mode (`sysui_demo_allowed`, the `com.android.systemui.demo` broadcasts) is best effort:

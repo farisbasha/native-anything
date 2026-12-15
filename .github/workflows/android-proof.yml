@@ -79,7 +79,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Flutter SDK (pinned tag, cloned; no third-party action)
-        if: ${{ inputs.flutter != false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.flutter }}
         run: |
           git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$HOME/flutter"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"

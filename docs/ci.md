@@ -84,3 +84,37 @@ When any job fails, the `report` job opens one issue labelled `version-ci` (or c
 link. It is a smoke test of the toolchain, not a parity run: it builds and reads, it does not compare screens.
 A red run can also mean a new release needs a newer Gradle wrapper or SDK than the example pins; that is the signal
 the example needs a bump.
+
+## Reproducing an Android proof on a hosted emulator
+
+`.github/workflows/android-proof.yml` (manual, `workflow_dispatch`; also runs on pull requests that change it) runs the Android
+driver on a GitHub-hosted `ubuntu-latest` runner with KVM, so an Android proof can be reproduced without a phone. It is modelled on
+`ios-proof.yml`, is `continue-on-error` while the results are being understood, and uses only GitHub-owned, SHA-pinned actions
+(the emulator is booted by `scripts/android-emulator.sh` from the SDK on the runner; Flutter is cloned at a pinned tag).
+
+```sh
+gh workflow run android-proof.yml \
+  -f config=examples/streakly-flutter/rewrite-anything.config.json \
+  -f to_framework=flutter -f noise_floor=true \
+  -f structural=examples/streakly-flutter/gate/capture-structural.mjs
+gh run download <run-id> -n android-proof -D out/        # board, parity-report.v0.json, structural report
+```
+
+| Input | Meaning |
+|---|---|
+| `config` | Config in the repo; screens and apps come from it (`device` is overridden to the emulator) |
+| `screens` | Space-separated screen names, empty for all |
+| `appearance` | `light` or `dark` (overrides the config) |
+| `noise_floor`, `captures` | Also measure the original against itself first |
+| `from_framework`, `to_framework` | Recorded in the report |
+| `original` | `build` (the pinned Streakly commit, built for x86_64, debuggable) or `run:<run-id>:<artifact>` (an APK from another run) |
+| `flutter` | Install the Flutter SDK (default on) |
+| `native_build` | Command that builds the port for x86_64; empty uses the config's `native.build` (Flutter builds read `FLUTTER_TARGET_PLATFORM=android-x64`) |
+| `structural` | A script that writes `original/`, `original-b/`, `flutter/`, `flutter-b/` element trees; the job then runs `rwa web compare` with the noise runs |
+| `extra_args` | Appended to `rwa parity` (default `--frames`) |
+
+The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, animations off, headless with software GPU
+(`swiftshader_indirect`). The report records the runner, the image and the profile (`--env`). **An emulator capture is not a physical-device
+capture**: fonts, the rasteriser and the system bars differ, so numbers from this workflow are never mixed with the A22 numbers in one comparison.
+The original is built for x86_64 only (its Release APK would not run on the emulator otherwise) and cached by commit.
+The job uploads the board, the parity report (schema v0), the run folders and the structural report as the `android-proof` artifact.
