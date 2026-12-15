@@ -119,7 +119,7 @@ extension View {
     /// UIKit / SwiftUI do. Calibrated on iOS 26.4 (icon grid); not needed for the 23 and 42 pt
     /// bubble emoji. Check with `nativeany parity` before reusing it at other sizes.
     func rnEmojiOffset() -> some View {
-        offset(x: -1.0 / 3)
+        self
     }
 
     /// RN `alignItems: 'stretch'` (the default): the child takes the full cross-axis width.
