@@ -10,8 +10,8 @@
   },
   "files": [
     "dist/src",
+    "dist/packs",
     "templates",
-    "packs",
     "AGENTS.md",
     "llms.txt",
     "README.md",
@@ -26,7 +26,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check src test",
     "test": "npm run build && node --test dist/test/*.test.js",
-    "prepublishOnly": "npm run lint && npm test"
+    "prepublishOnly": "npm run lint && npm test",
+    "prepack": "npm run build && node scripts/stage-packs.mjs",
+    "check:package": "npm run build && node scripts/stage-packs.mjs && node scripts/check-package.mjs"
   },
   "keywords": [
     "agent-skill",

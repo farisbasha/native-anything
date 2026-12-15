@@ -26,6 +26,10 @@ jobs:
         run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
       - name: Check every pack in packs/
         run: node dist/src/cli.js pack check --all
+      - name: PACKS.md is up to date
+        run: node dist/src/cli.js pack catalog --check
+      - name: npm package holds templates and schemas, and no experimental pack
+        run: node scripts/stage-packs.mjs && node scripts/check-package.mjs
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 

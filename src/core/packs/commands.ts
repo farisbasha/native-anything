@@ -2,11 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { c } from '../util/log.js';
+import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { scaffoldPack, scaffoldProfile } from './scaffold.js';
 
 export interface PackFlags {
+  out?: string;
+  check?: boolean;
   all?: boolean;
   strict?: boolean;
   json?: boolean;
@@ -76,8 +79,12 @@ export function packCommand(rest: string[], flags: PackFlags): number {
   switch (sub) {
     case 'check':
       return packCheck(args[0], flags);
+    case 'catalog':
+      return packCatalog(flags);
     default:
-      throw new Error('usage: rwa pack check [path|--all] [--strict] [--json]');
+      throw new Error(
+        'usage: rwa pack check [path|--all] [--strict] [--json]\n       rwa pack catalog [--out PACKS.md] [--check]',
+      );
   }
 }
 
@@ -123,4 +130,29 @@ export function newCommand(rest: string[], flags: NewFlags): number {
   throw new Error(
     'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new profile <framework> [--mode app|api]',
   );
+}
+
+/** `rwa pack catalog`: writes PACKS.md (or checks it is up to date with --check). `--json` prints the index. */
+export function packCatalog(flags: PackFlags, cwd = process.cwd()): number {
+  const root = findPacksRoot(cwd);
+  if (!root) throw new Error('no packs/ folder found: run from the repository root');
+  const entries = buildCatalog(root);
+  if (flags.json) {
+    process.stdout.write(renderIndex(entries));
+    return 0;
+  }
+  const out = path.resolve(cwd, flags.out ?? path.join(root, 'PACKS.md'));
+  const text = renderCatalog(entries);
+  if (flags.check) {
+    const have = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+    if (have === text) {
+      console.log(`${c.green('up to date')} ${path.relative(cwd, out)}`);
+      return 0;
+    }
+    console.error(c.red(`${path.relative(cwd, out)} is out of date: run \`rwa pack catalog\` and commit it`));
+    return 1;
+  }
+  fs.writeFileSync(out, text);
+  console.log(`${c.green('wrote')} ${path.relative(cwd, out)} (${entries.length} pack(s))`);
+  return 0;
 }

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This project ports React Native / Expo screens to SwiftUI and checks each one against the original. Small, evidence-backed changes are the easiest to merge.
+Thanks for helping. rewrite-anything lets any agent port an app and then proves it still works the same. Today: React Native / Expo to SwiftUI, one verified screen at a time, plus the pack kit so anyone can add a migration. Small, evidence-backed changes are the easiest to merge.
 
 ## Setup
 
@@ -18,31 +18,69 @@ npm ci
 npm run lint        # biome
 npm run typecheck   # tsc --noEmit
 npm test            # builds, then runs node --test
+node dist/src/cli.js pack check --all      # every pack in packs/
+node dist/src/cli.js pack catalog --check  # PACKS.md is up to date
 ```
 
 Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
+
+## Packs, profiles and drivers
+
+Three kinds of contribution, from easiest to hardest:
+
+| Kind | What it is | Where | Review |
+| --- | --- | --- | --- |
+| **Pack** | Knowledge for one pair (from, to): mappings, checklists, a skill for agents. Data only. | `packs/<from>-to-<to>/` | Light: read every file, run `rwa pack check`. |
+| **Profile** | How the engine builds, runs and reads one framework. Code. | `src/modes/<mode>/profiles/<framework>/` | Full code review and tests. |
+| **Driver** | How the engine drives one platform (simulator, emulator, HTTP). Code. | `src/modes/<mode>/drivers/<platform>/` | Full code review and tests. |
+
+Most new migrations need only a pack. Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md)
+and [docs/packs/STYLE.md](docs/packs/STYLE.md). `rwa new pack <from>-to-<to>` scaffolds the folder;
+`rwa new profile <framework>` scaffolds a profile.
+
+**We never run contributed code on maintainer machines.** `rwa pack check` only reads files. A pack
+is judged on what it says, and on a parity report reproduced in this project's own CI on a reference
+app that the project owns. If your pack needs a build script or a seed hook, declare it under
+`commands` in `pack.yaml` so reviewers can read it; it is never run for you.
+
+### Reviewing a pack
+
+Maintainers and co-reviewers tick these before merging:
+
+- [ ] `rwa pack check --all` and `rwa pack catalog --check` are green in CI.
+- [ ] I read `SKILL.md`, `AGENTS.md` and every command in `pack.yaml` `commands`: nothing asks an agent to download and run unknown code, read secrets, or touch files outside the project.
+- [ ] Every mapping has evidence I opened (a parity run, a sample port or an upstream doc).
+- [ ] The sample licence is permissive and matches `examples/LICENSE.md`; no third-party logos or private screenshots.
+- [ ] The status is honest: `experimental` unless the proof was reproduced in this repository's CI.
+- [ ] The maintainer is reachable (a GitHub handle that will answer when a new version breaks the pack).
+- [ ] The text follows the voice rules; the pack is small (under 1 MB).
+
+Packs at `experimental` are not shipped in the npm package; they live in this repository and are
+listed in [PACKS.md](PACKS.md).
 
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
-| `src/inventory/` | Project scan: routes, deep links, native modules, port order. |
-| `src/parity/` | Capture, ink match and element-frame comparison. |
-| `src/sim/` | `xcrun simctl`, Maestro and ffmpeg wrappers. |
-| `src/report/` | HTML parity board and GIF. |
-| `packs/expo-to-swiftui/` | The agent skill: `references/` (rules) and `snippets/` (SwiftUI code). |
+| `src/cli.ts` | Command-line entry. |
+| `src/core/` | Engine-neutral parts: config, scoring, run records, report, schemas (`schema/`), pack tools (`packs/`). |
+| `src/modes/app/` | App mode: parity run, comparators (pixel, element frames), drivers (`drivers/ios/`), profiles (`profiles/rn-expo/`, `profiles/swiftui/`). |
+| `packs/` | Community packs. `packs/expo-to-swiftui/` is the gold pack to copy. |
+| `templates/` | What `rwa new pack` and `rwa new profile` copy. |
+| `docs/packs/` | Pack style guide and the step-by-step guide. |
+| `PACKS.md` | Generated catalog (`rwa pack catalog`). Do not edit by hand. |
 | `examples/streakly-swiftui/` | Sample port with its parity results. |
-| `test/` | Unit tests and fixtures. |
+| `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |
 
 ## Add a native-module mapping
 
-1. Open `src/inventory/modules.ts`.
+1. Open `src/modes/app/profiles/rn-expo/inventory/modules.ts`.
 2. Add an entry to `MODULE_TABLE` with the package name (a trailing `*` matches a prefix), an effort (`drop`, `easy`, `medium`, `hard`), the SwiftUI or iOS counterpart, and a short note on what to watch for.
 3. Add or extend a test in `test/` and run `npm test`.
 
 ## Add an RN to SwiftUI layout rule
 
-Rules live in `packs/expo-to-swiftui/`, with code in `packs/expo-to-swiftui/snippets/`.
+Rules live in `packs/expo-to-swiftui/mappings/`, with code in `packs/expo-to-swiftui/snippets/`.
 
 Every rule needs evidence: a parity run before the rule (the mismatch) and after it (the match), with the numbers in the pull request. A rule without numbers will not be merged. Use the "New RN to SwiftUI rule" issue form to discuss it first.
 

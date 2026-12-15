@@ -4,19 +4,19 @@
 
 ## Docs
 
-- [README](README.md): what it does, install, quick start, honest limits
-- [Pack: expo-to-swiftui](packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, parity loop, next)
-- [Layout rules](packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
-- [Thresholds](packs/expo-to-swiftui/checklists/thresholds.md): what pass, close and fail mean
-- [Parity loop](packs/expo-to-swiftui/checklists/parity-loop.md): commands, outputs, timings, common failures
-- [Fixtures](packs/expo-to-swiftui/checklists/fixtures.md): same data in both apps
-- [Navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md)
-- [Gate notes](docs/GATE-NOTES.md): why the thresholds are what they are
+- [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): what it does, install, quick start, honest limits
+- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, parity loop, next)
+- [Layout rules](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
+- [Thresholds](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/thresholds.md): what pass, close and fail mean
+- [Parity loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/parity-loop.md): commands, outputs, timings, common failures
+- [Fixtures](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/fixtures.md): same data in both apps
+- [Navigation and state](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/navigation-and-state.md)
+- [Gate notes](https://github.com/farisbasha/rewrite-anything/blob/main/docs/GATE-NOTES.md): why the thresholds are what they are
 
 ## Example
 
-- [Streakly SwiftUI port](examples/streakly-swiftui/README.md): five screens ported, parity board and GIF
-- [Mapping file](examples/streakly-swiftui/MAPPING.md)
+- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, parity board and GIF
+- [Mapping file](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/MAPPING.md)
 
 ## Commands
 

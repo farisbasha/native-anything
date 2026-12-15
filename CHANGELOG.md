@@ -8,7 +8,12 @@
   it never runs anything from a pack.
 - `rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]` and `rwa new profile <framework>`:
   scaffolders that copy `templates/` with TODO markers. A fresh pack passes `rwa pack check` as experimental.
-- `docs/packs/STYLE.md`: the pack style guide.
+- `rwa pack catalog [--out PACKS.md] [--check]` writes the generated `PACKS.md`; CI checks it is current.
+- Experimental packs are no longer shipped in the npm package: `prepack` stages only verified or stable
+  packs into `dist/packs`, plus `dist/packs/index.json` (metadata of every pack). The package also
+  ships `templates/`.
+- `docs/packs/STYLE.md` and `docs/packs/WRITING-A-PACK.md`; CONTRIBUTING covers packs, profiles, drivers and
+  the pack review checklist; issue templates "Request a migration" and "New pack".
 - `pack.yaml` of `expo-to-swiftui` moved to schema v0 (`schema_version`, `tested_versions`,
   `examples`, `commands`).
 

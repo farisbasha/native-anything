@@ -42,6 +42,8 @@ Usage
   rwa report validate <file>              check a parity report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
   rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
+  rwa pack catalog [--out PACKS.md] [--check]
+                                          write PACKS.md (or check it is up to date)
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
                                           scaffold a community pack in packs/
   rwa new profile <framework> [--mode app|api]
@@ -76,6 +78,7 @@ async function main(argv: string[]): Promise<number> {
       refresh: { type: 'boolean' },
       all: { type: 'boolean' },
       strict: { type: 'boolean' },
+      check: { type: 'boolean' },
       mode: { type: 'string' },
       maintainer: { type: 'string' },
       dir: { type: 'string' },
@@ -227,7 +230,13 @@ async function main(argv: string[]): Promise<number> {
     }
 
     case 'pack':
-      return packCommand(rest, { all: values.all, strict: values.strict, json: values.json });
+      return packCommand(rest, {
+        all: values.all,
+        strict: values.strict,
+        json: values.json,
+        out: values.out,
+        check: values.check,
+      });
 
     case 'new':
       return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });

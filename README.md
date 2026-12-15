@@ -145,8 +145,10 @@ rwa doctor
 Add the skill to your agent:
 
 ```sh
+# The pack is experimental, so it is not in the npm package: take it from this repository.
+git clone --depth 1 https://github.com/farisbasha/rewrite-anything /tmp/rewrite-anything
 # Claude Code (project skill)
-mkdir -p .claude/skills && cp -R "$(npm root -g)/rewrite-anything/packs/expo-to-swiftui" .claude/skills/
+mkdir -p .claude/skills && cp -R /tmp/rewrite-anything/packs/expo-to-swiftui .claude/skills/
 # Codex / Cursor / others: point the agent at packs/expo-to-swiftui/SKILL.md (or AGENTS.md include)
 ```
 

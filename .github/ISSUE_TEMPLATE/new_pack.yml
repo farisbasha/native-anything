@@ -1,0 +1,56 @@
+name: New pack
+description: Propose a pack you will write (it gets tracked here)
+labels: ["pack:new"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [WRITING-A-PACK.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/WRITING-A-PACK.md)
+        first. You can open the pull request straight away; this issue is only for agreeing on the pair and the sample.
+  - type: input
+    id: id
+    attributes:
+      label: Pack id
+      description: "<from>-to-<to>, lower case"
+      placeholder: vue-to-react
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - app
+        - api
+        - lib
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions you will test
+      placeholder: Vue 3.5, React 19, Vite 6
+    validations:
+      required: true
+  - type: input
+    id: sample
+    attributes:
+      label: Sample app or service
+      description: Its URL and licence (permissive only: MIT, Apache-2.0, BSD, ISC, CC0, CC-BY).
+    validations:
+      required: true
+  - type: input
+    id: handle
+    attributes:
+      label: Your GitHub handle (the maintainer)
+    validations:
+      required: true
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Checks
+      options:
+        - label: I read STYLE.md and WRITING-A-PACK.md
+          required: true
+        - label: I understand that experimental packs are not shipped in npm and that "verified" is earned in this project's CI
+          required: true

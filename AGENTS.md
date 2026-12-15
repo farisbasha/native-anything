@@ -1,7 +1,9 @@
 # AGENTS.md
 
 Instructions for coding agents working **on this repository** (the `rwa` CLI and packs).
-To **use** rewrite-anything to port an app, read `packs/expo-to-swiftui/SKILL.md` instead.
+To **use** rewrite-anything to port an app, read `packs/expo-to-swiftui/SKILL.md` instead
+(https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/SKILL.md; the pack is
+experimental and not in the npm package).
 
 ## Layout
 
@@ -13,7 +15,9 @@ To **use** rewrite-anything to port an app, read `packs/expo-to-swiftui/SKILL.md
 - `src/modes/app/`: app mode. `run.ts` (parity run), `comparators/` (pixel ink, element
   frames), `drivers/ios/` (simctl, capture, Maestro), `profiles/rn-expo/` (inventory scan,
   original-app build), `profiles/swiftui/` (native build), `doctor.ts`.
-- `packs/expo-to-swiftui/`: the first pack (pack.yaml, SKILL.md, mappings, checklists, snippets).
+- `src/core/packs/`: pack tools (`check.ts` status ladder + lint, `catalog.ts`, `scaffold.ts`). `templates/` holds what the scaffolders copy.
+- `packs/expo-to-swiftui/`: the gold pack (pack.yaml, SKILL.md, mappings, checklists, snippets). `PACKS.md` is generated: `rwa pack catalog`.
+- `docs/packs/`: STYLE.md and WRITING-A-PACK.md for contributors.
 - `examples/streakly-swiftui/`: the sample port, its parity board and `parity-report.v0.json`.
 - `test/`: unit tests (`node:test`), fixtures for the inventory scanner.
 
@@ -24,13 +28,14 @@ npm ci
 npm run lint        # biome
 npm run typecheck   # tsc --noEmit
 npm test            # builds, then node --test
+node dist/src/cli.js pack check --all && node dist/src/cli.js pack catalog --check
 ```
 
 Unit tests run on any OS. Simulator features need macOS, Xcode, an iOS runtime and Maestro.
 
 ## Rules
 
-- Node >= 20, TypeScript, ESM. Runtime dependencies stay minimal (pngjs, pixelmatch).
+- Node >= 20, TypeScript, ESM. Runtime dependencies stay minimal (pngjs, pixelmatch, yaml).
 - Do not change default thresholds or the ink / cluster definitions without a parity run that
   shows why (before and after numbers), and update `packs/expo-to-swiftui/checklists/thresholds.md`.
 - A new layout rule in `mappings/layout-rules.md` needs evidence from a parity run.
