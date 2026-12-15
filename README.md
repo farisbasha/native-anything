@@ -54,6 +54,30 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
 `rwa parity` says **PASS**.
 
+## Trust card
+
+The judge is tested with defects we planted on purpose, on recorded captures of the Streakly proof (no simulator
+needed to reproduce it). Numbers below are generated from the committed result; method, misses and limits:
+[docs/trust.md](docs/trust.md).
+
+<!-- trust:summary:start -->
+**82 of 115 planted defects caught (71.3%)** across 27 defect types (15 types caught on every screen they apply to).
+
+False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
+
+Earlier real defects of the Streakly port flagged: 6 of 6.
+
+**Noise floor: pending.** The live simulator run that captures each original state several times has not been done yet (`rwa parity --noise-floor`).
+
+Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-red`, `text-colour-subtle`, `opacity-50`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
+<!-- trust:summary:end -->
+
+[![Trust card](docs/trust/trust-card.svg)](docs/trust.md)
+
+Image-space defects on one app and five screens: a defect type has at most 5 trials. Misses are listed, not hidden,
+and a comparator fix found this way (flat surface colour) is already in. Reproduce with `rwa selftest`; audit every
+waiver and calibrated offset with `rwa waivers audit`.
+
 ## API mode (alpha)
 
 `rwa parity api` replays one corpus (Bruno, Postman, OpenAPI or your own requests, plus generated edge probes)
@@ -216,6 +240,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
   [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)
+- [How the judge is tested](docs/trust.md): catch rate, noise floor, waiver audit, limits
 
 ## Legal
 

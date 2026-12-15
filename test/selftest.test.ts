@@ -11,6 +11,7 @@ import { judgePair } from '../src/modes/app/selftest/judge.js';
 import { MUTATIONS } from '../src/modes/app/selftest/mutations.js';
 import { moveBox, prng } from '../src/modes/app/selftest/pixels.js';
 import {
+  applyBlocks,
   renderMarkdown,
   renderSvg,
   runSelftest,
@@ -86,6 +87,18 @@ describe('selftest: recorded Streakly captures', () => {
     assert.ok(svg.includes(`${result.summary.planted.caught}/${result.summary.planted.trials}`));
     assert.equal((svg.match(/<svg/g) ?? []).length, 1);
     assert.ok(!/NaN|undefined/.test(svg));
+  });
+
+  it('the numbers in README.md and docs/trust.md are the generated ones', () => {
+    for (const f of ['README.md', 'docs/trust.md']) {
+      const text = fs.readFileSync(path.join(repo, f), 'utf8');
+      assert.equal(
+        applyBlocks(text, result),
+        text,
+        `${f} has stale trust numbers: rwa selftest --out docs/trust --docs README.md,docs/trust.md`,
+      );
+      assert.ok(text.includes(`${result.summary.planted.caught} of ${result.summary.planted.trials}`), f);
+    }
   });
 
   it('the gate flags a stale file, a missing floor and a regression', () => {

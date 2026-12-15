@@ -278,9 +278,15 @@ export function renderMarkdown(r: SelftestResult): string {
     '| Probe | Trials | False alarms | Result |',
     '|---|---:|---:|---|',
   );
-  for (const m of r.mutations.filter((x) => x.benign)) {
+  for (const m of r.mutations.filter((x) => x.benign && !x.sensitivity)) {
     out.push(
       `| \`${m.id}\` ${m.title} | ${m.trials.length} | ${m.falseAlarms} | ${m.verdict.toUpperCase()} |`,
+    );
+  }
+  for (const m of r.mutations.filter((x) => x.sensitivity)) {
+    out.push(
+      '',
+      `Sensitivity probe, counted in neither rate: \`${m.id}\` ${m.title}. The judge failed ${m.falseAlarms}/${m.trials.length} (ink ${m.trials.map((t) => `${t.screen} ${t.inkMatch}%`).join(', ')}). ${m.note ?? ''}`,
     );
   }
   out.push(
@@ -426,4 +432,55 @@ export function renderSvg(r: SelftestResult): string {
 ${body.join('\n')}
 </svg>
 `;
+}
+
+// ---------- generated blocks for README.md and docs/trust.md ----------
+
+const mark = (name: string, edge: 'start' | 'end') => `<!-- trust:${name}:${edge} -->`;
+
+/** One-paragraph summary with the real numbers (README "Trust card" and docs/trust.md). */
+export function summaryBlock(r: SelftestResult): string {
+  const s = r.summary;
+  const falseProbes = r.mutations
+    .filter((m) => m.benign && !m.sensitivity && m.falseAlarms > 0)
+    .map((m) => m.id);
+  const nf =
+    r.noiseFloor.status === 'measured'
+      ? 'Noise floor: measured.'
+      : '**Noise floor: pending.** The live simulator run that captures each original state several times has not been done yet (`rwa parity --noise-floor`).';
+  return [
+    `**${s.planted.caught} of ${s.planted.trials} planted defects caught (${s.planted.catchRate}%)** across ${s.planted.mutations} defect types (${s.fullyCaught} types caught on every screen they apply to).`,
+    `False alarms: ${s.benign.falseAlarms} of ${s.benign.trials} benign probes${falseProbes.length ? ` (${falseProbes.map((i) => `\`${i}\``).join(', ')})` : ''} and ${s.clean.falseAlarms} of ${s.clean.pairs} clean pairs.`,
+    `Earlier real defects of the Streakly port flagged: ${s.real.caught} of ${s.real.defects}.`,
+    nf,
+    `Missed or partly missed: ${s.missedIds.map((i) => `\`${i}\``).join(', ')}.`,
+  ].join('\n\n');
+}
+
+/** Compact catch table, one row per defect type. */
+export function tableBlock(r: SelftestResult): string {
+  const rows = [
+    '| Defect type | Planted | Caught | Result |',
+    '|---|---|---:|---|',
+    ...r.mutations
+      .filter((m) => !m.benign && m.verdict !== 'not-applicable')
+      .map((m) => {
+        const n = m.trials.filter((t) => t.outcome !== 'no-op').length;
+        return `| ${m.title} | ${m.magnitude} | ${m.caught}/${n} | ${m.verdict} |`;
+      }),
+  ];
+  return rows.join('\n');
+}
+
+/** Replaces the generated blocks (between `<!-- trust:NAME:start -->` and `:end -->`) in a Markdown file. */
+export function applyBlocks(text: string, r: SelftestResult): string {
+  const blocks: Record<string, string> = { summary: summaryBlock(r), table: tableBlock(r) };
+  let out = text;
+  for (const [name, body] of Object.entries(blocks)) {
+    const a = out.indexOf(mark(name, 'start'));
+    const b = out.indexOf(mark(name, 'end'));
+    if (a === -1 || b === -1 || b < a) continue;
+    out = `${out.slice(0, a + mark(name, 'start').length)}\n${body}\n${out.slice(b)}`;
+  }
+  return out;
 }

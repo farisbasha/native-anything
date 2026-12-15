@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { c, info } from '../../../core/util/log.js';
 import { loadFixture } from './fixture.js';
-import { renderMarkdown, renderSvg, runSelftest, type SelftestResult } from './selftest.js';
+import { applyBlocks, renderMarkdown, renderSvg, runSelftest, type SelftestResult } from './selftest.js';
 
 export interface SelftestOptions {
   /** Folder of recorded captures (see fixture.ts). */
@@ -17,6 +17,8 @@ export interface SelftestOptions {
   minCatch?: number;
   /** Fail when the committed result file differs from a fresh run. */
   check?: string;
+  /** Comma-separated Markdown files with generated `<!-- trust:...:start/end -->` blocks: rewritten with --out, checked otherwise. */
+  docs?: string;
 }
 
 export function formatSummary(r: SelftestResult): string {
@@ -80,6 +82,17 @@ export function selftestCommand(o: SelftestOptions): number {
   else console.log(formatSummary(result));
 
   const problems = selftestProblems(result, o, text);
+  for (const f of (o.docs ?? '').split(',').filter(Boolean)) {
+    const file = path.resolve(f);
+    const current = fs.readFileSync(file, 'utf8');
+    const next = applyBlocks(current, result);
+    if (o.out) {
+      if (next !== current) fs.writeFileSync(file, next);
+    } else if (next !== current)
+      problems.push(
+        `${f} has stale trust numbers: run \`rwa selftest --out docs/trust --docs ${o.docs}\` and commit`,
+      );
+  }
   for (const p of problems) info(c.red(`selftest: ${p}`));
   return problems.length ? 2 : 0;
 }

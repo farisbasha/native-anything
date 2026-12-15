@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Docs: how the judge is tested** (`docs/trust.md`) and a README "Trust card" section with the real catch rate,
+  generated from `docs/trust/selftest.json`; CI fails when the numbers in README.md or docs/trust.md are stale
+  (`rwa selftest --docs`). Live simulator noise-floor run is marked pending.
 - **Judge fix from the self-test: flat surface colour.** A whole background (or card fill) in the wrong shade used
   to pass, because pixelmatch forgives colour deltas under its threshold and flat colours are excluded from the
   ink score. The pixel comparator now also clusters flat pixels (uniform 5x5 in both captures) that differ by more

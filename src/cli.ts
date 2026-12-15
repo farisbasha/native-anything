@@ -55,7 +55,7 @@ Usage
   rwa parity --noise-floor [screen...|--all]
                 [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
                                               derive per-mode thresholds; --offline uses recorded captures only
-  rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>]
+  rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>] [--docs a.md,b.md]
                                           plant ~27 defects in recorded captures, report the judge's catch rate
                                           (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
   rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]
@@ -120,6 +120,7 @@ async function main(argv: string[]): Promise<number> {
       fixture: { type: 'string' },
       report: { type: 'string' },
       compare: { type: 'string' },
+      docs: { type: 'string' },
       'min-catch': { type: 'string' },
       json: { type: 'boolean' },
       quiet: { type: 'boolean', short: 'q' },
@@ -218,6 +219,7 @@ async function main(argv: string[]): Promise<number> {
         out: values.out,
         minCatch: values['min-catch'] === undefined ? undefined : Number(values['min-catch']),
         check: values.compare,
+        docs: values.docs,
       });
     }
 

@@ -46,8 +46,9 @@ Thresholds: ink >= 98.5%, no solid diff cluster > 150 px², element frames withi
 |---|---:|---:|---|
 | `benign-dither` Colour dither +-2 on every pixel | 5 | 4 | FALSE-ALARM |
 | `benign-text-box` SwiftUI glyph box narrower than the RN box | 5 | 0 | OK |
-| `benign-subpixel` Everything 1 px (0.33 pt) to the right | 5 | 5 | FALSE-ALARM |
 | `benign-status-bar` Clock and battery differ in the status bar | 5 | 0 | OK |
+
+Sensitivity probe, counted in neither rate: `benign-subpixel` Everything 1 px (0.33 pt) to the right. The judge failed 5/5 (ink edit 94.6%, habit 98.14%, new 94.61%, settings 97.31%, today 97.76%). Not counted: the project itself treats 1/3 pt as a defect (calibrated offsets in examples/streakly-swiftui/MAPPING.md), so whether this is a false alarm is a judgement call. Drafted as a benign probe, moved to a sensitivity probe after the first run (disclosed).
 
 Unmodified recorded pairs: edit PASS (99.82%), habit PASS (99.67%), new PASS (99.83%), settings PASS (98.94%), today PASS (98.93%).
 

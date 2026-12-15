@@ -25,7 +25,7 @@ jobs:
       - name: Validate the committed Streakly parity report (schema v0)
         run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
       - name: Judge self-test (planted defects on recorded captures; committed result must be current)
-        run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70
+        run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,docs/trust.md
       - name: Waiver audit (every waiver, mask, offset and tolerance of the Streakly proof must be justified)
         run: node dist/src/cli.js waivers audit --config examples/streakly-swiftui/nativeany.config.json
       - name: Validate the committed API-mode reports (schema v0)
