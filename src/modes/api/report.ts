@@ -7,6 +7,8 @@ import { counts, type Finding, SEVERITY_RANK } from './findings.js';
 import type { MatrixComparison } from './matrix/matrix.js';
 import type { ApiConfig, RunResult } from './types.js';
 
+const sum = (t: Record<string, number>) => Object.values(t).reduce((a, b) => a + b, 0);
+
 export interface ApiParityData {
   cfg: ApiConfig;
   corpus: LoadedCorpus;
@@ -143,7 +145,7 @@ export function buildReports(
       : []),
     ...(cfg.sinks
       ? [
-          `Outbound side effects per request: ${[cfg.sinks.smtp && 'email (SMTP sink)', cfg.sinks.http && 'HTTP calls (HTTP sink)'].filter(Boolean).join(', ')}; ${d.effects ? `${d.effects.totals.old.email + d.effects.totals.old.http} captured on ${cfg.old.name}, ${d.effects.totals.new.email + d.effects.totals.new.http} on ${cfg.new.name}` : ''}`,
+          `Outbound side effects per request: ${[cfg.sinks.smtp && 'email (SMTP sink)', cfg.sinks.http && 'HTTP calls (HTTP sink)', ...(cfg.sinks.commands ?? []).map((c) => `${c.id} (command sink)`)].filter(Boolean).join(', ')}; ${d.effects ? `${sum(d.effects.totals.old)} captured on ${cfg.old.name}, ${sum(d.effects.totals.new)} on ${cfg.new.name}` : ''}`,
         ]
       : []),
     ...(d.matrix

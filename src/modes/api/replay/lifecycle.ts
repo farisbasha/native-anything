@@ -7,6 +7,8 @@ export interface LifecycleEnv {
   smtpHost?: string;
   smtpPort?: number;
   httpSinkUrl?: string;
+  /** Every variable the sinks want the application to see (a superset of the three above). */
+  vars?: Record<string, string>;
 }
 
 /** Environment passed to the start/stop/reset commands of a side. */
@@ -25,6 +27,7 @@ export function sideEnv(cfg: ApiConfig, side: Side, extra: LifecycleEnv = {}): N
   if (extra.smtpHost) env.RWA_SMTP_HOST = extra.smtpHost;
   if (extra.smtpPort) env.RWA_SMTP_PORT = String(extra.smtpPort);
   if (extra.httpSinkUrl) env.RWA_HTTP_SINK_URL = extra.httpSinkUrl;
+  Object.assign(env, extra.vars ?? {});
   return env;
 }
 

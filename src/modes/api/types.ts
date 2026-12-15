@@ -11,7 +11,7 @@ export interface Capture {
   from: string;
 }
 
-export type CorpusSourceKind = 'bruno' | 'postman' | 'openapi' | 'probe' | 'config';
+export type CorpusSourceKind = 'bruno' | 'postman' | 'openapi' | 'probe' | 'config' | 'command';
 
 /** One request of the corpus. Paths, headers and body may contain `{{variables}}`. */
 export interface CorpusRequest {
@@ -55,8 +55,19 @@ export interface SideConfig {
   env?: Record<string, string>;
 }
 
+/** An importer written in any language, spoken to over the command-adapter protocol (docs/contributing/adapters.md). */
+export interface CommandSpec {
+  /** Shell command line, run from the config folder. Named in the config by the user; never discovered. */
+  command: string;
+  /** Free-form settings handed to the adapter in every request (`params.options`). */
+  options?: Record<string, unknown>;
+  /** Per-call timeout in ms (default 60 000). */
+  timeoutMs?: number;
+}
+
 export type CorpusSource =
   | { kind: 'bruno'; path: string }
+  | ({ kind: 'command'; source?: string } & CommandSpec)
   | { kind: 'postman'; path: string; environment?: string }
   | { kind: 'openapi'; path: string }
   | { kind: 'requests'; requests: RequestInput[] };
@@ -129,7 +140,8 @@ export interface NormaliseConfig {
   statusClasses: boolean;
 }
 
-export type DbKind = 'sqlite' | 'postgres' | 'mysql' | 'command';
+/** `sqlite`, `postgres`, `mysql`, `command` (raw SQL on stdin) or `adapter` (command-adapter protocol) built in; see db/registry.ts. */
+export type DbKind = string;
 
 export interface DbConnection {
   kind: DbKind;
@@ -139,8 +151,11 @@ export interface DbConnection {
   args?: string;
   /** Command prefix, e.g. `docker exec -i rwa-pg`, so the CLI runs where the database is. */
   exec?: string;
-  /** kind `command`: reads SQL on stdin, prints a JSON array of row objects. */
+  /** kind `command`: reads SQL on stdin, prints a JSON array of row objects. kind `adapter`: the protocol command. */
   command?: string;
+  /** kind `adapter`: free-form settings passed to the adapter in every query. */
+  options?: Record<string, unknown>;
+  timeoutMs?: number;
 }
 
 export interface DbSideConfig {
@@ -182,6 +197,10 @@ export interface DbConfig {
 export interface SinksConfig {
   smtp?: { host?: string; port?: number };
   http?: { host?: string; port?: number };
+  /** Sinks written in any language (command-adapter protocol); each is started once and drained after every request. */
+  commands?: ({ id: string; host?: string } & CommandSpec)[];
+  /** Settings of other registered sinks, by id (see sinks/registry.ts). */
+  extra?: Record<string, Record<string, unknown>>;
   /** Wait after each request for asynchronous side effects. */
   settleMs: number;
 }
@@ -247,7 +266,8 @@ export interface ApiConfig {
 
 /** A side effect captured by a sink while one request ran. */
 export interface SinkEvent {
-  kind: 'email' | 'http';
+  /** `email` and `http` are built in; command sinks may use any other string. */
+  kind: string;
   /** email: recipients; http: request path. */
   to?: string[];
   from?: string;
@@ -256,6 +276,8 @@ export interface SinkEvent {
   method?: string;
   body?: unknown;
   text?: string;
+  /** Free-form summary used as the comparison key of an event of another kind. */
+  label?: string;
 }
 
 /** One request/response pair as recorded on one side. */

@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { isObj, type Obj, P, requestInput } from './config-reader.js';
+import { IMPORTERS } from './corpus/registry.js';
+import { DB_ADAPTERS } from './db/registry.js';
+import { SINK_TYPES } from './sinks/registry.js';
 import type {
   ApiConfig,
   BodyNormalise,
@@ -10,7 +13,6 @@ import type {
   LogicalTable,
   MatrixConfig,
   NormaliseConfig,
-  RequestInput,
   RoleConfig,
   SideConfig,
   SinksConfig,
@@ -44,9 +46,6 @@ export class ApiConfigError extends Error {
   }
 }
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
-
 /** Replaces `${NAME}` with process.env.NAME in every string (so secrets stay out of the file). */
 export function expandEnv<T>(v: T, env: NodeJS.ProcessEnv = process.env, missing: string[] = []): T {
   if (typeof v === 'string') {
@@ -65,73 +64,6 @@ export function expandEnv<T>(v: T, env: NodeJS.ProcessEnv = process.env, missing
     return o as T;
   }
   return v;
-}
-
-class P {
-  problems: string[] = [];
-  err(at: string, msg: string) {
-    this.problems.push(`${at}: ${msg}`);
-  }
-  str(o: Obj, k: string, at: string, required = false): string | undefined {
-    const v = o[k];
-    if (v === undefined) {
-      if (required) this.err(`${at}.${k}`, 'is required');
-      return undefined;
-    }
-    if (typeof v !== 'string' || (required && v.length === 0)) {
-      this.err(`${at}.${k}`, 'must be a non-empty string');
-      return undefined;
-    }
-    return v;
-  }
-  num(o: Obj, k: string, at: string, min = 0): number | undefined {
-    const v = o[k];
-    if (v === undefined) return undefined;
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < min) {
-      this.err(`${at}.${k}`, `must be a number >= ${min}`);
-      return undefined;
-    }
-    return v;
-  }
-  bool(o: Obj, k: string, at: string): boolean | undefined {
-    const v = o[k];
-    if (v === undefined) return undefined;
-    if (typeof v !== 'boolean') {
-      this.err(`${at}.${k}`, 'must be true or false');
-      return undefined;
-    }
-    return v;
-  }
-  strs(o: Obj, k: string, at: string): string[] | undefined {
-    const v = o[k];
-    if (v === undefined) return undefined;
-    if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) {
-      this.err(`${at}.${k}`, 'must be a list of strings');
-      return undefined;
-    }
-    return v as string[];
-  }
-  rec(o: Obj, k: string, at: string): Record<string, string> | undefined {
-    const v = o[k];
-    if (v === undefined) return undefined;
-    if (!isObj(v) || Object.values(v).some((x) => typeof x !== 'string')) {
-      this.err(`${at}.${k}`, 'must be an object of strings');
-      return undefined;
-    }
-    return v as Record<string, string>;
-  }
-  obj(o: Obj, k: string, at: string, required = false): Obj | undefined {
-    const v = o[k];
-    if (v === undefined) {
-      if (required) this.err(`${at}.${k}`, 'is required');
-      return undefined;
-    }
-    if (!isObj(v)) {
-      this.err(`${at}.${k}`, 'must be an object');
-      return undefined;
-    }
-    return v;
-  }
 }
 
 function side(p: P, o: Obj, k: 'old' | 'new'): SideConfig {
@@ -153,33 +85,10 @@ function side(p: P, o: Obj, k: 'old' | 'new'): SideConfig {
   };
 }
 
-function requestInput(p: P, v: unknown, at: string): RequestInput | undefined {
-  if (!isObj(v)) {
-    p.err(at, 'must be an object');
-    return undefined;
-  }
-  const method = p.str(v, 'method', at, true);
-  const pth = p.str(v, 'path', at, true);
-  if (!method || !pth) return undefined;
-  const caps = v.captures;
-  if (caps !== undefined && (!Array.isArray(caps) || caps.some((c) => !isObj(c) || !c.var || !c.from)))
-    p.err(`${at}.captures`, 'must be a list of {var, from}');
-  return {
-    id: p.str(v, 'id', at),
-    method: method.toUpperCase(),
-    path: pth,
-    headers: p.rec(v, 'headers', at),
-    json: v.json,
-    body: p.str(v, 'body', at),
-    captures: Array.isArray(caps) ? (caps as RequestInput['captures']) : undefined,
-    expectStatus: p.num(v, 'expectStatus', at, 100),
-  };
-}
-
 function corpus(p: P, o: Obj): CorpusSource[] {
   const v = o.corpus;
   if (!Array.isArray(v) || v.length === 0) {
-    p.err('$.corpus', 'needs at least one source (bruno, postman, openapi or requests)');
+    p.err('$.corpus', `needs at least one source (${IMPORTERS.ids().join(', ')})`);
     return [];
   }
   const out: CorpusSource[] = [];
@@ -189,24 +98,13 @@ function corpus(p: P, o: Obj): CorpusSource[] {
       p.err(at, 'must be an object');
       continue;
     }
-    const kind = s.kind;
-    if (kind === 'bruno' || kind === 'openapi') {
-      const pth = p.str(s, 'path', at, true);
-      if (pth) out.push({ kind, path: pth });
-    } else if (kind === 'postman') {
-      const pth = p.str(s, 'path', at, true);
-      if (pth) out.push({ kind, path: pth, environment: p.str(s, 'environment', at) });
-    } else if (kind === 'requests') {
-      const rs = Array.isArray(s.requests) ? s.requests : undefined;
-      if (!rs) {
-        p.err(`${at}.requests`, 'must be a list');
-        continue;
-      }
-      out.push({
-        kind,
-        requests: rs.map((r, j) => requestInput(p, r, `${at}.requests[${j}]`)).filter((r) => !!r),
-      });
-    } else p.err(`${at}.kind`, 'must be bruno, postman, openapi or requests');
+    const imp = typeof s.kind === 'string' ? IMPORTERS.find(s.kind) : undefined;
+    if (!imp) {
+      p.err(`${at}.kind`, `must be one of: ${IMPORTERS.ids().join(', ')}`);
+      continue;
+    }
+    const src = imp.parse(s, at, p);
+    if (src) out.push(src);
   }
   return out;
 }
@@ -250,19 +148,20 @@ function dbSide(p: P, o: Obj, k: 'old' | 'new'): DbSideConfig {
   const s = p.obj(o, k, '$.db', true) ?? {};
   const c = p.obj(s, 'connection', at, true) ?? {};
   const kind = c.kind;
-  if (kind !== 'sqlite' && kind !== 'postgres' && kind !== 'mysql' && kind !== 'command')
-    p.err(`${at}.connection.kind`, 'must be sqlite, postgres, mysql or command');
-  if (kind === 'sqlite') p.str(c, 'path', `${at}.connection`, true);
-  if (kind === 'command') p.str(c, 'command', `${at}.connection`, true);
+  const adapter = typeof kind === 'string' ? DB_ADAPTERS.find(kind) : undefined;
+  if (!adapter) p.err(`${at}.connection.kind`, `must be one of: ${DB_ADAPTERS.ids().join(', ')}`);
+  else for (const f of adapter.required) p.str(c, f, `${at}.connection`, true);
   const tables = p.rec(s, 'tables', at) ?? {};
   if (Object.keys(tables).length === 0) p.err(`${at}.tables`, 'needs at least one logical table (name: SQL)');
   return {
     connection: {
-      kind: (kind as DbSideConfig['connection']['kind']) ?? 'command',
+      kind: typeof kind === 'string' ? kind : 'command',
       path: p.str(c, 'path', `${at}.connection`),
       args: p.str(c, 'args', `${at}.connection`),
       exec: p.str(c, 'exec', `${at}.connection`),
       command: p.str(c, 'command', `${at}.connection`),
+      options: p.obj(c, 'options', `${at}.connection`),
+      timeoutMs: p.num(c, 'timeoutMs', `${at}.connection`, 1),
     },
     tables,
     checks: p.rec(s, 'checks', at),
@@ -309,7 +208,18 @@ function sinks(p: P, o: Obj): SinksConfig | undefined {
     const v = p.obj(s, k, '$.sinks');
     return v ? { host: p.str(v, 'host', `$.sinks.${k}`), port: p.num(v, 'port', `$.sinks.${k}`) } : undefined;
   };
-  return { smtp: one('smtp'), http: one('http'), settleMs: p.num(s, 'settleMs', '$.sinks') ?? 50 };
+  const extra: Record<string, Obj> = {};
+  for (const [k, v] of Object.entries(s)) {
+    if (k === 'smtp' || k === 'http' || k === 'settleMs' || !SINK_TYPES.has(k)) continue;
+    if (isObj(v)) extra[k] = v;
+    else p.err(`$.sinks.${k}`, 'must be an object');
+  }
+  return {
+    smtp: one('smtp'),
+    http: one('http'),
+    extra: Object.keys(extra).length ? extra : undefined,
+    settleMs: p.num(s, 'settleMs', '$.sinks') ?? 50,
+  };
 }
 
 function roles(p: P, o: Obj): RoleConfig[] {
