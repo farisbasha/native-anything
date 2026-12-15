@@ -1,0 +1,571 @@
+import type { ElementTree, ItemRole, Rect, TreeItem } from './types.js';
+
+/**
+ * Structural comparator. Pixels never match across web and native (different text engines,
+ * anti-aliasing, system chrome), so this compares what a user sees as a structure: which texts
+ * and controls exist, in what order, roughly where and how big, and in which colours.
+ *
+ * Reference = the original (web). Candidate = the port. Every tolerance is a number in `Tolerances`
+ * and is either a documented platform floor or derived from a noise run (same app captured twice).
+ */
+
+export interface Tolerances {
+  /** Max distance (dp) between matched item centres. */
+  position: number;
+  /** Relative size tolerance for text items (|dw|/w and |dh|/h). */
+  textSize: number;
+  /** Relative size tolerance for controls and boxes. */
+  boxSize: number;
+  /** Absolute slack (dp) added to every size check, so tiny items are not judged in %. */
+  sizeSlack: number;
+  /** Max CIE76 colour distance for text colour and box background. */
+  color: number;
+  /** Relative tolerance for the text height ratio (type scale), on top of `textSize`. */
+  typeScale: number;
+}
+
+/** Platform floor for web vs native on the same phone-sized viewport. See docs/web-to-expo.md. */
+export const DEFAULT_TOLERANCES: Tolerances = {
+  position: 8,
+  textSize: 0.15,
+  boxSize: 0.1,
+  sizeSlack: 4,
+  color: 14,
+  typeScale: 0.12,
+};
+
+export type FindingKind =
+  | 'missing'
+  | 'extra'
+  | 'text'
+  | 'role'
+  | 'order'
+  | 'relation'
+  | 'position'
+  | 'size'
+  | 'type-scale'
+  | 'color'
+  | 'background'
+  | 'count';
+
+export interface Finding {
+  kind: FindingKind;
+  severity: 'error' | 'warn';
+  message: string;
+  hint: string;
+  ref?: ItemRef;
+  cand?: ItemRef;
+  /** Measured value and the tolerance it was judged against. */
+  value?: number;
+  tolerance?: number;
+}
+
+export interface ItemRef {
+  id: string;
+  role: ItemRole;
+  label: string;
+  rect: Rect;
+}
+
+export interface CompareOptions {
+  tolerances?: Partial<Tolerances>;
+  /** Texts (exact or /regex/) to ignore on either side, e.g. a dev banner. */
+  ignoreText?: string[];
+  /** Skip colour checks (trees without pixel-sampled or CSS colours). */
+  skipColors?: boolean;
+}
+
+export interface Pair {
+  ref: Norm;
+  cand: Norm;
+  /** `exact` = same key; `fuzzy` = same role, similar text. */
+  how: 'exact' | 'fuzzy';
+  dx: number;
+  dy: number;
+  /** Relative size deltas (cand/ref - 1). */
+  dw: number;
+  dh: number;
+  colorDelta?: number;
+  bgDelta?: number;
+}
+
+export interface CompareResult {
+  verdict: 'pass' | 'fail';
+  /** Share of reference items (texts, controls, images, boxes) found in the candidate, 0..1. */
+  coverage: number;
+  counts: { ref: number; cand: number; matched: number; missing: number; extra: number };
+  worst: { position: number; textSize: number; boxSize: number; color: number; typeScale: number };
+  tolerances: Tolerances;
+  pairs: Pair[];
+  findings: Finding[];
+}
+
+export interface Norm {
+  item: TreeItem;
+  /** Index in reading order after filtering. */
+  index: number;
+  kind: 'text' | 'control' | 'image' | 'box';
+  key: string;
+  label: string;
+  /** Rect in content coordinates (system chrome subtracted). */
+  rect: Rect;
+}
+
+const ZERO_WIDTH = /[​-‍⁠﻿]/g;
+export const normText = (s: string): string =>
+  s.normalize('NFKC').replace(ZERO_WIDTH, '').replace(/\s+/g, ' ').trim();
+
+function matchesIgnore(text: string, ignore: string[]): boolean {
+  return ignore.some((p) => {
+    const m = /^\/(.*)\/([a-z]*)$/.exec(p);
+    return m ? new RegExp(m[1], m[2]).test(text) : p === text;
+  });
+}
+
+const CONTROL_ROLES: ItemRole[] = ['button', 'link', 'textbox', 'checkbox', 'switch'];
+
+/** Filters to what is visible in the content area and classifies every item. */
+export function normalise(tree: ElementTree, ignoreText: string[] = []): Norm[] {
+  const { viewport } = tree;
+  const out: Norm[] = [];
+  const area = viewport.w * (tree.contentBottom - tree.contentTop);
+  for (const item of tree.items) {
+    const r = item.rect;
+    if (r.w <= 0 || r.h <= 0) continue;
+    const cy = r.y + r.h / 2;
+    const cx = r.x + r.w / 2;
+    if (cy < tree.contentTop || cy >= tree.contentBottom || cx < 0 || cx >= viewport.w) continue;
+    const text = normText(item.text);
+    const name = normText(item.name);
+    if ((text && matchesIgnore(text, ignoreText)) || (name && matchesIgnore(name, ignoreText))) continue;
+    const rect = { x: r.x, y: r.y - tree.contentTop, w: r.w, h: r.h };
+    let kind: Norm['kind'] | null = null;
+    let key = '';
+    let label = '';
+    if (item.interactive && CONTROL_ROLES.includes(item.role)) {
+      kind = 'control';
+      label = name || text;
+      key = `${item.role}:${label}`;
+    } else if (text) {
+      kind = 'text';
+      label = text;
+      key = text;
+    } else if (item.role === 'image') {
+      kind = 'image';
+      label = name || 'image';
+      key = 'image';
+    } else if (item.role === 'container') {
+      if (r.w * r.h >= area * 0.95) continue; // page background
+      kind = 'box';
+      label = 'box';
+      key = 'box';
+    }
+    if (!kind) continue;
+    out.push({ item, index: out.length, kind, key, label, rect });
+  }
+  return out;
+}
+
+const refOf = (n: Norm): ItemRef => ({ id: n.item.id, role: n.item.role, label: n.label, rect: n.rect });
+
+function lcs(a: Norm[], b: Norm[]): Array<[number, number]> {
+  const n = a.length;
+  const m = b.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i].key === b[j].key ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const pairs: Array<[number, number]> = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i].key === b[j].key) {
+      pairs.push([i, j]);
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
+const dist = (a: Norm, b: Norm) =>
+  Math.hypot(
+    a.rect.x + a.rect.w / 2 - b.rect.x - b.rect.w / 2,
+    a.rect.y + a.rect.h / 2 - b.rect.y - b.rect.h / 2,
+  );
+
+/** Levenshtein similarity 0..1. */
+export function similarity(a: string, b: string): number {
+  if (a === b) return 1;
+  if (!a || !b) return 0;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return 1 - prev[b.length] / Math.max(a.length, b.length);
+}
+
+interface Matching {
+  pairs: Array<{ ref: Norm; cand: Norm; how: 'exact' | 'fuzzy'; inOrder: boolean }>;
+  missing: Norm[];
+  extra: Norm[];
+}
+
+/**
+ * Per kind: longest in-order alignment on keys first (so repeated labels line up by order),
+ * then out-of-order exact matches (flagged), then fuzzy text (same words, small edits). Boxes and
+ * images have no text key, so they are paired by nearest centre.
+ */
+function match(ref: Norm[], cand: Norm[]): Matching {
+  const result: Matching = { pairs: [], missing: [], extra: [] };
+  for (const kind of ['text', 'control', 'image', 'box'] as const) {
+    const R = ref.filter((n) => n.kind === kind);
+    const C = cand.filter((n) => n.kind === kind);
+    const usedR = new Set<number>();
+    const usedC = new Set<number>();
+    if (kind === 'box' || kind === 'image') {
+      // nearest centre, greedy by distance
+      const all: Array<[number, number, number]> = [];
+      for (let i = 0; i < R.length; i++)
+        for (let j = 0; j < C.length; j++) all.push([dist(R[i], C[j]), i, j]);
+      all.sort((x, y) => x[0] - y[0]);
+      for (const [, i, j] of all) {
+        if (usedR.has(i) || usedC.has(j)) continue;
+        usedR.add(i);
+        usedC.add(j);
+        result.pairs.push({ ref: R[i], cand: C[j], how: 'exact', inOrder: true });
+      }
+    } else {
+      for (const [i, j] of lcs(R, C)) {
+        usedR.add(i);
+        usedC.add(j);
+        result.pairs.push({ ref: R[i], cand: C[j], how: 'exact', inOrder: true });
+      }
+      // same key somewhere else = out of order
+      R.forEach((r, i) => {
+        if (usedR.has(i)) return;
+        let best = -1;
+        C.forEach((c, j) => {
+          if (usedC.has(j) || c.key !== r.key) return;
+          if (best < 0 || dist(r, c) < dist(r, C[best])) best = j;
+        });
+        if (best >= 0) {
+          usedR.add(i);
+          usedC.add(best);
+          result.pairs.push({ ref: r, cand: C[best], how: 'exact', inOrder: false });
+        }
+      });
+      // fuzzy: same kind and role family, similar text
+      const rest = R.map((r, i) => [r, i] as const).filter(([, i]) => !usedR.has(i));
+      for (const [r, i] of rest) {
+        let best = -1;
+        let bestSim = 0;
+        C.forEach((c, j) => {
+          if (usedC.has(j)) return;
+          const s = similarity(r.key, c.key);
+          if (s > bestSim) {
+            bestSim = s;
+            best = j;
+          }
+        });
+        if (best >= 0 && bestSim >= 0.6) {
+          usedR.add(i);
+          usedC.add(best);
+          result.pairs.push({ ref: r, cand: C[best], how: 'fuzzy', inOrder: true });
+        }
+      }
+    }
+    R.forEach((r, i) => {
+      if (!usedR.has(i)) result.missing.push(r);
+    });
+    C.forEach((c, j) => {
+      if (!usedC.has(j)) result.extra.push(c);
+    });
+  }
+  return result;
+}
+
+const hexToRgb = (h: string): [number, number, number] => [
+  Number.parseInt(h.slice(1, 3), 16),
+  Number.parseInt(h.slice(3, 5), 16),
+  Number.parseInt(h.slice(5, 7), 16),
+];
+
+function srgbToLab([r, g, b]: [number, number, number]): [number, number, number] {
+  const lin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const [R, G, B] = [lin(r), lin(g), lin(b)];
+  const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+  const Y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+  const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+}
+
+/** CIE76 colour distance between two `#rrggbb` colours. 2.3 is a just-noticeable difference. */
+export function deltaE(a: string, b: string): number {
+  const [l1, a1, b1] = srgbToLab(hexToRgb(a));
+  const [l2, a2, b2] = srgbToLab(hexToRgb(b));
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
+const pct = (x: number) => `${x >= 0 ? '+' : ''}${Math.round(x * 100)}%`;
+const dp = (x: number) => `${Math.round(x * 10) / 10} dp`;
+const q = (s: string) => `"${s.length > 40 ? `${s.slice(0, 37)}...` : s}"`;
+
+/** Hints name the likely source of a difference on both sides, so an agent can act on it. */
+function cssHint(n: Norm, prop: 'fontSize'): string {
+  const fs = n.item.style?.fontSize;
+  if (prop === 'fontSize' && fs)
+    return ` Original font-size is ${Math.round(fs * 10) / 10}px: use fontSize: ${Math.round(fs * 10) / 10}.`;
+  return '';
+}
+
+export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareOptions = {}): CompareResult {
+  const tol: Tolerances = { ...DEFAULT_TOLERANCES, ...opts.tolerances };
+  const R = normalise(ref, opts.ignoreText);
+  const C = normalise(cand, opts.ignoreText);
+  const m = match(R, C);
+  const findings: Finding[] = [];
+  const pairs: Pair[] = [];
+  const worst = { position: 0, textSize: 0, boxSize: 0, color: 0, typeScale: 0 };
+
+  for (const n of m.missing) {
+    const what =
+      n.kind === 'control'
+        ? `${n.item.role} ${q(n.label)}`
+        : n.kind === 'text'
+          ? `text ${q(n.label)}`
+          : n.kind;
+    findings.push({
+      kind: 'missing',
+      severity: 'error',
+      message: `${what} is in the original but not in the port`,
+      hint:
+        n.kind === 'control'
+          ? `Add a pressable with accessibilityLabel/text ${q(n.label)} at about y=${Math.round(n.rect.y)}.`
+          : n.kind === 'text'
+            ? `Render this exact string in a <Text> near y=${Math.round(n.rect.y)} (check it is not clipped, hidden or split differently).`
+            : `Add the ${n.kind} near (${Math.round(n.rect.x)}, ${Math.round(n.rect.y)}).`,
+      ref: refOf(n),
+    });
+  }
+  for (const n of m.extra) {
+    findings.push({
+      kind: 'extra',
+      severity: 'error',
+      message: `${n.kind === 'control' ? `${n.item.role} ${q(n.label)}` : n.kind === 'text' ? `text ${q(n.label)}` : n.kind} is in the port but not in the original`,
+      hint:
+        n.kind === 'text' || n.kind === 'control'
+          ? `Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).`
+          : `Remove the extra ${n.kind} near (${Math.round(n.rect.x)}, ${Math.round(n.rect.y)}).`,
+      cand: refOf(n),
+    });
+  }
+
+  for (const p of m.pairs) {
+    const { ref: r, cand: c } = p;
+    const rc = { x: r.rect.x + r.rect.w / 2, y: r.rect.y + r.rect.h / 2 };
+    const cc = { x: c.rect.x + c.rect.w / 2, y: c.rect.y + c.rect.h / 2 };
+    const dx = cc.x - rc.x;
+    const dy = cc.y - rc.y;
+    const dw = c.rect.w / Math.max(r.rect.w, 1) - 1;
+    const dh = c.rect.h / Math.max(r.rect.h, 1) - 1;
+    const pair: Pair = { ref: r, cand: c, how: p.how, dx, dy, dw, dh };
+    pairs.push(pair);
+
+    if (p.how === 'fuzzy') {
+      findings.push({
+        kind: 'text',
+        severity: 'error',
+        message: `text differs: original ${q(r.label)}, port ${q(c.label)}`,
+        hint: `Use the original string exactly (copy from the web source or i18n file).`,
+        ref: refOf(r),
+        cand: refOf(c),
+      });
+    }
+    if (!p.inOrder) {
+      findings.push({
+        kind: 'order',
+        severity: 'error',
+        message: `${q(r.label)} appears in a different reading order`,
+        hint: `Original order index ${r.index}, port ${c.index}. Reorder the sibling views to match the web DOM order.`,
+        ref: refOf(r),
+        cand: refOf(c),
+      });
+    }
+    if (r.item.role !== c.item.role && r.kind !== 'box' && r.kind !== 'image') {
+      const textLike = (x: ItemRole) => x === 'text' || x === 'heading';
+      if (!(textLike(r.item.role) && textLike(c.item.role))) {
+        findings.push({
+          kind: 'role',
+          severity: 'error',
+          message: `${q(r.label)} is a ${r.item.role} in the original and a ${c.item.role} in the port`,
+          hint:
+            r.item.role === 'heading'
+              ? `Add accessibilityRole="header".`
+              : r.item.role === 'button'
+                ? `Make it a Pressable with accessibilityRole="button".`
+                : `Match the semantic role (${r.item.role}) of the original.`,
+          ref: refOf(r),
+          cand: refOf(c),
+        });
+      }
+    }
+
+    const posDist = Math.hypot(dx, dy);
+    worst.position = Math.max(worst.position, posDist);
+    if (posDist > tol.position) {
+      const axis =
+        Math.abs(dy) >= Math.abs(dx)
+          ? `${dy > 0 ? 'lower' : 'higher'} by ${dp(Math.abs(dy))}`
+          : `${dx > 0 ? 'right' : 'left'} by ${dp(Math.abs(dx))}`;
+      findings.push({
+        kind: 'position',
+        severity: 'error',
+        message: `${q(r.label)} is ${axis} than in the original`,
+        hint: `Check margin/padding/gap on the parents above it; the original is at y=${Math.round(r.rect.y)} x=${Math.round(r.rect.x)}.`,
+        ref: refOf(r),
+        cand: refOf(c),
+        value: posDist,
+        tolerance: tol.position,
+      });
+    }
+
+    const rel = r.kind === 'text' ? tol.textSize : tol.boxSize;
+    const wOver = Math.abs(c.rect.w - r.rect.w) > rel * r.rect.w + tol.sizeSlack;
+    const hOver = Math.abs(c.rect.h - r.rect.h) > rel * r.rect.h + tol.sizeSlack;
+    const sizeKey = r.kind === 'text' ? 'textSize' : 'boxSize';
+    worst[sizeKey] = Math.max(worst[sizeKey], Math.abs(dw), Math.abs(dh));
+    if (wOver || hOver) {
+      const heightOnly = hOver && !wOver;
+      findings.push({
+        kind: 'size',
+        severity: 'error',
+        message: `${q(r.label)} is ${Math.round(c.rect.w)}x${Math.round(c.rect.h)} dp, original ${Math.round(r.rect.w)}x${Math.round(r.rect.h)} dp (${pct(dw)} wide, ${pct(dh)} tall)`,
+        hint:
+          r.kind === 'text'
+            ? heightOnly
+              ? `Different line count or line height: check numberOfLines, width of the container and lineHeight.`
+              : `Check fontSize/letterSpacing and the container width.${cssHint(r, 'fontSize')}`
+            : `Check width/height/padding of this ${r.kind}.`,
+        ref: refOf(r),
+        cand: refOf(c),
+        value: Math.max(Math.abs(dw), Math.abs(dh)),
+        tolerance: rel,
+      });
+    }
+
+    if (r.kind === 'text' && p.how === 'exact') {
+      // Type scale: per-line text height. Same wrap count and a different height = different font size.
+      const ratio = c.rect.h / Math.max(r.rect.h, 1);
+      const scaleDev = Math.abs(ratio - 1);
+      worst.typeScale = Math.max(worst.typeScale, scaleDev);
+      const bothFont = r.item.style?.fontSize && c.item.style?.fontSize;
+      if (bothFont && r.item.style && c.item.style) {
+        const fr = (c.item.style.fontSize as number) / (r.item.style.fontSize as number) - 1;
+        if (Math.abs(fr) > tol.typeScale) {
+          findings.push({
+            kind: 'type-scale',
+            severity: 'error',
+            message: `${q(r.label)} font size ${c.item.style.fontSize} vs ${r.item.style.fontSize} in the original (${pct(fr)})`,
+            hint: `Use fontSize: ${r.item.style.fontSize}.`,
+            ref: refOf(r),
+            cand: refOf(c),
+            value: Math.abs(fr),
+            tolerance: tol.typeScale,
+          });
+        }
+      }
+    }
+
+    if (!opts.skipColors) {
+      const rs = r.item.style;
+      const cs = c.item.style;
+      if (r.kind === 'text' && rs?.fg && cs?.fg) {
+        const d = deltaE(rs.fg, cs.fg);
+        pair.colorDelta = d;
+        worst.color = Math.max(worst.color, d);
+        if (d > tol.color) {
+          findings.push({
+            kind: 'color',
+            severity: 'error',
+            message: `${q(r.label)} text colour ${cs.fg} vs ${rs.fg} in the original (dE ${Math.round(d)})`,
+            hint: `Use color: '${rs.fg}'.`,
+            ref: refOf(r),
+            cand: refOf(c),
+            value: d,
+            tolerance: tol.color,
+          });
+        }
+      }
+      if ((r.kind === 'box' || r.kind === 'control') && rs?.bg && cs?.bg) {
+        const d = deltaE(rs.bg, cs.bg);
+        pair.bgDelta = d;
+        worst.color = Math.max(worst.color, d);
+        if (d > tol.color) {
+          findings.push({
+            kind: 'background',
+            severity: 'error',
+            message: `${r.kind} ${q(r.label)} background ${cs.bg} vs ${rs.bg} in the original (dE ${Math.round(d)})`,
+            hint: `Use backgroundColor: '${rs.bg}'.`,
+            ref: refOf(r),
+            cand: refOf(c),
+            value: d,
+            tolerance: tol.color,
+          });
+        }
+      }
+    }
+  }
+
+  // Relations: consecutive matched texts/controls must keep their row/column relationship.
+  const ordered = pairs
+    .filter((p) => p.ref.kind === 'text' || p.ref.kind === 'control')
+    .sort((a, b) => a.ref.index - b.ref.index);
+  const relOf = (a: Rect, b: Rect): 'same-row' | 'below' | 'above' => {
+    const ac = a.y + a.h / 2;
+    const bc = b.y + b.h / 2;
+    const th = Math.min(a.h, b.h) / 2;
+    if (Math.abs(ac - bc) <= th) return 'same-row';
+    return bc > ac ? 'below' : 'above';
+  };
+  for (let i = 1; i < ordered.length; i++) {
+    const a = ordered[i - 1];
+    const b = ordered[i];
+    const rr = relOf(a.ref.rect, b.ref.rect);
+    const cr = relOf(a.cand.rect, b.cand.rect);
+    if (rr !== cr) {
+      findings.push({
+        kind: 'relation',
+        severity: 'error',
+        message: `${q(b.ref.label)} is ${rr === 'same-row' ? 'beside' : rr === 'below' ? 'below' : 'above'} ${q(a.ref.label)} in the original but ${cr === 'same-row' ? 'beside' : cr === 'below' ? 'below' : 'above'} it in the port`,
+        hint: `Check flexDirection (row vs column) and flexWrap on the shared parent.`,
+        ref: refOf(b.ref),
+        cand: refOf(b.cand),
+      });
+    }
+  }
+
+  const refCount = R.length;
+  const matched = m.pairs.length;
+  const errors = findings.filter((f) => f.severity === 'error');
+  return {
+    verdict: errors.length === 0 ? 'pass' : 'fail',
+    coverage: refCount === 0 ? 1 : matched / refCount,
+    counts: { ref: R.length, cand: C.length, matched, missing: m.missing.length, extra: m.extra.length },
+    worst,
+    tolerances: tol,
+    pairs,
+    findings,
+  };
+}
