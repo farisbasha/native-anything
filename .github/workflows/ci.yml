@@ -44,7 +44,9 @@ jobs:
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 
   macos-inventory:
-    runs-on: macos-latest
+    # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.
+    runs-on: macos-26-intel
+    timeout-minutes: 20
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
