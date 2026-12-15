@@ -236,3 +236,63 @@ export interface ApiConfig {
   /** Per-request timeout. */
   timeoutMs: number;
 }
+
+/** A side effect captured by a sink while one request ran. */
+export interface SinkEvent {
+  kind: 'email' | 'http';
+  /** email: recipients; http: request path. */
+  to?: string[];
+  from?: string;
+  subject?: string;
+  path?: string;
+  method?: string;
+  body?: unknown;
+  text?: string;
+}
+
+/** One request/response pair as recorded on one side. */
+export interface Exchange {
+  /** Corpus request id. */
+  id: string;
+  side: Side;
+  /** Which run this belongs to: `old`, `new` or `old-noise-1`. */
+  run: string;
+  method: string;
+  /** Resolved path and query as sent. */
+  path: string;
+  reqHeaders: Record<string, string>;
+  reqBody?: string;
+  /** 0 when no response was received (see `error`). */
+  status: number;
+  /** All response headers, lowercase names. */
+  headers: Record<string, string>;
+  bodyText: string;
+  /** Parsed body when it is JSON. */
+  json?: unknown;
+  ms: number;
+  error?: string;
+  /** Variables this request needed but had no value for on this side (the request is a cascade). */
+  unresolved: string[];
+  /** Variables set by this response (explicit captures and auto-capture). */
+  captured: Record<string, string>;
+  /** Side effects seen by the sinks while this request ran. */
+  effects?: SinkEvent[];
+  /** Set for probes: what was changed. */
+  probe?: { kind: string; of: string; detail: string };
+  expectStatus?: number;
+  /** Extra per-request data from hooks (permission matrix cells, ...). */
+  extra?: Record<string, unknown>;
+}
+
+/** Everything recorded in one run of the corpus against one side from a clean reset. */
+export interface RunResult {
+  label: string;
+  side: Side;
+  exchanges: Exchange[];
+  /** Variable values at the end of the run. */
+  vars: Record<string, string>;
+  startedAt: string;
+  ms: number;
+  /** Data other parts attach (`db` snapshot, `matrix` cells, `sinkLog`). */
+  extras: Record<string, unknown>;
+}
