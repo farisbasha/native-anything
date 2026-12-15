@@ -14,7 +14,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/mcp/**", "test/mcp*.ts"],
+      "includes": ["src/mcp/**", "src/agents/**", "test/mcp*.ts"],
       "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
     }
   ]

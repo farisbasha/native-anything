@@ -4,6 +4,9 @@
 
 ## Docs
 
+- [Use it with your agent](https://github.com/farisbasha/rewrite-anything/blob/main/docs/agents.md): MCP server (`rwa mcp`), `rwa init --agent claude|cursor|codex|copilot|all`, Claude Code plugin, per-agent setup and checks
+- [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the agent instructions, the rwa-loop skill and every pack's method in one file
+
 - [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): what it does, install, quick start, honest limits
 - [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, parity loop, next)
 - [Layout rules](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
@@ -25,3 +28,5 @@
 - `rwa capture [--build]`: capture the original screens
 - `rwa parity <screen|--all> [--frames]`: build, capture and diff the native screen
 - `rwa report`: HTML parity board and red-to-green GIF
+- `rwa mcp`: MCP server on stdio (tools assess, inventory, parity_app, parity_api, report_summary, pack_list, pack_show, waivers_audit)
+- `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project

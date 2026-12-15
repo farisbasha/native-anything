@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-
+import { agentsCommand, initCommand } from './agents/cmd.js';
 import { assess } from './core/assess/assess.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
 import { badgeCommand, ciCommand } from './core/ci/cmd.js';
@@ -101,6 +101,10 @@ Usage
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
                                           SVG poster of a pack, numbers read from its proof report
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
+  rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
+                                          write agent instructions, skills and MCP config into your project
+                                          (never overwrites your files: marked sections, merged JSON)
+  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
   rwa mcp                                 MCP server on stdio: assess, inventory, parity_app, parity_api, report_summary,
                                           pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
@@ -145,6 +149,11 @@ async function main(argv: string[]): Promise<number> {
       dir: { type: 'string' },
       theme: { type: 'string' },
       size: { type: 'string' },
+      agent: { type: 'string' },
+      pack: { type: 'string' },
+      cli: { type: 'string' },
+      'dry-run': { type: 'boolean' },
+      force: { type: 'boolean' },
       'no-gif': { type: 'boolean' },
       'fail-on': { type: 'string' },
       'no-probes': { type: 'boolean' },
@@ -446,6 +455,19 @@ async function main(argv: string[]): Promise<number> {
 
     case 'badge':
       return badgeCommand(rest, { out: values.out, name: values.name, label: values.label });
+    case 'init':
+      return initCommand({
+        dir: values.dir,
+        agent: values.agent,
+        pack: values.pack,
+        cli: values.cli,
+        dryRun: values['dry-run'],
+        force: values.force,
+        json: values.json,
+      });
+
+    case 'agents':
+      return agentsCommand(rest, { check: values.check });
 
     case 'pack':
       return packCommand(rest, {

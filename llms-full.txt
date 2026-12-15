@@ -1,0 +1,457 @@
+# rewrite-anything
+
+> Pre-release. Rewrite any app or backend with any AI agent, then prove it still works the same. Today: app mode, an agent skill pack + CLI (`rwa`, alias `rewrite-anything`, `nativeany`) that ports a React Native / Expo app to SwiftUI one screen at a time. Each screen is checked against the original on the iOS simulator: pixel "ink" match, solid diff clusters, and element frames from the accessibility tree. Requires macOS, Xcode, an iOS simulator and Maestro.
+
+## Docs
+
+- [Use it with your agent](https://github.com/farisbasha/rewrite-anything/blob/main/docs/agents.md): MCP server (`rwa mcp`), `rwa init --agent claude|cursor|codex|copilot|all`, Claude Code plugin, per-agent setup and checks
+- [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the agent instructions, the rwa-loop skill and every pack's method in one file
+
+- [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): what it does, install, quick start, honest limits
+- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, parity loop, next)
+- [Layout rules](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
+- [Thresholds](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/thresholds.md): what pass, close and fail mean
+- [Parity loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/parity-loop.md): commands, outputs, timings, common failures
+- [Fixtures](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/fixtures.md): same data in both apps
+- [Navigation and state](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/navigation-and-state.md)
+- [Gate notes](https://github.com/farisbasha/rewrite-anything/blob/main/docs/GATE-NOTES.md): why the thresholds are what they are
+
+## Example
+
+- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, parity board and GIF
+- [Mapping file](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/MAPPING.md)
+
+## Commands
+
+- `rwa doctor`: check Xcode, simulator, Maestro, ffmpeg
+- `rwa inventory <app> [--init]`: routes, deep links, native modules with SwiftUI equivalents, port order
+- `rwa capture [--build]`: capture the original screens
+- `rwa parity <screen|--all> [--frames]`: build, capture and diff the native screen
+- `rwa report`: HTML parity board and red-to-green GIF
+- `rwa mcp`: MCP server on stdio (tools assess, inventory, parity_app, parity_api, report_summary, pack_list, pack_show, waivers_audit)
+- `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project
+
+---
+
+# Agent instructions (the block `rwa init` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)
+
+## Rewriting with rewrite-anything
+
+This project uses [rewrite-anything](https://github.com/farisbasha/rewrite-anything) (`rwa`) to prove that a rewrite
+or port behaves like the original. **A script decides PASS or FAIL, never you.**
+
+Two equivalent ways to call it: the MCP server `rewrite-anything` (tools `assess`, `inventory`, `parity_app`,
+`parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`) or the CLI (`npx rewrite-anything <command>`).
+Prefer the MCP tools when they are connected: their output is compact and sorted for you.
+
+### The loop (one screen or one endpoint at a time)
+
+1. `assess` the project, then `pack_list` / `pack_show <id>` for the pair you are doing (method, mappings, checklists).
+2. `inventory` (React Native / Expo apps) gives the route list and a port order. Start with the easiest screen.
+3. Port ONE screen (app mode) or one group of endpoints (API mode).
+4. Run `parity_app <screen>` or `parity_api` (CLI: `rwa parity <screen>` / `rwa parity api`).
+5. `report_summary`: fix the FIRST finding (they are sorted by severity, each has a fix hint), then go to 4.
+6. Stop only when the result is PASS. Then `waivers_audit`, then the next screen.
+
+### Rules that keep the proof honest
+
+- The original app and the OLD backend are the reference. Read them; never edit them.
+- Never change thresholds, masks, flats, waivers or tolerances to make something pass. A mask is allowed only for
+  content that differs by nature (clock, live date) and must be listed in the config with a reason.
+- Never mark a screen done on your own judgement. `pass` from `parity_app` / `parity_api` is the only definition of done.
+- Same data on both sides (seed hook for the app, the same corpus for the API). Never compare a seeded screen with an empty one.
+- If something cannot reach PASS, leave it as is, write down why, and tell the user. Do not hide the difference.
+- Keep `MAPPING.md` next to the new code: every original file to its new file, every layout rule used.
+
+### What is supported today (do not promise more)
+
+- App mode: React Native / Expo to SwiftUI on the iOS simulator (macOS, Xcode, Maestro). Android (Jetpack Compose) is alpha, measured on one device.
+- Web to Expo: structural check, experimental (`rwa web capture` / `rwa web compare`).
+- API mode (alpha): replays one request corpus on OLD and NEW backends and diffs responses, database state, side effects and access rules.
+- Run `rwa doctor` first (app mode) and fix every FAIL line. Docs: https://github.com/farisbasha/rewrite-anything
+
+---
+
+# Skill: rwa-loop
+
+# rwa-loop: port, prove, fix, repeat
+
+rewrite-anything (`rwa`) measures whether a rewrite behaves like the original. You write the port; a script
+decides PASS or FAIL. Use the MCP tools `assess`, `inventory`, `parity_app`, `parity_api`, `report_summary`,
+`pack_list`, `pack_show`, `waivers_audit` when the `rewrite-anything` MCP server is connected, otherwise the CLI
+(`npx rewrite-anything <command>`): same results.
+
+## Before the first port
+
+1. `assess` the project folder: framework, size, risky native modules, effort, packs.
+2. `pack_list`, then `pack_show` with the pair's id (for example `expo-to-swiftui`). Read its SKILL.md, mappings and
+   checklists before writing code. Experimental packs live in the repo (`packs/<id>`), not in the npm package.
+3. App mode: run `rwa doctor` and fix every FAIL. `inventory` lists routes, native modules and a port order.
+4. API mode: write the corpus/config once (see docs/api-mode.md), start OLD and NEW, run `parity_api` with `plan: true`.
+
+## The loop
+
+Repeat for ONE screen (or one group of endpoints) at a time:
+
+1. **Port** it, following the pack's mapping rules. Keep `MAPPING.md` current.
+2. **Run parity**: `parity_app` with `screens: ["<name>"]`, or `parity_api`. Long runs send progress; you may cancel.
+3. **Read the findings**: `report_summary` returns what is still wrong, highest severity first, each with a fix hint.
+   A finding keeps the same id until it is fixed; cascades vanish when the request they depend on is fixed.
+4. **Fix the first finding** in the NEW code. Go back to 2.
+5. **Stop when the status is PASS.** Run `waivers_audit`; every waiver, mask and offset must be justified.
+   Then take the next screen.
+
+## Never
+
+- Edit the original app or the OLD backend. They are the reference.
+- Edit thresholds, masks, flats, waivers or tolerances to get a PASS.
+- Declare something done without a PASS from the tool. "Looks the same" is not a result.
+- Compare different data: seed both sides the same way.
+
+When a screen cannot reach PASS after honest attempts, leave it as `close` or `fail`, note the cause in `MAPPING.md`,
+and report it to the user with the finding ids.
+
+---
+
+## Pack skill: rewrite-anything-expo-to-compose
+
+# rewrite-anything pack: React Native to Jetpack Compose, one verified screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
+and never edit thresholds, masks or flats to make a screen pass.
+
+Requirements: Node 20+, `adb`, one Android device with USB debugging (or an emulator), a JDK 17 and
+the Android SDK for the builds (they can run on another machine: see step 2). Run
+`npx rewrite-anything doctor --platform android` first and fix every FAIL line.
+
+## Guardrails
+
+- **Do not change the React Native app.** It is the reference. Read it; never edit it. The one
+  build-time change this pack makes is outside the app source: a Gradle init script that sets
+  `debuggable = true` on the Release build type, so `adb shell run-as` can seed the same fixture
+  into both apps (`checklists/fixtures.md`). The JS bundle and Hermes bytecode stay the Release ones.
+- **Keep a mapping file** (`MAPPING.md` next to the native app, template in
+  `mappings/mapping-file-template.md`): every RN file -> Kotlin file, every layout rule used, every
+  calibrated offset with the parity run that justified it.
+- **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same
+  fixture into both apps. Never compare a seeded screen with an empty one.
+- **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down
+  why. Do not crop, mask or re-shoot to hide a difference. Masks are only for content that is
+  different by nature (clock, live date) and must be listed in the config with a reason.
+- **The device is shared.** `rwa parity` changes night mode, font scale and status-bar demo mode
+  on the device and puts them back with `rwa shutdown`. Never touch apps that are not part of the
+  port, and never leave the device in a changed state.
+- **Real Compose.** Port to idiomatic Compose (state hoisting, `NavHost`, immutable models). Host a
+  platform view (the `SwitchCompat` in `snippets/RNSwitch.kt`) only where Material 3 draws a
+  different control than the RN one, and note each use.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`:
+   routes, deep-link scheme, native modules, suggested port order. `--init` writes a starter
+   config; set `"platform": "android"`, the Android package names and the APK paths.
+2. **Build the original once.** A Release APK, bundle embedded, no Metro, no dev client:
+   `npx expo prebuild -p android`, then `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`.
+   `rwa capture --build` runs that, or your `original.build` command. Gradle builds are heavy: build
+   on a Linux box if your laptop is small, and copy the APK back. Never `expo run:android`.
+3. **Scaffold the Compose app** next to the RN app: a one-module Gradle project, the theme
+   tokens first (same names and hex values as the RN constants), then the route hook from
+   `snippets/NativeAnyRoute.kt` so `--es NativeAnyRoute <route>` opens any screen, and `snippets/build.sh`.
+4. **Capture references.** `rwa capture` opens every route in the original app with its deep link and
+   saves a screenshot plus the uiautomator element list (cached per day: dates on screen change at midnight).
+5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
+   Translate layout with `mappings/layout-rules.md`. Port the data logic too (formatters,
+   derived values), not just the look.
+6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
+   - Read the reasons and the cluster lines: each cluster says where (dp) and by how much the
+     native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
+   - Fix the cause in the Compose code, rerun. One cause per iteration.
+   - `CANDIDATE` = pixels pass, frames not read yet. `PASS` needs both. `MISS` rows mean a label
+     is missing or different: mirror RN's label (`mappings/layout-rules.md`, Accessibility).
+   - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
+7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
+   earlier screens before you finish (`rwa parity --all`).
+8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. `rwa report convert` writes the
+   parity report (schema v0). Share both. Run `rwa shutdown` to restore the device.
+
+## Reading parity output
+
+```
+FAIL today #4  ink 97.2%  content 99.3%  raw 99.8%  largest cluster 121 px²
+  - ink match 97.19% < 98.5%
+  cluster 121 px² at [150,87 6x9] pt: native is off by dx=-2.33 dy=0.00 pt (aligning fixes 29%)
+```
+
+On Android the `pt` in these lines are dp: `scale` is `wm density / 160` (2.8125 px per dp on a 450 dpi screen).
+
+- **ink** (the score that counts): mismatched pixels / pixels that are not a flat surface colour.
+  **raw** is shown only for reference; a white background inflates it.
+- **cluster**: a solid blob of diff pixels; one over 150 px² fails even at high ink.
+- **dx / dy**: move the native element by the opposite amount (1 px = 1 / scale dp).
+- Frame rows: `ok` within 2 dp, `box` = RN reports the stretched box and Compose the text box
+  (fine), `OFF` = misplaced, `MISS` = no native element with that label.
+
+More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checklists/thresholds.md`.
+
+## References
+
+- `mappings/layout-rules.md`: RN -> Compose layout and typography rules with evidence.
+- `mappings/navigation-and-state.md`: expo-router / React Navigation -> Navigation Compose,
+  stores -> state holders, deep links, the route hook.
+- `checklists/fixtures.md`: seeding the same data into both apps with `run-as`.
+- `checklists/parity-loop.md`: commands, outputs, timings, common failures.
+- `checklists/thresholds.md`: what pass / close / fail mean and where the numbers come from.
+- `mappings/mapping-file-template.md`: the mapping file template.
+- `mappings/native-modules.md`: the modules of the sample and their Android replacements. `rwa inventory`
+  lists the modules of your app; its table names SwiftUI equivalents, so use this file for the Android side.
+
+---
+
+## Pack skill: rewrite-anything-expo-to-swiftui
+
+# rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
+
+You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
+and never edit thresholds, masks or flats to make a screen pass.
+
+Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
+`npx rewrite-anything doctor` first and fix every FAIL line.
+
+## Guardrails
+
+- **Do not change the React Native app.** It is the reference. Read it; never edit it (the only
+  exception is adding `ios.bundleIdentifier` to `app.json` when `expo prebuild` needs one, and
+  say so).
+- **Keep a mapping file** (`MAPPING.md` next to the native app, template in
+  `mappings/mapping-file-template.md`): every RN file -> Swift file, every layout rule used, every
+  calibrated offset with the parity run that justified it.
+- **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same
+  fixture into both apps (`checklists/fixtures.md`). Never compare a seeded screen with an empty one.
+- **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down
+  why. Do not crop, mask or re-shoot to hide a difference. Masks are only for content that is
+  different by nature (clock, live date) and must be listed in the config with a reason.
+- **Real SwiftUI.** Port to idiomatic SwiftUI (`@Observable` stores, `NavigationStack`, value
+  types). Use the UIKit-backed helpers in `snippets/RNLayout.swift` only where RN's layout
+  model differs (text wrapping, line height, text inputs, switches) and note each use.
+
+## Method
+
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`:
+   routes, deep-link scheme, native modules with SwiftUI equivalents, suggested port order.
+   `--init` writes a starter `nativeany.config.json`; fill in the TODOs (built `.app` path,
+   fixture ids, screen names).
+2. **Build the original once.** Release build for the simulator (bundle embedded, no Metro):
+   `npx expo prebuild -p ios`, `pod install`, then `rwa capture --build` (retries the
+   known Expo module-scan timeout once). Never `expo run:ios` (opens Simulator.app + Metro).
+3. **Scaffold the SwiftUI app** next to the RN app: `Sources/`, `Info.plist`, `build.sh` from
+   `snippets/` (swiftc fast path, a few seconds per build), `Router` from
+   `snippets/NativeAnyRoute.swift` so `-NativeAnyRoute <route>` opens any screen, and
+   `RNLayout.swift`. Port the theme tokens first (colours, spacing, radii, type scale) with the
+   same names as the RN constants.
+4. **Capture references.** `rwa capture` deep-links every route in the original app and
+   saves screenshot + element hierarchy (cached per day: dates on screen change at midnight).
+5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
+   Translate layout with `mappings/layout-rules.md` (it lists the traps that cost the most
+   iterations). Port the data logic too (formatters, derived values), not just the look.
+6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
+   - Read the reasons and the cluster lines: each cluster says where (pt) and by how much the
+     native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
+   - Fix the cause in the SwiftUI code, rerun. One cause per iteration. About 10-20 seconds
+     per iteration without frames; the element-frame check (about 30 s) runs automatically
+     once pixels pass.
+   - `CANDIDATE` = pixels pass, frames not read yet. `PASS` needs both. `MISS` rows mean an
+     accessibility label is missing or different: mirror RN's label (see layout rules).
+   - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
+7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
+   earlier screens before you finish (`rwa parity --all`).
+8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. Share both.
+
+## Reading parity output
+
+```
+FAIL today #4  ink 97.2%  content 99.3%  raw 99.8%  largest cluster 121 px²
+  - ink match 97.19% < 98.5%
+  cluster 121 px² at [150,87 6x9] pt: native is off by dx=-2.33 dy=0.00 pt (aligning fixes 29%)
+```
+
+- **ink** (the score that counts): mismatched pixels / pixels that are not a flat surface colour.
+  **raw** is shown only for reference; a white background inflates it.
+- **cluster**: a solid blob of diff pixels; one over 150 px² fails even at high ink.
+- **dx / dy**: move the native element by the opposite amount (1/3 pt = one pixel on 3x).
+- Frame rows: `ok` within 2 pt, `box` = RN reports the stretched box and SwiftUI the glyph box
+  (fine), `OFF` = misplaced, `MISS` = no native element with that label.
+
+More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checklists/thresholds.md`.
+
+## References
+
+- `mappings/layout-rules.md`: RN -> SwiftUI layout and typography rules with evidence.
+- `mappings/navigation-and-state.md`: expo-router / React Navigation -> NavigationStack,
+  stores -> `@Observable`, deep links, the route hook.
+- `checklists/fixtures.md`: seeding the same data into both apps.
+- `checklists/parity-loop.md`: commands, outputs, timings, common failures.
+- `checklists/thresholds.md`: what pass / close / fail mean and where the numbers come from.
+- `mappings/mapping-file-template.md`: the mapping file template.
+- Native modules -> iOS frameworks: run `rwa inventory`; the table is in its output.
+
+---
+
+## Pack skill: rewrite-anything-react-web-to-expo
+
+# rewrite-anything pack: React web to Expo, checked by structure
+
+You port pages. The `rwa` CLI checks them. Web and native never match pixel for pixel (different text
+engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a
+user sees: which texts and controls exist, in what order, where, how big, and in which colours.
+A state is done only when `rwa web compare` prints **PASS** for it. Never edit tolerances to make a
+state pass.
+
+Status: experimental. Measured on one sample (a five-state web app) with headless Chrome against an
+Expo app on one Android phone. Not measured: Mobile Safari, iOS, scrolling beyond the first
+viewport, dark mode, animations, behaviour. Say so in your report.
+
+Requirements: Node 20+, Chrome or Chromium, an Android phone or emulator with `adb`, and Expo Go (or a
+build of your port). Run `npx rewrite-anything doctor` first.
+
+## Guardrails
+
+- **Do not change the web app.** It is the reference. Read it; never edit it.
+- **Same data on both sides.** Use the deterministic mode of the web driver and the same seed, clock
+  and storage state in the port (`mappings/determinism.md`). Never compare a seeded page with an empty one.
+- **Honest results.** If a state cannot pass, leave it failing and write down why. Do not hide an
+  element, shrink a viewport or add an ignore rule to get a pass. An ignore rule is only for system UI
+  (a dev banner) and needs a reason in your report.
+- **Keep a mapping file** (`MAPPING.md` next to the port): web file to native file, and every rule you
+  had to learn, with the compare run that showed it.
+
+## Method
+
+1. **Pick the states.** List the pages and the states of each page you will port (first screen of a
+   flow, an empty list, a list with data). Write them as a flow file for `rwa web capture`
+   (`snippets/README.md`). Every state starts from a fresh load; do not rely on the previous state.
+2. **Capture the original.** Build the web app, then
+   `npx rewrite-anything web capture <built-dir> --flow flow.json --out web-ref`. The default device
+   profile is the test phone in dp; pass `--device` for another one. Open the screenshots and read them.
+3. **Scaffold the Expo app.** Port the theme tokens first (colours, radii, type scale) with the names
+   the web code uses. Reuse data files and pure TypeScript (`utils/`, `types/`, data) unchanged.
+4. **Port one state at a time**, using `mappings/layout-and-text.md` for layout and text and
+   `mappings/accessibility.md` for names and roles. Give every control the same accessible name the
+   web page has.
+5. **Capture the port** on the phone with the same flow, into `native-out/` (the example in
+   `examples/shiyi-expo/gate` shows the adb steps: launch, tap by name, screenshot, uiautomator dump).
+6. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
+   the measured value, the tolerance and a fix hint. Fix one cause per iteration, rerun, repeat.
+   Stop after about 15 iterations on one state and report what is left.
+7. **Run the noise floor** before you claim a pass: capture each side twice and pass
+   `--noise web-ref,web-ref2 --noise native-out,native-out2`. Tolerances can only widen from the floor.
+8. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
+   test those another way.
+
+## What the check can and cannot see
+
+- It reads text, controls (name, role), reading order, frames, and text and background colours
+  (sampled from the screenshots, not from source).
+- The Android tree comes from `uiautomator`: it cannot see painted boxes, font sizes or headings.
+  Card backgrounds are checked through the controls that carry them.
+- Colour differences below about 14 (CIE76) are not detected. A 5 % wider string in another font is
+  not a defect.
+- Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
+
+Pitfalls and rules with their evidence are in `mappings/`.
+
+---
+
+# Use rewrite-anything with your agent
+
+rewrite-anything is the proof layer; your coding agent writes the port. Every agent talks to it the same way:
+the **MCP server** (`rwa mcp`, stdio) or the plain CLI. `rwa init` writes the instructions, skills and MCP config
+for your agent into your project and never overwrites your own files.
+
+```
+npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
+npx rewrite-anything init --agent all --pack expo-to-swiftui   # also copy a pack's method into the project
+```
+
+`rwa init` writes a marked section into files you own (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`),
+merges one server entry into MCP JSON files, and owns the files it creates. Run it again to refresh; `--dry-run`
+shows what would happen; `--force` replaces a file or server entry of yours that differs. `--pack` and `pack_show` read pack files from a checkout of this repo; all current packs are experimental, so the npm package does not contain them yet (`pack_list` still lists them). `--cli <path>` points
+the MCP entry at a local build (`node <path> mcp`) instead of `npx`.
+
+> `rwa mcp` and `rwa init` are in the repository and ship with the next npm release (after `0.2.0-alpha.2`). Until
+> then use a checkout: `npm ci && npm run build`, then `node dist/src/cli.js init --agent <name> --cli $PWD/dist/src/cli.js`.
+
+## Setup per agent
+
+| Agent | What `rwa init --agent ...` writes | MCP server (exact snippet) | Checked how |
+|---|---|---|---|
+| **Claude Code** | `CLAUDE.md` section, `.mcp.json`, `.claude/skills/rwa-loop/SKILL.md` (+ one skill per `--pack`) | `.mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` or `claude mcp add rewrite-anything -- npx -y rewrite-anything mcp` | Live: `claude -p` called `pack_list` and `report_summary` through the server (Claude Code 2.1.347). `claude plugin validate` passes on the marketplace and the plugin. |
+| **OpenAI Codex CLI** | `AGENTS.md` section | `codex mcp add rewrite-anything -- npx -y rewrite-anything mcp` (printed by `init`) | Not run end to end: the test account has no usable model. Server side proven by the smoke test. |
+| **Cursor** | `.cursor/rules/rewrite-anything.mdc`, `.cursor/rules/rwa-loop.mdc`, `.cursor/mcp.json` | `.cursor/mcp.json`: `{"mcpServers":{"rewrite-anything":{"command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end (Cursor not installed on the test machines). Server side proven by the smoke test. |
+| **GitHub Copilot (VS Code)** | `.github/copilot-instructions.md` section, `.vscode/mcp.json` | `.vscode/mcp.json`: `{"servers":{"rewrite-anything":{"type":"stdio","command":"npx","args":["-y","rewrite-anything","mcp"]}}}` | Not run end to end. Server side proven by the smoke test. |
+| Any other MCP client | `AGENTS.md` (read by many agents) | command `npx`, args `-y rewrite-anything mcp` over stdio | Smoke test (below). |
+
+"Server side proven" means the scripted test below passes: it speaks the MCP protocol to the real server exactly as
+a client does. What it cannot show is whether a given client's model chooses to call the tools; that is what the
+live column is for, and only Claude Code has one so far.
+
+### Claude Code plugin (skills for every pack + the MCP server)
+
+```
+/plugin marketplace add farisbasha/rewrite-anything
+/plugin install rewrite-anything --marketplace farisbasha/rewrite-anything
+```
+
+The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill per pack
+(`rewrite-anything-expo-to-swiftui`, `-expo-to-compose`, `-react-web-to-expo`) and `.mcp.json`. It is generated from the packs:
+`rwa agents sync` writes it, `rwa agents sync --check` (CI) fails when it is stale.
+
+## The tools
+
+| Tool | What it does | Long run |
+|---|---|---|
+| `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
+| `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
+| `parity_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
+| `parity_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
+| `report_summary` | what is still wrong, highest severity first, with fix hints (compact) | no |
+| `pack_list` / `pack_show` | the migration packs; one pack's method, mappings, checklists | no |
+| `waivers_audit` | every waiver, mask and offset the proof leans on, flagged when unjustified | no |
+
+Resources: `rwa://report/latest` (compact findings of the newest run) and `rwa://packs` (the catalog).
+Long runs go through the CLI as a child process, so the server and the command line cannot disagree; cancelling
+(`notifications/cancelled`) stops the child. Tools take `cwd` (project folder) and `config`.
+
+## The loop the agent follows
+
+`rwa-loop` (skill, rule and AGENTS.md section say the same): `assess`, `pack_show` the pair, `inventory`, port ONE
+screen or endpoint group, `parity_app` / `parity_api`, `report_summary`, fix the first finding, repeat until PASS,
+`waivers_audit`, next. The agent never edits the original or OLD, and never edits thresholds, masks or waivers to
+get a pass.
+
+## Checking it yourself ("works with agents" is a test, not a claim)
+
+```
+npm ci && npm run build
+npm run smoke:mcp                          # scripted, runs in CI
+node scripts/live-agent-check.mjs claude   # live, needs the agent installed and logged in
+node scripts/live-agent-check.mjs codex
+```
+
+`smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `assess` and
+`inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, `report_summary` on a committed
+findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
+loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
+protocol messages reaches stdout. `live-agent-check` makes a real agent call `pack_list` through the server and
+prints PASS/FAIL with the agent version; record a PASS (agent, version, date) in the table above.
+
+| Check | Result |
+|---|---|
+| `npm run smoke:mcp` | 14 checks, in CI |
+| `live-agent-check claude` | PASS, Claude Code 2.1.347 |
+| `live-agent-check codex` | not run: no usable model on the test account |
+| Cursor, Copilot | not run: no live script yet |
+
+The bar from the plan is three agents live-verified (Claude Code, Codex, Cursor). Today it is one. Add a PASS line
+when someone with the other agents runs the check.

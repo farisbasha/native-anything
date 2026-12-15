@@ -45,6 +45,13 @@ jobs:
         run: node scripts/badges.mjs --check
       - name: Docs are true (Markdown links, anchors, repo paths)
         run: node dist/src/cli.js docs check
+      - name: Plugin, marketplace and llms-full.txt are up to date
+        run: node dist/src/cli.js agents sync --check
+      - name: rwa init into a scratch project, twice (second run changes nothing)
+        run: |
+          mkdir /tmp/init-proj
+          node dist/src/cli.js init --agent all --dir /tmp/init-proj --pack expo-to-swiftui --cli "$PWD/dist/src/cli.js" --json > /tmp/init1.json
+          node dist/src/cli.js init --agent all --dir /tmp/init-proj --pack expo-to-swiftui --cli "$PWD/dist/src/cli.js" --json | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));const bad=r.actions.filter(a=>a.kind!=='unchanged');if(bad.length){console.error(bad);process.exit(1)}"
       - name: PACKS.md is up to date
         run: node dist/src/cli.js pack catalog --check
       - name: npm package holds templates and schemas, and no experimental pack

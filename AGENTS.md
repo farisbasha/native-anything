@@ -16,6 +16,8 @@ experimental and not in the npm package).
 - `src/modes/app/`: app mode. `run.ts` (parity run), `comparators/` (pixel ink, element
   frames), `drivers/ios/` (simctl, capture, Maestro), `profiles/rn-expo/` (inventory scan,
   original-app build), `profiles/swiftui/` (native build), `doctor.ts`.
+- `src/mcp/`: the MCP server (`rwa mcp`): `protocol.ts` (JSON-RPC over stdio, zero deps), `tools.ts`, `summary.ts`, `packs.ts`, `exec.ts` (long runs spawn the CLI). `npm run smoke:mcp` is the scripted check.
+- `src/agents/`: `rwa init` (writes agent files into a user's project) and `rwa agents sync` (generates `plugins/rewrite-anything`, `.claude-plugin/marketplace.json`, `llms-full.txt`). Templates in `templates/agents/`. After changing a template, a pack's SKILL.md, `llms.txt` or `docs/agents.md` run `node dist/src/cli.js agents sync`; CI checks it is current.
 - `src/core/packs/`: pack tools (`check.ts` status ladder + lint, `catalog.ts`, `scaffold.ts`). `templates/` holds what the scaffolders copy.
 - `packs/expo-to-swiftui/`: the gold pack (pack.yaml, SKILL.md, mappings, checklists, snippets). `PACKS.md` is generated: `rwa pack catalog`.
 - `docs/packs/`: STYLE.md and WRITING-A-PACK.md for contributors.

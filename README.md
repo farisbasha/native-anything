@@ -75,6 +75,24 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
 `rwa parity` says **PASS**.
 
+## Use it with your agent
+
+Your coding agent writes the port; rewrite-anything runs the checks through an MCP server or the CLI.
+
+```
+npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
+```
+
+That writes instructions, the `rwa-loop` skill (port a screen, run parity, read the findings, fix, repeat until
+PASS) and the MCP config into your project, without overwriting your files. Tools: `assess`, `inventory`,
+`parity_app`, `parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`. Claude Code can also install the
+plugin from this repo's marketplace.
+
+What is proven: `npm run smoke:mcp` (in CI) runs the real server and calls every tool on fixtures, and Claude Code
+was run live against it. Codex, Cursor and Copilot files are written to their documented formats but have **not**
+been run end to end. Per-agent snippets, the check table and how to run the checks: [docs/agents.md](docs/agents.md).
+`rwa mcp` and `rwa init` arrive with the next npm release; use a checkout until then.
+
 ## Trust card
 
 The judge is tested with defects we planted on purpose, on recorded captures of the Streakly proof (no simulator
@@ -259,6 +277,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
   [navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md),
   [parity loop](packs/expo-to-swiftui/checklists/parity-loop.md),
   [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
+- [Use it with your agent](docs/agents.md): MCP tools, `rwa init`, per-agent setup, the checks
 - [Web to Expo: what is proven and how to run it](docs/web-to-expo.md)
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)

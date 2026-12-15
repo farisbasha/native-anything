@@ -1,0 +1,38 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: expo-to-compose
+title: React Native / Expo to Jetpack Compose
+mode: app
+from:
+  framework: react-native-expo
+  tested_versions: ["Expo SDK 58", "React Native 0.88", "Expo Router"]
+to:
+  framework: jetpack-compose
+  platform: android
+  tested_versions: ["Compose BOM 2024.12.01", "Android 13", "AGP 8.7.2", "Kotlin 2.1.20"]
+profiles: [rn-expo, compose]
+driver: android
+comparator: replica
+status: experimental   # experimental -> verified -> stable; verified needs a proof reproduced in CI
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/TanturliMatteo/streakly
+commands:
+  - run: npx rewrite-anything doctor --platform android
+    purpose: Check adb and that a device is online before the first port.
+  - run: npx rewrite-anything inventory
+    purpose: List routes, deep links and native modules of the original app.
+  - run: npx rewrite-anything parity <screen>
+    purpose: Build and capture the native screen on the device and diff it against the original.
+proof:
+  report: ../../examples/streakly-compose/parity/parity-report.v0.json
+  board: ../../examples/streakly-compose/parity/index.html
+  reproduced_in_ci: false   # no emulator in CI yet; the run was on a physical device

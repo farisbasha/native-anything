@@ -13,6 +13,9 @@ for (const must of [
   'dist/src/core/schema/pack.v0.json',
   'dist/src/core/schema/parity-report.v0.json',
   'dist/packs/index.json',
+  'templates/agents/core.md',
+  'templates/agents/skills/rwa-loop/SKILL.md',
+  'llms-full.txt',
   'dist/src/cli.js',
 ])
   if (!files.includes(must)) problems.push(`missing from package: ${must}`);
