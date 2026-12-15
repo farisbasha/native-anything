@@ -1,0 +1,173 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 785.0666666666667,
+  "items": [
+    {
+      "id": "n0",
+      "role": "text",
+      "name": "Groceries",
+      "text": "Groceries",
+      "rect": {
+        "x": 11.733333333333333,
+        "y": 47.28888888888889,
+        "w": 134.4,
+        "h": 33.422222222222224
+      },
+      "depth": 20,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "button",
+      "name": "Edit",
+      "text": "",
+      "rect": {
+        "x": 169.95555555555555,
+        "y": 49.06666666666667,
+        "w": 53.333333333333336,
+        "h": 38.044444444444444
+      },
+      "depth": 20,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Edit",
+      "text": "",
+      "rect": {
+        "x": 169.95555555555555,
+        "y": 49.06666666666667,
+        "w": 53.333333333333336,
+        "h": 38.044444444444444
+      },
+      "depth": 21,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Edit",
+      "text": "Edit",
+      "rect": {
+        "x": 182.75555555555556,
+        "y": 55.82222222222222,
+        "w": 27.377777777777776,
+        "h": 24.177777777777777
+      },
+      "depth": 22,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Delete",
+      "text": "",
+      "rect": {
+        "x": 231.46666666666667,
+        "y": 49.06666666666667,
+        "w": 71.46666666666667,
+        "h": 38.044444444444444
+      },
+      "depth": 20,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Delete",
+      "text": "Delete",
+      "rect": {
+        "x": 244.26666666666668,
+        "y": 55.82222222222222,
+        "w": 45.51111111111111,
+        "h": 24.177777777777777
+      },
+      "depth": 21,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Back",
+      "text": "",
+      "rect": {
+        "x": 310.75555555555553,
+        "y": 49.06666666666667,
+        "w": 61.15555555555556,
+        "h": 38.044444444444444
+      },
+      "depth": 20,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "button",
+      "name": "Back",
+      "text": "",
+      "rect": {
+        "x": 310.75555555555553,
+        "y": 49.06666666666667,
+        "w": 61.15555555555556,
+        "h": 38.044444444444444
+      },
+      "depth": 21,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n8",
+      "role": "text",
+      "name": "Back",
+      "text": "Back",
+      "rect": {
+        "x": 323.55555555555554,
+        "y": 55.82222222222222,
+        "w": 35.2,
+        "h": 24.177777777777777
+      },
+      "depth": 22,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "Milk, eggs and bread for the week.",
+      "text": "Milk, eggs and bread for the week.",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 112.71111111111111,
+        "w": 360.53333333333336,
+        "h": 24.177777777777777
+      },
+      "depth": 20,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "detail"
+  }
+}

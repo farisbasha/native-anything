@@ -1,0 +1,33 @@
+{
+ "states": [
+  { "name": "list-empty" },
+  { "name": "new", "actions": [ { "tap": "Create Note" } ] },
+  { "name": "new-filled", "actions": [
+    { "tap": "Create Note" },
+    { "type": { "selector": "#title", "text": "Groceries" } },
+    { "type": { "selector": "#markdown", "text": "Milk, eggs and bread for the week." } }
+  ] },
+  { "name": "list", "actions": [
+    { "tap": "Create Note" },
+    { "type": { "selector": "#title", "text": "Groceries" } },
+    { "type": { "selector": "#markdown", "text": "Milk, eggs and bread for the week." } },
+    { "tap": "Save" }
+  ] },
+  { "name": "detail", "actions": [
+    { "tap": "Create Note" },
+    { "type": { "selector": "#title", "text": "Groceries" } },
+    { "type": { "selector": "#markdown", "text": "Milk, eggs and bread for the week." } },
+    { "tap": "Save" },
+    { "tap": "Groceries" }
+  ] },
+  { "name": "edit", "actions": [
+    { "tap": "Create Note" },
+    { "type": { "selector": "#title", "text": "Groceries" } },
+    { "type": { "selector": "#markdown", "text": "Milk, eggs and bread for the week." } },
+    { "tap": "Save" },
+    { "tap": "Groceries" },
+    { "tap": "Edit" }
+  ] },
+  { "name": "tags-modal", "actions": [ { "tap": "Edit Tags" } ] }
+ ]
+}

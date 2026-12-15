@@ -23,19 +23,20 @@ Colours and text frames are read from the screenshots, the same way on both side
 
 ## What is proven
 
-One sample: [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT), ported to Expo SDK 58.
-Five states, headless Chrome against Expo Go on one Samsung SM-A226B: all five pass; the same app captured twice has
-no difference on either side; ten seeded defects (missing, changed and extra text, missing control, swapped order,
-shifted block, larger type, shorter control, wrong text colour, wrong background) are all caught.
-Details, numbers and limits: [packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
+Two samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and numbers:
+[packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
 
-## What is not proven
+- **Sample 1**, [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT, one page, no router), Expo SDK 58.
+  Five states, all pass; the same app captured twice has no difference on either side; ten seeded defects, all caught. The
+  comparator was tuned on this sample (nine logged corrections).
+- **Sample 2**, [reacttsnotpad](https://github.com/sherksiva/reacttsnotpad) (MIT, Vite, react-router, react-bootstrap, five routes,
+  a dialog), ported with Expo Router, run with the comparator unchanged. Seven states: **none pass**, and the only finding left in
+  every state is `role` (an anchor wrapping a button is a link plus a button on the web and two buttons in `uiautomator`).
+  Coverage is 100 %, positions within 1.8 dp (one dialog at 7.9 dp of 8), text size within 3 %, colours within dE 2.
+  Noise: web twice and Android twice, no difference. Seeded defects: 9 of 9 captured defects caught (the wrong-background defect is built but was not captured), each naming the element.
 
-- iOS, Mobile Safari, WebKit text layout. Nothing is measured there.
-- Scrolling, dark mode, animations, behaviour, other Android fonts and devices, other web frameworks than React.
-- A standalone build: the port ran in Expo Go with a development bundle.
-- More than one sample app. The comparator was tuned on this one; a second sample is the next test.
-- Painted boxes, font sizes and headings on Android: `uiautomator` does not show them.
+So: text, order, geometry, size, colour and the noise floor generalised to a second app without changes; the role check did not,
+because the Android tree has no link role. Proposals are in the proof; nothing was changed.
 
 ## The pack
 

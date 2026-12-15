@@ -1,0 +1,10 @@
+{
+ "states": [
+  { "name": "list", "actions": [
+    { "tap": "Create Note" },
+    { "type": { "selector": "#title", "text": "Groceries" } },
+    { "type": { "selector": "#markdown", "text": "Milk, eggs and bread for the week." } },
+    { "tap": "Save" }
+  ] }
+ ]
+}

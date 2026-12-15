@@ -1,0 +1,371 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 24,
+        "w": 384,
+        "h": 323.78125
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "heading",
+      "name": "Your Notes List",
+      "text": "Your Notes List",
+      "rect": {
+        "x": 12,
+        "y": 24,
+        "w": 125.8125,
+        "h": 99.9375
+      },
+      "id": "n1",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 27.76,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "link",
+      "name": "Create Note",
+      "text": "",
+      "rect": {
+        "x": 161.8125,
+        "y": 58.96875,
+        "w": 110.828125,
+        "h": 38
+      },
+      "id": "n2",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0d6efd",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "Create Note",
+      "text": "Create Note",
+      "rect": {
+        "x": 161.8125,
+        "y": 58.96875,
+        "w": 110.828125,
+        "h": 38
+      },
+      "id": "n3",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#0d6efd",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Edit Tags",
+      "text": "Edit Tags",
+      "rect": {
+        "x": 280.640625,
+        "y": 58.96875,
+        "w": 91.359375,
+        "h": 38
+      },
+      "id": "n4",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#6c757d",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "You can filter list via name and tags",
+      "text": "You can filter list via name and tags",
+      "rect": {
+        "x": 12,
+        "y": 155.9375,
+        "w": 360,
+        "h": 25.84375
+      },
+      "id": "n5",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 21.552,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h4"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Name",
+      "rect": {
+        "x": 12,
+        "y": 189.78125,
+        "w": 42.640625,
+        "h": 24
+      },
+      "id": "n6",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label"
+    },
+    {
+      "role": "textbox",
+      "name": "Name",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 221.78125,
+        "w": 168,
+        "h": 38
+      },
+      "id": "n7",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Tags",
+      "rect": {
+        "x": 204,
+        "y": 189.78125,
+        "w": 34.609375,
+        "h": 24
+      },
+      "id": "n8",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 204,
+        "y": 221.78125,
+        "w": 168,
+        "h": 38
+      },
+      "id": "n9",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 4,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Select",
+      "rect": {
+        "x": 215,
+        "y": 228.78125,
+        "w": 109,
+        "h": 24
+      },
+      "id": "n10",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#808080",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 215,
+        "y": 228.78125,
+        "w": 3.96875,
+        "h": 24
+      },
+      "id": "n11",
+      "depth": 11,
+      "interactive": true,
+      "style": {
+        "fg": "#333333",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 343,
+        "y": 230.78125,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n12",
+      "depth": 11,
+      "interactive": false,
+      "style": {
+        "fg": "#cccccc",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "link",
+      "name": "Groceries",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 283.78125,
+        "w": 360,
+        "h": 64
+      },
+      "id": "n13",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Groceries",
+      "rect": {
+        "x": 149.359375,
+        "y": 300.78125,
+        "w": 85.265625,
+        "h": 30
+      },
+      "id": "n14",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 20,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}
