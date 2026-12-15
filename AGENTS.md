@@ -7,7 +7,7 @@ experimental and not in the npm package).
 
 ## Layout
 
-- `src/cli.ts`: command-line entry (`rewrite-anything`, `rwa`, `nativeany`).
+- `src/cli.ts`: small dispatcher (`rewrite-anything`, `rwa`, `nativeany`). Commands live in `src/commands/` (table in `index.ts`: a new command is a new file plus one line); flags in `src/cli-options.ts`; help text in `src/cli-help.ts`. Older commands still have their body in `src/commands/legacy.ts`: move one out when you touch it.
 - `src/core/frameworks/`: `FrameworkAdapter` interface (types.ts), adapters (`nextjs.ts`, `react-web.ts`), shared scanners (common.ts), `rwa routes` exports (export.ts). Static only. Guide: docs/assess-frameworks.md.
 - `src/core/assess/`: `rwa assess` (detect.ts manifests, assess.ts counts + effort model, web.ts Next/React web section, render.ts card/md/svg).
 - `src/core/`: engine-neutral parts. `config.ts` (loads `rewrite-anything.config.json` or the

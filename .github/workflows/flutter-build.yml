@@ -6,8 +6,6 @@ name: Flutter build
 # Nothing here runs contributed code: pass a project that is in this repository and has been reviewed.
 
 on:
-  push:
-    branches: [flutter-ci-spike]   # TEMPORARY while the workflow is not on main
   workflow_dispatch:
     inputs:
       project:

@@ -5,7 +5,7 @@ import { loadPackIndex, type PackIndexEntry, REPO_URL } from '../packs/catalog.j
 import { detectProject, readJson, readText, SKIP_DIRS, type SourceKind } from './detect.js';
 import { assessWebProject } from './web.js';
 
-const REQUEST_URL = REPO_URL.replace('https://', '') + '/issues/new/choose';
+const REQUEST_URL = `${REPO_URL.replace('https://', '')}/issues/new/choose`;
 export const ASSESS_SCHEMA = 'rewrite-anything/assess@0';
 
 export interface Risk {
