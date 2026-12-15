@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
             ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") + (it.query?.let { q -> "?$q" } ?: "") }
             ?: "/"
         setContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalRNBorderInset provides true) {
             AppTheme(store.themeMode == "dark") {
                 val p = LocalPalette.current
                 val route by remember { mutableStateOf(raw) }
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
                         ) { RNView(align = RNAlign.Center) { Feather("plus", 24f, Color.White) } }
                     }
                 }
+            }
             }
         }
     }

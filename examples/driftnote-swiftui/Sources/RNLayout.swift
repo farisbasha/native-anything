@@ -24,6 +24,8 @@ struct RNText: UIViewRepresentable {
     var numberOfLines = 0
     /// RN text boxes are as wide as their widest line: report that instead of the whole proposed width.
     var shrinkToFit = false
+    /// RN `numberOfLines: n` ellipsizes the last line for every n > 0 (opt-in: the older behaviour only truncated n == 1).
+    var truncatesMultiline = false
 
     func makeUIView(context: Context) -> UILabel {
         let l = UILabel()
@@ -35,7 +37,7 @@ struct RNText: UIViewRepresentable {
 
     func updateUIView(_ l: UILabel, context: Context) {
         l.numberOfLines = numberOfLines
-        l.lineBreakMode = numberOfLines == 0 ? .byWordWrapping : .byTruncatingTail
+        l.lineBreakMode = (numberOfLines == 1 || (truncatesMultiline && numberOfLines > 1)) ? .byTruncatingTail : .byWordWrapping
         l.attributedText = attributed
         l.accessibilityLabel = text
     }
