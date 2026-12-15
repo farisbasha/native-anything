@@ -72,13 +72,8 @@ val LocalPalette = compositionLocalOf { LightColors }
 
 @Composable
 fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    // RN snaps absolute edges to the pixel grid, so x.5 px sizes (8 dp = 22.5 px at 2.8125) come out
-    // as the lower pixel as often as the upper one; Compose rounds every size up and drifts down the
-    // page. A hair less density makes x.5 round down (see packs/expo-to-compose/mappings/layout-rules.md).
-    val d = LocalDensity.current
     CompositionLocalProvider(
         LocalPalette provides if (dark) DarkColors else LightColors,
-        LocalDensity provides Density(d.density * 0.9999f, d.fontScale),
         // RN reports the view's own bounds; Compose widens small clickables to 48 dp for accessibility
         LocalViewConfiguration provides object : ViewConfiguration by LocalViewConfiguration.current {
             override val minimumTouchTargetSize get() = DpSize.Zero

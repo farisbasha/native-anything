@@ -46,10 +46,16 @@ the Android SDK for the builds (they can run on another machine: see step 2). Ru
 3. **Scaffold the Compose app** next to the RN app: a one-module Gradle project, the theme
    tokens first (same names and hex values as the RN constants), then the route hook from
    `snippets/NativeAnyRoute.kt` so `--es NativeAnyRoute <route>` opens any screen, and `snippets/build.sh`.
+   Copy the three layout helpers before the first screen: `snippets/RNLayout.kt` (`RNView`: Yoga's float layout and
+   pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
+   `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:
+   Compose rounds each size on its own and drifts 1 to 3 px against RN (`mappings/layout-rules.md`).
 4. **Capture references.** `rwa capture` opens every route in the original app with its deep link and
    saves a screenshot plus the uiautomator element list (cached per day: dates on screen change at midnight).
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
-   Translate layout with `mappings/layout-rules.md`. Port the data logic too (formatters,
+   Translate layout with `mappings/layout-rules.md`: RN `View` -> `RNView(row, gap, pad, margin, align, justify, flex,
+   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
+   per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
 6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
    - Read the reasons and the cluster lines: each cluster says where (dp) and by how much the

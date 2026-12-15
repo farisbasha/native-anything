@@ -8,40 +8,76 @@ Android 13, One UI, 1080x2408 at 450 dpi = 2.8125 px per dp), RN 0.88 / Expo SDK
 
 ## Text
 
-| React Native | Jetpack Compose | Why |
+Port every `<Text>` with `snippets/RNText.kt`. It does not use `BasicText`: it calls `StaticLayout` the way
+React Native does and draws the layout on the canvas. That removes every text calibration the first version of
+this pack needed (line boxes, font-padding switches, emoji exceptions).
+
+| React Native | What `RNText` does | Source (React Native 0.88, `ReactAndroid/src/main/java/com/facebook/react/views/text/`) |
 |---|---|---|
-| `fontSize: 17` | font size `ceil(17 * density * fontScale)` px, converted back to sp | RN rounds the font size up to a whole pixel (`ceil(toPixelFromSP)`). Plain `17.sp` gave text boxes 1 to 2 px shorter than RN (13 sp: 49 px against 51 px), so every row below moved up. With the rounded size the boxes match (frame height delta 0.0 dp on all texts of Settings and Today). |
-| a text line box (no `lineHeight`) | `lineHeight` = `fontMetricsInt.bottom - top` of the same typeface and rounded size, `includeFontPadding = false` | `snippets/RNText.kt`. RN draws with font padding in whole pixels. |
-| `lineHeight: 26` | exact line box `ceil(26 * density)` px and `Modifier.height` of the same value | RN boxes are exact. Compose grew the glyph buttons (`‹`, `+`, gear, check) to 33 to 38 dp before the height was forced. |
-| emoji and symbol glyphs | natural line (`includeFontPadding = true`), at least the font's line box | Fallback fonts grow the line in RN too. Forcing the Roboto line box shrank them. |
-| `fontWeight: '800'` / `'700'` / `'600'` | `FontWeight(800)` etc. | Same system font and weights on both sides (RN `Typeface.create(DEFAULT, weight, false)` on API 28+). Do not pass weight 400 for glyph buttons: RN's `Txt` default is 600. |
-| `textTransform: 'uppercase'`, `letterSpacing: 0.5` | `text.uppercase()` and `letterSpacing = 0.5.sp` | The date line on Today was a `MISS` frame (lowercase) until both were set. |
-| `fontVariant: ['tabular-nums']` | `fontFeatureSettings = "tnum"` | |
+| `fontSize: 17` | `ceil(sp * density * fontScale)` whole pixels | `TextAttributeProps.setFontSize` |
+| the text paint | `TextPaint(ANTI_ALIAS)` plus `isSubpixelText = true` and `isLinearText = true` | `internal/span/CustomStyleSpan.kt` `apply`. Without the two flags a layout uses hinted advances and a 28-character line came out 5 px (1%) narrower: Settings ink 92.7% -> 99.5% |
+| line box | `includePad = true`, `setUseLineSpacingFromFallbacks(true)`, break strategy high quality, hyphenation none | `TextLayoutManager.kt` `buildLayout`, `TextAttributeProps` defaults. Emoji and symbol fonts grow the line the same way on both sides, so no special case |
+| `lineHeight: 26` | `CustomLineHeightSpan`: half-leading split `ceil` above and `floor` below, first-line top and last-line bottom pulled in | `internal/span/CustomLineHeightSpan.kt` (ported) |
+| text width | assigned by the parent: `ceil(width)`; else `min(ceil(desired), floor(maxWidth))` | `TextLayoutManager.kt` `createLayout` |
+| `fontWeight: '800'` | `Typeface.create(Typeface.DEFAULT, 800, false)` (API 28+) | `ReactFontManager.TypefaceStyle.apply` |
+| `textTransform: 'uppercase'`, `letterSpacing: 0.5` | `text.uppercase()`; `paint.letterSpacing = px / fontSize` | `TextAttributeProps.effectiveLetterSpacing` |
+| `fontVariant: ['tabular-nums']` | `fontFeatureSettings = "tnum"` | `ReactTypefaceUtils.parseFontVariant` |
+| accessibility | `semantics { text = ... }`: a canvas-drawn text is invisible to uiautomator otherwise | |
 
-## Pixel snapping (the drift trap)
+## Layout and pixel snapping
 
-RN (Yoga) snaps every absolute edge to the pixel grid, so a stack of `x.5` px sizes alternates up and
-down. Compose rounds each size on its own and, at 2.8125 px per dp, drifts: 8 dp is 22.5 px, 40 dp is
-112.5 px, 88 dp is 247.5 px. After a few paddings the Compose page sat 3 to 6 px low, which costs
-ink on every text line even though every element is within 2 dp.
+Yoga keeps sizes as floats and snaps at the end; Compose rounds every `Dp` to px on its own. At 2.8125 px per
+dp, 8 dp is 22.5 px, 18 dp is 50.625 px and 40 dp is 112.5 px: Compose rounds the half pixels the same way every
+time and a page drifts 1 to 3 px against React Native, which costs ink on every line of text even though every
+element is within 2 dp. `Constraints` only carry ints, so a modifier cannot fix this. The helper that does:
+`snippets/RNLayout.kt` (`RNView`).
 
-| Change | Result (ink match, first number before) |
+What Yoga does (facebook/yoga `yoga/algorithm/PixelGrid.cpp`, `roundLayoutResultsToPixelGrid`, read in the React
+Native 0.88 tree):
+
+- Layout runs in floats (dp). Rounding happens afterwards, once per node, **relative to the parent**: the
+  offset inside the parent is rounded half up (0.0001 tolerance); the size is `round(absRight) - round(absLeft)`
+  from the unrounded absolute edges.
+- A text node (`YGNodeTypeText`, every `<Text>`) rounds its offset **down** unless it is already whole, and its
+  size up. A text with a fractional top therefore sits up to 1 px higher than a box would.
+- `alignItems: center` centres with float arithmetic and then snaps like any other offset.
+
+What `RNView` does with that:
+
+| Part | Rule |
 |---|---|
-| Provide `Density(density * 0.9999f)` at the root, so `x.5` px rounds down **calibrated** | Today 86.6% -> 97.6%, Settings 77.9% -> 83.3%, New 67.4% -> 75.9%, Habit 88.3% -> 91.2% (run 6 -> 7) |
-| Plus 0.4 dp more padding above the header row (the status bar inset is 65 px, RN's rounded position is 88 px) **calibrated** | Settings 83.3% -> 90.1%, New 75.9% -> 85.8%, Habit 91.2% -> 96.4%, Today unchanged (run 7 -> 9) |
-| Nudge every 8 dp padding to 8.1 dp and card padding to 18.1 dp (always round up) | Worse: Today 97.6% -> 85.7%, New 75.9% -> 72.7% (run 7 -> 8). Reverted. |
+| float sizes | children report their float size (px) up through parent data; text leaves report their measured pixel size |
+| offsets | `padding + cumulative (size + gap + margin)` in floats; the child is placed at `rnRound(offset)`, or `rnRoundText(offset)` for a text leaf |
+| flex | non-flex children first, then `remaining * flex / total` as the assigned main size; `shrink` children get what the others leave |
+| list rows that stack measured heights | `snap = true` rounds a node's float size before the parent stacks it (the RN habit list positions each card at the running sum of laid-out heights) |
+| insets | `rnPad(top = rnStatusBarTop() + 8.dp)`: RN's `useSafeAreaInsets().top` is a padding of the root, not a system-bar offset |
 
-These are device-specific hacks, not rules: a different density needs different values. The honest
-limit is that Compose cannot snap absolute edges the way Yoga does; the remaining 1 to 2 px of drift on
-long pages is why Settings, New habit and Edit habit stay below the pass line.
+Evidence (all on the Streakly sample, Samsung Galaxy A22 5G, light mode, no per-screen constants):
+
+| Change | Ink match before -> after (run) |
+|---|---|
+| `RNView` with float offsets and relative snapping, text via `BasicText` | Settings 90.1 -> 91.1, New 85.8 -> 97.4, Edit 85.0 -> 96.9, Habit 96.4 -> 97.8, Today 97.6 -> 95.6 (p1) |
+| margins (`SectionLabel`, field gaps) as margins, text offsets rounded down | New 97.4 -> 98.2, Edit 96.9 -> 98.8, Today 95.6 stays (p2) |
+| `RNText` through `StaticLayout`, same flags as RN | Today 95.6 -> 99.7, Habit 97.5 -> 99.2, Settings 91.1 -> 92.7 (p3, p4) |
+| `isSubpixelText` / `isLinearText`, `flexShrink`, space-between info rows | Settings 92.7 -> 99.5, Habit 99.2 -> 97.9 -> 99.8 after the info rows (p5) |
+| `RNTextInput` (platform `EditText`) instead of `BasicTextField` | New 98.4 -> 98.6 (p6) |
+
+Known limits of `RNView` (they are in the file header too): a child's int size is `round(float size)` and not the
+edge difference, so a background can be one pixel taller or shorter than RN's; a row's `stretch` is treated as
+`start`; no `flexShrink` except the `shrink` flag, no absolute positioning, no min/max except `minWidth`; the scroll
+offset is whole pixels; an `AnimatedVisibility` wrapper between two `RNView`s is a plain Compose layout, so the
+children inside it lose snapping while it is open.
+
+Retired (kept here so nobody re-adds them): root `Density(density * 0.9999f)`, `+0.4 dp` above the header,
+`8.1 dp` nudges, forced `lineHeight` boxes for emoji. They were device-specific hacks for the missing float layout.
 
 ## Controls
 
 | React Native | Jetpack Compose | Why |
 |---|---|---|
-| `<Switch trackColor={{ true: tint }}>` | `AppCompat` `SwitchCompat` in `AndroidView` (`snippets/RNSwitch.kt`) | RN's Android switch is an AppCompat view. Track on = the tint, opaque; thumb on measured as `#008275` in the RN capture **calibrated** (the off state was never in a first viewport, so it is not measured). Needs an AppCompat theme on the app. |
+| `<Switch trackColor={{ true: tint }}>` | `AppCompat` `SwitchCompat` in `AndroidView` (`snippets/RNSwitch.kt`) | RN's Android switch is an AppCompat view. Track on = the tint, opaque; thumb on `#008275`, **measured** from the RN capture: the RN app draws it from its AppCompat accent (`material_deep_teal_500`, `#009688`, as shaded by the thumb drawable) and the same theme gave a white thumb here, so it is set explicitly (white thumb: Settings ink 99.5% -> 96.2%). The off state was never in a first viewport, so it is not measured. Needs an AppCompat theme on the app. |
 | `<Pressable>` with child texts | `Modifier.clickable` plus `semantics { contentDescription = "<child texts joined with ', '>" }`, padding applied after the click target | RN exposes one element per Pressable whose label joins its child texts; the child texts stay separate elements too. Without the label the card, the segments, the settings rows and the icon cells were `MISS` frames. With the padding outside the click target the element was 8 dp smaller than RN's. |
-| `<TextInput>` | `BasicTextField` whose box carries `contentDescription = value or placeholder`, and the placeholder text `clearAndSetSemantics {}` | RN's element is the padded field box labelled with the placeholder; Compose exposed only the inner text (x 52 dp against 34 dp). |
+| `<TextInput>` | `snippets/RNTextInput.kt` (a platform `EditText`) inside an `RNView` that has the height, padding and background and carries `contentDescription = value or placeholder` | RN's `ReactEditText` is a platform `EditText`; `BasicTextField` drew the glyph edges and the vertical offset a pixel differently (New habit 98.2 -> 98.6). RN's element is the padded field box labelled with the placeholder. |
 | small touch targets (40 dp circles) | `LocalViewConfiguration` with `minimumTouchTargetSize = DpSize.Zero` | Compose reports small clickables at 48 dp (47.6 dp seen); RN reports the view's own bounds. |
 | Pages kept mounted under a `transparentModal` | nothing to port; the checker drops them | The uiautomator dump of an RN page also lists the Home page below it (front-most page first). `rwa` drops nodes that an earlier full-screen sibling covers. Seen on react-native-screens only. |
 
