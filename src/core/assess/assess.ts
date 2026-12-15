@@ -251,10 +251,11 @@ function assessRn(abs: string, packs: PackIndexEntry[]): Partial_ {
   };
 }
 
-
 function assessFlutter(abs: string, packs: PackIndexEntry[]): Partial_ {
   const inv = scanFlutter(abs);
-  const used = inv.modules.filter((m) => m.status !== 'sdk' && (m.usedBy.length > 0 || m.status === 'mapped'));
+  const used = inv.modules.filter(
+    (m) => m.status !== 'sdk' && (m.usedBy.length > 0 || m.status === 'mapped'),
+  );
   const risks: Risk[] = inv.modules
     .filter((m) => m.status === 'unmapped' || m.effort === 'hard')
     .map((m) => ({
@@ -287,7 +288,9 @@ function assessFlutter(abs: string, packs: PackIndexEntry[]): Partial_ {
       nativeModules: inv.modules.filter((m) => m.status === 'mapped').length,
       extra: [
         { label: 'dart files', count: inv.dartFiles },
-        ...(inv.platformChannels.length ? [{ label: 'platform channels', count: inv.platformChannels.length }] : []),
+        ...(inv.platformChannels.length
+          ? [{ label: 'platform channels', count: inv.platformChannels.length }]
+          : []),
       ],
     },
     risks,

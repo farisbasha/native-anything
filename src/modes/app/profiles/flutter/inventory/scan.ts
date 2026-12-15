@@ -82,7 +82,18 @@ export interface FlutterInventory {
 // File helpers
 // ---------------------------------------------------------------------------
 
-const SKIP = new Set(['.dart_tool', 'build', '.git', 'node_modules', 'ios', 'android', 'macos', 'linux', 'windows', 'web']);
+const SKIP = new Set([
+  '.dart_tool',
+  'build',
+  '.git',
+  'node_modules',
+  'ios',
+  'android',
+  'macos',
+  'linux',
+  'windows',
+  'web',
+]);
 const toPosix = (p: string): string => p.split(path.sep).join('/');
 const GENERATED = /\.(g|freezed|gr|config|mocks)\.dart$/;
 
@@ -109,7 +120,8 @@ function dartFiles(root: string): string[] {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) {
         if (!SKIP.has(e.name) && !e.name.startsWith('.')) stack.push(p);
-      } else if (e.name.endsWith('.dart') && !GENERATED.test(e.name)) out.push(toPosix(path.relative(root, p)));
+      } else if (e.name.endsWith('.dart') && !GENERATED.test(e.name))
+        out.push(toPosix(path.relative(root, p)));
     }
   }
   return out.sort();
@@ -180,7 +192,8 @@ interface Pubspec {
   dartSdk?: string;
 }
 
-const clean = (v: unknown): string => (typeof v === 'string' ? v.replace(/^[\s^~>=<]+/, '').split(/[\s<]/)[0] : '*');
+const clean = (v: unknown): string =>
+  typeof v === 'string' ? v.replace(/^[\s^~>=<]+/, '').split(/[\s<]/)[0] : '*';
 
 export function readPubspec(root: string): Pubspec {
   const text = read(path.join(root, 'pubspec.yaml'));
@@ -189,7 +202,12 @@ export function readPubspec(root: string): Pubspec {
   const deps = (v: unknown): Record<string, string> => {
     const o: Record<string, string> = {};
     for (const [k, val] of Object.entries((v ?? {}) as Record<string, unknown>)) {
-      o[k] = typeof val === 'string' ? clean(val) : val && typeof val === 'object' && 'sdk' in val ? 'sdk' : 'git/path';
+      o[k] =
+        typeof val === 'string'
+          ? clean(val)
+          : val && typeof val === 'object' && 'sdk' in val
+            ? 'sdk'
+            : 'git/path';
     }
     return o;
   };
@@ -272,10 +290,14 @@ function goRoutes(text: string, widgets: Map<string, string>, parent: string): F
 /** `routes: { '/x': (context) => Screen() }`, `case '/x': ... Screen()` and `static const routeName = '/x'`. */
 function namedRoutes(text: string, widgets: Map<string, string>): Found[] {
   const out: Found[] = [];
-  for (const m of text.matchAll(/['"](\/[\w/:-]*)['"]\s*:\s*\(\s*\w*\s*(?:,\s*\w+\s*)?\)\s*(?:=>|\{)([^]*?)(?=['"]\/[\w/:-]*['"]\s*:|\}\s*[,;)]|$)/g)) {
+  for (const m of text.matchAll(
+    /['"](\/[\w/:-]*)['"]\s*:\s*\(\s*\w*\s*(?:,\s*\w+\s*)?\)\s*(?:=>|\{)([^]*?)(?=['"]\/[\w/:-]*['"]\s*:|\}\s*[,;)]|$)/g,
+  )) {
     out.push({ route: m[1], widget: widgetIn(m[2], widgets), source: 'named' });
   }
-  for (const m of text.matchAll(/\bcase\s+['"](\/[\w/:-]*)['"]\s*:([^]*?)(?=\bcase\s+['"]|\bdefault\s*:|$)/g)) {
+  for (const m of text.matchAll(
+    /\bcase\s+['"](\/[\w/:-]*)['"]\s*:([^]*?)(?=\bcase\s+['"]|\bdefault\s*:|$)/g,
+  )) {
     out.push({ route: m[1], widget: widgetIn(m[2], widgets), source: 'generate' });
   }
   return out;
@@ -288,7 +310,8 @@ function autoRoutes(text: string, widgets: Map<string, string>): Found[] {
     const page = /page\s*:\s*(\w+?)Route\.page/.exec(m[1])?.[1];
     if (!page) continue;
     const widget = [`${page}Page`, `${page}Screen`, page, `${page}View`].find((w) => widgets.has(w));
-    const p = /path\s*:\s*['"]([^'"]*)['"]/.exec(m[1])?.[1] ?? `/${page.replace(/^./, (c) => c.toLowerCase())}`;
+    const p =
+      /path\s*:\s*['"]([^'"]*)['"]/.exec(m[1])?.[1] ?? `/${page.replace(/^./, (c) => c.toLowerCase())}`;
     out.push({ route: p, widget, source: 'auto_route' });
   }
   return out;
@@ -307,8 +330,21 @@ interface Reach {
   lines: number;
 }
 
-function reach(entry: string, root: string, pkgName: string, deps: Set<string>, cache: Map<string, Src | null>): Reach {
-  const r: Reach = { files: [], packages: new Set(), channels: 0, customPaint: 0, platformViews: 0, lines: 0 };
+function reach(
+  entry: string,
+  root: string,
+  pkgName: string,
+  deps: Set<string>,
+  cache: Map<string, Src | null>,
+): Reach {
+  const r: Reach = {
+    files: [],
+    packages: new Set(),
+    channels: 0,
+    customPaint: 0,
+    platformViews: 0,
+    lines: 0,
+  };
   const seen = new Set<string>();
   const queue: [string, number][] = [[entry, 0]];
   while (queue.length) {
@@ -326,7 +362,9 @@ function reach(entry: string, root: string, pkgName: string, deps: Set<string>, 
     r.lines += src.text.split('\n').filter((l) => l.trim()).length;
     r.channels += (src.text.match(/\b(?:Method|Event|BasicMessage)Channel\s*\(/g) ?? []).length;
     r.customPaint += (src.text.match(/\bCustomPaint\s*\(|extends\s+CustomPainter\b/g) ?? []).length;
-    r.platformViews += (src.text.match(/\b(?:AndroidView|UiKitView|HtmlElementView|PlatformViewLink)\s*\(/g) ?? []).length;
+    r.platformViews += (
+      src.text.match(/\b(?:AndroidView|UiKitView|HtmlElementView|PlatformViewLink)\s*\(/g) ?? []
+    ).length;
     for (const m of src.text.matchAll(/^\s*(?:import|export)\s+['"]([^'"]+)['"]/gm)) {
       const spec = m[1];
       if (spec.startsWith('dart:')) continue;
@@ -343,7 +381,8 @@ function reach(entry: string, root: string, pkgName: string, deps: Set<string>, 
   return r;
 }
 
-const HARD_PACKAGE = /^(?:camera|google_maps_flutter|flutter_map|rive|flame|firebase_.*|cloud_firestore|in_app_purchase|workmanager)$/;
+const HARD_PACKAGE =
+  /^(?:camera|google_maps_flutter|flutter_map|rive|flame|firebase_.*|cloud_firestore|in_app_purchase|workmanager)$/;
 
 function difficulty(r: Reach, dynamic: string[]): { difficulty: number; reasons: string[] } {
   const reasons: string[] = [];
@@ -419,13 +458,20 @@ export function scanFlutter(rootDir: string): FlutterInventory {
 
   const found: (Found & { declaredIn: string })[] = [];
   for (const s of sources) {
-    for (const f of [...goRoutes(s.text, widgets, ''), ...autoRoutes(s.text, widgets), ...namedRoutes(s.text, widgets)])
+    for (const f of [
+      ...goRoutes(s.text, widgets, ''),
+      ...autoRoutes(s.text, widgets),
+      ...namedRoutes(s.text, widgets),
+    ])
       found.push({ ...f, declaredIn: s.file });
   }
   // `static const routeName = '/x'` inside a widget class
   for (const s of sources) {
-    for (const m of s.text.matchAll(/class\s+(\w+)\s+extends\s+\w+[^{]*\{[^]*?static\s+const\s+(?:String\s+)?(?:routeName|route|path|routePath)\s*=\s*['"](\/[^'"]*)['"]/g)) {
-      if (widgets.has(m[1]) && !found.some((f) => f.route === m[2])) found.push({ route: m[2], widget: m[1], source: 'named', declaredIn: s.file });
+    for (const m of s.text.matchAll(
+      /class\s+(\w+)\s+extends\s+\w+[^{]*\{[^]*?static\s+const\s+(?:String\s+)?(?:routeName|route|path|routePath)\s*=\s*['"](\/[^'"]*)['"]/g,
+    )) {
+      if (widgets.has(m[1]) && !found.some((f) => f.route === m[2]))
+        found.push({ route: m[2], widget: m[1], source: 'named', declaredIn: s.file });
     }
   }
 
@@ -436,23 +482,38 @@ export function scanFlutter(rootDir: string): FlutterInventory {
   else if ('auto_route' in allDeps) router = 'auto_route';
   else if ('beamer' in allDeps) router = 'beamer';
   else if (found.some((f) => f.source === 'named' || f.source === 'generate')) router = 'named-routes';
-  else if (sources.some((s) => /\bNavigator\s*\.\s*(?:of\s*\([^)]*\)\s*\.\s*)?(?:push|pushNamed)/.test(s.text))) router = 'navigator';
+  else if (
+    sources.some((s) => /\bNavigator\s*\.\s*(?:of\s*\([^)]*\)\s*\.\s*)?(?:push|pushNamed)/.test(s.text))
+  )
+    router = 'navigator';
 
   // routes: prefer router declarations; fall back to screen-like widget classes
   const byKey = new Map<string, Found & { declaredIn: string }>();
   for (const f of found) {
     const k = f.widget ?? f.route;
-    if (!byKey.has(k) || (byKey.get(k)?.route === '/' && f.route !== '/' && f.source === 'go_router')) byKey.set(k, f);
+    if (!byKey.has(k) || (byKey.get(k)?.route === '/' && f.route !== '/' && f.source === 'go_router'))
+      byKey.set(k, f);
   }
   let entries = [...byKey.values()].filter((f) => f.widget || f.route);
   if (entries.length === 0) {
-    entries = [...widgets.keys()]
+    const loose = new Map(widgets);
+    for (const s of sources)
+      for (const m of s.text.matchAll(/^\s*class\s+(\w+(?:Screen|Page|View))\b/gm))
+        if (!loose.has(m[1])) loose.set(m[1], s.file);
+    for (const [w, f] of loose) if (!widgets.has(w)) widgets.set(w, f);
+    entries = [...loose.keys()]
       .filter((w) => /(?:Screen|Page|View)$/.test(w) && !w.startsWith('_'))
-      .map((w) => ({ route: w, widget: w, source: 'class' as RouteSource, declaredIn: widgets.get(w) as string }));
-    if (entries.length) warnings.push('No router declarations found: screens are the widgets named *Screen, *Page or *View.');
+      .map((w) => ({
+        route: w,
+        widget: w,
+        source: 'class' as RouteSource,
+        declaredIn: loose.get(w) as string,
+      }));
+    if (entries.length)
+      warnings.push('No router declarations found: screens are the widgets named *Screen, *Page or *View.');
   }
 
-  const depNames = new Set(Object.keys(pub.dependencies));
+  const depNames = new Set(Object.keys(pub.dependencies).filter((d) => pub.dependencies[d] !== 'sdk'));
   const routes: FlutterRoute[] = entries.map((f) => {
     const file = f.widget ? widgets.get(f.widget) : undefined;
     const r = file
@@ -483,7 +544,15 @@ export function scanFlutter(rootDir: string): FlutterInventory {
     const info = lookupModule(name);
     const usedBy = routes.filter((r) => r.packages.includes(name)).map((r) => r.route);
     if (version === 'sdk' && !info) {
-      return { package: name, version, expo: '-', effort: 'drop' as Effort, note: 'Flutter SDK package.', status: 'sdk' as const, usedBy };
+      return {
+        package: name,
+        version,
+        expo: '-',
+        effort: 'drop' as Effort,
+        note: 'Flutter SDK package.',
+        status: 'sdk' as const,
+        usedBy,
+      };
     }
     if (!info) {
       return {
@@ -502,14 +571,20 @@ export function scanFlutter(rootDir: string): FlutterInventory {
       expo: info.expo,
       effort: info.effort,
       note: info.note,
-      status: info.effort === 'drop' ? ('sdk' as const) : info.native ? ('mapped' as const) : ('dart-only' as const),
+      status:
+        info.effort === 'drop'
+          ? ('sdk' as const)
+          : info.native
+            ? ('mapped' as const)
+            : ('dart-only' as const),
       usedBy,
     };
   });
 
   const channels: { name: string; file: string }[] = [];
   for (const s of sources) {
-    for (const m of s.text.matchAll(/\b(?:Method|Event|BasicMessage)Channel\s*\(\s*['"]([^'"]+)['"]/g)) channels.push({ name: m[1], file: s.file });
+    for (const m of s.text.matchAll(/\b(?:Method|Event|BasicMessage)Channel\s*\(\s*['"]([^'"]+)['"]/g))
+      channels.push({ name: m[1], file: s.file });
   }
 
   const portOrder: PortStep[] = [...routes]
@@ -521,8 +596,10 @@ export function scanFlutter(rootDir: string): FlutterInventory {
       reason: r.difficultyReasons[0] ?? (r.lines < 150 ? 'small, no risky parts' : 'plain widgets'),
     }));
 
-  if (channels.length) warnings.push(`${channels.length} platform channel(s): each needs an Expo module or a config plugin.`);
-  if (routes.some((r) => r.customPaint)) warnings.push('CustomPaint screens are drawn, not composed: compare them by pixels, not by layout.');
+  if (channels.length)
+    warnings.push(`${channels.length} platform channel(s): each needs an Expo module or a config plugin.`);
+  if (routes.some((r) => r.customPaint))
+    warnings.push('CustomPaint screens are drawn, not composed: compare them by pixels, not by layout.');
 
   return {
     root,
@@ -543,19 +620,29 @@ export function scanFlutter(rootDir: string): FlutterInventory {
   };
 }
 
-const placeholder = (route: string): string => route.replace(/:(\w+)/g, '<TODO: an id that exists in both apps>');
+const placeholder = (route: string): string =>
+  route.replace(/:(\w+)/g, '<TODO: an id that exists in both apps>');
 
 /** A starter `nativeany.config.json` for a Flutter original on Android (the other side is up to the pack). */
-export function starterConfig(inv: FlutterInventory, projectDir: string, configDir: string): Record<string, unknown> {
+export function starterConfig(
+  inv: FlutterInventory,
+  projectDir: string,
+  configDir: string,
+): Record<string, unknown> {
   const pkg = inv.applicationId ?? '<TODO: Android applicationId>';
   const used = new Map<string, number>();
   const screens = inv.portOrder.map((s) => {
-    let name = s.route.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'home';
+    let name =
+      s.route
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .toLowerCase() || 'home';
     const n = (used.get(name) ?? 0) + 1;
     used.set(name, n);
     if (n > 1) name = `${name}-${n}`;
     const screen: Record<string, unknown> = { name, route: placeholder(s.route) };
-    if (/:/.test(s.route)) screen.note = 'needs a seed: replace the placeholder with an id that exists in both apps';
+    if (/:/.test(s.route))
+      screen.note = 'needs a seed: replace the placeholder with an id that exists in both apps';
     return screen;
   });
   return {

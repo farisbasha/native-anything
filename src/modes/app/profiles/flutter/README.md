@@ -4,12 +4,12 @@ How rewrite-anything builds, reads and checks a Flutter app. A profile is code (
 to run it); packs ([`flutter-to-expo`](../../../../../packs/flutter-to-expo), [`expo-to-flutter`](../../../../../packs/expo-to-flutter))
 are the data that sits on top.
 
-| File | What it does |
-| --- | --- |
-| `build.ts` | `flutter build apk --release --target-platform android-arm64` (or the command your config names) for either side |
-| `inventory/scan.ts` | `rwa inventory` for Flutter: pubspec (via the YAML parser), routes (go_router, auto_route, named routes, `onGenerateRoute`, widget classes), reach per screen, platform channels, difficulty, port order |
-| `inventory/modules.ts` | `MODULE_TABLE`: pub.dev packages to Expo / React Native counterparts, with effort and a note |
-| `inventory/render.ts` | `inventory.md` |
+| File                   | What it does                                                                                                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build.ts`             | `flutter build apk --release --target-platform android-arm64` (or the command your config names) for either side                                                                                         |
+| `inventory/scan.ts`    | `rwa inventory` for Flutter: pubspec (via the YAML parser), routes (go_router, auto_route, named routes, `onGenerateRoute`, widget classes), reach per screen, platform channels, difficulty, port order |
+| `inventory/modules.ts` | `MODULE_TABLE`: pub.dev packages to Expo / React Native counterparts, with effort and a note                                                                                                             |
+| `inventory/render.ts`  | `inventory.md`                                                                                                                                                                                           |
 
 What the scanner is: source patterns, never a Dart analyzer. It reads text with comments removed and balanced
 parentheses. It will miss routes built by loops or code generation (`*.gr.dart` is skipped on purpose) and says so

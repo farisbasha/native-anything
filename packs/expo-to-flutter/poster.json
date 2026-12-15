@@ -1,0 +1,7 @@
+{
+  "title": "Expo to Flutter",
+  "subtitle": "TODO(pack): one line, what this pack proves",
+  "from": { "label": "Expo" },
+  "to": { "label": "Flutter" },
+  "status": "experimental"
+}

@@ -33,7 +33,10 @@ const RANK: Record<string, number> = { hard: 0, medium: 1, easy: 2, drop: 3 };
 export function renderMarkdown(inv: FlutterInventory): string {
   const out: string[] = [];
   const unmapped = inv.modules.filter((m) => m.status === 'unmapped').length;
-  const versions = [inv.flutterSdk && `Flutter ${inv.flutterSdk}`, inv.dartSdk && `Dart ${inv.dartSdk}`].filter(Boolean);
+  const versions = [
+    inv.flutterSdk && `Flutter ${inv.flutterSdk}`,
+    inv.dartSdk && `Dart ${inv.dartSdk}`,
+  ].filter(Boolean);
   out.push(`# Inventory: ${inv.name}`, '');
   out.push(
     `Flutter app, ${inv.routes.length} screens, ${inv.modules.length} dependencies (${unmapped} not in the module table)` +
@@ -44,15 +47,32 @@ export function renderMarkdown(inv: FlutterInventory): string {
   out.push('## Routes', '');
   out.push(`Router: ${inv.router}${inv.navigators.length ? ` (${inv.navigators.join(', ')})` : ''}`, '');
   if (inv.stateManagement.length) out.push(`State management: ${inv.stateManagement.join(', ')}`, '');
-  out.push(table(['Route', 'Widget', 'File', 'Declared by', 'Dynamic', 'Difficulty', 'Needs fixture'], inv.routes.map(routeRow)));
+  out.push(
+    table(
+      ['Route', 'Widget', 'File', 'Declared by', 'Dynamic', 'Difficulty', 'Needs fixture'],
+      inv.routes.map(routeRow),
+    ),
+  );
   out.push('## Port order (easiest first)', '');
-  out.push(table(['Route', 'Difficulty', 'Lines', 'Why'], inv.portOrder.map((s) => [code(s.route), `${s.difficulty}/5`, String(s.lines), esc(s.reason)])));
+  out.push(
+    table(
+      ['Route', 'Difficulty', 'Lines', 'Why'],
+      inv.portOrder.map((s) => [code(s.route), `${s.difficulty}/5`, String(s.lines), esc(s.reason)]),
+    ),
+  );
   out.push('## Dependencies', '');
-  const mods = [...inv.modules].filter((m) => m.status !== 'sdk').sort((a, b) => RANK[a.effort] - RANK[b.effort] || a.package.localeCompare(b.package));
+  const mods = [...inv.modules]
+    .filter((m) => m.status !== 'sdk')
+    .sort((a, b) => RANK[a.effort] - RANK[b.effort] || a.package.localeCompare(b.package));
   out.push(table(['Package', 'Expo / React Native counterpart', 'Effort', 'Used by'], mods.map(moduleRow)));
   if (inv.platformChannels.length) {
     out.push('## Platform channels', '');
-    out.push(table(['Channel', 'File'], inv.platformChannels.map((c) => [code(c.name), code(c.file)])));
+    out.push(
+      table(
+        ['Channel', 'File'],
+        inv.platformChannels.map((c) => [code(c.name), code(c.file)]),
+      ),
+    );
   }
   if (inv.warnings.length) {
     out.push('## Warnings', '');

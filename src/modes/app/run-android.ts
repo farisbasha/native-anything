@@ -95,7 +95,8 @@ export async function ensureOriginalAndroid(s: AndroidSession, force = false): P
 /** Builds the original Release APK (profiles/rn-expo/build-android.ts, or profiles/flutter/build.ts when `original.project` holds a pubspec.yaml) and installs it. */
 export async function buildOriginalAndroidApp(s: AndroidSession): Promise<void> {
   const isFlutter =
-    !!s.cfg.original.project && fs.existsSync(path.join(resolvePath(s.cfg, s.cfg.original.project), 'pubspec.yaml'));
+    !!s.cfg.original.project &&
+    fs.existsSync(path.join(resolvePath(s.cfg, s.cfg.original.project), 'pubspec.yaml'));
   const r = isFlutter ? await buildFlutter(s.cfg, 'original') : await buildOriginalAndroid(s.cfg);
   if (!r.ok) throw new Error(`original build failed after ${r.seconds}s:\n${r.log.slice(-3000)}`);
   info(`original built in ${r.seconds}s: ${r.apk}`);

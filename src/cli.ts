@@ -222,7 +222,10 @@ async function main(argv: string[]): Promise<number> {
           const f = path.join(process.cwd(), 'nativeany.config.json');
           if (fs.existsSync(f)) info(c.yellow(`kept existing ${f}`));
           else {
-            fs.writeFileSync(f, `${JSON.stringify(flutterStarterConfig(finv, fdir, process.cwd()), null, 2)}\n`);
+            fs.writeFileSync(
+              f,
+              `${JSON.stringify(flutterStarterConfig(finv, fdir, process.cwd()), null, 2)}\n`,
+            );
             info(`wrote ${f}`);
           }
         }

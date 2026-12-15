@@ -23,7 +23,10 @@ export interface FlutterBuildResult {
  * Flutter builds are heavy (Gradle plus the Dart compiler: minutes cold, 3 GB+ of caches). The config decides where
  * they run: a command that builds on another machine and copies the APK back works, and so does a CI artifact.
  */
-export async function buildFlutter(cfg: NativeAnyConfig, side: 'original' | 'native'): Promise<FlutterBuildResult> {
+export async function buildFlutter(
+  cfg: NativeAnyConfig,
+  side: 'original' | 'native',
+): Promise<FlutterBuildResult> {
   const o = side === 'original' ? cfg.original : cfg.native;
   const project =
     side === 'original' && cfg.original.project ? resolvePath(cfg, cfg.original.project) : cfg.root;
