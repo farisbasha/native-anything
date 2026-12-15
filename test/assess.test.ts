@@ -101,8 +101,11 @@ describe('assess: counts and estimates', () => {
       'tailwindcss',
     ]);
     assert.equal(r.effort[0].target, 'react-native-expo');
-    assert.equal(r.packs.length, 0);
-    assert.ok(r.nextSteps.some((s) => s.includes('issues/new/choose')));
+    assert.deepEqual(
+      r.packs.map((p) => [p.id, p.status, p.shipped]),
+      [['react-web-to-expo', 'experimental', false]],
+    );
+    assert.deepEqual(r.effort[0].pack, { id: 'react-web-to-expo', status: 'experimental' });
   });
 
   it('next: app router pages', () => {

@@ -13,6 +13,7 @@ computed by `rwa pack check`, not taken on trust:
 | Pack | Mode | Status | Maintainers | Tested versions | Proof |
 | --- | --- | --- | --- | --- | --- |
 | [expo-to-swiftui](packs/expo-to-swiftui) | app | experimental | [@farisbasha](https://github.com/farisbasha) | react-native-expo: Expo SDK 58, React Native 0.88, Expo Router; swiftui: iOS 26.4, Xcode 26.4 | [report](examples/streakly-swiftui/parity/parity-report.v0.json), not reproduced in CI |
+| [react-web-to-expo](packs/react-web-to-expo) | app | experimental | [@farisbasha](https://github.com/farisbasha) | react-web: React 18.3, Vite 6, headless Chrome 158 (mobile emulation); expo: Expo SDK 58, React Native 0.88, Expo Go 58.0.7 (development bundle), Android 13 | none yet |
 
 Want one that is not here? Open a [migration request](https://github.com/farisbasha/rewrite-anything/issues/new?template=request_migration.yml)
 or [write the pack](docs/packs/WRITING-A-PACK.md).

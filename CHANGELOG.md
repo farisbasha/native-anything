@@ -54,7 +54,9 @@
   texts and controls by content and reading order, judges position by edge, size, control roles and sampled
   colours, with findings that carry fix hints. Tolerances start at a platform floor; `--noise` runs can only widen
   them. The Android tree comes from a pure `uiautomator` XML adapter. Unit tests include a seeded-defect table and
-  an XML fixture. Experimental; measured on one sample only (see docs/web-to-expo.md once the gate PR lands).
+  an XML fixture. Experimental; measured on one sample only (see docs/web-to-expo.md).
+- Pack `react-web-to-expo` (experimental): method, mappings with evidence, and an example port of an MIT web app
+  with the capture and seeded-defect scripts; `docs/web-to-expo.md` states what is and is not proven.
 
 ## 0.2.0-alpha.2 (2026-12-16)
 

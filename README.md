@@ -40,6 +40,11 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   the offset that would fix them, element frames from the accessibility tree. Then draw a board.
 - **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
   Codex, Cursor and others: the method, layout rules learned from real parity runs, Swift helpers.
+- **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
+  size in headless Chrome (frozen clock, seeded random) and reads its element tree; `rwa web compare` judges a
+  port by what a user sees (texts, controls, order, frames, colours), not by pixels. Measured once: 5 states of
+  one sample app, Chrome against an Expo app on one Android phone, 10 of 10 seeded defects caught. iOS and Mobile
+  Safari are not measured. See [docs/web-to-expo.md](docs/web-to-expo.md).
 - **A portability card, no build needed**: `npx rewrite-anything assess [dir]` detects the framework,
   counts screens or routes, lists risky native modules with their SwiftUI equivalents, gives a rough effort
   range per target and the packs that exist. `--json`, `--md` and `--svg card.svg` for sharing. Rough
@@ -100,7 +105,7 @@ real server, side-effect capture against a real app (unit-tested only). Details 
 | Parity report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | next |
 | Android emulator driver, Jetpack Compose profile | planned |
-| Web driver (headless Chrome), web to Expo | planned |
+| Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
 | API mode (HTTP corpus replay against old and new backend) | planned, gated on a feasibility spike |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
 | MCP server, GitHub Action with PR report | planned |
@@ -238,6 +243,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
   [navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md),
   [parity loop](packs/expo-to-swiftui/checklists/parity-loop.md),
   [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
+- [Web to Expo: what is proven and how to run it](docs/web-to-expo.md)
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)
 - [How the judge is tested](docs/trust.md): catch rate, noise floor, waiver audit, limits
