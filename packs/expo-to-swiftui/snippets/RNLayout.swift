@@ -9,11 +9,62 @@ func rnRound(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale).rounded(
 /// RN measures text and rounds the size up to the pixel grid.
 func rnCeil(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale - 0.001).rounded(.up) / scale }
 
-/// Text that wraps and places lines exactly like React Native `<Text>` on iOS:
-/// no orphan-avoiding line breaks (`lineBreakStrategy = []`), RN's `lineHeight` model
-/// (min = max line height, baseline lifted by (lineHeight - font.lineHeight) / 2) and
-/// the height rounded up to the pixel grid. The width is the measured width: the parent
-/// (frame or stack) snaps the final position to the pixel grid.
+/// Text drawn the way React Native draws `<Text>` on iOS: through TextKit, not `UILabel`.
+/// RN's `RCTParagraphComponentView.drawRect` calls `RCTTextLayoutManager drawAttributedString`, which builds an
+/// `NSTextStorage` + `NSLayoutManager` (`usesFontLeading = NO`) + `NSTextContainer` (`lineFragmentPadding = 0`,
+/// `maximumNumberOfLines`, clipping unless lines are limited), applies the baseline offset and calls
+/// `drawBackgroundForGlyphRange` / `drawGlyphsForGlyphRange` at the frame origin. Emoji go through the same path.
+/// `RNTextView` does exactly that; `RNText` is the SwiftUI wrapper. Wrapping uses `lineBreakStrategy = []` (RN sets no
+/// orphan avoidance), the line height model is RN's (min = max line height, baseline lifted by
+/// (lineHeight - font.lineHeight) / 2) and the measured size is rounded up to the pixel grid. The width is the
+/// measured width: the parent (frame or stack) snaps the final position to the pixel grid.
+final class RNTextView: UIView {
+    var attributed = NSAttributedString()
+    var numberOfLines = 0 { didSet { setNeedsDisplay() } }
+    var text = "" { didSet { accessibilityLabel = text } }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = .clear
+        contentMode = .redraw
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// RCTTextLayoutManager _textStorageAndLayoutManagerWithAttributesString:paragraphAttributes:size:
+    static func layout(_ a: NSAttributedString, size: CGSize, lines: Int) -> (NSTextStorage, NSLayoutManager, NSTextContainer) {
+        let container = NSTextContainer(size: size)
+        container.lineFragmentPadding = 0
+        container.lineBreakMode = lines > 0 ? .byTruncatingTail : .byClipping
+        container.maximumNumberOfLines = lines
+        let manager = NSLayoutManager()
+        manager.usesFontLeading = false
+        manager.addTextContainer(container)
+        let storage = NSTextStorage(attributedString: a)
+        storage.addLayoutManager(manager)
+        return (storage, manager, container)
+    }
+
+    override func draw(_ rect: CGRect) {
+        let (_, manager, container) = RNTextView.layout(attributed, size: bounds.size, lines: numberOfLines)
+        let range = manager.glyphRange(for: container)
+        manager.drawBackground(forGlyphRange: range, at: .zero)
+        manager.drawGlyphs(forGlyphRange: range, at: .zero)
+    }
+
+    /// RCTTextLayoutManager measureAttributedString: used rect of the laid-out text, ceiled to the pixel grid.
+    func measure(width: CGFloat?) -> CGSize {
+        let w = width ?? .greatestFiniteMagnitude
+        let (_, manager, container) = RNTextView.layout(attributed, size: CGSize(width: w, height: .greatestFiniteMagnitude), lines: numberOfLines)
+        manager.ensureLayout(for: container)
+        let used = manager.usedRect(for: container)
+        return CGSize(width: rnCeil(used.width), height: rnCeil(used.height))
+    }
+}
+
 struct RNText: UIViewRepresentable {
     let text: String
     let font: UIFont
@@ -23,19 +74,17 @@ struct RNText: UIViewRepresentable {
     var kerning: CGFloat = 0
     var numberOfLines = 0
 
-    func makeUIView(context: Context) -> UILabel {
-        let l = UILabel()
-        l.lineBreakStrategy = []
-        l.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        l.isAccessibilityElement = true
-        return l
+    func makeUIView(context: Context) -> RNTextView {
+        let v = RNTextView()
+        v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return v
     }
 
-    func updateUIView(_ l: UILabel, context: Context) {
-        l.numberOfLines = numberOfLines
-        l.lineBreakMode = numberOfLines == 1 ? .byTruncatingTail : .byWordWrapping
-        l.attributedText = attributed
-        l.accessibilityLabel = text
+    func updateUIView(_ v: RNTextView, context: Context) {
+        v.numberOfLines = numberOfLines
+        v.attributed = attributed
+        v.text = text
+        v.setNeedsDisplay()
     }
 
     var attributed: NSAttributedString {
@@ -52,10 +101,11 @@ struct RNText: UIViewRepresentable {
         return NSAttributedString(string: text, attributes: attrs)
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
-        let w = proposal.width ?? .greatestFiniteMagnitude
-        let s = uiView.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude))
-        return CGSize(width: proposal.width ?? s.width, height: rnCeil(s.height))
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: RNTextView, context: Context) -> CGSize? {
+        uiView.attributed = attributed
+        uiView.numberOfLines = numberOfLines
+        let s = uiView.measure(width: proposal.width)
+        return CGSize(width: proposal.width ?? s.width, height: s.height)
     }
 }
 
