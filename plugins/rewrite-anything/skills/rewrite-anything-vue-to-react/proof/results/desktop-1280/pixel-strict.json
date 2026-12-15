@@ -3,16 +3,14 @@
   "device": "desktop-1280",
   "states": {
     "article": {
-      "verdict": "fail",
-      "reasons": [
-        "4 px differ, more than the budget of 0 px"
-      ],
+      "verdict": "pass",
+      "reasons": [],
       "pixel": {
         "width": 1280,
         "height": 900,
         "rawMatch": 100,
         "inkMatch": 100,
-        "diffPx": 4,
+        "diffPx": 0,
         "largestClusterPx": 0,
         "surfaceClusterPx": 0
       }

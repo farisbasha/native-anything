@@ -16,10 +16,10 @@ Experimental. One sample, one machine, measured 16 December 2026.
 
 | Viewport | Structure (11 states) | Replica, default thresholds (11 states) | Replica, strict (0 px budget) |
 |---|---|---|---|
-| desktop-1280 | 11 PASS | 11 PASS (ink match 100 %, article 100 % with 4 px) | 10 of 11 at 0 px; article differs by 4 px |
-| galaxy-a22-5g | 11 PASS | 11 PASS | 10 of 11 at 0 px; article differs by 4 px |
+| desktop-1280 | 11 PASS | 11 PASS (ink match 100 %) | 11 of 11 at 0 px |
+| galaxy-a22-5g | 11 PASS | 11 PASS | 11 of 11 at 0 px |
 
-The 4 px on the article state are antialiasing on a heading in the comment list and are not understood further.
+The `article` state differed by 4 px at both sizes in the first runs. Cause: text nodes, not fonts or dates (see below); fixed in the port, so strict replica now passes 22 of 22 states at 0 px.
 
 Noise floor: the Vue original captured twice differs by 0 px in every state at both sizes; the structural noise run covers 22 pairs.
 
@@ -30,6 +30,10 @@ a missing space between an icon and a label (`<i /> {title}` in Vue keeps the sp
 favourite button and the comment footer. The structural check with default tolerances did not see any of them. That is the
 reason to run replica first. After the three fixes (documented in [what-the-check-sees.md](../mappings/what-the-check-sees.md)) every
 state matches.
+### The 4 px of `article`
+
+The diff was three small groups of antialiased glyph pixels (the `Article (0)` and `Unfavorite Article (0)` favourite buttons, and the "sign up to add comments" line), invisible to the eye. Every text node of both pages was measured (`Range.getBoundingClientRect`): the text and the font were identical, but the node boundaries were not. Vue makes `({{ count }})` one node (`"(0)"`) and keeps a link's condensed spaces inside it (`" sign up "`); JSX made `({count})` three nodes and moved the spaces out of the link. Chrome shapes every text node as its own run, so the counter sat 0.5 px and the following block 0.25 px away from where Vue put them. The port now writes the same text nodes (`{`(${count})`}`, `{' sign up '}`) and the screenshots are byte-identical. Both causes are reproduced as seeded defects below (`text-node-split-counter`, `text-node-split-link`); structure and the default replica miss them, strict replica catches them. Not font fallback, not date formatting (the dates match), not subpixel layout of the page itself.
+
 A separate run once failed `register` at phone size at 73 %: the Vue original differed from itself between two captures
 (a late third-party font), so the gate now retries a noisy pair up to three times before using it.
 
@@ -42,6 +46,8 @@ A separate run once failed `register` at phone size at 73 %: the Vue original di
 | block shifted 40 px | caught | caught | caught |
 | brand colour a few levels off | not caught | caught | caught |
 | lost space between icon and label | not caught | not caught | caught |
+| counter `({n})` as three text nodes instead of one (same words) | not caught | not caught | caught |
+| link text without its condensed spaces (same words) | not caught | not caught | caught |
 
 Default thresholds miss a one-character text change and a one-space gap: the structural matcher tolerates a near-identical
 text, and the pixel verdict allows a few small clusters. Use `--max-diff-px 0` on a same-browser pair; the noise floor is 0.
@@ -50,4 +56,4 @@ This is a limit of the default thresholds, reported as found.
 ## Not measured
 
 Other Vue apps, Nuxt, scrolling below the first viewport, hover and focus, animations, behaviour after load (favourite, follow,
-comments, editing), other browsers or machines. Not in the proof ledger: web reports are not parity reports yet (see docs/proof-requirements.md), so the pack stays `experimental` by computation. Hosted run: [web-proof run 49664822533](https://github.com/farisbasha/rewrite-anything/actions/runs/49664822533) (ubuntu-latest, the Chrome on the image) reproduced the same table: 22 of 22 states pass structure and replica, `article` differs by 4 px at both sizes in strict mode, everything else 0 px. Fonts and the browser build differ from the Linux box, and the result did not move.
+comments, editing), other browsers or machines. Not in the proof ledger: web reports are not parity reports yet (see docs/proof-requirements.md), so the pack stays `experimental` by computation. Hosted run before the fix: [web-proof run 49664822533](https://github.com/farisbasha/rewrite-anything/actions/runs/49664822533) (ubuntu-latest, the Chrome on the image) reproduced the same table: 22 of 22 states pass structure and replica, `article` differed by 4 px at both sizes in strict mode, everything else 0 px. Fonts and the browser build differ from the Linux box, and the result did not move; the fixed port is reproduced on the hosted runner by the next web-proof run.

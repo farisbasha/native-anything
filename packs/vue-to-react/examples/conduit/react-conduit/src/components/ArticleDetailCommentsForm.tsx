@@ -11,7 +11,10 @@ export default function ArticleDetailCommentsForm({ articleSlug, onAdd }: { arti
   if (!profile)
     return (
       <p>
-        <AppLink name="login">Sign in</AppLink> or <AppLink name="register">sign up</AppLink> to add comments on this article.
+        <AppLink name="login">{' Sign in '}</AppLink>
+        {' or '}
+        <AppLink name="register">{' sign up '}</AppLink>
+        {' to add comments on this article. '}
       </p>
     );
   const submit = async (e: FormEvent) => {

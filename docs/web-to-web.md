@@ -45,11 +45,12 @@ and names the pack that covers the pair, or says there is none. Svelte has no pa
 ## Strict or default thresholds?
 
 **Recommendation: strict (`--max-diff-px 0`) should become the default for same-browser pairs, once the noise floor is measured as 0 px
-for the original.** On the Conduit sample the default thresholds missed a one-word text change and a lost space that strict mode
-caught, and the original differs from itself by 0 px, so a differing pixel is a real signal. It is **not applied yet**: strict
-mode fails one state of the proven pair (`article`, 4 px of antialiasing at both sizes, cause unknown) and the default is a
-verdict rule shared with the native replica mode. Next step: find the 4 px, then make `--pixel` derive its budget from `--noise`
-pairs (0 when the noise runs are clean) with the explicit flag as an override. Until then `gate.sh` reports both columns.
+for the original.** On the Conduit sample the default thresholds missed a one-word text change, a lost space and two text-node
+splits that strict mode caught, and the original differs from itself by 0 px, so a differing pixel is a real signal. The 4 px that
+`article` differed by were found and fixed in the port (Vue and JSX build different text nodes for the same words, see
+[what the check sees](../packs/vue-to-react/mappings/what-the-check-sees.md)); strict now passes 22 of 22 states. Making `--pixel`
+derive its budget from `--noise` pairs (0 when the noise runs are clean), with the explicit flag as a justified override, is the next
+change. Until then `gate.sh` reports both columns.
 
 ## Reproduce in CI
 

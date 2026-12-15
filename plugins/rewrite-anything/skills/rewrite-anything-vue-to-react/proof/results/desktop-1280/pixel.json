@@ -10,7 +10,7 @@
         "height": 900,
         "rawMatch": 100,
         "inkMatch": 100,
-        "diffPx": 4,
+        "diffPx": 0,
         "largestClusterPx": 0,
         "surfaceClusterPx": 0
       }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Seed five defects, one at a time, into a copy of the React port and check that the pixel and the structural compare
+# Seed seven defects, one at a time, into a copy of the React port and check that the pixel and the structural compare
 # each report them. Run after gate.sh has produced <workdir>/out (the Vue captures are the reference).
 # Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir>
 set -euo pipefail
@@ -44,5 +44,9 @@ mutate text-changed src/components/ArticlesListNavigation.tsx "title: 'Global Fe
 mutate element-missing src/components/ArticlesListArticlePreview.tsx '<span>Read more...</span>' ''
 mutate block-shifted src/pages/Home.tsx '<div className="banner">' '<div className="banner" style={{ marginTop: 40 }}>'
 mutate colour-slightly-off public/main.css '--brand: #33aa44;' '--brand: #2ea043;'
-mutate whitespace-lost src/components/ArticleDetailMeta.tsx "<i className={\`ion-heart \${styles.space}\`} />{' '}" "<i className={\`ion-heart \${styles.space}\`} />"
+mutate whitespace-lost src/components/ArticleDetailMeta.tsx "{\` \${article.favorited ? 'Unfavorite' : 'Favorite'} Article \`}" "{\`\${article.favorited ? 'Unfavorite' : 'Favorite'} Article \`}"
+# Same words, same spaces, but different text nodes than the Vue original: the two causes of the 4 px the first port had on
+# the article state (a counter written `({n})` is three nodes in JSX, one in Vue; a link's condensed spaces sit inside its text).
+mutate text-node-split-counter src/components/ArticleDetailMeta.tsx "{\`(\${article.favoritesCount})\`}" "({article.favoritesCount})"
+mutate text-node-split-link src/components/ArticleDetailCommentsForm.tsx $'<AppLink name="login">{\' Sign in \'}</AppLink>\n        {\' or \'}\n        <AppLink name="register">{\' sign up \'}</AppLink>\n        {\' to add comments on this article. \'}' $'<AppLink name="login">Sign in</AppLink> or <AppLink name="register">sign up</AppLink> to add comments on this article.'
 echo "mutant	structural	pixel	pixel-strict"; cat "$work/mutants/results.tsv"
