@@ -67,6 +67,7 @@ export const OPTIONS = {
   compare: { type: 'string' },
   docs: { type: 'string' },
   'min-catch': { type: 'string' },
+  only: { type: 'string' },
   json: { type: 'boolean' },
   quiet: { type: 'boolean', short: 'q' },
   help: { type: 'boolean', short: 'h' },

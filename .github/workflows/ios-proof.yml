@@ -32,6 +32,9 @@ on:
       extra_args:
         description: Extra arguments appended to `rwa parity` (for example --frames)
         default: ''
+      flows:
+        description: Maestro flow files in the repo, space separated; each runs on the original and the port (rwa flows run)
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/ios-proof.yml'
@@ -47,6 +50,7 @@ env:
   NOISE_FLOOR: ${{ inputs.noise_floor && 'true' || 'false' }}
   CAPTURES: ${{ inputs.captures || '3' }}
   EXTRA_ARGS: ${{ inputs.extra_args }}
+  FLOWS: ${{ inputs.flows }}
   STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
   NATIVEANY_DEVICE: 'NA CI iPhone 16'
 
@@ -143,6 +147,15 @@ jobs:
             --from react-native-expo --to swiftui --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
             --env "xcode=$(xcodebuild -version | head -1)" --env "appearance=$APPEARANCE" \
             --out "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json"
+
+      - name: Behavioural flows (optional, rwa flows run)
+        if: env.FLOWS != ''
+        continue-on-error: true
+        run: |
+          cd "$CI_DIR"
+          ARGS=""; for f in $FLOWS; do ARGS="$ARGS $GITHUB_WORKSPACE/$f"; done
+          export STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app"
+          node "$GITHUB_WORKSPACE/dist/src/cli.js" flows run $ARGS --no-build --config "$CI_CONFIG" --report "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "flows exit $? (differences are reported above)"
 
       - name: Do the verdicts reproduce? (only meaningful for the default light, all-screens run)
         if: env.APPEARANCE == 'light' && env.SCREENS == '' && env.CONFIG == 'examples/streakly-swiftui/nativeany.config.json'

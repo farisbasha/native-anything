@@ -1,0 +1,19 @@
+# Today -> habit detail -> back -> Settings -> back. Selectors come from the recorded Streakly hierarchies
+# (examples/streakly-swiftui/trust). rwa replaces appId with the app under test (original or port).
+appId: dev.nativeanything.gate.streakly
+name: Open a habit and Settings, come back
+---
+- launchApp
+- assertVisible: "Today"
+- takeScreenshot: 01-today
+- tapOn: ".*Drink water.*"
+- assertVisible: "Frequency"
+- takeScreenshot: 02-habit-detail
+- tapOn: "Back"
+- assertVisible: "Today"
+- tapOn: "Settings"
+- assertVisible: "APPEARANCE"
+- takeScreenshot: 03-settings
+- tapOn: "Back"
+- assertVisible: "Today"
+- takeScreenshot: 04-back-on-today

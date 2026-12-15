@@ -33,6 +33,13 @@ ${BENCH_HELP}
   rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>] [--docs a.md,b.md]
                                           plant ~27 defects in recorded captures, report the judge's catch rate
                                           (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
+  rwa flows check <flow.yaml...>          parse Maestro flows, list their checkpoints ("- takeScreenshot: <name>")
+  rwa flows run <flow.yaml...> [--config f] [--out dir] [--no-build] [--only original|native]
+                                          run each flow on the original and the port, capture screen + element tree
+                                          at every checkpoint, compare per checkpoint ("flow parity")
+  rwa flows compare <dir> [--report <parity-report>] [--json]
+                                          compare captures of an earlier run; --report adds the optional flows block;
+                                          exit 2 on a difference, 1 when a flow does not run on the original
   rwa a11y [dir] [--config f] [--report <parity-report>] [--out <dir>] [--json]
                                           compare accessibility trees of original and port (labels, hints, states, tree
                                           order, hit targets, contrast); findings with fix hints; --report adds the

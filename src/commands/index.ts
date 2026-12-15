@@ -1,6 +1,7 @@
 import type { Values } from '../cli-options.js';
 import { cmdA11y } from './a11y.js';
 import { cmdConformance } from './conformance.js';
+import { cmdFlows } from './flows.js';
 import { LEGACY_COMMANDS } from './legacy.js';
 
 export type Handler = (values: Values, rest: string[]) => Promise<number> | number;
@@ -13,4 +14,5 @@ export const COMMANDS: Record<string, Handler> = {
   ...LEGACY_COMMANDS,
   a11y: cmdA11y,
   conformance: cmdConformance,
+  flows: cmdFlows,
 };

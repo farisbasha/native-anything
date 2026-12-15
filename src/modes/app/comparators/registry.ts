@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { a11yKit, loadA11yInputs } from '../a11y/kit.js';
+import { flowKit, loadFlowInputs } from '../flows/kit.js';
 import type { ComparatorKit } from './kit.js';
 
 /**
@@ -27,5 +28,13 @@ export const KITS: KitEntry[] = [
     },
   },
 ];
+
+KITS.push({
+  id: 'flow',
+  build: (dir) =>
+    fs.existsSync(path.join(dir, 'recorded'))
+      ? (flowKit(loadFlowInputs(dir)) as unknown as ComparatorKit<never>)
+      : null,
+});
 
 export const kitIds = () => KITS.map((k) => k.id);

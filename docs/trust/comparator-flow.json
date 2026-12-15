@@ -1,0 +1,183 @@
+{
+  "schema": "rewrite-anything/comparator-conformance@0",
+  "kitVersion": 1,
+  "comparator": {
+    "id": "flow",
+    "description": "Behavioural flows: the same Maestro flow on original and port, screen and element tree compared at every checkpoint like a screen; a step that fails on the port is a finding."
+  },
+  "clean": [
+    {
+      "input": "streakly-synthetic-flow",
+      "verdict": "pass",
+      "errors": []
+    }
+  ],
+  "planted": [
+    {
+      "id": "wrong-screen",
+      "title": "The port shows a different screen at a checkpoint",
+      "magnitude": "checkpoint screen and tree replaced by another checkpoint of the port",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "new shows edit",
+          "verdict": "fail",
+          "fired": [
+            "checkpoint-differs"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "step-failed",
+      "title": "A step fails on the port (button or screen missing)",
+      "magnitude": "the port run stops before the middle checkpoint",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "stops before new",
+          "verdict": "fail",
+          "fired": [
+            "step-failed"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "element-missing",
+      "title": "An element of the original is missing at a checkpoint",
+      "magnitude": "one labelled element removed from the port tree (pixels identical)",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "\"Back\" at new",
+          "verdict": "fail",
+          "fired": [
+            "checkpoint-differs"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "element-moved",
+      "title": "An element sits 6 pt lower than in the original",
+      "magnitude": "one element and its pixels moved 6 pt down",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "\"Back\" at new",
+          "verdict": "fail",
+          "fired": [
+            "checkpoint-differs"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "modal-left-open",
+      "title": "A dialog covers the middle of the screen at a checkpoint",
+      "magnitude": "a flat grey box over 40 % of the screen height",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "grey box at new",
+          "verdict": "fail",
+          "fired": [
+            "checkpoint-differs"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    }
+  ],
+  "benign": [
+    {
+      "id": "benign-dither",
+      "title": "Colour dither of +-2 levels on every port capture",
+      "magnitude": "deterministic noise of at most 2 levels per channel",
+      "note": "Known property of the pixel judge the checkpoints reuse: the replica self-test false-alarms on this too (docs/trust/selftest.md, 4 of 5 screens). Reported, counted in neither rate, until the pixel comparator is changed under the judge-change protocol.",
+      "sensitivity": true,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "dither on every checkpoint",
+          "verdict": "fail",
+          "fired": [
+            "checkpoint-differs"
+          ],
+          "outcome": "false-alarm"
+        }
+      ],
+      "verdict": "false-alarm"
+    },
+    {
+      "id": "benign-status-bar",
+      "title": "Clock and battery differ in the status bar",
+      "magnitude": "noise inside the masked status bar of every capture",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "status bar noise",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-extra-nodes",
+      "title": "The port tree lists more nodes",
+      "magnitude": "one extra labelled node per checkpoint",
+      "note": "A SwiftUI or Compose tree legitimately has more nodes than the React Native one.",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "streakly-synthetic-flow",
+          "detail": "extra node on every checkpoint",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    }
+  ],
+  "summary": {
+    "plantedTrials": 5,
+    "caught": 5,
+    "catchRate": 100,
+    "benignTrials": 2,
+    "falseAlarms": 0,
+    "cleanFalseAlarms": 0,
+    "missedIds": []
+  },
+  "limits": [
+    "Synthetic inputs: the five recorded Streakly final-state screens (iPhone 16 simulator, light mode) stand in for the checkpoints of one flow. No recorded flow run exists in the repository yet; the numbers measure the comparison, not Maestro or the platform drivers.",
+    "Edits are applied to recorded pixels and trees; a real defect also changes what the flow can do, which only a live run shows (docs/flows.md, \"Evidence\").",
+    "Planted magnitudes are fixed in src/modes/app/flows/kit.ts and are never tuned to raise the catch rate."
+  ]
+}

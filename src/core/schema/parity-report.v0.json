@@ -254,6 +254,10 @@
         "note": { "type": "string" }
       }
     },
+    "flows": {
+      "type": "object",
+      "description": "Optional (rwa flows): the same Maestro flow on original and port, compared per checkpoint; summary.flowParity is flows passed over flows run. Readers that do not know it ignore it. Never changes summary.verdict."
+    },
     "a11y": {
       "type": "object",
       "description": "Optional (rwa a11y): accessibility comparison of original and port, one result per screen with findings and fix hints. Readers that do not know it ignore it. Never changes summary.verdict."
