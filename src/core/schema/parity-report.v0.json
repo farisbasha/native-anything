@@ -99,7 +99,17 @@
           "type": "number",
           "minimum": 0,
           "maximum": 100,
-          "description": "Lowest original-vs-original ink match (%) over the corpus."
+          "description": "Lowest original-vs-original ink match (%) over the corpus (app mode)."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Corpus items compared between the two runs of the original (api mode)."
+        },
+        "differing": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Of those, how many differed between the two runs of the original (api mode)."
         },
         "note": { "type": "string" }
       }
@@ -139,7 +149,9 @@
           },
           "metrics": {
             "type": "object",
-            "additionalProperties": { "type": ["number", "string", "boolean", "object", "null"] }
+            "additionalProperties": {
+              "type": ["number", "string", "boolean", "object", "array", "null"]
+            }
           },
           "reasons": { "type": "array", "items": { "type": "string" } },
           "waivers": {

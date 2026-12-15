@@ -11,6 +11,10 @@ import { writeReport } from './core/report/html.js';
 import { type BoardJson, boardToParityReport } from './core/report/parity-report.js';
 import { validateParityReport } from './core/schema/validate.js';
 import { c, info, setQuiet } from './core/util/log.js';
+import { loadApiConfig } from './modes/api/config.js';
+import { loadCorpus } from './modes/api/corpus/load.js';
+import { counts } from './modes/api/findings.js';
+import { type FailOn, runApiParity } from './modes/api/parity.js';
 import { doctor, formatChecks } from './modes/app/doctor.js';
 import { shutdown } from './modes/app/drivers/ios/simctl.js';
 import { renderMarkdown } from './modes/app/profiles/rn-expo/inventory/render.js';
@@ -41,6 +45,9 @@ Usage
   rwa parity <screen...|--all>            build + capture the native screen, diff it
                    [--frames|--no-frames]       element frames: always / never (default: on pixel pass)
                    [--no-build] [--refresh]
+  rwa parity api [--config <file>]        API mode (alpha): replay one corpus on OLD and NEW backends, diff
+                 [--out <dir>] [--fail-on high|medium|low|none]   responses, DB state, side effects, access
+                 [--no-probes] [--noise-runs <n>] [--plan]        exit 0 parity, 2 differences, 1 error
   rwa seed                                run the config's seed hook (same data in both apps)
   rwa report [--no-gif]                   HTML parity board + red-to-green GIF
   rwa report validate <file>              check a parity report (v0) against the schema
@@ -89,6 +96,10 @@ async function main(argv: string[]): Promise<number> {
       maintainer: { type: 'string' },
       dir: { type: 'string' },
       'no-gif': { type: 'boolean' },
+      'fail-on': { type: 'string' },
+      'no-probes': { type: 'boolean' },
+      'noise-runs': { type: 'string' },
+      plan: { type: 'boolean' },
       json: { type: 'boolean' },
       quiet: { type: 'boolean', short: 'q' },
       help: { type: 'boolean', short: 'h' },
@@ -179,6 +190,7 @@ async function main(argv: string[]): Promise<number> {
     }
 
     case 'parity': {
+      if (rest[0] === 'api') return apiParity(values);
       const cfg = loadConfig(values.config);
       const names = values.all ? cfg.screens.map((x) => x.name) : rest;
       if (names.length === 0) throw new Error('name a screen (or --all)');
@@ -272,6 +284,64 @@ async function main(argv: string[]): Promise<number> {
       console.log(HELP);
       return 1;
   }
+}
+
+async function apiParity(values: {
+  config?: string;
+  out?: string;
+  json?: boolean;
+  'fail-on'?: string;
+  'no-probes'?: boolean;
+  'noise-runs'?: string;
+  plan?: boolean;
+}): Promise<number> {
+  const failOn = (values['fail-on'] ?? 'low') as FailOn;
+  if (!['high', 'medium', 'low', 'none'].includes(failOn))
+    throw new Error('--fail-on must be high, medium, low or none');
+  const cfg = loadApiConfig(values.config);
+  if (values.out) cfg.outDir = path.resolve(values.out);
+  if (values['no-probes']) cfg.probes.enabled = false;
+  if (values['noise-runs'] !== undefined) {
+    const n = Number(values['noise-runs']);
+    if (!Number.isInteger(n) || n < 0) throw new Error('--noise-runs must be a whole number >= 0');
+    cfg.noiseRuns = n;
+  }
+  const corpus = loadCorpus(cfg);
+  for (const w of corpus.warnings) info(c.yellow(`warning: ${w}`));
+  if (values.plan) {
+    const plan = {
+      old: cfg.old,
+      new: cfg.new,
+      requests: corpus.main.length,
+      probes: corpus.probes.length,
+      runs: 2 + cfg.noiseRuns,
+      db: cfg.db ? Object.keys(cfg.db.logical) : [],
+      sinks: cfg.sinks ? Object.keys(cfg.sinks).filter((k) => k !== 'settleMs') : [],
+      roles: cfg.roles.map((r) => r.name),
+      outDir: cfg.outDir,
+    };
+    console.log(JSON.stringify(plan, null, 2));
+    return 0;
+  }
+  const out = await runApiParity(cfg, { toolVersion: VERSION, failOn }, corpus);
+  const real = out.findings.filter(counts);
+  const sev = (s: string) => real.filter((f) => f.severity === s).length;
+  const s = out.report.summary as { pass: number; total: number; verdict: string };
+  if (values.json) console.log(JSON.stringify(out.agent, null, 2));
+  else {
+    for (const f of real.slice(0, 20))
+      console.log(
+        `${f.severity === 'high' ? c.red('HIGH  ') : f.severity === 'medium' ? c.yellow('MEDIUM') : c.dim('LOW   ')} ${f.summary}\n       ${c.dim(f.fixHint)}`,
+      );
+    if (real.length > 20) console.log(c.dim(`... and ${real.length - 20} more, see findings.json`));
+  }
+  const nf = out.report.noiseFloor as { status: string; differing?: number; total?: number };
+  info(
+    `${s.verdict === 'pass' ? c.green('PARITY') : c.red('NOT AT PARITY')}: ${s.pass}/${s.total} items pass; ${sev('high')} high, ${sev('medium')} medium, ${sev('low')} low finding(s); noise floor ${nf.status === 'measured' ? `${nf.differing}/${nf.total} differ` : 'not measured'}`,
+  );
+  for (const f of out.files.filter((x) => /report\.html|findings\.json|parity-report/.test(x)))
+    info(`${c.green('wrote')} ${f}`);
+  return out.exitCode;
 }
 
 main(process.argv.slice(2)).then(

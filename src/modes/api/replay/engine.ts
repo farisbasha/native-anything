@@ -86,25 +86,28 @@ export async function execute(
   const r = resolve(req, vars, cfg);
   const res = await send(cfg[side].baseUrl, r, opts.timeoutMs);
   const captured: Record<string, string> = {};
-  if (opts.capture && res.status > 0) {
+  if (res.status > 0) {
     const explicit = new Set<string>();
-    for (const c of req.captures) {
-      let v: unknown;
-      if (c.from === 'status') v = res.status;
-      else if (c.from.startsWith('header.')) v = res.headers[c.from.slice(7).toLowerCase()];
-      else if (c.from === 'body') v = res.json;
-      else if (c.from.startsWith('body')) v = dig(res.json, c.from.replace(/^body\.?/, ''));
-      const s = asVarValue(v);
-      if (s !== undefined) {
-        captured[c.var] = s;
-        explicit.add(c.var);
+    if (opts.capture)
+      for (const c of req.captures) {
+        let v: unknown;
+        if (c.from === 'status') v = res.status;
+        else if (c.from.startsWith('header.')) v = res.headers[c.from.slice(7).toLowerCase()];
+        else if (c.from === 'body') v = res.json;
+        else if (c.from.startsWith('body')) v = dig(res.json, c.from.replace(/^body\.?/, ''));
+        const s = asVarValue(v);
+        if (s !== undefined) {
+          captured[c.var] = s;
+          explicit.add(c.var);
+        }
       }
-    }
     if (res.status >= 200 && res.status < 300 && res.json !== undefined) {
+      // values the response made up (ids, slugs, tokens) are recorded so the comparators can mask them,
+      // but only requests that capture feed them into later requests
       for (const [k, v] of Object.entries(autoCapture(res.json, cfg.chain.autoCaptureKeys)))
         if (!explicit.has(k)) captured[k] = v;
     }
-    for (const [k, v] of Object.entries(captured)) vars.set(k, v);
+    if (opts.capture) for (const [k, v] of Object.entries(captured)) vars.set(k, v);
   }
   return {
     id: req.id,

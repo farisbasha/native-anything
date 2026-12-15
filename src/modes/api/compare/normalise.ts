@@ -16,6 +16,7 @@ const JWT = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*$/;
 const TS = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID_KEY = /^(id|_id|uuid)$|(_id|Id|ID)$/;
+const TOKEN_KEY = /(^|_)(access|refresh|auth|session|csrf|api)?_?(token|jwt)$|(Token|Jwt|JWT)$/;
 const TS_KEY = /(^|_)(at|time|date|timestamp)$|(At|Time|Date|Timestamp)$/;
 
 /** Values captured during a run, longest first, so `slug-12` is replaced before `12`. */
@@ -75,7 +76,7 @@ export function normaliseJson(value: unknown, ctx: NormaliseContext): unknown {
       return out;
     }
     if (typeof v === 'string') {
-      if (ctx.opts.tokens && JWT.test(v)) return '<jwt>';
+      if (ctx.opts.tokens && (JWT.test(v) || (TOKEN_KEY.test(key) && v.length >= 8))) return '<jwt>';
       if (ctx.opts.uuids && UUID.test(v)) return '<uuid>';
       if (ctx.opts.timestamps && TS.test(v) && v.length >= 10) return '<ts>';
       if (ctx.opts.ids && ID_KEY.test(key)) return '<id>';

@@ -49,9 +49,16 @@ export class SinkHub {
     return out;
   }
 
-  hooks(): Pick<RunHooks, 'afterReset' | 'afterStep'> {
+  hooks(): Pick<RunHooks, 'afterReset' | 'beforeStep' | 'afterStep'> {
     return {
       afterReset: async () => {
+        // effects of role setup and other preparation belong to no request
+        this.drain();
+      },
+      beforeStep: async () => {
+        // effects of extra requests sent before a step (access matrix) belong to no step
+        const settle = this.cfg.sinks?.settleMs ?? 0;
+        if (settle) await sleep(settle);
         this.drain();
       },
       afterStep: async (_ctx, ex) => {
