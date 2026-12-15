@@ -3,9 +3,10 @@
 # build on a Linux box (JDK 17 + Android SDK in ~/rwa-android/env.sh) and copy the APK back.
 set -eu
 cd "$(dirname "$0")"
-# Feather.ttf (MIT, from @expo/vector-icons in the pinned Driftnote checkout) is copied in at build time, not committed.
+# Feather.ttf (MIT, Cole Bemis, as shipped by @expo/vector-icons) is copied into res/font; assets/Feather.ttf is the fallback.
 FONT="${DRIFTNOTE_DIR:-}/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf"
-[ -f "$FONT" ] && mkdir -p app/src/main/res/font && cp "$FONT" app/src/main/res/font/feather.ttf
+[ -f "$FONT" ] || FONT=assets/Feather.ttf
+mkdir -p app/src/main/res/font && cp "$FONT" app/src/main/res/font/feather.ttf
 APK=app/build/outputs/apk/release/app-release.apk
 if [ -n "${ANDROID_BUILD_HOST:-}" ]; then
   rsync -a --delete --exclude .gradle --exclude build ./ "$ANDROID_BUILD_HOST:rwa-android/driftnote-compose/"
