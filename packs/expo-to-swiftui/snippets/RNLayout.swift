@@ -78,6 +78,8 @@ struct RNText: UIViewRepresentable {
     var lineHeight: CGFloat? = nil
     var kerning: CGFloat = 0
     var numberOfLines = 0
+    /// RN text boxes are as wide as their widest line: report that instead of the whole proposed width.
+    var shrinkToFit = false
 
     func makeUIView(context: Context) -> RNTextView {
         let v = RNTextView()
@@ -110,7 +112,7 @@ struct RNText: UIViewRepresentable {
         uiView.attributed = attributed
         uiView.numberOfLines = numberOfLines
         let s = uiView.measure(width: proposal.width)
-        return CGSize(width: proposal.width ?? s.width, height: s.height)
+        return CGSize(width: shrinkToFit ? min(s.width, proposal.width ?? s.width) : (proposal.width ?? s.width), height: s.height)
     }
 }
 

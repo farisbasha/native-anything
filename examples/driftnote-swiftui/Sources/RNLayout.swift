@@ -22,6 +22,8 @@ struct RNText: UIViewRepresentable {
     var lineHeight: CGFloat? = nil
     var kerning: CGFloat = 0
     var numberOfLines = 0
+    /// RN text boxes are as wide as their widest line: report that instead of the whole proposed width.
+    var shrinkToFit = false
 
     func makeUIView(context: Context) -> UILabel {
         let l = UILabel()
@@ -33,7 +35,7 @@ struct RNText: UIViewRepresentable {
 
     func updateUIView(_ l: UILabel, context: Context) {
         l.numberOfLines = numberOfLines
-        l.lineBreakMode = numberOfLines == 1 ? .byTruncatingTail : .byWordWrapping
+        l.lineBreakMode = numberOfLines == 0 ? .byWordWrapping : .byTruncatingTail
         l.attributedText = attributed
         l.accessibilityLabel = text
     }
@@ -55,7 +57,7 @@ struct RNText: UIViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
         let w = proposal.width ?? .greatestFiniteMagnitude
         let s = uiView.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude))
-        return CGSize(width: proposal.width ?? s.width, height: rnCeil(s.height))
+        return CGSize(width: shrinkToFit ? min(ceil(s.width), w) : (proposal.width ?? s.width), height: rnCeil(s.height))
     }
 }
 
@@ -161,9 +163,7 @@ struct RNSwitchTrack: UIViewRepresentable {
         context.coordinator.parent = self
         s.isOn = isOn
         s.onTintColor = on
-        s.tintColor = off
-        s.backgroundColor = off
-        s.layer.cornerRadius = s.bounds.height / 2
+        s.tintColor = off   // RN sets tintColor (the off outline); the off fill stays the system grey
         s.thumbTintColor = .white
     }
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? { uiView.intrinsicContentSize }

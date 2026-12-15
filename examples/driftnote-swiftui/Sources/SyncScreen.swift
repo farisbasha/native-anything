@@ -27,7 +27,7 @@ struct SyncScreen: View {
                     size: 14, color: theme.textSecondary, lineHeight: 20, fill: true)
                     .padding(.bottom, 8)
             }
-            .padding(18)
+            .padding(19)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(toneBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(tone, lineWidth: 1))
@@ -75,7 +75,7 @@ struct SyncScreen: View {
                             .padding(.horizontal, 12).frame(minHeight: 44)
                             .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
-                        .padding(14)
+                        .padding(15)
                         .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(theme.surfaceBorder, lineWidth: 1))
                         .padding(.bottom, 10)

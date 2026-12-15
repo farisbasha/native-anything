@@ -75,7 +75,7 @@ struct TrashScreen: View {
                                             Txt(text: "Delete Permanently", size: 13, weight: .semibold, color: theme.danger)
                                         }.padding(.horizontal, 8).frame(minHeight: 44)
                                     }
-                                    .padding(.top, 12 - 12)
+                                    .padding(.top, 12)
                                 }
                             }
                         }

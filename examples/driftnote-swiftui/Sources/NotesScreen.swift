@@ -99,7 +99,7 @@ struct NotesScreen: View {
                 .frame(width: 56, height: 56)
                 .background(theme.accent, in: Circle())
                 .shadow(color: .black.opacity(0.25), radius: 4, x: 0, y: 4)
-                .padding(.trailing, 20).padding(.bottom, 24)
+                .padding(.trailing, 20).padding(.bottom, 34 + 20)   // max(insets.bottom + 20, 24)
         }
     }
 }

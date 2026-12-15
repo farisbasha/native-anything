@@ -17,12 +17,19 @@ struct SettingsRow: View {
     @Binding var isOn: Bool
     var body: some View {
         HStack(spacing: 0) {
-            Feather(name: icon, size: 18, color: theme.accent).padding(.trailing, 10)
-            VStack(alignment: .leading, spacing: 0) {
-                Txt(text: title, size: 15, weight: .semibold, color: theme.textPrimary)
-                Txt(text: sub, size: 12, color: theme.textMuted).padding(.top, 2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // rowLabelGroup is flex: 1 but its text is not shrunk: a long subtitle runs under the switch (as in RN)
+            Color.clear.frame(maxWidth: .infinity).frame(height: 34)
+                .overlay(alignment: .leading) {
+                    HStack(spacing: 0) {
+                        Feather(name: icon, size: 18, color: theme.accent).padding(.trailing, 10)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Txt(text: title, size: 15, weight: .semibold, color: theme.textPrimary)
+                            Txt(text: sub, size: 12, color: theme.textMuted).padding(.top, 2)
+                        }
+                        .fixedSize()
+                    }
+                    .fixedSize()
+                }
             RNSwitchTrack(isOn: $isOn, on: UIColor(theme.accent), off: UIColor(theme.surfaceBorder))
         }
         .frame(minHeight: 44)
@@ -30,6 +37,7 @@ struct SettingsRow: View {
 }
 
 struct ActionRow<Label: View>: View {
+    var spread = false   // label is icon + text as direct children of a space-between row
     var chevron = false
     @ViewBuilder var label: Label
     @Environment(\.theme) private var theme
@@ -83,9 +91,10 @@ struct SettingsScreen: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             Hairline(color: theme.surfaceBorder).padding(.vertical, 12)
-                            ActionRow {
+                            ActionRow(spread: true) {
                                 HStack(spacing: 0) {
                                     Feather(name: "log-out", size: 16, color: theme.danger).padding(.trailing, 10)
+                                    Spacer(minLength: 0)
                                     Txt(text: "Sign Out", size: 15, weight: .semibold, color: theme.danger)
                                 }
                             }
@@ -129,16 +138,18 @@ struct SettingsScreen: View {
                                 }
                             }.buttonStyle(.plain)
                             Hairline(color: theme.surfaceBorder).padding(.vertical, 12)
-                            ActionRow {
+                            ActionRow(spread: true) {
                                 HStack(spacing: 0) {
                                     Feather(name: "trash", size: 16, color: theme.danger).padding(.trailing, 10)
+                                    Spacer(minLength: 0)
                                     Txt(text: "Empty Trash", size: 15, weight: .semibold, color: theme.danger)
                                 }
                             }
                             Hairline(color: theme.surfaceBorder).padding(.vertical, 12)
-                            ActionRow {
+                            ActionRow(spread: true) {
                                 HStack(spacing: 0) {
                                     Feather(name: "alert-triangle", size: 16, color: theme.danger).padding(.trailing, 10)
+                                    Spacer(minLength: 0)
                                     Txt(text: "Move All Active Notes to Trash", size: 15, weight: .semibold, color: theme.danger)
                                 }
                             }

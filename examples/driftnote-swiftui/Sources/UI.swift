@@ -17,8 +17,8 @@ struct Txt: View {
 
     var body: some View {
         let t = RNText(text: text, font: rnFont(size, weight), color: UIColor(color), alignment: align,
-                       lineHeight: lineHeight, kerning: kerning, numberOfLines: lines)
-        if fill { t.frame(maxWidth: .infinity, alignment: .leading) } else { t.fixedSize(horizontal: lines != 0 || true, vertical: true) }
+                       lineHeight: lineHeight, kerning: kerning, numberOfLines: lines, shrinkToFit: !fill)
+        if fill { t.frame(maxWidth: .infinity, alignment: .leading) } else { t }
     }
 }
 
@@ -50,7 +50,7 @@ struct CardBox<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         content
-            .padding(padding)
+            .padding(padding + 1)   // RN borders sit inside the box and take layout space
             .background(fill ?? theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .strokeBorder(border ?? theme.surfaceBorder, lineWidth: 1))
@@ -74,15 +74,15 @@ struct TabBar: View {
                 ForEach(items, id: \.0) { id, label, icon in
                     let c = id == active ? theme.accent : theme.textMuted
                     VStack(spacing: 0) {
-                        Feather(name: icon, size: 20, color: c)
-                        Txt(text: label, size: 12, weight: .semibold, color: c)
+                        Feather(name: icon, size: 20, color: c).padding(.top, 10)
+                        Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 5)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
             .frame(height: 60 - 1.0 / 3, alignment: .top)
-            .padding(.top, 6)
         }
-        .background(theme.surface)
+        .frame(height: 60)
+        .background(theme.surface.ignoresSafeArea(edges: .bottom))
     }
 }

@@ -93,11 +93,13 @@ struct RootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 TabBar(active: t)
+                    .padding(.bottom, 0)
             case .editor(let id): EditorScreen(noteId: id)
             case .history(let id): HistoryScreen(noteId: id)
             case .trash: TrashScreen()
             }
         }
-        .background(theme.background)
+        .background(theme.background.ignoresSafeArea())
+        .ignoresSafeArea(.container, edges: .bottom)
     }
 }

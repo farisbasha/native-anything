@@ -33,7 +33,7 @@ struct SearchScreen: View {
                     Feather(name: "x-circle", size: 16, color: theme.textMuted).frame(minWidth: 44, minHeight: 44)
                 }
             }
-            .padding(.horizontal, 12).frame(height: 48)
+            .padding(.horizontal, 13).frame(height: 48)
             .background(theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.surfaceBorder, lineWidth: 1))
             .padding(.horizontal, 16).padding(.bottom, 12)
@@ -42,7 +42,7 @@ struct SearchScreen: View {
                 ForEach(filters, id: \.self) { f in
                     let sel = f == filter
                     Txt(text: f, size: 13, weight: .semibold, color: sel ? .white : theme.textSecondary)
-                        .padding(.horizontal, 14).frame(height: 36)
+                        .padding(.horizontal, 15).frame(height: 36)
                         .background(sel ? theme.accent : theme.surface, in: Capsule())
                         .overlay(Capsule().strokeBorder(sel ? theme.accent : theme.surfaceBorder, lineWidth: 1))
                 }
@@ -64,7 +64,7 @@ struct SearchScreen: View {
                                 Feather(name: "clock", size: 12, color: theme.textMuted).padding(.trailing, 6)
                                 Txt(text: s, size: 13, weight: .medium, color: theme.textSecondary)
                             }
-                            .padding(.horizontal, 12).frame(height: 34)
+                            .padding(.horizontal, 13).frame(height: 34)
                             .background(theme.surface, in: Capsule())
                             .overlay(Capsule().strokeBorder(theme.surfaceBorder, lineWidth: 1))
                         }

@@ -28,8 +28,10 @@ struct EditorScreen: View {
     @State private var loaded = false
 
     var body: some View {
-        let note = store.notes.first { $0.id == noteId }
-        let status = !store.isOnline ? "Offline" : (note?.is_synced == true ? "Synced" : "Saved locally")
+        // The original reads the note once at mount, before the async DB load has finished, and never again
+        // (NoteEditorScreen.tsx: isFirstMount): a cold deep link shows an empty editor. Same here.
+        let note: Note? = nil
+        let status = !store.isOnline ? "Offline" : "Saved locally"
         let words = body_.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : body_.split(whereSeparator: \.isWhitespace).count
         VStack(spacing: 0) {
             VStack(spacing: 0) {
@@ -45,7 +47,7 @@ struct EditorScreen: View {
                     Spacer(minLength: 0)
                     HStack(spacing: 4) {
                         if noteId != nil {
-                            Feather(name: "bookmark", size: 18, color: note?.is_pinned == true ? theme.accent : theme.textMuted).frame(width: 44, height: 44)
+                            Feather(name: "bookmark", size: 18, color: theme.textMuted).frame(width: 44, height: 44)
                             Feather(name: "clock", size: 18, color: theme.textSecondary).frame(width: 44, height: 44)
                             Feather(name: "trash-2", size: 18, color: theme.danger).frame(width: 44, height: 44)
                         }
@@ -68,7 +70,7 @@ struct EditorScreen: View {
             .scrollIndicators(.hidden)
             VStack(spacing: 0) {
                 Hairline(color: theme.surfaceBorder)
-                HStack(spacing: 4) {
+                ScrollView(.horizontal) { HStack(spacing: 4) {
                     ForEach(["bold", "italic", "H1", "H2", "check-square", "list", "”", "code", "minus"], id: \.self) { t in
                         Group {
                             if t == "H1" || t == "H2" { Txt(text: t, size: 14, weight: .heavy, color: theme.textPrimary) }
@@ -77,8 +79,8 @@ struct EditorScreen: View {
                         }.frame(width: 44, height: 44)
                     }
                     Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 12).frame(height: 48 - 1.0 / 3)
+                } .padding(.horizontal, 12) }.scrollIndicators(.hidden)
+                .frame(height: 48 - 1.0 / 3)
             }
             .background(theme.surface)
             VStack(spacing: 0) {
@@ -88,7 +90,7 @@ struct EditorScreen: View {
                     Spacer(minLength: 0)
                     Txt(text: "Local SQLite", size: 12, weight: .medium, color: theme.textMuted)
                 }
-                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 34)
             }
             .background(theme.surface)
         }
