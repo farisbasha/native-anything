@@ -30,6 +30,7 @@ import {
   reference,
   seed,
 } from './modes/app/run.js';
+import { selftestCommand } from './modes/app/selftest/cmd.js';
 
 const VERSION = '0.2.0-alpha.1';
 
@@ -53,6 +54,9 @@ Usage
   rwa parity --noise-floor [screen...|--all]
                 [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
                                               derive per-mode thresholds; --offline uses recorded captures only
+  rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>]
+                                          plant ~27 defects in recorded captures, report the judge's catch rate
+                                          (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
   rwa seed                                run the config's seed hook (same data in both apps)
   rwa report [--no-gif]                   HTML parity board + red-to-green GIF
   rwa report validate <file>              check a parity report (v0) against the schema
@@ -109,6 +113,9 @@ async function main(argv: string[]): Promise<number> {
       noise: { type: 'string' },
       captures: { type: 'string' },
       offline: { type: 'boolean' },
+      fixture: { type: 'string' },
+      compare: { type: 'string' },
+      'min-catch': { type: 'string' },
       json: { type: 'boolean' },
       quiet: { type: 'boolean', short: 'q' },
       help: { type: 'boolean', short: 'h' },
@@ -188,6 +195,25 @@ async function main(argv: string[]): Promise<number> {
         );
       }
       return 0;
+    }
+
+    case 'selftest': {
+      const fixture =
+        values.fixture ?? path.resolve(import.meta.dirname, '../../examples/streakly-swiftui/trust');
+      if (!fs.existsSync(path.join(fixture, 'fixture.json')))
+        throw new Error(
+          `no fixture.json in ${fixture}; pass --fixture <dir> (the repo ships examples/streakly-swiftui/trust)`,
+        );
+      return selftestCommand({
+        fixture,
+        toolVersion: VERSION,
+        json: values.json,
+        md: values.md,
+        svg: values.svg,
+        out: values.out,
+        minCatch: values['min-catch'] === undefined ? undefined : Number(values['min-catch']),
+        check: values.compare,
+      });
     }
 
     case 'seed': {

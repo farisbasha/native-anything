@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Judge self-test (app mode)**: `rwa selftest` plants 27 deterministic defects (shifts, colours, dropped or
+  swapped rows, truncation, font weight, icons, corner radius, safe-area insets, off-by-one lists, accessibility
+  labels) in recorded Streakly captures, runs the production comparators and writes a catch-rate table
+  (`docs/trust/selftest.json`, `selftest.md`, `trust-card.svg`). Reports misses and false alarms honestly; CI
+  fails when the committed result is stale or the catch rate drops. Recorded captures live in
+  `examples/streakly-swiftui/trust/` (no simulator needed).
 - **Noise floor (app mode)**: `rwa parity --noise-floor [--captures n] [--offline]` captures each original state
   N times (default 3), compares every pair with the judge's own pixel and frame comparators, and derives
   per-mode thresholds (light/dark): defaults are never tightened, only loosened as far as the floor requires;
