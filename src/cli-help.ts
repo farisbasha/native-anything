@@ -47,6 +47,11 @@ ${BENCH_HELP}
   rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
                                           plant defects in recorded inputs of each comparator (a11y, ...), report its
                                           catch and false-alarm rate; --compare checks the committed tables; exit 2 on drift
+  rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <parity-report>] [--out dir]
+                                          appearance matrix: the same screens in light/dark, text sizes (x1.0, x1.3,
+                                          x2.0) and languages (en, ar, right-to-left); config "matrix"; plan prints the
+                                          variants and device commands, run does one parity pass per variant, the
+                                          report groups results by variant (optional variants block)
   rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]
                                           list every waiver, mask, offset and tolerance the proof relies on;
                                           exit 1 when one has no (or a placeholder) justification

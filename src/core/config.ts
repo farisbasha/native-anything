@@ -4,6 +4,22 @@ import { DEFAULT_THRESHOLDS, type Thresholds } from './scoring.js';
 import type { Rect } from './types.js';
 import type { WaiverEntry } from './waivers/types.js';
 
+/** Appearance matrix settings (docs/appearance-matrix.md); expanded into variants by src/modes/app/matrix/variants.ts. */
+export interface MatrixConfig {
+  appearance?: ('light' | 'dark')[];
+  fontScale?: number[];
+  locale?: string[];
+  /**
+   * `one-axis` (default): the base variant plus each other value of each axis once (cheap: 1 + sum of the extras).
+   * `cross`: every combination (can be many; capped by `maxVariants`).
+   */
+  strategy?: 'one-axis' | 'cross';
+  /** An explicit list; overrides the axes and the strategy. */
+  variants?: { appearance?: 'light' | 'dark'; fontScale?: number; locale?: string }[];
+  /** Refuse to expand more variants than this (default 12): each is a full parity pass on a device. */
+  maxVariants?: number;
+}
+
 export interface ScreenConfig {
   /** Short id used for folders and the board (e.g. `today`, `habit`). */
   name: string;
@@ -76,6 +92,8 @@ export interface NativeAnyConfig {
   root: string;
   /** Seconds to wait for a stable frame. */
   settleTimeout: number;
+  /** Appearance matrix (`rwa matrix`): appearance x text size x language, one parity pass per variant. */
+  matrix?: MatrixConfig;
   /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
   waivers?: WaiverEntry[];
   /** Noise floor settings (original captured N times, compared with itself). */
@@ -158,6 +176,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     root,
     settleTimeout: c.settleTimeout ?? 25,
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
+    ...(c.matrix && typeof c.matrix === 'object' ? { matrix: c.matrix as MatrixConfig } : {}),
     ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),
   };
 }
