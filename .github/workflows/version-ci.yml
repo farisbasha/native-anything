@@ -107,6 +107,12 @@ jobs:
           sed -i 's/"com.android.application") version "[^"]*"/"com.android.application") version "${{ steps.v.outputs.agp }}"/; s/"org.jetbrains.kotlin.android") version "[^"]*"/"org.jetbrains.kotlin.android") version "${{ steps.v.outputs.kotlin }}"/; s/"org.jetbrains.kotlin.plugin.compose") version "[^"]*"/"org.jetbrains.kotlin.plugin.compose") version "${{ steps.v.outputs.kotlin }}"/' build.gradle.kts
           sed -i 's#gradle-[0-9.]*-bin.zip#gradle-${{ steps.v.outputs.gradle }}-bin.zip#' gradle/wrapper/gradle-wrapper.properties
           sed -i 's/compose-bom:[0-9.]*/compose-bom:${{ steps.v.outputs.bom }}/' app/build.gradle.kts
+          # The newest Compose needs the newest compileSdk: install the newest stable platform and use it.
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          API=$("$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+ ' | grep -oE '[0-9]+' | sort -n | tail -1)
+          echo "compileSdk $API"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$API" > /dev/null || true
+          sed -i "s/compileSdk = [0-9]*/compileSdk = $API/; /buildToolsVersion/d" app/build.gradle.kts
           git diff --stat
           chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace -q
 
