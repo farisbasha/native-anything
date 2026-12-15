@@ -105,7 +105,7 @@ const showcase = [
       <h2 class="sec">Add a migration in one folder</h2>
       <p>
         A pack is the unit of contribution: a method for the agent, mappings with evidence, checklists and a proof report.{' '}
-        {packs.length} packs exist today, all experimental. Anyone can add one without touching the engine.
+        {packs.length} packs exist today ({packs.filter((p) => p.status === 'verified' || p.status === 'stable').length} verified, {packs.filter((p) => p.status === 'experimental').length} experimental). Anyone can add one without touching the engine.
       </p>
       <pre class="term"><code><span class="p">$</span> rwa new pack rails-to-laravel
 <span class="p">$</span> rwa pack check
