@@ -200,3 +200,105 @@ export function scaffoldComparator(o: ScaffoldComparatorOptions): ScaffoldResult
     files: [...files.keys()].map((k) => path.relative(root, path.join(dir, k)).split(path.sep).join('/')),
   };
 }
+
+export type AdapterScaffoldKind = 'importer' | 'db-adapter' | 'sink';
+export const ADAPTER_SCAFFOLD_KINDS: readonly AdapterScaffoldKind[] = ['importer', 'db-adapter', 'sink'];
+
+export interface ScaffoldAdapterOptions {
+  kind: AdapterScaffoldKind;
+  id: string;
+  /** In-repository adapter (registry line, TypeScript, test/) instead of an external command adapter. */
+  builtin?: boolean;
+  /** External: the folder the adapter folder `<id>/` is created in. Builtin: the repository root. Default: the current folder. */
+  root?: string;
+  cwd?: string;
+  /** For a reproducible copyright year in tests. */
+  year?: string;
+}
+
+/** Where a built-in adapter of each kind lives in the repository (folder under src/modes/api, test prefix, registry file). */
+const BUILTIN: Record<
+  AdapterScaffoldKind,
+  { dir: string; testPrefix: string; registry: string; line: (v: Record<string, string>) => string }
+> = {
+  importer: {
+    dir: 'corpus',
+    testPrefix: 'importer',
+    registry: 'src/modes/api/corpus/registry.ts',
+    line: (v) =>
+      `IMPORTERS.register({ id: '${v.id}', describe: 'TODO', parse: (o, at, p) => ..., load: (src, cfg) => import${v.pascal}(...) })  // also add '${v.id}' to CorpusSourceKind/CorpusSource in types.ts`,
+  },
+  'db-adapter': {
+    dir: 'db',
+    testPrefix: 'db-adapter',
+    registry: 'src/modes/api/db/registry.ts',
+    line: (v) =>
+      `DB_ADAPTERS.register(${v.camel}Adapter);  // import { ${v.camel}Adapter } from './${v.id}.js'`,
+  },
+  sink: {
+    dir: 'sinks',
+    testPrefix: 'sink',
+    registry: 'src/modes/api/sinks/registry.ts',
+    line: (v) =>
+      `SINK_TYPES.register(${v.camel}SinkType);  // import { ${v.camel}SinkType } from './${v.id}.js'`,
+  },
+};
+
+/** Files a new adapter would get (relative to the folder it is written in), without writing anything. */
+export function renderAdapter(o: ScaffoldAdapterOptions): {
+  id: string;
+  files: Map<string, string>;
+  registryFile?: string;
+  registryLine?: string;
+} {
+  if (!ADAPTER_SCAFFOLD_KINDS.includes(o.kind))
+    throw new Error(`adapter kind must be one of ${ADAPTER_SCAFFOLD_KINDS.join(', ')} (got "${o.kind}")`);
+  const id = o.id.trim().toLowerCase();
+  if (!FRAMEWORK_RE.test(id))
+    throw new Error(`adapter id "${o.id}" may only use lower-case letters, digits and single hyphens`);
+  const vars = {
+    id,
+    pascal: pascalCase(id),
+    camel: camelCase(id),
+    title: titleCase(id),
+    upper: id.toUpperCase().replace(/-/g, '_'),
+    year: o.year ?? String(new Date().getFullYear()),
+  };
+  const t = path.join(templatesDir(), 'adapter', o.kind, o.builtin ? 'builtin' : 'external');
+  const rendered = renderLayers([t], vars);
+  if (!o.builtin) return { id, files: rendered };
+  const b = BUILTIN[o.kind];
+  const files = new Map<string, string>();
+  for (const [k, v] of rendered) {
+    if (k === 'adapter.ts') files.set(`src/modes/api/${b.dir}/${id}.ts`, v);
+    else if (k === 'adapter.test.ts') files.set(`test/api/${b.testPrefix}-${id}.test.ts`, v);
+    else files.set(k, v);
+  }
+  return { id, files, registryFile: b.registry, registryLine: b.line(vars) };
+}
+
+export function scaffoldAdapter(
+  o: ScaffoldAdapterOptions,
+): ScaffoldResult & { registryFile?: string; registryLine?: string } {
+  const r = renderAdapter(o);
+  const root = path.resolve(o.cwd ?? process.cwd(), o.root ?? '.');
+  if (o.builtin) {
+    if (!fs.existsSync(path.join(root, 'src', 'modes')))
+      throw new Error(
+        `${root} does not look like the rewrite-anything repository (no src/modes): run this from its root`,
+      );
+    for (const k of r.files.keys())
+      if (fs.existsSync(path.join(root, k))) throw new Error(`${path.join(root, k)} already exists`);
+    writeAll(root, r.files);
+    return {
+      dir: root,
+      files: [...r.files.keys()],
+      registryFile: r.registryFile,
+      registryLine: r.registryLine,
+    };
+  }
+  const dir = path.join(root, r.id);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists`);
+  writeAll(dir, r.files);
+  return { dir, files: [...r.files.keys()] };
+}

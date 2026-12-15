@@ -393,6 +393,7 @@ async function cmdNew(values: Values, rest: string[]): Promise<number> {
     maintainer: values.maintainer,
     dir: values.dir,
     from: values.from,
+    builtin: values.builtin,
   });
 }
 

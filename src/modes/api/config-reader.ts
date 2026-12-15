@@ -1,4 +1,4 @@
-import type { RequestInput } from './types.js';
+import type { CommandSpec, RequestInput } from './types.js';
 
 /** Small helpers the API config parser and the registered adapters use to read and validate JSON config. Internal. */
 export type Obj = Record<string, unknown>;
@@ -92,4 +92,11 @@ export function requestInput(p: P, v: unknown, at: string): RequestInput | undef
     captures: Array.isArray(caps) ? (caps as RequestInput['captures']) : undefined,
     expectStatus: p.num(v, 'expectStatus', at, 100),
   };
+}
+
+/** `command`, `options` and `timeoutMs` of an adapter that is run as a command (command-adapter protocol). */
+export function commandSpec(p: P, o: Obj, at: string): CommandSpec | undefined {
+  const command = p.str(o, 'command', at, true);
+  if (!command) return undefined;
+  return { command, options: p.obj(o, 'options', at), timeoutMs: p.num(o, 'timeoutMs', at, 1) };
 }

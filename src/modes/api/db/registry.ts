@@ -1,6 +1,7 @@
 import { Registry } from '../../../core/registry.js';
 import { sh } from '../../../core/util/exec.js';
 import type { DbConnection } from '../types.js';
+import { queryViaAdapter } from './adapter.js';
 import { commandFor, DbError, parseRows, type Row } from './query.js';
 
 /**
@@ -50,3 +51,9 @@ DB_ADAPTERS.register(
 DB_ADAPTERS.register(
   viaShell('command', 'any command that reads SQL on stdin and prints a JSON array of rows', ['command']),
 );
+DB_ADAPTERS.register({
+  id: 'adapter',
+  describe: 'an adapter written in any language, run as a command (command-adapter protocol)',
+  required: ['command'],
+  run: queryViaAdapter,
+});

@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { VERSION } from '../cli-help.js';
 import type { Values } from '../cli-options.js';
+import { formatConformanceTable, runAdapterConformance } from '../core/adapters/conformance.js';
+import { ADAPTER_KINDS, type AdapterKind } from '../core/adapters/protocol.js';
 import { c, info } from '../core/util/log.js';
 import {
   type ComparatorKit,
@@ -90,7 +93,44 @@ export function formatConformance(r: ConformanceResult): string {
   ].join('\n');
 }
 
-export function cmdConformance(values: Values, rest: string[]): number {
+/** Joins the words after `--` into one shell command line (a single word is taken as the line itself). */
+export function commandLine(words: string[]): string {
+  if (words.length === 1) return words[0];
+  return words.map((w) => (/^[\w@%+=:,./-]+$/.test(w) ? w : `'${w.replace(/'/g, `'\\''`)}'`)).join(' ');
+}
+
+const readJson = (f: string | undefined, what: string): unknown => {
+  if (!f) return undefined;
+  try {
+    return JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
+  } catch (e) {
+    throw new Error(`cannot read ${what} ${f}: ${(e as Error).message}`);
+  }
+};
+
+/** `rwa conformance <importer|db-adapter|sink|driver> [--source f] [--golden f] [--options f] [--queries f] -- <command>` */
+async function adapterConformance(values: Values, rest: string[]): Promise<number> {
+  const kind = rest[0] as AdapterKind;
+  const words = rest.slice(1);
+  if (words.length === 0)
+    throw new Error(`usage: rwa conformance ${kind} [options] -- <command that starts the adapter>`);
+  const report = await runAdapterConformance({
+    kind,
+    command: commandLine(words),
+    cwd: process.cwd(),
+    source: values.source ? path.resolve(values.source) : undefined,
+    golden: readJson(values.golden, 'golden file'),
+    options: readJson(values.options, 'options file') as Record<string, unknown> | undefined,
+    queries: readJson(values.queries, 'queries file') as { sql: string; rows: unknown[] }[] | undefined,
+    clientVersion: VERSION,
+  });
+  if (values.json) console.log(JSON.stringify(report, null, 2));
+  else console.log(formatConformanceTable(report));
+  return report.verdict === 'pass' ? 0 : 2;
+}
+
+export function cmdConformance(values: Values, rest: string[]): Promise<number> | number {
+  if (ADAPTER_KINDS.includes(rest[0] as AdapterKind)) return adapterConformance(values, rest);
   const fixture = values.fixture ?? defaultFixture();
   if (!fs.existsSync(path.join(fixture, 'fixture.json')))
     throw new Error(

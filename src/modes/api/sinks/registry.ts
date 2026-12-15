@@ -1,5 +1,6 @@
 import { Registry } from '../../../core/registry.js';
 import type { ApiConfig, SinkEvent } from '../types.js';
+import { CommandSink } from './command.js';
 import { HttpSink } from './http.js';
 import { SmtpSink } from './smtp.js';
 
@@ -73,4 +74,10 @@ SINK_TYPES.register({
       },
     ];
   },
+});
+
+SINK_TYPES.register({
+  id: 'command',
+  describe: 'sinks written in any language, run as commands (command-adapter protocol, `sinks.commands`)',
+  create: (cfg) => (cfg.sinks?.commands ?? []).map((c) => new CommandSink(c, cfg)),
 });

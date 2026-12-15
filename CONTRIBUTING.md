@@ -14,6 +14,7 @@ verdict), [docs/policies/licensing.md](docs/policies/licensing.md) (what is unde
 | --- | --- | --- | --- |
 | Fix a bug, a doc, a test, a small feature | [Your first pull request](#your-first-pull-request) | about five minutes plus CI | Node 20 |
 | Add a migration pair (a pack) | [If you add a pack](#if-you-add-a-pack) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20, and for a backend pair Docker, git, curl |
+| Add an API importer, database adapter or sink | [Writing an adapter](docs/contributing/adapters.md) | an hour as a command adapter in any language | Node 20 |
 | Add a profile, driver, comparator, framework adapter | [Packs, profiles and drivers](#packs-profiles-and-drivers) | days; talk to us in an issue first | Node 20, Xcode or Android tools for app drivers |
 
 ## Setup
@@ -145,6 +146,8 @@ listed in [PACKS.md](PACKS.md).
 | `templates/` | What `rwa new pack` and `rwa new profile` copy. |
 | `docs/packs/` | Pack style guide and the step-by-step guide. |
 | `src/core/frameworks/` | Framework adapters: static route discovery for `rwa routes` and `rwa assess` (Next.js, React web). How to add one: [docs/assess-frameworks.md](docs/assess-frameworks.md). |
+| `src/modes/api/{corpus,db,sinks}/registry.ts` | API-mode registries: one line adds a corpus importer, database adapter or sink. Guide: [docs/contributing/adapters.md](docs/contributing/adapters.md). |
+| `examples/adapters/` | Tiny command adapters (importer, database adapter, sink), MIT, proven by `rwa conformance`. |
 | `PACKS.md` | Short page about packs. The catalog itself is generated (`rwa pack catalog`), never committed. |
 | `examples/streakly-swiftui/` | Sample port with its parity results. |
 | `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |

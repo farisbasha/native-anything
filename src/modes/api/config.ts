@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { isObj, type Obj, P, requestInput } from './config-reader.js';
+import { commandSpec, isObj, type Obj, P, requestInput } from './config-reader.js';
 import { IMPORTERS } from './corpus/registry.js';
 import { DB_ADAPTERS } from './db/registry.js';
 import { SINK_TYPES } from './sinks/registry.js';
@@ -201,6 +201,30 @@ function db(p: P, o: Obj): DbConfig | undefined {
   return cfg;
 }
 
+function sinkCommands(p: P, s: Obj): NonNullable<SinksConfig['commands']> | undefined {
+  const v = s.commands;
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v)) {
+    p.err('$.sinks.commands', 'must be a list');
+    return undefined;
+  }
+  const out: NonNullable<SinksConfig['commands']> = [];
+  for (const [i, x] of v.entries()) {
+    const at = `$.sinks.commands[${i}]`;
+    if (!isObj(x)) {
+      p.err(at, 'must be an object');
+      continue;
+    }
+    const id = p.str(x, 'id', at, true);
+    const spec = commandSpec(p, x, at);
+    if (id && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))
+      p.err(`${at}.id`, 'may only use lower-case letters, digits and hyphens');
+    if (id && out.some((o) => o.id === id)) p.err(`${at}.id`, `duplicate sink id "${id}"`);
+    if (id && spec) out.push({ id, host: p.str(x, 'host', at), ...spec });
+  }
+  return out;
+}
+
 function sinks(p: P, o: Obj): SinksConfig | undefined {
   const s = p.obj(o, 'sinks', '$');
   if (!s) return undefined;
@@ -214,9 +238,11 @@ function sinks(p: P, o: Obj): SinksConfig | undefined {
     if (isObj(v)) extra[k] = v;
     else p.err(`$.sinks.${k}`, 'must be an object');
   }
+  const commands = sinkCommands(p, s);
   return {
     smtp: one('smtp'),
     http: one('http'),
+    commands,
     extra: Object.keys(extra).length ? extra : undefined,
     settleMs: p.num(s, 'settleMs', '$.sinks') ?? 50,
   };

@@ -2,9 +2,10 @@ import path from 'node:path';
 
 import { Registry } from '../../../core/registry.js';
 import type { Obj, P } from '../config-reader.js';
-import { requestInput } from '../config-reader.js';
+import { commandSpec, requestInput } from '../config-reader.js';
 import type { ApiConfig, CorpusSource } from '../types.js';
 import { importBruno } from './bruno.js';
+import { importViaCommand } from './command.js';
 import { fromInput } from './from-input.js';
 import { importOpenApi } from './openapi.js';
 import { importPostman } from './postman.js';
@@ -84,4 +85,14 @@ IMPORTERS.register({
     vars: {},
     warnings: [],
   }),
+});
+
+IMPORTERS.register({
+  id: 'command',
+  describe: 'an importer written in any language, run as a command (command-adapter protocol)',
+  parse(o, at, p) {
+    const spec = commandSpec(p, o, at);
+    return spec ? { kind: 'command', source: p.str(o, 'source', at), ...spec } : undefined;
+  },
+  load: (src, cfg) => importViaCommand(src as Parameters<typeof importViaCommand>[0], cfg),
 });
