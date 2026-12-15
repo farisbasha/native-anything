@@ -356,7 +356,7 @@ function online(root) {
   rows.push(row('good-first-issues', 'PLAN 6', '15 or more open good first issues', Number(gfi) >= 15 ? 'pass' : 'fail', `${gfi} open`));
   const lb = gh(root, ['issue', 'list', '-R', REPO, '--label', 'launch-blocker', '--state', 'open', '--limit', '200', '--json', 'number', '--jq', 'length']);
   rows.push(row('launch-blockers', 'PLAN 6', 'No open launch-blocker issue', lb === '0' ? 'pass' : lb === null ? 'manual' : 'fail', `${lb} open`));
-  const ci = gh(root, ['run', 'list', '-R', REPO, '--workflow', 'ci.yml', '--branch', 'main', '--limit', '1', '--json', 'conclusion', '--jq', '.[0].conclusion']);
+  const ci = gh(root, ['run', 'list', '-R', REPO, '--workflow', 'ci.yml', '--branch', 'main', '--status', 'completed', '--limit', '1', '--json', 'conclusion', '--jq', '.[0].conclusion']);
   rows.push(row('ci-green', 'PLAN 6', 'CI is green on main', ci === 'success' ? 'pass' : 'fail', ci ?? 'unknown'));
   const npm = sh(root, 'npm', ['view', 'rewrite-anything', 'dist-tags', '--json']);
   let tags = {};
