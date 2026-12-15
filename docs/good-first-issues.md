@@ -1,72 +1,42 @@
 # Good first issues
 
-Well-scoped ideas. Open an issue or a discussion before you start so we can agree on the shape. See
-[CONTRIBUTING.md](../CONTRIBUTING.md) for setup and checks. `rwa docs check` keeps every path below true,
-so if one breaks, the doc is wrong: tell us.
+The list lives on GitHub, so it is never out of date:
 
-Already being built by maintainers, so please do not start them: dark-mode parity (#7) and scrolled-content
-parity (#6).
+- [Good first issues](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22): small, one or two files, a test you can run in one command.
+- [Good first packs](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+pack%22): a migration pair with a reference app and a proof path already worked out. Bigger, and data only.
+- [Help wanted](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22): needs more design or more time; talk to us first.
+- Narrow by area: add `label:area:docs`, `label:area:cli`, `label:area:api`, `label:area:packs` and so on to the search.
 
-## 1. `rwa parity --watch` (#5)
+[CONTRIBUTING.md](../CONTRIBUTING.md#your-first-pull-request) has the five-minute path from clone to pull request.
 
-Context: after each Swift edit you rerun `rwa parity <screen>` by hand. A watch mode would rerun it when sources change.
+## How an issue is written
 
-Files: `src/cli.ts` (flag and help text), `src/modes/app/run.ts`.
+Every good first issue has the same parts, so you can judge it in a minute:
 
-Acceptance:
-- `--watch` runs parity once, then again when a file under the Swift source directory from the config changes.
-- Changes are debounced, and a run in progress is not started twice.
-- Ctrl-C exits cleanly and shuts nothing else down.
-- A unit test covers the debounce logic without a simulator.
+- **Context**: why it matters, in plain words.
+- **Where**: the exact files to touch.
+- **Done when**: a short checklist. If every box is ticked, it merges.
+- **Try it**: the one command that runs the relevant test.
+- **Docs**: the page that explains the part of the code you are touching.
 
-## 2. More native-module mappings (#8)
+Comment "I'll take this" before you start, so two people do not do the same one.
 
-Context: `rwa inventory` maps npm packages to SwiftUI counterparts and an effort level.
+## Not for contributors (yet)
 
-Files: `src/modes/app/profiles/rn-expo/inventory/modules.ts`, `test/inventory.test.ts`.
+Some work is being built by maintainers right now, or needs a design decision first. These are not labelled
+"good first issue" and a pull request for them will be asked to wait:
 
-Acceptance:
-- Add entries with useful notes for at least three of: `expo-maps` (MapKit), `react-native-mmkv` (what to use instead, and migrating stored data), `expo-widgets` and WidgetKit (separate target, App Group data sharing), and others you have ported.
-- Each entry has an honest effort level.
-- A test checks that each new package is matched.
-
-## 3. Warm XCUITest runner (#9)
-
-Context: `maestro hierarchy` takes about 30 seconds per call, which dominates element-frame checks. A small XCUITest runner kept running on the simulator could dump elements in a few seconds.
-
-Files: `src/modes/app/drivers/ios/` (new runner wrapper next to `maestro.ts`), `src/modes/app/run.ts` (use it when available, fall back to Maestro).
-
-Acceptance:
-- A runner dumps the same element data the parity code reads today.
-- If the runner is unavailable, the Maestro path still works.
-- Timing before and after is included in the pull request.
-
-## 4. A migration pack for a pair you know
-
-Context: packs are data (markdown and YAML), so you do not need to write TypeScript. If you have ported an app
-between two stacks, you know rules nobody has written down.
-
-Files: `packs/<from>-to-<to>/` created by `rwa new pack <from>-to-<to>`; guide in [docs/packs/WRITING-A-PACK.md](packs/WRITING-A-PACK.md).
-
-Acceptance:
-- `rwa pack check <your pack> --strict` passes.
-- Every mapping has an evidence link you opened.
-- The status stays `experimental` until a proof is reproduced in this repository's CI.
-
-## 5. A wrong-verdict report that becomes a test
-
-Context: the judge is tested by planting defects in recorded captures. A defect it misses is the most valuable
-kind of report.
-
-Files: `src/modes/app/selftest/mutations.ts`, `test/selftest.test.ts`.
-
-Acceptance:
-- One new planted defect that the judge currently misses, with the capture it applies to.
-- `rwa selftest --compare docs/trust/selftest.json` shows the new catch-rate table (regenerate it, do not type it).
-
-## Not for first-timers
-
-These need design discussion first:
-
-- New comparators, or any change to default thresholds (see [docs/trust.md](trust.md)).
+- Dark-mode parity (#7) and scrolled-content parity (#6): in progress.
+- A warm XCUITest runner (#9): needs a macOS machine and a design discussion.
+- New comparators or any change to default thresholds: see [docs/trust.md](trust.md) and
+  [judge changes](policies/judge-changes.md). A new comparator starts from `rwa new comparator` and
+  [docs/contributing/comparator.md](contributing/comparator.md).
 - New drivers (Flutter, other platforms).
+
+## Your own idea
+
+Packs are data, so a migration pair you know well is the most useful thing you can add:
+[docs/packs/WRITING-A-PACK.md](packs/WRITING-A-PACK.md). A defect the judge misses is the most valuable bug report:
+use the "wrong verdict" issue form.
+
+`rwa docs check` keeps every path in this page true. If one breaks, the doc is wrong: tell us.

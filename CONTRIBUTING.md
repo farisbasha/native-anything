@@ -30,6 +30,33 @@ node dist/src/cli.js pack catalog > /dev/null  # the catalog builds (generated, 
 
 Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
 
+## Your first pull request
+
+About five minutes of work after `npm ci` (which takes one to two minutes). No simulator, device or Docker needed.
+
+1. Pick an issue: [good first issues](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+   (or [help wanted](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)).
+   Comment "I'll take this" so two people do not do the same one. No need to wait for an answer on the small ones.
+2. Fork, clone your fork, branch, and install:
+   ```sh
+   git clone https://github.com/<you>/rewrite-anything && cd rewrite-anything
+   git switch -c my-change
+   npm ci
+   ```
+3. Make the change. Each good first issue names the files and has an acceptance list.
+4. Run only the tests you touched (nine seconds for one file), then the cheap global checks:
+   ```sh
+   npm test -- inventory         # builds, then runs test files whose path contains "inventory"
+   npm run lint && npm run typecheck
+   node dist/src/cli.js docs check   # if you edited Markdown
+   ```
+   CI runs the full suite (`npm test`, about two minutes) on your pull request, so you do not have to.
+5. Add a changelog fragment `changes/<slug>.md` (see [changes/README.md](changes/README.md)), or write `no-changelog: <reason>` in the pull request.
+6. Push and open the pull request. The first pull request from a new contributor waits for a maintainer to approve the CI run; that is normal.
+   Plain imperative commit message. One logical change.
+
+If a step does not work as written, that is a bug in this page: open an issue or fix it in your pull request.
+
 ## Packs, profiles and drivers
 
 Three kinds of contribution, from easiest to hardest:
