@@ -32,8 +32,15 @@ jobs:
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
-      - name: Check every pack in packs/
-        run: node dist/src/cli.js pack check --all
+      - name: Check every pack in packs/ (warnings are shown, verified and stable packs must pass --strict)
+        run: |
+          node dist/src/cli.js pack check --all
+          for f in packs/*/pack.yaml; do
+            d=$(dirname "$f")
+            if ! grep -Eq '^status: *experimental' "$f"; then node dist/src/cli.js pack check "$d" --strict; fi
+          done
+      - name: Committed parity badges are current
+        run: node scripts/badges.mjs --check
       - name: PACKS.md is up to date
         run: node dist/src/cli.js pack catalog --check
       - name: npm package holds templates and schemas, and no experimental pack
@@ -42,6 +49,41 @@ jobs:
         run: node dist/src/cli.js assess test/fixtures/expo-router-app --json > /tmp/assess.json && node dist/src/cli.js assess test/fixtures/expo-router-app --svg /tmp/card.svg > /dev/null
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
+
+  # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
+  action:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Streakly (SwiftUI) must stay at parity
+        uses: ./
+        with:
+          report: examples/streakly-swiftui/parity/parity-report.v0.json
+          board: examples/streakly-swiftui/parity
+          command: node dist/src/cli.js
+          fail-on: any
+          tag: streakly-swiftui
+      - name: "Gin vs Express (a known-failing report, shown but never fails the job)"
+        uses: ./
+        with:
+          report: examples/api-realworld/results/gin-vs-express/parity-report.v0.json
+          board: examples/api-realworld/results/gin-vs-express/report.html
+          command: node dist/src/cli.js
+          fail-on: none
+          comment: 'false'
+          status: 'false'
+          tag: api-gin-vs-express
 
   macos-inventory:
     # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.

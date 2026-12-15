@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
+  updates one sticky pull request comment per report (summary table, worst findings with fix hints, board link),
+  uploads the HTML board as an artifact, sets a commit status and fails at `fail-on` (high, medium, any, none).
+  Dogfooded on the committed Streakly and Gin vs Express reports in CI. Docs: `docs/ci.md`.
+- `rwa ci check <report>` (validate, summarise, write the comment body; exit 2 over the threshold) and
+  `rwa badge <report>` (shields-style SVG and shields.io endpoint JSON: `parity 5/5 PASS`, `api parity 42/385`).
+  Committed badges in `docs/badges/`, checked for staleness in CI (`scripts/badges.mjs --check`).
+- CI tiers: tier 1 also runs `pack check --strict` on verified and stable packs; new tier 2 workflow
+  (`proofs.yml`, `scripts/check-proofs.mjs`) re-validates the proof every pack points at when packs, proofs or the
+  schema change.
+
 - **Android driver (alpha)**: `"platform": "android"` in the config runs the parity loop on a device over adb
   (`rwa doctor --platform android`, `rwa capture`, `rwa parity`, `rwa seed`, `rwa shutdown`). Install, cold
   start with a route extra or a deep link, `exec-out screencap` until stable (blank and splash frames rejected, a lock screen

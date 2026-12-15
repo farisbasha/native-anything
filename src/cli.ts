@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 
 import { assess } from './core/assess/assess.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
+import { badgeCommand, ciCommand } from './core/ci/cmd.js';
 import { loadConfig, screenByName } from './core/config.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
 import { writeBothBoard } from './core/report/both.js';
@@ -81,6 +82,11 @@ Usage
                                           both-natives board from an iOS and an Android board
   rwa report validate <file>              check a parity report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
+  rwa ci check <report> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]
+                                          validate + summarise a report, write the PR comment body;
+                                          exit 2 when it fails the threshold (used by the GitHub Action)
+  rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
+                                          write a parity badge (SVG + shields.io endpoint JSON)
   rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
   rwa pack catalog [--out PACKS.md] [--check]
                                           write PACKS.md (or check it is up to date)
@@ -138,6 +144,10 @@ async function main(argv: string[]): Promise<number> {
       captures: { type: 'string' },
       offline: { type: 'boolean' },
       fixture: { type: 'string' },
+      tag: { type: 'string' },
+      'board-url': { type: 'string' },
+      name: { type: 'string' },
+      label: { type: 'string' },
       report: { type: 'string' },
       compare: { type: 'string' },
       docs: { type: 'string' },
@@ -413,6 +423,18 @@ async function main(argv: string[]): Promise<number> {
       if (out.gif) info(`${c.green('gif')}   ${out.gif}`);
       return 0;
     }
+
+    case 'ci':
+      return ciCommand(rest, {
+        failOn: values['fail-on'],
+        tag: values.tag,
+        boardUrl: values['board-url'],
+        out: values.out,
+        json: values.json,
+      });
+
+    case 'badge':
+      return badgeCommand(rest, { out: values.out, name: values.name, label: values.label });
 
     case 'pack':
       return packCommand(rest, {

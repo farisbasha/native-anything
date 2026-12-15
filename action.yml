@@ -1,0 +1,210 @@
+name: rewrite-anything parity
+description: >-
+  Run rewrite-anything parity (app or api mode), or validate a committed parity report, and post one sticky
+  pull request comment with the summary, the worst findings and a link to the HTML board.
+author: farisbasha
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  mode:
+    description: >-
+      report (default): check a committed parity report v0, nothing is run.
+      api: run `rwa parity api --config <config>` first. app: run `rwa parity --all --config <config>`, then write the board
+      and the report (needs a macOS runner with Xcode and a simulator, or an Android device).
+    default: report
+  config:
+    description: Config file for mode app or api (rewrite-anything.config.json, rewrite-anything.api.json).
+    default: ''
+  report:
+    description: >-
+      Parity report v0 to check. Required in mode report. In mode api/app it is where the run wrote it
+      (default for api and app: the file the action chooses and exposes as the `report` output).
+    default: ''
+  board:
+    description: >-
+      HTML board to upload as an artifact: a file or a directory (for example examples/streakly-swiftui/parity).
+      Default: the folder of the report.
+    default: ''
+  fail-on:
+    description: 'Fail the check when the report has findings at this level: high, medium, any, or none.'
+    default: high
+  comment:
+    description: Post or update one sticky pull request comment (needs pull-requests write permission).
+    default: 'true'
+  tag:
+    description: Names this report, so several reports on one pull request each keep their own comment.
+    default: default
+  status:
+    description: Also set a commit status `rewrite-anything/<tag>` (needs statuses write permission).
+    default: 'true'
+  command:
+    description: >-
+      The rewrite-anything command to run. Default: npx --yes rewrite-anything@<version>.
+      Use `node dist/src/cli.js` to test a checkout of this repository.
+    default: ''
+  version:
+    description: npm version or tag of rewrite-anything for the default command.
+    default: next
+  working-directory:
+    description: Directory the command runs in.
+    default: .
+  node-version:
+    description: Node.js version (the action installs it).
+    default: '22'
+  artifact-name:
+    description: Name of the uploaded artifact (default rewrite-anything-board-<tag>).
+    default: ''
+  token:
+    description: GitHub token for the comment and the status.
+    default: ${{ github.token }}
+
+outputs:
+  verdict:
+    description: pass or fail, from the report.
+    value: ${{ steps.check.outputs.verdict }}
+  headline:
+    description: For example "5/5 screens pass".
+    value: ${{ steps.check.outputs.headline }}
+  failed:
+    description: 'true when the report fails the fail-on threshold.'
+    value: ${{ steps.check.outputs.failed }}
+  report:
+    description: Path of the parity report that was checked.
+    value: ${{ steps.run.outputs.report }}
+  artifact-url:
+    description: URL of the uploaded board artifact.
+    value: ${{ steps.upload.outputs.artifact-url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run parity (modes api and app) and locate the report
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        MODE: ${{ inputs.mode }}
+        CONFIG: ${{ inputs.config }}
+        REPORT: ${{ inputs.report }}
+        BOARD: ${{ inputs.board }}
+        CMD_IN: ${{ inputs.command }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -uo pipefail
+        CMD="${CMD_IN:-npx --yes rewrite-anything@${VERSION}}"
+        echo "cmd=$CMD" >> "$GITHUB_OUTPUT"
+        OUT="${RUNNER_TEMP}/rwa-out"
+        mkdir -p "$OUT"
+        case "$MODE" in
+          report)
+            [ -n "$REPORT" ] || { echo "::error::mode report needs the report input"; exit 1; } ;;
+          api)
+            [ -n "$CONFIG" ] || { echo "::error::mode api needs the config input"; exit 1; }
+            # exit 2 means "differences found": the check step decides, not this one
+            $CMD parity api --config "$CONFIG" --out "$OUT" --fail-on none || { c=$?; [ "$c" -eq 2 ] || exit "$c"; }
+            REPORT="${REPORT:-$OUT/parity-report.v0.json}"
+            BOARD="${BOARD:-$OUT/report.html}" ;;
+          app)
+            [ -n "$CONFIG" ] || { echo "::error::mode app needs the config input"; exit 1; }
+            export REWRITE_ANYTHING_OUT_DIR="$OUT"
+            $CMD parity --all --config "$CONFIG" || { c=$?; [ "$c" -eq 2 ] || exit "$c"; }
+            $CMD report --no-gif --config "$CONFIG" || exit $?
+            REPORT="${REPORT:-$OUT/report/parity-report.v0.json}"
+            $CMD report convert "$OUT/report/board.json" --config "$CONFIG" --out "$REPORT" || exit $?
+            BOARD="${BOARD:-$OUT/report}" ;;
+          *) echo "::error::mode must be report, api or app"; exit 1 ;;
+        esac
+        [ -f "$REPORT" ] || { echo "::error::report not found: $REPORT"; exit 1; }
+        [ -n "$BOARD" ] || BOARD="$(dirname "$REPORT")"
+        echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+        echo "board=$BOARD" >> "$GITHUB_OUTPUT"
+
+    - name: Check the report
+      id: check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CMD: ${{ steps.run.outputs.cmd }}
+        REPORT: ${{ steps.run.outputs.report }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        set -uo pipefail
+        $CMD ci check "$REPORT" --fail-on "$FAIL_ON" --tag "$TAG" --out "$RUNNER_TEMP/rwa-comment.md" --json > "$RUNNER_TEMP/rwa-summary.json"
+        code=$?
+        if [ "$code" -eq 1 ]; then echo "::error::the report is not a valid parity report (see the log above)"; exit 1; fi
+        node -e '
+          const s = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/rwa-summary.json", "utf8"));
+          const o = (k, v) => require("fs").appendFileSync(process.env.GITHUB_OUTPUT, k + "=" + v + "\n");
+          o("verdict", s.verdict); o("headline", s.headline); o("failed", String(s.failed));'
+        cat "$RUNNER_TEMP/rwa-comment.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload the board
+      id: upload
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name || format('rewrite-anything-board-{0}', inputs.tag) }}
+        path: |
+          ${{ steps.run.outputs.board }}
+          ${{ steps.run.outputs.report }}
+        if-no-files-found: warn
+        retention-days: 30
+
+    - name: Pull request comment (one sticky comment per tag)
+      if: inputs.comment == 'true' && github.event.pull_request.number != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CMD: ${{ steps.run.outputs.cmd }}
+        REPORT: ${{ steps.run.outputs.report }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        TAG: ${{ inputs.tag }}
+        BOARD_URL: ${{ steps.upload.outputs.artifact-url }}
+        GH_TOKEN: ${{ inputs.token }}
+        REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -uo pipefail
+        $CMD ci check "$REPORT" --fail-on "$FAIL_ON" --tag "$TAG" --board-url "$BOARD_URL" --out "$RUNNER_TEMP/rwa-comment.md" > /dev/null 2>&1
+        MARK="<!-- rewrite-anything-parity:${TAG} -->"
+        id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" 2>/dev/null | head -n1)"
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/rwa-comment.md" > /dev/null \
+            && echo "updated comment $id" || echo "::warning::could not update the pull request comment (read-only token, for example on a fork)"
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/rwa-comment.md" > /dev/null \
+            && echo "posted comment" || echo "::warning::could not post the pull request comment (read-only token, for example on a fork)"
+        fi
+
+    - name: Commit status
+      if: inputs.status == 'true' && github.event_name != 'workflow_dispatch'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        REPO: ${{ github.repository }}
+        SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        TAG: ${{ inputs.tag }}
+        FAILED: ${{ steps.check.outputs.failed }}
+        HEADLINE: ${{ steps.check.outputs.headline }}
+        URL: ${{ steps.upload.outputs.artifact-url }}
+      run: |
+        state=success; [ "$FAILED" = "true" ] && state=failure
+        gh api -X POST "repos/$REPO/statuses/$SHA" -f state="$state" -f context="rewrite-anything/$TAG" \
+          -f description="$HEADLINE" -f target_url="${URL:-https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID}" > /dev/null \
+          || echo "::warning::could not set the commit status (no statuses: write permission?)"
+
+    - name: Fail when the report fails the threshold
+      if: steps.check.outputs.failed == 'true'
+      shell: bash
+      env:
+        HEADLINE: ${{ steps.check.outputs.headline }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        echo "::error::Parity check failed (${HEADLINE}, fail-on ${FAIL_ON}). See the pull request comment or the job summary."
+        exit 1

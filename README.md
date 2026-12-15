@@ -20,6 +20,12 @@
 > format may still change (`0.2.0-alpha`).
 
 <p align="center">
+  <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
+  <a href="examples/streakly-compose"><img src="docs/badges/parity-android.svg" alt="parity android: 0/5"></a>
+  <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="api parity: 42/385"></a>
+</p>
+
+<p align="center">
   <img src="examples/streakly-swiftui/parity/parity.gif" alt="Parity board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
 </p>
 
@@ -44,6 +50,10 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   Emulators are untested.
 - **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
   each measured on its own platform against the original running there.
+- **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a parity report on every
+  pull request, keeps one sticky comment with the worst findings and fix hints, uploads the board and fails the check
+  at the level you choose (`fail-on`). `rwa badge <report>` writes the badges above from the committed reports.
+  It runs on this repository's own reports in CI.
 - **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
   Codex, Cursor and others: the method, layout rules learned from real parity runs, Swift helpers.
 - **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
