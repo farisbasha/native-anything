@@ -9,7 +9,7 @@ FONT="${DRIFTNOTE_DIR:-}/node_modules/@expo/vector-icons/build/vendor/react-nati
 APK=app/build/outputs/apk/release/app-release.apk
 if [ -n "${ANDROID_BUILD_HOST:-}" ]; then
   rsync -a --delete --exclude .gradle --exclude build ./ "$ANDROID_BUILD_HOST:rwa-android/driftnote-compose/"
-  ssh "$ANDROID_BUILD_HOST" '. ~/rwa-android/env.sh && cd ~/rwa-android/driftnote-compose && ./gradlew assembleRelease --no-daemon --max-workers=2 -q'
+  ssh "$ANDROID_BUILD_HOST" '. ~/rwa-android/env.sh && cd ~/rwa-android/driftnote-compose && ./gradlew assembleRelease --no-daemon --max-workers=1 -q'
   mkdir -p "$(dirname "$APK")"
   scp -q "$ANDROID_BUILD_HOST:rwa-android/driftnote-compose/$APK" "$APK"
 else
