@@ -84,3 +84,32 @@ When any job fails, the `report` job opens one issue labelled `version-ci` (or c
 link. It is a smoke test of the toolchain, not a parity run: it builds and reads, it does not compare screens.
 A red run can also mean a new release needs a newer Gradle wrapper or SDK than the example pins; that is the signal
 the example needs a bump.
+
+## Reproducing the iOS proof on a hosted runner
+
+`.github/workflows/ios-proof.yml` (manual dispatch, also on changes to the example) builds the Streakly original (Expo
+SDK 58, Release, pinned commit), builds the SwiftUI port, boots a simulator on a hosted macOS runner, runs
+`rwa parity --all`, and uploads the board, the converted report, the captures and a comparison with the committed
+report (`scripts/compare-reports.mjs`) as the `ios-proof-board` artifact. Inputs: `runner`, `config`, `screens`,
+`appearance`, `noise_floor`, `captures`, `extra_args`. A cold run takes about 55 minutes (the Release build of the
+original alone is about 20 minutes); the built `.app` is cached per commit, runner and iOS version.
+
+**First result (run 49634998367, macos-26, iOS 26.5, Xcode 26.6; the committed proof was made on iOS 26.4, Xcode 26.4):
+the verdicts do not fully reproduce, 4 of 5 screens.**
+
+| Screen | Committed | Hosted | Ink committed | Ink hosted |
+|---|---|---|---|---|
+| settings | pass | pass | 98.94 | 98.94 |
+| new | pass | pass | 99.83 | 99.83 |
+| edit | pass | pass | 99.82 | 99.82 |
+| today | pass | close | 98.93 | 98.96 |
+| habit | pass | pass | 99.67 | 99.67 |
+
+Four screens match to the second decimal. Today has a higher ink score than the committed run but a largest solid diff
+cluster of 151 px² against the limit of 150, so it is `close`. The threshold was not changed. The likely cause is the
+OS and Xcode version (text rendering of the live date on that screen); it was not isolated. Until the hosted run
+agrees with the committed report, `expo-to-swiftui` stays `experimental` (`reproduced_in_ci` is not set).
+
+What "verified" means for iOS packs, given this: a proof is verified when this workflow, run on the project's runner
+image, reproduces the committed verdicts for every screen. Differences of the kind above are either fixed in the port
+or the committed report is regenerated from the hosted run and shown as the proof.
