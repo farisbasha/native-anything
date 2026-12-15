@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="rewrite-anything mark: two frames snap together and a check appears">
+<style>
+.somv{animation:somv 1.4s cubic-bezier(.3,1.45,.5,1) 1 both}
+.somi{animation:somi 1.4s cubic-bezier(.3,1.45,.5,1) 1 both}
+.sock{stroke-dasharray:1;animation:sock 1.4s ease-out 1 both}
+.sofa{animation:sofa 1.4s ease-out 1 both}
+@keyframes somv{0%,6%{transform:translate(30px,30px)}60%,100%{transform:translate(0,0)}}
+@keyframes somi{0%,6%{transform:translate(-30px,-30px)}60%,100%{transform:translate(0,0)}}
+@keyframes sock{0%,30%{stroke-dashoffset:1}85%,100%{stroke-dashoffset:0}}
+@keyframes sofa{0%,22%{opacity:0}70%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.somv,.somi,.sock,.sofa{animation:none!important;stroke-dashoffset:0}}
+</style>
+<defs>
+<clipPath id="sow1"><circle cx="43" cy="21" r="8"/></clipPath>
+<clipPath id="sow2"><circle cx="21" cy="43" r="8"/></clipPath>
+<mask id="soa" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><g clip-path="url(#sow1)"><path class="somv" d="M32.7 21H47.3C54.32 21 59 25.68 59 32.7V47.3C59 54.32 54.32 59 47.3 59H32.7C25.68 59 21 54.32 21 47.3V32.7C21 25.68 25.68 21 32.7 21Z" fill="none" stroke="#000" stroke-width="8.9"/></g></mask>
+<mask id="sob" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><rect x="-8" y="-8" width="80" height="80" fill="#fff"/><g clip-path="url(#sow2)"><path class="somi" d="M16.700000000000003 5H31.299999999999997C38.32 5 43 9.68 43 16.700000000000003V31.299999999999997C43 38.32 38.32 43 31.299999999999997 43H16.700000000000003C9.68 43 5 38.32 5 31.299999999999997V16.700000000000003C5 9.68 9.68 5 16.700000000000003 5Z" fill="none" stroke="#000" stroke-width="8.9"/></g></mask>
+</defs>
+<path d="M16.700000000000003 5H31.299999999999997C38.32 5 43 9.68 43 16.700000000000003V31.299999999999997C43 38.32 38.32 43 31.299999999999997 43H16.700000000000003C9.68 43 5 38.32 5 31.299999999999997V16.700000000000003C5 9.68 9.68 5 16.700000000000003 5Z" fill="none" stroke="#141A33" stroke-width="4.5" mask="url(#soa)"/>
+<g class="somv"><path d="M32.7 21H47.3C54.32 21 59 25.68 59 32.7V47.3C59 54.32 54.32 59 47.3 59H32.7C25.68 59 21 54.32 21 47.3V32.7C21 25.68 25.68 21 32.7 21Z" fill="none" stroke="#19C37D" stroke-width="4.5" mask="url(#sob)"/></g>
+<path class="sock" pathLength="1" d="M26.5 32.5 30.8 36.8 38.2 27.4" fill="none" stroke="#19C37D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

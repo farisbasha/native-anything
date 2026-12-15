@@ -1,0 +1,22 @@
+name: brand
+on:
+  pull_request:
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
+  push:
+    branches: [main]
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: brand
+      - run: node build.mjs --check
+        working-directory: brand

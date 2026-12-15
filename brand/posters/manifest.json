@@ -1,0 +1,17 @@
+{
+  "schema": "rewrite-anything/poster-manifest@1",
+  "note": "Posters are generated from these committed inputs. Run `npm run build` in brand/ after any of them changes.",
+  "inputs": {
+    "examples/streakly-swiftui/parity/parity-report.v0.json": "c87828f4271b4e62",
+    "examples/streakly-swiftui/parity/board.json": "d73a1e3c6cf888df",
+    "examples/streakly-compose/parity/parity-report.v0.json": "f762c0514a3f500d",
+    "examples/streakly-compose/parity/board.json": "e00dfb1253a53e99",
+    "examples/api-realworld/results/gin-vs-express/parity-report.v0.json": "f8c157787c1e8969",
+    "examples/api-realworld/results/gin-vs-flask/parity-report.v0.json": "954fe5ddb739a784",
+    "docs/trust/selftest.json": "8f66fb1e8df46142",
+    "packs/react-web-to-expo/proof/README.md": "274e66537bcc0903",
+    "packs/expo-to-swiftui/pack.yaml": "cb10952271da2139",
+    "packs/expo-to-compose/pack.yaml": "ee093979c534f92f",
+    "packs/react-web-to-expo/pack.yaml": "d120e894bc397f90"
+  }
+}

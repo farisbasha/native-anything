@@ -1,0 +1,68 @@
+# Trademarks and third-party logos
+
+> Draft for owner approval. The "Our marks" paragraph and the licence statement are legal text and need the owner's OK before launch.
+
+## Our marks
+
+The MIT licence covers the code and the documentation. It does not grant rights to the name
+"rewrite-anything", the Snap logo (the interlocked frames and the check), or the "verified" and "stable"
+badges. You may use the name to refer to the project. Forks and other tools must use different artwork and
+wording for their own proofs.
+
+## Third-party names and logos
+
+Technology names (React, Swift, Laravel and so on) are trademarks of their owners. They appear here to say which
+stacks a migration starts from or ends at. Nothing here is endorsed by, affiliated with or sponsored by their
+owners.
+
+Rules this repository follows:
+
+1. **Text first.** A name is set as text, next to a small original icon for its kind (phone, web, server,
+   database). That is the default for every technology.
+2. **A logo is drawn only when the owner's guidelines allow it** and the decision is recorded in
+   [`brand/tech/allowlist.json`](brand/tech/allowlist.json): the guideline URL, the date it was read, and the
+   decision (`logo` or `text`). When a guideline is missing, unclear or restrictive, the decision is `text`.
+3. **Unmodified.** A logo is the simple-icons path as shipped (CI checks the file matches it), in the owner's official colour,
+   on a plain white plate so the colour is the same on light and dark pages. Where an owner publishes an official file, that
+   file is preferred over the simple-icons glyph and should replace it. It is never recoloured, rotated,
+   cropped, animated, outlined, or merged into our own logo.
+4. **No implied endorsement.** Third-party marks are never larger or more prominent than ours, never appear in
+   the project's own mark or name, and every poster carries the line "Logos are trademarks of their owners; no
+   endorsement implied".
+5. **Apple, Google, Meta, OpenJS and similar marks are text only** unless a guideline page says otherwise. The Apple
+   logo is never used.
+
+## Current decisions
+
+Read on 16 Dec 2026 (details, URLs and reasons in the allow-list):
+
+| Decision | Technologies |
+| --- | --- |
+| Logo (unmodified, on a white plate) | TypeScript |
+| Text with a category icon | React, React Native, Expo, Next.js, Swift, SwiftUI, Kotlin, Jetpack Compose, Android, Flutter, Laravel, Express, Django, Ruby on Rails, Node.js, Hono, NestJS, FastAPI, Spring, Vue.js, PostgreSQL, MySQL, Docker, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, Gin, Flask |
+
+The logo glyphs come from [simple-icons](https://github.com/simple-icons/simple-icons) 16.41.0 (CC0). simple-icons
+says that brand logos belong to their owners and that users must follow each owner's guidelines; the CC0 licence
+covers the artwork files only, not the trademarks.
+
+Owner notices that apply to the names above: Android is a trademark of Google LLC. Node.js and Express are
+trademarks of the OpenJS Foundation. Swift and SwiftUI are trademarks of Apple Inc. Docker and the Docker logo are
+trademarks of Docker, Inc. Oracle and MySQL are trademarks of Oracle and/or its affiliates. Next.js and Vercel are
+trademarks of Vercel, Inc. GitHub, GitHub Actions and GitHub Copilot are trademarks of GitHub, Inc. Postgres and
+PostgreSQL are trademarks of the PostgreSQL Community Association of Canada. All other marks belong to their owners.
+
+## If you are an owner and want a change
+
+Open an issue titled "trademark: <name>" and say what to remove or how you want the name shown. The maintainers
+switch the entry to `text` in the allow-list and regenerate the posters.
+
+## Adding a technology (contributors)
+
+1. Add an entry to `brand/tech/allowlist.json` with the guideline URL, today's date and decision `text`.
+2. Only if the owner's guideline allows third-party use of the logo: set `logo`, put the simple-icons slug in
+   `simpleIconsSlug`, explain in `reason`, and run `cd brand && npm ci && npm run build`.
+3. `npm run check` in `brand/` fails when an entry is incomplete or a logo file differs from simple-icons.
+
+## Permission requests (owner step)
+
+The guideline review allows few logos. Owners that ask for written permission or reserve their marks, and would need an email before a logo is shown: Expo, Vercel (Next.js), Docker, OpenJS (Node.js, Express), Laravel, Anthropic, OpenAI, Google (Flutter, Android, Compose), Broadcom (Spring), Meta (React). Apple (Swift, SwiftUI) offers no programme for this use.

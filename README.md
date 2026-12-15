@@ -9,8 +9,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-poster-dark.png">
-    <img src=".github/assets/hero-poster-light.png" alt="Illustration: an Expo screen and its SwiftUI rewrite side by side with a proven badge" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-board-dark.svg">
+    <img src=".github/assets/hero-board-light.svg" alt="Parity board for the Streakly sample: four screens flip from FAIL to PASS as the SwiftUI port converges, 5 of 5 at parity" width="100%">
   </picture>
 </p>
 

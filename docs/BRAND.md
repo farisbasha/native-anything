@@ -1,41 +1,53 @@
-# rewrite-anything brand
+# rewrite-anything brand (v2)
 
-Concept "Snap": two rounded frames overlap. The first (ink) is the original, the second (green) is the rewrite. Where they overlap the fill is green with a white check: it still works the same.
+Everything here is generated. Source, generator and outputs live in [`brand/`](../brand): `cd brand && npm ci && npm run build`
+(needs Chrome for the PNGs, `CHROME=/path/to/chrome` if it is not found). `npm run check` needs no Chrome and runs in CI.
 
-## Files (README copies live in `.github/assets/`)
+## The mark: Snap, v2
 
-| File | Use |
+Two identical frames, the original (ink) and the rewrite (green), interlocked like chain links: the green frame passes over
+the ink frame at the top right and under it at the bottom left. The proof check sits in the lens where they overlap.
+Frames use continuous (smooth) corners. Grid, stroke and colours are in [`brand/tokens.json`](../brand/tokens.json).
+
+Three refined variants were drawn (`brand/logo/variants/`):
+
+| Variant | Idea | Verdict |
+| --- | --- | --- |
+| A Interlock | Chain-link weave, check in the lens. | **Chosen for 48 px and up.** The weave says "two things bound together"; it is the only variant that is not a stock overlap icon. |
+| B Block | Ink frame behind one solid green tile with a big white check. | **Chosen for 16 to 47 px, favicons, app icon and avatars.** Reads at 16 px where A's weave is lost. |
+| C Registration | Crop-mark corner brackets, green overlap. | Dropped: the brackets read as a screenshot or scan icon, and it falls apart below 48 px. |
+
+A and B are one family (same frames, same offset, same colours). Rule: A at 48 px and up, B below, B for every tile.
+
+## Files
+
+| Path | Use |
 | --- | --- |
-| `mark.svg`, `mark-dark.svg` | Full mark, 64 px and up. Light and dark backgrounds. |
-| `mark-small.svg`, `mark-small-dark.svg` | Simplified mark for 16 to 32 px (thicker strokes, one solid green tile, bigger check). |
-| `mark-{1024,512,256,128,64}.png` | Full mark, transparent. |
-| `mark-{32,16}.png`, `mark-dark-{32,16}.png` | Small mark. |
-| `favicon.ico` (16/32/48), `favicon.svg` | Favicon. The SVG follows the light/dark colour scheme. |
-| `apple-touch-icon.png` | 180 px, opaque white background. |
-| `lockup-light.svg`, `lockup-dark.svg` (+ `@2x.png`) | Mark plus wordmark. Text is outlined, no font needed. |
-| `wordmark-light.svg`, `wordmark-dark.svg` (+ `@2x.png`) | Wordmark only. |
-| `social-preview-{light,dark}.png` | 1280 x 640. |
-| `hero-poster-{light,dark}.png` | README hero: two phone screens, before and after, "proven" badge. 1280 x 640. |
-| `hero-poster-api-dark.png` | Dark API-style poster, two JSON responses. Not used in the README until the backend gate passes. |
-| `tokens.json` | Colours, type, radii. |
-
+| `brand/logo/mark*.svg` | A (full) and B (`mark-small*`), light, dark and mono (black or white). |
+| `brand/logo/mark-animated*.svg`, `mark-snap-once*.svg` | CSS-only animation (frames slide in and snap, the check draws). `prefers-reduced-motion` shows the final state. |
+| `brand/logo/lockup-{horizontal,stacked}-*.svg`, `wordmark-*.svg` | Lockups, light, dark, mono. Text is outlined: no font needed. |
+| `brand/logo/png/` | PNG exports (1024 to 16 px, lockups at 2x, app icon, avatars). |
+| `brand/logo/favicon/` | `favicon.ico` (16/32/48), `favicon.svg` (follows the colour scheme), `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png`, `site.webmanifest`. |
+| `brand/tech/` | Technology layer: `allowlist.json`, `logos/` (allow-listed marks only), `chips/` (name chips, light and dark). |
+| `brand/posters/` | Hero (animated SVG and static PNG), pack cards, showcase posters, trust card, social previews, docs-site OG images (`og/manifest.json`). |
+| `launch/brand/` | Unpublished launch-size drafts (X, LinkedIn, Product Hunt). Not to be posted without the owner. |
+| `.github/assets/` | The copies the README and the repo social preview use. |
 
 ## Rules
 
-- Use `mark-small` at 32 px and below, the full mark at 64 px and up. Between 33 and 63 px use the full mark if it stays crisp, otherwise the small one.
-- On dark backgrounds use the `-dark` files (light ink frame). The green never changes.
-- Clear space: at least one quarter of the mark's width on every side. Minimum sizes: full mark 64 px, small mark 16 px, lockup 120 px wide.
-- The wordmark is always lowercase `rewrite-anything`, with the hyphen in green.
-- Green text on light backgrounds is `#0F9D63`; on dark `#2FD68F`. The bright `#19C37D` is for fills and the mark only.
+- Green text on light backgrounds is `#0F9D63`, on dark `#2FD68F`. The bright `#19C37D` is for fills and the mark only.
+- Wordmark: lowercase `rewrite-anything` in JetBrains Mono 600 with a custom green hyphen. Headlines: Space Grotesk 700, tracking -0.025em.
+  Both fonts are SIL OFL 1.1 and are outlined to paths in every SVG and poster.
+- Clear space: a quarter of the mark's width. Minimum sizes: A 48 px, B 16 px, lockup 120 px wide.
+- On dark backgrounds use the `-dark` files (light ink frame); the green never changes.
+- Do not recolour, rotate, stretch, outline, add shadows or gradients to the mark, or fill the lens.
+- Posters carry numbers only from committed reports (`brand/posters/manifest.json` holds the hash of every input; CI
+  fails when a report changes and the posters do not). Never type a claim into a poster.
+- Third-party technology marks follow [TRADEMARKS.md](../TRADEMARKS.md): text by default, a logo only when the
+  allow-list says so. Our mark is never combined with theirs.
 
-## Don'ts
+## Licences (draft: legal text, owner to approve)
 
-- Do not recolour, swap, stretch, rotate, outline or add shadows, gradients or glows to the mark.
-- Do not fill the ink frame or put the check outside the overlap on the full mark.
-- Do not place the mark on busy photos or low-contrast backgrounds.
-- Do not use third-party logos (React, Expo, Swift, Apple, Laravel, Express and so on). Framework names appear as plain text only, in the system or mono type.
-- Posters show illustrative screens and JSON. Never put counts, scores or "verified" claims on a poster unless they come from a real, published parity report. The badge reads "proven ≡" with no numbers.
-
-## Licences
-
-Original artwork. Wordmark glyphs are JetBrains Mono (SIL OFL 1.1), outlined to paths.
+Original artwork (the logo, posters and tech chips glyphs) is covered by the repository licence except for the
+name and mark, see [TRADEMARKS.md](../TRADEMARKS.md). Fonts: JetBrains Mono and Space Grotesk, SIL OFL 1.1.
+Third-party logo glyphs: simple-icons (CC0 artwork), trademarks stay with their owners.

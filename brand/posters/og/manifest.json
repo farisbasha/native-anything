@@ -1,0 +1,10 @@
+{
+  "home": "brand/posters/og/home.png",
+  "trust": "brand/posters/og/trust.png",
+  "packs": "brand/posters/og/packs.png",
+  "api-mode": "brand/posters/og/api-mode.png",
+  "android": "brand/posters/og/android.png",
+  "web-to-expo": "brand/posters/og/web-to-expo.png",
+  "getting-started": "brand/posters/og/getting-started.png",
+  "contributing": "brand/posters/og/contributing.png"
+}
