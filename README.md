@@ -320,6 +320,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 
 ## Docs
 
+- [Docs site](https://farisbasha.github.io/rewrite-anything/): getting started, concepts, app and API mode, pack gallery, CLI and schema reference, the real proof boards
 - [Skill and method](packs/expo-to-swiftui/SKILL.md)
 - [Layout rules](packs/expo-to-swiftui/mappings/layout-rules.md),
   [navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md),
