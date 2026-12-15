@@ -1,0 +1,48 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "express-to-fastify",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-15T22:37:15.782Z",
+  "result": "pass",
+  "run": {
+    "id": "49664567912",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49664567912",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "dfe867005d58eb4dc15a225b5055c4161000eb2a"
+  },
+  "port": {
+    "sha": "dfe867005d58eb4dc15a225b5055c4161000eb2a",
+    "tree": "3cda0b3d431b3a88ffaa9a8af221c6fc392c7ff7"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "b921a694c24b37e13b663fccbc32c2f0d7161bc62c861379bd982a47bebc994f",
+    "verdict": "pass",
+    "generated": "2026-12-15T22:36:50.576Z"
+  },
+  "stack": [
+    {
+      "id": "node",
+      "version": "22.24.0"
+    },
+    {
+      "id": "fastify",
+      "version": "5.12.10"
+    },
+    {
+      "id": "sequelize",
+      "version": "6.37.8"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:b921a694c24b37e13b663fccbc32c2f0d7161bc62c861379bd982a47bebc994f"
+  },
+  "waivers": 1
+}
