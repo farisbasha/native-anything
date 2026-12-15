@@ -10,6 +10,9 @@ Three tiers, plus the GitHub Action other projects use to put a parity report on
 | 2 | `.github/workflows/proofs.yml` | when `packs/`, an example proof, the schema or the badges change | `scripts/check-proofs.mjs`: every proof report a pack points at validates and its board exists; a pack that claims `reproduced_in_ci` names a green run of this repository; verified and stable packs pass `--strict` |
 | 3 | `.github/workflows/version-ci.yml` | monthly, and on demand | newest Expo, React Native, Xcode and Compose versions: assess and build smoke; opens (or updates) one issue when something breaks. See [Monthly version CI](#monthly-version-ci) |
 
+The hosted reproduction of an API proof (Docker on an ubuntu runner) is `.github/workflows/api-proof.yml`, see
+[API proofs on hosted runners](api-proofs.md).
+
 The hosted macOS reproduction of the Streakly proof is its own workflow, see
 [Reproducing the iOS proof on a hosted runner](#reproducing-the-ios-proof-on-a-hosted-runner).
 

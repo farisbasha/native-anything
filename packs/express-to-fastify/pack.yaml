@@ -1,5 +1,5 @@
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
-# Run `rwa pack check packs/express-to-fastify` after every change. Every TODO(pack) is a warning until you remove it.
+# Run `rwa pack check packs/express-to-fastify --strict` after every change.
 schema_version: 0
 id: express-to-fastify
 title: Express to Fastify
@@ -11,7 +11,7 @@ to:
   framework: fastify
   tested_versions: ["Fastify 5.x", "Node 22", "Sequelize 6.37", "Postgres 17"]
 profiles: []
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
+status: verified   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -29,5 +29,7 @@ commands:
   - run: npx rewrite-anything parity api --config rewrite-anything.api.json
     purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
 proof:
-  # report: proof/parity-report.v0.json   # TODO(pack): add once `rwa report validate` accepts your report
-  reproduced_in_ci: false
+  report: ../../examples/api-express-to-fastify/results/parity-report.v0.json
+  board: ../../examples/api-express-to-fastify/results/report.html
+  reproduced_in_ci: true
+  ci_run: https://github.com/farisbasha/rewrite-anything/actions/runs/49635901012

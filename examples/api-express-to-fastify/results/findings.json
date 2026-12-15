@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-15T19:57:13.354Z",
+  "generated": "2026-12-15T20:11:17.793Z",
   "title": "RealWorld (Conduit): express to fastify",
   "verdict": "pass",
   "old": {
