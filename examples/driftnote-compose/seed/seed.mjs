@@ -90,6 +90,7 @@ try {
     };
     execFileSync('sqlite3', [rk], {
       input: [
+        'PRAGMA user_version = 1;', // ReactDatabaseSupplier deletes a database whose version is not 1
         'CREATE TABLE IF NOT EXISTS catalystLocalStorage (key TEXT PRIMARY KEY, value TEXT NOT NULL);',
         ...Object.entries(kv).map(([k, v]) => `INSERT OR REPLACE INTO catalystLocalStorage (key, value) VALUES (${q(k)}, ${q(v)});`),
       ].join('\n'),

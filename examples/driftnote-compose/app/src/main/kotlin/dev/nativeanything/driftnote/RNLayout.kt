@@ -170,10 +170,12 @@ fun RNView(
     node.fixedW = if (width == Dp.Unspecified) Float.NaN else width.value * sc
     node.fixedH = if (height == Dp.Unspecified) Float.NaN else height.value * sc
     val minW = if (minWidth == Dp.Unspecified) 0f else minWidth.value * sc
-    val padL = pad.start.value * sc
-    val padT = pad.top.value * sc
-    val padR = pad.end.value * sc
-    val padB = pad.bottom.value * sc
+    // RN borders sit inside the box and take layout space: they add to the padding (Yoga: padding + border).
+    val bw = if (border > 0.dp) border.value * sc else 0f
+    val padL = pad.start.value * sc + bw
+    val padT = pad.top.value * sc + bw
+    val padR = pad.end.value * sc + bw
+    val padB = pad.bottom.value * sc + bw
     val gapPx = gap.value * sc
 
     var scrollPx by remember { mutableIntStateOf(0) }

@@ -38,11 +38,11 @@ fun formatRelativeTime(iso: String, now: Long = System.currentTimeMillis()): Str
     if (hours < 24) return "${hours}h ago"
     val days = hours / 24
     if (days < 7) return "${days}d ago"
-    return SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(t))
+    return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, Locale.getDefault()).format(Date(t)).replace(Regex(",?\\s*\\d{4}$"), "")
 }
 
 fun formatTrashDate(iso: String): String = try {
-    SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(Instant.parse(iso).toEpochMilli()))
+    java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, Locale.getDefault()).format(Date(Instant.parse(iso).toEpochMilli()))
 } catch (e: Exception) { "" }
 
 class Store(context: Context) {

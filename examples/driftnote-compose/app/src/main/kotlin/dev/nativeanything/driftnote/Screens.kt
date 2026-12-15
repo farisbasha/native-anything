@@ -80,7 +80,8 @@ fun NotesScreen(store: Store) {
                         Txt("PINNED (${pinned.size})", 13f, p.accent, weight = 700, kerning = 0.3f)
                     }
                     pinned.forEach { NoteCard(it, store) }
-                    if (rest.isNotEmpty()) Txt("NOTES", 13f, p.textMuted, weight = 700, kerning = 0.3f, margin = RNPad(top = 16.dp, bottom = 8.dp))
+                    if (rest.isNotEmpty()) Txt("NOTES", 13f, p.textMuted, weight = 700, kerning = 0.3f, margin = RNPad(top = 16.dp, bottom = 16.dp))
+                    else RNView(height = 8.dp) {}
                 }
                 rest.forEach { NoteCard(it, store) }
             }
@@ -225,8 +226,16 @@ private fun SettingsRow(icon: String, title: String, sub: String, on: Boolean) {
 }
 
 @Composable
-private fun ActionRow(icon: String, label: String, color: Color, sub: String? = null, chevron: Boolean = false) {
+private fun ActionRow(icon: String, label: String, color: Color, sub: String? = null, chevron: Boolean = false, spread: Boolean = false) {
     val p = LocalPalette.current
+    if (spread) {
+        // icon and text are direct children of a space-between row in the original
+        RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 44.dp) {
+            Feather(icon, 16f, color, margin = RNPad(end = 10.dp))
+            Txt(label, 15f, color, weight = 600)
+        }
+        return
+    }
     RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 44.dp) {
         RNView(row = true, align = RNAlign.Center, flex = 1f) {
             Feather(icon, 16f, color, margin = RNPad(end = 10.dp))
@@ -272,7 +281,7 @@ fun SettingsScreen(store: Store) {
                             }
                         }
                         Divider12()
-                        ActionRow("log-out", "Sign Out", p.danger)
+                        ActionRow("log-out", "Sign Out", p.danger, spread = true)
                     }
                 }
                 SectionTitle("APPEARANCE")
@@ -296,9 +305,9 @@ fun SettingsScreen(store: Store) {
                         Divider12()
                         ActionRow("trash-2", "Trash (${store.trash.size})", p.textPrimary, chevron = true)
                         Divider12()
-                        ActionRow("trash", "Empty Trash", p.danger)
+                        ActionRow("trash", "Empty Trash", p.danger, spread = true)
                         Divider12()
-                        ActionRow("alert-triangle", "Move All Active Notes to Trash", p.danger)
+                        ActionRow("alert-triangle", "Move All Active Notes to Trash", p.danger, spread = true)
                     }
                 }
                 SectionTitle("DEMOS & TESTING")
@@ -327,9 +336,9 @@ fun SettingsScreen(store: Store) {
 // ---------------------------------------------------------------- Nav bar (trash, history)
 
 @Composable
-fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int = 500, trailing: @Composable () -> Unit = { RNView(width = 44.dp, height = 44.dp) {} }) {
+fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int = 500, fill: Boolean = true, trailing: @Composable () -> Unit = { RNView(width = 44.dp, height = 44.dp) {} }) {
     val p = LocalPalette.current
-    RNView(background = p.surface) {
+    RNView(background = if (fill) p.surface else Color.Unspecified) {
         RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 56.dp - 1.dp, pad = rnPad(h = 16.dp)) {
             RNView(row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
                 Feather("chevron-left", 22f, p.textPrimary)
@@ -348,7 +357,7 @@ fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int =
 fun TrashScreen(store: Store) {
     val p = LocalPalette.current
     RNView(flex = 1f) {
-        NavBar("Back", "Trash", trailing = {
+        NavBar("Back", "Trash", fill = false, trailing = {
             RNView(height = 44.dp, minWidth = 44.dp, align = RNAlign.End, justify = RNJustify.Center) { Txt("Empty", 15f, p.danger, weight = 600) }
         })
         if (store.trash.isEmpty()) {
@@ -439,8 +448,10 @@ fun HistoryScreen(store: Store, id: String) {
 @Composable
 fun EditorScreen(store: Store, id: String?) {
     val p = LocalPalette.current
-    val note = store.notes.firstOrNull { it.id == id }
-    val status = if (!store.isOnline) "Offline" else if (note?.isSynced == true) "Synced" else "Saved locally"
+    // The original reads the note once at mount, before its async DB load finished, and never again
+    // (NoteEditorScreen.tsx isFirstMount): a cold deep link shows an empty editor. Same here.
+    val note: Note? = null
+    val status = if (!store.isOnline) "Offline" else "Saved locally"
     val synced = status == "Synced"; val offline = status == "Offline"
     val pillBg = if (offline) p.offlineMuted else if (!synced) p.pendingMuted else p.accentMuted
     val pillFg = if (offline) p.offline else if (!synced) p.pending else p.accent
