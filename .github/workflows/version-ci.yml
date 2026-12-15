@@ -1,0 +1,130 @@
+name: Version CI (tier 3, monthly)
+
+# Newest Expo / React Native / Xcode / Compose versions: does assess still read a fresh app, does the iOS
+# toolchain still build the SwiftUI port and a fresh Expo app, does the Compose port still compile?
+# Opens (or comments on) one issue labelled `version-ci` when something breaks.
+on:
+  schedule:
+    - cron: '17 5 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  expo-assess:
+    name: "Newest Expo app: assess + inventory"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Fresh app from the newest create-expo-app
+        run: |
+          cd "$RUNNER_TEMP"
+          npx --yes create-expo-app@latest probe --template default --no-install --yes
+          cd probe && npm install --no-audit --no-fund
+          echo "### Versions" >> "$GITHUB_STEP_SUMMARY"
+          node -e 'const p=require("./package.json").dependencies;console.log("expo "+p.expo+", react-native "+p["react-native"]+", expo-router "+p["expo-router"])' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: assess reads it as an Expo app
+        run: |
+          node dist/src/cli.js assess "$RUNNER_TEMP/probe" --json > "$RUNNER_TEMP/assess.json"
+          node -e 'const a=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/assess.json"));console.log(JSON.stringify({framework:a.framework,kind:a.kind},null,1));if(!/expo/i.test(JSON.stringify(a)))process.exit(1)'
+      - name: inventory finds routes
+        run: |
+          node dist/src/cli.js inventory "$RUNNER_TEMP/probe" --out "$RUNNER_TEMP/inv" --json > "$RUNNER_TEMP/inv.json"
+          node -e 'const i=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/inv.json"));const n=(i.routes||[]).length;console.log("routes:",n);if(!n)process.exit(1)'
+
+  ios-toolchain:
+    name: "Newest Xcode: SwiftUI port + fresh Expo app build"
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Select the newest installed Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: SwiftUI port compiles (examples/streakly-swiftui)
+        run: sh examples/streakly-swiftui/build.sh
+      - name: Fresh newest Expo app prebuilds and builds for the simulator (Release)
+        run: |
+          cd "$RUNNER_TEMP"
+          npx --yes create-expo-app@latest probe --template default --no-install --yes
+          cd probe && npm install --no-audit --no-fund
+          node -e 'const f="app.json",j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.nativeanything.versionci.probe"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+          npx expo prebuild -p ios --no-install
+          (cd ios && pod install)
+          W=$(ls -d ios/*.xcworkspace | head -1); S=$(basename "$W" .xcworkspace)
+          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO build | tail -n 30
+
+  compose-toolchain:
+    name: "Newest AGP, Kotlin and Compose BOM: Compose port compiles"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Newest stable versions (Google Maven, Maven Central)
+        id: v
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import re, urllib.request
+          def newest(url):
+              x = urllib.request.urlopen(url, timeout=60).read().decode()
+              vs = [v for v in re.findall(r'<version>([^<]+)</version>', x) if re.fullmatch(r'\d+(\.\d+)*', v)]
+              key = lambda v: [int(p) for p in v.split('.')]
+              return sorted(vs, key=key)[-1]
+          print('agp=' + newest('https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml'))
+          print('kotlin=' + newest('https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml'))
+          print('bom=' + newest('https://dl.google.com/android/maven2/androidx/compose/compose-bom/maven-metadata.xml'))
+          PY
+      - name: Build with them (debug APK)
+        working-directory: examples/streakly-compose
+        run: |
+          echo "AGP ${{ steps.v.outputs.agp }}, Kotlin ${{ steps.v.outputs.kotlin }}, Compose BOM ${{ steps.v.outputs.bom }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          sed -i 's/"com.android.application") version "[^"]*"/"com.android.application") version "${{ steps.v.outputs.agp }}"/; s/"org.jetbrains.kotlin.android") version "[^"]*"/"org.jetbrains.kotlin.android") version "${{ steps.v.outputs.kotlin }}"/; s/"org.jetbrains.kotlin.plugin.compose") version "[^"]*"/"org.jetbrains.kotlin.plugin.compose") version "${{ steps.v.outputs.kotlin }}"/' build.gradle.kts
+          sed -i 's/compose-bom:[0-9.]*/compose-bom:${{ steps.v.outputs.bom }}/' app/build.gradle.kts
+          git diff --stat
+          chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace -q
+
+  report:
+    name: Open an issue when something broke
+    needs: [expo-assess, ios-toolchain, compose-toolchain]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RES: ${{ join(needs.*.result, ', ') }}
+        run: |
+          gh label create version-ci --repo "$REPO" --color d93f0b --description "Monthly newest-versions CI broke" 2>/dev/null || true
+          BODY="The monthly version CI failed on $(date -u +%F).
+
+          Jobs (expo-assess, ios-toolchain, compose-toolchain): ${RES}
+
+          Run: ${RUN}
+
+          A newer Expo, React Native, Xcode, AGP, Kotlin or Compose release probably changed something the tool or an example relies on. Fix the profile or pin the range, then close this issue."
+          N=$(gh issue list --repo "$REPO" --label version-ci --state open --json number -q '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" --repo "$REPO" --body "$BODY"
+          else gh issue create --repo "$REPO" --label version-ci --title "Version CI broke ($(date -u +%Y-%m))" --body "$BODY"; fi
