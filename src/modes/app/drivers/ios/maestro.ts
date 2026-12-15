@@ -8,6 +8,7 @@ const env = () => ({
   ...process.env,
   MAESTRO_CLI_NO_ANALYTICS: '1',
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true',
+  MAESTRO_DISABLE_UPDATE_CHECK: 'true',
 });
 
 /** `maestro hierarchy` as JSON (about 30 s per call: use it only on candidate passes). */

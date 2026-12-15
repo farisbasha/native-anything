@@ -1,0 +1,89 @@
+{
+  "title": "Streakly: React Native to SwiftUI (dark)",
+  "device": "${NATIVEANY_DEVICE}",
+  "appearance": "dark",
+  "original": {
+    "bundleId": "dev.nativeanything.gate.streakly",
+    "scheme": "habitsapp",
+    "project": "${STREAKLY_DIR}",
+    "app": "${STREAKLY_APP}",
+    "derivedData": "${STREAKLY_DERIVED_DATA}"
+  },
+  "native": {
+    "bundleId": "dev.nativeanything.streakly.native",
+    "app": "build/StreaklyNative.app",
+    "build": "./build.sh",
+    "routeMode": "launch-arg"
+  },
+  "seed": "node seed/seed.mjs",
+  "flats": ["#000000", "#1A1B1E", "#2E3135"],
+  "screens": [
+    { "name": "settings", "route": "/settings", "note": "Settings page (no fixture data)" },
+    { "name": "new", "route": "/new", "note": "New habit form, empty" },
+    { "name": "edit", "route": "/edit/h1", "note": "Edit form prefilled with the seeded \"Drink water\" habit" },
+    { "name": "today", "route": "/", "note": "Home with 3 seeded habits (live date)" },
+    { "name": "habit", "route": "/habit/h1", "note": "Habit detail with 52 days of seeded history; top of the scroll view" }
+  ],
+  "waivers": [
+    {
+      "id": "flats",
+      "kind": "flats",
+      "scope": "all screens",
+      "what": "#000000, #1A1B1E and #2E3135 (dark theme) are excluded from the ink score (page background, card fill, hairline).",
+      "justification": "Flat surfaces are the same in both apps by construction and would inflate the match (a naive first port already scores 99.3 % raw), so the ink score counts only pixels that carry content. The surface colours themselves are guarded by the flat-surface check.",
+      "risk": "A surface in the wrong colour does not lower the ink score; only the flat-surface check (differences above 6 levels) sees it."
+    },
+    {
+      "id": "offset-rnswitch",
+      "kind": "offset",
+      "scope": "Settings and the editor form (RNSwitch)",
+      "what": "RNSwitch draws the toggle x -2 pt and y -10/3 pt away from where SwiftUI places it.",
+      "justification": "Calibrated, not derived from a layout rule: the stock SwiftUI toggle landed 2 pt right and 10/3 pt low of the React Native switch, measured from the 1,061 px² diff cluster at the toggle on Settings. The two recorded runs show the cluster gone after the offset.",
+      "risk": "Hard-coded for iPhone 16 (3x) and this RN Switch; other devices, scales or a different RN Switch need the offset measured again.",
+      "source": {
+        "file": "Sources/RNLayout.swift",
+        "pattern": ".offset(x: -2, y: -10.0 / 3)"
+      },
+      "evidence": [
+        {
+          "run": "settings/0001",
+          "status": "fail",
+          "inkMatch": 89.25,
+          "largestClusterPx": 1061
+        },
+        {
+          "run": "settings/0002",
+          "status": "pass",
+          "inkMatch": 98.65,
+          "largestClusterPx": 29
+        }
+      ]
+    },
+    {
+      "id": "offset-emoji",
+      "kind": "offset",
+      "scope": "Editor icon grid (22 pt emoji)",
+      "what": "Emoji in the icon grid are drawn x -1/3 pt (one device pixel) from where SwiftUI places them (rnEmojiOffset).",
+      "justification": "Calibrated, not derived from a layout rule: the 22 pt emoji in the icon grid sat about one device pixel off the React Native glyph; shifting by 1/3 pt raised the New screen from 94.9 % to 99.83 % ink and removed the diff clusters.",
+      "risk": "Hard-coded for 3x screens and the emoji font of the iOS 26.4 simulator; a different iOS release may need it measured again.",
+      "source": {
+        "file": "Sources/RNLayout.swift",
+        "pattern": "offset(x: -1.0 / 3)"
+      },
+      "evidence": [
+        {
+          "run": "new/0004",
+          "status": "fail",
+          "inkMatch": 94.9,
+          "largestClusterPx": 70
+        },
+        {
+          "run": "new/0005",
+          "status": "candidate",
+          "inkMatch": 99.83,
+          "largestClusterPx": 0
+        }
+      ]
+    }
+  ]
+}
