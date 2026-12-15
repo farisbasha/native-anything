@@ -22,8 +22,7 @@ will then show them as intended differences.
 | Every article response carries `id` and a `cursor` object (`{"data": <updatedAt>}`) next to the RealWorld fields | the ten fields of the specification | all article and comment responses |
 | `updated_at` is never written after the insert; deleting an article leaves its tag links, favourites and comments | update the column, cascade | database tables `articles`, `tags` |
 | The tags of an article are stored and returned in `java.util.HashSet` order, not request order | request order | `flow/07-create-article` (five tags), `javaHashSetOrder` in the port |
-| `GET /articles/feed` has no `order by`, and `limit`/`offset` count joined rows (an article with five tags is five rows) | order by date, count articles | `flow/18-feed`, `flow/18b` (removed, see below) |
-| A feed page whose followed authors have no articles in the page is a 500 (`where id in` with no values) | an empty list | `javaHashSetOrder`'s sibling `inList` in the port |
+| `GET /articles/feed` has no `order by`, and `limit`/`offset` count joined rows (an article with five tags is five rows) | order by date, count articles | `flow/18-feed`; `flow/18b` was removed (see below) |
 | Limits: `limit` above 100 is 100, below 1 is 20, a negative `offset` is 0, a non-number is a 400 with no body | 400 or 422 | probes `pagination` |
 
 ## What the config does about nondeterminism and cascades
@@ -32,6 +31,7 @@ will then show them as intended differences.
   scan that table through its UUID index, so two runs of the original return the tags of one article in different
   orders (the noise floor of the first run listed three feed requests). The comparator sorts `articles[].tagList` on both
   sides. A single article (`article.tagList`) is not sorted: its order is the `HashSet` order and the port matches it.
+- **Not covered.** A slug with a `%` in it (a title like "100%.") cannot be fetched from the original (401, a malformed escape in the path). The port does not reproduce that and the corpus does not request it.
 - **Dropped request.** `GET /articles/feed?limit=1&offset=1` counts joined rows, so which tag of the article comes
   back is random. It was removed from the corpus instead of waived.
 - **One waiver** (`corpus-cascade-both-sides`): the conformance collection creates articles without `tagList`, the

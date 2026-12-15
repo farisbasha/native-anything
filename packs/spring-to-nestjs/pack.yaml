@@ -11,7 +11,7 @@ to:
   framework: nestjs
   tested_versions: ["NestJS 11", "Express 5", "Node 22", "node:sqlite"]
 profiles: []
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
+status: verified   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -29,4 +29,7 @@ commands:
   - run: npx rewrite-anything parity api --config rewrite-anything.api.json
     purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
 proof:
-  reproduced_in_ci: false
+  report: ../../examples/api-spring-to-nestjs/results/parity-report.v0.json
+  board: ../../examples/api-spring-to-nestjs/results/report.html
+  reproduced_in_ci: true
+  ci_run: https://github.com/farisbasha/rewrite-anything/actions/runs/49642903752

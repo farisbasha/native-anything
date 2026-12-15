@@ -7,5 +7,5 @@
   "newImage": "rwa-sn-new",
   "portDir": "port",
   "outDir": "results",
-  "failOn": "none"
+  "failOn": "any"
 }
