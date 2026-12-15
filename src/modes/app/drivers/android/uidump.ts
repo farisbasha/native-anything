@@ -11,6 +11,8 @@ export interface UiNode {
   y: number;
   w: number;
   h: number;
+  /** Index of the parent node in the parsed list, -1 for a root. */
+  parent: number;
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -26,15 +28,25 @@ export function decodeXml(s: string): string {
   });
 }
 
-/** Parses the flat node list of a uiautomator dump (tree structure is not needed for frames). */
+/** Parses the nodes of a uiautomator dump, keeping each node's parent (document order = z order). */
 export function parseUiDump(xml: string): UiNode[] {
   const nodes: UiNode[] = [];
-  for (const tag of xml.matchAll(/<node\s([^>]*?)\/?>/g)) {
+  const stack: number[] = [];
+  for (const tag of xml.matchAll(/<node\s([^>]*?)(\/?)>|<\/node>/g)) {
+    if (tag[0] === '</node>') {
+      stack.pop();
+      continue;
+    }
     const attrs: Record<string, string> = {};
     for (const a of tag[1].matchAll(/([\w-]+)="([^"]*)"/g)) attrs[a[1]] = decodeXml(a[2]);
     const b = /\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/.exec(attrs.bounds ?? '');
-    if (!b) continue;
+    const selfClosing = tag[2] === '/';
+    if (!b) {
+      if (!selfClosing) stack.push(-2); // keep the nesting balanced
+      continue;
+    }
     const [l, t, r, bt] = [Number(b[1]), Number(b[2]), Number(b[3]), Number(b[4])];
+    const parent = [...stack].reverse().find((i) => i >= 0) ?? -1;
     nodes.push({
       text: attrs.text ?? '',
       desc: attrs['content-desc'] ?? '',
@@ -45,9 +57,38 @@ export function parseUiDump(xml: string): UiNode[] {
       y: t,
       w: r - l,
       h: bt - t,
+      parent,
     });
+    if (!selfClosing) stack.push(nodes.length - 1);
   }
   return nodes;
+}
+
+/**
+ * Drops nodes that another screen covers. A navigator that keeps the previous page mounted under
+ * a transparent-modal page (expo-router `transparentModal`) leaves its views in the dump although
+ * nothing of them is visible. Rule: a node is covered when it, or one of its ancestors, has a later
+ * sibling that spans at least 90 % of the screen and holds a labelled element. Page overlays count;
+ * an empty full-screen overlay (confetti layer, touch shield) does not.
+ */
+export function dropCovered(nodes: UiNode[], screen: { w: number; h: number }): UiNode[] {
+  const labelled = (n: UiNode) => !!(n.text || n.desc);
+  const holdsLabel = new Array<boolean>(nodes.length).fill(false);
+  nodes.forEach((n, i) => {
+    if (!labelled(n)) return;
+    for (let k = i; k >= 0; k = nodes[k].parent) holdsLabel[k] = true;
+  });
+  const bleed = (n: UiNode) => n.w * n.h >= 0.9 * screen.w * screen.h;
+  const coveredNode = new Array<boolean>(nodes.length).fill(false);
+  nodes.forEach((s, j) => {
+    if (!bleed(s) || !holdsLabel[j] || s.pkg === SYSTEMUI) return;
+    for (let i = 0; i < j; i++) if (nodes[i].parent === s.parent) coveredNode[i] = true;
+  });
+  const covered = (i: number): boolean => {
+    for (let k = i; k >= 0; k = nodes[k].parent) if (coveredNode[k]) return true;
+    return false;
+  };
+  return nodes.filter((_, i) => !covered(i));
 }
 
 const SYSTEMUI = 'com.android.systemui';
@@ -82,7 +123,7 @@ export function extractAndroidElements(
 ): Element[] {
   const dp = (v: number) => Math.round((v / scale) * 10) / 10;
   const out: Element[] = [];
-  for (const n of nodes) {
+  for (const n of dropCovered(nodes, screen)) {
     if (n.pkg === SYSTEMUI) continue;
     const label = (n.desc || n.text).trim();
     if (!label) continue;

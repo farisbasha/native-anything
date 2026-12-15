@@ -209,6 +209,53 @@ describe('uiautomator elements', () => {
   });
 });
 
+describe('covered pages', () => {
+  const node = (xml: string) => `<?xml version='1.0' ?><hierarchy rotation="0">${xml}</hierarchy>`;
+  const page = (label: string, body = '') =>
+    `<node text="" content-desc="" package="p" class="V" bounds="[0,0][1080,2408]"><node text="${label}" package="p" class="T" bounds="[40,100][400,160]" />${body}</node>`;
+
+  it('drops a page that a later full-screen sibling covers (transparent-modal stack)', () => {
+    const nodes = parseUiDump(
+      node(
+        `<node text="" content-desc="" package="p" class="F" bounds="[0,0][1080,2408]">${page('Today')}${page('Settings')}</node>`,
+      ),
+    );
+    const els = extractAndroidElements(nodes, 1, { w: 1080, h: 2408 }, { topPt: 0, bottomPt: 5000 });
+    assert.deepEqual(
+      els.map((e) => e.label),
+      ['Settings'],
+    );
+  });
+
+  it('keeps a page when the later full-screen sibling holds no label (empty overlay)', () => {
+    const empty = '<node text="" content-desc="" package="p" class="V" bounds="[0,0][1080,2408]" />';
+    const nodes = parseUiDump(
+      node(
+        `<node text="" content-desc="" package="p" class="F" bounds="[0,0][1080,2408]">${page('Today')}${empty}</node>`,
+      ),
+    );
+    const els = extractAndroidElements(nodes, 1, { w: 1080, h: 2408 }, { topPt: 0, bottomPt: 5000 });
+    assert.deepEqual(
+      els.map((e) => e.label),
+      ['Today'],
+    );
+  });
+
+  it('keeps small later siblings (a card after a header does not cover it)', () => {
+    const small = '<node text="Card" package="p" class="T" bounds="[40,300][1000,600]" />';
+    const nodes = parseUiDump(
+      node(
+        `<node text="" package="p" class="F" bounds="[0,0][1080,2408]"><node text="Header" package="p" class="T" bounds="[40,100][400,160]" />${small}</node>`,
+      ),
+    );
+    const els = extractAndroidElements(nodes, 1, { w: 1080, h: 2408 }, { topPt: 0, bottomPt: 5000 });
+    assert.deepEqual(
+      els.map((e) => e.label),
+      ['Header', 'Card'],
+    );
+  });
+});
+
 describe('blank frames and config', () => {
   const solid = (rgb: [number, number, number]): PNG => {
     const img = createImage(100, 200);
