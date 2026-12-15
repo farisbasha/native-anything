@@ -66,9 +66,14 @@ ${BENCH_HELP}
                                           exit 2 when it fails the threshold (used by the GitHub Action)
   rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
                                           write a parity badge (SVG + shields.io endpoint JSON)
-  rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
-  rwa pack catalog [--out <file>] [--check]
+  rwa pack check [path|--all] [--strict] [--ledger <dir>]
+                                          check a community pack: schema, files, links, style; its status is
+                                          computed from the proof ledger, never from pack.yaml
+  rwa pack catalog [--out <file>] [--check] [--ledger <dir>]
                                           print the pack catalog (Markdown), or write it to --out
+  rwa ledger pull|list|show|verify|add    the proof ledger (the proofs branch): fetch it, list entries, read one pack's
+                                          history, verify hashes (--attest: and GitHub attestations); add is the
+                                          publish workflow's step
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
                                           scaffold a community pack in packs/
   rwa new profile <framework> [--mode app|api]

@@ -7,5 +7,17 @@
   "newImage": "rwa-sn-new",
   "portDir": "port",
   "outDir": "results",
-  "failOn": "any"
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "node",
+      "version": "22",
+      "probe": "node -p process.versions.node"
+    },
+    {
+      "id": "nestjs",
+      "version": "11",
+      "probe": "node -p \"require('@nestjs/core/package.json').version\""
+    }
+  ]
 }

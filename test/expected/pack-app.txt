@@ -89,7 +89,6 @@ to:
   framework: beta
   tested_versions: ["TODO(pack): the exact version you tested"]
 profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - octocat
 targets_schema:
@@ -104,9 +103,8 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
-proof:
-  # report: proof/parity-report.v0.json   # TODO(pack): add once `rwa report validate` accepts your report
-  reproduced_in_ci: false
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}   # TODO(pack): optional: report: proof/parity-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
 
 ===== poster.json =====
 {

@@ -96,13 +96,18 @@ describe('pack scaffold', () => {
     assert.ok(!r.files.some((f) => f.startsWith('snippets/')));
     assert.equal(checkPack(r.dir).ok, true);
   });
-  it('a verified claim on a fresh scaffold is demoted', () => {
+  it('a verified claim on a fresh scaffold is ignored: the ledger decides', () => {
     const r = scaffoldPack({ name: 'eps-to-zeta', root: tmp });
     const y = path.join(r.dir, 'pack.yaml');
-    fs.writeFileSync(y, fs.readFileSync(y, 'utf8').replace('status: experimental', 'status: verified'));
+    fs.writeFileSync(y, fs.readFileSync(y, 'utf8').replace('maintainers:', 'status: verified\nmaintainers:'));
     const c = checkPack(r.dir);
     assert.equal(c.effective, 'experimental');
     assert.equal(c.ok, true);
+    assert.ok(c.findings.some((f) => f.code === 'typed-status'));
+  });
+  it('a fresh scaffold carries no typed status', () => {
+    const r = scaffoldPack({ name: 'eta-to-theta', root: tmp });
+    assert.ok(!/^status:/m.test(fs.readFileSync(path.join(r.dir, 'pack.yaml'), 'utf8')));
   });
   it('refuses to overwrite and rejects an unknown mode', () => {
     assert.throws(() => scaffoldPack({ name: 'alpha-to-beta', root: tmp }), /already exists/);

@@ -7,5 +7,22 @@
   "newImage": "rwa-ff-new",
   "portDir": "port",
   "outDir": "results",
-  "failOn": "any"
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "python",
+      "version": "3.12",
+      "probe": "python -c \"import platform;print(platform.python_version())\""
+    },
+    {
+      "id": "fastapi",
+      "version": "0.115+",
+      "probe": "python -c \"import fastapi;print(fastapi.__version__)\""
+    },
+    {
+      "id": "sqlalchemy",
+      "version": "2.x",
+      "probe": "python -c \"import sqlalchemy;print(sqlalchemy.__version__)\""
+    }
+  ]
 }

@@ -38,13 +38,18 @@ jobs:
         run: npm run smoke:mcp
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
         run: node scripts/api-proof/check.mjs
-      - name: Check every pack in packs/ (warnings are shown, verified and stable packs must pass --strict)
+      - name: Pull the proof ledger (statuses are computed from it, never typed in a pack)
+        run: node dist/src/cli.js ledger pull || echo "no ledger yet: every pack counts as experimental"
+      - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
         run: |
           node dist/src/cli.js pack check --all
-          for f in packs/*/pack.yaml; do
-            d=$(dirname "$f")
-            if ! grep -Eq '^status: *experimental' "$f"; then node dist/src/cli.js pack check "$d" --strict; fi
+          for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
+            node dist/src/cli.js pack check "$d" --strict
           done
+      - name: Ledger entries are intact and the proofs every pack links validate
+        run: node scripts/check-proofs.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Committed parity badges are current
         run: node scripts/badges.mjs --check
       - name: Docs are true (Markdown links, anchors, repo paths)

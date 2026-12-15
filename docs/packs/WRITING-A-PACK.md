@@ -38,7 +38,7 @@ Copy the shape of the gold pack's [`pack.yaml`](../../packs/expo-to-swiftui/pack
 - `maintainers`: your GitHub handle. You are the person we ask when a new version breaks the pack.
 - `examples.licence` and `examples.source`: see step 6.
 - `commands`: every shell command your skill tells an agent to run. Readers audit this list.
-- Leave `status: experimental`. You earn the other levels, you do not claim them.
+- Do not add a `status`. It is computed from the [proof ledger](../proof-ledger.md); you earn the levels, you do not claim them.
 
 ## 4. Write the mappings
 
@@ -76,9 +76,10 @@ produced by running the port. Put your report in `proof/`, link it in `pack.yaml
 (`proof.report`) and check it with `rwa report validate <file>`.
 
 A report you uploaded makes the pack `experimental` at best: a JSON file can be faked. To reach
-`verified`, a maintainer reproduces the proof on this project's own reference app in CI and adds the
-run link (`proof.ci_run`, `reproduced_in_ci: true`). Until then the checker counts your pack as
-`experimental` and says why. That is normal and not a failure.
+`verified`, a maintainer runs the proof on this project's own workflow, which judges your port with the project's
+configuration and writes an attested entry to the [proof ledger](../proof-ledger.md). You do not edit anything
+for that: no status, no run link. Until then the checker counts your pack as `experimental` and says why. That is
+normal and not a failure.
 
 ## 8. Open the pull request
 

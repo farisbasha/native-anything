@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
+import type { Ledger } from '../ledger/ledger.js';
+import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
 import { boundaryRoot, type PackManifest, type PackStatus, parseManifest } from './manifest.js';
 import { frontmatter, headings, isUrl, links, proseLines } from './markdown.js';
@@ -18,10 +20,16 @@ export interface Finding {
 export interface PackCheckResult {
   dir: string;
   id?: string;
+  /** A status still typed in pack.yaml (ignored; present only so tools can say it was ignored). */
   declared?: PackStatus;
-  /** What the pack can back up today. Equal to `declared` unless the check demoted it. */
+  /** What the proof ledger backs today. Never taken from pack.yaml. */
   effective?: PackStatus;
+  /** Why the pack is not higher on the ladder. */
   demotions: string[];
+  /** Orthogonal flags: `port-changed` (the checked-out port differs from the proven one). */
+  flags: string[];
+  /** The ledger entry the status rests on. */
+  proof?: { entry: string; kind: string; provenance: string; run: string; recorded: string; streak: number };
   findings: Finding[];
   /** Number of mapping files and how many of them have evidence. */
   mappings: { total: number; withEvidence: number };
@@ -30,13 +38,14 @@ export interface PackCheckResult {
 }
 
 export interface CheckOptions {
-  /** Clock for the stable-status report age rule (tests). */
+  /** Clock for the proof age rules (tests). */
   now?: Date;
+  /** The proof ledger. Without one the status is `experimental`: nothing typed in pack.yaml can raise it. */
+  ledger?: Ledger;
 }
 
 export const TODO_MARK = 'TODO(pack)';
 export const PLACEHOLDER_HANDLE = 'your-github-handle';
-const STABLE_MAX_REPORT_AGE_DAYS = 180;
 const WARN_BYTES = 1_000_000;
 const MAX_BYTES = 5_000_000;
 const SCRIPT_EXT = /\.(sh|bash|zsh|js|mjs|cjs|ts|py|rb|php|ps1|bat|cmd)$/i;
@@ -113,6 +122,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
   const result: PackCheckResult = {
     dir,
     demotions: [],
+    flags: [],
     findings,
     mappings: { total: 0, withEvidence: 0 },
     ok: false,
@@ -375,75 +385,71 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
     );
 
   // 8. proof and status ladder --------------------------------------------------------------
-  let reportOk = false;
-  let reportAgeDays: number | undefined;
-  if (m.proof.report) {
-    const sp = safePath(dir, root, m.proof.report);
+  // The status comes from the proof ledger only. The committed showcase report (proof.report) is checked as a
+  // link; typed status or CI fields are ignored with a warning.
+  const proof = m.proof ?? {};
+  if (proof.report) {
+    const sp = safePath(dir, root, proof.report);
     if (sp.problem) add('error', 'proof-path', `proof.report ${sp.problem}`, 'pack.yaml');
     else if (!fs.existsSync(sp.abs as string))
-      add('error', 'proof-missing', `proof.report ${m.proof.report} does not exist`, 'pack.yaml');
+      add('error', 'proof-missing', `proof.report ${proof.report} does not exist`, 'pack.yaml');
     else {
       try {
-        const rep = JSON.parse(fs.readFileSync(sp.abs as string, 'utf8')) as {
-          generated?: string;
-          summary?: { verdict?: string };
-        };
+        const rep = JSON.parse(fs.readFileSync(sp.abs as string, 'utf8'));
         const errs = validateParityReport(rep);
         if (errs.length)
-          add('warn', 'proof-invalid', `proof report is not a valid v0 report: ${errs[0]}`, m.proof.report);
-        else if (rep.summary?.verdict !== 'pass')
-          add(
-            'warn',
-            'proof-verdict',
-            `proof report verdict is "${rep.summary?.verdict}", not "pass"`,
-            m.proof.report,
-          );
-        else {
-          reportOk = true;
-          const t = Date.parse(rep.generated ?? '');
-          if (!Number.isNaN(t)) reportAgeDays = (now.getTime() - t) / 86_400_000;
-        }
+          add('warn', 'proof-invalid', `proof report is not a valid v0 report: ${errs[0]}`, proof.report);
       } catch {
-        add('warn', 'proof-invalid', 'proof report is not valid JSON', m.proof.report);
+        add('warn', 'proof-invalid', 'proof report is not valid JSON', proof.report);
       }
     }
   }
-  if (m.proof.board) {
-    const sp = safePath(dir, root, m.proof.board);
+  if (proof.board) {
+    const sp = safePath(dir, root, proof.board);
     if (sp.problem) add('error', 'proof-path', `proof.board ${sp.problem}`, 'pack.yaml');
     else if (!fs.existsSync(sp.abs as string))
-      add('error', 'proof-missing', `proof.board ${m.proof.board} does not exist`, 'pack.yaml');
+      add('error', 'proof-missing', `proof.board ${proof.board} does not exist`, 'pack.yaml');
   }
+  const typed: string[] = [];
+  if (m.status !== undefined) typed.push('status');
+  if (proof.reproduced_in_ci !== undefined) typed.push('proof.reproduced_in_ci');
+  if (proof.ci_run !== undefined) typed.push('proof.ci_run');
+  if (typed.length)
+    add(
+      'warn',
+      'typed-status',
+      `${typed.join(', ')} in pack.yaml ${typed.length > 1 ? 'are' : 'is'} ignored: the status is computed from the proof ledger (docs/proof-ledger.md); delete ${typed.length > 1 ? 'them' : 'it'}`,
+      'pack.yaml',
+    );
 
+  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id));
   const hardErrors = findings.filter((f) => f.level === 'error').length;
-  const gaps: string[] = [];
-  if (!m.proof.report) gaps.push('no proof.report');
-  else if (!reportOk) gaps.push('the proof report is missing, invalid or not a pass');
-  if (!m.proof.reproduced_in_ci) gaps.push('proof.reproduced_in_ci is false');
-  if (!m.proof.ci_run) gaps.push('no proof.ci_run (the CI run that reproduced it)');
+  const gaps: string[] = [...ps.reasons];
   if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
   if (todos > 0) gaps.push(`${todos} ${TODO_MARK} marker(s) left`);
   if (lic === 'NOASSERTION') gaps.push('examples.licence is not decided');
   if (hardErrors > 0) gaps.push(`${hardErrors} error(s) in this check`);
-  const stableGaps: string[] = [];
-  if (m.maintainers.length < 2) stableGaps.push('stable needs at least two maintainers');
-  if (reportAgeDays === undefined || reportAgeDays > STABLE_MAX_REPORT_AGE_DAYS)
-    stableGaps.push(`stable needs a proof report generated in the last ${STABLE_MAX_REPORT_AGE_DAYS} days`);
+  const ladder = ladderFromProof(ps, m.maintainers.length);
 
-  let effective: PackStatus = m.status;
-  if (m.status !== 'experimental' && gaps.length) {
-    effective = 'experimental';
-    result.demotions = gaps;
-  } else if (m.status === 'stable' && stableGaps.length) {
-    effective = 'verified';
-    result.demotions = stableGaps;
-  }
+  let effective: PackStatus = 'experimental';
+  if (gaps.length === 0) effective = ladder.stable ? 'stable' : 'verified';
+  result.demotions = gaps.length ? gaps : effective === 'verified' ? ladder.stableGaps : [];
+  if (ps.portChanged) result.flags.push('port-changed');
+  if (ps.entry)
+    result.proof = {
+      entry: ps.entry.key,
+      kind: ps.entry.meta.kind,
+      provenance: ps.entry.meta.provenance,
+      run: ps.entry.meta.run.url,
+      recorded: ps.entry.meta.recorded,
+      streak: ps.streak,
+    };
   result.effective = effective;
-  if (effective !== m.status)
+  if (m.status && m.status !== effective && m.status !== 'experimental')
     add(
       'warn',
       'status-demoted',
-      `declared ${m.status}, counted as ${effective}: ${result.demotions.join('; ')}`,
+      `pack.yaml says ${m.status}, the ledger backs ${effective}: ${result.demotions.join('; ')}`,
       'pack.yaml',
     );
   return finish();

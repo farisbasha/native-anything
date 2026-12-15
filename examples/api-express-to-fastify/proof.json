@@ -7,5 +7,22 @@
   "newImage": "rwa-ef-new",
   "portDir": "port",
   "outDir": "results",
-  "failOn": "any"
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "node",
+      "version": "22",
+      "probe": "node -p process.versions.node"
+    },
+    {
+      "id": "fastify",
+      "version": "5.x",
+      "probe": "node -p \"require('fastify/package.json').version\""
+    },
+    {
+      "id": "sequelize",
+      "version": "6.x",
+      "probe": "node -p \"require('sequelize/package.json').version\""
+    }
+  ]
 }

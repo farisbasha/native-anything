@@ -2,20 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/pack.v0.json",
   "title": "rewrite-anything pack manifest (pack.yaml), v0 (alpha)",
-  "description": "A pack is data only: knowledge an agent follows to port one pair (from, to). It never holds engine code. Status is a claim; `rwa pack check` computes the effective status and demotes claims it cannot back up. v0 may change without notice before 0.2.0 final.",
+  "description": "A pack is data only: knowledge an agent follows to port one pair (from, to). It never holds engine code. Status is never typed here: `rwa pack check` computes it from the proof ledger (docs/proof-ledger.md). `status` and `proof.reproduced_in_ci` / `proof.ci_run` are deprecated and ignored. v0 may change without notice before 0.2.0 final.",
   "type": "object",
-  "required": [
-    "schema_version",
-    "id",
-    "title",
-    "mode",
-    "from",
-    "to",
-    "status",
-    "maintainers",
-    "examples",
-    "proof"
-  ],
+  "required": ["schema_version", "id", "title", "mode", "from", "to", "maintainers", "examples"],
   "additionalProperties": false,
   "properties": {
     "schema_version": {
@@ -44,7 +33,8 @@
     "comparator": { "type": "string", "minLength": 1 },
     "status": {
       "enum": ["experimental", "verified", "stable"],
-      "description": "experimental: anyone, not shipped in npm. verified: valid parity report + reproduced in this project's CI. stable: verified + two maintainers + a recent report."
+      "deprecated": true,
+      "description": "Ignored. The status is computed from the proof ledger: experimental (no counting ledger entry), verified (the latest attested proof passes), stable (verified, two maintainers, three passing proofs in a row)."
     },
     "maintainers": {
       "type": "array",
@@ -101,20 +91,24 @@
     },
     "proof": {
       "type": "object",
-      "required": ["reproduced_in_ci"],
       "additionalProperties": false,
       "properties": {
         "report": {
           "type": "string",
           "minLength": 1,
-          "description": "Relative path to a parity report (schema v0)."
+          "description": "Relative path to the committed showcase report (schema v0). A link for readers: it does not decide the status."
         },
         "board": { "type": "string", "minLength": 1 },
-        "reproduced_in_ci": { "type": "boolean" },
+        "reproduced_in_ci": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Ignored: the proof ledger decides."
+        },
         "ci_run": {
           "type": "string",
           "pattern": "^https://github\\.com/farisbasha/rewrite-anything/actions/runs/[0-9]+",
-          "description": "The CI run in this repository that reproduced the proof. Required for verified and stable."
+          "deprecated": true,
+          "description": "Ignored: the proof ledger records the run."
         }
       }
     }

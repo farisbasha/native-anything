@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { loadLedgerFor } from '../ledger/ledger.js';
 import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
-import { findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
+import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { scaffoldComparator, scaffoldPack, scaffoldProfile } from './scaffold.js';
 
 export interface PackFlags {
@@ -13,6 +14,8 @@ export interface PackFlags {
   all?: boolean;
   strict?: boolean;
   json?: boolean;
+  /** Proof ledger folder (default: RWA_LEDGER, then ./proofs). */
+  ledger?: string;
 }
 
 /** Folders to check: the given path, or every pack under the repo root (`--all`, or no path outside a pack). */
@@ -38,11 +41,7 @@ export function resolveTargets(arg: string | undefined, flags: PackFlags, cwd = 
 
 export function formatResult(r: PackCheckResult, cwd = process.cwd()): string {
   const name = r.id ?? path.relative(cwd, r.dir) ?? r.dir;
-  const status = r.effective
-    ? r.effective === r.declared
-      ? r.effective
-      : `${r.effective} (declared ${r.declared})`
-    : 'invalid';
+  const status = r.effective ? [r.effective, ...r.flags].join(', ') : 'invalid';
   const errs = r.findings.filter((f) => f.level === 'error').length;
   const warns = r.findings.length - errs;
   const head = `${r.ok ? c.green('ok  ') : c.red('FAIL')} ${c.bold(name)}  ${status}  ${errs} error(s), ${warns} warning(s)`;
@@ -57,7 +56,8 @@ export function formatResult(r: PackCheckResult, cwd = process.cwd()): string {
 export function packCheck(arg: string | undefined, flags: PackFlags, opts: CheckOptions = {}): number {
   const targets = resolveTargets(arg, flags);
   if (targets.length === 0) throw new Error('no packs found');
-  const results = targets.map((t) => checkPack(t, opts));
+  const ledger = opts.ledger ?? loadLedgerFor(boundaryRoot(targets[0]), flags.ledger);
+  const results = targets.map((t) => checkPack(t, { ...opts, ledger }));
   const failed = results.some((r) => !r.ok || (flags.strict && r.findings.length > 0));
   if (flags.json) {
     const slim = results.map(({ manifest: _m, ...r }) => ({
@@ -67,6 +67,12 @@ export function packCheck(arg: string | undefined, flags: PackFlags, opts: Check
     console.log(JSON.stringify({ ok: !failed, packs: slim }, null, 2));
   } else {
     console.log(results.map((r) => formatResult(r)).join('\n\n'));
+    if (!ledger.root)
+      console.log(
+        c.yellow(
+          '\nno proof ledger was read, so every pack counts as experimental: run `rwa ledger pull` or pass --ledger <dir>',
+        ),
+      );
     console.log(
       `\n${results.length} pack(s) checked: ${failed ? c.red('problems found') : c.green('all good')}`,
     );
@@ -83,7 +89,7 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       return packCatalog(flags);
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json]\n       rwa pack catalog [--out <file>] [--check]',
+        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
       );
   }
 }
@@ -151,7 +157,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
 export function packCatalog(flags: PackFlags, cwd = process.cwd()): number {
   const root = findPacksRoot(cwd);
   if (!root) throw new Error('no packs/ folder found: run from the repository root');
-  const entries = buildCatalog(root);
+  const entries = buildCatalog(root, { ledger: loadLedgerFor(root, flags.ledger) });
   if (flags.json) {
     process.stdout.write(renderIndex(entries));
     return 0;

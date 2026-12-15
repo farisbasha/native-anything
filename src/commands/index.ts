@@ -2,6 +2,7 @@ import type { Values } from '../cli-options.js';
 import { cmdA11y } from './a11y.js';
 import { cmdConformance } from './conformance.js';
 import { cmdFlows } from './flows.js';
+import { cmdLedger } from './ledger.js';
 import { LEGACY_COMMANDS } from './legacy.js';
 import { cmdMatrix } from './matrix.js';
 
@@ -17,4 +18,5 @@ export const COMMANDS: Record<string, Handler> = {
   a11y: cmdA11y,
   conformance: cmdConformance,
   flows: cmdFlows,
+  ledger: cmdLedger,
 };

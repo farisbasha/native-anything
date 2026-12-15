@@ -8,10 +8,10 @@ const pack = path.join(repo, 'packs/expo-to-swiftui');
 
 it('expo-to-swiftui pack has the PLAN section 9 shape', () => {
   const yaml = fs.readFileSync(path.join(pack, 'pack.yaml'), 'utf8');
-  for (const key of ['id:', 'from:', 'to:', 'mode:', 'status:', 'maintainers:', 'tested_versions:']) {
+  for (const key of ['id:', 'from:', 'to:', 'mode:', 'maintainers:', 'tested_versions:']) {
     assert.ok(yaml.includes(key), `pack.yaml needs ${key}`);
   }
-  assert.match(yaml, /^status: (experimental|verified|stable)/m);
+  assert.ok(!/^status:/m.test(yaml), 'status is computed from the proof ledger, never typed');
   assert.match(yaml, /^id: expo-to-swiftui$/m);
   for (const f of ['SKILL.md', 'AGENTS.md', 'poster.json', 'mappings/README.md', 'checklists/pre-port.md']) {
     assert.ok(fs.existsSync(path.join(pack, f)), `missing ${f}`);

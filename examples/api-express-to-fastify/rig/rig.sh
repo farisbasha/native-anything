@@ -2,7 +2,8 @@
 # Rig contract for `rwa` API proofs (see docs/api-proofs.md). Commands:
 #   fetch                 clone the pinned original (and the spec repo) into $RIG_DIR/src, verify the SHAs
 #   build-old             docker build the original
-#   build-new [port-dir]  docker build the port (default: ../port next to this rig)
+#   build-new [port-dir]  docker build the port (default: ../port next to this rig); extra `docker build` flags
+#                         come from $DOCKER_BUILD_FLAGS (the fresh re-proof passes --pull --no-cache --build-arg RWA_FRESH=1)
 #   up                    start both sides (each with its own database)
 #   reset old|new         fresh database, service running and ready
 #   logs <dir>            write side-old.log and side-new.log into <dir>
@@ -59,7 +60,7 @@ case "${1:-}" in
     clone_at "$OLD_REPO" "$OLD_SHA" "$RIG_DIR/src/old"
     clone_at "$SPEC_REPO" "$SPEC_SHA" "$RIG_DIR/spec" ;;
   build-old) docker build -q -t $OLD_IMAGE -f "$HERE/Dockerfile.old" "$RIG_DIR/src/old/backend" ;;
-  build-new) docker build -q -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
+  build-new) docker build ${DOCKER_BUILD_FLAGS:-} -q -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
   up)
     docker network inspect $NET >/dev/null 2>&1 || docker network create $NET >/dev/null
     for s in old new; do stop_side $s; start_pg $s; start_app $s; done

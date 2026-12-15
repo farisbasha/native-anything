@@ -8,7 +8,8 @@ import { checkPack, type Finding } from '../src/core/packs/check.js';
 import { packCheck } from '../src/core/packs/commands.js';
 import { parseManifest } from '../src/core/packs/manifest.js';
 import { validateAgainst } from '../src/core/schema/validate.js';
-import { CI, goldReport, type Manifest, makePack, repo, tmpRoot } from './helpers/pack.js';
+import { ledgerOf } from './helpers/ledger.js';
+import { type Manifest, makePack, repo, tmpRoot } from './helpers/pack.js';
 
 const tmp = tmpRoot();
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -231,138 +232,150 @@ describe('pack check: evidence and licences', () => {
   });
 
   it('proof paths must be relative and stay inside the repository', () => {
+    assert.ok(has(checkPack(mk((m) => (m.proof = { report: '/etc/passwd' }))), 'proof-path', 'error'));
     assert.ok(
-      has(
-        checkPack(mk((m) => (m.proof = { report: '/etc/passwd', reproduced_in_ci: false }))),
-        'proof-path',
-        'error',
-      ),
+      has(checkPack(mk((m) => (m.proof = { report: '../../../../../etc/passwd' }))), 'proof-path', 'error'),
     );
-    assert.ok(
-      has(
-        checkPack(mk((m) => (m.proof = { report: '../../../../../etc/passwd', reproduced_in_ci: false }))),
-        'proof-path',
-        'error',
-      ),
-    );
-    assert.ok(
-      has(
-        checkPack(mk((m) => (m.proof = { report: 'proof/nope.json', reproduced_in_ci: false }))),
-        'proof-missing',
-        'error',
-      ),
-    );
+    assert.ok(has(checkPack(mk((m) => (m.proof = { report: 'proof/nope.json' }))), 'proof-missing', 'error'));
   });
 });
 
-describe('pack check: status ladder and demotion', () => {
-  const verified = (m: Manifest) => {
-    m.status = 'verified';
-    m.proof = { report: 'proof/parity-report.v0.json', reproduced_in_ci: true, ci_run: CI };
-  };
+describe('pack check: status comes from the proof ledger', () => {
   const now = new Date('2026-12-20T00:00:00Z');
+  const pass = { recorded: '2026-12-10T00:00:00.000Z' };
+  const led = (name: string, entries: Parameters<typeof ledgerOf>[2]) => ledgerOf(tmp, name, entries);
 
-  it('a backed-up verified claim stands', () => {
-    const r = checkPack(mk(verified), { now });
+  it('a pack with a passing attested ledger entry is verified', () => {
+    const r = checkPack(mk(), { now, ledger: led('ok', [pass]) });
     assert.equal(r.effective, 'verified');
-    assert.deepEqual(r.demotions, []);
+    assert.deepEqual(
+      r.demotions.filter((d) => !/stable/.test(d)),
+      [],
+    );
+    assert.equal(r.proof?.provenance, 'attested');
     assert.ok(!has(r, 'status-demoted'));
   });
 
-  it('demotes verified without the CI flag, the CI run, or a valid report', () => {
-    const noFlag = checkPack(
+  it('without a ledger nothing is verified, whatever pack.yaml says', () => {
+    const r = checkPack(
       mk((m) => {
-        verified(m);
-        (m.proof as Manifest).reproduced_in_ci = false;
+        m.status = 'stable';
+        m.proof = {
+          report: 'proof/parity-report.v0.json',
+          reproduced_in_ci: true,
+          ci_run: 'https://github.com/farisbasha/rewrite-anything/actions/runs/1',
+        };
       }),
       { now },
     );
-    assert.equal(noFlag.effective, 'experimental');
-    assert.match(noFlag.demotions.join(), /reproduced_in_ci is false/);
-    assert.ok(has(noFlag, 'status-demoted', 'warn'));
-    assert.equal(noFlag.ok, true);
-
-    const noRun = checkPack(
-      mk((m) => {
-        verified(m);
-        delete (m.proof as Manifest).ci_run;
-      }),
-      { now },
-    );
-    assert.match(noRun.demotions.join(), /ci_run/);
-
-    const bad = mk(verified);
-    fs.writeFileSync(path.join(bad, 'proof/parity-report.v0.json'), '{"schema":"nope"}');
-    const rb = checkPack(bad, { now });
-    assert.equal(rb.effective, 'experimental');
-    assert.ok(has(rb, 'proof-invalid', 'warn'));
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /no proof ledger was read/);
+    assert.ok(has(r, 'typed-status', 'warn'));
+    assert.ok(has(r, 'status-demoted', 'warn'));
   });
 
-  it('demotes a failing report, missing evidence, TODO markers and an undecided licence', () => {
-    const failing = mk(verified);
-    const rep = JSON.parse(fs.readFileSync(goldReport, 'utf8'));
-    rep.results[0].status = 'fail';
-    rep.summary.pass -= 1;
-    rep.summary.fail += 1;
-    rep.summary.verdict = 'fail';
-    fs.writeFileSync(path.join(failing, 'proof/parity-report.v0.json'), JSON.stringify(rep));
-    assert.equal(checkPack(failing, { now }).effective, 'experimental');
+  it('typed status and CI fields are ignored even when a ledger exists for another pack', () => {
+    const r = checkPack(
+      mk((m) => {
+        m.status = 'verified';
+        m.proof = {
+          reproduced_in_ci: true,
+          ci_run: 'https://github.com/farisbasha/rewrite-anything/actions/runs/1',
+        };
+      }),
+      { now, ledger: led('other', [{ ...pass, pack: 'gamma-to-delta' }]) },
+    );
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /no entry in the proof ledger/);
+  });
 
-    const noEvidence = mk(verified);
+  it('a failing or erroring latest proof demotes, and a later green run restores', () => {
+    const failing = checkPack(mk(), {
+      now,
+      ledger: led('fail', [pass, { recorded: '2026-12-15T00:00:00.000Z', kind: 'repro', result: 'fail' }]),
+    });
+    assert.equal(failing.effective, 'experimental');
+    assert.match(failing.demotions.join(), /latest proof failed/);
+    const errored = checkPack(mk(), {
+      now,
+      ledger: led('err', [pass, { recorded: '2026-12-15T00:00:00.000Z', kind: 'repro', result: 'error' }]),
+    });
+    assert.match(errored.demotions.join(), /could not run/);
+    const healed = checkPack(mk(), {
+      now,
+      ledger: led('heal', [
+        pass,
+        { recorded: '2026-12-15T00:00:00.000Z', kind: 'repro', result: 'fail' },
+        { recorded: '2026-12-16T00:00:00.000Z', kind: 'repro' },
+      ]),
+    });
+    assert.equal(healed.effective, 'verified');
+  });
+
+  it('a tampered report or a hand-written fail-safe entry does not count', () => {
+    const r = checkPack(mk(), { now, ledger: led('tamper', [{ ...pass, tamper: true }]) });
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /sha256/);
+  });
+
+  it('fresh entries never decide the status', () => {
+    const r = checkPack(mk(), { now, ledger: led('fresh', [{ ...pass, kind: 'fresh' }]) });
+    assert.equal(r.effective, 'experimental');
+  });
+
+  it('demotes for missing evidence, TODO markers, an undecided licence and hard errors', () => {
+    const ledger = led('gaps', [pass]);
+    const noEvidence = mk();
     fs.writeFileSync(path.join(noEvidence, 'mappings/README.md'), '# M\n');
-    assert.match(checkPack(noEvidence, { now }).demotions.join(), /evidence/);
-
-    const todo = mk(verified);
+    assert.match(checkPack(noEvidence, { now, ledger }).demotions.join(), /evidence/);
+    const todo = mk();
     fs.appendFileSync(path.join(todo, 'mappings/a.md'), '\nTODO(pack) fill this in\n');
-    assert.match(checkPack(todo, { now }).demotions.join(), /TODO\(pack\)/);
-
+    assert.match(checkPack(todo, { now, ledger }).demotions.join(), /TODO\(pack\)/);
     const lic = checkPack(
       mk((m) => {
-        verified(m);
         m.examples = { licence: 'NOASSERTION', source: 'x/y' };
       }),
-      { now },
+      { now, ledger },
     );
     assert.equal(lic.effective, 'experimental');
+    const dir = mk();
+    fs.rmSync(path.join(dir, 'AGENTS.md'));
+    assert.equal(checkPack(dir, { now, ledger }).effective, 'experimental');
   });
 
-  it('stable needs two maintainers and a fresh report, else it is counted as verified', () => {
-    const stable = (m: Manifest) => {
-      verified(m);
-      m.status = 'stable';
+  it('stable needs two maintainers, three passing proofs in a row (two scheduled) and a recent one', () => {
+    const three = [
+      { recorded: '2026-11-01T00:00:00.000Z' },
+      { recorded: '2026-11-15T00:00:00.000Z', kind: 'repro' as const },
+      { recorded: '2026-12-10T00:00:00.000Z', kind: 'repro' as const },
+    ];
+    const two = (m: Manifest) => {
       m.maintainers = ['octocat', 'hubot'];
     };
-    assert.equal(checkPack(mk(stable), { now }).effective, 'stable');
-    const one = checkPack(
-      mk((m) => {
-        stable(m);
-        m.maintainers = ['octocat'];
-      }),
-      { now },
-    );
+    assert.equal(checkPack(mk(two), { now, ledger: led('s3', three) }).effective, 'stable');
+    const one = checkPack(mk(), { now, ledger: led('s3b', three) });
     assert.equal(one.effective, 'verified');
     assert.match(one.demotions.join(), /two maintainers/);
-    const old = checkPack(mk(stable), { now: new Date('2027-09-01T00:00:00Z') });
+    const few = checkPack(mk(two), { now, ledger: led('s1', [pass]) });
+    assert.equal(few.effective, 'verified');
+    assert.match(few.demotions.join(), /passing proofs in a row/);
+    const old = checkPack(mk(two), { now: new Date('2027-09-01T00:00:00Z'), ledger: led('s3c', three) });
     assert.equal(old.effective, 'verified');
     assert.match(old.demotions.join(), /last 180 days/);
   });
 
-  it('a pack with hard errors is never counted above experimental', () => {
-    const dir = mk(verified);
-    fs.rmSync(path.join(dir, 'AGENTS.md'));
-    assert.equal(checkPack(dir, { now }).effective, 'experimental');
-  });
-
-  it('--strict turns demotion into a failing exit code', () => {
+  it('--strict fails on a typed status that the ledger does not back, but not on a clean experimental pack', () => {
     const dir = mk((m) => {
-      verified(m);
-      (m.proof as Manifest).reproduced_in_ci = false;
+      m.status = 'verified';
     });
+    const clean = mk();
     const log = console.log;
     console.log = () => {};
     try {
-      assert.equal(packCheck(dir, {}), 0);
-      assert.equal(packCheck(dir, { strict: true }), 1);
+      const ledger = led('strict', []);
+      assert.equal(packCheck(dir, {}, { ledger }), 0);
+      assert.equal(packCheck(dir, { strict: true }, { ledger }), 1);
+      assert.equal(packCheck(clean, { strict: true }, { ledger }), 0);
     } finally {
       console.log = log;
     }
@@ -388,7 +401,7 @@ describe('schema validator additions', () => {
     for (const t of ['', '[]', 'x', '- 1', '{{{', 'id: 1']) assert.equal(parseManifest(t).ok, false);
   });
 
-  it('ci_run must point at this repository', () => {
+  it('ci_run is still schema-checked while it is tolerated', () => {
     const dir = mk((m) => (m.proof = { reproduced_in_ci: true, ci_run: 'https://example.com/run/1' }));
     assert.equal(checkPack(dir).ok, false);
   });

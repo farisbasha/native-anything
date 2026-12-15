@@ -13,7 +13,6 @@ to:
 profiles: []
 driver: web
 comparator: structural
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -30,6 +29,5 @@ commands:
     purpose: Capture the web original at phone size, one screenshot and one element tree per state.
   - run: npx rewrite-anything web compare web-ref native-out
     purpose: Compare the original with the capture of the port, state by state, and print findings with fix hints.
-proof:
+proof: {}
   # No parity report yet: the structural comparator has its own report shape (rwa.structural-report.v0).
-  reproduced_in_ci: false   # needs a phone or emulator; not reproducible on hosted runners yet

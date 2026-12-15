@@ -13,7 +13,7 @@ let n = 0;
 /** Fresh temp folder for one test file; remove it in `after`. */
 export const tmpRoot = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-pack-'));
 
-/** Builds a pack that passes every check at status "experimental" and returns its folder. */
+/** Builds a pack that passes every check (experimental until a ledger entry backs it) and returns its folder. */
 export function makePack(root: string, edit?: (m: Manifest, dir: string) => void): string {
   const dir = path.join(root, `case${n++}`, 'alpha-to-beta');
   const w = (f: string, text: string) => {
@@ -27,10 +27,9 @@ export function makePack(root: string, edit?: (m: Manifest, dir: string) => void
     mode: 'app',
     from: { framework: 'alpha', tested_versions: ['Alpha 1'] },
     to: { framework: 'beta', tested_versions: ['Beta 2'] },
-    status: 'experimental',
     maintainers: ['octocat'],
     examples: { licence: 'MIT', source: 'this repository' },
-    proof: { report: 'proof/parity-report.v0.json', reproduced_in_ci: false },
+    proof: { report: 'proof/parity-report.v0.json' },
   };
   w(
     'SKILL.md',

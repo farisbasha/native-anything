@@ -68,20 +68,31 @@ by a pull request that touches a proof folder, the workflow or the API engine. T
 `port_ref` and `judge_ref` default to the dispatched ref. Set `judge_ref: main` and `port_ref: <a pull request>`
 to judge a contributed port with the project's own config, rig and pins: the contributor's branch can change the
 port, never how the port is judged. This is the shape the community review asks for (section 5.1: build job runs the
-pull request's code, judge job runs only the base commit and treats the port as an opaque thing to run). What is
-still missing is the privileged publish step (ledger and attestation) and the required-check wiring, which need
-the repository rulesets; until then a maintainer reads the run and copies the report into `results/`.
+pull request's code, judge job runs only the base commit and treats the port as an opaque thing to run). The
+privileged publish step (ledger and attestation) is `.github/workflows/prove-publish.yml`; see
+[the proof ledger](proof-ledger.md).
 
 ## What makes a pack `verified`
 
-The status ladder (`docs/packs/STYLE.md`) asks for a passing report and a CI run that reproduced it. For an API
-pack, both come from this workflow:
+The status ladder ([STYLE](packs/STYLE.md)) is computed from the [proof ledger](proof-ledger.md), not typed in the pack.
+For an API pack the ledger entry comes from this workflow:
 
-1. Run the workflow with `pair: <id>`, `fail_on: any`. It must finish green.
-2. Download the artifact, copy `parity-report.v0.json`, `findings.json` and `report.html` to the proof's `results/`.
-3. In `packs/<id>/pack.yaml`: `proof.report`, `proof.board`, `proof.reproduced_in_ci: true`,
-   `proof.ci_run: <URL of the run>`. `scripts/check-proofs.mjs` (tier 2) then asks GitHub whether that run is green.
-4. Open the pull request with `status: verified`; `rwa pack check --strict` demotes it if any rung is missing.
+1. A maintainer runs the workflow with `pair: <id>` (optionally `port_ref`, `pr`, `kind`), `fail_on: any`, and
+   `judge_ref` left at the default (the dispatched branch must be `main`: the judge commit must be on `main`).
+2. When it finishes, **Proof ledger (publish)** validates the report as data, attests it and appends
+   `proofs/<pack>/<date>-<run>/` to the `proofs` branch. The pack is `verified` from then on (if its structural checks pass).
+3. Committing the report to `results/` is still how a showcase run is shown in the README and the docs site, but it
+   does not decide the status and the pack needs no edit.
+
+The judge job also writes `proof-meta.json` next to the report (`scripts/api-proof/meta.mjs`): pack, kind, judge
+commit, the port's git tree, and the stack versions actually used in the port image. A proof lists its stack in
+`proof.json`:
+
+```json
+"stack": [{ "id": "fastify", "version": "5.x", "probe": "node -p \"require('fastify/package.json').version\"" }]
+```
+
+`probe` is a shell command run inside the port image; its output is recorded as the version used.
 
 A run that is not green (the port still differs) is still worth committing as an `experimental` pack with its
 honest report; the README of the proof says so in its first line.

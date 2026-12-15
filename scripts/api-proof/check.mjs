@@ -30,6 +30,9 @@ for (const d of dirs) {
   if (p.schema !== 0) fail(d, 'proof.json schema must be 0');
   if (ids.has(p.id)) fail(d, `duplicate id ${p.id}`);
   ids.add(p.id);
+  for (const st of p.stack ?? [])
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(st?.id ?? '') || typeof st.version !== 'string' || (st.probe !== undefined && typeof st.probe !== 'string'))
+      fail(d, 'stack entries need a kebab-case id, a string version and (optional) a string probe');
   if (!FAIL_ON.includes(p.failOn)) fail(d, `failOn must be one of ${FAIL_ON.join(', ')}`);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(p.id ?? '')) fail(d, 'id must be kebab-case');
   for (const f of [p.config, `${p.portDir}/`, 'pins.env', 'rig/rig.sh', 'README.md'])

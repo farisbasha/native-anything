@@ -13,6 +13,7 @@ on:
       - 'src/core/schema/**'
       - 'src/core/packs/**'
       - 'scripts/check-proofs.mjs'
+      - 'src/core/ledger/**'
   push:
     branches: [main]
     paths:
@@ -34,6 +35,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
+      - name: Pull the proof ledger
+        run: node dist/src/cli.js ledger pull || true
       - name: Re-validate the proof of every pack
         run: node scripts/check-proofs.mjs
         env:

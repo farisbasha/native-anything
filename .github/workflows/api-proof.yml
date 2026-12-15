@@ -29,6 +29,38 @@ on:
         description: 'Fail when the run differs from the committed report of the proof'
         type: boolean
         default: false
+      kind:
+        description: 'What this run is for the ledger: prove (maintainer proof), repro (locked inputs) or fresh (newest stack versions)'
+        default: prove
+      pr:
+        description: 'Pull request number whose port is judged (the publish workflow comments the result there)'
+        default: ''
+  workflow_call:
+    inputs:
+      pair:
+        type: string
+        default: all
+      port_ref:
+        type: string
+        default: ''
+      judge_ref:
+        type: string
+        default: ''
+      fail_on:
+        type: string
+        default: ''
+      extra_args:
+        type: string
+        default: ''
+      check_committed:
+        type: boolean
+        default: false
+      kind:
+        type: string
+        default: prove
+      pr:
+        type: string
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/api-proof.yml'
@@ -49,6 +81,8 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       judge: ${{ steps.refs.outputs.judge }}
       port: ${{ steps.refs.outputs.port }}
+      judge_sha: ${{ steps.sha.outputs.judge_sha }}
+      ports: ${{ steps.ports.outputs.ports }}
     steps:
       - id: refs
         env:
@@ -57,13 +91,25 @@ jobs:
         run: |
           echo "judge=$JUDGE" >> "$GITHUB_OUTPUT"
           echo "port=$PORT_REF" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ steps.refs.outputs.judge }}
+      - id: sha
+        run: echo "judge_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
           PAIR: ${{ inputs.pair || 'all' }}
         run: echo "matrix=$(node scripts/api-proof/plan.mjs "$PAIR")" >> "$GITHUB_OUTPUT"
+      # Port commit and the git tree of each port folder, for the ledger. Git only: no port code runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.refs.outputs.port }}
+          path: port-src
+          persist-credentials: false
+      - id: ports
+        env:
+          MATRIX: ${{ steps.plan.outputs.matrix }}
+        run: echo "ports=$(node scripts/api-proof/meta.mjs trees port-src "$MATRIX")" >> "$GITHUB_OUTPUT"
 
   build-port:
     # Untrusted code builds here and nowhere else. Output: one image tarball.
@@ -76,23 +122,27 @@ jobs:
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.judge }}
           path: judge
           persist-credentials: false
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.port }}
           path: port-src
           persist-credentials: false
       - name: Build the port image (Dockerfile from the judge checkout, sources from the port checkout)
+        env:
+          KIND: ${{ inputs.kind || 'prove' }}
         run: |
+          # The monthly fresh re-proof rebuilds without caches and lets the port resolve the newest versions its ranges allow.
+          if [ "$KIND" = fresh ]; then export DOCKER_BUILD_FLAGS="--pull --no-cache --build-arg RWA_FRESH=1"; fi
           # The judge's rig builds from the judge's tree; point it at the port checkout's port dir.
           "judge/${{ matrix.proof.dir }}/rig/rig.sh" build-new "$PWD/port-src/${{ matrix.proof.dir }}/${{ matrix.proof.portDir }}"
           docker save "${{ matrix.proof.newImage }}" | gzip > port-image.tgz
           ls -l port-image.tgz
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: port-image-${{ matrix.proof.id }}
           path: port-image.tgz
@@ -107,15 +157,15 @@ jobs:
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.judge }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: port-image-${{ matrix.proof.id }}
       - name: Load the port image
@@ -144,10 +194,23 @@ jobs:
           node dist/src/cli.js ci check "$REPORT" --fail-on none --out "$RUNNER_TEMP/comment.md" || true
           { echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})"; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
           node scripts/api-proof/verdict.mjs "$REPORT" "$RUNNER_TEMP/out/findings.json" "${FAIL_ON:-any}" || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: Proof metadata for the ledger (data only, the publish workflow recomputes the verdict)
+        if: always()
+        env:
+          KIND: ${{ inputs.kind || 'prove' }}
+          JUDGE_SHA: ${{ needs.plan.outputs.judge_sha }}
+          PORT_META: ${{ toJSON(fromJSON(needs.plan.outputs.ports)[matrix.proof.id]) }}
+          PROOF_DIR: ${{ matrix.proof.dir }}
+          IMAGE: ${{ matrix.proof.newImage }}
+          PR: ${{ inputs.pr }}
+        run: |
+          node scripts/api-proof/meta.mjs write --proof "$PROOF_DIR" --out "$RUNNER_TEMP/out" --kind "$KIND" \
+            --judge-sha "$JUDGE_SHA" --port-sha "$(echo "$PORT_META" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).sha')" \
+            --port-tree "$(echo "$PORT_META" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).tree')" --image "$IMAGE" --pr "$PR"
       - name: Compare with the committed report
         if: always()
         run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/parity-report.v0.json" "$RUNNER_TEMP/out/parity-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: api-proof-${{ matrix.proof.id }}
