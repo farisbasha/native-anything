@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { assess } from './core/assess/assess.js';
+import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/assess/render.js';
 import { loadConfig, screenByName } from './core/config.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
 import { writeReport } from './core/report/html.js';
@@ -29,6 +31,8 @@ const HELP = `rewrite-anything ${VERSION} (alias: rwa, nativeany): rewrite an ap
 App mode today: React Native / Expo to SwiftUI, one verified screen at a time (pre-release).
 
 Usage
+  rwa assess [dir] [--json|--md] [--svg <file>]
+                                          zero-build portability card: framework, size, risks, effort, packs
   rwa doctor [--device <name|udid>]       check Xcode, simulator, Maestro, ffmpeg
   rwa inventory [dir] [--out <dir>]       routes, deep links, native modules, port order
                       [--init]                  also write a starter nativeany.config.json
@@ -80,6 +84,8 @@ async function main(argv: string[]): Promise<number> {
       strict: { type: 'boolean' },
       check: { type: 'boolean' },
       mode: { type: 'string' },
+      md: { type: 'boolean' },
+      svg: { type: 'string' },
       maintainer: { type: 'string' },
       dir: { type: 'string' },
       'no-gif': { type: 'boolean' },
@@ -101,6 +107,18 @@ async function main(argv: string[]): Promise<number> {
   setQuiet(!!values.quiet);
 
   switch (cmd) {
+    case 'assess': {
+      const report = assess(path.resolve(rest[0] ?? '.'));
+      if (values.svg) {
+        fs.writeFileSync(path.resolve(values.svg), renderSvg(report));
+        info(`${c.green('wrote')} ${values.svg}`);
+      }
+      if (values.json) console.log(JSON.stringify(report, null, 2));
+      else if (values.md) process.stdout.write(renderAssessMd(report));
+      else process.stdout.write(renderCard(report));
+      return 0;
+    }
+
     case 'doctor': {
       let device = values.device;
       if (!device) {

@@ -40,6 +40,12 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   the offset that would fix them, element frames from the accessibility tree. Then draw a board.
 - **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
   Codex, Cursor and others: the method, layout rules learned from real parity runs, Swift helpers.
+- **A portability card, no build needed**: `npx rewrite-anything assess [dir]` detects the framework,
+  counts screens or routes, lists risky native modules with their SwiftUI equivalents, gives a rough effort
+  range per target and the packs that exist. `--json`, `--md` and `--svg card.svg` for sharing. Rough
+  estimates, never a promise; effort is only estimated for Expo/React Native and React web.
+- **A pack kit** so anyone can add a migration: `rwa new pack <from>-to-<to>`, `rwa pack check`, a style guide
+  and a generated catalog ([PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
 - **A report format, v0**: `rwa report validate <file>` checks a parity report against the
   [JSON Schema](src/core/schema/parity-report.v0.json).
 - **A CLI**: `rewrite-anything`, short alias `rwa`; the old `nativeany` command still works, and
@@ -58,7 +64,7 @@ The agent writes the SwiftUI. The CLI decides whether it matches. A screen is on
 | Android emulator driver, Jetpack Compose profile | planned |
 | Web driver (headless Chrome), web to Expo | planned |
 | API mode (HTTP corpus replay against old and new backend) | planned, gated on a feasibility spike |
-| More packs (contributed migrations in one fixed shape, see [packs/](packs)) | first pack today |
+| More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
 | MCP server, GitHub Action with PR report | planned |
 
 Nothing in "planned" is claimed to work. A direction becomes "supported" only with a published

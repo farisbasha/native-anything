@@ -12,6 +12,12 @@
 - Experimental packs are no longer shipped in the npm package: `prepack` stages only verified or stable
   packs into `dist/packs`, plus `dist/packs/index.json` (metadata of every pack). The package also
   ships `templates/`.
+- `rwa assess [dir] [--json|--md] [--svg <file>]` (also `npx rewrite-anything assess`): a zero-build portability
+  card. Detects the source (Expo/React Native, Next.js, React web, Vue, Angular, Svelte, Flutter, Laravel,
+  Django, Flask, FastAPI, Rails, Express, NestJS) from manifest files, counts screens/routes/endpoints, lists
+  risky native modules with their SwiftUI equivalents, gives a rough effort range per target and the packs
+  that start from this source. Effort is only estimated for Expo/React Native and React web; other stacks get
+  detection and pattern counts. Nothing is built or run.
 - `docs/packs/STYLE.md` and `docs/packs/WRITING-A-PACK.md`; CONTRIBUTING covers packs, profiles, drivers and
   the pack review checklist; issue templates "Request a migration" and "New pack".
 - `pack.yaml` of `expo-to-swiftui` moved to schema v0 (`schema_version`, `tested_versions`,

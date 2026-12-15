@@ -144,3 +144,18 @@ export function stagePacks(
   fs.writeFileSync(path.join(outDir, 'index.json'), renderIndex(entries));
   return { shipped, skipped };
 }
+
+/** Pack metadata for `assess`: the repo's packs/ when present, else the index shipped in the npm package. */
+export function loadPackIndex(): PackIndexEntry[] {
+  const root = path.resolve(import.meta.dirname, '../../../..');
+  try {
+    if (fs.existsSync(path.join(root, 'packs')))
+      return (JSON.parse(renderIndex(buildCatalog(root))) as { packs: PackIndexEntry[] }).packs;
+    const f = path.join(root, 'dist', 'packs', 'index.json');
+    if (fs.existsSync(f))
+      return (JSON.parse(fs.readFileSync(f, 'utf8')) as { packs: PackIndexEntry[] }).packs;
+  } catch {
+    /* an unreadable index only means no pack recommendations */
+  }
+  return [];
+}

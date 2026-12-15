@@ -30,6 +30,8 @@ jobs:
         run: node dist/src/cli.js pack catalog --check
       - name: npm package holds templates and schemas, and no experimental pack
         run: node scripts/stage-packs.mjs && node scripts/check-package.mjs
+      - name: Assess card on a fixture
+        run: node dist/src/cli.js assess test/fixtures/expo-router-app --json > /tmp/assess.json && node dist/src/cli.js assess test/fixtures/expo-router-app --svg /tmp/card.svg > /dev/null
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 
