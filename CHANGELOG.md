@@ -19,6 +19,8 @@
   command line cannot disagree. Tested with a fake transport (`test/mcp.test.ts`) and a scripted smoke test
   (`npm run smoke:mcp`, in CI) that spawns the real server and calls every tool on fixtures, including a real
   `parity_api` run against two loopback backends.
+
+- **Posters**: `rwa poster <pack>` draws a pack's poster (SVG, dark or light) from `poster.json` and the numbers of its proof report. `node scripts/posters/build.mjs` regenerates the README hero (animated: screens go red to green), the pack, API and trust posters and the docs social cards from the committed reports (`--check` finds stale ones); `scripts/posters/render.mjs` rasterises the PNGs with headless Chrome. `poster.json` no longer carries icon, colours or a badge string: numbers are never typed by hand.
 - **Android driver (alpha)**: `"platform": "android"` in the config runs the parity loop on a device over adb
   (`rwa doctor --platform android`, `rwa capture`, `rwa parity`, `rwa seed`, `rwa shutdown`). Install, cold
   start with a route extra or a deep link, `exec-out screencap` until stable (blank and splash frames rejected, a lock screen

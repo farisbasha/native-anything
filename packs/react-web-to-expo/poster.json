@@ -1,10 +1,11 @@
 {
   "title": "React Web to Expo",
   "subtitle": "Port the web app to phones. Compare structure, not pixels.",
-  "from": { "label": "React (web)", "icon": "react" },
-  "to": { "label": "Expo", "icon": "expo" },
-  "status": "experimental",
-  "colors": { "from": "#61DAFB", "to": "#4630EB", "background": "#0B0F14" },
-  "badge": "5 of 5 states pass, 10 of 10 seeded defects caught (Chrome vs Android)",
-  "note": "Placeholder: the real poster is generated from the brand kit (not built yet)."
+  "from": {
+    "label": "React (web)"
+  },
+  "to": {
+    "label": "Expo"
+  },
+  "example": "shiyi-math-practice"
 }

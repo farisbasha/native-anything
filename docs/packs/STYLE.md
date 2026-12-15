@@ -10,7 +10,7 @@ packs/<from>-to-<to>/
   pack.yaml        manifest, schema v0 (src/core/schema/pack.v0.json)
   SKILL.md         the method an agent follows; starts with front matter (name, description)
   AGENTS.md        a short snippet people paste into their agent file
-  poster.json      title, colours, badge for the catalog card
+  poster.json      title, subtitle, from/to names, example name; `rwa poster <id>` draws it (numbers come from the proof)
   mappings/        README.md (index with evidence) + one file per area
   checklists/      pre-port, per-unit, done-when
   snippets/        optional code the agent copies (the only place besides examples/ for scripts)

@@ -1,10 +1,18 @@
 {
   "title": "React Native to Jetpack Compose",
-  "subtitle": "Port one screen at a time. Prove each one matches, on a real device.",
-  "from": { "label": "React Native / Expo", "icon": "react" },
-  "to": { "label": "Jetpack Compose", "icon": "android" },
-  "status": "experimental",
-  "colors": { "from": "#61DAFB", "to": "#3DDC84", "background": "#0B0F14" },
-  "badge": "1 of 5 screens close, 0 pass (Streakly, on a device)",
-  "note": "Placeholder: the real poster is generated from the brand kit (not built yet)."
+  "subtitle": "Same loop on a real Android phone. Honest numbers, screens still red.",
+  "from": {
+    "label": "React Native / Expo"
+  },
+  "to": {
+    "label": "Jetpack Compose"
+  },
+  "example": "Streakly",
+  "labels": {
+    "settings": "Settings",
+    "new": "New habit",
+    "edit": "Edit habit",
+    "today": "Today",
+    "habit": "Habit detail"
+  }
 }
