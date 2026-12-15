@@ -1,0 +1,43 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "express-to-fastify",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-15T20:11:17.793Z",
+  "result": "pass",
+  "run": {
+    "id": "49635901012",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49635901012",
+    "workflow": "API proof (hosted)"
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "c1dd0161b8cf200ba5565a24dbf220c6097a549d"
+  },
+  "port": {
+    "tree": "3cda0b3d431b3a88ffaa9a8af221c6fc392c7ff7"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "c035759d3d80a01130b67d7e830d27758d8adb1284f8672253efeb7bfff1dbbb",
+    "verdict": "pass",
+    "generated": "2026-12-15T20:11:17.793Z"
+  },
+  "stack": [
+    {
+      "id": "node",
+      "version": "22"
+    },
+    {
+      "id": "fastify",
+      "version": "5.x"
+    },
+    {
+      "id": "sequelize",
+      "version": "6.x"
+    }
+  ],
+  "provenance": "migrated",
+  "waivers": 1,
+  "note": "Seeded from the typed pack.yaml fields (status, reproduced_in_ci, ci_run) when the ledger was introduced. The run was a green pull-request run of the hosted API proof workflow; it is not attested. A maintainer-dispatched proof replaces it."
+}

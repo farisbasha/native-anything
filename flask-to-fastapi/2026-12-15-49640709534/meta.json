@@ -1,0 +1,43 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "flask-to-fastapi",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-15T20:35:43.976Z",
+  "result": "pass",
+  "run": {
+    "id": "49640709534",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49640709534",
+    "workflow": "API proof (hosted)"
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "7629ebc6e40687878c0db9b714a97441c5a3c685"
+  },
+  "port": {
+    "tree": "e0b05d528b24bd20b9ac0260da3fd3e7de26883a"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "73e5bb01c122b698e83246fd238d1f7773c6bec3327d996a701e436828032fbb",
+    "verdict": "pass",
+    "generated": "2026-12-15T20:35:43.976Z"
+  },
+  "stack": [
+    {
+      "id": "python",
+      "version": "3.12"
+    },
+    {
+      "id": "fastapi",
+      "version": "0.115+"
+    },
+    {
+      "id": "sqlalchemy",
+      "version": "2.x"
+    }
+  ],
+  "provenance": "migrated",
+  "waivers": 1,
+  "note": "Seeded from the typed pack.yaml fields (status, reproduced_in_ci, ci_run) when the ledger was introduced. The run was a green pull-request run of the hosted API proof workflow; it is not attested. A maintainer-dispatched proof replaces it."
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "spring-to-nestjs",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-15T20:46:49.039Z",
+  "result": "pass",
+  "run": {
+    "id": "49642903752",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49642903752",
+    "workflow": "API proof (hosted)"
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "5800f2fa9ec44e25ed878cbfefb3507b6d703f9c"
+  },
+  "port": {
+    "tree": "c622bbdb69ac79e2c1e4889866ae448660e2d412"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "9ede9d6d555b906e45b20fae8f7044440f04bdb3842d290419347e64c3453f8c",
+    "verdict": "pass",
+    "generated": "2026-12-15T20:46:49.039Z"
+  },
+  "stack": [
+    {
+      "id": "node",
+      "version": "22"
+    },
+    {
+      "id": "nestjs",
+      "version": "11"
+    }
+  ],
+  "provenance": "migrated",
+  "waivers": 1,
+  "note": "Seeded from the typed pack.yaml fields (status, reproduced_in_ci, ci_run) when the ledger was introduced. The run was a green pull-request run of the hosted API proof workflow; it is not attested. A maintainer-dispatched proof replaces it."
+}
