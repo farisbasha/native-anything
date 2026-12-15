@@ -116,8 +116,16 @@ export async function launch(udid: string, bundleId: string, args: string[] = []
   await must(['launch', '--terminate-running-process', udid, bundleId, ...args]);
 }
 
+/** Retries: on a slow (virtualised) runner `simctl openurl` sometimes times out once (POSIX error 60). */
 export async function openUrl(udid: string, url: string): Promise<void> {
-  await must(['openurl', udid, url]);
+  for (let attempt = 1; ; attempt++) {
+    const r = await simctl(['openurl', udid, url]);
+    if (r.code === 0) return;
+    if (attempt >= 3)
+      throw new Error(`simctl openurl ${url} failed (${r.code}): ${r.stderr.trim() || r.stdout.trim()}`);
+    step(`openurl failed (attempt ${attempt}), retrying`);
+    await sleep(5_000 * attempt);
+  }
 }
 
 export async function screenshot(udid: string, file: string): Promise<void> {
