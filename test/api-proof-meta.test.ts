@@ -23,8 +23,9 @@ describe('api-proof meta.mjs', () => {
     const out = node('trees', r, JSON.stringify([{ id: 'x-to-y', dir: 'examples/api-x', portDir: 'port' }]));
     assert.equal(out.status, 0, out.stderr);
     const j = JSON.parse(out.stdout);
-    assert.match(j['x-to-y'].sha, /^[0-9a-f]{40}$/);
-    assert.equal(j['x-to-y'].tree, git('rev-parse', 'HEAD:examples/api-x/port').stdout.trim());
+    assert.equal(j[0].id, 'x-to-y');
+    assert.match(j[0].portSha, /^[0-9a-f]{40}$/);
+    assert.equal(j[0].portTree, git('rev-parse', 'HEAD:examples/api-x/port').stdout.trim());
   });
 
   it('write: records the pack, kind, judge commit, port tree and declared stack labels', () => {
