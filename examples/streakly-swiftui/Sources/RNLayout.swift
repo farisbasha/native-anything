@@ -49,18 +49,23 @@ final class RNTextView: UIView {
     }
 
     override func draw(_ rect: CGRect) {
-        let (_, manager, container) = RNTextView.layout(attributed, size: bounds.size, lines: numberOfLines)
-        let range = manager.glyphRange(for: container)
-        manager.drawBackground(forGlyphRange: range, at: .zero)
-        manager.drawGlyphs(forGlyphRange: range, at: .zero)
+        // The layout manager only holds its text storage weakly: keep the storage alive while drawing.
+        let (storage, manager, container) = RNTextView.layout(attributed, size: bounds.size, lines: numberOfLines)
+        withExtendedLifetime(storage) {
+            let range = manager.glyphRange(for: container)
+            manager.drawBackground(forGlyphRange: range, at: .zero)
+            manager.drawGlyphs(forGlyphRange: range, at: .zero)
+        }
     }
 
     /// RCTTextLayoutManager measureAttributedString: used rect of the laid-out text, ceiled to the pixel grid.
     func measure(width: CGFloat?) -> CGSize {
         let w = width ?? .greatestFiniteMagnitude
-        let (_, manager, container) = RNTextView.layout(attributed, size: CGSize(width: w, height: .greatestFiniteMagnitude), lines: numberOfLines)
-        manager.ensureLayout(for: container)
-        let used = manager.usedRect(for: container)
+        let (storage, manager, container) = RNTextView.layout(attributed, size: CGSize(width: w, height: .greatestFiniteMagnitude), lines: numberOfLines)
+        let used = withExtendedLifetime(storage) { () -> CGRect in
+            manager.ensureLayout(for: container)
+            return manager.usedRect(for: container)
+        }
         return CGSize(width: rnCeil(used.width), height: rnCeil(used.height))
     }
 }
