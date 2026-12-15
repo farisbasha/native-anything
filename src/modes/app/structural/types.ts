@@ -48,9 +48,13 @@ export interface TreeItem {
   /** Visible text this element draws itself (not its children's). */
   text: string;
   rect: Rect;
+  /** Bounding box of the drawn ink (text only), measured from the screenshot. Set by `inkRects`. */
+  ink?: Rect;
   depth: number;
   interactive: boolean;
   disabled?: boolean;
+  /** Inside an aria-hidden subtree: drawn, but not part of the accessibility tree. */
+  hidden?: boolean;
   style?: ItemStyle;
   /** Native widget class or DOM tag, for fix hints only. */
   kind?: string;
@@ -67,5 +71,10 @@ export interface ElementTree {
   /** Items below this y are system chrome (navigation bar) and are ignored. */
   contentBottom: number;
   items: TreeItem[];
+  /**
+   * What this source can observe. Absent = everything. The comparator skips a check when either
+   * side cannot observe it: uiautomator, for example, cannot see painted boxes or font sizes.
+   */
+  capabilities?: { boxes?: boolean; headings?: boolean; textStyle?: boolean };
   meta?: Record<string, unknown>;
 }

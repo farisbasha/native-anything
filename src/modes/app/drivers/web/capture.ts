@@ -17,9 +17,13 @@ export interface DeviceProfile {
   userAgent?: string;
 }
 
-/** A22 (SM-A225F): 720x1600 at 2.0x. Status bar and navigation bar are subtracted by the caller. */
+/**
+ * Viewport = the area an app draws in, in dp: the screen minus status bar and (3-button) navigation
+ * bar. `galaxy-a22-5g` is the SM-A226B test phone: 1080x2408 px at 450 dpi = 384 dp wide, 65 px
+ * status bar and a 200 px navigation bar, so 762 dp of content.
+ */
 export const PROFILES: Record<string, DeviceProfile> = {
-  'galaxy-a22': { width: 360, height: 800, scale: 2, mobile: true },
+  'galaxy-a22-5g': { width: 384, height: 762, scale: 2.8125, mobile: true },
   'iphone-16': { width: 393, height: 852, scale: 3, mobile: true },
 };
 
@@ -55,7 +59,9 @@ export const determinismScript = (d: Determinism): string => `(() => {
   }
   window.Date = FixedDate;
   if (window.performance) { const t0 = performance.now(); performance.now = () => t0; }
-  let s = ${d.seed >>> 0};
+  const seed0 = ${d.seed >>> 0};
+  let s = seed0;
+  window.__rwaReseed = () => { s = seed0; };
   Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 })();`;
 
@@ -181,6 +187,9 @@ export class WebSession {
     await this.send('Page.navigate', { url });
     await loaded;
     await this.settle();
+    // Frameworks draw a few random numbers while mounting (React: instance keys). Restart the
+    // sequence so the first draw made by the app's own code is draw #1, as in the native build.
+    if (this.opts.determinism !== false) await this.eval('window.__rwaReseed && window.__rwaReseed()');
   }
 
   async eval<T = unknown>(expression: string): Promise<T> {
@@ -202,14 +211,32 @@ export class WebSession {
     })()`);
   }
 
-  /** Taps the first visible control whose accessible name or text equals `label`. */
+  /**
+   * Taps the first visible control whose accessible name equals `label` (aria-label, else its text
+   * without aria-hidden parts, like the element tree), or whose full text equals it.
+   */
   async tapText(label: string, nth = 0): Promise<void> {
     const ok = await this.eval<boolean>(`(() => {
       const want = ${JSON.stringify(label)};
       const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
+      const accName = (root) => {
+        const parts = [];
+        const rec = (e) => {
+          if (e.nodeType === 3) { parts.push(e.textContent); return; }
+          if (e.nodeType !== 1 || e.getAttribute('aria-hidden') === 'true') return;
+          const c = getComputedStyle(e);
+          if (c.display === 'none' || c.visibility === 'hidden') return;
+          const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
+          if (block) parts.push(' ');
+          for (const k of e.childNodes) rec(k);
+          if (block) parts.push(' ');
+        };
+        rec(root);
+        return norm(parts.join(''));
+      };
       const all = Array.from(document.querySelectorAll('button,a,[role=button],input,[onclick]')).filter((e) => {
         const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
-      }).filter((e) => norm(e.getAttribute('aria-label') || e.innerText || e.value) === want);
+      }).filter((e) => norm(e.getAttribute('aria-label')) === want || accName(e) === want || norm(e.innerText || e.value) === want);
       const el = all[${nth}];
       if (!el) return false;
       el.click();

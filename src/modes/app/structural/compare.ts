@@ -107,13 +107,18 @@ export interface Norm {
   kind: 'text' | 'control' | 'image' | 'box';
   key: string;
   label: string;
-  /** Rect in content coordinates (system chrome subtracted). */
+  /** Layout rect in content coordinates (system chrome subtracted). */
   rect: Rect;
+  /** Ink box (text), same coordinates. Geometry checks use it when present. */
+  ink?: Rect;
 }
 
-const ZERO_WIDTH = /[​-‍⁠﻿]/g;
+const ZERO_WIDTH = /\u200b|\u200c|\u200d|\u2060|\ufeff|\ufe0e|\ufe0f/g;
 export const normText = (s: string): string =>
   s.normalize('NFKC').replace(ZERO_WIDTH, '').replace(/\s+/g, ' ').trim();
+
+/** React Native joins the texts of a pressable's children with ", " in its accessibility label; the web joins with a space. */
+const normName = (s: string): string => normText(s.replace(/,\s+/g, ' '));
 
 function matchesIgnore(text: string, ignore: string[]): boolean {
   return ignore.some((p) => {
@@ -172,7 +177,13 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
       const gap = t.rect.x - (last.rect.x + last.rect.w);
       if (gap >= -3 && gap <= Math.max(last.rect.h, t.rect.h)) {
         const text = `${last.label}${gap > Math.max(last.rect.h, t.rect.h) * 0.3 ? ' ' : ''}${t.label}`;
-        runs[runs.length - 1] = { ...last, label: text, key: compact(text), rect: union(last.rect, t.rect) };
+        runs[runs.length - 1] = {
+          ...last,
+          label: text,
+          key: compact(text),
+          rect: union(last.rect, t.rect),
+          ink: last.ink && t.ink ? union(last.ink, t.ink) : (last.ink ?? t.ink),
+        };
         continue;
       }
     }
@@ -197,11 +208,12 @@ export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?:
     const top = r.y - tree.contentTop;
     if (cy < tree.contentTop || cx < 0 || cx >= viewport.w) continue;
     // Items that reach past the shared visible height are clipped differently on each side: skip them.
-    if (cy - tree.contentTop >= limit || top + r.h > limit + 0.5) continue;
+    if (cy - tree.contentTop >= limit || top + r.h >= limit - 1) continue;
     const text = normText(item.text);
-    const name = normText(item.name);
+    const name = normName(item.name);
     if ((text && matchesIgnore(text, ignoreText)) || (name && matchesIgnore(name, ignoreText))) continue;
     const rect = { x: r.x, y: r.y - tree.contentTop, w: r.w, h: r.h };
+    const ink = item.ink ? { ...item.ink, y: item.ink.y - tree.contentTop } : undefined;
     const mk = (kind: Norm['kind'], key: string, label: string): Norm => ({
       item,
       index: 0,
@@ -209,6 +221,7 @@ export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?:
       key,
       label,
       rect,
+      ink,
     });
     if (item.interactive && CONTROL_ROLES.includes(item.role)) {
       const label = name || text;
@@ -397,8 +410,12 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   const tol: Tolerances = { ...DEFAULT_TOLERANCES, ...opts.tolerances };
   // Compare what both sides show: the shorter of the two visible content heights.
   const limitY = Math.min(ref.contentBottom - ref.contentTop, cand.contentBottom - cand.contentTop);
-  const R = normalise(ref, opts.ignoreText, limitY);
-  const C = normalise(cand, opts.ignoreText, limitY);
+  let R = normalise(ref, opts.ignoreText, limitY);
+  let C = normalise(cand, opts.ignoreText, limitY);
+  if (ref.capabilities?.boxes === false || cand.capabilities?.boxes === false) {
+    R = R.filter((n) => n.kind !== 'box');
+    C = C.filter((n) => n.kind !== 'box');
+  }
   const m = match(R, C);
   const findings: Finding[] = [];
   const pairs: Pair[] = [];
@@ -439,12 +456,14 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
 
   for (const p of m.pairs) {
     const { ref: r, cand: c } = p;
-    const rc = { x: r.rect.x + r.rect.w / 2, y: r.rect.y + r.rect.h / 2 };
-    const cc = { x: c.rect.x + c.rect.w / 2, y: c.rect.y + c.rect.h / 2 };
+    const rg = r.ink ?? r.rect;
+    const cg = c.ink ?? c.rect;
+    const rc = { x: rg.x + rg.w / 2, y: rg.y + rg.h / 2 };
+    const cc = { x: cg.x + cg.w / 2, y: cg.y + cg.h / 2 };
     const dx = cc.x - rc.x;
     const dy = cc.y - rc.y;
-    const dw = c.rect.w / Math.max(r.rect.w, 1) - 1;
-    const dh = c.rect.h / Math.max(r.rect.h, 1) - 1;
+    const dw = cg.w / Math.max(rg.w, 1) - 1;
+    const dh = cg.h / Math.max(rg.h, 1) - 1;
     const pair: Pair = { ref: r, cand: c, how: p.how, dx, dy, dw, dh };
     pairs.push(pair);
 
@@ -482,7 +501,15 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
       });
     }
 
-    const posDist = Math.hypot(dx, dy);
+    // Position is judged by anchors: an item is where it should be if its left, centre or right edge
+    // (and its top, middle or bottom) lands within tolerance. A string that renders 5 % wider in
+    // another font keeps its left edge but moves its centre by half the difference.
+    const anchor = (a0: number, a1: number, b0: number, b1: number) =>
+      Math.min(Math.abs(a0 - b0), Math.abs((a0 + a1) / 2 - (b0 + b1) / 2), Math.abs(a1 - b1));
+    const posDist = Math.hypot(
+      anchor(rg.x, rg.x + rg.w, cg.x, cg.x + cg.w),
+      anchor(rg.y, rg.y + rg.h, cg.y, cg.y + cg.h),
+    );
     worst.position = Math.max(worst.position, posDist);
     if (posDist > tol.position) {
       const axis =
@@ -501,17 +528,20 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
       });
     }
 
+    // Symbol-only text (icons drawn as Unicode: arrows, shapes) is drawn by whatever fallback font the
+    // platform has, so its ink size is not comparable; its existence and position still are.
+    const symbolOnly = r.kind === 'text' && /^[^\p{L}\p{N}]{1,3}$/u.test(r.label);
     const rel = r.kind === 'text' ? tol.textSize : tol.boxSize;
-    const wOver = Math.abs(c.rect.w - r.rect.w) > rel * r.rect.w + tol.sizeSlack;
-    const hOver = Math.abs(c.rect.h - r.rect.h) > rel * r.rect.h + tol.sizeSlack;
+    const wOver = Math.abs(cg.w - rg.w) > rel * rg.w + tol.sizeSlack;
+    const hOver = Math.abs(cg.h - rg.h) > rel * rg.h + tol.sizeSlack;
     const sizeKey = r.kind === 'text' ? 'textSize' : 'boxSize';
-    worst[sizeKey] = Math.max(worst[sizeKey], Math.abs(dw), Math.abs(dh));
-    if (wOver || hOver) {
+    if (!symbolOnly) worst[sizeKey] = Math.max(worst[sizeKey], Math.abs(dw), Math.abs(dh));
+    if ((wOver || hOver) && !symbolOnly) {
       const heightOnly = hOver && !wOver;
       findings.push({
         kind: 'size',
         severity: 'error',
-        message: `${q(r.label)} is ${Math.round(c.rect.w)}x${Math.round(c.rect.h)} dp, original ${Math.round(r.rect.w)}x${Math.round(r.rect.h)} dp (${pct(dw)} wide, ${pct(dh)} tall)`,
+        message: `${q(r.label)} is ${Math.round(cg.w)}x${Math.round(cg.h)} dp, original ${Math.round(rg.w)}x${Math.round(rg.h)} dp (${pct(dw)} wide, ${pct(dh)} tall)`,
         hint:
           r.kind === 'text'
             ? heightOnly
@@ -527,7 +557,7 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
 
     if (r.kind === 'text' && p.how === 'exact') {
       // Type scale: per-line text height. Same wrap count and a different height = different font size.
-      const ratio = c.rect.h / Math.max(r.rect.h, 1);
+      const ratio = cg.h / Math.max(rg.h, 1);
       const scaleDev = Math.abs(ratio - 1);
       worst.typeScale = Math.max(worst.typeScale, scaleDev);
       const bothFont = r.item.style?.fontSize && c.item.style?.fontSize;
@@ -551,7 +581,9 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     if (!opts.skipColors) {
       const rs = r.item.style;
       const cs = c.item.style;
-      if (r.kind === 'text' && rs?.fg && cs?.fg) {
+      // A glyph with under 60 dp2 of ink (a hyphen, a dot) is mostly anti-aliasing: its colour cannot be measured.
+      const measurable = !r.ink || !c.ink || (r.ink.w * r.ink.h >= 60 && c.ink.w * c.ink.h >= 60);
+      if (r.kind === 'text' && rs?.fg && cs?.fg && measurable) {
         const d = deltaE(rs.fg, cs.fg);
         pair.colorDelta = d;
         worst.color = Math.max(worst.color, d);

@@ -1,7 +1,7 @@
 /**
  * Runs inside the page (via Runtime.evaluate). Walks the DOM once and returns a flat,
  * reading-order list of the things a user can see or tap: text, controls, images, landmarks and
- * painted boxes. Plain ES2019 on purpose: it is sent as a string.
+ * painted boxes. Frames are layout boxes (like React Native's), not tight glyph bounds. Plain ES2019 on purpose: it is sent as a string.
  */
 export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
   const items = [];
@@ -31,6 +31,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     checkbox: 'checkbox', switch: 'switch', list: 'list', listitem: 'listitem', navigation: 'landmark', main: 'landmark',
     banner: 'landmark', contentinfo: 'landmark', region: 'landmark', tab: 'button', menuitem: 'button', option: 'button' };
   // Accessible name from content: text of the subtree, skipping aria-hidden parts and hidden boxes.
+  // Inline boxes (spans, ruby columns) join without a space; block-level boundaries add one.
   const accName = (root) => {
     const parts = [];
     const rec = (e) => {
@@ -39,10 +40,13 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       if (e.getAttribute('aria-hidden') === 'true') return;
       const c = getComputedStyle(e);
       if (c.display === 'none' || c.visibility === 'hidden') return;
+      const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
+      if (block) parts.push(' ');
       for (const k of e.childNodes) rec(k);
+      if (block) parts.push(' ');
     };
     rec(root);
-    return collapse(parts.join(' '));
+    return collapse(parts.join(''));
   };
   const NAMED_BY_TEXT = { button: 1, link: 1, heading: 1, checkbox: 1, switch: 1 };
   const roleOf = (el) => {
@@ -79,19 +83,6 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     return true;
   };
   const rectOf = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height });
-  const textRect = (el) => {
-    const rects = [];
-    for (const n of el.childNodes) {
-      if (n.nodeType !== 3 || !n.textContent.trim()) continue;
-      const rg = document.createRange();
-      rg.selectNodeContents(n);
-      for (const r of rg.getClientRects()) if (r.width > 0 && r.height > 0) rects.push(r);
-    }
-    if (!rects.length) return null;
-    const l = Math.min(...rects.map((r) => r.left)), t = Math.min(...rects.map((r) => r.top));
-    const rr = Math.max(...rects.map((r) => r.right)), b = Math.max(...rects.map((r) => r.bottom));
-    return { x: l + sx, y: t + sy, w: rr - l, h: b - t };
-  };
   const styleOf = (el, cs) => {
     const fg = hex(cs.color);
     return {
@@ -104,12 +95,13 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     };
   };
   let n = 0;
-  const walk = (el, depth) => {
+  const walk = (el, depth, hiddenAbove) => {
     const cs = getComputedStyle(el);
     if (!visible(el, cs)) { if (cs.display === 'none') return; }
     const tag = el.tagName.toUpperCase();
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'HEAD') return;
     const shown = visible(el, cs);
+    const hidden = hiddenAbove || el.getAttribute('aria-hidden') === 'true';
     const role = roleOf(el);
     const box = el.getBoundingClientRect();
     const own = collapse(Array.from(el.childNodes).filter((x) => x.nodeType === 3).map((x) => x.textContent).join(' '));
@@ -122,10 +114,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       let entry = null;
       if (role) {
         const text = tag === 'INPUT' ? '' : own;
-        entry = { role, name: labelFor(el) || (NAMED_BY_TEXT[role] ? accName(el) : ''), text, rect: textRect(el) && own && !interactive ? textRect(el) : rectOf(box) };
-        if (role === 'heading' && own) entry.rect = textRect(el) || entry.rect;
+        entry = { role, name: labelFor(el) || (NAMED_BY_TEXT[role] ? accName(el) : ''), text, rect: rectOf(box) };
       } else if (own) {
-        entry = { role: 'text', name: '', text: own, rect: textRect(el) || rectOf(box) };
+        entry = { role: 'text', name: '', text: own, rect: rectOf(box) };
       } else if (painted && box.width >= 12 && box.height >= 12) {
         entry = { role: 'container', name: '', text: '', rect: rectOf(box) };
       }
@@ -137,12 +128,13 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         if (el.disabled) entry.disabled = true;
         entry.style = styleOf(el, cs);
         entry.kind = tag.toLowerCase();
+        if (hidden) entry.hidden = true;
         items.push(entry);
       }
     }
     if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return;
-    for (const c of el.children) walk(c, depth + 1);
+    for (const c of el.children) walk(c, depth + 1, hidden);
   };
-  walk(document.body, 0);
+  walk(document.body, 0, false);
   return { viewport: { w: vw, h: vh, scale: window.devicePixelRatio }, doc: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, items };
 })()`;

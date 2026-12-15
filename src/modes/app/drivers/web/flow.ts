@@ -46,7 +46,7 @@ export interface CaptureFlowOptions {
 }
 
 export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string, ElementTree>> {
-  const profile = o.profile ?? PROFILES[o.device ?? 'galaxy-a22'];
+  const profile = o.profile ?? PROFILES[o.device ?? 'galaxy-a22-5g'];
   if (!profile) throw new Error(`unknown device "${o.device}". Known: ${Object.keys(PROFILES).join(', ')}`);
   const served = /^https?:\/\//.test(o.target) ? null : await serveStatic(o.target);
   const base = (served?.url ?? o.target).replace(/\/$/, '');

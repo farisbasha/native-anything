@@ -147,12 +147,12 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     const shots: string[] = [];
     try {
       for (const run of [1, 2]) {
-        const s = await WebSession.open({ profile: PROFILES['galaxy-a22'] });
+        const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
         try {
           await s.goto(srv.url);
           const tree = await s.capture(path.join(out, `run${run}`));
           assert.equal(tree.source, 'web');
-          assert.deepEqual([tree.viewport.w, tree.viewport.h, tree.viewport.scale], [360, 800, 2]);
+          assert.deepEqual([tree.viewport.w, tree.viewport.h, tree.viewport.scale], [384, 762, 2.8125]);
           const byText = (t: string) => tree.items.find((i) => i.text === t || i.name === t);
           assert.equal(byText('Fixture app')?.role, 'heading');
           assert.equal(byText('Go')?.role, 'button');
@@ -182,8 +182,8 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
       assert.equal(shots[0], shots[2]);
       assert.equal(shots[1], shots[3]);
       const png = fs.readFileSync(path.join(out, 'run1.png'));
-      assert.equal(png.readUInt32BE(16), 720);
-      assert.equal(png.readUInt32BE(20), 1600);
+      assert.equal(png.readUInt32BE(16), 1080);
+      assert.equal(png.readUInt32BE(20), 2143);
     } finally {
       await srv.close();
       fs.rmSync(out, { recursive: true, force: true });
