@@ -68,6 +68,9 @@ ${BENCH_HELP}
   rwa ci check <report> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]
                                           validate + summarise a report, write the PR comment body;
                                           exit 2 when it fails the threshold (used by the GitHub Action)
+  rwa ci evidence --base <dir> --head <dir> [--out comment.md] [--ledger <dir>] [--json]
+                                          what a pull request changes about the proof: packs and their status, waivers,
+                                          thresholds, committed verdicts, the judge self-test (reads both trees as data)
   rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
                                           write a parity badge (SVG + shields.io endpoint JSON)
   rwa pack check [path|--all] [--strict] [--ledger <dir>]

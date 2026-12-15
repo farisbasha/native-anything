@@ -342,6 +342,9 @@ async function cmdCi(values: Values, rest: string[]): Promise<number> {
     boardUrl: values['board-url'],
     out: values.out,
     json: values.json,
+    base: values.base,
+    head: values.head,
+    ledger: values.ledger,
   });
 }
 

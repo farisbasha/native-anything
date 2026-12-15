@@ -65,6 +65,8 @@ export const OPTIONS = {
   label: { type: 'string' },
   report: { type: 'string' },
   ledger: { type: 'string' },
+  base: { type: 'string' },
+  head: { type: 'string' },
   attest: { type: 'boolean' },
   artifact: { type: 'string' },
   'run-id': { type: 'string' },

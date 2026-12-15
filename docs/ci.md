@@ -11,7 +11,26 @@ Three tiers, plus the GitHub Action other projects use to put a parity report on
 | 3 | `.github/workflows/version-ci.yml` | monthly, and on demand | newest Expo, React Native, Xcode and Compose versions: assess and build smoke; opens (or updates) one issue when something breaks. See [Monthly version CI](#monthly-version-ci) |
 
 The hosted reproduction of an API proof (Docker on an ubuntu runner) is `.github/workflows/api-proof.yml`, see
-[API proofs on hosted runners](api-proofs.md).
+[API proofs on hosted runners](api-proofs.md). Its results go to the [proof ledger](proof-ledger.md); the weekly and
+monthly re-proofs are `.github/workflows/proof-schedule.yml` ([freshness](proof-freshness.md)).
+
+## PR evidence
+
+`.github/workflows/pr-evidence.yml` puts **one sticky comment** on a pull request that touches the proof, and removes
+it when there is nothing to say. It lists:
+
+- **packs changed**, with the status the [proof ledger](proof-ledger.md) gives them before and after;
+- **waivers added or removed** (masks, flat colours, ignored labels, entries in a config's or report's `waivers`);
+  "1 waiver added" is the line a reviewer looks for;
+- **thresholds changed**, with the loosened ones in bold (a lower ink match, a larger frame distance or cluster size);
+- **committed verdicts that flipped** (a committed report going from pass to fail, or an item changing status);
+- for a **judge change** (scoring, built-in waivers, comparators, the API comparison): the self-test table before and
+  after (planted defects caught, false alarms), or a reminder to regenerate `docs/trust/selftest.json`.
+
+Trust rule: the workflow is `pull_request_target` (so it also comments on fork pull requests), runs only the base
+branch's code (`rwa ci evidence`), and reads the pull request's tree as data into `head/`: it parses JSON and YAML and
+hashes files, it never runs a script, a test or an install from `head/`, and it does not follow symlinks. The comment
+informs; it never fails the pull request. Locally: `rwa ci evidence --base <checkout> --head <checkout>`.
 
 The hosted macOS reproduction of the Streakly proof is its own workflow, see
 [Reproducing the iOS proof on a hosted runner](#reproducing-the-ios-proof-on-a-hosted-runner).

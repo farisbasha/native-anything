@@ -1,0 +1,84 @@
+name: PR evidence
+
+# One sticky comment on pull requests that touch the proof: packs and their computed status, waivers added or removed,
+# thresholds loosened, committed verdicts that flipped, the judge self-test table. It informs reviewers; it never fails.
+#
+# pull_request_target so the comment also works on fork PRs. The trust rule: the code that runs is the BASE branch
+# (built here); the pull request's tree is checked out into head/ and only READ as data (JSON, YAML, hashes). No script,
+# package or test from head/ is ever executed, and no `npm install` runs there.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'packs/**'
+      - 'examples/**'
+      - 'docs/trust/**'
+      - 'src/core/scoring.ts'
+      - 'src/core/waivers/**'
+      - 'src/modes/app/comparators/**'
+      - 'src/modes/app/selftest/**'
+      - 'src/modes/api/compare/**'
+      - 'src/modes/api/findings.ts'
+
+permissions: {}
+
+concurrency:
+  group: pr-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: base/package-lock.json
+      - name: Build rwa from the base branch
+        working-directory: base
+        run: npm ci --ignore-scripts && npm run build
+      - name: Fetch the proof ledger
+        working-directory: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          node dist/src/cli.js ledger pull || echo "no ledger yet"
+      - name: Compute the evidence (reads head/ as data)
+        id: ev
+        working-directory: base
+        run: |
+          node dist/src/cli.js ci evidence --base . --head ../head --out "$RUNNER_TEMP/evidence.md" --json > "$RUNNER_TEMP/evidence.json"
+          echo "empty=$(node -p "JSON.parse(require('fs').readFileSync('$RUNNER_TEMP/evidence.json','utf8')).empty")" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/evidence.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sticky comment (updated in place; removed when there is nothing to say)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EMPTY: ${{ steps.ev.outputs.empty }}
+        run: |
+          MARK='<!-- rewrite-anything-evidence -->'
+          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -n1)"
+          if [ "$EMPTY" = true ]; then
+            [ -z "$id" ] || gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null
+          elif [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/evidence.md" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/evidence.md" > /dev/null
+          fi

@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { loadLedgerFor } from '../ledger/ledger.js';
 import { validateParityReport } from '../schema/validate.js';
 import { c, info } from '../util/log.js';
 import { badgeFor, renderBadgeSvg, shieldsEndpoint } from './badge.js';
+import { computeEvidence, renderEvidence } from './evidence.js';
 import { FAIL_ON, type FailOn, failsOn, renderComment, summarize } from './summary.js';
 
 export interface CiOptions {
@@ -14,6 +16,10 @@ export interface CiOptions {
   json?: boolean;
   name?: string;
   label?: string;
+  /** `ci evidence`: the base checkout, the pull request checkout (data only), the proof ledger folder. */
+  base?: string;
+  head?: string;
+  ledger?: string;
 }
 
 function readReport(file: string | undefined): Record<string, unknown> {
@@ -36,9 +42,10 @@ function failOnOf(v: string | undefined): FailOn {
  */
 export function ciCommand(rest: string[], o: CiOptions): number {
   const [sub, file] = rest;
+  if (sub === 'evidence') return evidenceCommand(o);
   if (sub !== 'check')
     throw new Error(
-      'usage: rwa ci check <parity-report.json> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]',
+      'usage: rwa ci check <parity-report.json> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]\n       rwa ci evidence --base <dir> --head <dir> [--out comment.md] [--ledger <dir>] [--json]',
     );
   const failOn = failOnOf(o.failOn);
   const sum = summarize(readReport(file));
@@ -50,6 +57,25 @@ export function ciCommand(rest: string[], o: CiOptions): number {
     `${sum.verdict === 'pass' ? c.green('PARITY') : c.red('NOT AT PARITY')}: ${sum.headline}; ${sum.high} high, ${sum.medium} medium, ${sum.low} low; ${failed ? c.red(`fails --fail-on ${failOn}`) : c.green(`ok for --fail-on ${failOn}`)}`,
   );
   return failed ? 2 : 0;
+}
+
+/**
+ * `rwa ci evidence --base <checkout> --head <checkout>`: what a pull request changes about the proof (packs and their
+ * computed status, waivers added or removed, thresholds loosened, committed verdicts that flipped, the judge self-test
+ * table). Reads both trees as data. Writes the sticky comment to --out; exit 0 always (it informs, it does not gate).
+ */
+function evidenceCommand(o: CiOptions): number {
+  if (!o.base || !o.head) throw new Error('rwa ci evidence needs --base <dir> and --head <dir>');
+  const base = path.resolve(o.base);
+  const head = path.resolve(o.head);
+  const ledger = loadLedgerFor(base, o.ledger);
+  const ev = computeEvidence(base, head, { ledger });
+  const md = renderEvidence(ev);
+  if (o.out) fs.writeFileSync(path.resolve(o.out), md);
+  if (o.json) console.log(JSON.stringify(ev, null, 2));
+  else if (!o.out) process.stdout.write(md);
+  info(ev.empty ? 'no proof-relevant change' : 'proof-relevant changes found');
+  return 0;
 }
 
 /** `rwa badge <report> [--out dir] [--name base]`: SVG + shields.io endpoint JSON. */
