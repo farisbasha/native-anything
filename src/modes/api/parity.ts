@@ -61,7 +61,9 @@ export function exitCodeFor(findings: Finding[], failOn: FailOn): number {
 
 const clip = (s: string, n = 4000) => (s.length > n ? `${s.slice(0, n)}...` : s);
 const redact = (s: string) =>
-  s.replace(/("(?:[^"\\]*(?:pass(?:word)?|secret|token)[^"\\]*)"\s*:\s*)"[^"]*"/gi, '$1"<redacted>"');
+  s
+    .replace(/("(?:[^"\\]*(?:pass(?:word)?|secret|token)[^"\\]*)"\s*:\s*)"[^"]*"/gi, '$1"<redacted>"')
+    .replace(/((?:^|&)[^=&]*(?:pass(?:word)?|secret|token)[^=&]*=)[^&]*/gi, '$1<redacted>');
 
 /** Raw exchanges as JSON lines, credentials removed. */
 function exchangeLines(r: RunResult): string {
@@ -75,7 +77,7 @@ function exchangeLines(r: RunResult): string {
         reqHeaders: Object.fromEntries(
           Object.entries(e.reqHeaders).map(([k, v]) => [
             k,
-            /^(authorization|cookie|x-api-key)$/i.test(k) ? '<redacted>' : v,
+            /^(authorization|cookie|set-cookie|x-api-key)$/i.test(k) ? '<redacted>' : v,
           ]),
         ),
         reqBody: e.reqBody ? redact(clip(e.reqBody, 1000)) : undefined,
