@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **API mode (alpha)**: `rwa parity api` replays one corpus against an OLD and a NEW backend, each from a clean
+  reset, and diffs responses, database state, side effects and access, in a v0 parity report (boundary `api`)
+  plus `findings.json` for agents and an HTML board. Docs: `docs/api-mode.md`.
+  - Config `rewrite-anything.api.json` (or an `api` section of the main config): base URLs with start/stop/reset
+    commands, corpus sources, normalisation rules, per-side DB mapping SQL, sinks, roles, waivers.
+  - Corpus: Bruno collections, Postman v2.1, OpenAPI 3 (JSON/YAML) and requests in the config; generated edge
+    probes (missing or invalid fields, missing or wrong credentials, pagination bounds, unknown ids, wrong
+    methods); `{{variables}}` captured from each side's own responses (explicit captures and auto-capture).
+  - Comparators: status, content type, allow-listed headers, normalised JSON bodies (ids, timestamps, tokens,
+    UUIDs, captured values, mask/ignore/sort paths, float tolerance), error shape vs error text, cascades;
+    DB logical snapshot diff (sqlite, postgres, mysql or any command; read-only) with retention, duplicate,
+    invalid-value and named checks; SMTP and HTTP sinks for outbound email and webhooks; permission matrix
+    (anonymous and roles per endpoint). OLD is run again to measure the noise floor; waivers are first-class.
+  - Report schema v0: `noiseFloor.total` and `noiseFloor.differing` are optional, result metrics may hold arrays.
+  - Exit codes 0 parity, 2 differences (`--fail-on high|medium|low|none`), 1 error.
+
 ## 0.2.0-alpha.2 (2026-12-16)
 
 - Pack manifest schema v0 (`src/core/schema/pack.v0.json`) and `rwa pack check [path|--all] [--strict]`:
