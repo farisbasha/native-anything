@@ -60,14 +60,13 @@ under a transparent-modal page is dropped when an earlier (front-most) full-scre
 (heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
 from `dumpsys window`.
 
-<<<<<<< HEAD
 ## Emulator and CI
 
 The same driver runs on an Android emulator. `.github/workflows/android-proof.yml` boots an API 34 x86_64 emulator on a hosted runner, builds
 the apps for x86_64, runs `rwa parity` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
 Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
 apart. Flutter apps: [docs/flutter.md](flutter.md).
-=======
+
 ## Porting tip: layout and text helpers
 
 A Compose port built from `Column`, `Row`, `padding` and `Text` stays at 85 to 97% ink on a phone whose density gives
@@ -75,7 +74,6 @@ half pixels (2.8125 px per dp): Compose rounds every size on its own, Yoga keeps
 through `StaticLayout` with two paint flags Compose does not set. The pack ships the helpers that remove the
 gap (`RNView`, `RNText`, `RNTextInput`); see the pack's `mappings/layout-rules.md` for the Yoga and React Native
 sources and the before/after numbers. The driver does not depend on them.
->>>>>>> origin/main
 
 ## Known limits
 
