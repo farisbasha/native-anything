@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Judge fix from the self-test: flat surface colour.** A whole background (or card fill) in the wrong shade used
+  to pass, because pixelmatch forgives colour deltas under its threshold and flat colours are excluded from the
+  ink score. The pixel comparator now also clusters flat pixels (uniform 5x5 in both captures) that differ by more
+  than the flat-colour tolerance (6 levels); a cluster above `maxClusterPx` fails the screen (`pixel.surfaceClusterPx`).
+  All 32 recorded Streakly run verdicts are unchanged. Self-test catch rate 63.5% to 71.3%.
 - **Judge self-test (app mode)**: `rwa selftest` plants 27 deterministic defects (shifts, colours, dropped or
   swapped rows, truncation, font weight, icons, corner radius, safe-area insets, off-by-one lists, accessibility
   labels) in recorded Streakly captures, runs the production comparators and writes a catch-rate table

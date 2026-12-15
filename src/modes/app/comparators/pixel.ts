@@ -62,6 +62,12 @@ export interface PixelResult {
   /** Largest clusters first (at most 25). */
   clusters: Cluster[];
   largestClusterPx: number;
+  /**
+   * Largest solid area (px²) of FLAT surface (both captures uniform around the pixel) whose colour
+   * differs by more than `flatTolerance` per channel. pixelmatch forgives colour deltas under its
+   * threshold, so a whole background in the wrong shade would otherwise pass. 0 on a good port.
+   */
+  surfaceClusterPx: number;
 }
 
 const DEFAULTS = {
@@ -157,6 +163,7 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
   }
 
   const clusters = findClusters(diff, ignore, o.clusterGapPx);
+  const surface = surfaceClusters(a, b, ignore, tol, o.clusterGapPx);
   const result: PixelResult = {
     width: w,
     height: h,
@@ -170,8 +177,59 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
     flats: flatHex,
     clusters: clusters.slice(0, 25),
     largestClusterPx: clusters[0]?.pixels ?? 0,
+    surfaceClusterPx: surface[0]?.pixels ?? 0,
   };
   return { result, diff };
+}
+
+/** True when every pixel within `r` px of (x, y) is within `t` of the centre pixel on all channels. */
+function uniformAround(img: PNG, x: number, y: number, r: number, t: number): boolean {
+  const w = img.width;
+  const c = (y * w + x) * 4;
+  for (let dy = -r; dy <= r; dy++)
+    for (let dx = -r; dx <= r; dx++) {
+      const j = ((y + dy) * w + x + dx) * 4;
+      if (
+        Math.abs(img.data[j] - img.data[c]) > t ||
+        Math.abs(img.data[j + 1] - img.data[c + 1]) > t ||
+        Math.abs(img.data[j + 2] - img.data[c + 2]) > t
+      )
+        return false;
+    }
+  return true;
+}
+
+/**
+ * Flat-surface colour check. A pixel counts when both captures are uniform around it (a 5x5
+ * neighbourhood within 2 levels: a background, card or fill, never text or an edge) and still differ
+ * by more than `tol` on some channel. Clusters of those pixels are a surface painted the wrong colour.
+ * Deliberately blind to differences of `tol` levels or less (6 by default): those are invisible.
+ */
+export function surfaceClusters(a: PNG, b: PNG, ignore: Uint8Array, tol: number, gap: number): Cluster[] {
+  const { width: w, height: h } = a;
+  const mark = new PNG({ width: w, height: h });
+  for (let p = 0; p < w * h; p++) mark.data[p * 4 + 3] = 255;
+  const r = 2;
+  let any = false;
+  for (let y = r; y < h - r; y++)
+    for (let x = r; x < w - r; x++) {
+      const p = y * w + x;
+      if (ignore[p]) continue;
+      const i = p * 4;
+      if (
+        Math.max(
+          Math.abs(a.data[i] - b.data[i]),
+          Math.abs(a.data[i + 1] - b.data[i + 1]),
+          Math.abs(a.data[i + 2] - b.data[i + 2]),
+        ) <= tol
+      )
+        continue;
+      if (uniformAround(a, x, y, r, 2) && uniformAround(b, x, y, r, 2)) {
+        mark.data[i] = 255;
+        any = true;
+      }
+    }
+  return any ? findClusters(mark, ignore, gap) : [];
 }
 
 /** Counted diff pixels are drawn pure red by pixelmatch (anti-aliasing is yellow and not counted). */

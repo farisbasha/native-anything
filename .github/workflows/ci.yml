@@ -25,7 +25,7 @@ jobs:
       - name: Validate the committed Streakly parity report (schema v0)
         run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
       - name: Judge self-test (planted defects on recorded captures; committed result must be current)
-        run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 60
+        run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70
       - name: Validate the committed API-mode reports (schema v0)
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json

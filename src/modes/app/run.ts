@@ -231,7 +231,9 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
 
   let frames: FrameResult | null = null;
   const pixelPass =
-    pixel.inkMatch >= cfg.thresholds.inkMatch && pixel.largestClusterPx <= cfg.thresholds.maxClusterPx;
+    pixel.inkMatch >= cfg.thresholds.inkMatch &&
+    pixel.largestClusterPx <= cfg.thresholds.maxClusterPx &&
+    pixel.surfaceClusterPx <= cfg.thresholds.maxClusterPx;
   const wantFrames = opts.frames === 'always' || ((opts.frames ?? 'auto') === 'auto' && pixelPass);
   if (wantFrames && ref.elements) {
     t = Date.now();

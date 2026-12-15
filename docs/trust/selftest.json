@@ -321,6 +321,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 61.15,
@@ -335,6 +336,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 80.67,
@@ -349,6 +351,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 60.79,
@@ -363,6 +366,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 59.94,
@@ -377,6 +381,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 62.41,
@@ -409,6 +414,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 83.95,
@@ -423,6 +429,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 94.21,
@@ -437,6 +444,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 84.04,
@@ -466,6 +474,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 64.32,
@@ -480,6 +489,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 87.44,
@@ -493,6 +503,7 @@
           "status": "close",
           "fired": [
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 98.94,
@@ -506,6 +517,7 @@
           "status": "fail",
           "fired": [
             "ink",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 92.08,
@@ -520,6 +532,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 92.89,
@@ -548,12 +561,14 @@
         {
           "screen": "edit",
           "detail": "\"Drink water\" 4 pt narrower",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 99.82,
           "largestClusterPx": 0,
           "changedPx": 690,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "settings",
@@ -568,18 +583,20 @@
         {
           "screen": "today",
           "detail": "\"📚, Read 20 pages, Rest \" 4 pt narrower",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 98.93,
           "largestClusterPx": 57,
           "changedPx": 3330,
-          "outcome": "missed"
+          "outcome": "caught"
         }
       ],
-      "caught": 0,
-      "missed": 3,
+      "caught": 2,
+      "missed": 1,
       "falseAlarms": 0,
-      "verdict": "missed"
+      "verdict": "partial"
     },
     {
       "id": "font-size-115",
@@ -619,6 +636,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 97.73,
@@ -696,7 +714,8 @@
           "status": "fail",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "surface"
           ],
           "inkMatch": 96.25,
           "largestClusterPx": 5032,
@@ -768,12 +787,14 @@
         {
           "screen": "new",
           "detail": "\"Color #5B5BD6\" +14 blue",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 99.83,
           "largestClusterPx": 0,
           "changedPx": 8030,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "settings",
@@ -796,10 +817,10 @@
           "outcome": "missed"
         }
       ],
-      "caught": 0,
-      "missed": 5,
+      "caught": 1,
+      "missed": 4,
       "falseAlarms": 0,
-      "verdict": "missed"
+      "verdict": "partial"
     },
     {
       "id": "opacity-50",
@@ -838,7 +859,8 @@
           "status": "fail",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "surface"
           ],
           "inkMatch": 96.24,
           "largestClusterPx": 5032,
@@ -890,58 +912,68 @@
         {
           "screen": "edit",
           "detail": "background 240,240,243 to 225,225,231",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 99.73,
           "largestClusterPx": 0,
           "changedPx": 1127818,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "habit",
           "detail": "background 255,255,255 to 240,240,243",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 99.67,
           "largestClusterPx": 32,
           "changedPx": 1141910,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "new",
           "detail": "background 240,240,243 to 225,225,231",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 99.74,
           "largestClusterPx": 0,
           "changedPx": 1127818,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "settings",
           "detail": "background 255,255,255 to 240,240,243",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 98.75,
           "largestClusterPx": 0,
           "changedPx": 1453265,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "today",
           "detail": "background 255,255,255 to 240,240,243",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 98.88,
           "largestClusterPx": 57,
           "changedPx": 1147831,
-          "outcome": "missed"
+          "outcome": "caught"
         }
       ],
-      "caught": 0,
-      "missed": 5,
+      "caught": 5,
+      "missed": 0,
       "falseAlarms": 0,
-      "verdict": "missed"
+      "verdict": "caught"
     },
     {
       "id": "surface-colour-subtle",
@@ -1110,7 +1142,8 @@
           "status": "close",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "surface"
           ],
           "inkMatch": 98.31,
           "largestClusterPx": 1956,
@@ -1188,6 +1221,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-missing"
           ],
           "inkMatch": 98.31,
@@ -1313,6 +1347,7 @@
           "status": "close",
           "fired": [
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 98.97,
@@ -1339,6 +1374,7 @@
           "status": "close",
           "fired": [
             "cluster",
+            "surface",
             "frames-off"
           ],
           "inkMatch": 98.99,
@@ -1352,7 +1388,8 @@
           "status": "fail",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "surface"
           ],
           "inkMatch": 93.5,
           "largestClusterPx": 8604,
@@ -1382,6 +1419,7 @@
           "detail": "row \"Drink water\"",
           "status": "close",
           "fired": [
+            "surface",
             "frames-missing"
           ],
           "inkMatch": 98.96,
@@ -1409,6 +1447,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-missing"
           ],
           "inkMatch": 90.04,
@@ -1441,6 +1480,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-missing",
             "frames-off"
           ],
@@ -1456,6 +1496,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-missing",
             "frames-off"
           ],
@@ -1471,6 +1512,7 @@
           "fired": [
             "ink",
             "cluster",
+            "surface",
             "frames-missing",
             "frames-off"
           ],
@@ -1558,7 +1600,8 @@
           "status": "close",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "surface"
           ],
           "inkMatch": 97.81,
           "largestClusterPx": 255,
@@ -1571,7 +1614,8 @@
           "status": "close",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "surface"
           ],
           "inkMatch": 97.06,
           "largestClusterPx": 161,
@@ -1600,12 +1644,14 @@
         {
           "screen": "edit",
           "detail": "\"Drink water\" corners",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "surface"
+          ],
           "inkMatch": 99.82,
           "largestClusterPx": 0,
           "changedPx": 3880,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "settings",
@@ -1630,10 +1676,10 @@
           "outcome": "no-op"
         }
       ],
-      "caught": 1,
-      "missed": 1,
+      "caught": 2,
+      "missed": 0,
       "falseAlarms": 0,
-      "verdict": "partial"
+      "verdict": "caught"
     },
     {
       "id": "border-removed",
@@ -2226,7 +2272,8 @@
       "inkMatch": 89.25,
       "fired": [
         "ink",
-        "cluster"
+        "cluster",
+        "surface"
       ],
       "pixelsOnly": true,
       "caught": true
@@ -2260,10 +2307,10 @@
     "planted": {
       "mutations": 27,
       "trials": 115,
-      "caught": 73,
-      "missed": 42,
+      "caught": 82,
+      "missed": 33,
       "noOp": 2,
-      "catchRate": 63.5
+      "catchRate": 71.3
     },
     "benign": {
       "probes": 3,
@@ -2278,7 +2325,7 @@
       "defects": 6,
       "caught": 6
     },
-    "fullyCaught": 13,
+    "fullyCaught": 15,
     "missedIds": [
       "shift-y-1pt",
       "narrower-4pt",
@@ -2286,12 +2333,10 @@
       "text-colour-red",
       "text-colour-subtle",
       "opacity-50",
-      "surface-colour-wrong",
       "surface-colour-subtle",
       "font-weight-bold",
       "text-truncated-visual",
       "text-mirrored",
-      "corner-radius-plus-8pt",
       "border-removed",
       "stray-element"
     ]

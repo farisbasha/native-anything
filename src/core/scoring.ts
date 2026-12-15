@@ -39,6 +39,9 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
   const reasons: string[] = [];
   const inkOk = pixel.inkMatch >= t.inkMatch;
   const clusterOk = pixel.largestClusterPx <= t.maxClusterPx;
+  // Records written before the surface check have no value: treated as 0.
+  const surfacePx = pixel.surfaceClusterPx ?? 0;
+  const surfaceOk = surfacePx <= t.maxClusterPx;
   if (!inkOk) reasons.push(`ink match ${pixel.inkMatch}% < ${t.inkMatch}%`);
   if (!clusterOk) {
     const c = pixel.clusters[0];
@@ -47,6 +50,10 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
         `[${c.x},${c.y} ${c.w}x${c.h}] px`,
     );
   }
+  if (!surfaceOk)
+    reasons.push(
+      `flat surface in the wrong colour: ${surfacePx} px² of background or card fill differ from the original by more than the flat-colour tolerance`,
+    );
   let framesOk: boolean | null = null;
   let frameShare = 1;
   if (frames) {
@@ -66,8 +73,8 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
     }
   }
 
-  if (inkOk && clusterOk && framesOk === true) return { status: 'pass', reasons };
-  if (inkOk && clusterOk && framesOk === null) {
+  if (inkOk && clusterOk && surfaceOk && framesOk === true) return { status: 'pass', reasons };
+  if (inkOk && clusterOk && surfaceOk && framesOk === null) {
     return {
       status: 'candidate',
       reasons: ['pixels pass; element frames not checked yet (run with --frames)'],

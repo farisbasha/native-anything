@@ -14,7 +14,7 @@ export interface PairContext {
 }
 
 /** The checks of the judge that can fire. */
-export type Check = 'ink' | 'cluster' | 'frames-missing' | 'frames-off';
+export type Check = 'ink' | 'cluster' | 'surface' | 'frames-missing' | 'frames-off';
 
 export interface PairEvaluation {
   status: Status;
@@ -50,6 +50,7 @@ export function judgePair(
   const fired: Check[] = [];
   if (pixel.inkMatch < ctx.thresholds.inkMatch) fired.push('ink');
   if (pixel.largestClusterPx > ctx.thresholds.maxClusterPx) fired.push('cluster');
+  if ((pixel.surfaceClusterPx ?? 0) > ctx.thresholds.maxClusterPx) fired.push('surface');
   if (frames) {
     if (frames.missing > 0) fired.push('frames-missing');
     if (frames.rows.some((r) => r.status === 'off')) fired.push('frames-off');

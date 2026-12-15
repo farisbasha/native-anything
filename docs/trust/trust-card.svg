@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="865" viewBox="0 0 960 865" role="img" aria-labelledby="t d">
 <title id="t">rewrite-anything trust card</title>
-<desc id="d">73 of 115 planted defects caught; 4 false alarms; noise floor not-measured</desc>
+<desc id="d">82 of 115 planted defects caught; 4 false alarms; noise floor not-measured</desc>
 <rect width="960" height="865" rx="18" fill="#0B0F14"/>
 <rect x="1" y="1" width="958" height="863" rx="17" fill="none" stroke="#1F2937" stroke-width="2"/>
 <text x="44" y="52" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#61DAFB" xml:space="preserve">TRUST CARD  |  rewrite-anything judge, app mode</text>
 <text x="44" y="96" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#F3F4F6" xml:space="preserve">We planted bugs. Did the judge notice?</text>
 <text x="44" y="118" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#6B7280" xml:space="preserve">Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light mode, recorded 12 De...</text>
 <rect x="44" y="146" width="206" height="84" rx="12" fill="#111827" stroke="#1F2937"/>
-<text x="60" y="188" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#34D399" xml:space="preserve">73/115</text>
-<text x="60" y="214" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" fill="#9CA3AF" xml:space="preserve">planted defects caught (63.5%)</text>
+<text x="60" y="188" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#34D399" xml:space="preserve">82/115</text>
+<text x="60" y="214" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" fill="#9CA3AF" xml:space="preserve">planted defects caught (71.3%)</text>
 <rect x="266" y="146" width="206" height="84" rx="12" fill="#111827" stroke="#1F2937"/>
 <text x="282" y="188" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#F87171" xml:space="preserve">4/20</text>
 <text x="282" y="214" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" fill="#9CA3AF" xml:space="preserve">false alarms (clean + benign)</text>
@@ -66,12 +66,12 @@
 <rect x="750" y="362" width="24" height="12" rx="3" fill="#34D399"><title>settings: caught</title></rect>
 <rect x="778" y="362" width="24" height="12" rx="3" fill="#34D399"><title>today: caught</title></rect>
 <text x="916" y="374" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">5/5</text>
-<rect x="44" y="381" width="8" height="8" rx="2" fill="#F87171"/>
+<rect x="44" y="381" width="8" height="8" rx="2" fill="#FBBF24"/>
 <text x="60" y="391" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Card or field 4 pt too narrow</text>
-<rect x="666" y="379" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
+<rect x="666" y="379" width="24" height="12" rx="3" fill="#34D399"><title>edit: caught</title></rect>
 <rect x="694" y="379" width="24" height="12" rx="3" fill="#F87171"><title>settings: missed</title></rect>
-<rect x="722" y="379" width="24" height="12" rx="3" fill="#F87171"><title>today: missed</title></rect>
-<text x="916" y="391" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">0/3</text>
+<rect x="722" y="379" width="24" height="12" rx="3" fill="#34D399"><title>today: caught</title></rect>
+<text x="916" y="391" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">2/3</text>
 <rect x="44" y="398" width="8" height="8" rx="2" fill="#FBBF24"/>
 <text x="60" y="408" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Text 15 % too large</text>
 <rect x="666" y="396" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
@@ -88,14 +88,14 @@
 <rect x="750" y="413" width="24" height="12" rx="3" fill="#34D399"><title>settings: caught</title></rect>
 <rect x="778" y="413" width="24" height="12" rx="3" fill="#34D399"><title>today: caught</title></rect>
 <text x="916" y="425" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">4/5</text>
-<rect x="44" y="432" width="8" height="8" rx="2" fill="#F87171"/>
+<rect x="44" y="432" width="8" height="8" rx="2" fill="#FBBF24"/>
 <text x="60" y="442" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Text colour slightly off (+14 blue)</text>
 <rect x="666" y="430" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
 <rect x="694" y="430" width="24" height="12" rx="3" fill="#F87171"><title>habit: missed</title></rect>
-<rect x="722" y="430" width="24" height="12" rx="3" fill="#F87171"><title>new: missed</title></rect>
+<rect x="722" y="430" width="24" height="12" rx="3" fill="#34D399"><title>new: caught</title></rect>
 <rect x="750" y="430" width="24" height="12" rx="3" fill="#F87171"><title>settings: missed</title></rect>
 <rect x="778" y="430" width="24" height="12" rx="3" fill="#F87171"><title>today: missed</title></rect>
-<text x="916" y="442" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">0/5</text>
+<text x="916" y="442" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">1/5</text>
 <rect x="44" y="449" width="8" height="8" rx="2" fill="#FBBF24"/>
 <text x="60" y="459" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Element at 50 % opacity</text>
 <rect x="666" y="447" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
@@ -104,14 +104,14 @@
 <rect x="750" y="447" width="24" height="12" rx="3" fill="#34D399"><title>settings: caught</title></rect>
 <rect x="778" y="447" width="24" height="12" rx="3" fill="#34D399"><title>today: caught</title></rect>
 <text x="916" y="459" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">4/5</text>
-<rect x="44" y="466" width="8" height="8" rx="2" fill="#F87171"/>
+<rect x="44" y="466" width="8" height="8" rx="2" fill="#34D399"/>
 <text x="60" y="476" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Whole background the wrong surface colour</text>
-<rect x="666" y="464" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
-<rect x="694" y="464" width="24" height="12" rx="3" fill="#F87171"><title>habit: missed</title></rect>
-<rect x="722" y="464" width="24" height="12" rx="3" fill="#F87171"><title>new: missed</title></rect>
-<rect x="750" y="464" width="24" height="12" rx="3" fill="#F87171"><title>settings: missed</title></rect>
-<rect x="778" y="464" width="24" height="12" rx="3" fill="#F87171"><title>today: missed</title></rect>
-<text x="916" y="476" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">0/5</text>
+<rect x="666" y="464" width="24" height="12" rx="3" fill="#34D399"><title>edit: caught</title></rect>
+<rect x="694" y="464" width="24" height="12" rx="3" fill="#34D399"><title>habit: caught</title></rect>
+<rect x="722" y="464" width="24" height="12" rx="3" fill="#34D399"><title>new: caught</title></rect>
+<rect x="750" y="464" width="24" height="12" rx="3" fill="#34D399"><title>settings: caught</title></rect>
+<rect x="778" y="464" width="24" height="12" rx="3" fill="#34D399"><title>today: caught</title></rect>
+<text x="916" y="476" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">5/5</text>
 <rect x="44" y="483" width="8" height="8" rx="2" fill="#F87171"/>
 <text x="60" y="493" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Whole background a few levels off</text>
 <rect x="666" y="481" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
@@ -181,11 +181,11 @@
 <rect x="666" y="634" width="24" height="12" rx="3" fill="#34D399"><title>edit: caught</title></rect>
 <rect x="694" y="634" width="24" height="12" rx="3" fill="#34D399"><title>settings: caught</title></rect>
 <text x="916" y="646" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">2/2</text>
-<rect x="44" y="653" width="8" height="8" rx="2" fill="#FBBF24"/>
+<rect x="44" y="653" width="8" height="8" rx="2" fill="#34D399"/>
 <text x="60" y="663" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Corner radius 8 pt larger</text>
-<rect x="666" y="651" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
+<rect x="666" y="651" width="24" height="12" rx="3" fill="#34D399"><title>edit: caught</title></rect>
 <rect x="694" y="651" width="24" height="12" rx="3" fill="#34D399"><title>settings: caught</title></rect>
-<text x="916" y="663" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">1/2</text>
+<text x="916" y="663" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">2/2</text>
 <rect x="44" y="670" width="8" height="8" rx="2" fill="#F87171"/>
 <text x="60" y="680" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#E5E7EB" xml:space="preserve">Hairline border missing</text>
 <rect x="666" y="668" width="24" height="12" rx="3" fill="#F87171"><title>edit: missed</title></rect>
@@ -216,9 +216,9 @@
 <rect x="750" y="719" width="24" height="12" rx="3" fill="#F87171"><title>settings: missed</title></rect>
 <rect x="778" y="719" width="24" height="12" rx="3" fill="#F87171"><title>today: missed</title></rect>
 <text x="916" y="731" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" fill="#9CA3AF" xml:space="preserve">0/5</text>
-<text x="44" y="759" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#FBBF24" xml:space="preserve">Missed or partly missed (14): shift-y-1pt, narrower-4pt, font-size-115, text-colour-red,</text>
-<text x="44" y="776" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#FBBF24" xml:space="preserve">  text-colour-subtle, opacity-50, surface-colour-wrong, surface-colour-subtle, font-weight-bold,</text>
-<text x="44" y="793" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#FBBF24" xml:space="preserve">  text-truncated-visual, text-mirrored, corner-radius-plus-8pt, border-removed, stray-element</text>
+<text x="44" y="759" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#FBBF24" xml:space="preserve">Missed or partly missed (12): shift-y-1pt, narrower-4pt, font-size-115, text-colour-red,</text>
+<text x="44" y="776" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#FBBF24" xml:space="preserve">  text-colour-subtle, opacity-50, surface-colour-subtle, font-weight-bold, text-truncated-visual,</text>
+<text x="44" y="793" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#FBBF24" xml:space="preserve">  text-mirrored, border-removed, stray-element</text>
 <text x="44" y="813" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#6B7280" xml:space="preserve">Image-space mutants on recorded captures of one app (5 screens); live noise-floor run pending.</text>
 <text x="44" y="831" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" fill="#6B7280" xml:space="preserve">Planted: layout, colour, content, shape, structure, a11y. Thresholds: ink 98.5%, cluster 150 px², frames 2 pt.</text>
 </svg>
