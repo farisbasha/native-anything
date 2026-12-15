@@ -1,6 +1,7 @@
 import type { PNG } from 'pngjs';
 
 import type { Comparator, ComparatorResult, Finding } from '../comparators/kit.js';
+import { roleModel } from '../structural/roles.js';
 import type { ElementTree, Rect, TreeItem } from '../structural/types.js';
 import { contrastRatio, hexToRgb, type Rgb, sampleColors } from './contrast.js';
 
@@ -222,10 +223,11 @@ export function compareA11y(input: A11yInput, o: A11yOptions = DEFAULT_A11Y_OPTI
 
   // roles and headings
   if (rolesOk) {
+    const roles = roleModel(ref, cand);
     for (const p of pairs) {
       const rr = p.ref.role;
       const cr = p.cand.role;
-      if (rr === cr) continue;
+      if (rr === cr || roles.limited(rr, cr)) continue;
       if (rr === 'heading')
         add({
           rule: 'heading-lost',

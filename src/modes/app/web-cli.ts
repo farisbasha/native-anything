@@ -148,7 +148,14 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     states: Object.fromEntries(
       Object.entries(results).map(([k, r]) => [
         k,
-        { verdict: r.verdict, coverage: r.coverage, counts: r.counts, worst: r.worst, findings: r.findings },
+        {
+          verdict: r.verdict,
+          coverage: r.coverage,
+          counts: r.counts,
+          worst: r.worst,
+          findings: r.findings,
+          notes: r.notes,
+        },
       ]),
     ),
   };
@@ -160,6 +167,8 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
       info(
         `${r.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  coverage ${Math.round(r.coverage * 100)}%  matched ${r.counts.matched}/${r.counts.ref}  worst: position ${r.worst.position.toFixed(1)} dp, text size ${(r.worst.textSize * 100).toFixed(0)}%, colour dE ${r.worst.color.toFixed(0)}`,
       );
+      for (const nt of r.notes)
+        info(`     note: ${nt.message} (${nt.count} pair${nt.count === 1 ? '' : 's'})`);
       for (const f of r.findings) info(`     ${f.kind}: ${f.message}\n       fix: ${f.hint}`);
     }
     info(

@@ -84,6 +84,11 @@ export interface ElementTree {
     boxes?: boolean;
     headings?: boolean;
     textStyle?: boolean;
+    /**
+     * Groups of roles this source cannot tell apart (Android uiautomator: `[['button', 'link']]`). The
+     * comparator judges roles at the coarsest precision both sides can express (`roles.ts`).
+     */
+    roleGroups?: ItemRole[][];
     /** false = `role` is a placeholder (the Maestro iOS hierarchy has no roles or traits). */
     roles?: boolean;
     /** false = `interactive` is unknown (no clickable flag), so hit-target checks are skipped. */

@@ -199,3 +199,16 @@ Partly, and the part that did not is a single, named gap.
 - The Expo Go dev bundle, not a standalone build.
 - Two other lanes used the same phone; the first full capture of this sample was interrupted once and redone (the logs of aborted
   runs are not kept).
+
+---
+
+## After sample 2: role precision (16 December 2026)
+
+The comparator now compares link and button as one actionable family whenever a tree cannot tell them apart (Android
+`uiautomator`), and records an info note "role precision limited by platform" (see [docs/web-to-expo.md](../../../docs/web-to-expo.md)).
+Re-judged with the captures above, no new capture: sample 1 (trees and screenshots, 5 states) 5 of 5 pass; sample 2 (screenshots from the
+fifth full capture, 7 states) 7 of 7 pass, worst position 7.9 dp (tags-modal), worst text size 3 %, colour dE 0. The comparator was changed
+after sample 2 failed, so sample 2 is no longer an independent test. The recorded Android trees of sample 1 are in
+[shiyi-expo/captures](shiyi-expo/captures); `test/role-families.test.ts` plants seven defects (including an actionable turned into static text and into
+a text box) in every state of all recorded samples and requires every one to add a finding the faithful port lacks.
+Not detectable by design now: a link that becomes a button or back, against Android.

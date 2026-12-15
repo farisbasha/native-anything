@@ -1,0 +1,349 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 762
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 0,
+        "w": 360,
+        "h": 70
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "button",
+      "name": "数学练习乐园",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 14,
+        "w": 173.953125,
+        "h": 48
+      },
+      "id": "n2",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#26364f",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "✦",
+      "rect": {
+        "x": 26,
+        "y": 22,
+        "w": 32,
+        "h": 32
+      },
+      "id": "n3",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1e6bb8",
+        "bg": "#dff0ff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span",
+      "hidden": true
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "数学练习乐园",
+      "rect": {
+        "x": 68,
+        "y": 26,
+        "w": 103.953125,
+        "h": 24
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#26364f",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 288.015625,
+        "y": 16,
+        "w": 83.984375,
+        "h": 44
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#315273",
+        "bg": "#ffffff",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 70,
+        "w": 360,
+        "h": 522.984375
+      },
+      "id": "n6",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "button",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 12,
+        "y": 102,
+        "w": 83.984375,
+        "h": 44
+      },
+      "id": "n7",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#315273",
+        "bg": "#ffffff",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "错题再练",
+      "rect": {
+        "x": 12,
+        "y": 166,
+        "w": 308.609375,
+        "h": 24
+      },
+      "id": "n8",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#63748a",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "heading",
+      "name": "把容易混的题再练稳",
+      "text": "把容易混的题再练稳",
+      "rect": {
+        "x": 12,
+        "y": 200,
+        "w": 308.609375,
+        "h": 38.078125
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 34,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 262.078125,
+        "w": 360,
+        "h": 274.90625
+      },
+      "id": "n10",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "section"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "✓",
+      "rect": {
+        "x": 155,
+        "y": 297.078125,
+        "w": 74,
+        "h": 74
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#7a5a0d",
+        "bg": "#fff4c7",
+        "fontSize": 40,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "div",
+      "hidden": true
+    },
+    {
+      "role": "heading",
+      "name": "现在没有待练错题",
+      "text": "现在没有待练错题",
+      "rect": {
+        "x": 47,
+        "y": 389.078125,
+        "w": 290,
+        "h": 33
+      },
+      "id": "n12",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h2"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "完成练习后，需要再想一想的题会来到这里。",
+      "rect": {
+        "x": 47,
+        "y": 441.984375,
+        "w": 290,
+        "h": 44
+      },
+      "id": "n13",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}
