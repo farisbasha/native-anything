@@ -115,12 +115,19 @@ export class CdpConnection {
 }
 
 /** Spawns Chrome with the pipe attached. The caller owns the child and must kill it. */
-export function spawnChrome(binary: string, args: string[]): { child: ChildProcess; cdp: CdpConnection } {
+export function spawnChrome(
+  binary: string,
+  args: string[],
+): { child: ChildProcess; cdp: CdpConnection; stderrTail: () => string } {
   const child = spawn(binary, [...args, '--remote-debugging-pipe'], {
     stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'],
   });
-  child.stderr?.resume();
+  // Keep the last few KB of Chrome's stderr so a failed start can say why.
+  let tail = '';
+  child.stderr?.on('data', (d: Buffer) => {
+    tail = (tail + d.toString('utf8')).slice(-4000);
+  });
   const toChrome = child.stdio[3] as Writable;
   const fromChrome = child.stdio[4] as Readable;
-  return { child, cdp: new CdpConnection(toChrome, fromChrome, child) };
+  return { child, cdp: new CdpConnection(toChrome, fromChrome, child), stderrTail: () => tail.trim() };
 }

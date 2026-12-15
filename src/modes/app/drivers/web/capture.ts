@@ -95,10 +95,28 @@ export class WebSession {
     readonly opts: WebSessionOptions,
   ) {}
 
+  /**
+   * Starts Chrome and attaches to its page. A cold Chrome on a loaded CI runner can miss the first
+   * `Target.getTargets` (seen as "timed out after 30000 ms"), so the start is tried twice and the first
+   * connect waits longer on CI. On failure the message carries the tail of Chrome's stderr.
+   */
   static async open(opts: WebSessionOptions): Promise<WebSession> {
+    const firstConnectMs = process.env.CI ? 60_000 : 30_000;
+    let last: unknown;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await WebSession.openOnce(opts, firstConnectMs);
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  }
+
+  private static async openOnce(opts: WebSessionOptions, firstConnectMs: number): Promise<WebSession> {
     const dir = opts.userDataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-chrome-'));
     const own = !opts.userDataDir;
-    const { child, cdp } = spawnChrome(opts.chromeBin ?? findChrome(), [
+    const { child, cdp, stderrTail } = spawnChrome(opts.chromeBin ?? findChrome(), [
       '--headless=new',
       `--user-data-dir=${dir}`,
       '--no-first-run',
@@ -135,6 +153,9 @@ export class WebSession {
     try {
       const { targetInfos } = await cdp.send<{ targetInfos: Array<{ type: string; targetId: string }> }>(
         'Target.getTargets',
+        {},
+        undefined,
+        firstConnectMs,
       );
       const page = targetInfos.find((t) => t.type === 'page');
       if (!page) throw new Error('Chrome opened without a page target');
@@ -147,6 +168,8 @@ export class WebSession {
       return s;
     } catch (e) {
       await kill();
+      const err = stderrTail();
+      if (e instanceof Error && err) e.message = `${e.message}\nChrome stderr (tail):\n${err}`;
       throw e;
     }
   }
