@@ -32,6 +32,7 @@ import {
   seed,
 } from './modes/app/run.js';
 import { selftestCommand } from './modes/app/selftest/cmd.js';
+import { webCommand } from './modes/app/web-cli.js';
 
 const VERSION = '0.2.0-alpha.1';
 
@@ -72,6 +73,7 @@ Usage
                                           scaffold a community pack in packs/
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
+  rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
   rwa shutdown                            shut the simulator down
 
 Options
@@ -84,6 +86,7 @@ Options
 Docs: https://github.com/farisbasha/rewrite-anything`;
 
 async function main(argv: string[]): Promise<number> {
+  if (argv[0] === 'web') return webCommand(argv.slice(1));
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,

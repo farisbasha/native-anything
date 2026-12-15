@@ -30,6 +30,20 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
   const ARIA = { button: 'button', link: 'link', heading: 'heading', img: 'image', textbox: 'textbox', searchbox: 'textbox',
     checkbox: 'checkbox', switch: 'switch', list: 'list', listitem: 'listitem', navigation: 'landmark', main: 'landmark',
     banner: 'landmark', contentinfo: 'landmark', region: 'landmark', tab: 'button', menuitem: 'button', option: 'button' };
+  // Accessible name from content: text of the subtree, skipping aria-hidden parts and hidden boxes.
+  const accName = (root) => {
+    const parts = [];
+    const rec = (e) => {
+      if (e.nodeType === 3) { parts.push(e.textContent); return; }
+      if (e.nodeType !== 1) return;
+      if (e.getAttribute('aria-hidden') === 'true') return;
+      const c = getComputedStyle(e);
+      if (c.display === 'none' || c.visibility === 'hidden') return;
+      for (const k of e.childNodes) rec(k);
+    };
+    rec(root);
+    return collapse(parts.join(' '));
+  };
   const NAMED_BY_TEXT = { button: 1, link: 1, heading: 1, checkbox: 1, switch: 1 };
   const roleOf = (el) => {
     const r = el.getAttribute('role');
@@ -108,7 +122,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       let entry = null;
       if (role) {
         const text = tag === 'INPUT' ? '' : own;
-        entry = { role, name: labelFor(el) || (NAMED_BY_TEXT[role] ? collapse(el.innerText || el.textContent || '') : ''), text, rect: textRect(el) && own && !interactive ? textRect(el) : rectOf(box) };
+        entry = { role, name: labelFor(el) || (NAMED_BY_TEXT[role] ? accName(el) : ''), text, rect: textRect(el) && own && !interactive ? textRect(el) : rectOf(box) };
         if (role === 'heading' && own) entry.rect = textRect(el) || entry.rect;
       } else if (own) {
         entry = { role: 'text', name: '', text: own, rect: textRect(el) || rectOf(box) };

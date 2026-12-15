@@ -45,6 +45,12 @@
     (anonymous and roles per endpoint). OLD is run again to measure the noise floor; waivers are first-class.
   - Report schema v0: `noiseFloor.total` and `noiseFloor.differing` are optional, result metrics may hold arrays.
   - Exit codes 0 parity, 2 differences (`--fail-on high|medium|low|none`), 1 error.
+- Web driver (`src/modes/app/drivers/web`): headless Chrome driven over the DevTools pipe (no WebSocket, no
+  dependency), phone-sized viewport with device-pixel-ratio emulation, route navigation and scripted states,
+  screenshots, and a flat element tree (role, accessible name, text, frame, colours, font size). Deterministic
+  mode freezes the clock, seeds `Math.random`, fixes the time zone and turns animations off.
+  `rwa web capture <url|dir> --flow <flow.json>` writes one screenshot and one element tree per state.
+  Experimental: the structural comparison of a web original against a native port is not shipped yet.
 
 ## 0.2.0-alpha.2 (2026-12-16)
 

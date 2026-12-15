@@ -105,6 +105,8 @@ export class WebSession {
       '--disable-background-networking',
       '--disable-component-update',
       '--mute-audio',
+      // CI containers and root shells have no user namespaces for Chrome's sandbox.
+      ...(process.env.CI || process.getuid?.() === 0 ? ['--no-sandbox'] : []),
       'about:blank',
     ]);
     const kill = async () => {
