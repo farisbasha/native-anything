@@ -83,7 +83,7 @@ session, so each captured state starts logged out.
 | Ionicons glyphs | Width kept, glyph not drawn. |
 | Tailwind | Configured in the original, no class of it is used by any page. |
 | Server-side rendering, streaming | Nothing to port: the screen draws after its fetch (`null` until then). |
-| Comments of the original | The original loads them from `/articles/<slug>/comments` (no `NEXT_PUBLIC_API_URL`), which is a 404 in this deployment, so its page never shows a comment. The port loads them from `/api/articles/<slug>/comments`. The compared states avoid an article with comments for that reason. |
+| Comments, favourite, follow, register on the original side of the rig | The original calls the API with a base URL from `NEXT_PUBLIC_API_URL`, inlined at build time. The repo's `.env.docker` sets `/api`; the rig builds without it, so its client-side calls go to `/articles/...` and `/users` (HTML, not JSON) and fail. No compared state depends on them (the `article-in` state uses an article without comments); behaviour was exercised against the Express API directly. The port always calls `/api/...`. |
 
 ## Learned rules (with the run that showed each)
 
