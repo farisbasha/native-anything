@@ -84,7 +84,7 @@ async function main(): Promise<void> {
     if (req.method !== 'OPTIONS') return next();
     const allowed = ROUTES.filter(([, re]) => re.test(req.path)).map(([m]) => m);
     if (allowed.length === 0) return next();
-    res.setHeader('Allow', [...new Set(['OPTIONS', ...(allowed.includes('GET') ? ['GET', 'HEAD'] : []), ...allowed])].join(','));
+    res.setHeader('Allow', [...new Set([...(allowed.includes('GET') ? ['GET', 'HEAD'] : []), ...allowed, 'OPTIONS'])].join(','));
     res.status(200).end();
   });
   app.useGlobalFilters(new SpringErrorFilter());
