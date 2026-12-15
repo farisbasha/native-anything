@@ -9,10 +9,10 @@
     "examples/api-realworld/results/gin-vs-express/parity-report.v0.json": "f8c157787c1e8969",
     "examples/api-realworld/results/gin-vs-flask/parity-report.v0.json": "954fe5ddb739a784",
     "docs/trust/selftest.json": "c7930a2bb5df5089",
-    "packs/react-web-to-expo/proof/README.md": "274e66537bcc0903",
+    "packs/react-web-to-expo/proof/README.md": "128765e7b6eb57b9",
     "packs/expo-to-swiftui/pack.yaml": "bea96c9c6244e943",
     "packs/expo-to-compose/pack.yaml": "c6d74a4727992f94",
-    "packs/react-web-to-expo/pack.yaml": "3702ca4c51a2ed3e",
+    "packs/react-web-to-expo/pack.yaml": "b85791ecf4b2a464",
     "brand/tech/allowlist.json": "80d514a18344bdab",
     "brand/posters/og-pages.json": "109c899305a57dc3"
   }
