@@ -50,4 +50,4 @@ This is a limit of the default thresholds, reported as found.
 ## Not measured
 
 Other Vue apps, Nuxt, scrolling below the first viewport, hover and focus, animations, behaviour after load (favourite, follow,
-comments, editing), other browsers or machines. Not in the proof ledger: web reports are not parity reports yet (see docs/proof-requirements.md), so the pack stays `experimental` by computation. Hosted run: see below once dispatched.
+comments, editing), other browsers or machines. Not in the proof ledger: web reports are not parity reports yet (see docs/proof-requirements.md), so the pack stays `experimental` by computation. Hosted run: [web-proof run 49664822533](https://github.com/farisbasha/rewrite-anything/actions/runs/49664822533) (ubuntu-latest, the Chrome on the image) reproduced the same table: 22 of 22 states pass structure and replica, `article` differs by 4 px at both sizes in strict mode, everything else 0 px. Fonts and the browser build differ from the Linux box, and the result did not move.
