@@ -1,6 +1,6 @@
 name: Android proof (hosted emulator)
 
-# Reproducible Android parity in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM
+# Reproducible Android parity in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM (scripts/android-emulator.sh, SDK only, no third-party action)
 # (fixed device profile, animations off), runs `rwa parity` with the Android driver and uploads the board and reports.
 # Results from this workflow are EMULATOR captures: keep them apart from physical-device captures (the report records the
 # runner, the emulator image and the device profile). Modelled on ios-proof.yml. Not a gate yet: continue-on-error.
@@ -78,20 +78,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      - name: Flutter SDK (pinned tag, cloned; no third-party action)
         if: ${{ inputs.flutter != false }}
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" --version
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
+            ~/.pub-cache
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-android-proof-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts') }}
-          restore-keys: gradle-android-proof-${{ runner.os }}-
-
+          key: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts') }}
+          restore-keys: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -152,8 +152,10 @@ jobs:
             [ -n "$CMD" ] && sh -c "$CMD"; fi
           true
 
+      - name: Boot the emulator (API ${{ env.API_LEVEL }}, ${{ env.EMU_PROFILE }}, ${{ env.EMU_ARCH }}, animations off)
+        run: bash scripts/android-emulator.sh
+
       - name: Run parity on the emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           SCREENS: ${{ inputs.screens }}
           NOISE_FLOOR: ${{ inputs.noise_floor && 'true' || 'false' }}
@@ -163,14 +165,7 @@ jobs:
           FROM: ${{ inputs.from_framework || 'react-native-expo' }}
           TO: ${{ inputs.to_framework || 'flutter' }}
           EMU_ENV: --env runner=ubuntu-latest --env emulator=api${{ env.API_LEVEL }}-${{ env.EMU_TARGET }}-${{ env.EMU_ARCH }} --env profile=${{ env.EMU_PROFILE }} --env appearance=${{ inputs.appearance || 'light' }}
-        with:
-          api-level: ${{ env.API_LEVEL }}
-          target: ${{ env.EMU_TARGET }}
-          arch: ${{ env.EMU_ARCH }}
-          profile: ${{ env.EMU_PROFILE }}
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: bash scripts/android-proof.sh
+        run: bash scripts/android-proof.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
