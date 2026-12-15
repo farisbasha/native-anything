@@ -14,7 +14,7 @@ Read [Limits](#limits-honestly) before you trust a green result.
 
 ## How a run works
 
-1. Import the corpus (Bruno, Postman v2.1, OpenAPI 3, or requests written in the config) and generate edge
+1. Import the corpus (Bruno, Postman v2.1, OpenAPI 3, or requests written in the config; for a Next.js app `rwa routes --requests` writes a starter list, see [assess-frameworks.md](assess-frameworks.md)) and generate edge
    probes from it.
 2. Run it on **OLD**, then **NEW**, then **OLD again** (the noise floor), each time starting from the side's
    `reset` command (a fresh database). Variables (ids, slugs, tokens) are captured from each side's own

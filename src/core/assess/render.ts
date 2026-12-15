@@ -33,6 +33,48 @@ export function cardModel(r: AssessReport): CardModel {
   else for (const e of c.extra.slice(0, 1)) stats.push({ value: String(e.count), label: e.label });
 
   const sections: CardModel['sections'] = [];
+  if (r.web && r.project.kind === 'next') {
+    const w = r.web.counts;
+    stats.splice(
+      0,
+      stats.length,
+      { value: String(w.pages), label: plural(w.pages, 'page', 'pages') },
+      { value: String(w.apiOperations), label: plural(w.apiOperations, 'API operation', 'API operations') },
+      { value: String(w.serverActions), label: plural(w.serverActions, 'server action', 'server actions') },
+    );
+  }
+  if (r.web) {
+    const pages = r.web.routes.filter((x) => x.kind === 'page');
+    const api = r.web.routes.filter((x) => x.kind === 'api');
+    const lines = [
+      ...pages.slice(0, 5).map((x) => `${x.route} (${x.rendering})`),
+      ...(pages.length > 5 ? [`+${pages.length - 5} more pages (rwa routes . or --json)`] : []),
+      ...api.slice(0, 5).map((x) => `${(x.methods ?? []).join(',')} ${x.route}`),
+      ...(api.length > 5 ? [`+${api.length - 5} more API routes`] : []),
+    ];
+    if (lines.length) sections.push({ heading: 'ROUTES', lines });
+    if (r.project.kind === 'next') {
+      const k = r.web.counts;
+      sections.push({
+        heading: 'BACKEND VS FRONT END',
+        lines: [
+          `Backend: ${r.web.split.backend.join('; ')}`,
+          `Front end: ${r.web.split.frontend.join('; ')}${
+            r.web.adapter.routers.includes('app')
+              ? `; ${k.clientComponents} client components, ${k.componentsWithoutDirective} without "use client"`
+              : ''
+          }`,
+        ],
+      });
+    }
+    sections.push({
+      heading: 'REWRITE PATHS (none proven on a real app yet)',
+      lines: r.web.paths.map(
+        (p) =>
+          `${p.title}: ${p.pack ? `pack ${p.pack.id} (${p.pack.status})` : 'no pack yet'}. Check with ${p.verify.split(' (')[0]}`,
+      ),
+    });
+  }
   if (r.risks.length) {
     const shown = r.risks.slice(0, 6).map((k) => `${k.package} [${k.effort}] -> ${k.equivalent}`);
     if (r.risks.length > 6) shown.push(`+${r.risks.length - 6} more (see --json or --md)`);
@@ -140,6 +182,34 @@ export function renderMarkdown(r: AssessReport): string {
       out.push(`| \`${cell(k.package)}\` | ${k.effort} | ${cell(k.equivalent)} | ${cell(k.note)} |`);
     out.push('');
   }
+  if (r.web) {
+    out.push('## Routes', '');
+    out.push(
+      `Found by static analysis of ${r.web.adapter.id}${r.web.adapter.version ? ` ${r.web.adapter.version}` : ''} (${r.web.adapter.routers.join(' + ') || 'no router'}). Full list with file:line: \`rwa routes . --json\`.`,
+      '',
+    );
+    out.push('| Kind | Route | Detail | Where |', '| --- | --- | --- | --- |');
+    for (const x of r.web.routes)
+      out.push(
+        `| ${x.kind} | \`${cell(x.route)}\` | ${x.kind === 'api' ? (x.methods ?? []).join(', ') : (x.rendering ?? '')} | \`${x.file}:${x.line}\` |`,
+      );
+    out.push('', '## Backend vs front end', '');
+    if (r.web.split.backend.length)
+      out.push('**Backend**', '', ...r.web.split.backend.map((s) => `- ${s}`), '');
+    out.push('**Front end**', '', ...r.web.split.frontend.map((s) => `- ${s}`), '');
+    out.push(
+      '## Rewrite paths',
+      '',
+      'No path below is proven on a real app yet: "proven" needs a committed, CI-reproduced parity report.',
+      '',
+    );
+    out.push('| Path | Side | Pack | Check with | Note |', '| --- | --- | --- | --- | --- |');
+    for (const p of r.web.paths)
+      out.push(
+        `| ${cell(p.title)} | ${p.side} | ${p.pack ? `${p.pack.id} (${p.pack.status})` : 'none yet'} | ${cell(p.verify)} | ${cell(p.note)} |`,
+      );
+    out.push('');
+  }
   out.push('## Rough effort', '');
   if (r.effort.length) {
     out.push('| Target | Size | Hours (rough) | Pack | Basis |', '| --- | --- | --- | --- | --- |');
@@ -147,7 +217,7 @@ export function renderMarkdown(r: AssessReport): string {
       out.push(
         `| ${cell(e.label)} | ${e.size} | ${e.hoursLow}-${e.hoursHigh} | ${e.pack ? `${e.pack.id} (${e.pack.status})` : 'none yet'} | ${cell(e.basis.join('; '))} |`,
       );
-    out.push('', r.effortNote, '');
+    out.push('', r.effortNote, ...(r.web ? ['', r.web.effortNote] : []), '');
   } else out.push('No estimate for this stack yet (detection and counts only).', '');
   out.push('## Packs for this source', '');
   if (r.packs.length)

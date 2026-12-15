@@ -8,7 +8,8 @@ experimental and not in the npm package).
 ## Layout
 
 - `src/cli.ts`: command-line entry (`rewrite-anything`, `rwa`, `nativeany`).
-- `src/core/assess/`: `rwa assess` (detect.ts manifests, assess.ts counts + effort model, render.ts card/md/svg).
+- `src/core/frameworks/`: `FrameworkAdapter` interface (types.ts), adapters (`nextjs.ts`, `react-web.ts`), shared scanners (common.ts), `rwa routes` exports (export.ts). Static only. Guide: docs/assess-frameworks.md.
+- `src/core/assess/`: `rwa assess` (detect.ts manifests, assess.ts counts + effort model, web.ts Next/React web section, render.ts card/md/svg).
 - `src/core/`: engine-neutral parts. `config.ts` (loads `rewrite-anything.config.json` or the
   legacy `nativeany.config.json`), `scoring.ts` (thresholds + verdict), `records.ts` (run
   records on disk), `report/` (HTML board, GIF, parity report v0 adapter), `schema/` (parity

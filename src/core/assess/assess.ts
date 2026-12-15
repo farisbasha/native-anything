@@ -4,6 +4,7 @@ import path from 'node:path';
 import { scanProject } from '../../modes/app/profiles/rn-expo/inventory/scan.js';
 import { loadPackIndex, type PackIndexEntry, REPO_URL } from '../packs/catalog.js';
 import { detectProject, readJson, readText, SKIP_DIRS, type SourceKind } from './detect.js';
+import { assessWebProject } from './web.js';
 
 const REQUEST_URL = REPO_URL.replace('https://', '') + '/issues/new/choose';
 export const ASSESS_SCHEMA = 'rewrite-anything/assess@0';
@@ -28,6 +29,54 @@ export interface EffortEstimate {
   pack?: { id: string; status: string };
 }
 
+export interface RewritePath {
+  id: string;
+  title: string;
+  side: 'backend' | 'frontend';
+  to: string;
+  /** The rwa command that checks the result. */
+  verify: string;
+  pack: { id: string; status: string; shipped: boolean } | null;
+  /** True only when a committed, CI-reproduced parity report exists for this pair. Nothing for web yet. */
+  proven: boolean;
+  note: string;
+}
+
+/** Extra section for Next.js and React web projects (from the `rwa routes` discovery). */
+export interface WebSection {
+  adapter: { id: string; version?: string; routers: string[]; bundler?: string };
+  counts: {
+    pages: number;
+    apiRoutes: number;
+    apiOperations: number;
+    serverActions: number;
+    middleware: number;
+    serverPages: number;
+    clientPages: number;
+    clientComponents: number;
+    componentsWithoutDirective: number;
+  };
+  routes: {
+    kind: 'page' | 'api';
+    route: string;
+    rendering?: string;
+    methods?: string[];
+    file: string;
+    line: number;
+  }[];
+  split: { backend: string[]; frontend: string[] };
+  paths: RewritePath[];
+  capabilities: {
+    dataLayer: string[];
+    auth: string[];
+    edgeRuntimeFiles: number;
+    uploads: number;
+    envVars: number;
+    caching: string[];
+  };
+  effortNote: string;
+}
+
 export interface AssessReport {
   schema: typeof ASSESS_SCHEMA;
   project: {
@@ -48,6 +97,8 @@ export interface AssessReport {
     nativeModules?: number;
     extra: { label: string; count: number }[];
   };
+  /** Only for Next.js and React web projects. */
+  web?: WebSection;
   risks: Risk[];
   effort: EffortEstimate[];
   effortNote: string;
@@ -125,7 +176,7 @@ function sizeOf(hours: number): EffortEstimate['size'] {
   return hours < 40 ? 'S' : hours < 120 ? 'M' : hours < 300 ? 'L' : 'XL';
 }
 
-function estimate(
+export function estimate(
   target: string,
   label: string,
   hours: number,
@@ -145,29 +196,12 @@ function estimate(
   };
 }
 
-// web-only packages and what replaces them in React Native / Expo (used for the web -> Expo estimate)
-const WEB_ONLY: [RegExp, string][] = [
-  [/^react-dom$/, 'drop (react-native renders instead)'],
-  [/^react-router(-dom)?$/, 'expo-router'],
-  [/^next$/, 'expo-router'],
-  [/^(tailwindcss|@tailwindcss\/.*)$/, 'nativewind'],
-  [/^styled-components$/, 'styled-components/native'],
-  [/^framer-motion$/, 'react-native-reanimated'],
-  [/^@(mui|material-ui)\/.*$/, 'react-native-paper'],
-  [/^(antd|@chakra-ui\/.*|@radix-ui\/.*|bootstrap|react-bootstrap)$/, 'rebuild with React Native components'],
-  [/^(recharts|chart\.js|react-chartjs-2|d3)$/, 'react-native-svg + victory-native'],
-  [/^(react-helmet|react-helmet-async)$/, 'drop (no document head)'],
-  [
-    /^(react-hook-form|zustand|redux|@reduxjs\/toolkit|axios|@tanstack\/react-query|zod|date-fns)$/,
-    'works as is',
-  ],
-];
-
 // -------------------------------------------------------------------------------------------
 // per-kind assessment
 // -------------------------------------------------------------------------------------------
 
 interface Partial_ {
+  web?: WebSection;
   counts: AssessReport['counts'];
   risks: Risk[];
   effort: EffortEstimate[];
@@ -242,69 +276,10 @@ function assessRn(abs: string, packs: PackIndexEntry[]): Partial_ {
   };
 }
 
-function assessWeb(abs: string, kind: SourceKind, packs: PackIndexEntry[]): Partial_ {
-  const files = walk(abs, ['.tsx', '.jsx', '.ts', '.js', '.mjs']);
-  const notes: string[] = [];
-  let units = files.filter((f) => /(^|\/)app\/(?:.*\/)?page\.(t|j)sx?$/.test(f)).length;
-  if (kind === 'next') {
-    units += files.filter(
-      (f) => /(^|\/)pages\//.test(f) && !/(^|\/)pages\/(api\/|_)/.test(f) && /\.(t|j)sx?$/.test(f),
-    ).length;
-  }
-  const routers = files.filter((f) => {
-    const t = readText(path.join(abs, f), 400_000);
-    return !!t && /react-router|createBrowserRouter|createRoutesFromElements/.test(t);
-  });
-  if (units === 0 && routers.length) {
-    units = countMatches(abs, routers, /<Route\b/g);
-    if (units === 0) units = countMatches(abs, routers, /\bpath:\s*['"`]/g);
-  }
-  if (units === 0)
-    notes.push('No router found (no Next.js pages, no react-router): counted as 0 routes, maybe one page.');
-  const deps = depsOf(abs);
-  const webOnly = Object.keys(deps)
-    .map((n) => ({ n, hit: WEB_ONLY.find(([re]) => re.test(n)) }))
-    .filter((x): x is { n: string; hit: [RegExp, string] } => !!x.hit);
-  const risks: Risk[] = webOnly
-    .filter((x) => !/works as is|^drop/.test(x.hit[1]))
-    .map((x) => ({
-      package: x.n,
-      effort: 'medium' as const,
-      equivalent: x.hit[1],
-      note: 'Web-only package: replace it, do not copy it.',
-      usedBy: 0,
-    }));
-  const hours = units * 4 + risks.length * 3 + 16;
-  const basis = [
-    `${units} routes x 4 h: ${units * 4} h`,
-    `${risks.length} web-only packages x 3 h: ${risks.length * 3} h`,
-    'app shell: 16 h',
-  ];
-  return {
-    counts: {
-      unit: 'routes',
-      units,
-      approximate: true,
-      dependencies: runtimeDeps(abs),
-      extra: [{ label: 'web-only packages', count: webOnly.length }],
-    },
-    risks,
-    effort: [
-      estimate(
-        'react-native-expo',
-        'React Native / Expo',
-        hours,
-        [...basis, 'logic and state carry over; UI is rebuilt'],
-        packs,
-        'react-web-to-expo',
-      ),
-    ],
-    notes,
-    steps: [
-      'List every route and the data each one loads before you start',
-      'Check PACKS.md for a web-to-Expo pack, or request one',
-    ],
-  };
+function assessWeb(abs: string, kind: 'next' | 'react-web', packs: PackIndexEntry[]): Partial_ {
+  const r = assessWebProject(abs, kind, packs, depsOf(abs), estimate);
+  r.counts.dependencies = runtimeDeps(abs);
+  return r;
 }
 
 function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
@@ -437,7 +412,12 @@ export function assess(root: string): AssessReport {
   else part = assessBackendOrOther(proj, k);
 
   const packs = index
-    .filter((p) => detection.frameworkId && p.from.framework === detection.frameworkId)
+    .filter(
+      (p) =>
+        detection.frameworkId &&
+        (p.from.framework === detection.frameworkId ||
+          (k === 'next' && (p.from.framework === 'nextjs' || p.from.framework === 'next'))),
+    )
     .map((p) => ({
       id: p.id,
       title: p.title,
@@ -460,6 +440,7 @@ export function assess(root: string): AssessReport {
       alsoFound: others.map((o) => `${o.dir} (${o.label})`),
     },
     counts: part.counts,
+    ...(part.web ? { web: part.web } : {}),
     risks: part.risks,
     effort: part.effort,
     effortNote: EFFORT_NOTE,

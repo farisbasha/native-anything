@@ -97,7 +97,7 @@ describe('assess: counts and estimates', () => {
     const r = assess(fx('react-web'));
     assert.equal(r.counts.unit, 'routes');
     assert.equal(r.counts.units, 3);
-    assert.equal(r.counts.approximate, true);
+    assert.equal(r.counts.approximate, false); // read from the router, not guessed
     assert.deepEqual(r.risks.map((k) => k.package).sort(), [
       'framer-motion',
       'react-router-dom',
@@ -231,7 +231,8 @@ describe('assess: output', () => {
   });
 
   it('card model uses ~ for approximate counts', () => {
-    assert.equal(cardModel(assess(fx('react-web'))).stats[0].value, '~3');
+    assert.equal(cardModel(assess(fx('react-web'))).stats[0].value, '3');
+    assert.equal(cardModel(assess(fx('react-web-no-router'))).stats[0].value, '~2');
     assert.equal(cardModel(assess(fx('expo-risky'))).stats[0].value, '2');
   });
 });

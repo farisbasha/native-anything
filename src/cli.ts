@@ -8,6 +8,12 @@ import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from './core/
 import { badgeCommand, ciCommand } from './core/ci/cmd.js';
 import { loadConfig, screenByName } from './core/config.js';
 import { docsCommand } from './core/docs/check.js';
+import {
+  discoverRoutes,
+  discoveryToOpenApi,
+  discoveryToRequests,
+  renderDiscovery,
+} from './core/frameworks/index.js';
 import { newCommand, packCommand } from './core/packs/commands.js';
 import { posterCommand } from './core/poster/commands.js';
 import { writeBothBoard } from './core/report/both.js';
@@ -58,6 +64,9 @@ App mode today: React Native / Expo to SwiftUI, one verified screen at a time (p
 Usage
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
+  rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
+                                          pages, API routes (per verb), server actions, middleware, data layer, auth
+                                          for Next.js and React web apps; --openapi / --requests feed the API corpus
   rwa doctor [--device <name|udid>]       check Xcode, simulator, Maestro, ffmpeg
              [--platform android]               Android: adb and a connected device
   rwa inventory [dir] [--out <dir>]       routes, deep links, native modules, port order
@@ -134,6 +143,10 @@ async function main(argv: string[]): Promise<number> {
       from: { type: 'string' },
       to: { type: 'string' },
       init: { type: 'boolean' },
+      routes: { type: 'boolean' },
+      openapi: { type: 'boolean' },
+      requests: { type: 'boolean' },
+      framework: { type: 'string' },
       build: { type: 'boolean' },
       'no-build': { type: 'boolean' },
       frames: { type: 'boolean' },
@@ -199,6 +212,29 @@ async function main(argv: string[]): Promise<number> {
       if (values.json) console.log(JSON.stringify(report, null, 2));
       else if (values.md) process.stdout.write(renderAssessMd(report));
       else process.stdout.write(renderCard(report));
+      return 0;
+    }
+
+    case 'routes': {
+      const dir = path.resolve(rest[0] ?? '.');
+      const d = discoverRoutes(dir, values.framework);
+      if (!d) {
+        console.error(
+          c.red(
+            'No supported framework found (Next.js, React web). Point at the project folder, or pass --framework <id>.',
+          ),
+        );
+        return 1;
+      }
+      if (values.openapi)
+        console.log(JSON.stringify(discoveryToOpenApi(d, values.title ?? path.basename(dir)), null, 2));
+      else if (values.requests) {
+        const r = discoveryToRequests(d);
+        console.log(JSON.stringify(r.entry, null, 2));
+        if (r.vars.length) console.error(`define these variables under "chain.vars": ${r.vars.join(', ')}`);
+        for (const s of r.skipped) console.error(`skipped ${s}`);
+      } else if (values.json) console.log(JSON.stringify(d, null, 2));
+      else process.stdout.write(renderDiscovery(d));
       return 0;
     }
 

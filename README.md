@@ -279,6 +279,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
   [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
 - [Use it with your agent](docs/agents.md): MCP tools, `rwa init`, per-agent setup, the checks
 - [Web to Expo: what is proven and how to run it](docs/web-to-expo.md)
+- [Next.js and React web discovery: `rwa routes`, `rwa assess`, how to add a framework](docs/assess-frameworks.md)
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)
 - [How the judge is tested](docs/trust.md): catch rate, noise floor, waiver audit, limits

@@ -38,6 +38,7 @@ Three kinds of contribution, from easiest to hardest:
 | --- | --- | --- | --- |
 | **Pack** | Knowledge for one pair (from, to): mappings, checklists, a skill for agents. Data only. | `packs/<from>-to-<to>/` | Light: read every file, run `rwa pack check`. |
 | **Profile** | How the engine builds, runs and reads one framework. Code. | `src/modes/<mode>/profiles/<framework>/` | Full code review and tests. |
+| **Framework adapter** | How `rwa assess` / `rwa routes` read one web framework (routes, APIs, server code). Read-only code. | `src/core/frameworks/<id>.ts` | Full code review; conformance tests run for you. Guide: [docs/assess-frameworks.md](docs/assess-frameworks.md). |
 | **Driver** | How the engine drives one platform (simulator, emulator, HTTP). Code. | `src/modes/<mode>/drivers/<platform>/` | Full code review and tests. |
 
 Most new migrations need only a pack. Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md)
@@ -74,6 +75,7 @@ listed in [PACKS.md](PACKS.md).
 | `packs/` | Community packs. `packs/expo-to-swiftui/` is the gold pack to copy. |
 | `templates/` | What `rwa new pack` and `rwa new profile` copy. |
 | `docs/packs/` | Pack style guide and the step-by-step guide. |
+| `src/core/frameworks/` | Framework adapters: static route discovery for `rwa routes` and `rwa assess` (Next.js, React web). How to add one: [docs/assess-frameworks.md](docs/assess-frameworks.md). |
 | `PACKS.md` | Short page about packs. The catalog itself is generated (`rwa pack catalog`), never committed. |
 | `examples/streakly-swiftui/` | Sample port with its parity results. |
 | `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |
