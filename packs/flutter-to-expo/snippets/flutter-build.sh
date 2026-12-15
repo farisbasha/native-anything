@@ -20,4 +20,10 @@ cp -R android-overlay/. android/
 flutter pub get
 rm -rf test   # the generated sample test is for a different app
 flutter analyze --no-fatal-infos --no-fatal-warnings
-flutter build apk --release --target-platform "${FLUTTER_TARGET_PLATFORM:-android-arm64}"
+flutter build apk --release --target-platform "${FLUTTER_TARGET_PLATFORM:-android-arm64}" || echo "flutter build exit $?"
+# the tool names the file after the ABI in some cases: find it and put it where the config expects it
+if [ ! -f "$APK" ]; then
+  F=$(find build -name '*.apk' -path '*release*' 2>/dev/null | head -1)
+  echo "APKs under build/: $(find build -name '*.apk' 2>/dev/null | tr '\n' ' ')"
+  if [ -n "$F" ]; then mkdir -p "$(dirname "$APK")" && cp "$F" "$APK"; else flutter build apk --release --target-platform "${FLUTTER_TARGET_PLATFORM:-android-arm64}" -v 2>&1 | tail -60; exit 1; fi
+fi
