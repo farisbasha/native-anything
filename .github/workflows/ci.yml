@@ -26,6 +26,10 @@ jobs:
         run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
       - name: Judge self-test (planted defects on recorded captures; committed result must be current)
         run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 60
+      - name: Validate the committed API-mode reports (schema v0)
+        run: |
+          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
+          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
       - name: Check every pack in packs/
         run: node dist/src/cli.js pack check --all
       - name: PACKS.md is up to date

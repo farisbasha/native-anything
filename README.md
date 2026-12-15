@@ -54,6 +54,20 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
 `rwa parity` says **PASS**.
 
+## API mode (alpha)
+
+`rwa parity api` replays one corpus (Bruno, Postman, OpenAPI or your own requests, plus generated edge probes)
+against your OLD and NEW backends, each from a clean reset, and reports what differs in **responses, database
+state, outbound side effects and access** (who may call what), with a fix hint per finding in a report an agent
+can loop on. Response diffing alone is not new (Diffy, Keploy, GoReplay); the DB-state diff through a logical
+mapping, the side-effect sinks and the agent-loop report are the point. OLD is run twice to measure a noise floor.
+
+Proven so far: three MIT RealWorld backends (Gin, Express, Flask) in Docker, two pairs, see
+[examples/api-realworld](examples/api-realworld) (it found Gin's soft-deleted rows behind identical `204`s, invalid
+users stored by Express and Flask, Flask leaking emails, Express 500s). Not proven: other stacks, MySQL against a
+real server, side-effect capture against a real app (unit-tested only). Details and limits:
+[docs/api-mode.md](docs/api-mode.md).
+
 ## Roadmap (honest)
 
 | Area | Status |
