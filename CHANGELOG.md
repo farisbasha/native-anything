@@ -50,7 +50,11 @@
   screenshots, and a flat element tree (role, accessible name, text, frame, colours, font size). Deterministic
   mode freezes the clock, seeds `Math.random`, fixes the time zone and turns animations off.
   `rwa web capture <url|dir> --flow <flow.json>` writes one screenshot and one element tree per state.
-  Experimental: the structural comparison of a web original against a native port is not shipped yet.
+- Structural comparator (`src/modes/app/structural`) and `rwa web compare <original-dir> <port-dir>`: matches
+  texts and controls by content and reading order, judges position by edge, size, control roles and sampled
+  colours, with findings that carry fix hints. Tolerances start at a platform floor; `--noise` runs can only widen
+  them. The Android tree comes from a pure `uiautomator` XML adapter. Unit tests include a seeded-defect table and
+  an XML fixture. Experimental; measured on one sample only (see docs/web-to-expo.md once the gate PR lands).
 
 ## 0.2.0-alpha.2 (2026-12-16)
 
