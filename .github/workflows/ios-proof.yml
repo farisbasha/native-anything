@@ -1,0 +1,122 @@
+name: iOS proof (hosted macOS)
+
+# Task 6: does the Streakly proof reproduce on a hosted macOS runner?
+# Builds the original (Expo, Release) and the SwiftUI port, boots a simulator, runs `rwa parity --all` and compares the
+# verdicts with the committed report. Not yet a gate: continue-on-error until the result is understood.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label
+        default: macos-26
+        type: choice
+        options: [macos-26, macos-26-intel]
+  pull_request:
+    paths:
+      - '.github/workflows/ios-proof.yml'
+      - 'examples/streakly-swiftui/**'
+      - 'packs/expo-to-swiftui/**'
+      - 'src/modes/app/drivers/ios/**'
+      - 'scripts/compare-reports.mjs'
+
+env:
+  STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+  NATIVEANY_DEVICE: 'NA CI iPhone 16'
+
+jobs:
+  reproduce:
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 120
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+
+      - name: Toolchain
+        run: |
+          uname -m; sw_vers; xcodebuild -version; java -version 2>&1 | head -1
+          xcrun simctl list runtimes | grep -i ios || true
+
+      - name: Create the simulator (iPhone 16, newest iOS runtime)
+        id: sim
+        run: |
+          RT=$(xcrun simctl list runtimes -j | node -e 'const r=JSON.parse(require("fs").readFileSync(0,"utf8")).runtimes.filter(x=>x.isAvailable&&x.platform==="iOS").sort((a,b)=>a.version.localeCompare(b.version,undefined,{numeric:true}));console.log(r.at(-1).identifier+" "+r.at(-1).version)')
+          echo "runtime: $RT"
+          UDID=$(xcrun simctl create "$NATIVEANY_DEVICE" com.apple.CoreSimulator.SimDeviceType.iPhone-16 "${RT%% *}")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "ios=${RT##* }" >> "$GITHUB_OUTPUT"
+
+      - name: Maestro (element frames)
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Streakly at the pinned commit
+        run: |
+          git clone --quiet https://github.com/TanturliMatteo/streakly "$RUNNER_TEMP/streakly"
+          git -C "$RUNNER_TEMP/streakly" checkout --quiet "$STREAKLY_SHA"
+          cd "$RUNNER_TEMP/streakly"
+          node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.nativeanything.gate.streakly"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+          echo "STREAKLY_DIR=$PWD" >> "$GITHUB_ENV"
+          echo "STREAKLY_DERIVED_DATA=$RUNNER_TEMP/streakly-dd" >> "$GITHUB_ENV"
+          echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
+
+      - name: Cache the built original (Release .app)
+        id: appcache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/streakly-app
+          key: streakly-app-${{ env.STREAKLY_SHA }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/ios-proof.yml') }}-${{ steps.sim.outputs.ios }}
+
+      - name: Build the original (expo prebuild, pods, xcodebuild Release) and capture it
+        if: steps.appcache.outputs.cache-hit != 'true'
+        run: |
+          cd "$STREAKLY_DIR" && npm ci && npx expo prebuild -p ios --no-install && (cd ios && pod install)
+          cd "$GITHUB_WORKSPACE/examples/streakly-swiftui"
+          node ../../dist/src/cli.js capture --build --config nativeany.config.json
+          mkdir -p "$RUNNER_TEMP/streakly-app"
+          cp -R "$STREAKLY_DERIVED_DATA/Build/Products/Release-iphonesimulator/Streakly.app" "$RUNNER_TEMP/streakly-app/"
+
+      - name: Capture the original from the cached build
+        if: steps.appcache.outputs.cache-hit == 'true'
+        run: |
+          cd examples/streakly-swiftui
+          STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app" node ../../dist/src/cli.js capture --config nativeany.config.json
+
+      - name: Parity (builds the SwiftUI port, compares all five screens)
+        id: parity
+        run: |
+          cd examples/streakly-swiftui
+          export STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app"
+          node ../../dist/src/cli.js parity --all --config nativeany.config.json || echo "parity exit $? (differences are reported below)"
+          node ../../dist/src/cli.js report --no-gif --config nativeany.config.json
+          node ../../dist/src/cli.js report convert "$REWRITE_ANYTHING_OUT_DIR/report/board.json" --config nativeany.config.json \
+            --from react-native-expo --to swiftui --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
+            --env "xcode=$(xcodebuild -version | head -1)" --out "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json"
+
+      - name: Do the verdicts reproduce?
+        run: |
+          node scripts/compare-reports.mjs examples/streakly-swiftui/parity/parity-report.v0.json \
+            "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" \
+            --out "$REWRITE_ANYTHING_OUT_DIR/reproduction.json" --md "$REWRITE_ANYTHING_OUT_DIR/reproduction.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit_code=${PIPESTATUS[0]}
+          echo "compare exit $exit_code"
+          exit $exit_code
+
+      - name: Upload the board and the reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-proof-board
+          path: |
+            ${{ runner.temp }}/rwa-out/report
+            ${{ runner.temp }}/rwa-out/reproduction.*
+          if-no-files-found: warn
+
+      - name: Shut the simulator down
+        if: always()
+        run: xcrun simctl shutdown all || true

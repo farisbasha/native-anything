@@ -80,7 +80,7 @@ export async function buildOriginal(cfg: NativeAnyConfig, jobs = 4): Promise<Bui
     '-jobs',
     String(jobs),
     'ONLY_ACTIVE_ARCH=YES',
-    'ARCHS=arm64',
+    `ARCHS=${process.arch === 'x64' ? 'x86_64' : 'arm64'}`,
     'CODE_SIGNING_ALLOWED=NO',
     'COMPILER_INDEX_STORE_ENABLE=NO',
     'build',
