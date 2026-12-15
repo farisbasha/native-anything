@@ -19,6 +19,8 @@ export interface FixtureOptions {
     leakEmail: boolean;
     /** slug scheme differs */
     slug: boolean;
+    /** adds a random field to the login response (nondeterminism) */
+    noise: boolean;
   }>;
 }
 
@@ -59,12 +61,21 @@ export async function startFixtureApp(o: FixtureOptions): Promise<FixtureApp> {
       raw += c;
     });
     req.on('end', () => {
+      try {
+        handle(req, res, raw);
+      } catch (e) {
+        json(res, 500, { message: String(e) });
+      }
+    });
+  });
+  const handle = (req: http.IncomingMessage, res: http.ServerResponse, raw: string) => {
+    {
       const url = new URL(req.url ?? '/', 'http://x');
       const p = url.pathname;
       // biome-ignore lint/suspicious/noExplicitAny: loosely typed request body of a test fixture
       let body: Record<string, any> = {};
       try {
-        body = raw ? JSON.parse(raw) : {};
+        body = (raw ? JSON.parse(raw) : {}) ?? {};
       } catch {
         return json(res, 400, { errors: { body: ['bad json'] } });
       }
@@ -99,7 +110,9 @@ export async function startFixtureApp(o: FixtureOptions): Promise<FixtureApp> {
       if (p === '/api/users/login' && req.method === 'POST') {
         const u = app.users.find((x) => x.email === body.user?.email && x.password === body.user?.password);
         if (!u) return json(res, d.loginStatus ? 422 : 401, { errors: { credentials: ['invalid'] } });
-        return json(res, 200, { user: { id: u.id, username: u.username, token: u.token } });
+        return json(res, 200, {
+          user: { id: u.id, username: u.username, token: u.token, ...(d.noise ? { trace: rand() } : {}) },
+        });
       }
       if (p === '/api/user' && req.method === 'PUT') {
         if (!me) return json(res, 401, { errors: { token: ['missing'] } });
@@ -160,8 +173,8 @@ export async function startFixtureApp(o: FixtureOptions): Promise<FixtureApp> {
         return json(res, 200, { users: app.users.map((u) => ({ username: u.username })) });
       }
       json(res, 404, { errors: { route: ['not found'] } });
-    });
-  });
+    }
+  };
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return Object.assign(app, {
