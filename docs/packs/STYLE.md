@@ -61,7 +61,7 @@ A mapping says: when the source looks like this, write the target like that, and
 - Put the licence in `pack.yaml` (`examples.licence`, `examples.source`) and in `examples/LICENSE.md`.
 - No copyleft samples (GPL, AGPL, LGPL, MPL, CC BY-SA, CC BY-NC). The checker fails them.
 - Read the licence of fonts, images and brand terms separately. Leave out what you may not copy.
-- No third-party logos. Poster art comes from the project brand kit.
+- Third-party logos only through the allow-list in `brand/tech/allowlist.json` (see [TRADEMARKS.md](../../TRADEMARKS.md)); the default is the name as text. Poster art comes from the project brand kit.
 
 ## Status
 
