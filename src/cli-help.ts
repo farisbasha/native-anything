@@ -33,6 +33,13 @@ ${BENCH_HELP}
   rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>] [--docs a.md,b.md]
                                           plant ~27 defects in recorded captures, report the judge's catch rate
                                           (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
+  rwa a11y [dir] [--config f] [--report <parity-report>] [--out <dir>] [--json]
+                                          compare accessibility trees of original and port (labels, hints, states, tree
+                                          order, hit targets, contrast); findings with fix hints; --report adds the
+                                          optional a11y block; exit 2 when a screen has a regression
+  rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
+                                          plant defects in recorded inputs of each comparator (a11y, ...), report its
+                                          catch and false-alarm rate; --compare checks the committed tables; exit 2 on drift
   rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]
                                           list every waiver, mask, offset and tolerance the proof relies on;
                                           exit 1 when one has no (or a placeholder) justification

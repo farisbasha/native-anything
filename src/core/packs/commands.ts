@@ -5,7 +5,7 @@ import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
-import { scaffoldPack, scaffoldProfile } from './scaffold.js';
+import { scaffoldComparator, scaffoldPack, scaffoldProfile } from './scaffold.js';
 
 export interface PackFlags {
   out?: string;
@@ -127,8 +127,20 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log('\nNext: fill every TODO(profile) and read the README in the new folder.');
     return 0;
   }
+  if (kind === 'comparator' && name) {
+    const r = scaffoldComparator({ id: name, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      '\nNext: fill every TODO(comparator), add one line to src/modes/app/comparators/registry.ts, then follow the README in the new folder.',
+    );
+    console.log('Guide: docs/contributing/comparator.md');
+    return 0;
+  }
   throw new Error(
-    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new profile <framework> [--mode app|api]',
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>',
   );
 }
 

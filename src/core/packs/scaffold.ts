@@ -157,3 +157,41 @@ export function scaffoldProfile(o: ScaffoldProfileOptions): ScaffoldResult {
     files: [...files.keys()].map((k) => path.relative(root, path.join(dir, k)).split(path.sep).join('/')),
   };
 }
+
+export interface ScaffoldComparatorOptions {
+  id: string;
+  /** Repository root (needs src/modes). Default: the current folder. */
+  root?: string;
+  cwd?: string;
+}
+
+const camelCase = (slug: string) => pascalCase(slug).replace(/^./, (c) => c.toLowerCase());
+
+/** Files a new comparator would get: `src/modes/app/<id>/` plus its test in `test/`. */
+export function renderComparator(o: ScaffoldComparatorOptions): { id: string; files: Map<string, string> } {
+  const id = o.id.trim().toLowerCase();
+  if (!FRAMEWORK_RE.test(id))
+    throw new Error(`comparator id "${o.id}" may only use lower-case letters, digits and single hyphens`);
+  const vars = { id, pascal: pascalCase(id), camel: camelCase(id), title: titleCase(id) };
+  const files = renderLayers([path.join(templatesDir(), 'comparator')], vars);
+  const test = files.get('comparator.test.ts');
+  files.delete('comparator.test.ts');
+  if (test) files.set(`../../../../test/comparator-${id}.test.ts`, test);
+  return { id, files };
+}
+
+export function scaffoldComparator(o: ScaffoldComparatorOptions): ScaffoldResult {
+  const { id, files } = renderComparator(o);
+  const root = path.resolve(o.cwd ?? process.cwd(), o.root ?? '.');
+  if (!fs.existsSync(path.join(root, 'src', 'modes')))
+    throw new Error(
+      `${root} does not look like the rewrite-anything repository (no src/modes): run this from its root`,
+    );
+  const dir = path.join(root, 'src', 'modes', 'app', id);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists`);
+  writeAll(dir, files);
+  return {
+    dir,
+    files: [...files.keys()].map((k) => path.relative(root, path.join(dir, k)).split(path.sep).join('/')),
+  };
+}

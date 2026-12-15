@@ -58,6 +58,11 @@ export interface TreeItem {
   style?: ItemStyle;
   /** Native widget class or DOM tag, for fix hints only. */
   kind?: string;
+  /** Accessibility hint (iOS `accessibilityHint`, web `aria-description`). Only the a11y comparator reads it. */
+  hint?: string;
+  /** Selected / checked state when the source reports it. Only the a11y comparator reads it. */
+  selected?: boolean;
+  checked?: boolean;
 }
 
 export interface ElementTree {
@@ -75,6 +80,16 @@ export interface ElementTree {
    * What this source can observe. Absent = everything. The comparator skips a check when either
    * side cannot observe it: uiautomator, for example, cannot see painted boxes or font sizes.
    */
-  capabilities?: { boxes?: boolean; headings?: boolean; textStyle?: boolean };
+  capabilities?: {
+    boxes?: boolean;
+    headings?: boolean;
+    textStyle?: boolean;
+    /** false = `role` is a placeholder (the Maestro iOS hierarchy has no roles or traits). */
+    roles?: boolean;
+    /** false = `interactive` is unknown (no clickable flag), so hit-target checks are skipped. */
+    interactivity?: boolean;
+    /** false = the source cannot report hints. */
+    hints?: boolean;
+  };
   meta?: Record<string, unknown>;
 }

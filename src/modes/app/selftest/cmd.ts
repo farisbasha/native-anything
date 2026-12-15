@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { conformanceRun } from '../../../commands/conformance.js';
 import { c, info } from '../../../core/util/log.js';
 import { loadFixture } from './fixture.js';
 import { applyBlocks, renderMarkdown, renderSvg, runSelftest, type SelftestResult } from './selftest.js';
@@ -93,6 +93,16 @@ export function selftestCommand(o: SelftestOptions): number {
         `${f} has stale trust numbers: run \`rwa selftest --out docs/trust --docs ${o.docs}\` and commit`,
       );
   }
+  // The other comparators (accessibility, ...) are measured on the same fixture: their own catch and false-alarm rates.
+  const comparatorStatus =
+    o.json || o.md
+      ? 0
+      : conformanceRun({
+          fixture: o.fixture,
+          outDir: o.out,
+          committedDir: o.check ? path.dirname(path.resolve(o.check)) : undefined,
+          brief: true,
+        });
   for (const p of problems) info(c.red(`selftest: ${p}`));
-  return problems.length ? 2 : 0;
+  return problems.length || comparatorStatus ? 2 : 0;
 }

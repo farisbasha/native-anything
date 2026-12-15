@@ -1,0 +1,823 @@
+{
+  "schema": "rewrite-anything/comparator-conformance@0",
+  "kitVersion": 1,
+  "comparator": {
+    "id": "a11y",
+    "description": "Accessibility trees of original and port: labels, roles, hints, states, tree order, hit targets and text contrast; findings with fix hints. Never changes the replica verdict."
+  },
+  "clean": [
+    {
+      "input": "ios-edit",
+      "verdict": "pass",
+      "errors": []
+    },
+    {
+      "input": "ios-habit",
+      "verdict": "pass",
+      "errors": []
+    },
+    {
+      "input": "ios-new",
+      "verdict": "pass",
+      "errors": []
+    },
+    {
+      "input": "ios-settings",
+      "verdict": "pass",
+      "errors": []
+    },
+    {
+      "input": "ios-today",
+      "verdict": "pass",
+      "errors": []
+    },
+    {
+      "input": "android-sample",
+      "verdict": "pass",
+      "errors": []
+    }
+  ],
+  "planted": [
+    {
+      "id": "label-dropped",
+      "title": "Accessible label missing (pixels identical)",
+      "magnitude": "one named element removed from the port tree",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "label \"COLOR\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "label \"Off\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-new",
+          "detail": "label \"Color #5B5BD6\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "label \"Dark\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-today",
+          "detail": "label \"New habit\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "android-sample",
+          "detail": "label \"Drink water & stretch\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "label-wrong",
+      "title": "Accessible label says something else",
+      "magnitude": "one label replaced by \"Item\"",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "label \"COLOR\"",
+          "verdict": "fail",
+          "fired": [
+            "label-missing"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "label \"Off\"",
+          "verdict": "fail",
+          "fired": [
+            "label-changed"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-new",
+          "detail": "label \"Color #5B5BD6\"",
+          "verdict": "fail",
+          "fired": [
+            "label-changed"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "label \"Dark\"",
+          "verdict": "fail",
+          "fired": [
+            "label-changed"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-today",
+          "detail": "label \"New habit\"",
+          "verdict": "fail",
+          "fired": [
+            "label-changed"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "android-sample",
+          "detail": "label \"Drink water & stretch\"",
+          "verdict": "fail",
+          "fired": [
+            "label-changed"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "label-cleared-control",
+      "title": "Interactive control without a name",
+      "magnitude": "the name of one control emptied",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-edit",
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today"
+      ],
+      "trials": [
+        {
+          "input": "android-sample",
+          "detail": "control \"Drink water & stretch\"",
+          "verdict": "fail",
+          "fired": [
+            "label-changed",
+            "unlabeled-control"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "hint-dropped",
+      "title": "Accessibility hint missing",
+      "magnitude": "one hint removed from the port tree",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today",
+        "android-sample"
+      ],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "hint of \"Drink water\"",
+          "verdict": "fail",
+          "fired": [
+            "hint-missing"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "state-dropped",
+      "title": "Selected / checked / disabled state not exposed",
+      "magnitude": "one state flag cleared in the port tree",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-edit",
+        "ios-new",
+        "ios-today",
+        "android-sample"
+      ],
+      "trials": [
+        {
+          "input": "ios-habit",
+          "detail": "state of \"Next month\"",
+          "verdict": "fail",
+          "fired": [
+            "state-mismatch"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "state of \"1\"",
+          "verdict": "fail",
+          "fired": [
+            "state-mismatch"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "order-swapped",
+      "title": "Two elements listed in the wrong order",
+      "magnitude": "two named elements swapped in tree order",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "\"Back\" and \"Edit habit\"",
+          "verdict": "fail",
+          "fired": [
+            "tree-order"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "\"Back\" and \"Edit\"",
+          "verdict": "fail",
+          "fired": [
+            "tree-order"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-new",
+          "detail": "\"Back\" and \"New habit\"",
+          "verdict": "fail",
+          "fired": [
+            "tree-order"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "\"Back\" and \"Settings\"",
+          "verdict": "fail",
+          "fired": [
+            "tree-order"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-today",
+          "detail": "\"New habit\" and \"All done for today \ud83c\"",
+          "verdict": "fail",
+          "fired": [
+            "tree-order"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "android-sample",
+          "detail": "\"Drink water & stretc\" and \"Rock & Roll \"live\"\"",
+          "verdict": "fail",
+          "fired": [
+            "tree-order"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "hit-target-shrunk",
+      "title": "Tap target smaller than the minimum",
+      "magnitude": "one control resized to 30 x 30",
+      "note": "Needs a tree that says which elements are interactive (Android, web). The Maestro iOS hierarchy does not.",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-edit",
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today"
+      ],
+      "trials": [
+        {
+          "input": "android-sample",
+          "detail": "control \"Drink water & stretch\" to 30 x 30",
+          "verdict": "fail",
+          "fired": [
+            "hit-target"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "role-flattened",
+      "title": "Button exposed as plain text",
+      "magnitude": "one control role changed to text",
+      "note": "Needs a tree with roles (Android, web). The Maestro iOS hierarchy has none.",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-edit",
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today"
+      ],
+      "trials": [
+        {
+          "input": "android-sample",
+          "detail": "control \"Drink water & stretch\"",
+          "verdict": "fail",
+          "fired": [
+            "role-mismatch"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "contrast-faded",
+      "title": "Text faded toward the background",
+      "magnitude": "one text box blended 65 % toward its background colour (needs an original contrast of 7:1 or more)",
+      "sensitivity": false,
+      "notApplicable": [
+        "android-sample"
+      ],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "text \"Back\"",
+          "verdict": "fail",
+          "fired": [
+            "contrast"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "text \"Back\"",
+          "verdict": "fail",
+          "fired": [
+            "contrast"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-new",
+          "detail": "text \"Back\"",
+          "verdict": "fail",
+          "fired": [
+            "contrast"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "text \"Back\"",
+          "verdict": "fail",
+          "fired": [
+            "contrast"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "ios-today",
+          "detail": "text \"Today\"",
+          "verdict": "fail",
+          "fired": [
+            "contrast"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "hit-target-just-small",
+      "title": "Tap target a little under the minimum",
+      "magnitude": "one control resized to 44 x 44 (the Android minimum is 48)",
+      "note": "Needs a tree that says which elements are interactive (Android, web).",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-edit",
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today"
+      ],
+      "trials": [
+        {
+          "input": "android-sample",
+          "detail": "control \"Drink water & stretch\" to 44 x 44",
+          "verdict": "fail",
+          "fired": [
+            "hit-target"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "hint-reworded",
+      "title": "Accessibility hint reworded",
+      "magnitude": "one hint changed to different words",
+      "note": "Reported as a warning, never a failure: a reworded hint can be intended. Counted in neither rate.",
+      "sensitivity": true,
+      "notApplicable": [
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today",
+        "android-sample"
+      ],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "hint of \"Drink water\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "missed"
+        }
+      ],
+      "verdict": "missed"
+    }
+  ],
+  "benign": [
+    {
+      "id": "benign-case-and-spacing",
+      "title": "Same label, different case and spacing",
+      "magnitude": "one label upper-cased with a doubled space",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "label \"COLOR\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "label \"OFF\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-new",
+          "detail": "label \"COLOR  #5B5BD6\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "label \"DARK\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-today",
+          "detail": "label \"NEW  HABIT\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "android-sample",
+          "detail": "label \"DRINK  WATER & STRETCH\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-extra-nodes",
+      "title": "Port tree has more nodes than the original",
+      "magnitude": "two extra named elements in the port",
+      "note": "A SwiftUI or Compose tree legitimately lists more nodes than the React Native one (Streakly: 20 against 14 on Settings).",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "two extra elements",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "two extra elements",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-new",
+          "detail": "two extra elements",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "two extra elements",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-today",
+          "detail": "two extra elements",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "android-sample",
+          "detail": "two extra elements",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-subpixel-rects",
+      "title": "Every box moved 1 pt",
+      "magnitude": "1 pt shift of every element in the port tree",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "all rects +1 pt",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "all rects +1 pt",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-new",
+          "detail": "all rects +1 pt",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "all rects +1 pt",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-today",
+          "detail": "all rects +1 pt",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "android-sample",
+          "detail": "all rects +1 pt",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-zero-width",
+      "title": "Invisible characters in a label",
+      "magnitude": "a zero-width space inside one label",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "label \"CO​LOR\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "label \"Of​f\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-new",
+          "detail": "label \"Co​lor #5B5BD6\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "label \"Da​rk\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-today",
+          "detail": "label \"Ne​w habit\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "android-sample",
+          "detail": "label \"Dr​ink water & stretch\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-contrast-above-aa",
+      "title": "Text slightly lighter but still above WCAG AA",
+      "magnitude": "one text box blended 20 % toward its background colour",
+      "note": "A black text on white stays far above 4.5:1; a port that lightens text a little has not broken accessibility.",
+      "sensitivity": false,
+      "notApplicable": [
+        "android-sample"
+      ],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "text \"Back\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "text \"Back\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-new",
+          "detail": "text \"Back\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "text \"Back\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-today",
+          "detail": "text \"Today\"",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-inherited-small-target",
+      "title": "Small tap target that the original has too",
+      "magnitude": "one control 30 x 30 in both the original and the port",
+      "note": "A faithful port must not be failed for the original's own flaw; it is reported as an inherited warning.",
+      "sensitivity": false,
+      "notApplicable": [
+        "ios-edit",
+        "ios-habit",
+        "ios-new",
+        "ios-settings",
+        "ios-today"
+      ],
+      "trials": [
+        {
+          "input": "android-sample",
+          "detail": "control \"Drink water & stretch\" 30 x 30 in both",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
+      "id": "benign-dither",
+      "title": "Colour dither of +-2 levels on the port screenshot",
+      "magnitude": "deterministic noise of at most 2 levels per channel",
+      "sensitivity": false,
+      "notApplicable": [
+        "android-sample"
+      ],
+      "trials": [
+        {
+          "input": "ios-edit",
+          "detail": "dither",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-habit",
+          "detail": "dither",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-new",
+          "detail": "dither",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-settings",
+          "detail": "dither",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "ios-today",
+          "detail": "dither",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    }
+  ],
+  "summary": {
+    "plantedTrials": 30,
+    "caught": 30,
+    "catchRate": 100,
+    "benignTrials": 35,
+    "falseAlarms": 0,
+    "cleanFalseAlarms": 0,
+    "missedIds": []
+  },
+  "limits": [
+    "Recorded inputs: five Streakly screens on an iPhone 16 simulator (Maestro hierarchy plus screenshots) and one Android uiautomator dump used as a clean pair with itself. One app, light mode, first viewport only.",
+    "The Maestro iOS hierarchy has no roles, traits or clickable flags, so role, heading and hit-target defects can only be planted and caught on the Android input. The iOS inputs measure labels, hints, states, tree order and contrast.",
+    "Tree order is the order the platform lists nodes. It is not VoiceOver or TalkBack focus order, which apply their own rules; the comparator only checks that port and original agree.",
+    "Contrast is measured from screenshot pixels (background = most common colour in the box, text = most common far colour), so it is an estimate for text drawn over flat colour; boxes over images or gradients are skipped.",
+    "Planted edits are applied to recorded trees and pixels; they never exercise live accessibility-tree capture. Magnitudes are fixed in src/modes/app/a11y/kit.ts and never tuned to raise the catch rate."
+  ]
+}
