@@ -13,7 +13,7 @@ import { validateParityReport } from './core/schema/validate.js';
 import { c, info, setQuiet } from './core/util/log.js';
 import { loadApiConfig } from './modes/api/config.js';
 import { loadCorpus } from './modes/api/corpus/load.js';
-import { counts } from './modes/api/findings.js';
+import { counts, SEVERITY_RANK } from './modes/api/findings.js';
 import { type FailOn, runApiParity } from './modes/api/parity.js';
 import { doctor, formatChecks } from './modes/app/doctor.js';
 import { shutdown } from './modes/app/drivers/ios/simctl.js';
@@ -351,7 +351,9 @@ async function apiParity(values: {
     return 0;
   }
   const out = await runApiParity(cfg, { toolVersion: VERSION, failOn }, corpus);
-  const real = out.findings.filter(counts);
+  const real = out.findings
+    .filter(counts)
+    .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || a.id.localeCompare(b.id));
   const sev = (s: string) => real.filter((f) => f.severity === s).length;
   const s = out.report.summary as { pass: number; total: number; verdict: string };
   if (values.json) console.log(JSON.stringify(out.agent, null, 2));
