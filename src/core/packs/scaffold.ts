@@ -29,6 +29,10 @@ export const titleCase = (slug: string): string =>
 
 export const pascalCase = (slug: string): string => titleCase(slug).replace(/ /g, '');
 
+/** `Express` -> `an Express`, `Fastify` -> `a Fastify`: the article by sound, good enough for framework names. */
+export const withArticle = (word: string): string =>
+  `${/^(?!uni|use|uv|uu)[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
+
 /** Where the templates live: <package>/templates, both in the repo and in an installed package. */
 export function templatesDir(): string {
   const root = path.resolve(import.meta.dirname, '../../../..');
@@ -98,6 +102,7 @@ export function renderPack(o: ScaffoldPackOptions): { id: string; files: Map<str
     to,
     fromTitle: titleCase(from),
     toTitle: titleCase(to),
+    fromWithArticle: withArticle(titleCase(from)),
     title: `${titleCase(from)} to ${titleCase(to)}`,
     mode,
     maintainer,

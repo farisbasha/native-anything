@@ -77,7 +77,7 @@ evidence. `rwa pack check` warns about a file with no evidence link, and the pac
 
 ===== pack.yaml =====
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
-# Run `rwa pack check packs/alpha-to-beta` after every change. Every TODO(pack) is a warning until you remove it.
+# Run `rwa pack ready alpha-to-beta` after every change: it lists what is still open. Each unfinished marker is a warning.
 schema_version: 0
 id: alpha-to-beta
 title: Alpha to Beta   # TODO(pack): use the real product names
@@ -103,8 +103,15 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
+  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # TODO(pack): optional: report: proof/parity-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
+# After your proof run: copy out/parity-report.v0.json and out/report.html into examples/api-alpha-to-beta/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-alpha-to-beta/results/parity-report.v0.json
+#   board: ../../examples/api-alpha-to-beta/results/report.html
+proof: {}
 
 ===== poster.json =====
 {
@@ -112,7 +119,7 @@ proof: {}   # TODO(pack): optional: report: proof/parity-report.v0.json (your ow
   "subtitle": "TODO(pack): one line, what this pack proves",
   "from": { "label": "Alpha" },
   "to": { "label": "Beta" },
-  "example": "TODO(pack): name of the sample the proof ran on"
+  "status": "experimental"
 }
 
 ===== proof/README.md =====
@@ -127,13 +134,13 @@ Status: experimental until the report is reproduced in this project's CI. See
 ===== SKILL.md =====
 ---
 name: rewrite-anything-alpha-to-beta
-description: Port a Alpha backend to Beta one endpoint at a time and check each response against the original. Use when asked to rewrite, migrate or port a Alpha service (or some of its endpoints) to Beta.
+description: Port an Alpha backend to Beta one endpoint at a time and check each response against the original. Use when asked to rewrite, migrate or port an Alpha service (or some of its endpoints) to Beta.
 ---
 
 # Alpha to Beta
 
 TODO(pack): one paragraph in the imperative. Say what you port, what checks it, and when an endpoint
-is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
+is done. Copy the shape of `packs/express-to-fastify/SKILL.md`, the gold pack for backends.
 
 ## Guardrails
 
@@ -144,7 +151,7 @@ is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list routes, models and background jobs of a Alpha service.
+1. **Inventory.** TODO(pack): how to list routes, models and background jobs of an Alpha service.
 2. **Run the original once.** TODO(pack): the exact commands, and the traps you hit.
 3. **Scaffold the Beta service.** TODO(pack): what to create first.
 4. **Port one endpoint.** TODO(pack): read the original handler and everything it calls, then use `mappings/`.

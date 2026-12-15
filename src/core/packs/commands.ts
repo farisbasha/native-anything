@@ -6,6 +6,8 @@ import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
+import { scaffoldProof } from './proof-scaffold.js';
+import { packReady, staleGenerated } from './ready.js';
 import { scaffoldComparator, scaffoldPack, scaffoldProfile } from './scaffold.js';
 
 export interface PackFlags {
@@ -74,6 +76,13 @@ export function packCheck(arg: string | undefined, flags: PackFlags, opts: Check
           '\nno proof ledger was read, so every pack counts as experimental: run `rwa ledger pull` or pass --ledger <dir>',
         ),
       );
+    const stale = staleGenerated(boundaryRoot(targets[0]));
+    if (stale?.length)
+      console.log(
+        c.yellow(
+          `\nnote: ${stale.length} generated file(s) are stale (plugin skills, llms-full.txt). CI fails on them: run \`rwa agents sync\` and commit the result. \`rwa pack ready <id>\` lists everything else a pack pull request needs.`,
+        ),
+      );
     console.log(
       `\n${results.length} pack(s) checked: ${failed ? c.red('problems found') : c.green('all good')}`,
     );
@@ -88,9 +97,13 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       return packCheck(args[0], flags);
     case 'catalog':
       return packCatalog(flags);
+    case 'ready': {
+      const ledger = loadLedgerFor(boundaryRoot(path.resolve(args[0] ?? '.')), flags.ledger);
+      return packReady(args[0], { ledger });
+    }
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
+        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
       );
   }
 }
@@ -99,6 +112,8 @@ export interface NewFlags {
   mode?: string;
   maintainer?: string;
   dir?: string;
+  /** `new proof`: the examples/ folder to copy (default: the gold proof). */
+  from?: string;
 }
 
 /** `rwa new pack <from>-to-<to>` and `rwa new profile <framework>`. */
@@ -115,10 +130,32 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
     );
     console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    const id = path.basename(r.dir);
     console.log(
-      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack check packs/${path.basename(r.dir)}`)}.`,
+      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack ready ${id}`)} (it lists what CI will check).`,
     );
-    console.log('Guide: docs/packs/WRITING-A-PACK.md');
+    if (flags.mode === 'api')
+      console.log(
+        `Backend pair: ${c.bold(`rwa new proof ${id}`)} then copies the gold proof folder with unique names and ports.`,
+      );
+    console.log(
+      `Gold pack for ${flags.mode === 'api' ? 'backends: packs/express-to-fastify' : 'apps: packs/expo-to-swiftui'}. Guide: docs/packs/WRITING-A-PACK.md`,
+    );
+    return 0;
+  }
+  if (kind === 'proof' && name) {
+    const r = scaffoldProof({ pack: name, gold: flags.from, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      `\ncontainer prefix ${r.prefix}-*, host ports ${r.ports[0]} (original) and ${r.ports[1]} (port)`,
+    );
+    for (const n of r.notes) console.log(`note: ${n}`);
+    console.log(
+      `\nNext: write the port in examples/api-${name}/port/, then \`scripts/api-proof/run.sh examples/api-${name} out\` (Docker, Node 20+, git, curl), then \`rwa pack ready ${name}\`.`,
+    );
     return 0;
   }
   if (kind === 'profile' && name) {
@@ -147,7 +184,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     return 0;
   }
   throw new Error(
-    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>',
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>',
   );
 }
 

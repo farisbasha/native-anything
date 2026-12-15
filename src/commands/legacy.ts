@@ -388,7 +388,12 @@ async function cmdPoster(values: Values, rest: string[]): Promise<number> {
 }
 
 async function cmdNew(values: Values, rest: string[]): Promise<number> {
-  return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });
+  return newCommand(rest, {
+    mode: values.mode,
+    maintainer: values.maintainer,
+    dir: values.dir,
+    from: values.from,
+  });
 }
 
 async function cmdShutdown(values: Values, _rest: string[]): Promise<number> {

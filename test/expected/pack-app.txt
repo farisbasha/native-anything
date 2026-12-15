@@ -77,7 +77,7 @@ evidence. `rwa pack check` warns about a file with no evidence link, and the pac
 
 ===== pack.yaml =====
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
-# Run `rwa pack check packs/alpha-to-beta` after every change. Every TODO(pack) is a warning until you remove it.
+# Run `rwa pack check packs/alpha-to-beta` after every change. Each unfinished marker is a warning until you remove it.
 schema_version: 0
 id: alpha-to-beta
 title: Alpha to Beta   # TODO(pack): use the real product names
@@ -127,7 +127,7 @@ Status: experimental until the report is reproduced in this project's CI. See
 ===== SKILL.md =====
 ---
 name: rewrite-anything-alpha-to-beta
-description: Port a Alpha app to Beta one screen at a time and check each screen against the original with rwa. Use when asked to rewrite, migrate or port a Alpha app (or some of its screens) to Beta.
+description: Port an Alpha app to Beta one screen at a time and check each screen against the original with rwa. Use when asked to rewrite, migrate or port an Alpha app (or some of its screens) to Beta.
 ---
 
 # Alpha to Beta
@@ -144,7 +144,7 @@ is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list screens, routes and native modules of a Alpha app.
+1. **Inventory.** TODO(pack): how to list screens, routes and native modules of an Alpha app.
 2. **Build the original once.** TODO(pack): the exact commands, and the traps you hit.
 3. **Scaffold the Beta app.** TODO(pack): what to create, and which `snippets/` to copy.
 4. **Port one screen.** TODO(pack): read the original screen and everything it renders, then use `mappings/`.

@@ -76,6 +76,8 @@ ${BENCH_HELP}
   rwa pack check [path|--all] [--strict] [--ledger <dir>]
                                           check a community pack: schema, files, links, style; its status is
                                           computed from the proof ledger, never from pack.yaml
+  rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
+                                          (checker, stale generated files, proof folder contract, report, changelog fragment)
   rwa pack catalog [--out <file>] [--check] [--ledger <dir>]
                                           print the pack catalog (Markdown), or write it to --out
   rwa ledger pull|list|show|verify|add    the proof ledger (the proofs branch): fetch it, list entries, read one pack's
@@ -83,6 +85,9 @@ ${BENCH_HELP}
                                           publish workflow's step
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
                                           scaffold a community pack in packs/
+  rwa new proof <pack-id> [--from <examples folder>]
+                                          scaffold examples/api-<id>/ for an API pack: copies the gold proof folder, rewrites
+                                          container prefix, network, image, config name and picks two free host ports
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs

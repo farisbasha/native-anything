@@ -1,5 +1,5 @@
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
-# Run `rwa pack check packs/{{id}}` after every change. Every TODO(pack) is a warning until you remove it.
+# Run `rwa pack check packs/{{id}}` after every change. Each unfinished marker is a warning until you remove it.
 schema_version: 0
 id: {{id}}
 title: {{title}}   # TODO(pack): use the real product names

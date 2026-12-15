@@ -15,7 +15,8 @@ RIG_DIR=${RIG_DIR:-$PAIR_DIR/work}
 NET=rwa-eh-net
 OLD_IMAGE=rwa-eh-old
 NEW_IMAGE=rwa-eh-new
-declare -A PORT=([old]=18391 [new]=18392)
+# a function, not `declare -A`: stock macOS bash 3.2 has no associative arrays
+port_of() { case $1 in old) echo 18391 ;; *) echo 18392 ;; esac; }
 
 clone_at() { # repo sha dir
   if [ ! -d "$3/.git" ]; then git clone -q "$1" "$3"; fi
@@ -26,7 +27,7 @@ clone_at() { # repo sha dir
 wait_ready() {
   local side=$1 i
   for i in $(seq 1 90); do
-    if curl -fs -m 2 -o /dev/null "http://127.0.0.1:${PORT[$side]}/api/tags"; then echo "$side ready"; return 0; fi
+    if curl -fs -m 2 -o /dev/null "http://127.0.0.1:$(port_of "$side")/api/tags"; then echo "$side ready"; return 0; fi
     sleep 1
   done
   echo "$side NOT ready" >&2; docker logs --tail 40 "rwa-eh-$side" >&2 || true; return 1
@@ -46,7 +47,7 @@ start_pg() {
 start_app() {
   local side=$1 image=$OLD_IMAGE
   [ "$side" = new ] && image=$NEW_IMAGE
-  docker run -d --name "rwa-eh-$side" --network $NET -p "127.0.0.1:${PORT[$side]}:3001" \
+  docker run -d --name "rwa-eh-$side" --network $NET -p "127.0.0.1:$(port_of "$side"):3001" \
     -e DEV_DB_USERNAME=postgres -e DEV_DB_PASSWORD=rwa-pg-pass -e DEV_DB_NAME=tony -e "DEV_DB_HOSTNAME=rwa-eh-pg-$side" \
     -e DEV_DB_DIALECT=postgres -e JWT_KEY=rwa-jwt-key -e PORT=3001 "$image" >/dev/null
 }

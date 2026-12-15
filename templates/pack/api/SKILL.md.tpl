@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-{{id}}
-description: Port a {{fromTitle}} backend to {{toTitle}} one endpoint at a time and check each response against the original. Use when asked to rewrite, migrate or port a {{fromTitle}} service (or some of its endpoints) to {{toTitle}}.
+description: Port {{fromWithArticle}} backend to {{toTitle}} one endpoint at a time and check each response against the original. Use when asked to rewrite, migrate or port {{fromWithArticle}} service (or some of its endpoints) to {{toTitle}}.
 ---
 
 # {{title}}
 
 TODO(pack): one paragraph in the imperative. Say what you port, what checks it, and when an endpoint
-is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
+is done. Copy the shape of `packs/express-to-fastify/SKILL.md`, the gold pack for backends.
 
 ## Guardrails
 
@@ -17,7 +17,7 @@ is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list routes, models and background jobs of a {{fromTitle}} service.
+1. **Inventory.** TODO(pack): how to list routes, models and background jobs of {{fromWithArticle}} service.
 2. **Run the original once.** TODO(pack): the exact commands, and the traps you hit.
 3. **Scaffold the {{toTitle}} service.** TODO(pack): what to create first.
 4. **Port one endpoint.** TODO(pack): read the original handler and everything it calls, then use `mappings/`.
