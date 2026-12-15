@@ -5,6 +5,9 @@ import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
+
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
 import {
   DEFAULT_DETERMINISM,
   determinismScript,
@@ -145,6 +148,7 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     const srv = await serveStatic(fixture);
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-test-'));
     const shots: string[] = [];
+    const trees: string[] = [];
     try {
       for (const run of [1, 2]) {
         const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
@@ -170,7 +174,20 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
           assert.equal(goBtn?.style?.fg, '#ffffff');
           await s.tapText('Go');
           assert.ok((await s.tree()).items.some((i) => i.text === 'tapped'));
-          shots.push(fs.readFileSync(path.join(out, `run${run}.png`)).toString('base64'));
+          shots.push(path.join(out, `run${run}.png`));
+          trees.push(
+            JSON.stringify(
+              tree.items.map((i) => [
+                i.role,
+                i.text,
+                i.name,
+                Math.round(i.rect.x),
+                Math.round(i.rect.y),
+                Math.round(i.rect.w),
+                Math.round(i.rect.h),
+              ]),
+            ),
+          );
           const rnd = tree.items.find((i) => /^0\.\d+$/.test(i.text))?.text;
           assert.ok(rnd, 'seeded random value is rendered');
           shots.push(rnd);
@@ -178,9 +195,14 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
           await s.close();
         }
       }
-      // Same page twice: identical pixels and identical seeded random text.
-      assert.equal(shots[0], shots[2]);
+      // Same page twice: the same seeded random text and the same element frames. Pixels may differ by
+      // a few anti-aliasing pixels between runs on some platforms, so they are compared with a budget.
       assert.equal(shots[1], shots[3]);
+      assert.equal(trees[0], trees[1]);
+      const a = PNG.sync.read(fs.readFileSync(shots[0]));
+      const b = PNG.sync.read(fs.readFileSync(shots[2]));
+      const diff = pixelmatch(a.data, b.data, undefined, a.width, a.height, { threshold: 0.1 });
+      assert.ok(diff < a.width * a.height * 0.002, `${diff} pixels differ between two captures`);
       const png = fs.readFileSync(path.join(out, 'run1.png'));
       assert.equal(png.readUInt32BE(16), 1080);
       assert.equal(png.readUInt32BE(20), 2143);

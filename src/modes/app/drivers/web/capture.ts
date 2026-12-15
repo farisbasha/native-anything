@@ -108,6 +108,8 @@ export class WebSession {
       '--hide-scrollbars',
       '--force-color-profile=srgb',
       '--font-render-hinting=none',
+      '--disable-lcd-text',
+      '--disable-partial-raster',
       '--disable-background-networking',
       '--disable-component-update',
       '--mute-audio',
