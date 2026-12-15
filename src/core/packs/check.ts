@@ -32,7 +32,15 @@ export interface PackCheckResult {
   /** Version matrix, flakiness and notes behind the flags. */
   freshness?: Freshness;
   /** The ledger entry the status rests on. */
-  proof?: { entry: string; kind: string; provenance: string; run: string; recorded: string; streak: number };
+  proof?: {
+    entry: string;
+    kind: string;
+    provenance: string;
+    run: string;
+    recorded: string;
+    streak: number;
+    isolation?: string;
+  };
   findings: Finding[];
   /** Number of mapping files and how many of them have evidence. */
   mappings: { total: number; withEvidence: number };
@@ -449,6 +457,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       run: ps.entry.meta.run.url,
       recorded: ps.entry.meta.recorded,
       streak: ps.streak,
+      isolation: ps.entry.meta.isolation,
     };
   result.effective = effective;
   if (m.status && m.status !== effective && m.status !== 'experimental')

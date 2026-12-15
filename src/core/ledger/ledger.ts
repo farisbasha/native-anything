@@ -47,6 +47,8 @@ export interface EntryMeta {
   stack: StackVersion[];
   provenance: Provenance;
   attestation?: { repo: string; subjectDigest: string };
+  /** Set when the port ran as the runner's own user (hosted macOS simulator): the catalog shows it next to `verified`. */
+  isolation?: 'shared-user';
   /** Waivers the report lists; counted against the cap. */
   waivers?: number;
   /** Pass counts per item over the runs of this entry, when the report has them. */

@@ -127,7 +127,8 @@ the verdicts do not fully reproduce, 4 of 5 screens.**
 Four screens match to the second decimal. Today has a higher ink score than the committed run but a largest solid diff
 cluster of 151 px² against the limit of 150, so it is `close`. The threshold was not changed. The likely cause is the
 OS and Xcode version (text rendering of the live date on that screen); it was not isolated. Until the hosted run
-agrees with the committed report, `expo-to-swiftui` stays `experimental` (`reproduced_in_ci` is not set).
+agrees with the committed report, `expo-to-swiftui` stays `experimental` (there is no passing hosted entry in the
+[proof ledger](proof-ledger.md); see [what each mode needs](proof-requirements.md)).
 
 What "verified" means for iOS packs, given this: a proof is verified when this workflow, run on the project's runner
 image, reproduces the committed verdicts for every screen. Differences of the kind above are either fixed in the port

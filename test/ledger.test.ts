@@ -90,6 +90,16 @@ describe('ledger: publish step (addEntry)', () => {
     assert.equal(add(a, ledgerDir()).meta.result, 'error');
   });
 
+  it('an iOS proof carries the shared-user label into the catalog', () => {
+    const d = ledgerDir();
+    const r = add(artifact({ meta: { isolation: 'shared-user' } }), d);
+    assert.equal(r.meta.isolation, 'shared-user');
+    assert.equal(
+      add(artifact({ meta: { isolation: 'anything-else' } }), ledgerDir()).meta.isolation,
+      undefined,
+    );
+  });
+
   it('entries are append-only and the meta must be well formed', () => {
     const d = ledgerDir();
     const a = artifact();

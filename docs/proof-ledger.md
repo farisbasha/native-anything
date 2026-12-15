@@ -75,7 +75,7 @@ attested entry on top.
   judge supplies, and the `wrong-verdict` dispute path, not the pipeline.
 - The iOS simulator runs as the runner's own user, so an iOS port could in principle touch the judge's files in the
   same job. iOS proofs are therefore labelled "hosted macOS, shared user" and a maintainer reads the port source before
-  promotion.
+  promotion (see [what each mode needs](proof-requirements.md)).
 - Whoever can push to the `proofs` branch. Restrict it to the workflow in the repository rulesets (a maintainer step:
   Settings, Rules, new branch ruleset for `proofs`: block deletions and force pushes, restrict updates to the
   GitHub Actions app).

@@ -30,6 +30,8 @@ export interface CatalogEntry {
   ciRun?: string;
   /** `attested` (written by the publish workflow) or `migrated` (seeded from the old typed fields), from the ledger entry. */
   provenance?: string;
+  /** `shared-user` when the proof ran on a hosted macOS simulator as the runner's own user. */
+  isolation?: string;
   /** Date of the proof the status rests on (YYYY-MM-DD). */
   provenOn?: string;
   freshness?: Freshness;
@@ -69,6 +71,7 @@ function entryOf(root: string, r: PackCheckResult): CatalogEntry {
     reproducedInCi: !!r.proof,
     ciRun: r.proof?.run,
     provenance: r.proof?.provenance,
+    isolation: r.proof?.isolation,
     provenOn: r.proof?.recorded.slice(0, 10),
     freshness: r.freshness,
     demotions: r.demotions,
@@ -130,7 +133,10 @@ ${rows.join('\n')}
 /** The pack catalog (Markdown). Generated on demand, never committed. Deterministic for a given ledger: dates appear only in the version matrix, never absolute paths. */
 export function renderCatalog(entries: CatalogEntry[]): string {
   const rows = entries.map((e) => {
-    const status = [e.status, ...e.flags].join(', ');
+    const status = [
+      e.isolation === 'shared-user' ? `${e.status} (hosted macOS, shared user)` : e.status,
+      ...e.flags,
+    ].join(', ');
     const how = e.provenance === 'migrated' ? 'reproduced in CI, not yet attested' : 'attested proof run';
     const run = e.reproducedInCi && e.ciRun ? `[${how}](${e.ciRun})` : 'no ledger entry';
     const proof = e.proof ? `[report](${e.proof}), ${run}` : e.reproducedInCi ? run : 'none yet';

@@ -27,6 +27,8 @@ export interface ProofMeta {
   portTree?: string;
   /** The pull request whose port was judged, when a maintainer named one. */
   pr?: number;
+  /** `shared-user` for iOS proofs (the simulator app runs as the runner's user). */
+  isolation?: string;
   stack?: StackVersion[];
 }
 
@@ -132,6 +134,7 @@ export function addEntry(o: AddOptions): AddResult {
     provenance: 'attested',
     attestation: { repo: LEDGER_REPO, subjectDigest: `sha256:${sha256(raw)}` },
     waivers,
+    ...(pm.isolation === 'shared-user' ? { isolation: 'shared-user' as const } : {}),
   };
   const problems = validateMeta(meta, pm.pack);
   if (problems.length) throw new Error(`entry is malformed: ${problems.join('; ')}`);
