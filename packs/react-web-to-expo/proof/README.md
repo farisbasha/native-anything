@@ -58,14 +58,14 @@ only because it is above the tolerance of 14; a closer shade passes.
 
 ---
 
-# Second sample: notes-expo (react-router, five routes)
+## Second sample: notes-expo (react-router, five routes)
 
 Written 16 December 2026. The comparator was tuned on the first sample (above), so this run is the test of whether it
 generalises. **No comparator, threshold or driver change was made for this run**: the build under test is `main` at
 `b291914` (the structural comparator and web driver as they were after the first sample). Anything that failed was
 recorded; the port was fixed, never the comparator.
 
-## What was measured
+### What was measured
 
 - Original: [sherksiva/reacttsnotpad](https://github.com/sherksiva/reacttsnotpad), pinned at commit
   `3097a0c9398632a3f9751bfddfdce4870deecd56`, licence file checked (MIT, copyright 2025 SivaprakashRaman). Vite 7, React 19,
@@ -80,11 +80,11 @@ recorded; the port was fixed, never the comparator.
   phone. Without it the web falls back to Noto Sans (see the font result below).
 - Seven states, each from a fresh page load: `list-empty` (`/`), `new` (`/new`), `new-filled` (the form with a title and a text typed),
   `list` (one note saved, back on `/`), `detail` (`/:id`), `edit` (`/:id/edit`), `tags-modal` (the "Edit Tags" dialog open on
-  top of `/`). Flow: [flows/flow.json](../examples/notes-expo/flows/flow.json). Local state: the port keeps the same `NOTES` and `TAGS`
+  top of `/`). Element trees of both sides are in [notes-expo/captures](notes-expo/captures) (screenshots are not committed to keep the pack small). Flow: [flows/flow.json](../examples/notes-expo/flows/flow.json). Local state: the port keeps the same `NOTES` and `TAGS`
   in AsyncStorage, cleared at start in test builds.
 - Check: `rwa web compare`, default tolerances (position 8 dp by edge, text size 15 %, control size 10 %, +4 dp, colour 14).
 
-## Result: C1 faithful port
+### Result: C1 faithful port
 
 **Seven of seven states FAIL, on one finding kind only: `role`.** Everything else is inside the floor.
 
@@ -118,21 +118,21 @@ For reference, the first full capture of the port (before three port fixes) fail
    control). It became a plain View with a touch handler.
 After them: the findings above.
 
-## Noise floor (C3)
+### Noise floor (C3)
 
 Same app captured twice: web 0 unmatched items and no difference in any of the seven states; Android (`and-a`, `and-b` = the
 second and a third full capture) 0 unmatched items and no difference. The faithful compare with `--noise` for both sides keeps the
 same verdicts; tolerances are not widened. (A second full capture of the port gave the same verdicts and numbers as the
 first.)
 
-## Font check
+### Font check
 
 The Linux box's default `system-ui` is Noto Sans. Compared against the phone, with the web captured in Noto Sans instead of
 Roboto, the numbers are slightly worse (worst text size 7 %, still inside 15 %), and the verdicts are the same: only `role`
 findings. So on this sample the font difference alone is inside the floor; the Roboto capture is used because the rest of the
 floor should not be spent on it.
 
-## Seeded defects (C2)
+### Seeded defects (C2)
 
 Ten defects, one at a time, built into the port (`EXPO_PUBLIC_RWA_DEFECT`, see `app/index.tsx`) and captured on the phone in the
 `list` state (a note exists, so heading, controls, labels and a card are all on screen). A defect counts as caught when a finding
@@ -157,7 +157,7 @@ of the expected kind appears and names the element; the `role` findings of the f
 False positives: the faithful build produces no finding other than the `role` kind in any of the seven states. If `role` is
 counted as a false positive, every state has one or two.
 
-## What changed versus the first sample
+### What changed versus the first sample
 
 | | shiyi-math-practice (sample 1) | notes-expo (sample 2) |
 |---|---|---|
@@ -171,7 +171,7 @@ counted as a false positive, every state has one or two.
 | Seeded defects | 10 of 10 | 9 of 9 captured (10th not captured) |
 | Comparator changes needed | 9 (logged as deviations) | none made; one is proposed below |
 
-## Does the comparator generalise?
+### Does the comparator generalise?
 
 Partly, and the part that did not is a single, named gap.
 
@@ -190,7 +190,7 @@ Partly, and the part that did not is a single, named gap.
   flagged the merged label items instead of passing them, and its hints named the right element in all ten seeded defects.
 - Not tested by this run: more than two samples, other phones or fonts, iOS, scrolling, long lists, dark mode, animation.
 
-## Limits
+### Limits
 
 - Two samples, one phone, one font. The first-viewport rule means the `/:id` states show only what fits on screen.
 - The react-select menu, the markdown renderer beyond a plain paragraph, tags on a note, delete, validation, hover and focus

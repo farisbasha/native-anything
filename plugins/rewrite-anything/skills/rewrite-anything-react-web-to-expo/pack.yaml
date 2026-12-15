@@ -5,7 +5,7 @@ title: React Web to Expo
 mode: app
 from:
   framework: react-web
-  tested_versions: ["React 18.3", "Vite 6", "headless Chrome 158 (mobile emulation)"]
+  tested_versions: ["React 18.3 and 19.2", "Vite 6 and 7", "react-router-dom 7", "headless Chrome 158 and Chromium 1254 (mobile emulation)"]
 to:
   framework: expo
   platform: android
@@ -24,6 +24,7 @@ entry:
 examples:
   licence: MIT
   source: https://github.com/jackli01030/shiyi-math-practice
+  # second sample: https://github.com/sherksiva/reacttsnotpad (examples/notes-expo)
 commands:
   - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --out web-ref
     purpose: Capture the web original at phone size, one screenshot and one element tree per state.

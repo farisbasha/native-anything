@@ -1,0 +1,102 @@
+FAIL detail  coverage 100%  matched 7/7  worst: position 1.4 dp, text size 2%, colour dE 0
+     role: "Edit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Back" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL edit  coverage 75%  matched 9/12  worst: position 1.4 dp, text size 2%, colour dE 0
+     missing: text "Name" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=81 (check it is not clipped, hidden or split differently).
+     missing: text "Tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=81 (check it is not clipped, hidden or split differently).
+     missing: text "Create" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=120 (check it is not clipped, hidden or split differently).
+     extra: text "Name Tags" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Create" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     role: "Cancel" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL list  coverage 75%  matched 9/12  worst: position 1.8 dp, text size 2%, colour dE 0
+     missing: text "Name" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=190 (check it is not clipped, hidden or split differently).
+     missing: text "Tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=190 (check it is not clipped, hidden or split differently).
+     missing: text "Select" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=229 (check it is not clipped, hidden or split differently).
+     extra: text "Name Tags" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Select" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     role: "Create Note" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Groceries" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL list-empty  coverage 73%  matched 8/11  worst: position 1.8 dp, text size 2%, colour dE 0
+     missing: text "Name" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=190 (check it is not clipped, hidden or split differently).
+     missing: text "Tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=190 (check it is not clipped, hidden or split differently).
+     missing: text "Select" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=229 (check it is not clipped, hidden or split differently).
+     extra: text "Name Tags" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Select" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     role: "Create Note" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL new  coverage 75%  matched 9/12  worst: position 1.4 dp, text size 1%, colour dE 0
+     missing: text "Name" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=81 (check it is not clipped, hidden or split differently).
+     missing: text "Tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=81 (check it is not clipped, hidden or split differently).
+     missing: text "Create" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=120 (check it is not clipped, hidden or split differently).
+     extra: text "Name Tags" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Create" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     role: "Cancel" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL new-filled  coverage 75%  matched 9/12  worst: position 1.4 dp, text size 1%, colour dE 0
+     missing: text "Name" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=81 (check it is not clipped, hidden or split differently).
+     missing: text "Tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=81 (check it is not clipped, hidden or split differently).
+     missing: text "Create" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=120 (check it is not clipped, hidden or split differently).
+     extra: text "Name Tags" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Create" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     role: "Cancel" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL tags-modal  coverage 15%  matched 2/13  worst: position 24.3 dp, text size 1%, colour dE 0
+     missing: text "Your Notes List" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=24 (check it is not clipped, hidden or split differently).
+     missing: text "You can filter list via name and tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=156 (check it is not clipped, hidden or split differently).
+     missing: text "Name" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=190 (check it is not clipped, hidden or split differently).
+     missing: text "Tags" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=190 (check it is not clipped, hidden or split differently).
+     missing: text "Select" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=229 (check it is not clipped, hidden or split differently).
+     missing: link "Create Note" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Create Note" at about y=59.
+     missing: button "Create Note" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Create Note" at about y=59.
+     missing: button "Edit Tags" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Edit Tags" at about y=59.
+     missing: textbox "Name" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Name" at about y=222.
+     missing: textbox "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=229.
+     missing: image is in the original but not in the port
+       fix: Add the image near (343, 231).
+     extra: text "×" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "Edit Note" is higher by 21.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=25 x=25.
+     position: "Close" is higher by 23 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=25 x=335.
+7 of 7 states fail

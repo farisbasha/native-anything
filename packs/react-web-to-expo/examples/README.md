@@ -22,7 +22,7 @@ The web original is not copied here. Get it from https://github.com/jackli01030/
 The scripts are example tooling, not part of the engine. The Android capture uses the neutral element tree
 (`src/modes/app/structural/adapters/uiautomator.ts`).
 
-# Example: notes-expo
+## Example: notes-expo
 
 A port of `reacttsnotpad` (Vite, React 19, react-router 7, react-bootstrap, react-select; notes and tags in localStorage) to Expo
 SDK 58 with Expo Router. Five routes and a dialog, measured as seven states. Licences: [LICENSE.md](LICENSE.md); mapping and gaps:

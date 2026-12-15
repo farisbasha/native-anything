@@ -11,8 +11,10 @@ user sees: which texts and controls exist, in what order, where, how big, and in
 A state is done only when `rwa web compare` prints **PASS** for it. Never edit tolerances to make a
 state pass.
 
-Status: experimental. Measured on one sample (a five-state web app) with headless Chrome against an
-Expo app on one Android phone. Not measured: Mobile Safari, iOS, scrolling beyond the first
+Status: experimental. Measured on two samples (a five-state single-page app and a five-route router app) with
+headless Chrome against an Expo app on one Android phone. On the router sample every state still fails on `role`:
+the Android tree has no link role, so an anchor shows as a button (see `mappings/routing.md`). Report it, do not
+hide it. Not measured: Mobile Safari, iOS, scrolling beyond the first
 viewport, dark mode, animations, behaviour. Say so in your report.
 
 Requirements: Node 20+, Chrome or Chromium, an Android phone or emulator with `adb`, and Expo Go (or a
@@ -40,10 +42,11 @@ build of your port). Run `npx rewrite-anything doctor` first.
 3. **Scaffold the Expo app.** Port the theme tokens first (colours, radii, type scale) with the names
    the web code uses. Reuse data files and pure TypeScript (`utils/`, `types/`, data) unchanged.
 4. **Port one state at a time**, using `mappings/layout-and-text.md` for layout and text and
-   `mappings/accessibility.md` for names and roles. Give every control the same accessible name the
+   `mappings/accessibility.md` for names and roles and `mappings/routing.md` for routes. Give every control the same accessible name the
    web page has.
-5. **Capture the port** on the phone with the same flow, into `native-out/` (the example in
-   `examples/shiyi-expo/gate` shows the adb steps: launch, tap by name, screenshot, uiautomator dump).
+5. **Capture the port** on the phone with the same flow, into `native-out/` (the examples in
+   `examples/shiyi-expo/gate` and `examples/notes-expo/gate` show the adb steps: launch, tap by name, type into a
+   field, screenshot, uiautomator dump; the second also shows Expo Router).
 6. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
    the measured value, the tolerance and a fix hint. Fix one cause per iteration, rerun, repeat.
    Stop after about 15 iterations on one state and report what is left.
@@ -60,6 +63,7 @@ build of your port). Run `npx rewrite-anything doctor` first.
   Card backgrounds are checked through the controls that carry them.
 - Colour differences below about 14 (CIE76) are not detected. A 5 % wider string in another font is
   not a defect.
+- React Native `Modal` is a separate window: `uiautomator` shows only the dialog. Draw dialogs you want compared as an overlay.
 - Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
 
 Pitfalls and rules with their evidence are in `mappings/`.

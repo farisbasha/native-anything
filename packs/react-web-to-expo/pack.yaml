@@ -24,7 +24,7 @@ entry:
 examples:
   licence: MIT
   source: https://github.com/jackli01030/shiyi-math-practice
-  second_source: https://github.com/sherksiva/reacttsnotpad
+  # second sample: https://github.com/sherksiva/reacttsnotpad (examples/notes-expo)
 commands:
   - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --out web-ref
     purpose: Capture the web original at phone size, one screenshot and one element tree per state.
