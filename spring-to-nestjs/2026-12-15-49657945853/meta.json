@@ -1,0 +1,44 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "spring-to-nestjs",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-15T22:05:53.432Z",
+  "result": "pass",
+  "run": {
+    "id": "49657945853",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49657945853",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "19f9dafb7e0022efd50e814a9bbd6d09b4673112"
+  },
+  "port": {
+    "sha": "19f9dafb7e0022efd50e814a9bbd6d09b4673112",
+    "tree": "c622bbdb69ac79e2c1e4889866ae448660e2d412"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "52c1926ee857641d4c242c3936ab23c46c0390e8ce65bc01aaaad6ec8e6b87af",
+    "verdict": "pass",
+    "generated": "2026-12-15T22:04:42.500Z"
+  },
+  "stack": [
+    {
+      "id": "node",
+      "version": "22.24.0"
+    },
+    {
+      "id": "nestjs",
+      "version": "11.2.13"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:52c1926ee857641d4c242c3936ab23c46c0390e8ce65bc01aaaad6ec8e6b87af"
+  },
+  "waivers": 1
+}
