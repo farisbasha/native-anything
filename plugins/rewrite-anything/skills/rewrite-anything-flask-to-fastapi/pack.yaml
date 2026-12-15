@@ -1,0 +1,35 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/flask-to-fastapi --strict` after every change.
+schema_version: 0
+id: flask-to-fastapi
+title: Flask to FastAPI
+mode: api
+from:
+  framework: flask
+  tested_versions: ["Flask 2.0", "SQLAlchemy 1.3", "marshmallow 2", "flask-jwt-extended 3", "Python 3.12", "SQLite"]
+to:
+  framework: fastapi
+  tested_versions: ["FastAPI 0.1xx (latest at run time)", "SQLAlchemy 2", "pydantic 2", "Python 3.12", "SQLite"]
+profiles: []
+status: verified   # experimental -> verified -> stable; see docs/packs/STYLE.md
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/gothinkster/flask-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+proof:
+  report: ../../examples/api-flask-to-fastapi/results/parity-report.v0.json
+  board: ../../examples/api-flask-to-fastapi/results/report.html
+  reproduced_in_ci: true
+  ci_run: https://github.com/farisbasha/rewrite-anything/actions/runs/49640709534
