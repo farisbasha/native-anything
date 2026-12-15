@@ -414,6 +414,61 @@ In containers on a CI runner or a throw-away host, never against production: the
 
 ---
 
+## Pack skill: rewrite-anything-laravel-to-express
+
+# Laravel to Express
+
+Port a Laravel HTTP API to Express. The original keeps running as the reference. After every group of
+endpoints you run `rwa parity api`: the same requests go to both services and the tool diffs the responses,
+the database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report
+shows no counted finding for it, or every remaining difference is a waiver with a written reason.
+
+## Guardrails
+
+- Do not change the original. It is the reference. The only exception is a documented fixture patch that adds
+  a side effect to a sample that had none (see `examples/README.md`).
+- Port behaviour, then style. Copy quirks first (message wording, status codes, ordering, no transaction);
+  improve after the report is green and say so in `MAPPING.md`.
+- Keep a `MAPPING.md` next to the new service: every original file, the new file, every decision (D1, D2 ...).
+- Same database schema first. It makes the database diff exact and lets the new service adopt the old data.
+- Never point the replay at production. It sends writes and, with the access matrix, requests that delete.
+- A passing report only covers what the corpus reaches. Write what it does not cover (jobs, uploads, streaming).
+
+## Method
+
+1. **Inventory.** Read `routes/api.php` and every route group, then `app/Http/Kernel.php` (global middleware,
+   the `api` group, route middleware), `app/Providers/*ServiceProvider.php`, `app/Exceptions/Handler.php`,
+   `config/auth.php`. List models, relations, policies, events, listeners, mailables, jobs and scheduled work.
+   Run `rwa assess` for a first size estimate.
+2. **Run the original once.** Start it in Docker with its own database, a fixed `APP_KEY`, the queue driver
+   set to `sync`, mail and webhook URLs read from env, and a raised rate limit. Write a `reset` command that
+   gives a fresh database (`migrate:fresh`). Send a few requests with and without `Accept: application/json`:
+   Laravel answers differently, and the corpus must pick one on purpose.
+3. **Write the corpus and the config.** Start from an OpenAPI file or a Bruno or Postman collection, add
+   requests for every side-effect branch, add a second role for the access matrix, map each logical table to
+   SQL on both sides, and set `headers.Accept`. See `docs/api-mode.md`.
+4. **Scaffold the Express service.** TypeScript, Express, Knex. Create config, database and migration
+   (`mappings/migrations.md`), the error middleware, the body cleaning middleware, the validator and the auth
+   function (`mappings/routing-and-middleware.md`, `validation.md`, `auth.md`) before the first endpoint.
+5. **Port one route group.** Read the route, the FormRequest, the controller, the model, the resource and the
+   policy it uses. Write the handler with the same order of checks: auth, validation, lookup, policy
+   (`mappings/errors-and-resources.md`, `eloquent-to-knex.md`). Port events and mail with
+   `mappings/side-effects.md`.
+6. **Compare.** Run `rwa parity api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+   OLD. Restart NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
+   record.
+7. **Waive on purpose.** A difference you choose to keep (for example JSON errors where Laravel redirected)
+   becomes a waiver with a reason in the config and a decision in `MAPPING.md`. Never waive a finding you do not
+   understand.
+8. **Attack the checker.** Plant a few defects in the port (wrong mail recipient, missing authorization check,
+   hard delete instead of soft delete) and confirm the report catches them. Keep that report.
+9. **Report.** Commit the port, the config, `MAPPING.md` and the report. State the numbers, the residual
+   differences and the limits.
+
+See `checklists/` for the tickable lists and `mappings/README.md` for the rules and their evidence.
+
+---
+
 ## Pack skill: rewrite-anything-nextjs-api-to-express
 
 # rewrite-anything pack: Next.js API to Express
