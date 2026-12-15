@@ -154,6 +154,9 @@ jobs:
 
   macos-inventory:
     # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.
+    # Informational and not part of ci-ok: run it on main only, so pull requests don't queue for the
+    # few hosted macOS slots that the iOS proof workflows need.
+    if: github.event_name == 'push'
     runs-on: macos-26-intel
     timeout-minutes: 20
     continue-on-error: true
