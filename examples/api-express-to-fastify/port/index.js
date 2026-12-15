@@ -37,7 +37,8 @@ app.addHook("onRequest", async (request, reply) => {
   }
 });
 
-// express.json(): only JSON bodies are read, anything else leaves the body undefined
+// express.json(): only JSON bodies are read, anything else (text/plain included) leaves the body undefined
+app.removeAllContentTypeParsers();
 app.addContentTypeParser("application/json", { parseAs: "string" }, (request, body, done) => {
   try {
     done(null, parseJson(body));
