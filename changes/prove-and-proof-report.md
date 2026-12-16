@@ -7,3 +7,4 @@ Plain words: `rwa prove` is the command that compares the port with the original
 - MCP tools are `prove_app` and `prove_api`; the old tool names still answer but are not listed.
 - Badges read `5/5 match ✓` (`docs/badges/match-ios.svg`, `match-android.svg`; `rwa badge` defaults to `match.svg` and `api-match.svg`). The pull request comment heading is "Proof", and the GitHub Action updates comments written by earlier versions instead of posting a second one.
 - The benchmark is called RewriteBench (`docs/rewrite-bench.md`). Pack manifests use `targets_schema.proof_report`; the old key is read as the new one.
+- The flows block in a proof report names its count `summary.flowsMatched` (flows passed over flows run).
