@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -35,7 +38,14 @@ fun Txt(
     margin: RNPad = RNPad(),
     pad: RNPad = RNPad(),
     typeface: Typeface? = null,
+    /** The original puts the padding on the Text itself (its element frame includes it), not on a parent View. */
+    padInside: Boolean = false,
 ) {
+    if (padInside) {
+        RNText(text, sizeSp = size, weight = weight, color = color, modifier = modifier, align = align, maxLines = maxLines,
+            lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, pad = pad, typeface = typeface)
+        return
+    }
     if (pad != RNPad()) {
         // RN: padding belongs to the parent View; the Text element's own frame (what the frame check reads) excludes it
         RNView(pad = pad, flex = flex, margin = margin) {
@@ -49,6 +59,15 @@ fun Txt(
         lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, typeface = typeface,
     )
 }
+
+/**
+ * An RN Pressable / accessibilityLabel is one accessibility element with that label (children stay separate elements,
+ * so no mergeDescendants). Label = the joined child texts, as RN reports it.
+ */
+fun Modifier.tap(label: String): Modifier = semantics { contentDescription = label; onClick { true } }
+
+/** The private-use character `<Feather name>` renders (RN reports it as the glyph's label). */
+fun glyph(name: String): String = String(Character.toChars(featherGlyphs[name] ?: 0xF000))
 
 /** Typography.fontFamily on Android in the original: 'sans-serif-medium'. */
 val MediumFace: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.NORMAL) }
@@ -81,11 +100,11 @@ fun Hair(color: Color, margin: RNPad = RNPad()) = Rule(color, rnHairline(), marg
 @Composable
 fun CardBox(
     radius: Dp = 14.dp, padding: Dp = 16.dp, flex: Float = 0f, margin: RNPad = RNPad(), snap: Boolean = false,
-    fill: Color? = null, content: @Composable () -> Unit,
+    fill: Color? = null, modifier: Modifier = Modifier, content: @Composable () -> Unit,
 ) {
     val p = LocalPalette.current
     RNView(
-        pad = rnPad(padding), flex = flex, margin = margin, snap = snap, shape = RoundedCornerShape(radius),
+        modifier, pad = rnPad(padding), flex = flex, margin = margin, snap = snap, shape = RoundedCornerShape(radius),
         background = fill ?: p.surface, border = 1.dp, borderColor = p.surfaceBorder, content = content,
     )
 }

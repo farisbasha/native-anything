@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
             ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") + (it.query?.let { q -> "?$q" } ?: "") }
             ?: "/"
         setContent {
-            androidx.compose.runtime.CompositionLocalProvider(LocalRNBorderInset provides true) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalRNBorderInset provides true, LocalRNRestretch provides true) {
             AppTheme(store.themeMode == "dark") {
                 val p = LocalPalette.current
                 val route by remember { mutableStateOf(raw) }
@@ -61,9 +61,9 @@ class MainActivity : ComponentActivity() {
                         // FAB: position absolute, right 20, bottom max(insets.bottom + 20, 24) above the 60 dp tab bar
                         Box(
                             Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 60.dp + maxOf(rnNavBarBottom() + 20.dp, 24.dp)).size(56.dp)
-                                .shadow(6.dp, CircleShape).background(p.accent, CircleShape),
+                                .shadow(6.dp, CircleShape).background(p.accent, CircleShape).tap("Create note"),
                             contentAlignment = Alignment.Center,
-                        ) { RNView(align = RNAlign.Center) { Feather("plus", 24f, Color.White) } }
+                        ) { RNView(width = 56.dp, height = 56.dp, align = RNAlign.Center, justify = RNJustify.Center) { Feather("plus", 24f, Color.White) } }
                     }
                 }
             }

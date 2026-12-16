@@ -105,6 +105,9 @@ private val LocalInRN = compositionLocalOf { false }
 /** Opt in (provide `true` at the root) when borders must take layout space like RN's: padding + borderWidth. Off by default. */
 val LocalRNBorderInset = compositionLocalOf { false }
 
+/** Opt-in: stretched children of a content-sized column take the width of its widest child (Yoga). Off keeps older ports unchanged. */
+val LocalRNRestretch = compositionLocalOf { false }
+
 /**
  * Makes a plain composable (a text, an `AndroidView`) a leaf of an `RNView`: its measured pixel size is
  * its float size. `text = true` marks an RN `<Text>` (offsets round down). `flex` is RN `flex: n`, `alignSelf` RN `alignSelf`.
@@ -165,6 +168,7 @@ fun RNView(
     content: @Composable () -> Unit,
 ) {
     val inRN = LocalInRN.current
+    val restretch = LocalRNRestretch.current
     val density = LocalDensity.current
     val sc = density.density
     val node = remember { RNNode() }
@@ -312,6 +316,18 @@ fun RNView(
                         measureKid(i, if (mainFixed.isNaN()) Float.NaN else remaining * f / flexTotal, crossFixed)
                         used += fm[i]
                     }
+                }
+                if (restretch && !row && crossFixed.isNaN()) {
+                    // Yoga: a column sized by its content is as wide as its widest child, and stretched children take that width
+                    val widest = fc.maxOrNull() ?: 0f
+                    for (i in 0 until n) {
+                        val kn = nodes[i] ?: continue
+                        val a = kn.selfAlign ?: align
+                        if (a == RNAlign.Stretch && kn.flex <= 0f && kn.fixedW.isNaN() && fc[i] < widest - 0.5f) {
+                            measureKid(i, Float.NaN, widest)
+                        }
+                    }
+                    used = fm.sum()
                 }
                 val contentMain = used + gaps
                 val contentCross = fc.maxOrNull() ?: 0f

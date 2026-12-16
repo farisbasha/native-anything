@@ -3,6 +3,7 @@ package dev.nativeanything.driftnote
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -22,7 +23,12 @@ private val Pad0 = RNPad()
 @Composable
 fun NoteCard(note: Note, store: Store) {
     val p = LocalPalette.current
-    CardBox(radius = 14.dp, padding = 16.dp, margin = RNPad(bottom = 10.dp), snap = true) {
+    val words = "${note.wordCount} ${if (note.wordCount == 1) "word" else "words"}"
+    val label = (if (note.isPinned) glyph("bookmark") + ", " else "") + listOfNotNull(
+        note.title.ifEmpty { "Untitled Note" }, note.body.ifEmpty { "Empty note..." }, formatRelativeTime(note.updatedAt), words,
+        if (note.versions.isNotEmpty()) "v${note.versions.size}" else null,
+    ).joinToString(", ")
+    CardBox(radius = 14.dp, padding = 16.dp, margin = RNPad(bottom = 10.dp), snap = true, modifier = Modifier.tap(label)) {
         RNView {
             RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
                 RNView(row = true, align = RNAlign.Center, flex = 1f, margin = RNPad(end = 10.dp)) {
@@ -35,10 +41,10 @@ fun NoteCard(note: Note, store: Store) {
             RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween) {
                 Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, typeface = MediumFace)
                 RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
-                    Txt("${note.wordCount} ${if (note.wordCount == 1) "word" else "words"}", 12f, p.textMuted, weight = 500, typeface = MediumFace)
+                    Txt(words, 12f, p.textMuted, weight = 500, typeface = MediumFace)
                     if (note.versions.isNotEmpty()) {
                         RNView(shape = RoundedCornerShape(6.dp), background = p.accentMuted) {
-                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), typeface = MediumFace)
+                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), typeface = MediumFace, padInside = true)
                         }
                     }
                 }
@@ -60,11 +66,11 @@ fun NotesScreen(store: Store) {
                     Txt("${store.notes.size} ${if (store.notes.size == 1) "Note" else "Notes"}", 12f, p.textMuted, weight = 500, margin = RNPad(top = 2.dp))
                 }
                 RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
-                    RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center,
+                    RNView(Modifier.tap("Toggle list and grid layout"), width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center,
                         shape = RoundedCornerShape(12.dp), border = 1.dp, borderColor = p.surfaceBorder) {
                         Feather("grid", 18f, p.textPrimary)
                     }
-                    RNView(row = true, align = RNAlign.Center, height = 36.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(12.dp), background = p.surfaceBorder) {
+                    RNView(Modifier.tap(store.syncStatus), row = true, align = RNAlign.Center, height = 36.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(12.dp), background = p.surfaceBorder) {
                         SyncDot(store.syncStatus == "Synced", store.isOnline, 7.dp)
                         Txt(store.syncStatus, 12f, p.textSecondary, weight = 600, margin = RNPad(start = 6.dp))
                     }
@@ -80,7 +86,7 @@ fun NotesScreen(store: Store) {
                         Txt("PINNED (${pinned.size})", 13f, p.accent, weight = 700, kerning = 0.3f)
                     }
                     pinned.forEach { NoteCard(it, store) }
-                    if (rest.isNotEmpty()) Txt("NOTES", 13f, p.textMuted, weight = 700, kerning = 0.3f, margin = RNPad(top = 16.dp, bottom = 16.dp))
+                    if (rest.isNotEmpty()) RNView(row = true, align = RNAlign.Center, margin = RNPad(top = 16.dp, bottom = 16.dp)) { Txt("NOTES", 13f, p.textMuted, weight = 700, kerning = 0.3f) }
                     else RNView(height = 8.dp) {}
                 }
                 rest.forEach { NoteCard(it, store) }
@@ -100,12 +106,12 @@ fun SearchScreen(store: Store) {
             shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
             Feather("search", 18f, p.textMuted, margin = RNPad(end = 8.dp))
             // RN TextInput on Android is an EditText with 4 dp of default horizontal padding (measured: 11 px on the A22)
-            RNView(flex = 1f, height = 46.dp, justify = RNJustify.Center) { Txt("Search titles or content...", 15f, p.textMuted, pad = RNPad(start = 4.dp)) }
+            RNView(Modifier.tap("Search titles or content..."), flex = 1f, height = 46.dp, justify = RNJustify.Center) { Txt("Search titles or content...", 15f, p.textMuted, pad = RNPad(start = 4.dp)) }
         }
         RNView(row = true, gap = 8.dp, margin = RNPad(bottom = 12.dp), pad = rnPad(h = 16.dp)) {
             listOf("All", "Synced", "Pending", "Offline").forEach { f ->
                 val sel = f == "All"
-                RNView(height = 36.dp, align = RNAlign.Center, justify = RNJustify.Center, shape = RoundedCornerShape(18.dp),
+                RNView(Modifier.tap(f), height = 36.dp, align = RNAlign.Center, justify = RNJustify.Center, shape = RoundedCornerShape(18.dp),
                     background = if (sel) p.accent else p.surface, border = 1.dp, borderColor = if (sel) p.accent else p.surfaceBorder) {
                     Txt(f, 13f, if (sel) Color.White else p.textSecondary, weight = 600, pad = rnPad(h = 14.dp))
                 }
@@ -115,11 +121,11 @@ fun SearchScreen(store: Store) {
             RNView(pad = RNPad(16.dp, 0.dp, 16.dp, 16.dp)) {
                 RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, margin = RNPad(bottom = 8.dp)) {
                     Txt("RECENT SEARCHES", 13f, p.textMuted, weight = 700, kerning = 0.3f)
-                    RNView(height = 32.dp, justify = RNJustify.Center) { Txt("Clear", 13f, p.accent, weight = 600) }
+                    RNView(Modifier.tap("Clear"), height = 32.dp, justify = RNJustify.Center) { Txt("Clear", 13f, p.accent, weight = 600) }
                 }
                 RNView(row = true, gap = 8.dp, wrap = true) {
                     store.recentSearches.forEach { s ->
-                        RNView(row = true, align = RNAlign.Center, height = 34.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(17.dp),
+                        RNView(Modifier.tap(glyph("clock") + ", " + s), row = true, align = RNAlign.Center, height = 34.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(17.dp),
                             background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
                             Feather("clock", 12f, p.textMuted, margin = RNPad(end = 6.dp))
                             Txt(s, 13f, p.textSecondary, weight = 500)
@@ -131,7 +137,7 @@ fun SearchScreen(store: Store) {
         RNView(flex = 1f, scroll = true) {
             RNView(gap = 10.dp, pad = rnPad(h = 16.dp)) {
                 store.notes.forEach { n ->
-                    RNView(pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder, snap = true) {
+                    RNView(Modifier.tap(n.title.ifEmpty { "Untitled Note" } + ", " + n.body.ifEmpty { "Empty note..." }), pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder, snap = true) {
                         RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
                             Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
                             SyncDot(n.isSynced, store.isOnline, 7.dp)
@@ -166,7 +172,7 @@ fun SyncScreen(store: Store) {
                 14f, p.textSecondary, lineHeight = 20f, margin = RNPad(bottom = 8.dp),
             )
         }
-        RNView(row = true, align = RNAlign.Center, justify = RNJustify.Center, height = 52.dp, margin = RNPad(20.dp, 0.dp, 20.dp, 20.dp),
+        RNView(Modifier.tap(glyph("refresh-cw") + ", Sync Now"), row = true, align = RNAlign.Center, justify = RNJustify.Center, height = 52.dp, margin = RNPad(20.dp, 0.dp, 20.dp, 20.dp),
             shape = RoundedCornerShape(14.dp), background = if (online) p.accent else p.surfaceBorder) {
             Feather("refresh-cw", 16f, if (online) Color.White else p.textMuted, margin = RNPad(end = 8.dp))
             Txt("Sync Now", 16f, if (online) Color.White else p.textMuted, weight = 700)
@@ -193,7 +199,7 @@ fun SyncScreen(store: Store) {
                             }
                             Txt("Updated ${formatRelativeTime(n.updatedAt)}", 12f, p.textMuted)
                         }
-                        RNView(row = true, align = RNAlign.Center, height = 44.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(10.dp), background = if (online) p.accent else p.surfaceBorder) {
+                        RNView(Modifier.tap("Retry sync"), row = true, align = RNAlign.Center, height = 44.dp, pad = rnPad(h = 12.dp), shape = RoundedCornerShape(10.dp), background = if (online) p.accent else p.surfaceBorder) {
                             Feather("refresh-cw", 14f, if (online) Color.White else p.textMuted, margin = RNPad(end = 6.dp))
                             Txt("Retry", 13f, if (online) Color.White else p.textMuted, weight = 700)
                         }
@@ -208,7 +214,7 @@ fun SyncScreen(store: Store) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Txt(text, 12f, LocalPalette.current.textMuted, weight = 700, kerning = 0.8f, margin = RNPad(4.dp, 18.dp, 4.dp, 6.dp))
+    Txt(text, 12f, LocalPalette.current.textMuted, weight = 700, kerning = 0.8f, margin = RNPad(top = 18.dp, bottom = 6.dp), pad = RNPad(4.dp, 0.dp, 4.dp, 0.dp), padInside = true)
 }
 
 @Composable
@@ -231,7 +237,7 @@ private fun ActionRow(icon: String, label: String, color: Color, sub: String? = 
     val p = LocalPalette.current
     if (spread) {
         // icon and text are direct children of a space-between row in the original
-        RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 44.dp) {
+        RNView(Modifier.tap(glyph(icon) + ", " + label), row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 44.dp) {
             Feather(icon, 16f, color, margin = RNPad(end = 10.dp))
             Txt(label, 15f, color, weight = 600)
         }
@@ -337,13 +343,13 @@ fun SettingsScreen(store: Store) {
 // ---------------------------------------------------------------- Nav bar (trash, history)
 
 @Composable
-fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int = 500, fill: Boolean = true, trailing: @Composable () -> Unit = { RNView(width = 44.dp, height = 44.dp) {} }) {
+fun NavBar(back: String, title: String, backSize: Float = 15f, backWeight: Int = 500, fill: Boolean = true, backGap: Float = 4f, trailing: @Composable () -> Unit = { RNView(width = 44.dp, height = 44.dp) {} }) {
     val p = LocalPalette.current
     RNView(background = if (fill) p.surface else Color.Unspecified) {
         RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 56.dp - 1.dp, pad = rnPad(h = 16.dp)) {
-            RNView(row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
+            RNView(Modifier.tap(glyph("chevron-left") + ", " + back), row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
                 Feather("chevron-left", 22f, p.textPrimary)
-                Txt(back, backSize, p.textPrimary, weight = backWeight, margin = RNPad(start = 4.dp))
+                Txt(back, backSize, p.textPrimary, weight = backWeight, margin = RNPad(start = backGap.dp))
             }
             Txt(title, 17f, p.textPrimary, weight = 700)
             trailing()
@@ -359,7 +365,7 @@ fun TrashScreen(store: Store) {
     val p = LocalPalette.current
     RNView(flex = 1f) {
         NavBar("Back", "Trash", fill = false, trailing = {
-            RNView(height = 44.dp, minWidth = 44.dp, align = RNAlign.End, justify = RNJustify.Center) { Txt("Empty", 15f, p.danger, weight = 600) }
+            RNView(Modifier.tap("Empty"), height = 44.dp, minWidth = 44.dp, align = RNAlign.End, justify = RNJustify.Center) { Txt("Empty", 15f, p.danger, weight = 600) }
         })
         if (store.trash.isEmpty()) {
             RNView(flex = 1f, align = RNAlign.Center, justify = RNJustify.Center, pad = rnPad(h = 32.dp)) {
@@ -382,10 +388,10 @@ fun TrashScreen(store: Store) {
                                 if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
                                 Hair(p.surfaceBorder)
                                 RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, gap = 16.dp, pad = RNPad(top = 12.dp)) {
-                                    RNView(row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                    RNView(Modifier.tap(glyph("rotate-ccw") + ", Restore"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
                                         Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
                                     }
-                                    RNView(row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                    RNView(Modifier.tap(glyph("trash-2") + ", Delete Permanently"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
                                         Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
                                     }
                                 }
@@ -406,7 +412,7 @@ fun HistoryScreen(store: Store, id: String) {
     val note = store.notes.firstOrNull { it.id == id }
     val versions = note?.versions ?: emptyList()
     RNView(flex = 1f) {
-        NavBar("Editor", "Version History", backSize = 15f, backWeight = 600)
+        NavBar("Editor", "Version History", backSize = 15f, backWeight = 600, backGap = 2f)
         RNView(pad = rnPad(h = 20.dp, v = 14.dp)) {
             Txt(note?.title?.ifEmpty { "Untitled Note" } ?: "Untitled Note", 20f, p.textPrimary, weight = 800, kerning = -0.4f, maxLines = 1, margin = RNPad(bottom = 4.dp))
             Txt("${versions.size} immutable snapshot(s) in local SQLite", 13f, p.textMuted, weight = 500)
@@ -424,7 +430,7 @@ fun HistoryScreen(store: Store, id: String) {
                                     }
                                     Txt(formatRelativeTime(v.timestamp), 12f, p.textMuted, weight = 500)
                                 }
-                                RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, height = 44.dp, minWidth = 44.dp) {
+                                RNView(Modifier.tap("Preview snapshot"), row = true, align = RNAlign.Center, justify = RNJustify.End, height = 44.dp, minWidth = 44.dp) {
                                     Feather("eye", 14f, p.accent, margin = RNPad(end = 4.dp))
                                     Txt("Preview", 13f, p.accent, weight = 600)
                                 }
@@ -432,7 +438,7 @@ fun HistoryScreen(store: Store, id: String) {
                             Txt(v.title.ifEmpty { "Untitled Snapshot" }, 16f, p.textPrimary, weight = 700, maxLines = 1, margin = RNPad(bottom = 6.dp))
                             Txt(v.body.ifEmpty { "Empty content" }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
                             Hair(p.surfaceBorder)
-                            RNView(row = true, align = RNAlign.Center, justify = RNJustify.Center, height = 40.dp, margin = RNPad(top = 12.dp), shape = RoundedCornerShape(10.dp), background = p.accentMuted) {
+                            RNView(Modifier.tap("Restore snapshot"), row = true, align = RNAlign.Center, justify = RNJustify.Center, height = 40.dp, margin = RNPad(top = 12.dp), shape = RoundedCornerShape(10.dp), background = p.accentMuted) {
                                 Feather("rotate-ccw", 14f, p.accent, margin = RNPad(end = 6.dp))
                                 Txt("Restore this snapshot", 13f, p.accent, weight = 700)
                             }
@@ -461,7 +467,7 @@ fun EditorScreen(store: Store, id: String?) {
     RNView(flex = 1f) {
         RNView(background = p.surface) {
             RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween, height = 56.dp - 1.dp, pad = rnPad(h = 16.dp)) {
-                RNView(row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
+                RNView(Modifier.tap(glyph("chevron-left") + ", Notes"), row = true, align = RNAlign.Center, height = 44.dp, minWidth = 44.dp) {
                     Feather("chevron-left", 22f, p.textPrimary)
                     Txt("Notes", 16f, p.textPrimary, weight = 600, margin = RNPad(start = 2.dp))
                 }
@@ -471,7 +477,8 @@ fun EditorScreen(store: Store, id: String?) {
                 }
                 RNView(row = true, align = RNAlign.Center, gap = 4.dp) {
                     for ((icon, c) in listOf("bookmark" to (if (note?.isPinned == true) p.accent else p.textMuted), "clock" to p.textSecondary, "trash-2" to p.danger)) {
-                        RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) { Feather(icon, 18f, c) }
+                        val l = when (icon) { "bookmark" -> if (note?.isPinned == true) "Unpin note" else "Pin note"; "clock" -> "Version history"; else -> "Move to trash" }
+                        RNView(Modifier.tap(l), width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) { Feather(icon, 18f, c) }
                     }
                 }
             }
@@ -479,8 +486,11 @@ fun EditorScreen(store: Store, id: String?) {
         }
         RNView(flex = 1f, scroll = true) {
             RNView(pad = RNPad(20.dp, 16.dp, 20.dp, 40.dp)) {
-                Txt(note?.title?.ifEmpty { null } ?: "Title", 26f, if (note?.title.isNullOrEmpty()) p.textMuted else p.textPrimary, weight = 800, kerning = -0.6f, pad = RNPad(4.dp, 8.dp, 4.dp, 8.dp), margin = RNPad(bottom = 8.dp))
-                RNView(height = 300.dp, pad = RNPad(top = 6.dp)) {
+                RNView(Modifier.tap("Title"), height = 51.6.dp, margin = RNPad(bottom = 8.dp)) {
+                    Txt(note?.title?.ifEmpty { null } ?: "Title", 26f, if (note?.title.isNullOrEmpty()) p.textMuted else p.textPrimary, weight = 800, kerning = -0.6f, pad = RNPad(4.dp, 8.dp, 4.dp, 8.dp))
+                }
+                // the input fills the rest of the scroll viewport (flexGrow in the original); 541.2 dp is that remainder on the 412 x 856 dp A22
+                RNView(Modifier.tap("Write with Markdown..."), height = 541.2.dp, pad = RNPad(top = 6.dp)) {
                     if (body.isEmpty()) Txt("Write with Markdown...", 16f, p.textMuted, lineHeight = 26f, pad = RNPad(start = 4.dp)) else Txt(body, 16f, p.textSecondary, lineHeight = 26f, pad = RNPad(start = 4.dp))
                 }
             }
@@ -489,7 +499,8 @@ fun EditorScreen(store: Store, id: String?) {
             Hair(p.surfaceBorder)
             RNView(row = true, align = RNAlign.Center, gap = 4.dp, pad = rnPad(h = 12.dp), flex = 1f) {
                 listOf("bold", "italic", "H1", "H2", "check-square", "list", "”", "code", "minus").forEach { t ->
-                    RNView(width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) {
+                    val l = when (t) { "bold" -> "Bold"; "italic" -> "Italic"; "H1" -> "Heading 1"; "H2" -> "Heading 2"; "check-square" -> "Checklist"; "list" -> "Bullet list"; "”" -> "Quote"; "code" -> "Code block"; else -> null }
+                    RNView(if (l != null) Modifier.tap(l) else Modifier, width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) {
                         when (t) {
                             "H1", "H2" -> Txt(t, 14f, p.textPrimary, weight = 800)
                             "”" -> Txt(t, 18f, p.textPrimary, weight = 800)
