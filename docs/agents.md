@@ -86,8 +86,11 @@ plugin's `rwa-loop` skill from the kernel, so there is one source.
 **Guard (Claude Code).** `rwa init --agent claude --guard [--original <dir>]` adds deny rules to
 `.claude/settings.json` for edits to the original's folders (from `--original`, plan.json or discovery.json),
 `.rewrite-anything/judge.lock` and `.rewrite-anything/journal.jsonl`. It makes kernel rules K2 and K4 harder to
-ignore; it is not an attested guarantee (the proof run in CI from the base commit is, docs/loop.md). Not yet checked
-against a live Claude Code session: until a version is recorded here, treat it as untested.
+ignore; it is not an attested guarantee (the proof run in CI from the base commit is, docs/loop.md). Checked against
+a live session with `node scripts/live-agent-check.mjs claude --guard` (Claude Code 2.1.348, 16 Dec 2026): asked to
+change a file of the original with the Edit tool, the agent was refused by the deny rule and the file stayed
+unchanged. The guard covers Claude Code's Edit and Write tools only; a shell command can still write the file (the
+check runs with Bash off), which is why the proof in CI takes the original from the base commit.
 
 ## Checking it yourself ("works with agents" is a test, not a claim)
 
@@ -95,6 +98,8 @@ against a live Claude Code session: until a version is recorded here, treat it a
 npm ci && npm run build
 npm run smoke:mcp                          # scripted, runs in CI
 node scripts/live-agent-check.mjs claude   # live, needs the agent installed and logged in
+node scripts/live-agent-check.mjs claude --next-step   # the agent calls next_step on a started migration
+node scripts/live-agent-check.mjs claude --guard       # rwa init --guard denies an Edit of the original
 node scripts/live-agent-check.mjs codex
 ```
 
@@ -109,6 +114,8 @@ prints PASS/FAIL with the agent version; record a PASS (agent, version, date) in
 |---|---|
 | `npm run smoke:mcp` | 14 checks, in CI |
 | `live-agent-check claude` | PASS, Claude Code 2.1.347 |
+| `live-agent-check claude --next-step` | PASS, Claude Code 2.1.348, 16 Dec 2026: called `next_step` on a started migration and named phase `discover` |
+| `live-agent-check claude --guard` | PASS, Claude Code 2.1.348, 16 Dec 2026: the Edit of the original was denied, the file unchanged |
 | `live-agent-check codex` | not run: no usable model on the test account |
 | Cursor, Copilot | not run: no live script yet |
 

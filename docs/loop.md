@@ -119,7 +119,11 @@ A local sign-off is tamper-evident, not attested: everything on your machine can
 attested tier, copy [`templates/migration/prove.yml`](../templates/migration/prove.yml) to
 `.github/workflows/rwa-prove.yml`. It takes the judge config, `judge.lock`, plan.json and the original from the pull
 request's base commit and the port from the pull request, so a threshold loosened in the same pull request has no
-effect.
+effect. CI checks this on every change to this repository (`node scripts/check-prove-template.mjs`): on a sample
+migration, a pull request that breaks the port, waives every finding and relocks the judge passes `rwa prove --all`
+on its own head (with approvals `auto` the agent may relock) and fails once the template's step restores the base
+commit's judge; so does one that changes the original and the port the same way. The template calls
+`npx rewrite-anything@latest`: it needs a published version with `rwa prove --all` for a migration (after 0.3.0-alpha.2).
 
 ## Rules for each step
 
