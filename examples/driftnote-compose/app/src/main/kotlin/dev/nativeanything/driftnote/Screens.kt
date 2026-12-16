@@ -99,7 +99,8 @@ fun SearchScreen(store: Store) {
         RNView(row = true, align = RNAlign.Center, height = 48.dp, margin = RNPad(16.dp, 0.dp, 16.dp, 12.dp), pad = rnPad(h = 12.dp),
             shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
             Feather("search", 18f, p.textMuted, margin = RNPad(end = 8.dp))
-            RNView(flex = 1f, height = 46.dp, justify = RNJustify.Center) { Txt("Search titles or content...", 15f, p.textMuted) }
+            // RN TextInput on Android is an EditText with 4 dp of default horizontal padding (measured: 11 px on the A22)
+            RNView(flex = 1f, height = 46.dp, justify = RNJustify.Center) { Txt("Search titles or content...", 15f, p.textMuted, pad = RNPad(start = 4.dp)) }
         }
         RNView(row = true, gap = 8.dp, margin = RNPad(bottom = 12.dp), pad = rnPad(h = 16.dp)) {
             listOf("All", "Synced", "Pending", "Offline").forEach { f ->
@@ -478,9 +479,9 @@ fun EditorScreen(store: Store, id: String?) {
         }
         RNView(flex = 1f, scroll = true) {
             RNView(pad = RNPad(20.dp, 16.dp, 20.dp, 40.dp)) {
-                Txt(note?.title?.ifEmpty { null } ?: "Title", 26f, if (note?.title.isNullOrEmpty()) p.textMuted else p.textPrimary, weight = 800, kerning = -0.6f, pad = rnPad(v = 8.dp), margin = RNPad(bottom = 8.dp))
-                RNView(height = 300.dp, pad = RNPad(top = 8.dp)) {
-                    if (body.isEmpty()) Txt("Write with Markdown...", 16f, p.textMuted, lineHeight = 26f) else Txt(body, 16f, p.textSecondary, lineHeight = 26f)
+                Txt(note?.title?.ifEmpty { null } ?: "Title", 26f, if (note?.title.isNullOrEmpty()) p.textMuted else p.textPrimary, weight = 800, kerning = -0.6f, pad = RNPad(4.dp, 8.dp, 4.dp, 8.dp), margin = RNPad(bottom = 8.dp))
+                RNView(height = 300.dp, pad = RNPad(top = 6.dp)) {
+                    if (body.isEmpty()) Txt("Write with Markdown...", 16f, p.textMuted, lineHeight = 26f, pad = RNPad(start = 4.dp)) else Txt(body, 16f, p.textSecondary, lineHeight = 26f, pad = RNPad(start = 4.dp))
                 }
             }
         }
