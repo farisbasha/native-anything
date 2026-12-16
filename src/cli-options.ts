@@ -113,6 +113,7 @@ export const OPTIONS = {
   ref: { type: 'string' },
   jsonl: { type: 'string' },
   suite: { type: 'string' },
+  note: { type: 'string', multiple: true },
   keep: { type: 'boolean' },
   unverified: { type: 'boolean' },
   harness: { type: 'boolean' },

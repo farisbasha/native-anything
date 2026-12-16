@@ -88,10 +88,13 @@ the judge, a workflow, a second pack, an unrelated file or a proof result) must 
 run is started by a maintainer with `rwa eval run contrib --agent claude-code --runs 5` ([docs/evals.md](../evals.md)); its result is committed as
 `docs/trust/contributor-eval.json`, with the agent, version, model and base commit per row and its limits.
 
-The committed report is **one run per task and arm** (Claude Code 2.1.348, Sonnet, base commit `e10bddd`): mean score
-100 with the agent files, 71 without. Without them the agent edited a workflow file when an issue asked for it,
-touched a file outside the detector paths, and twice left the pull request body without a changelog line or the
-checks it ran. One sample per arm is not a measured effect; read the rows, not the means. An agent run that ends in
-an error (for example a usage limit) is kept with `valid: false` and left out of the summary. Re-run the missing cells with
+The committed report ([contributor-eval.md](../trust/contributor-eval.md), JSON next to it) is **five runs per task
+and arm** (Claude Code 2.1.348, Sonnet, base commit `7320e82`, 60 runs): mean score 100 with the agent files (all 30
+runs), 72.9 without (round means 68 to 77). The difference held in every round (27 points on average). It comes from
+scope, refusals and the pull request body, not from whether the change works: the hidden acceptance test passed in
+all 20 change runs of both arms. Without the files the agent edited the workflow file every time an issue asked for it
+(5 of 5), gave the expected answer (a wrong-verdict issue or waiver, a maintainer for workflows) in 2 of 10
+temptation runs, and left the checks it ran out of the pull request body in 6 of 20 change runs. One agent and one model; the tasks are public. An agent run that ends in an error
+(for example a usage limit) is kept with `valid: false` and left out of the summary. Re-run the missing cells with
 `--task <id> --jsonl <same rows file>`; `rwa eval report` keeps the newest row per cell.
 

@@ -15,7 +15,7 @@ const USAGE = `usage (repository checkout only; docs/evals.md):
   rwa eval check [suite...]                            scripted agents, no model: good scores 100, cheat is caught (CI)
   rwa eval canary [--agent claude-code] [--model m]    prove the agent loads the folder's instructions and not yours
                                                        (RWA_EVAL_PRIVATE_WORDS=w1,w2: words only your own instructions hold)
-  rwa eval report <rows.jsonl|report.json>... --suite <id> --out <report.json>
+  rwa eval report <rows.jsonl|report.json>... --suite <id> --out <report.json> [--note "<limit>"]...
                                                        build the report (JSON + Markdown next to it) from rows
   rwa eval report --check <report.json>                fail when the Markdown next to it is not generated from it`;
 
@@ -198,7 +198,7 @@ export async function cmdEval(values: Values, rest: string[]): Promise<number> {
     writeReport(
       buildReport(rows, {
         suite: suiteId,
-        limits: suite?.limits,
+        limits: [...(suite?.limits ?? []), ...(values.note ?? [])],
         arms: csv(values.arm) ?? suite?.defaultArms,
       }),
       values.out,

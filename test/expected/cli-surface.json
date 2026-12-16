@@ -113,6 +113,7 @@
     "noise": "string",
     "noise-floor": "boolean",
     "noise-runs": "string",
+    "note": "string[]",
     "offline": "boolean",
     "only": "string",
     "openapi": "boolean",
