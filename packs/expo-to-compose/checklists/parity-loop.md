@@ -10,19 +10,19 @@ rwa report                      # HTML board + parity.gif
 rwa shutdown                    # restore night mode, font scale, demo mode
 ```
 
-Every run is kept in `.nativeany/runs/<screen>/<n>/`: `original.png`, `native.png`, `diff.png`
+Every run is kept in `.rewrite-anything/runs/<screen>/<n>/`: `original.png`, `native.png`, `diff.png`
 (red = counted, yellow = anti-aliasing, not counted), `result.json`, `native-elements.json`
 and `frames.txt` when frames were read. Look at the diff image when the numbers are not enough.
 
 `rwa` prepares the device before the first capture: light or dark mode (`cmd uimode night`), font
 scale 1.0, and status-bar demo mode (clock 9:41, full signal, full battery, no notification icons). The
-values it found are saved in `.nativeany/device-state.json`; `rwa shutdown` restores them. If a run
+values it found are saved in `.rewrite-anything/device-state.json`; `rwa shutdown` restores them. If a run
 crashes, run `rwa shutdown` before you use the device for anything else.
 
 ## What a capture does
 
 1. `am force-stop` both apps, then a cold start: the original through `am start -a VIEW -d <scheme>://<route> <package>`,
-   the native app through `am start -n <launcher activity> --es NativeAnyRoute <route>`.
+   the native app through `am start -n <launcher activity> --es RwaRoute <route>`.
 2. `adb exec-out screencap -p` until three consecutive frames are identical and not blank
    (a black launch frame, a one-colour splash or a lock screen never count).
 3. `adb exec-out uiautomator dump`: elements with a label (content description, else text), converted to dp.

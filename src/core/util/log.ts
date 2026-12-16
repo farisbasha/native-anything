@@ -26,3 +26,8 @@ export function step(msg: string): void {
 export function warn(msg: string): void {
   console.error(c.yellow(`! ${msg}`));
 }
+
+/** Debug-level note on stderr, shown only with `RWA_DEBUG=1`. */
+export function debug(msg: string): void {
+  if (process.env.RWA_DEBUG === '1') console.error(c.dim(`debug: ${msg}`));
+}

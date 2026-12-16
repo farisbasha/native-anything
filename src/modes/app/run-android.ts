@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig, ScreenConfig } from '../../core/config.js';
+import type { RwaConfig, ScreenConfig } from '../../core/config.js';
 import { resolvePath } from '../../core/config.js';
+import { withLegacyEnv } from '../../core/legacy-names.js';
 import { type Offset, type ReferenceMeta, type RunRecord, refDir, runsDir } from '../../core/records.js';
 import { judge } from '../../core/scoring.js';
 import { sh } from '../../core/util/exec.js';
@@ -19,20 +20,20 @@ import { printRecord, today } from './run.js';
 
 export interface AndroidSession {
   /** Config with `scale`, `statusBarPt`, `homeIndicatorPt` filled in from the device (dp). */
-  cfg: NativeAnyConfig;
+  cfg: RwaConfig;
   adb: Adb;
   screen: { w: number; h: number };
   seeded: boolean;
 }
 
-const stateFile = (cfg: NativeAnyConfig) => path.join(cfg.outDir, 'device-state.json');
+const stateFile = (cfg: RwaConfig) => path.join(cfg.outDir, 'device-state.json');
 
 /**
  * Prepares the device (light/dark, font 1.0, demo status bar) and remembers what it changed in
  * `<outDir>/device-state.json`. An existing file is kept: it holds the state from before the
  * first crashed run, which is the one to restore. `rwa shutdown` restores and removes it.
  */
-export async function openAndroidSession(cfg: NativeAnyConfig): Promise<AndroidSession> {
+export async function openAndroidSession(cfg: RwaConfig): Promise<AndroidSession> {
   const adb = await Adb.open(cfg.device);
   fs.mkdirSync(cfg.outDir, { recursive: true });
   const before: DeviceState = await adb.prepare(cfg.appearance);
@@ -71,7 +72,7 @@ export async function openAndroidSession(cfg: NativeAnyConfig): Promise<AndroidS
 }
 
 /** Puts the device settings back (night mode, font scale, demo mode) and forgets the saved state. */
-export async function restoreAndroid(cfg: NativeAnyConfig): Promise<boolean> {
+export async function restoreAndroid(cfg: RwaConfig): Promise<boolean> {
   const f = stateFile(cfg);
   if (!fs.existsSync(f)) return false;
   const state = JSON.parse(fs.readFileSync(f, 'utf8')) as DeviceState;
@@ -113,8 +114,8 @@ export async function buildAndInstallNativeAndroid(s: AndroidSession, build = tr
 }
 
 /**
- * Runs the seed command once per session. Env: NATIVEANY_SERIAL, NATIVEANY_ORIGINAL_PKG,
- * NATIVEANY_NATIVE_PKG (and ADB). Both apps must be installed; app data is reachable with
+ * Runs the seed command once per session. Env: RWA_SERIAL, RWA_ORIGINAL_PKG,
+ * RWA_NATIVE_PKG (and ADB). Both apps must be installed; app data is reachable with
  * `adb shell run-as <pkg>` only if the APK is debuggable (documented in the pack).
  */
 export async function seedAndroid(s: AndroidSession): Promise<void> {
@@ -124,9 +125,11 @@ export async function seedAndroid(s: AndroidSession): Promise<void> {
   await adb.terminate(cfg.native.bundleId);
   const env = {
     ...process.env,
-    NATIVEANY_SERIAL: adb.serial,
-    NATIVEANY_ORIGINAL_PKG: cfg.original.bundleId,
-    NATIVEANY_NATIVE_PKG: cfg.native.bundleId,
+    ...withLegacyEnv({
+      RWA_SERIAL: adb.serial,
+      RWA_ORIGINAL_PKG: cfg.original.bundleId,
+      RWA_NATIVE_PKG: cfg.native.bundleId,
+    }),
   };
   step(`seed: ${cfg.seed}`);
   const r = await sh(cfg.seed ?? '', { cwd: cfg.root, env, timeoutMs: 300_000 });
@@ -143,7 +146,7 @@ export async function elementsNow(s: AndroidSession, screen: ScreenConfig): Prom
   });
 }
 
-function readMeta(cfg: NativeAnyConfig, screen: ScreenConfig): ReferenceMeta | null {
+function readMeta(cfg: RwaConfig, screen: ScreenConfig): ReferenceMeta | null {
   const f = path.join(refDir(cfg, screen), 'meta.json');
   return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as ReferenceMeta) : null;
 }
@@ -197,7 +200,7 @@ export async function referenceAndroid(
   return { png, elements, meta: m, ms: Date.now() - t };
 }
 
-function nextIteration(cfg: NativeAnyConfig, screen: ScreenConfig): number {
+function nextIteration(cfg: RwaConfig, screen: ScreenConfig): number {
   const dir = runsDir(cfg, screen);
   if (!fs.existsSync(dir)) return 1;
   const nums = fs

@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { type NativeAnyConfig, screenByName } from '../../../core/config.js';
+import { type RwaConfig, screenByName } from '../../../core/config.js';
 import { loadRuns, type RunRecord } from '../../../core/records.js';
 import { info, step } from '../../../core/util/log.js';
 import { applyVariantAndroid, restoreVariantAndroid } from '../drivers/android/appearance.js';
@@ -12,11 +12,11 @@ import { buildVariantsBlock, type VariantsBlock } from './report.js';
 import { expandMatrix, type Variant } from './variants.js';
 
 /** The config of one variant: same apps and screens, its own appearance and its own output folder (refs and runs). */
-export function variantConfig(cfg: NativeAnyConfig, v: Variant): NativeAnyConfig {
+export function variantConfig(cfg: RwaConfig, v: Variant): RwaConfig {
   return { ...cfg, appearance: v.appearance, outDir: path.join(cfg.outDir, 'variants', v.id) };
 }
 
-export const variantsOf = (cfg: NativeAnyConfig, only?: string[]): Variant[] => {
+export const variantsOf = (cfg: RwaConfig, only?: string[]): Variant[] => {
   const all = expandMatrix(cfg.matrix, cfg.appearance);
   if (!only?.length) return all;
   const picked = all.filter((v) => only.includes(v.id));
@@ -35,7 +35,7 @@ export interface MatrixRunOptions {
 
 /** Reads the runs of every variant from disk (what `rwa matrix run` wrote) into the report block. */
 export function matrixBlockFromDisk(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   only?: string[],
   categories: Record<string, string> = {},
 ): VariantsBlock {
@@ -48,7 +48,7 @@ export function matrixBlockFromDisk(
 }
 
 /** Runs one parity pass per variant (iOS simulator or Android device) and returns the grouped block. Always restores the device. */
-export async function runMatrix(cfg: NativeAnyConfig, o: MatrixRunOptions = {}): Promise<VariantsBlock> {
+export async function runMatrix(cfg: RwaConfig, o: MatrixRunOptions = {}): Promise<VariantsBlock> {
   const variants = variantsOf(cfg, o.variants);
   const names = o.screens?.length ? o.screens : cfg.screens.map((s) => s.name);
   const rows: { variant: Variant; fontCategory?: string; records: RunRecord[] }[] = [];

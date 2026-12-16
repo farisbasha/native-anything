@@ -15,8 +15,8 @@
 | React Navigation `linking.config.screens` | the same paths in `Route(path:)` |
 
 Keep the route paths identical to the original. `rwa parity` opens the native screen with
-`-NativeAnyRoute <route>` (a launch argument, read from `UserDefaults`), so there is no system
-"Open in …?" prompt. Use `snippets/NativeAnyRoute.swift`. Also wire `.onOpenURL` so real deep
+`-RwaRoute <route>` (a launch argument, read from `UserDefaults`), so there is no system
+"Open in …?" prompt. Use `snippets/RwaRoute.swift`. Also wire `.onOpenURL` so real deep
 links keep working; set `native.routeMode: "deeplink"` in the config to test them.
 
 The original app is opened with `simctl openurl <scheme>://<route>`. iOS asks "Open in …?" the

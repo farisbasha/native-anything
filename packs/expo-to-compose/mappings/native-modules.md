@@ -17,7 +17,7 @@ and extend it for modules the sample does not use).
 | `expo-haptics` | `LocalHapticFeedback` | not ported in the sample |
 | `expo-notifications` | `NotificationManager`, `AlarmManager` or WorkManager | not ported in the sample |
 | `expo-constants` (app name, version) | `BuildConfig`, `PackageManager` | the sample hard-codes the version string |
-| `expo-linking` | the manifest intent filter and `Intent.data` | `snippets/NativeAnyRoute.kt` |
+| `expo-linking` | the manifest intent filter and `Intent.data` | `snippets/RwaRoute.kt` |
 | `expo-font`, `expo-image`, `expo-glass-effect` | system font (`FontFamily.Default`), Coil, none | the sample uses system fonts and emoji |
 | `react-native-web`, `react-dom` | drop | web support only |
 

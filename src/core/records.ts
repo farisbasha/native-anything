@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { NativeAnyConfig, ScreenConfig } from './config.js';
+import type { RwaConfig, ScreenConfig } from './config.js';
 import type { Status } from './scoring.js';
 import type { FrameResult, PixelResult } from './types.js';
 
@@ -37,11 +37,11 @@ export interface RunRecord {
   note?: string;
 }
 
-export const refDir = (cfg: NativeAnyConfig, s: ScreenConfig) => path.join(cfg.outDir, 'ref', s.name);
-export const runsDir = (cfg: NativeAnyConfig, s: ScreenConfig) => path.join(cfg.outDir, 'runs', s.name);
+export const refDir = (cfg: RwaConfig, s: ScreenConfig) => path.join(cfg.outDir, 'ref', s.name);
+export const runsDir = (cfg: RwaConfig, s: ScreenConfig) => path.join(cfg.outDir, 'runs', s.name);
 
 /** Latest run per screen plus first run (for the red-to-green board). */
-export function loadRuns(cfg: NativeAnyConfig): Map<string, RunRecord[]> {
+export function loadRuns(cfg: RwaConfig): Map<string, RunRecord[]> {
   const out = new Map<string, RunRecord[]>();
   for (const screen of cfg.screens) {
     const dir = runsDir(cfg, screen);
@@ -59,6 +59,6 @@ export function loadRuns(cfg: NativeAnyConfig): Map<string, RunRecord[]> {
   return out;
 }
 
-export function runDir(cfg: NativeAnyConfig, screen: string, iteration: number): string {
+export function runDir(cfg: RwaConfig, screen: string, iteration: number): string {
   return path.join(cfg.outDir, 'runs', screen, String(iteration).padStart(4, '0'));
 }

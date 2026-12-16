@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig } from '../config.js';
+import type { RwaConfig } from '../config.js';
 import { loadRuns, type RunRecord, runDir } from '../records.js';
 import type { Status } from '../scoring.js';
 import { run, which } from '../util/exec.js';
@@ -52,7 +52,7 @@ function copyScaled(src: string, dst: string, width = 393): void {
 }
 
 /** Writes report/index.html (+ images, board.json) and report/parity.gif. */
-export async function writeReport(cfg: NativeAnyConfig, opts: { gif: boolean }): Promise<ReportOutput> {
+export async function writeReport(cfg: RwaConfig, opts: { gif: boolean }): Promise<ReportOutput> {
   const out = path.join(cfg.outDir, 'report');
   const img = path.join(out, 'img');
   fs.rmSync(out, { recursive: true, force: true });
@@ -163,7 +163,7 @@ ${cards.join('\n')}
 <p><b>Pass</b> = ink match &ge; ${t.inkMatch}% (pixels that are not a flat surface colour: ${Array.isArray(cfg.flats) ? cfg.flats.map(esc).join(', ') : 'auto'}),
 no solid diff cluster over ${t.maxClusterPx} px&sup2;, and every labelled React Native element found in the ${nativeName} accessibility tree within ${t.framePt} pt.
 <b>Close</b> = ink &ge; ${t.closeInkMatch}%. Raw % is shown for reference only (a white background inflates it).</p>
-<p>Made with <a href="https://github.com/farisbasha/native-anything">native-anything</a>.</p>
+<p>Made with <a href="https://github.com/farisbasha/rewrite-anything">rewrite-anything</a>.</p>
 </footer></main></body></html>
 `;
   const htmlFile = path.join(out, 'index.html');
@@ -184,7 +184,7 @@ no solid diff cluster over ${t.maxClusterPx} px&sup2;, and every labelled React 
  * its own iteration k, or its last one), so the board flips from red to green.
  */
 async function writeGif(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   all: Map<string, RunRecord[]>,
   out: string,
 ): Promise<string | undefined> {

@@ -1,4 +1,4 @@
-import type { NativeAnyConfig } from '../config.js';
+import type { RwaConfig } from '../config.js';
 import { PARITY_REPORT_SCHEMA_ID } from '../schema/validate.js';
 import { TEXT_BOX_REASON, TEXT_BOX_RULE } from '../waivers/builtin.js';
 
@@ -27,8 +27,8 @@ export interface BoardJson {
 
 export interface ConvertOptions {
   toolVersion: string;
-  config?: Pick<NativeAnyConfig, 'device' | 'appearance' | 'screens'> & {
-    platform?: NativeAnyConfig['platform'];
+  config?: Pick<RwaConfig, 'device' | 'appearance' | 'screens'> & {
+    platform?: RwaConfig['platform'];
   };
   environment?: Record<string, string>;
   direction?: { from: string; to: string };

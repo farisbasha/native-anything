@@ -4,7 +4,7 @@ site/dist/
 site/.astro/
 site/src/content/docs/_synced/
 dist/
-.nativeany/
+.rewrite-anything/
 *.log
 .DS_Store
 examples/*/build/

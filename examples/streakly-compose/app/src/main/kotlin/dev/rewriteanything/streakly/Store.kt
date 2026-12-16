@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 import android.content.Context
 import androidx.compose.runtime.getValue

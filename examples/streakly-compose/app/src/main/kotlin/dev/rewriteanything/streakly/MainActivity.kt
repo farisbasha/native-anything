@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -27,8 +27,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = Store(applicationContext)
-        // `adb shell am start --es NativeAnyRoute /habit/h1` (the parity harness) or habitsapp://habit/h1
-        val route = intent.getStringExtra("NativeAnyRoute") ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") }
+        // `adb shell am start --es RwaRoute /habit/h1` (the parity harness) or habitsapp://habit/h1
+        val route = intent.getStringExtra("RwaRoute") ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") }
         setContent {
             val dark = when (store.themePref) {
                 "dark" -> true

@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState

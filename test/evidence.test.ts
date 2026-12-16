@@ -28,7 +28,7 @@ function pair(): { base: string; head: string } {
     write(r, 'package.json', '{}');
     write(
       r,
-      'examples/app/nativeany.config.json',
+      'examples/app/rewrite-anything.config.json',
       json({
         title: 'x',
         screens: [{ name: 'home' }],
@@ -66,7 +66,7 @@ describe('PR evidence', () => {
     const { base, head } = pair();
     write(
       head,
-      'examples/app/nativeany.config.json',
+      'examples/app/rewrite-anything.config.json',
       json({
         title: 'x',
         screens: [{ name: 'home', masks: [{ x: 0, y: 0, w: 10, h: 10 }] }],
@@ -84,7 +84,7 @@ describe('PR evidence', () => {
     const { base, head } = pair();
     write(
       head,
-      'examples/app/nativeany.config.json',
+      'examples/app/rewrite-anything.config.json',
       json({
         title: 'x',
         screens: [{ name: 'home' }],
@@ -179,7 +179,7 @@ describe('PR evidence', () => {
     const { base, head } = pair();
     write(
       head,
-      'examples/app/nativeany.config.json',
+      'examples/app/rewrite-anything.config.json',
       json({ title: 'x', screens: [{ name: 'home', masks: [{ x: 0 }] }], waivers: [] }),
     );
     const out = path.join(tmp, `comment${n++}.md`);

@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig, ScreenConfig } from '../../core/config.js';
+import type { RwaConfig, ScreenConfig } from '../../core/config.js';
 import { resolvePath } from '../../core/config.js';
+import { envVar, withLegacyEnv } from '../../core/legacy-names.js';
 import { type Offset, type ReferenceMeta, type RunRecord, refDir, runsDir } from '../../core/records.js';
 import { judge, type Status } from '../../core/scoring.js';
 import { sh } from '../../core/util/exec.js';
@@ -34,7 +35,7 @@ import { buildOriginal } from './profiles/rn-expo/build.js';
 import { buildNative } from './profiles/swiftui/build.js';
 
 export interface Session {
-  cfg: NativeAnyConfig;
+  cfg: RwaConfig;
   device: Device;
   seeded: boolean;
 }
@@ -44,9 +45,9 @@ export const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export async function openSession(cfg: NativeAnyConfig): Promise<Session> {
+export async function openSession(cfg: RwaConfig): Promise<Session> {
   const device = await resolveDevice(cfg.device);
-  if (device.state !== 'Booted' && !process.env.NATIVEANY_NO_PREAPPROVE) {
+  if (device.state !== 'Booted' && !envVar('NO_PREAPPROVE')) {
     // Write the "Open in …?" answer before boot, so deep links never show the prompt.
     const schemes: Array<[string, string]> = [[cfg.original.scheme, cfg.original.bundleId]];
     if (cfg.native.routeMode === 'deeplink' && cfg.native.scheme)
@@ -66,7 +67,7 @@ export async function ensureOriginal(s: Session, force = false): Promise<void> {
   if (!force && (await isInstalled(device.udid, cfg.original.bundleId))) return;
   if (!cfg.original.app) {
     throw new Error(
-      `${cfg.original.bundleId} is not installed; set original.app or run \`nativeany capture --build\``,
+      `${cfg.original.bundleId} is not installed; set original.app or run \`rwa capture --build\``,
     );
   }
   step('installing original app');
@@ -94,27 +95,27 @@ export async function buildOriginalApp(s: Session): Promise<void> {
 
 /**
  * Runs the configured seed command once per session, so both apps show the same data.
- * Env: NATIVEANY_UDID, NATIVEANY_ORIGINAL_DATA / NATIVEANY_NATIVE_DATA (app data containers).
+ * Env: RWA_UDID, RWA_ORIGINAL_DATA / RWA_NATIVE_DATA (app data containers).
  */
 export async function seed(s: Session): Promise<void> {
   if (!s.cfg.seed || s.seeded) return;
   const { cfg, device } = s;
   await terminate(device.udid, cfg.original.bundleId);
   await terminate(device.udid, cfg.native.bundleId);
-  const env = {
-    ...process.env,
-    NATIVEANY_UDID: device.udid,
-    NATIVEANY_ORIGINAL_DATA: (await appDataContainer(device.udid, cfg.original.bundleId)) ?? '',
-    NATIVEANY_NATIVE_DATA: (await appDataContainer(device.udid, cfg.native.bundleId)) ?? '',
+  const vars = {
+    RWA_UDID: device.udid,
+    RWA_ORIGINAL_DATA: (await appDataContainer(device.udid, cfg.original.bundleId)) ?? '',
+    RWA_NATIVE_DATA: (await appDataContainer(device.udid, cfg.native.bundleId)) ?? '',
   };
+  const env = { ...process.env, ...withLegacyEnv(vars) };
   step(`seed: ${cfg.seed}`);
   const r = await sh(cfg.seed ?? '', { cwd: cfg.root, env, timeoutMs: 300_000 });
   if (r.code !== 0) throw new Error(`seed failed (${r.code}): ${(r.stderr || r.stdout).trim().slice(-2000)}`);
   // Only done once both apps received the fixture (a missing app has no data container yet).
-  s.seeded = !!env.NATIVEANY_ORIGINAL_DATA && !!env.NATIVEANY_NATIVE_DATA;
+  s.seeded = !!vars.RWA_ORIGINAL_DATA && !!vars.RWA_NATIVE_DATA;
 }
 
-function readMeta(cfg: NativeAnyConfig, screen: ScreenConfig): ReferenceMeta | null {
+function readMeta(cfg: RwaConfig, screen: ScreenConfig): ReferenceMeta | null {
   const f = path.join(refDir(cfg, screen), 'meta.json');
   return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as ReferenceMeta) : null;
 }
@@ -165,7 +166,7 @@ export async function reference(
   return { png, elements, meta: m, ms: Date.now() - t };
 }
 
-function filterElements(cfg: NativeAnyConfig, screen: ScreenConfig, file: string): Element[] {
+function filterElements(cfg: RwaConfig, screen: ScreenConfig, file: string): Element[] {
   const json = JSON.parse(fs.readFileSync(file, 'utf8'));
   const heightPt = (readPng(path.join(path.dirname(file), 'original.png')).height || 2556) / cfg.scale;
   return extractElements(json, {
@@ -175,7 +176,7 @@ function filterElements(cfg: NativeAnyConfig, screen: ScreenConfig, file: string
   });
 }
 
-function nextIteration(cfg: NativeAnyConfig, screen: ScreenConfig): number {
+function nextIteration(cfg: RwaConfig, screen: ScreenConfig): number {
   const dir = runsDir(cfg, screen);
   if (!fs.existsSync(dir)) return 1;
   const nums = fs
@@ -287,7 +288,7 @@ const statusColor = (st: Status) =>
       ? c.red(st.toUpperCase())
       : c.yellow(st.toUpperCase());
 
-export function printRecord(r: RunRecord, cfg: NativeAnyConfig, frames: FrameResult | null): void {
+export function printRecord(r: RunRecord, cfg: RwaConfig, frames: FrameResult | null): void {
   const p = r.pixel;
   info(
     `${statusColor(r.status)} ${c.bold(r.screen)} #${r.iteration}  ink ${p.inkMatch}%  content ${p.contentMatch}%  ` +

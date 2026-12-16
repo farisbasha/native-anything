@@ -5,7 +5,7 @@ description: Port a React Native / Expo app to Jetpack Compose one screen at a t
 
 # rewrite-anything pack: React Native to Jetpack Compose, one verified screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
 `rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
 and never edit thresholds, masks or flats to make a screen pass.
 
@@ -36,7 +36,7 @@ the Android SDK for the builds (they can run on another machine: see step 2). Ru
 
 ## Method
 
-1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`:
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`:
    routes, deep-link scheme, native modules, suggested port order. `--init` writes a starter
    config; set `"platform": "android"`, the Android package names and the APK paths.
 2. **Build the original once.** A Release APK, bundle embedded, no Metro, no dev client:
@@ -45,7 +45,7 @@ the Android SDK for the builds (they can run on another machine: see step 2). Ru
    on a Linux box if your laptop is small, and copy the APK back. Never `expo run:android`.
 3. **Scaffold the Compose app** next to the RN app: a one-module Gradle project, the theme
    tokens first (same names and hex values as the RN constants), then the route hook from
-   `snippets/NativeAnyRoute.kt` so `--es NativeAnyRoute <route>` opens any screen, and `snippets/build.sh`.
+   `snippets/RwaRoute.kt` so `--es RwaRoute <route>` opens any screen, and `snippets/build.sh`.
    Copy the three layout helpers before the first screen: `snippets/RNLayout.kt` (`RNView`: Yoga's float layout and
    pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
    `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:

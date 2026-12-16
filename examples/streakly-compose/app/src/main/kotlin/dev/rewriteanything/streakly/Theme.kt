@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween

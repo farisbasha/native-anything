@@ -1,22 +1,22 @@
 {
-  "title": "Streakly: React Native to SwiftUI (dark)",
-  "device": "${NATIVEANY_DEVICE}",
-  "appearance": "dark",
+  "title": "Streakly: React Native to SwiftUI",
+  "device": "${RWA_DEVICE}",
+  "appearance": "light",
   "original": {
-    "bundleId": "dev.nativeanything.gate.streakly",
+    "bundleId": "dev.rewriteanything.gate.streakly",
     "scheme": "habitsapp",
     "project": "${STREAKLY_DIR}",
     "app": "${STREAKLY_APP}",
     "derivedData": "${STREAKLY_DERIVED_DATA}"
   },
   "native": {
-    "bundleId": "dev.nativeanything.streakly.native",
+    "bundleId": "dev.rewriteanything.streakly.native",
     "app": "build/StreaklyNative.app",
     "build": "./build.sh",
     "routeMode": "launch-arg"
   },
   "seed": "node seed/seed.mjs",
-  "flats": ["#000000", "#1A1B1E", "#2E3135"],
+  "flats": ["#FFFFFF", "#F0F0F3", "#E0E1E6"],
   "screens": [
     { "name": "settings", "route": "/settings", "note": "Settings page (no fixture data)" },
     { "name": "new", "route": "/new", "note": "New habit form, empty" },
@@ -29,7 +29,7 @@
       "id": "flats",
       "kind": "flats",
       "scope": "all screens",
-      "what": "#000000, #1A1B1E and #2E3135 (dark theme) are excluded from the ink score (page background, card fill, hairline).",
+      "what": "#FFFFFF, #F0F0F3 and #E0E1E6 are excluded from the ink score (page background, card fill, hairline).",
       "justification": "Flat surfaces are the same in both apps by construction and would inflate the match (a naive first port already scores 99.3 % raw), so the ink score counts only pixels that carry content. The surface colours themselves are guarded by the flat-surface check.",
       "risk": "A surface in the wrong colour does not lower the ink score; only the flat-surface check (differences above 6 levels) sees it."
     },

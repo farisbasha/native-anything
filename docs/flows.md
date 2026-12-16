@@ -30,7 +30,7 @@ port (that is also what makes the accessibility comparison pass).
 
 ```
 rwa flows check examples/streakly-swiftui/flows/*.yaml     # parse, list checkpoints
-rwa flows run <flow.yaml...> --config nativeany.config.json  # run on both apps, compare (simulator/device + Maestro)
+rwa flows run <flow.yaml...> --config rewrite-anything.config.json  # run on both apps, compare (simulator/device + Maestro)
 rwa flows compare <dir> --report parity-report.v0.json        # compare captures of an earlier run
 ```
 

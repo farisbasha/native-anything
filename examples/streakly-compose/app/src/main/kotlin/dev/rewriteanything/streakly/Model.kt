@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 import org.json.JSONArray
 import org.json.JSONObject

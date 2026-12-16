@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig } from '../../../../core/config.js';
+import type { RwaConfig } from '../../../../core/config.js';
 import { resolvePath } from '../../../../core/config.js';
+import { envVar } from '../../../../core/legacy-names.js';
 import { run, sleep } from '../../../../core/util/exec.js';
 import { info, step, warn } from '../../../../core/util/log.js';
 
@@ -11,10 +12,10 @@ export const EXPO_SCAN_TIMEOUT = /Scanning for @ExpoModule classes didn.t comple
 
 /**
  * Optional cross-process lock for heavy builds: a directory created with mkdir (atomic).
- * Set NATIVEANY_BUILD_LOCK=/path/to/lockdir to serialise builds with other tools.
+ * Set RWA_BUILD_LOCK=/path/to/lockdir to serialise builds with other tools.
  */
 export async function withBuildLock<T>(fn: () => Promise<T>): Promise<T> {
-  const lock = process.env.NATIVEANY_BUILD_LOCK;
+  const lock = envVar('BUILD_LOCK');
   if (!lock) return fn();
   let waited = false;
   for (;;) {
@@ -50,7 +51,7 @@ export interface BuildResult {
  * Release simulator build of the original app (bundle embedded, no Metro, no dev launcher).
  * Never `expo run:ios`: it opens Simulator.app and starts Metro.
  */
-export async function buildOriginal(cfg: NativeAnyConfig, jobs = 4): Promise<BuildResult> {
+export async function buildOriginal(cfg: RwaConfig, jobs = 4): Promise<BuildResult> {
   const o = cfg.original;
   if (!o.project) throw new Error('original.project is required to build the original app');
   const project = resolvePath(cfg, o.project);

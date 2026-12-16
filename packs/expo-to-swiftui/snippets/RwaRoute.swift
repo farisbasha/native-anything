@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Lets `nativeany parity` open any screen without a deep-link prompt:
-// it launches the app with `-NativeAnyRoute /habit/h1`, which lands in UserDefaults.
+// Lets `rwa parity` open any screen without a deep-link prompt:
+// it launches the app with `-RwaRoute /habit/h1`, which lands in UserDefaults.
 // Map the same paths as the original app's routes (expo-router file paths or linking config).
 
 enum Route: Hashable {
@@ -22,7 +22,7 @@ enum Route: Hashable {
 final class Router {
     var path: [Route] = []
 
-    init(initial: String? = UserDefaults.standard.string(forKey: "NativeAnyRoute")) {
+    init(initial: String? = UserDefaults.standard.string(forKey: "RwaRoute")) {
         if let initial { open(initial) }
     }
 

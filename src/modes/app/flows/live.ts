@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import type { NativeAnyConfig } from '../../../core/config.js';
+import type { RwaConfig } from '../../../core/config.js';
 import { info, step } from '../../../core/util/log.js';
 import { readPng } from '../../../core/util/png.js';
 import { type Element, extractElements } from '../comparators/frames.js';
@@ -26,7 +26,7 @@ import type { FlowSpec } from './spec.js';
  */
 
 export interface LiveOptions {
-  cfg: NativeAnyConfig;
+  cfg: RwaConfig;
   flows: FlowSpec[];
   outDir: string;
   build?: boolean;

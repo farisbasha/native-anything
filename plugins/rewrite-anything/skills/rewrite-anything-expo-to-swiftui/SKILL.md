@@ -5,7 +5,7 @@ description: Port a React Native / Expo app to SwiftUI one screen at a time, pro
 
 # rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
 `rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
 and never edit thresholds, masks or flats to make a screen pass.
 
@@ -31,16 +31,16 @@ Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
 
 ## Method
 
-1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`:
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`:
    routes, deep-link scheme, native modules with SwiftUI equivalents, suggested port order.
-   `--init` writes a starter `nativeany.config.json`; fill in the TODOs (built `.app` path,
+   `--init` writes a starter `rewrite-anything.config.json`; fill in the TODOs (built `.app` path,
    fixture ids, screen names).
 2. **Build the original once.** Release build for the simulator (bundle embedded, no Metro):
    `npx expo prebuild -p ios`, `pod install`, then `rwa capture --build` (retries the
    known Expo module-scan timeout once). Never `expo run:ios` (opens Simulator.app + Metro).
 3. **Scaffold the SwiftUI app** next to the RN app: `Sources/`, `Info.plist`, `build.sh` from
    `snippets/` (swiftc fast path, a few seconds per build), `Router` from
-   `snippets/NativeAnyRoute.swift` so `-NativeAnyRoute <route>` opens any screen, and
+   `snippets/RwaRoute.swift` so `-RwaRoute <route>` opens any screen, and
    `RNLayout.swift`. Port the theme tokens first (colours, spacing, radii, type scale) with the
    same names as the RN constants.
 4. **Capture references.** `rwa capture` deep-links every route in the original app and

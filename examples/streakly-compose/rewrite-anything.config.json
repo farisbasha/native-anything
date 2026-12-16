@@ -10,7 +10,7 @@
     "app": "${STREAKLY_APK}"
   },
   "native": {
-    "bundleId": "dev.nativeanything.streakly.compose",
+    "bundleId": "dev.rewriteanything.streakly.compose",
     "app": "app/build/outputs/apk/release/app-release.apk",
     "build": "./build.sh",
     "routeMode": "launch-arg"

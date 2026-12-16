@@ -5,7 +5,7 @@ import { VERSION } from '../cli-help.js';
 import type { Values } from '../cli-options.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from '../core/assess/render.js';
 import { badgeCommand, ciCommand } from '../core/ci/cmd.js';
-import { loadConfig, screenByName } from '../core/config.js';
+import { CONFIG_FILE, loadConfig, screenByName } from '../core/config.js';
 import { describeFound, pickStack } from '../core/detect/pick.js';
 import { docsCommand } from '../core/docs/check.js';
 import {
@@ -131,7 +131,7 @@ async function cmdInventory(values: Values, rest: string[]): Promise<number> {
   const dir = picked.dir;
   if (dir !== asked) info(c.dim(`React Native app found in ${picked.stack?.dir}`));
   const inv = scanProject(dir);
-  const out = path.resolve(values.out ?? path.join(dir, '.nativeany'));
+  const out = path.resolve(values.out ?? path.join(dir, '.rewrite-anything'));
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'inventory.json'), `${JSON.stringify(inv, null, 2)}\n`);
   fs.writeFileSync(path.join(out, 'inventory.md'), renderMarkdown(inv));

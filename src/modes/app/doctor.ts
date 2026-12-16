@@ -86,7 +86,7 @@ export async function doctor(device?: string): Promise<Check[]> {
     name: 'ffmpeg (parity GIF)',
     ok: !!ffmpeg,
     required: false,
-    detail: ffmpeg ?? 'not found: `nativeany report` still writes the HTML board',
+    detail: ffmpeg ?? 'not found: `rwa report` still writes the HTML board',
     fix: 'brew install ffmpeg',
   });
   const xcodegen = await which('xcodegen');

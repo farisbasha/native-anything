@@ -9,7 +9,7 @@ rwa report                 # HTML board + parity.gif
 rwa shutdown               # shut the simulator down when you stop
 ```
 
-Every run is kept in `.nativeany/runs/<screen>/<n>/`: `original.png`, `native.png`, `diff.png`
+Every run is kept in `.rewrite-anything/runs/<screen>/<n>/`: `original.png`, `native.png`, `diff.png`
 (red = counted, yellow = anti-aliasing, not counted), `result.json`, and `frames.txt` when frames
 were read. Look at the diff image when the numbers are not enough.
 

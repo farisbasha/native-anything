@@ -1,6 +1,6 @@
 # Mark a habit done (the check on its row), then see the streak in the detail screen.
 # The check sits at the right end of the row; the point is the same in both apps because the port copies the layout.
-appId: dev.nativeanything.gate.streakly
+appId: dev.rewriteanything.gate.streakly
 name: Toggle today's check, then read the streak
 ---
 - launchApp

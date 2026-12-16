@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 import android.widget.CompoundButton
 import androidx.appcompat.widget.SwitchCompat

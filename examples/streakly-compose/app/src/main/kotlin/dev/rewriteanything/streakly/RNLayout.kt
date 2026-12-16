@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 // React Native layout in Compose: Yoga's float layout and pixel-grid snapping.
 //

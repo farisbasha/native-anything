@@ -37,9 +37,9 @@ noise floor, report and restore all ran through the CLI. Emulators are not teste
 `bundleId` is the Android package. `scale`, `statusBarPt` and `homeIndicatorPt` default to values read
 from the device (px per dp from `wm density`, bar heights from `dumpsys window`); all lengths in the
 report are dp. `native.routeMode: "launch-arg"` starts the native app with
-`am start -n <package>/<launcher> --es NativeAnyRoute <route>`; `"deeplink"` uses
+`am start -n <package>/<launcher> --es RwaRoute <route>`; `"deeplink"` uses
 `am start -a VIEW -d <scheme>://<route> <package>`. The original app always opens through its deep link.
-`seed` runs once per session with `NATIVEANY_SERIAL`, `NATIVEANY_ORIGINAL_PKG` and `NATIVEANY_NATIVE_PKG`;
+`seed` runs once per session with `RWA_SERIAL`, `RWA_ORIGINAL_PKG` and `RWA_NATIVE_PKG`;
 app data is reachable through `adb shell run-as` only if the APKs are debuggable.
 
 ## What the driver does
@@ -50,7 +50,7 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
 | capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
-| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
+| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.rewrite-anything/device-state.json` and put back by `rwa shutdown` |
 
 ## Frames
 

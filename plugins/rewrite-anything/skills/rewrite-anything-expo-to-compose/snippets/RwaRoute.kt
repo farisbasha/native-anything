@@ -1,8 +1,8 @@
-// Reads the route `rwa parity` passes (`am start ... --es NativeAnyRoute /habit/h1`), or a real
+// Reads the route `rwa parity` passes (`am start ... --es RwaRoute /habit/h1`), or a real
 // deep link (`<scheme>://habit/h1`), and navigates to it once, after the start destination.
 // In MainActivity.onCreate, before setContent:
 //
-//   val route = intent.getStringExtra("NativeAnyRoute")
+//   val route = intent.getStringExtra("RwaRoute")
 //       ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") }
 //
 // Inside setContent, after the NavHost is built:

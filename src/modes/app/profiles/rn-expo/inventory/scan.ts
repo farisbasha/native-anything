@@ -1208,7 +1208,7 @@ export function scanProject(root: string): Inventory {
 
   if (framework === 'unknown')
     warnings.push(
-      'no expo-router app folder or react-navigation screens found: add routes to nativeany.config.json by hand',
+      'no expo-router app folder or react-navigation screens found: add routes to rewrite-anything.config.json by hand',
     );
   if (routes.some((r) => r.needsFixture))
     warnings.push(

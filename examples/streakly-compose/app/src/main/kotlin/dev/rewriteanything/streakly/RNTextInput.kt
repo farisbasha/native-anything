@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 // RN <TextInput> (single line) on Android is a ReactEditText: a platform EditText whose text is laid
 // out by the platform (gravity centre-vertical, integer line placement, subpixel/linear text flags).

@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly
+package dev.rewriteanything.streakly
 
 // RN <Text> in Compose: the same Android text engine, called the same way.
 //

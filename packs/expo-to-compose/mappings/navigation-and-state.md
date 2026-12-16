@@ -15,8 +15,8 @@
 | React Navigation `linking.config.screens` | the same paths in `navDeepLink` or in the manifest intent filter | |
 
 Keep the route paths identical to the original. `rwa parity` opens the native screen with
-`am start -n <package>/<launcher activity> --es NativeAnyRoute <route>` (an intent extra, no
-chooser, no verification prompt): read it in `MainActivity` with `snippets/NativeAnyRoute.kt`.
+`am start -n <package>/<launcher activity> --es RwaRoute <route>` (an intent extra, no
+chooser, no verification prompt): read it in `MainActivity` with `snippets/RwaRoute.kt`.
 Also add the `VIEW` intent filter for the app scheme so real deep links keep working; set
 `native.routeMode: "deeplink"` in the config to test them.
 
@@ -40,5 +40,5 @@ apps, and a later data migration is a file copy.
 
 ## Evidence
 
-The Streakly port: [`examples/streakly-compose/app/src/main/kotlin/dev/nativeanything/streakly`](../../../examples/streakly-compose/app/src/main/kotlin/dev/nativeanything/streakly)
+The Streakly port: [`examples/streakly-compose/app/src/main/kotlin/dev/rewriteanything/streakly`](../../../examples/streakly-compose/app/src/main/kotlin/dev/rewriteanything/streakly)
 (`MainActivity.kt` for the routes and transitions, `Store.kt` for state, `Model.kt` for the ported logic).
