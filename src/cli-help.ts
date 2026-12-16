@@ -15,6 +15,10 @@ Usage
                                           library), build/run/test commands, ports, database, auth, with evidence;
                                           monorepos (workspaces, turbo/nx, compose) included; then the plan: targets,
                                           packs and their status, mode (app/api/web), exact next commands. Reads files only
+  rwa validate <file>... [--dir <root>] [--json]
+                                          check a migration file your agent wrote (plan.json, mapping.json,
+                                          discovery.json, journal.jsonl, ...) by its schema field: schema, quotes,
+                                          coverage, mapping rows; every issue has a code, a JSON pointer and a fix
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]

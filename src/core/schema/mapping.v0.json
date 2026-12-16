@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/mapping@0",
+  "title": "rewrite-anything mapping v0 (original file to port file, written by an agent in phases 3 and 4)",
+  "description": "One row per original file a unit ports, with the port file and the rule ids the agent followed. Paths are relative to the project root. A row with no rule id must say unverified: true. `rwa validate .rewrite-anything/mapping.json` checks it (gate G12: files exist, units exist in plan.json, rule ids well formed). Within v0 properties are only added.",
+  "type": "object",
+  "required": ["schema", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rewrite-anything/mapping@0" },
+    "rows": { "type": "array", "items": { "$ref": "#/$defs/Row" } },
+    "local_rules": {
+      "type": "array",
+      "description": "Calibrations learned in this migration (layer L5), each with the run that justified it.",
+      "items": { "$ref": "#/$defs/LocalRule" }
+    }
+  },
+  "$defs": {
+    "Path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$)).+$" },
+    "RuleId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)?(\\.[a-z0-9][a-z0-9-]*)*\\.[0-9]{2,3}$"
+    },
+    "Row": {
+      "type": "object",
+      "required": ["unit", "source", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "unit": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "source": { "$ref": "#/$defs/Path" },
+        "target": { "$ref": "#/$defs/Path" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/RuleId" } },
+        "unverified": {
+          "type": "boolean",
+          "description": "True when no rule backs this row (counted on the board)."
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "LocalRule": {
+      "type": "object",
+      "required": ["id", "file", "run"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/RuleId" },
+        "file": { "$ref": "#/$defs/Path" },
+        "run": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The prove run id that justified the rule."
+        }
+      }
+    }
+  }
+}

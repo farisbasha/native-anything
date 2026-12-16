@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/plan@0",
+  "title": "rewrite-anything migration plan v0 (written by an agent in phase 2)",
+  "description": "The units of a migration, in order, with the proof for each, what is out of scope and every intended difference. Paths are relative to the project root (the folder that holds .rewrite-anything/). `rwa validate .rewrite-anything/plan.json` checks it (schema, unique ids, dependencies, coverage against discovery.json: gate G4). `rwa approve plan` records the approval in the journal (gate G7); an approval field in this file is not read. Within v0 properties are only added.",
+  "type": "object",
+  "required": ["schema", "mode", "port", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rewrite-anything/plan@0" },
+    "mode": { "type": "string", "enum": ["app", "api", "web"] },
+    "pack": {
+      "type": "string",
+      "description": "Pack used, as <id>@<version> (or <id> when the pack has no version yet)."
+    },
+    "config": {
+      "type": "string",
+      "description": "The judge config file the proofs use, relative to the root. Default by mode: rewrite-anything.config.json (app), rewrite-anything.api.json (api), rewrite-anything.flow.json (web)."
+    },
+    "original": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dirs"],
+      "description": "Folders of the original. Default: the stack folders in discovery.json.",
+      "properties": { "dirs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Path" } } }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir"],
+      "properties": { "dir": { "$ref": "#/$defs/Path" } }
+    },
+    "units": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Unit" } },
+    "shared_paths": {
+      "type": "array",
+      "description": "Port files many units use (globs relative to port.dir). A change to one makes every passed unit stale.",
+      "items": { "$ref": "#/$defs/Glob" }
+    },
+    "out_of_scope": { "type": "array", "items": { "$ref": "#/$defs/OutOfScope" } },
+    "intended_differences": { "type": "array", "items": { "$ref": "#/$defs/IntendedDifference" } }
+  },
+  "$defs": {
+    "Id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "Path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$)).+$" },
+    "Glob": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$" },
+    "RouteKey": {
+      "type": "string",
+      "minLength": 1,
+      "description": "\"<METHOD> <path>\" with {param} or :param (api, web), or a screen name (app)."
+    },
+    "Unit": {
+      "type": "object",
+      "required": ["id", "kind", "covers", "proof", "port_paths"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "kind": { "type": "string", "enum": ["screen", "web-state", "endpoint-group", "flow"] },
+        "title": { "type": "string" },
+        "covers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/RouteKey" } },
+        "areas": {
+          "type": "array",
+          "description": "Rule areas the unit touches (lists, forms, navigation, auth, uploads...): pack rules with a matching area= are loaded for it.",
+          "items": { "$ref": "#/$defs/Id" }
+        },
+        "depends_on": { "type": "array", "items": { "$ref": "#/$defs/Id" } },
+        "proof": { "$ref": "#/$defs/Proof" },
+        "port_paths": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Globs relative to port.dir: the files this unit may change.",
+          "items": { "$ref": "#/$defs/Glob" }
+        }
+      }
+    },
+    "Proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How `rwa prove <unit>` judges the unit. api: corpus request ids matching `items` (globs); app: the screen names in `screens`; web: the states in `states`. Default: the unit id.",
+      "properties": {
+        "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Glob" } },
+        "screens": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Id" } },
+        "states": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "OutOfScope": {
+      "type": "object",
+      "required": ["what", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "what": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 8 },
+        "routes": {
+          "type": "array",
+          "description": "Route keys or screen names this entry removes from coverage (gate G4).",
+          "items": { "$ref": "#/$defs/RouteKey" }
+        }
+      }
+    },
+    "IntendedDifference": {
+      "type": "object",
+      "required": ["id", "what", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "what": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 8 },
+        "items": {
+          "type": "array",
+          "description": "Corpus items, screens or states where the difference shows.",
+          "items": { "$ref": "#/$defs/Glob" }
+        }
+      }
+    }
+  }
+}

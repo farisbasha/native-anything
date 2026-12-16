@@ -28,6 +28,7 @@
     "selftest",
     "shutdown",
     "upgrade",
+    "validate",
     "waivers",
     "web"
   ],
@@ -128,6 +129,7 @@
   },
   "usage": [
     "rwa detect [dir] [--json] [--to <target>] [--detector <command>]",
+    "rwa validate <file>... [--dir <root>] [--json]",
     "rwa assess [dir] [--json|--md] [--svg <file>]",
     "rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]",
     "rwa doctor [--device <name|udid>]",
@@ -199,6 +201,18 @@
     ],
     "detect.v0.json": ["detectors", "name", "notes", "schema", "stacks"],
     "discovery.v0.json": ["schema", "stacks"],
+    "handover.v0.json": [
+      "attested",
+      "coverage",
+      "fingerprints",
+      "journal_head",
+      "schema",
+      "signed_at",
+      "units"
+    ],
+    "journal.v0.json": ["at", "data", "hash", "prev", "seq", "type"],
+    "mapping.v0.json": ["rows", "schema"],
+    "next.v0.json": ["action", "check", "if_blocked", "phase", "progress", "rules", "schema", "unit"],
     "pack.v0.json": ["examples", "from", "id", "maintainers", "mode", "schema_version", "title", "to"],
     "parity-report.v0.json": [
       "boundary",
@@ -214,6 +228,8 @@
       "title",
       "tool",
       "waivers"
-    ]
+    ],
+    "plan.v0.json": ["mode", "port", "schema", "units"],
+    "state.v0.json": ["journal_head", "phase", "schema", "units"]
   }
 }

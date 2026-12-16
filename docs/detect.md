@@ -85,8 +85,9 @@ stack playbooks (`stacks/<id>/DISCOVER.md`) and writes them to `.rewrite-anythin
 (schema [`discovery.v0.json`](../src/core/schema/discovery.v0.json), `rewrite-anything/discovery@0`). It starts from
 `rwa detect --json` and marks each stack `confirmed`, `corrected` or `added`.
 
-Every claim carries `evidence`: a file and a short quote from it. `rwa init --auto --from-discovery
-.rewrite-anything/discovery.json` checks it first and refuses on any error. It checks the schema and then, without
+Every claim carries `evidence`: a file and a short quote from it. `rwa validate .rewrite-anything/discovery.json`
+runs the checks on their own ([validate.md](validate.md)); `rwa init --auto --from-discovery
+.rewrite-anything/discovery.json` runs them first and refuses on any error. It checks the schema and then, without
 running anything:
 
 | Code | What it catches |

@@ -1,0 +1,16 @@
+{
+  "schema": "rewrite-anything/handover@0",
+  "signed_at": "2026-12-16T10:00:00Z",
+  "mode": "api",
+  "units": [{ "id": "articles-read", "state": "passed", "run": "0014" }],
+  "exceptions": [],
+  "waivers": [{ "id": "w1", "reason": "clock on the page", "approved_by": "auto", "by_person": false }],
+  "plan_approval": { "by": "alex", "by_person": true },
+  "relocks": [],
+  "coverage": { "statement": "Responses and database rows of 19 endpoints; not websockets, not e-mail bodies.", "out_of_scope": ["websocket /live"] },
+  "heldout": { "seed": "42", "visible": 1, "held_out": 0.95, "gap": 0.05, "probes": 40 },
+  "rules": { "harness": "1.0.0", "digest": "sha256:00" },
+  "fingerprints": { "original": "git:9f1c", "judge": "sha256:ab" },
+  "attested": false,
+  "journal_head": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+}

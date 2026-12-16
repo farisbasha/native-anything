@@ -1,0 +1,30 @@
+{
+  "schema": "rewrite-anything/plan@0",
+  "mode": "api",
+  "pack": "express-to-fastify@0.3.0",
+  "original": { "dirs": ["old"] },
+  "port": { "dir": "new" },
+  "units": [
+    {
+      "id": "users",
+      "kind": "endpoint-group",
+      "covers": ["POST /api/users"],
+      "areas": ["auth"],
+      "proof": { "items": ["auth/*"] },
+      "port_paths": ["src/routes/users.ts"]
+    },
+    {
+      "id": "articles-read",
+      "kind": "endpoint-group",
+      "covers": ["GET /api/articles", "GET /api/articles/:slug"],
+      "depends_on": ["users"],
+      "proof": { "items": ["articles/*"] },
+      "port_paths": ["src/routes/articles.ts"]
+    }
+  ],
+  "shared_paths": ["src/app.ts"],
+  "out_of_scope": [{ "what": "websocket /live", "reason": "no comparator for websockets; tested by hand" }],
+  "intended_differences": [
+    { "id": "no-stack-trace", "what": "500 no longer returns the stack trace", "reason": "security fix the owner asked for" }
+  ]
+}

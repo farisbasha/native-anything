@@ -7,6 +7,7 @@ import { cmdLedger } from './ledger.js';
 import { LEGACY_COMMANDS } from './legacy.js';
 import { cmdMatrix } from './matrix.js';
 import { cmdPr } from './pr.js';
+import { cmdValidate } from './validate.js';
 
 export type Handler = (values: Values, rest: string[]) => Promise<number> | number;
 
@@ -23,4 +24,5 @@ export const COMMANDS: Record<string, Handler> = {
   ledger: cmdLedger,
   detect: cmdDetect,
   pr: cmdPr,
+  validate: cmdValidate,
 };
