@@ -27,7 +27,7 @@ Don't: call `c.req.json()` for every request when the original left non-JSON bod
 
 `app.notFound` and `app.onError` give the original's status, body and content type. When the original answers 405
 for a known path, add `app.all(path, ...)` for each path in `app.routes` after mounting the routers.
-Do: start from examples/nextjs-realworld-hono/new/src/app.ts.
+Do: start from examples/api-nextjs-api-to-hono/port/src/app.ts.
 Don't: leave Hono's `text/plain` 404 and 500 in place.
 
 ## setup.04 Reset with the original's data
@@ -43,7 +43,7 @@ Don't: seed the port from a different fixture file.
 - check: review
 
 When the original sends an empty 405, 500 or redirect without a content type, mark the response and drop the header
-in `server.ts`, as examples/nextjs-realworld-hono/new/src/server.ts does.
+in `server.ts`, as examples/api-nextjs-api-to-hono/port/src/server.ts does.
 
 ## serve.01 Mount routers at the original's full paths and rules
 - level: should

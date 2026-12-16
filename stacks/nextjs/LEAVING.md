@@ -5,14 +5,14 @@ evidence: packs/nextjs-api-to-hono/mappings/routing-and-handlers.md
 # Next.js: leaving (the original is Next.js)
 
 Behaviour Next.js gives for free that a port drops unless you keep it. Pack rules for the pair come after these.
-Measured on Next.js 14.0.3 in examples/nextjs-realworld-hono; check the original's version.
+Measured on Next.js 14.0.3 in examples/api-nextjs-api-to-hono; check the original's version.
 
 ## keep.01 Keep the 405 for a method the route file does not export
 - level: must
 - check: G16
 
 A `route.ts` that does not export a method answers 405 with an empty body and no content type; `OPTIONS` too.
-Do: after mounting the routers, answer 405 for each known path, as examples/nextjs-realworld-hono/new/src/app.ts does.
+Do: after mounting the routers, answer 405 for each known path, as examples/api-nextjs-api-to-hono/port/src/app.ts does.
 Don't: let the target answer 404 for a known path.
 
 ## keep.02 Keep the empty 500 of a handler that throws

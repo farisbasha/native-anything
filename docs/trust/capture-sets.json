@@ -1,0 +1,144 @@
+{
+  "schema": "rewrite-anything/capture-sets@0",
+  "about": "Committed full-resolution original/native capture pairs and the recorded proof report each one backs. `node scripts/trust/check-captures.mjs` re-judges them offline and fails when a number does not reproduce. The board images under img/ are 393 px thumbnails (the resize of these captures) and are never judged. How to add a set: docs/trust/reproducing-captures.md.",
+  "sets": [
+    {
+      "id": "streakly-swiftui-local",
+      "what": "Streakly React Native vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light, recorded locally 12 Dec 2026 (final run of each screen).",
+      "report": "examples/streakly-swiftui/proof/proof-report.v0.json",
+      "judgeVersion": "0.2.0-alpha.1",
+      "captures": {
+        "original": "examples/streakly-swiftui/trust/recorded/{screen}/original.png",
+        "native": "examples/streakly-swiftui/trust/recorded/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 3,
+        "topPt": 62,
+        "bottomPt": 34,
+        "source": "recorded in examples/streakly-swiftui/trust/fixture.json"
+      },
+      "thumbnails": "examples/streakly-swiftui/proof/img"
+    },
+    {
+      "id": "streakly-swiftui-hosted-dark",
+      "what": "Streakly SwiftUI, hosted macOS runner, iOS 26.5, dark appearance, ios-proof run 49833826615.",
+      "report": "examples/streakly-swiftui/proof-hosted/dark/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.2",
+      "captures": {
+        "original": "examples/streakly-swiftui/proof-hosted/dark/captures/{screen}/original.png",
+        "native": "examples/streakly-swiftui/proof-hosted/dark/captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 3,
+        "topPt": 62,
+        "bottomPt": 34,
+        "source": "iPhone 16 defaults of the judge (same as the local set)"
+      },
+      "thumbnails": "examples/streakly-swiftui/proof-hosted/dark/img"
+    },
+    {
+      "id": "streakly-compose-a22",
+      "what": "Streakly React Native vs Jetpack Compose port, Samsung Galaxy A22 5G, Android 13, light, recorded locally 15 Dec 2026 (final run of each screen).",
+      "report": "examples/streakly-compose/proof/proof-report.v0.json",
+      "judgeVersion": "0.2.0-alpha.1",
+      "captures": {
+        "original": "examples/streakly-compose/proof/captures/{screen}/original.png",
+        "native": "examples/streakly-compose/proof/captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 2.625,
+        "topPt": 24,
+        "bottomPt": 48,
+        "source": "RECOVERED, not recorded: the Android run read the bars from the device and did not store them. 420 dpi (2.625), 24 dp status bar, 48 dp navigation bar reproduce ink, content, raw and cluster of all 5 screens exactly; other mask heights (top 49 to 88 px, bottom 110 to 135 px) give the same numbers on these captures."
+      },
+      "thumbnails": "examples/streakly-compose/proof/img"
+    },
+    {
+      "id": "streakly-compose-emulator",
+      "what": "Streakly Compose, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 49827054399.",
+      "report": "packs/expo-to-compose/proof/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.2",
+      "captures": {
+        "original": "examples/streakly-compose/proof-emulator/captures/{screen}/original.png",
+        "native": "examples/streakly-compose/proof-emulator/captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 2.625,
+        "topPt": 32,
+        "bottomPt": 0,
+        "source": "RECOVERED, not recorded: 420 dpi, 32 dp status bar, no bottom mask reproduce all 5 screens exactly (the same geometry as the Flutter emulator set)."
+      },
+      "thumbnails": "examples/streakly-compose/proof-emulator/img"
+    },
+    {
+      "id": "streakly-flutter-emulator",
+      "what": "Streakly Flutter port, hosted Android emulator, light, android-proof run 49854046830.",
+      "report": "packs/expo-to-flutter/proof/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.2",
+      "captures": {
+        "original": "examples/streakly-flutter/aa-captures/{screen}/original.png",
+        "native": "examples/streakly-flutter/aa-captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 2.625,
+        "topPt": 32,
+        "bottomPt": 0,
+        "source": "RECOVERED, not recorded: 420 dpi, 32 dp status bar, no bottom mask reproduce all 5 screens exactly."
+      }
+    },
+    {
+      "id": "driftnote-swiftui-hosted-light",
+      "what": "Driftnote React Native vs SwiftUI port, hosted macOS runner, iOS 26.5, light, ios-proof run 49854344880.",
+      "report": "examples/driftnote-swiftui/proof-hosted/light/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.1",
+      "captures": {
+        "original": "examples/driftnote-swiftui/trust/recorded/{screen}/original.png",
+        "native": "examples/driftnote-swiftui/trust/recorded/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 3,
+        "topPt": 62,
+        "bottomPt": 34,
+        "source": "recorded in examples/driftnote-swiftui/trust/fixture.json"
+      },
+      "uncovered": {
+        "notes": "the self-test fixture holds 6 of the 7 screens; the notes pair (status close, 99.9 % ink) is only in the artifact of run 49854344880"
+      },
+      "thumbnails": "examples/driftnote-swiftui/proof-hosted/light/img"
+    },
+    {
+      "id": "driftnote-compose-emulator",
+      "what": "Driftnote Compose port, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 49821092806. Mostly not passing; kept because it is a real recorded result.",
+      "report": "examples/driftnote-compose/proof-hosted-emulator/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.1",
+      "captures": {
+        "original": "examples/driftnote-compose/proof-hosted-emulator/captures/{screen}/original.png",
+        "native": "examples/driftnote-compose/proof-hosted-emulator/captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 2.625,
+        "topPt": 32,
+        "bottomPt": 0,
+        "source": "RECOVERED, not recorded: 420 dpi, 32 dp status bar, no bottom mask reproduce all 7 screens exactly."
+      },
+      "thumbnails": "examples/driftnote-compose/proof-hosted-emulator/img"
+    }
+  ],
+  "derived": [
+    {
+      "id": "streakly-both-natives",
+      "what": "Side-by-side board of the SwiftUI and Compose ports. Holds no captures of its own: its images must be the thumbnails of the two source sets and its numbers theirs.",
+      "dir": "examples/streakly-both-natives",
+      "images": {
+        "img/ios": "streakly-swiftui-local",
+        "img/android": "streakly-compose-a22"
+      }
+    }
+  ],
+  "displayOnly": [
+    {
+      "report": "examples/streakly-swiftui/proof-hosted/light/proof-report.v0.json",
+      "reason": "Report of the hosted macOS re-run of the local Streakly SwiftUI set (its own reproduction.json compares it with that set within 0.05 ink). The full-resolution captures of that run were not kept and the workflow artifact could not be found, so it is shown as recorded and not re-judged here; the set it re-ran is checked as streakly-swiftui-local. Re-run ios-proof.yml and commit the captures to promote it to a set."
+    }
+  ]
+}

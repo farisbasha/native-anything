@@ -1,0 +1,11 @@
+--- a/app/routes/articles.py
++++ b/app/routes/articles.py
+@@ -240,8 +240,6 @@
+         a = db.one(conn, "select * from articles_article where slug = %s", (slug,))
+         if a is None:
+             raise not_found("article")
+-        if a["author_id"] != me["id"]:
+-            raise forbidden()
+         # Django's collector deletes the dependent rows itself (the FKs have no ON DELETE CASCADE), comments included
+         with conn.transaction():
+             conn.execute("delete from comments_comment where article_id = %s", (a["id"],))

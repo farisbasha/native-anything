@@ -1,0 +1,79 @@
+name: Expo dev-bundle proof (hosted emulator)
+
+# Web to Expo structural check without a physical phone: the web original in headless Chrome, the Expo port as a DEBUG build on the
+# hosted Android emulator (API 34 x86_64, sized to the 384 dp test phone) loading its bundle from Metro with the in-app tree source
+# (docs/rn-tree.md), then `rwa web compare` with the noise runs. Reads a sample file (packs/react-web-to-expo/proof/<sample>/ci.json,
+# schema in docs/web-to-expo.md). Results are EMULATOR captures: keep them apart from captures of a physical phone. Not a gate: report only.
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: Sample file in the repo (web original, flow, port, android package)
+        default: packs/react-web-to-expo/proof/gymlog/ci.json
+  pull_request:
+    paths:
+      - '.github/workflows/expo-dev-proof.yml'
+      - 'scripts/expo-dev-proof.sh'
+      - 'packs/react-web-to-expo/snippets/capture-android.mjs'
+
+permissions:
+  contents: read
+
+env:
+  SAMPLE: ${{ inputs.sample || 'packs/react-web-to-expo/proof/gymlog/ci.json' }}
+  RWA_ROOT: ${{ github.workspace }}
+  OUT: ${{ github.workspace }}/expo-dev-proof-out
+  API_LEVEL: '34'
+  EMU_TARGET: google_apis
+  # no camera cutout: the top inset is the 24 dp status bar, like the phones the proof stands for
+  EMU_PROFILE: pixel_2
+  EMU_ARCH: x86_64
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci --ignore-scripts && npm run build
+      - name: Web original (pinned commit), captured twice
+        env:
+          CI: '1'
+        run: bash scripts/expo-dev-proof.sh web "$SAMPLE"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Build the port (debug APK, x86_64)
+        timeout-minutes: 45
+        run: bash scripts/expo-dev-proof.sh build "$SAMPLE"
+      - name: Boot the emulator (API ${{ env.API_LEVEL }}, ${{ env.EMU_PROFILE }}, ${{ env.EMU_ARCH }})
+        timeout-minutes: 25
+        run: bash scripts/android-emulator.sh
+      - name: Run the port against Metro with the in-app tree, twice
+        timeout-minutes: 30
+        run: bash scripts/expo-dev-proof.sh run "$SAMPLE"
+      - name: Compare (noise runs included)
+        run: bash scripts/expo-dev-proof.sh compare "$SAMPLE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: expo-dev-proof
+          path: |
+            ${{ github.workspace }}/expo-dev-proof-out/web-a
+            ${{ github.workspace }}/expo-dev-proof-out/web-b
+            ${{ github.workspace }}/expo-dev-proof-out/native-a
+            ${{ github.workspace }}/expo-dev-proof-out/native-b
+            ${{ github.workspace }}/expo-dev-proof-out/structural.txt
+            ${{ github.workspace }}/expo-dev-proof-out/structural-report.json
+            ${{ github.workspace }}/expo-dev-proof-out/metro.log
+          if-no-files-found: warn
+          retention-days: 30

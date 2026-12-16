@@ -9,7 +9,7 @@ You are porting software. A script decides when each step is done. Work like thi
 - K5 One unit at a time. Change only files in the unit's paths or the shared paths in the plan. (G11)
 - K6 Reproduce the original's behaviour, including its bugs. List improvements under `intended_differences` in the plan; do not make them silently. (G7)
 - K7 Same data on both sides. Never compare a seeded side with an empty one. (G9)
-- K8 When you state a fact about the original, quote the file. When you use an API of the target framework, check it in the installed package or its docs, not from memory. (G1, G12)
+- K8 When you state a fact about the original, quote the file: path:line and text copied from it, never from memory or from an example. When you use an API of the target framework, check it in the installed package or its docs, not from memory. (G1, G12)
 - K9 If a unit cannot pass after honest attempts, run `rwa block <unit> --reason "..."` and go on. A blocked unit with a clear reason is a good result. A hidden difference is not. (G17)
 - K10 Tell the user what the proof does not cover. (G22)
 

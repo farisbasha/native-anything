@@ -1,0 +1,37 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Status is computed from the proof ledger (docs/proof-ledger.md), never typed here.
+# Run `rwa pack check packs/django-to-fastapi --strict` after every change.
+schema_version: 0
+id: django-to-fastapi
+title: Django to FastAPI
+mode: api
+from:
+  framework: django
+  tested_versions: ["Django 5.2.1 with django-ninja 1.4.1 and jwtninja 1.1.0 (c4ffein/realworld-django-ninja 33b88f1)", "Python 3.12", "PostgreSQL 17"]
+to:
+  framework: fastapi
+  tested_versions: ["FastAPI 0.168.1 with Starlette 1.10.0 and uvicorn 0.58.0", "pydantic 2.14.4", "psycopg 3.3.10", "Python 3.12", "PostgreSQL 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/c4ffein/realworld-django-ninja
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --plan
+    purpose: Show which requests would run on both backends, without sending any.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the Django original and the FastAPI port, then diff responses, database rows, mail, webhooks and access.
+  - run: npx rewrite-anything report validate proof/proof-report.v0.json
+    purpose: Check that the report matches the proof report schema.
+proof:
+  report: ../../examples/api-django-to-fastapi/results/proof-report.v0.json
+  board: ../../examples/api-django-to-fastapi/results/report.html

@@ -7,9 +7,24 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
   const items = [];
   const vw = window.innerWidth, vh = window.innerHeight;
   const sx = window.scrollX, sy = window.scrollY;
+  // Computed colours are rgb()/rgba() for the old syntaxes, but Chrome keeps the authored colour space for oklch(), lab(),
+  // color(), color-mix() (Tailwind 4 writes every palette colour in oklch): those are converted to sRGB by painting one pixel.
+  let swatch = null;
+  const viaCanvas = (c) => {
+    try {
+      if (!swatch) { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; swatch = cv.getContext('2d', { willReadFrequently: true }); }
+      swatch.clearRect(0, 0, 1, 1);
+      swatch.fillStyle = '#010203';
+      swatch.fillStyle = c;
+      if (swatch.fillStyle === '#010203') return null; // not a colour the canvas understands
+      swatch.fillRect(0, 0, 1, 1);
+      const d = swatch.getImageData(0, 0, 1, 1).data;
+      return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
+    } catch (e) { return null; }
+  };
   const hex = (c) => {
     const m = /rgba?\(([^)]+)\)/.exec(c || '');
-    if (!m) return null;
+    if (!m) return c && c !== 'transparent' && /\(/.test(c) ? viaCanvas(c) : null;
     const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);
     const a = p.length > 3 ? p[3] : 1;
     return { r: p[0], g: p[1], b: p[2], a };

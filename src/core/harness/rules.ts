@@ -297,10 +297,13 @@ export function lintRules(files: RuleFile[], opts: LintOptions = {}): LintIssue[
     const cap = CAPS[f.layer];
     const words = f.text.split(/\s+/).filter(Boolean).length;
     const lines = f.text.trimEnd().split('\n').length;
+    // a stack's DISCOVER.md starts with the shared two-line quoting note (templates/stack/DISCOVER.md)
+    const maxLines =
+      cap.lines && f.layer === 'stack' && /(^|\/)DISCOVER\.md$/.test(f.file) ? cap.lines + 2 : cap.lines;
     if (cap.words && words > cap.words)
       add('over-cap', f, 1, `${words} words; the ${f.layer} cap is ${cap.words}`);
-    if (cap.lines && lines > cap.lines)
-      add('over-cap', f, 1, `${lines} lines; the ${f.layer} cap is ${cap.lines}`);
+    if (maxLines && lines > maxLines)
+      add('over-cap', f, 1, `${lines} lines; the ${f.layer} cap is ${maxLines}`);
     f.text.split('\n').forEach((l, i) => {
       if (HIDDEN.test(l)) add('style', f, i + 1, 'invisible or direction-changing character');
       if (PIPE_SHELL.test(l) && /curl|wget|fetch/.test(l))

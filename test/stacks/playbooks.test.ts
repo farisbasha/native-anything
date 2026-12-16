@@ -87,7 +87,10 @@ describe('stack playbooks', () => {
         const file = path.join(dir, id, f);
         assert.ok(fs.existsSync(file), 'missing');
         const t = fs.readFileSync(file, 'utf8');
-        assert.ok(t.trimEnd().split('\n').length <= 60, 'over 60 lines');
+        const max = f === 'DISCOVER.md' ? 62 : 60; // DISCOVER.md carries the two-line quoting note
+        assert.ok(t.trimEnd().split('\n').length <= max, `over ${max} lines`);
+        if (f === 'DISCOVER.md')
+          assert.match(t, /Quotes: copy every `quote` from the file you read/, 'no quoting note');
         const fm = /^---\n([\s\S]*?)\n---\n/.exec(t);
         assert.ok(fm, 'no front matter');
         assert.match(fm[1], new RegExp(`^when: ${PHASES[f].replace(/\|/g, '\\|')}$`, 'm'));

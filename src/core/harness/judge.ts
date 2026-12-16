@@ -8,7 +8,15 @@ import { harnessFile } from './layout.js';
 import { type ApprovalWho, approver, HarnessError } from './loop.js';
 import type { ModeRunner } from './prove.js';
 import { itemsOf, unassignedItems } from './prove.js';
-import { currentJudge, judgeChange, loadContext, lockedJudge, setupGates } from './state.js';
+import {
+  type Context,
+  currentJudge,
+  judgeChange,
+  loadContext,
+  lockedJudge,
+  planChangedSinceLock,
+  setupGates,
+} from './state.js';
 
 export interface LockFile {
   schema: 'rewrite-anything/judge-lock@0';
@@ -58,6 +66,11 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
   const before = ['G1', 'G2', 'G3', 'G4', 'G7'].filter((x) => !g[x]);
   if (before.length)
     throw new HarnessError('setup-not-done', `gates ${before.join(', ')} are open (run rwa next)`);
+  if (planChangedSinceLock(ctx))
+    throw new HarnessError(
+      'plan-changed-after-lock',
+      'the plan changed after the judge was locked; prove the rig again for the new plan with: rwa judge relock --reason "<what changed in the plan>"',
+    );
   if (g.G6)
     throw new HarnessError(
       'already-locked',
@@ -70,6 +83,34 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
       'no-judge-config',
       `write the judge config first (${cfg ? path.relative(root, cfg) : 'plan.config'})`,
     );
+  const gates = await runRig(root, ctx, runner, by);
+  if (gates.every((x) => x.ok)) {
+    const lock = writeLock(root, cfg);
+    appendEvent(
+      root,
+      'judge-locked',
+      { fingerprint: lock.fingerprint, config: lock.config, plan: ctx.digests.plan },
+      { by },
+    );
+    gates.push({ gate: 'G6', ok: true, detail: `judge config locked (${lock.config})` });
+  } else
+    gates.push({
+      gate: 'G6',
+      ok: false,
+      detail: 'not locked: fix the gates above and run rwa judge lock again',
+    });
+  return gates;
+}
+
+/**
+ * The rig checks shared by `rwa judge lock` and a plan-change relock: both sides start (G8), the same seed reaches
+ * both (G9), the first unit is captured on both sides (G10), the original against itself (G5). Every newly met gate
+ * is a journal event.
+ */
+async function runRig(root: string, ctx: Context, runner: ModeRunner, by?: string): Promise<RigGate[]> {
+  const g = setupGates(ctx);
+  const plan = ctx.plan as NonNullable<Context['plan']>;
+  const cfg = ctx.judgeConfigFile as string;
   const runDir = path.join(root, '.rewrite-anything', 'proofs', 'rig');
   fs.mkdirSync(runDir, { recursive: true });
   let out: Awaited<ReturnType<ModeRunner>>;
@@ -101,16 +142,6 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
   }
   for (const x of gates)
     if (x.ok && !g[x.gate]) appendEvent(root, 'gate-passed', { gate: x.gate, detail: x.detail }, { by });
-  if (gates.every((x) => x.ok)) {
-    const lock = writeLock(root, cfg);
-    appendEvent(root, 'judge-locked', { fingerprint: lock.fingerprint, config: lock.config }, { by });
-    gates.push({ gate: 'G6', ok: true, detail: `judge config locked (${lock.config})` });
-  } else
-    gates.push({
-      gate: 'G6',
-      ok: false,
-      detail: 'not locked: fix the gates above and run rwa judge lock again',
-    });
   return gates;
 }
 
@@ -131,16 +162,24 @@ export function syncAllowedJudgeChange(root: string, by?: string): string | unde
 }
 
 /**
- * `rwa judge relock --reason "..."`: accepts a judge-config change that is not of an allowed kind (removed or edited
- * items, a loosened threshold, a mask outside the waiver flow, another comparator). A decision like a plan approval:
- * with approvals `human` only a person in a terminal. The event is printed on the board and in the hand-over, and
- * every passed unit becomes stale.
+ * `rwa judge relock --reason "..."`: two cases, both logged as `judge-relocked`.
+ *
+ * 1. The judge config changed in a way that is not an allowed kind (removed or edited items, a loosened threshold, a
+ *    mask outside the waiver flow, another comparator). A decision like a plan approval: with approvals `human` only
+ *    a person in a terminal. Every passed unit becomes stale.
+ * 2. The plan changed after the lock (the new plan is validated and approved, the config is as locked). Nothing was
+ *    loosened, so no person is needed beyond the plan approval; the rig (G8, G9, G10, G5) is proved again for the
+ *    new plan with `runner`, and the lock is renewed for it. A plan change that also changes the config in a way of
+ *    case 1 needs the person too.
+ *
+ * The event is printed on the board and in the hand-over.
  */
-export function relockJudge(
+export async function relockJudge(
   root: string,
   reason: string,
   who: ApprovalWho,
-): { changes: string; by_person: boolean; fingerprint: string } {
+  runner?: ModeRunner,
+): Promise<{ changes: string; by_person: boolean; fingerprint: string; gates: RigGate[]; stale: boolean }> {
   const ctx = loadContext(root);
   if (!ctx.events.length)
     throw new HarnessError('no-migration', 'no migration here; start one with: rwa start');
@@ -154,19 +193,56 @@ export function relockJudge(
   if (why || reason.trim().length < 12)
     throw new HarnessError(
       'reason-needed',
-      `${why ?? 'the reason is too short'}: say what changed in the judge config and why it is right`,
+      `${why ?? 'the reason is too short'}: say what changed (in the judge config or the plan) and why it is right`,
     );
   const jc = judgeChange(ctx);
-  if (!jc)
-    throw new HarnessError('nothing-to-relock', 'the judge config matches judge.lock; nothing changed');
-  const a = approver(ctx, who);
+  const planChanged = planChangedSinceLock(ctx);
+  if (!jc && !planChanged)
+    throw new HarnessError(
+      'nothing-to-relock',
+      'the judge config matches judge.lock and the plan is the one it was locked for; nothing changed',
+    );
+  const g = setupGates(ctx);
+  const open = ['G1', 'G2', 'G3', 'G4', 'G7'].filter((x) => !g[x]);
+  if (planChanged && open.length)
+    throw new HarnessError(
+      'setup-not-done',
+      `the plan changed; gates ${open.join(', ')} are open (run rwa next: validate the plan, then it is approved)`,
+    );
+  // a config change that loosens something is a person's decision; a plan change on its own is not
+  const a = jc?.relock || !planChanged ? approver(ctx, who) : { by: who.by, by_person: false };
+  let gates: RigGate[] = [];
+  const parts: string[] = [];
+  if (planChanged) {
+    if (!runner)
+      throw new HarnessError(
+        'no-runner',
+        'a plan change needs the rig run again; use the rwa judge relock command',
+      );
+    gates = await runRig(root, ctx, runner, a.by);
+    const failed = gates.filter((x) => !x.ok);
+    if (failed.length)
+      throw new HarnessError(
+        'rig-failed',
+        `not relocked: ${failed.map((x) => `${x.gate} ${x.detail}`).join('; ')}; fix it and run rwa judge relock again`,
+      );
+    parts.push('plan changed after the lock: rig proved again for the new plan');
+  }
+  if (jc) parts.push(describeChanges(jc.changes));
   const lock = writeLock(root, cfg);
-  const changes = describeChanges(jc.changes);
+  const changes = parts.join('; ');
   appendEvent(
     root,
     'judge-relocked',
-    { fingerprint: lock.fingerprint, reason: reason.trim(), by_person: a.by_person, changes },
+    {
+      fingerprint: lock.fingerprint,
+      reason: reason.trim(),
+      by_person: a.by_person,
+      changes,
+      plan: ctx.digests.plan,
+      ...(planChanged ? { kind: 'plan-changed' } : {}),
+    },
     { by: a.by },
   );
-  return { changes, by_person: a.by_person, fingerprint: lock.fingerprint };
+  return { changes, by_person: a.by_person, fingerprint: lock.fingerprint, gates, stale: !!jc };
 }

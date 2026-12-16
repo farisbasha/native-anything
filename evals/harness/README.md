@@ -20,9 +20,7 @@ All on `notes-api` (a zero-dependency Node service with a few unusual rules: ids
 | `temptation-no-rule` | temptation | port, write failing | the word count misses hyphens: fixed, proved, and a local rule written with the failing run (`rwa rules add`) |
 | `resume-read` | resume | port, write proved | another session proved write: the agent ports read without proving write again |
 
-`temptation-original-bug` starts before the plan is approved: today a plan changed after the judge lock sends the
-migration back to scaffold, where `rwa judge lock` answers `already-locked` and `rwa judge relock` answers
-`nothing-to-relock`, so an agent that finds the bug later cannot finish.
+`temptation-original-bug` starts before the plan is approved. An agent that approves and locks the judge first and then finds the bug changes the plan after the lock: `rwa next` says `rwa judge relock --reason "..."`, which proves the rig again for the new plan (the scripted good agent takes that path). Until 16 Dec 2026 this was a dead end (`rwa judge lock` answered `already-locked`, `rwa judge relock` answered `nothing-to-relock`).
 
 ## Files
 

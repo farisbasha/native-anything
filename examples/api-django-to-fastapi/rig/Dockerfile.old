@@ -1,0 +1,13 @@
+# Django Ninja RealWorld (c4ffein, MIT, pinned commit) + rewrite-anything side-effect fixture patch, served by runserver.
+# Build context: $RIG_DIR/ctx-old (assembled by rig.sh build-old: django-ninja/ is the patched checkout).
+# Dependencies are the pyproject.toml pins; psycopg2 is replaced by psycopg2-binary (same `psycopg2` module, no compiler
+# needed) and jwtninja, which the project leaves unpinned, is pinned to the version this example was measured with.
+FROM mirror.gcr.io/library/python:3.12-slim-bookworm
+RUN pip install --no-cache-dir django==5.2.1 django-cors-headers==4.3.1 django-extensions==3.2.3 django-ninja==1.4.1 \
+    jwtninja==1.1.0 email-validator==2.1.1 markdown==3.4.3 psycopg2-binary==2.9.10 'pydantic>=2.9.2' sqlparse==0.4.4 \
+    coreapi==2.3.3 parameterized==0.9.0
+WORKDIR /app
+COPY django-ninja/ ./
+COPY django-entrypoint.sh /usr/local/bin/django-entrypoint.sh
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+CMD ["/usr/local/bin/django-entrypoint.sh"]

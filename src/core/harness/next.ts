@@ -1,6 +1,13 @@
 import { approvalsMode } from './loop.js';
 import { type PhaseId, phase } from './phases.js';
-import { type Context, deriveState, pickUnit, type State, type UnitStatus } from './state.js';
+import {
+  type Context,
+  deriveState,
+  pickUnit,
+  planChangedSinceLock,
+  type State,
+  type UnitStatus,
+} from './state.js';
 
 export interface RuleLine {
   id: string;
@@ -167,6 +174,22 @@ export function nextStep(ctx: Context, opts: { unit?: string; rulesFor?: RulesFo
       if_blocked: ['Change the plan if the user asks, validate it again, ask again.'],
     });
   }
+  if (s.phase === 'scaffold' && planChangedSinceLock(ctx))
+    return done({
+      open_gates: openOf('scaffold'),
+      inputs: [`${H}/plan.json`, `${H}/judge.lock`],
+      action: `The plan changed after the judge was locked, and the new plan is approved. Prove the rig again for it: rwa judge relock --reason "<what changed in the plan and why>". It builds and starts both sides, checks the seed, captures one unit on both sides, measures the noise floor and renews the lock. (rwa judge lock says already-locked here; relock is the way.)`,
+      produce: null,
+      check: {
+        command: 'rwa judge relock --reason "<what changed in the plan>"',
+        passes_when:
+          'gates G8, G9, G10, G5 and G6 recorded again for the new plan; judge-relocked in the journal',
+      },
+      if_blocked: [
+        'If a side will not start or seed, fix the config or the port skeleton; never the original.',
+        'If the plan change also loosened the judge config, a person runs the relock (approvals human).',
+      ],
+    });
   if (s.phase === 'scaffold')
     return done({
       open_gates: openOf('scaffold'),

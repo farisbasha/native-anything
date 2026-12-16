@@ -1,0 +1,10 @@
+--- a/app/effects.py
++++ b/app/effects.py
+@@ -47,7 +47,6 @@
+         return
+     payload = {
+         "event": "article.published",
+-        "slug": article["slug"],
+         "title": article["title"],
+         "author": author["username"],
+     }

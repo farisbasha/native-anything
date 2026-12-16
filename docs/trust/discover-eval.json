@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/eval-report@0",
-  "generated": "2026-12-16T17:28:50.275Z",
+  "generated": "2026-12-16T18:35:42.187Z",
   "suite": "discover",
   "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
   "agents": [
@@ -16,8 +16,9 @@
     "Run commands are matched against a short list of accepted forms; read the rows, not only the mean.",
     "Most repositories implement the public RealWorld spec, which models have seen.",
     "Repositories with `overlap` in repos.json are quoted by some playbooks: the playbook arm may get hints there.",
-    "Score = mean of stack recall, stack precision, field accuracy, route precision and (where the truth is complete) route recall; each is also reported on its own.",
-    "Run on 16 Dec 2026 on one Mac, one task at a time, isolated claude -p sessions; base commit 974f843; canary passed first."
+    "Score = mean of stack recall, stack precision, field accuracy, route precision and (where the truth is complete) route recall; a file that fails `rwa validate` is capped at 50 (rawScore is the mean without the cap); each metric is also reported on its own.",
+    "Run on 16 Dec 2026 on one Mac, one task at a time, isolated claude -p sessions; base commit 974f843; canary passed first.",
+    "Scored again offline after the run, with no new runs (scripts/discover-rescore.mjs): the first report scored a file that fails rwa validate like any other, so 36 of the 150 runs that had one scored up to 100. They are now capped at 50; rawScore is the earlier mean. The facts the agents wrote are unchanged."
   ],
   "summary": [
     {
@@ -27,35 +28,35 @@
       "invalid": 0,
       "score": {
         "n": 75,
-        "mean": 96.6,
-        "min": 92,
+        "mean": 85.1,
+        "min": 50,
         "max": 100,
-        "sd": 3.3
+        "sd": 19.9
       },
       "rounds": [
         {
           "run": 1,
-          "mean": 96.5,
+          "mean": 80.5,
           "tasks": 15
         },
         {
           "run": 2,
-          "mean": 96.7,
+          "mean": 83.9,
           "tasks": 15
         },
         {
           "run": 3,
-          "mean": 95.5,
+          "mean": 86.1,
           "tasks": 15
         },
         {
           "run": 4,
-          "mean": 97.5,
+          "mean": 84.7,
           "tasks": 15
         },
         {
           "run": 5,
-          "mean": 96.7,
+          "mean": 90.2,
           "tasks": 15
         }
       ],
@@ -87,6 +88,13 @@
           "min": 0,
           "max": 2,
           "sd": 0.386
+        },
+        "rawScore": {
+          "n": 75,
+          "mean": 96.573,
+          "min": 92,
+          "max": 100,
+          "sd": 3.315
         },
         "routePrecision": {
           "n": 75,
@@ -127,35 +135,35 @@
       "invalid": 0,
       "score": {
         "n": 75,
-        "mean": 96,
-        "min": 83,
+        "mean": 84.9,
+        "min": 50,
         "max": 100,
-        "sd": 4.4
+        "sd": 20
       },
       "rounds": [
         {
           "run": 1,
-          "mean": 96,
+          "mean": 86.7,
           "tasks": 15
         },
         {
           "run": 2,
-          "mean": 95.3,
+          "mean": 89.5,
           "tasks": 15
         },
         {
           "run": 3,
-          "mean": 96.1,
+          "mean": 83.6,
           "tasks": 15
         },
         {
           "run": 4,
-          "mean": 96.9,
+          "mean": 84.6,
           "tasks": 15
         },
         {
           "run": 5,
-          "mean": 95.7,
+          "mean": 80.3,
           "tasks": 15
         }
       ],
@@ -187,6 +195,13 @@
           "min": 0,
           "max": 2,
           "sd": 0.322
+        },
+        "rawScore": {
+          "n": 75,
+          "mean": 95.987,
+          "min": 83,
+          "max": 100,
+          "sd": 4.386
         },
         "routePrecision": {
           "n": 75,
@@ -225,59 +240,59 @@
     "aspnetcore-realworld": {
       "claude-code/playbook": {
         "n": 5,
-        "mean": 100,
-        "min": 100,
+        "mean": 60,
+        "min": 50,
         "max": 100,
-        "sd": 0,
+        "sd": 20,
         "scores": [
-          100,
-          100,
-          100,
-          100,
+          50,
+          50,
+          50,
+          50,
           100
         ]
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 98,
-        "min": 95,
+        "mean": 60,
+        "min": 50,
         "max": 100,
-        "sd": 2.4,
+        "sd": 20,
         "scores": [
-          95,
+          50,
           100,
-          100,
-          95,
-          100
+          50,
+          50,
+          50
         ]
       }
     },
     "conduit-express-react": {
       "claude-code/playbook": {
         "n": 5,
-        "mean": 98,
-        "min": 96,
-        "max": 100,
-        "sd": 1.7,
+        "mean": 50,
+        "min": 50,
+        "max": 50,
+        "sd": 0,
         "scores": [
-          100,
-          97,
-          96,
-          100,
-          97
+          50,
+          50,
+          50,
+          50,
+          50
         ]
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 100,
-        "min": 100,
+        "mean": 70,
+        "min": 50,
         "max": 100,
-        "sd": 0,
+        "sd": 24.5,
         "scores": [
           100,
-          100,
-          100,
-          100,
+          50,
+          50,
+          50,
           100
         ]
       }
@@ -315,60 +330,60 @@
     "fastapi-realworld": {
       "claude-code/playbook": {
         "n": 5,
-        "mean": 98,
-        "min": 95,
+        "mean": 80,
+        "min": 50,
         "max": 100,
-        "sd": 2.4,
+        "sd": 24.5,
         "scores": [
-          95,
+          50,
           100,
-          95,
+          50,
           100,
           100
         ]
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 95,
-        "min": 95,
+        "mean": 77,
+        "min": 50,
         "max": 95,
-        "sd": 0,
+        "sd": 22,
         "scores": [
           95,
           95,
+          50,
           95,
-          95,
-          95
+          50
         ]
       }
     },
     "fastify-demo": {
       "claude-code/playbook": {
         "n": 5,
-        "mean": 100,
-        "min": 100,
+        "mean": 60,
+        "min": 50,
         "max": 100,
-        "sd": 0,
+        "sd": 20,
         "scores": [
+          50,
+          50,
           100,
-          100,
-          100,
-          100,
-          100
+          50,
+          50
         ]
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 94,
-        "min": 94,
+        "mean": 67.6,
+        "min": 50,
         "max": 94,
-        "sd": 0,
+        "sd": 21.6,
         "scores": [
+          50,
           94,
           94,
-          94,
-          94,
-          94
+          50,
+          50
         ]
       }
     },
@@ -449,16 +464,16 @@
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 100,
-        "min": 100,
+        "mean": 90,
+        "min": 50,
         "max": 100,
-        "sd": 0,
+        "sd": 20,
         "scores": [
           100,
           100,
           100,
           100,
-          100
+          50
         ]
       }
     },
@@ -495,13 +510,13 @@
     "laravel-realworld": {
       "claude-code/playbook": {
         "n": 5,
-        "mean": 95,
-        "min": 95,
+        "mean": 77,
+        "min": 50,
         "max": 95,
-        "sd": 0,
+        "sd": 22,
         "scores": [
-          95,
-          95,
+          50,
+          50,
           95,
           95,
           95
@@ -509,15 +524,15 @@
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 96,
-        "min": 95,
+        "mean": 87,
+        "min": 50,
         "max": 100,
-        "sd": 2,
+        "sd": 18.6,
         "scores": [
           95,
           95,
           100,
-          95,
+          50,
           95
         ]
       }
@@ -555,26 +570,26 @@
     "next-real-world": {
       "claude-code/playbook": {
         "n": 5,
-        "mean": 92,
-        "min": 92,
+        "mean": 83.6,
+        "min": 50,
         "max": 92,
-        "sd": 0,
+        "sd": 16.8,
         "scores": [
           92,
           92,
           92,
-          92,
+          50,
           92
         ]
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 100,
-        "min": 100,
+        "mean": 90,
+        "min": 50,
         "max": 100,
-        "sd": 0,
+        "sd": 20,
         "scores": [
-          100,
+          50,
           100,
           100,
           100,
@@ -599,16 +614,16 @@
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 91.8,
-        "min": 86,
+        "mean": 76,
+        "min": 50,
         "max": 94,
-        "sd": 2.9,
+        "sd": 21.2,
         "scores": [
           94,
-          86,
+          50,
           93,
           93,
-          93
+          50
         ]
       }
     },
@@ -659,14 +674,14 @@
       },
       "claude-code/bare": {
         "n": 5,
-        "mean": 95.2,
-        "min": 92,
+        "mean": 86.8,
+        "min": 50,
         "max": 100,
-        "sd": 3.9,
+        "sd": 18.7,
         "scores": [
           100,
           92,
-          92,
+          50,
           100,
           92
         ]
@@ -681,27 +696,27 @@
     "per_round": [
       {
         "run": 1,
-        "diff": 0.5
+        "diff": -6.2
       },
       {
         "run": 2,
-        "diff": 1.4
+        "diff": -5.6
       },
       {
         "run": 3,
-        "diff": -0.6
+        "diff": 2.5
       },
       {
         "run": 4,
-        "diff": 0.6
+        "diff": 0.1
       },
       {
         "run": 5,
-        "diff": 1
+        "diff": 9.9
       }
     ],
     "same_sign": false,
-    "mean_diff": 0.6
+    "mean_diff": 0.1
   },
   "rows": [
     {
@@ -719,13 +734,14 @@
       "cost_usd": 0.2853295,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -794,13 +810,14 @@
       "cost_usd": 0.30109949999999996,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -882,7 +899,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -946,13 +964,14 @@
       "cost_usd": 0.3105598,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -1021,13 +1040,14 @@
       "cost_usd": 0.247743,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 2
+        "inventedQuotes": 2,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -1100,6 +1120,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -1173,6 +1194,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -1245,7 +1267,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -1309,6 +1332,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -1375,13 +1399,14 @@
       "cost_usd": 0.286576,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 1,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -1457,6 +1482,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -1529,7 +1555,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -1592,7 +1619,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 0.95,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 93
       },
       "checks": [
         {
@@ -1662,7 +1690,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -1725,7 +1754,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -1782,13 +1812,14 @@
       "cost_usd": 0.2972085,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -1864,6 +1895,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -1943,7 +1975,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -2014,6 +2047,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -2080,13 +2114,14 @@
       "cost_usd": 0.23547189999999998,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 94,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -2159,6 +2194,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -2232,6 +2268,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -2304,7 +2341,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -2368,6 +2406,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -2441,6 +2480,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -2514,6 +2554,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -2580,13 +2621,14 @@
       "cost_usd": 0.1797545,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -2651,7 +2693,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -2721,7 +2764,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.333,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 83
       },
       "checks": [
         {
@@ -2784,7 +2828,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -2841,13 +2886,14 @@
       "cost_usd": 0.26017989999999996,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -2916,13 +2962,14 @@
       "cost_usd": 0.30046179999999995,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 97,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.857,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 97,
         "routeRecall": 1
       },
       "checks": [
@@ -3004,7 +3051,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -3075,6 +3123,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -3141,13 +3190,14 @@
       "cost_usd": 0.27654409999999996,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -3220,6 +3270,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -3293,6 +3344,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -3365,7 +3417,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -3429,6 +3482,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -3495,13 +3549,14 @@
       "cost_usd": 0.2899741,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 1,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -3577,6 +3632,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -3649,7 +3705,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -3712,7 +3769,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -3782,7 +3840,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -3845,7 +3904,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -3909,6 +3969,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -3975,13 +4036,14 @@
       "cost_usd": 0.2674235,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -4063,7 +4125,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -4134,6 +4197,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -4206,7 +4270,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -4277,6 +4342,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -4350,6 +4416,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -4422,7 +4489,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -4486,6 +4554,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -4559,6 +4628,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -4632,6 +4702,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -4704,7 +4775,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -4761,13 +4833,14 @@
       "cost_usd": 0.2520147,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 86,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.5,
         "routePrecision": 0.95,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 86
       },
       "checks": [
         {
@@ -4839,7 +4912,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.333,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 83
       },
       "checks": [
         {
@@ -4902,7 +4976,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -4959,13 +5034,14 @@
       "cost_usd": 0.28690630000000006,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -5034,13 +5110,14 @@
       "cost_usd": 0.3386231,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 96,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.857,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 96,
         "routeRecall": 0.95
       },
       "checks": [
@@ -5122,7 +5199,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -5186,13 +5264,14 @@
       "cost_usd": 0.27263050000000005,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -5267,7 +5346,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -5338,6 +5418,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -5411,6 +5492,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -5483,7 +5565,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -5547,6 +5630,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -5620,6 +5704,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -5693,6 +5778,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -5765,7 +5851,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -5828,7 +5915,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -5898,7 +5986,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -5961,7 +6050,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -6018,13 +6108,14 @@
       "cost_usd": 0.2776281,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -6093,13 +6184,14 @@
       "cost_usd": 0.2608304,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -6181,7 +6273,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -6245,13 +6338,14 @@
       "cost_usd": 0.25416649999999996,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -6326,7 +6420,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -6397,6 +6492,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -6470,6 +6566,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -6542,7 +6639,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -6606,6 +6704,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -6679,6 +6778,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -6752,6 +6852,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -6824,7 +6925,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -6887,7 +6989,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 0.95,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 93
       },
       "checks": [
         {
@@ -6957,7 +7060,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.333,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 83
       },
       "checks": [
         {
@@ -7014,13 +7118,14 @@
       "cost_usd": 0.1852379,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 92,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -7079,13 +7184,14 @@
       "cost_usd": 0.32102240000000004,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -7154,13 +7260,14 @@
       "cost_usd": 0.33094140000000005,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -7242,7 +7349,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -7313,6 +7421,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -7379,13 +7488,14 @@
       "cost_usd": 0.27353609999999995,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 1
+        "inventedQuotes": 1,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -7459,6 +7569,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -7532,6 +7643,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -7604,7 +7716,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -7668,6 +7781,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -7741,6 +7855,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -7814,6 +7929,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -7880,13 +7996,14 @@
       "cost_usd": 0.2045627,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 92,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 1
+        "inventedQuotes": 1,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -7951,7 +8068,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -8021,7 +8139,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -8084,7 +8203,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -8141,13 +8261,14 @@
       "cost_usd": 0.29699780000000003,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -8216,13 +8337,14 @@
       "cost_usd": 0.2653182,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -8304,7 +8426,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -8375,6 +8498,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -8441,13 +8565,14 @@
       "cost_usd": 0.23066939999999997,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 94,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 2
+        "inventedQuotes": 2,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -8520,6 +8645,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -8593,6 +8719,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -8665,7 +8792,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -8729,6 +8857,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -8795,13 +8924,14 @@
       "cost_usd": 0.2399035,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -8877,6 +9007,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -8949,7 +9080,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -9012,7 +9144,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 0.95,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 93
       },
       "checks": [
         {
@@ -9082,7 +9215,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -9145,7 +9279,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -9209,6 +9344,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -9275,13 +9411,14 @@
       "cost_usd": 0.3189813,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 97,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.857,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 97,
         "routeRecall": 1
       },
       "checks": [
@@ -9363,7 +9500,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -9434,6 +9572,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -9500,13 +9639,14 @@
       "cost_usd": 0.2588064,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 2
+        "inventedQuotes": 2,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -9579,6 +9719,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -9652,6 +9793,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -9724,7 +9866,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -9788,6 +9931,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -9861,6 +10005,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -9934,6 +10079,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -10006,7 +10152,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -10069,7 +10216,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 0.95,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 93
       },
       "checks": [
         {
@@ -10139,7 +10287,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {
@@ -10202,7 +10351,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -10259,13 +10409,14 @@
       "cost_usd": 0.29080720000000004,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -10341,6 +10492,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -10420,7 +10572,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -10484,13 +10637,14 @@
       "cost_usd": 0.27040569999999997,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 95,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -10559,13 +10713,14 @@
       "cost_usd": 0.2901142,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 94,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
-        "inventedQuotes": 2
+        "inventedQuotes": 2,
+        "rawScore": 94
       },
       "checks": [
         {
@@ -10638,6 +10793,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -10711,6 +10867,7 @@
         "fieldAccuracy": 1,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 100,
         "routeRecall": 1
       },
       "checks": [
@@ -10777,13 +10934,14 @@
       "cost_usd": 0.1444131,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 100,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -10849,6 +11007,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -10922,6 +11081,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -10995,6 +11155,7 @@
         "fieldAccuracy": 0.75,
         "routePrecision": 1,
         "inventedQuotes": 0,
+        "rawScore": 95,
         "routeRecall": 1
       },
       "checks": [
@@ -11067,7 +11228,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 1,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 100
       },
       "checks": [
         {
@@ -11124,13 +11286,14 @@
       "cost_usd": 0.26347560000000003,
       "base_commit": "974f843cdf050ea3ec3aa4c60005a5a09a23d75c",
       "valid": true,
-      "score": 93,
+      "score": 50,
       "metrics": {
         "stackRecall": 1,
         "stackPrecision": 1,
         "fieldAccuracy": 0.75,
         "routePrecision": 0.95,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 93
       },
       "checks": [
         {
@@ -11202,7 +11365,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.333,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 83
       },
       "checks": [
         {
@@ -11265,7 +11429,8 @@
         "stackPrecision": 1,
         "fieldAccuracy": 0.667,
         "routePrecision": 1,
-        "inventedQuotes": 0
+        "inventedQuotes": 0,
+        "rawScore": 92
       },
       "checks": [
         {

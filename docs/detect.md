@@ -93,6 +93,7 @@ running anything:
 | Code | What it catches |
 |---|---|
 | `quote-not-found` | the quote is not in the file (an invented fact) |
+| `quote-wrong-line` | the quote is in the file, but not on the `line` given (error); `quote-no-line` is a warning that asks for `"line"` and names it |
 | `file-not-found`, `path-escapes` | a cited file or folder that does not exist, an absolute path, or one outside the project |
 | `secret-value` | anything that looks like a credential (tokens, keys, `user:pass@` URLs): use `{{variables}}` and variable names |
 | `param-syntax`, `param-no-sample` | a route written as `:id` or `[id]` instead of `{id}`, a path parameter with no sample value |

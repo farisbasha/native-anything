@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=auth
 level: should
 check: review
-evidence: examples/nextjs-realworld-hono/new/src/lib/session.ts
+evidence: examples/api-nextjs-api-to-hono/port/src/lib/session.ts
 ---
 # Auth.js / NextAuth sessions
 
@@ -11,7 +11,7 @@ Three ways to port it; the pack's example uses the first.
 
 | id | Option | What you do | When |
 |---|---|---|---|
-| auth.01 | **A. Same cookie, same secret** (used in the sample) | Read and write the JWE in the cookie `next-auth.session-token`, key = HKDF-SHA256 of `NEXTAUTH_SECRET` with info `NextAuth.js Generated Encryption Key`, `alg: dir`, `enc: A256GCM`, 30 days. About 70 lines with `jose` and `@panva/hkdf` (`examples/nextjs-realworld-hono/new/src/lib/session.ts`). | You want a cutover without logging anyone out, or the old frontend keeps running next to the new API. |
+| auth.01 | **A. Same cookie, same secret** (used in the sample) | Read and write the JWE in the cookie `next-auth.session-token`, key = HKDF-SHA256 of `NEXTAUTH_SECRET` with info `NextAuth.js Generated Encryption Key`, `alg: dir`, `enc: A256GCM`, 30 days. About 70 lines with `jose` and `@panva/hkdf` (`examples/api-nextjs-api-to-hono/port/src/lib/session.ts`). | You want a cutover without logging anyone out, or the old frontend keeps running next to the new API. |
 | auth.02 | B. Auth.js on Hono (`@hono/auth-js`, built on `@auth/core`) | Mount the middleware with the same provider config. | You use OAuth providers or many pages of the library. Auth.js v5 derives its key with another salt, so old v4 cookies stop working: plan a forced re-login. |
 | auth.03 | C. Your own tokens (JWT in `Authorization`) | Issue and verify tokens yourself. | A mobile client that never uses cookies. The access matrix then checks the `Authorization` header instead of `Cookie`. |
 

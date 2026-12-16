@@ -26,7 +26,7 @@ export function buildOutputs(root: string): Out {
     jsonText({
       $schema: 'https://anthropic.com/claude-code/marketplace.schema.json',
       name: 'rewrite-anything',
-      description: 'Rewrite any app. Prove nothing changed. A migration harness for coding agents.',
+      description: 'Rewrite any application. Prove nothing changed. A migration harness for coding agents.',
       owner: { name: 'Faris Basha' },
       plugins: [
         {
@@ -46,7 +46,7 @@ export function buildOutputs(root: string): Out {
     jsonText({
       name: 'rewrite-anything',
       description:
-        'Rewrite any app, prove nothing changed: the rwa-loop skill (rules per phase, rwa next, the judge), one skill per pack, MCP server.',
+        'Rewrite any application, prove nothing changed: the rwa-loop skill (rules per phase, rwa next, the judge), one skill per pack, MCP server.',
       version: pkg.version,
       author: { name: 'Faris Basha' },
       homepage: REPO,

@@ -1,0 +1,25 @@
+{
+  "name": "react-angular-conduit",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/fetch-assets.mjs && vite --port 4175",
+    "build": "node scripts/fetch-assets.mjs && tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.6",
+    "marked": "^17.0.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  }
+}

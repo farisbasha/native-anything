@@ -21,19 +21,20 @@ Start with `rwa assess <dir>`: it lists the app's API routes, server actions and
 
 One sample: [next-fullstack-realworld-app](https://github.com/likui628/next-fullstack-realworld-app) (MIT, Next.js
 14 App Router, NextAuth credentials with JWT sessions, Prisma, PostgreSQL), extracted into
-[Express](../examples/nextjs-realworld-express) and into [Hono](../examples/nextjs-realworld-hono).
+[Express](../examples/api-nextjs-api-to-express), [Hono](../examples/api-nextjs-api-to-hono) and [Fastify](../examples/api-nextjs-api-to-fastify).
 
 | Target | Items passing | Findings | Noise floor | Seeded defects caught |
 |---|---|---|---|---|
 | Express 4 | 171 of 171 | 0 | 0 of 154 differ | 10 of 12 |
 | Hono 4 | 171 of 171 | 0 | 0 of 154 differ | not run |
+| Fastify 5 | FASTIFY_ITEMS | 0 | FASTIFY_NOISE | not run |
 
 The corpus is 48 hand-written requests plus 106 generated probes, seven logical database tables and an access
 matrix. The Express and Hono services reuse the original's zod schemas and Prisma schema verbatim, and read and
 write the NextAuth session cookie itself (same name, same key derivation), so a user logged in on the old app is
 logged in on the new service.
 
-Details: [examples/nextjs-realworld-express](../examples/nextjs-realworld-express/README.md),
+Details: [examples/api-nextjs-api-to-express](../examples/api-nextjs-api-to-express/README.md),
 [packs/nextjs-api-to-express](../packs/nextjs-api-to-express).
 
 ## What is not proven
@@ -44,12 +45,11 @@ Details: [examples/nextjs-realworld-express](../examples/nextjs-realworld-expres
   changes API behaviour (the sample's middleware only affects pages).
 - Cookie attributes, response time, load, headers outside the compared list.
 - Pages Router `pages/api` (the mappings cover it; the sample uses the App Router).
-- Not reproduced in CI: the proof needs Docker and PostgreSQL. CI builds both services and runs their session tests.
+- Whether a pack is `verified` is decided by the proof ledger (`rwa ledger show <pack>`), not by this page. Each target has a proof folder under `examples/api-nextjs-api-to-*` that the hosted workflow `api-proof.yml` runs (Docker, PostgreSQL).
 
 ## Add another target or another source
 
-Another target framework (NestJS, Fastify, Koa): copy `examples/nextjs-realworld-hono`, replace the glue in
-`src/routes`, `src/lib/session.ts` and `src/app.ts`, keep `queries.ts`, `validation.ts`, `mapper.ts`. Run the same
-config with another `new.baseUrl`. Then write a pack with `rwa new pack <from>-to-<to> --mode api`, following
+Another target framework (NestJS, Koa, ...): copy `examples/api-nextjs-api-to-fastify` (or `-hono`, `-express`), replace the glue in
+`src/routes`, `src/lib/session.ts` and `src/app.ts`, keep `queries.ts`, `validation.ts`, `mapper.ts`. Rename the containers and ports in its `rig/rig.sh` and config. Then write a pack with `rwa new pack <from>-to-<to> --mode api`, following
 [Writing a pack](packs/WRITING-A-PACK.md); the mappings of the Express pack that do not mention Express carry over.
 Another source (Remix actions, SvelteKit endpoints, Nuxt server routes): same method, new mappings.

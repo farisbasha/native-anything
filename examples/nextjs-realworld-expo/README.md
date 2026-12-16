@@ -3,7 +3,7 @@
 An Expo Router (SDK 58) port of the front end of [likui628/next-fullstack-realworld-app](https://github.com/likui628/next-fullstack-realworld-app)
 (MIT, pinned at `896dad6`), a Next.js 14 App Router implementation of the RealWorld "Conduit" blog. It is the
 sample for the pack [`nextjs-to-expo`](../../packs/nextjs-to-expo) and talks to the Express API of
-[`examples/nextjs-realworld-express`](https://github.com/farisbasha/rewrite-anything/tree/main/examples/nextjs-realworld-express)
+[`examples/api-nextjs-api-to-express`](https://github.com/farisbasha/rewrite-anything/tree/main/examples/api-nextjs-api-to-express)
 (the back end of the same app, extracted), so the whole original is covered: a Next.js server became an API server,
 and its pages became a phone app.
 

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Web to Expo structural check on a hosted runner: the web original in headless Chrome, the Expo port as a DEBUG build on the
+# Android emulator loading its bundle from Metro (in-app tree source on). Steps are subcommands so the workflow shows each one:
+#   web <ci.json>      clone + build the web original at the pinned commit, capture it twice (web-a, web-b)
+#   build <ci.json>    expo prebuild + gradlew assembleDebug (x86_64) of the port
+#   run <ci.json>      (emulator up) device size, install, Metro with the tree source, capture twice (native-a, native-b)
+#   compare <ci.json>  rwa web compare web-a native-a with the noise runs, writes structural.txt and structural-report.json
+# Env: RWA_ROOT (repo checkout), OUT (work folder). Reads the sample from <ci.json> (schema: docs/web-to-expo.md "Hosted emulator").
+# Experimental: emulator captures are labelled as such and never mixed with captures from a physical phone.
+set -euo pipefail
+CMD="${1:?usage: expo-dev-proof.sh web|build|run|compare <ci.json>}"; CFG="${2:?ci.json path}"
+ROOT="${RWA_ROOT:-$PWD}"; OUT="${OUT:-${RUNNER_TEMP:-/tmp}/expo-dev-proof}"; mkdir -p "$OUT"
+RWA="node $ROOT/dist/src/cli.js"
+case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
+[ -f "$CFG" ] || { echo "sample file not found: $CFG"; exit 1; }
+cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v??"")' "$CFG" "$1"; }
+PORT_DIR="$ROOT/$(cfg port)"; FLOW="$ROOT/$(cfg flow)"
+
+# Android draws sans-serif and system-ui in Roboto; a Linux runner would draw the web original in DejaVu or Noto, which are 10-20% wider,
+# so every line would break and measure differently for a reason that has nothing to do with the port. Chrome gets Roboto too.
+web_fonts() {
+  command -v apt-get >/dev/null && sudo apt-get install -y --no-install-recommends fonts-roboto >/dev/null
+  mkdir -p "$HOME/.config/fontconfig"
+  # Chrome on Linux resolves system-ui and ui-sans-serif (Tailwind's default stack) through fontconfig's "sans" pattern, not through an
+  # alias of the CSS name: prepend Roboto to every one of the generic names (checked: system-ui 178 -> 165 px wide, same as Roboto).
+  {
+    echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>'
+    for f in sans sans-serif system-ui; do
+      echo "<match target=\"pattern\"><test name=\"family\" qual=\"any\"><string>$f</string></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>Roboto</string></edit></match>"
+    done
+    echo '</fontconfig>'
+  } > "$HOME/.config/fontconfig/fonts.conf"
+  fc-cache -f >/dev/null 2>&1 || true
+  echo "web font: $(fc-match system-ui)"
+}
+
+case "$CMD" in
+  web)
+    web_fonts
+    rm -rf "$OUT/web-src"; git clone --quiet "$(cfg web.repo)" "$OUT/web-src"
+    git -C "$OUT/web-src" checkout --quiet "$(cfg web.sha)"
+    # third-party code: install without lifecycle scripts, build on the runner only
+    (cd "$OUT/web-src" && sh -c "$(cfg web.install)" && sh -c "$(cfg web.build)")
+    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --out "$OUT/web-$x"; done ;;
+  build)
+    cd "$PORT_DIR"
+    node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync("app.json","utf8"));j.expo.android={...(j.expo.android||{}),package:process.argv[1]};fs.writeFileSync("app.json",JSON.stringify(j,null,2))' "$(cfg androidPackage)"
+    npm install --no-audit --no-fund --ignore-scripts
+    CI=1 npx expo prebuild -p android --no-install
+    # Gradle resolves plugins from the public plugin portals; a failed download is retried (the build itself is deterministic)
+    cd android
+    for try in 1 2 3; do
+      ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q && break
+      [ "$try" = 3 ] && { echo "gradle failed 3 times"; exit 1; }
+      echo "gradle failed (try $try), retrying in 20 s"; sleep 20
+    done
+    cp app/build/outputs/apk/debug/app-debug.apk "$OUT/port-debug.apk" ;;
+  run)
+    export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
+    adb shell wm size "$(cfg device.width)x$(cfg device.height)"; adb shell wm density "$(cfg device.density)"
+    adb shell wm size; adb shell wm density
+    adb install -r "$OUT/port-debug.apk"
+    cd "$PORT_DIR"
+    # Metro in the foreground of this step's lifetime; only the PID we started is ever stopped
+    export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
+    # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
+    nohup npx expo start --port 8081 > "$OUT/metro.log" 2>&1 &
+    METRO_PID=$!
+    trap 'kill "$METRO_PID" 2>/dev/null || true' EXIT
+    for _ in $(seq 1 120); do grep -q "Waiting on" "$OUT/metro.log" && break; sleep 1; done
+    export ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}" RWA_DIST="$ROOT/dist" RWA_TREE=1
+    export RWA_APP_PACKAGE="$(cfg androidPackage)" RWA_APP_SCHEME="$(cfg scheme)" RWA_METRO_PORT=8081 RWA_FIELD_NAMES="$(cfg fieldNames)"
+    [ -n "$RWA_FIELD_NAMES" ] || RWA_FIELD_NAMES='{}'; export RWA_FIELD_NAMES
+    for x in a b; do node "$ROOT/packs/react-web-to-expo/snippets/capture-android.mjs" "$FLOW" "$OUT/native-$x" "$x"; done ;;
+  compare)
+    cd "$OUT"
+    NOISE="--noise web-a,web-b --noise native-a,native-b"
+    $RWA web compare web-a native-a $NOISE --out structural-report.json || true
+    $RWA web compare web-a native-a $NOISE 2>&1 | tee structural.txt || true ;;
+  *) echo "unknown step $CMD"; exit 2 ;;
+esac

@@ -70,7 +70,7 @@ captures: the Compose port's numbers on the Galaxy A22 5G are a different device
 | habit | pass | 99.17 % | 72 / 0 |
 
 **4 of 5 pass** (run 49854046830, port on `RNView` / `RNText`); settings is `close` at 97.4 %, the rest is Flutter's text rasteriser
-(see [the proof](../packs/expo-to-flutter/proof/README.md)), so `expo-to-flutter` stays experimental until a ledger run passes. Every
+(see [the proof](../packs/expo-to-flutter/proof/README.md)), so `expo-to-flutter` stays experimental until a ledger run passes. A judge-level anti-aliasing tolerance was measured and not adopted ([why](trust/aa-tolerance.md)). Every
 element frame is within 0.4 dp. The structural comparison of the accessibility trees fails 5 of 5 because Flutter and React Native shape
 their trees differently; it is information, not a gate. `flutter-to-expo` has not been measured at all.
 Reproduce: `gh workflow run android-proof.yml -f noise_floor=true` (see [CI](ci.md)).

@@ -29,15 +29,27 @@ export async function cmdJudge(values: Values, rest: string[]): Promise<number> 
       });
     }
   }
-  if (sub === 'relock')
-    return harnessAction(() => {
+  if (sub === 'relock') {
+    try {
       if (!values.reason)
         throw new Error('usage: rwa judge relock --reason "<what changed and why it is right>"');
-      const r = relockJudge(root, values.reason, { by: who(values), interactive: !!process.stdin.isTTY });
+      const plan = loadPlan(root);
+      const r = await relockJudge(
+        root,
+        values.reason,
+        { by: who(values), interactive: !!process.stdin.isTTY },
+        plan ? RUNNERS[plan.mode] : undefined,
+      );
+      for (const g of r.gates) console.log(`${g.ok ? 'ok  ' : 'FAIL'} ${g.gate.padEnd(4)} ${g.detail}`);
       console.log(
-        `judge relocked${r.by_person ? ` by ${who(values)}` : ' (auto: not approved by a person)'}: ${r.changes}. Every passed unit is stale now. Next: rwa next`,
+        `judge relocked${r.by_person ? ` by ${who(values)}` : ' (not approved by a person)'}: ${r.changes}. ${r.stale ? 'Every passed unit is stale now. ' : ''}Next: rwa next`,
       );
       return 0;
-    });
+    } catch (e) {
+      return harnessAction(() => {
+        throw e;
+      });
+    }
+  }
   throw new Error('usage: rwa judge lock | rwa judge relock --reason "<why>"');
 }

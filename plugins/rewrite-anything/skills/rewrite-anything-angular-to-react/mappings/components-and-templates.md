@@ -6,8 +6,9 @@ evidence: https://github.com/gothinkster/angular-realworld-example-app/blob/a7a1
 ---
 # Components and templates
 
-Angular 17+ standalone components and the built-in control flow (`@if`, `@for`, `@switch`) to React. Written against the
-documentation; not yet run on a measured port.
+Angular 17+ standalone components and the built-in control flow (`@if`, `@for`, `@switch`) to React. The Conduit sample was
+ported with these rows and passes strict replica at 0 px ([proof](../proof/README.md)); rows 24 and 25 were added from that port.
+Text, whitespace and host-element rules that only the pixel check sees are in [what-the-check-sees.md](what-the-check-sees.md).
 
 | id | Angular | React | Why |
 |---|---|---|---|
@@ -34,3 +35,5 @@ documentation; not yet run on a measured port.
 | components.21 | `ChangeDetectionStrategy.OnPush` | Nothing to port; React re-renders on state change. Add `memo` only when a profile says so | |
 | components.22 | `DomSanitizer.sanitize(...)` plus `[innerHTML]` | A sanitiser (DOMPurify) plus `dangerouslySetInnerHTML` | Keep a sanitiser; the sample runs `marked` output through Angular's. |
 | components.23 | `<router-outlet />` | `<Outlet />` | See `routing-and-forms.md`. |
+| components.24 | Every component renders inside its host element (`selector: 'app-article-list'`) | The same custom element tag in JSX: `<app-article-list>...</app-article-list>`, typed in `env.d.ts` | The host is an inline box and carries classes (`class="pull-xs-right"`); see check.04. |
+| components.25 | A text with `{{ }}` and words around it, or `&nbsp;` | One template string with the same spaces and `\u00a0`: ``{` ${n} `}`` | One text node, one space at each end; see check.01 to check.03. |

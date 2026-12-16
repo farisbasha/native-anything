@@ -22,6 +22,67 @@ describe('discovery@0: the committed example is valid', () => {
   it('no issue at all', () => assert.deepEqual(validateDiscovery(read(), shop), []));
 });
 
+describe('discovery@0: quotes are copied from the cited file, at the cited line', () => {
+  const all = (doc: unknown) =>
+    validateDiscovery(doc, shop).map((i) => `${i.severity} ${i.code} ${i.pointer}`);
+
+  it('a quote on the cited line is fine, the quote may span lines and whitespace may differ', () => {
+    const d = read();
+    assert.ok(d.stacks[0].run.evidence.line >= 1);
+    assert.deepEqual(all(d), []);
+  });
+
+  it('a real quote at the wrong line is an error that names the right line', () => {
+    const d = read();
+    const right = d.stacks[0].run.evidence.line;
+    d.stacks[0].run.evidence.line = right + 40;
+    const i = validateDiscovery(d, shop).find((x) => x.code === 'quote-wrong-line');
+    assert.ok(i, 'quote-wrong-line expected');
+    assert.equal(i.severity, 'error');
+    assert.equal(i.pointer, '/stacks/0/run/evidence/line');
+    assert.match(i.message, new RegExp(`it is on line ${right}`));
+    assert.match(i.fix, new RegExp(`"line" to ${right}`));
+  });
+
+  it('a route quote is checked at its line too', () => {
+    const d = read();
+    d.stacks[0].surface.routes[0].line += 30;
+    assert.ok(all(d).includes('error quote-wrong-line /stacks/0/surface/routes/0/line'));
+  });
+
+  it('a quote with no line is a warning (not blocking) that says which line to add', () => {
+    const d = read();
+    delete d.stacks[0].run.evidence.line;
+    const issues = validateDiscovery(d, shop);
+    const w = issues.find((x) => x.code === 'quote-no-line');
+    assert.ok(w);
+    assert.equal(w.severity, 'warning');
+    assert.match(w.fix, /"line": \d+/);
+    assert.equal(issues.filter((x) => x.severity === 'error').length, 0);
+  });
+
+  it('an invented quote is quote-not-found and gets no line complaint on top', () => {
+    const d = read();
+    d.stacks[0].run.evidence.quote = '"start": "nodemon"';
+    const codes = all(d);
+    assert.ok(codes.includes('error quote-not-found /stacks/0/run/evidence/quote'));
+    assert.ok(!codes.some((c) => c.includes('quote-wrong-line') || c.includes('quote-no-line')));
+  });
+
+  it('a quote that exists in another file but not the cited one is still invented', () => {
+    const d = read();
+    d.stacks[0].run.evidence.file = 'package.json';
+    d.stacks[0].run.evidence.quote = "app.get('/healthz'";
+    assert.ok(all(d).includes('error quote-not-found /stacks/0/run/evidence/quote'));
+  });
+
+  it('line must be a positive integer (schema)', () => {
+    const d = read();
+    d.stacks[0].run.evidence.line = 0;
+    assert.ok(all(d).some((c) => c.startsWith('error schema')));
+  });
+});
+
 describe('discovery@0: issues an agent can fix (code, pointer, fix)', () => {
   const cases: [string, (d: Record<string, any>) => void, string, string][] = [
     ['wrong schema id', (d) => (d.schema = 'discovery'), 'schema', '/schema'],

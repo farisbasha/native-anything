@@ -1,6 +1,6 @@
 # Snippets
 
-Shapes to copy into your own `rewrite-anything.api.json`. They come from the sample config.
+Shapes to copy into your own `nextjs-vs-express.api.json`. They come from the sample config.
 
 ## Session-cookie login (NextAuth credentials)
 

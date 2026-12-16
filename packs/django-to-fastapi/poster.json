@@ -1,0 +1,7 @@
+{
+  "title": "Django to FastAPI",
+  "subtitle": "Replay one request corpus on both backends and diff responses, database rows, mail and access.",
+  "from": { "label": "Django" },
+  "to": { "label": "FastAPI" },
+  "status": "experimental"
+}

@@ -87,6 +87,14 @@ export function loadNoiseFloor(fixtureDir: string): SelftestResult['noiseFloor']
 
 export function selftestCommand(o: SelftestOptions): number {
   const fx = loadFixture(o.fixture);
+  // Research knobs, not CLI surface (docs/trust/aa-tolerance.md): RWA_SELFTEST_EDGE_BAND=<px> [RWA_SELFTEST_EDGE_SHAPE=cross] [RWA_SELFTEST_EDGE_MATCH=<0-1>]
+  const band = Number(process.env.RWA_SELFTEST_EDGE_BAND ?? 0);
+  if (band > 0) {
+    fx.ctx.edgeBandPx = band;
+    if (process.env.RWA_SELFTEST_EDGE_SHAPE === 'cross') fx.ctx.edgeBandShape = 'cross';
+    if (process.env.RWA_SELFTEST_EDGE_MATCH)
+      fx.ctx.edgeMatchShare = Number(process.env.RWA_SELFTEST_EDGE_MATCH);
+  }
   const result = runSelftest(fx, o.toolVersion, loadNoiseFloor(o.fixture));
   const text = `${JSON.stringify(result, null, 2)}\n`;
   if (o.out) {
