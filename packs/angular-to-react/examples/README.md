@@ -2,8 +2,8 @@
 
 The Angular RealWorld "Conduit" app by Thinkster (MIT), pinned at commit `a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c`:
 https://github.com/gothinkster/angular-realworld-example-app/blob/a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c/.
-Nothing from it is copied except the stylesheet and the SVG assets of its `realworld` submodule (MIT, see [LICENSE.md](LICENSE.md)),
-which the port needs byte for byte.
+Nothing from it is copied except the stylesheet, the avatar and the favicon of its `realworld` submodule (MIT, see [LICENSE.md](LICENSE.md)),
+which the port needs byte for byte; the logo is fetched at build time from the pinned commit and its hash is checked.
 
 [conduit/](conduit) is the web proof folder: the pinned build of the original, a React port written with this pack, the flow
 (10 states at two viewports), the offline mock API both apps read, the seeded defects and the gate script. Results and limits:

@@ -12,7 +12,7 @@ The contract of this folder is [docs/web-proofs.md](../../../../docs/web-proofs.
 | `mock-api/` | both capture steps | the offline API both apps read (the fixtures of the Vue example, see `../../../vue-to-react/examples/LICENSE.md`) |
 | `gate.sh` | you, on a Linux box | all of the above in order, then the summary |
 | `mutants.sh` | you | seeds defects into a copy of the port and checks each is reported |
-| `port/` | built, never run on the judge | the React port |
+| `port/` | built, never run on the judge | the React port (`npm run build` first fetches the Conduit logo from the pinned commit of the RealWorld project, hash-checked) |
 
 ## What is compared
 
