@@ -201,11 +201,12 @@ export function scaffoldComparator(o: ScaffoldComparatorOptions): ScaffoldResult
   };
 }
 
-export type AdapterScaffoldKind = 'importer' | 'db-adapter' | 'sink' | 'detector';
+export type AdapterScaffoldKind = 'importer' | 'db-adapter' | 'sink' | 'normaliser' | 'detector';
 export const ADAPTER_SCAFFOLD_KINDS: readonly AdapterScaffoldKind[] = [
   'importer',
   'db-adapter',
   'sink',
+  'normaliser',
   'detector',
 ];
 
@@ -262,6 +263,13 @@ const BUILTIN: Record<
     registry: 'src/modes/api/sinks/registry.ts',
     line: (v) =>
       `SINK_TYPES.register(${v.camel}SinkType);  // import { ${v.camel}SinkType } from './${v.id}.js'`,
+  },
+  normaliser: {
+    dir: 'normalisers',
+    testPrefix: 'normaliser',
+    registry: 'src/modes/api/normalisers/builtin.ts',
+    line: (v) =>
+      `NORMALISERS.register(${v.camel}Normaliser);  // import { ${v.camel}Normaliser } from './${v.id}.js'`,
   },
 };
 

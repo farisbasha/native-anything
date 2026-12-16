@@ -3,6 +3,8 @@ import path from 'node:path';
 import { commandSpec, isObj, type Obj, P, requestInput } from './config-reader.js';
 import { IMPORTERS } from './corpus/registry.js';
 import { DB_ADAPTERS } from './db/registry.js';
+import './normalisers/builtin.js';
+import { NORMALISERS } from './normalisers/registry.js';
 import { SINK_TYPES } from './sinks/registry.js';
 import type {
   ApiConfig,
@@ -109,6 +111,42 @@ function corpus(p: P, o: Obj): CorpusSource[] {
   return out;
 }
 
+function normaliseCommands(p: P, n: Obj): NormaliseConfig['commands'] {
+  const v = n.commands;
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v)) {
+    p.err('$.normalise.commands', 'must be a list');
+    return undefined;
+  }
+  const out: NonNullable<NormaliseConfig['commands']> = [];
+  for (const [i, x] of v.entries()) {
+    const at = `$.normalise.commands[${i}]`;
+    if (!isObj(x)) {
+      p.err(at, 'must be an object');
+      continue;
+    }
+    const id = p.str(x, 'id', at, true);
+    const spec = commandSpec(p, x, at);
+    if (id && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))
+      p.err(`${at}.id`, 'may only use lower-case letters, digits and hyphens');
+    if (id && out.some((o) => o.id === id)) p.err(`${at}.id`, `duplicate normaliser id "${id}"`);
+    if (id && spec) out.push({ id, ...spec });
+  }
+  return out.length ? out : undefined;
+}
+
+/** Switches of the registered normalisers that are not one of the five original properties. */
+function extraNormalisers(p: P, b: Obj, at: string): Record<string, boolean> | undefined {
+  const own = new Set(Object.keys(DEFAULT_BODY_NORMALISE));
+  const out: Record<string, boolean> = {};
+  for (const n of NORMALISERS.list()) {
+    if (own.has(n.id)) continue;
+    const v = p.bool(b, n.id, at);
+    if (v !== undefined) out[n.id] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function normalise(p: P, o: Obj): NormaliseConfig {
   const n = p.obj(o, 'normalise', '$') ?? {};
   const b = p.obj(n, 'body', '$.normalise') ?? {};
@@ -118,6 +156,7 @@ function normalise(p: P, o: Obj): NormaliseConfig {
   return {
     headers: (p.strs(n, 'headers', '$.normalise') ?? DEFAULT_HEADERS).map((h) => h.toLowerCase()),
     statusClasses: p.bool(n, 'statusClasses', '$.normalise') ?? true,
+    commands: normaliseCommands(p, n),
     body: {
       ids: p.bool(b, 'ids', at) ?? d.ids,
       timestamps: p.bool(b, 'timestamps', at) ?? d.timestamps,
@@ -139,6 +178,7 @@ function normalise(p: P, o: Obj): NormaliseConfig {
       floatTolerance: p.num(b, 'floatTolerance', at) ?? d.floatTolerance,
       nullEqualsMissing: p.bool(b, 'nullEqualsMissing', at) ?? d.nullEqualsMissing,
       allowExtraFields: p.bool(b, 'allowExtraFields', at) ?? d.allowExtraFields,
+      extra: extraNormalisers(p, b, at),
     },
   };
 }

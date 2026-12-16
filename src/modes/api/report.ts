@@ -5,6 +5,7 @@ import type { LoadedCorpus } from './corpus/load.js';
 import type { DbComparison } from './db/diff.js';
 import { counts, type Finding, SEVERITY_RANK } from './findings.js';
 import type { MatrixComparison } from './matrix/matrix.js';
+import type { AppliedNormaliser } from './normalisers/command.js';
 import type { ApiConfig, RunResult } from './types.js';
 
 const sum = (t: Record<string, number>) => Object.values(t).reduce((a, b) => a + b, 0);
@@ -22,6 +23,8 @@ export interface ApiParityData {
   unusedWaivers: string[];
   /** Problems while snapshotting databases or setting up roles. */
   warnings: string[];
+  /** Normalisers written in other languages that rewrote the bodies before comparing (listed in the report). */
+  normalisers?: AppliedNormaliser[];
 }
 
 export type ItemStatus = 'pass' | 'close' | 'fail' | 'candidate';
@@ -221,11 +224,21 @@ export function buildReports(
         'rewrite-anything': toolVersion,
         old: `${cfg.old.name} (${cfg.old.baseUrl})`,
         new: `${cfg.new.name} (${cfg.new.baseUrl})`,
+        // A command normaliser can hide a real difference: it is named here so a reader of the report can review it.
+        ...Object.fromEntries(
+          (d.normalisers ?? []).map((n) => [
+            `normaliser ${n.id}`,
+            `${n.name} ${n.version} (\`${n.command}\`), ${n.items} bodies`,
+          ]),
+        ),
       },
       note:
         [
           d.unusedWaivers.length
             ? `Unused waivers (match nothing, remove them): ${d.unusedWaivers.join(', ')}.`
+            : '',
+          d.normalisers?.length
+            ? `Normalisers written outside rewrite-anything rewrote response bodies before comparing (${d.normalisers.map((n) => n.id).join(', ')}): they can hide real differences, so review them before relying on this report.`
             : '',
           ...d.warnings,
         ]

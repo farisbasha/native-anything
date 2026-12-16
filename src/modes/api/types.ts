@@ -130,12 +130,16 @@ export interface BodyNormalise {
   nullEqualsMissing: boolean;
   /** Fields only present in NEW are not a difference. */
   allowExtraFields: boolean;
+  /** Switches of registered normalisers beyond the five above (`normalise.body.<id>`), see normalisers/registry.ts. */
+  extra?: Record<string, boolean>;
 }
 
 export interface NormaliseConfig {
   /** Response headers compared (lowercase names). */
   headers: string[];
   body: BodyNormalise;
+  /** Normalisers written in any language (command-adapter protocol, kind `normaliser`), applied to every body before the rules above. */
+  commands?: ({ id: string } & CommandSpec)[];
   /** Group status codes in classes for the error-shape comparison. */
   statusClasses: boolean;
 }

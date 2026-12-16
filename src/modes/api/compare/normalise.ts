@@ -1,4 +1,9 @@
+import '../normalisers/builtin.js';
+import { type CapturedValues, capturedValues, maskCaptured } from '../normalisers/captured.js';
+import { isOn, NORMALISERS, type NormaliseContext } from '../normalisers/registry.js';
 import type { BodyNormalise } from '../types.js';
+
+export { type CapturedValues, capturedValues, maskCaptured, type NormaliseContext };
 
 /** Escaped glob (`*` within a segment, `**` across segments) against paths like `articles[].slug`. */
 export function globToRegExp(pattern: string): RegExp {
@@ -10,40 +15,6 @@ export function globToRegExp(pattern: string): RegExp {
     .replace(/\*/g, '[^.\\[\\]]*')
     .replace(/\u0000/g, '.*');
   return new RegExp(`^${re}$`);
-}
-
-const JWT = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*$/;
-const TS = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/;
-/** An ISO-like timestamp in a shape the standard pattern does not accept (for example `...:40+00.000000Z`). */
-const TS_ODD = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[0-9.+\-:Zz]*$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ID_KEY = /^(id|_id|uuid)$|(_id|Id|ID)$/;
-const TOKEN_KEY = /(^|_)(access|refresh|auth|session|csrf|api)?_?(token|jwt)$|(Token|Jwt|JWT)$/;
-const TS_KEY = /(^|_)(at|time|date|timestamp)$|(At|Time|Date|Timestamp)$/;
-
-/** Values captured during a run, longest first, so `slug-12` is replaced before `12`. */
-export interface CapturedValues {
-  /** value -> variable name */
-  list: [string, string][];
-}
-
-export function capturedValues(map: Record<string, string>[]): CapturedValues {
-  const seen = new Map<string, string>();
-  for (const m of map)
-    for (const [k, v] of Object.entries(m))
-      if (v.length >= 3 && !seen.has(v) && !['runId', 'uid', 'host', 'baseUrl'].includes(k)) seen.set(v, k);
-  return { list: [...seen.entries()].sort((a, b) => b[0].length - a[0].length) };
-}
-
-export function maskCaptured(s: string, c: CapturedValues): string {
-  let out = s;
-  for (const [v, name] of c.list) if (out.includes(v)) out = out.split(v).join(`<${name}>`);
-  return out;
-}
-
-export interface NormaliseContext {
-  opts: BodyNormalise;
-  captured: CapturedValues;
 }
 
 const masks = (opts: BodyNormalise) => opts.mask.map(globToRegExp);
@@ -78,17 +49,17 @@ export function normaliseJson(value: unknown, ctx: NormaliseContext): unknown {
       return out;
     }
     if (typeof v === 'string') {
-      if (ctx.opts.tokens && (JWT.test(v) || (TOKEN_KEY.test(key) && v.length >= 8))) return '<jwt>';
-      if (ctx.opts.uuids && UUID.test(v)) return '<uuid>';
-      if (ctx.opts.timestamps && TS.test(v) && v.length >= 10) return '<ts>';
-      // masked, but the shape stays visible: a client that parses the old format breaks on a different one
-      if (ctx.opts.timestamps && TS_ODD.test(v)) return `<ts:${v.replace(/\d/g, '9')}>`;
-      if (ctx.opts.ids && ID_KEY.test(key)) return '<id>';
-      return ctx.opts.captured ? maskCaptured(v, ctx.captured) : v;
+      for (const n of NORMALISERS.list()) {
+        const r = isOn(n, ctx.opts) ? n.string?.(v, key, ctx) : undefined;
+        if (r !== undefined) return r;
+      }
+      return v;
     }
     if (typeof v === 'number') {
-      if (ctx.opts.ids && ID_KEY.test(key)) return '<id>';
-      if (ctx.opts.timestamps && TS_KEY.test(key) && v > 1e9) return '<ts>';
+      for (const n of NORMALISERS.list()) {
+        const r = isOn(n, ctx.opts) ? n.number?.(v, key, ctx) : undefined;
+        if (r !== undefined) return r;
+      }
     }
     return v;
   };
@@ -98,10 +69,6 @@ export function normaliseJson(value: unknown, ctx: NormaliseContext): unknown {
 /** Same placeholders for plain text bodies and header values. */
 export function normaliseText(s: string, ctx: NormaliseContext): string {
   let out = s;
-  if (ctx.opts.tokens) out = out.replace(/[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, '<jwt>');
-  if (ctx.opts.uuids)
-    out = out.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<uuid>');
-  if (ctx.opts.timestamps)
-    out = out.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g, '<ts>');
-  return ctx.opts.captured ? maskCaptured(out, ctx.captured) : out;
+  for (const n of NORMALISERS.list()) if (isOn(n, ctx.opts) && n.text) out = n.text(out, ctx);
+  return out;
 }

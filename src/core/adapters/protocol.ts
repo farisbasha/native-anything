@@ -10,14 +10,15 @@
 
 export const ADAPTER_PROTOCOL = 'rwa.adapter/0';
 
-export type AdapterKind = 'importer' | 'db-adapter' | 'sink' | 'driver' | 'detector';
-export const ADAPTER_KINDS: readonly AdapterKind[] = ['importer', 'db-adapter', 'sink', 'driver', 'detector'];
+export type AdapterKind = 'importer' | 'db-adapter' | 'sink' | 'normaliser' | 'driver' | 'detector';
+export const ADAPTER_KINDS: readonly AdapterKind[] = ['importer', 'db-adapter', 'sink', 'normaliser', 'driver', 'detector'];
 
 /** Operations an adapter of each kind must declare in its handshake capabilities. Extra capabilities are free-form. */
 export const REQUIRED_OPS: Record<AdapterKind, string[]> = {
   importer: ['import'],
   'db-adapter': ['query'],
   sink: ['start', 'drain', 'stop'],
+  normaliser: ['normalise'],
   driver: ['doctor', 'open', 'capture', 'restore', 'shutdown'],
   detector: ['detect'],
 };
@@ -27,6 +28,7 @@ export const OPTIONAL_OPS: Record<AdapterKind, string[]> = {
   importer: [],
   'db-adapter': [],
   sink: ['selftest'],
+  normaliser: [],
   driver: ['set-appearance'],
   detector: [],
 };

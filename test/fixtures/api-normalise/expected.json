@@ -1,0 +1,244 @@
+{
+  "defaults": {
+    "json": [
+      {
+        "author": {
+          "bio": null,
+          "userId": "<id>",
+          "username": "<user>"
+        },
+        "count": 3,
+        "createdAt": "<ts>",
+        "date": "<ts>",
+        "flag": true,
+        "id": "<id>",
+        "items": [
+          {
+            "n": 1.0001,
+            "name": "z"
+          },
+          {
+            "n": 2,
+            "name": "a"
+          }
+        ],
+        "jwt": "<jwt>",
+        "slug": "<slug>",
+        "tags": [
+          "b",
+          "a",
+          "c"
+        ],
+        "title": "How to train 12 dragons, said <user>",
+        "token": "<jwt>",
+        "updated_at": "<ts>",
+        "uuid": "<uuid>",
+        "weird": "<ts:9999-99-99T99:99:99+99.999999Z>"
+      },
+      "plain string <user> with 2026-12-01T10:20:30Z and 123e4567-e89b-12d3-a456-426614174000",
+      [
+        1,
+        "x",
+        null
+      ],
+      7
+    ],
+    "text": [
+      "Hello <user>, your token <jwt> was issued <ts> for <uuid> (<slug>)",
+      "nothing to mask here"
+    ]
+  },
+  "nothing": {
+    "json": [
+      {
+        "author": {
+          "bio": null,
+          "userId": "u-77",
+          "username": "alice99"
+        },
+        "count": 3,
+        "createdAt": "2026-12-01T10:20:30.123Z",
+        "date": "2026-12-01",
+        "flag": true,
+        "id": 41,
+        "items": [
+          {
+            "n": 1.0001,
+            "name": "z"
+          },
+          {
+            "n": 2,
+            "name": "a"
+          }
+        ],
+        "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV",
+        "slug": "how-to-train-12",
+        "tags": [
+          "b",
+          "a",
+          "c"
+        ],
+        "title": "How to train 12 dragons, said alice99",
+        "token": "abcdefgh12345678",
+        "updated_at": 1790000000,
+        "uuid": "123e4567-e89b-12d3-a456-426614174000",
+        "weird": "2026-12-01T10:20:30+00.000000Z"
+      },
+      "plain string alice99 with 2026-12-01T10:20:30Z and 123e4567-e89b-12d3-a456-426614174000",
+      [
+        1,
+        "x",
+        null
+      ],
+      7
+    ],
+    "text": [
+      "Hello alice99, your token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV was issued 2026-12-01T10:20:30.5+05:30 for 123e4567-e89b-12d3-a456-426614174000 (how-to-train-12)",
+      "nothing to mask here"
+    ]
+  },
+  "only-ids": {
+    "json": [
+      {
+        "author": {
+          "bio": null,
+          "userId": "<id>",
+          "username": "alice99"
+        },
+        "count": 3,
+        "createdAt": "2026-12-01T10:20:30.123Z",
+        "date": "2026-12-01",
+        "flag": true,
+        "id": "<id>",
+        "items": [
+          {
+            "n": 1.0001,
+            "name": "z"
+          },
+          {
+            "n": 2,
+            "name": "a"
+          }
+        ],
+        "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV",
+        "slug": "how-to-train-12",
+        "tags": [
+          "b",
+          "a",
+          "c"
+        ],
+        "title": "How to train 12 dragons, said alice99",
+        "token": "abcdefgh12345678",
+        "updated_at": 1790000000,
+        "uuid": "<id>",
+        "weird": "2026-12-01T10:20:30+00.000000Z"
+      },
+      "plain string alice99 with 2026-12-01T10:20:30Z and 123e4567-e89b-12d3-a456-426614174000",
+      [
+        1,
+        "x",
+        null
+      ],
+      7
+    ],
+    "text": [
+      "Hello alice99, your token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV was issued 2026-12-01T10:20:30.5+05:30 for 123e4567-e89b-12d3-a456-426614174000 (how-to-train-12)",
+      "nothing to mask here"
+    ]
+  },
+  "only-captured": {
+    "json": [
+      {
+        "author": {
+          "bio": null,
+          "userId": "u-77",
+          "username": "<user>"
+        },
+        "count": 3,
+        "createdAt": "2026-12-01T10:20:30.123Z",
+        "date": "2026-12-01",
+        "flag": true,
+        "id": 41,
+        "items": [
+          {
+            "n": 1.0001,
+            "name": "z"
+          },
+          {
+            "n": 2,
+            "name": "a"
+          }
+        ],
+        "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV",
+        "slug": "<slug>",
+        "tags": [
+          "b",
+          "a",
+          "c"
+        ],
+        "title": "How to train 12 dragons, said <user>",
+        "token": "abcdefgh12345678",
+        "updated_at": 1790000000,
+        "uuid": "123e4567-e89b-12d3-a456-426614174000",
+        "weird": "2026-12-01T10:20:30+00.000000Z"
+      },
+      "plain string <user> with 2026-12-01T10:20:30Z and 123e4567-e89b-12d3-a456-426614174000",
+      [
+        1,
+        "x",
+        null
+      ],
+      7
+    ],
+    "text": [
+      "Hello <user>, your token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV was issued 2026-12-01T10:20:30.5+05:30 for 123e4567-e89b-12d3-a456-426614174000 (<slug>)",
+      "nothing to mask here"
+    ]
+  },
+  "rules": {
+    "json": [
+      {
+        "author": {
+          "bio": null,
+          "userId": "<id>",
+          "username": "<masked>"
+        },
+        "createdAt": "<ts>",
+        "date": "<ts>",
+        "flag": true,
+        "id": "<id>",
+        "items": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "z"
+          }
+        ],
+        "jwt": "<jwt>",
+        "slug": "<slug>",
+        "tags": [
+          "<masked>",
+          "<masked>",
+          "<masked>"
+        ],
+        "title": "How to train 12 dragons, said <user>",
+        "token": "<jwt>",
+        "updated_at": "<ts>",
+        "uuid": "<uuid>",
+        "weird": "<ts:9999-99-99T99:99:99+99.999999Z>"
+      },
+      "plain string <user> with 2026-12-01T10:20:30Z and 123e4567-e89b-12d3-a456-426614174000",
+      [
+        1,
+        "x",
+        null
+      ],
+      7
+    ],
+    "text": [
+      "Hello <user>, your token <jwt> was issued <ts> for <uuid> (<slug>)",
+      "nothing to mask here"
+    ]
+  }
+}
