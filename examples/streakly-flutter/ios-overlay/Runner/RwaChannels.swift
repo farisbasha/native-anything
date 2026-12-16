@@ -1,4 +1,5 @@
 import Flutter
+import CoreText
 import UIKit
 
 // The iOS twin of MainActivity.kt: the small platform channel the Flutter port asks for what React Native's iOS text does.
