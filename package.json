@@ -5,8 +5,7 @@
   "type": "module",
   "bin": {
     "rewrite-anything": "dist/src/cli.js",
-    "rwa": "dist/src/cli.js",
-    "nativeany": "dist/src/nativeany.js"
+    "rwa": "dist/src/cli.js"
   },
   "exports": {
     "./package.json": "./package.json",

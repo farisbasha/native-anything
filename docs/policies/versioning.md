@@ -63,7 +63,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 
 | What | Replacement | Status |
 |---|---|---|
-| `nativeany` command (a second `bin` of this package) | `rwa` or `rewrite-anything`. The `native-anything` pointer package (source in [packages/native-anything](../../packages/native-anything)) carries `nativeany` | Announced 16 Dec 2026: the command prints a hint on stderr and still works. **Removal schedule:** not before the first MINOR release after the pointer package 0.2.0 is on npm and rewrite-anything with the hint is released (so `0.4.0-alpha.1` or later), and not before 30 days after the later of the two; then listed under *breaking*. The pointer package does not depend on this bin (it runs the `rwa` entry), so users of `native-anything` are not affected by the removal |
+| `nativeany` command | `rwa` or `rewrite-anything` | **Removed** in 0.3.0-alpha.3 (maintainer decision, 16 Dec 2026: the old name had no users). The `native-anything` npm package is deprecated and not maintained |
 | `nativeany.config.json` | `rewrite-anything.config.json` | Announced. Both load; the old name keeps working until the next MAJOR release |
 | `.nativeany/` working folder (app mode) | `.rewrite-anything/` (API mode already uses it) | Announced. App mode keeps writing `.nativeany/` until it is renamed; both will be read until the next MAJOR release |
 | `NativeAnyRoute` and other `NativeAny*` Swift helper names in the `expo-to-swiftui` pack | `RewriteAnything*` names | Announced. The snippet keeps its name until the rename lands with an alias so existing ports keep compiling |
