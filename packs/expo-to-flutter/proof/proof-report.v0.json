@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 12:34",
+  "generated": "2026-12-16 15:36",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.3.0-alpha.2"
+    "version": "0.4.0-alpha.2"
   },
   "title": "Streakly: React Native to Flutter",
   "mode": "app",
@@ -61,8 +61,56 @@
     ]
   },
   "noiseFloor": {
-    "status": "not-measured",
-    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`)."
+    "status": "measured",
+    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
+    "mode": "light",
+    "runs": 3,
+    "captures": 3,
+    "pairs": 3,
+    "worstInkMatch": 97.7,
+    "worstClusterPx": 149,
+    "worstFrameDeltaPt": 0,
+    "unstable": [],
+    "items": [
+      {
+        "id": "settings",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "new",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "edit",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "today",
+        "worstInkMatch": 97.7,
+        "worstClusterPx": 149,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "habit",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      }
+    ],
+    "thresholds": {
+      "inkMatch": 97.45,
+      "framePt": 2,
+      "maxClusterPx": 224,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "note": "Thresholds adjusted by the floor: inkMatch 98.5 -> 97.45: the original scores 97.7% against itself (margin 0.25); maxClusterPx 150 -> 224: two captures of the original differ by a 149 px² cluster."
   },
   "comparator": {
     "id": "replica",
@@ -86,127 +134,118 @@
       "status": "fail",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 81.6,
-        "firstInkMatch": 81.6,
-        "contentMatch": 98.73,
-        "rawMatch": 99.41,
+        "inkMatch": 91.91,
+        "firstInkMatch": 91.91,
+        "contentMatch": 99.47,
+        "rawMatch": 99.71,
         "largestClusterPx": 557,
         "frames": {
           "rnElements": 21,
-          "nativeElements": 13,
-          "matched": 13,
-          "missing": 8,
-          "withinPt": 6,
-          "textBox": 1,
-          "worstDeltaPt": 6.5
+          "nativeElements": 21,
+          "matched": 21,
+          "missing": 0,
+          "withinPt": 21,
+          "textBox": 0,
+          "worstDeltaPt": 0
         }
       },
-      "waivers": [
-        "text-box-rule"
-      ],
-      "at": "2026-12-16T12:33:57.111Z"
+      "at": "2026-12-16T15:35:36.889Z"
     },
     {
       "id": "new",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 90.26,
-        "firstInkMatch": 90.26,
-        "contentMatch": 98.99,
-        "rawMatch": 99.25,
-        "largestClusterPx": 53,
+        "inkMatch": 96.72,
+        "firstInkMatch": 96.72,
+        "contentMatch": 99.67,
+        "rawMatch": 99.7,
+        "largestClusterPx": 3,
         "frames": {
           "rnElements": 69,
-          "nativeElements": 42,
-          "matched": 42,
-          "missing": 27,
-          "withinPt": 40,
-          "textBox": 1,
-          "worstDeltaPt": 6.899999999999999
+          "nativeElements": 69,
+          "matched": 69,
+          "missing": 0,
+          "withinPt": 69,
+          "textBox": 0,
+          "worstDeltaPt": 0
         }
       },
-      "waivers": [
-        "text-box-rule"
-      ],
-      "at": "2026-12-16T12:34:10.839Z"
+      "at": "2026-12-16T15:35:54.710Z"
     },
     {
       "id": "edit",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 90.26,
-        "firstInkMatch": 90.26,
-        "contentMatch": 99,
-        "rawMatch": 99.26,
-        "largestClusterPx": 53,
+        "inkMatch": 97.01,
+        "firstInkMatch": 97.01,
+        "contentMatch": 99.7,
+        "rawMatch": 99.72,
+        "largestClusterPx": 3,
         "frames": {
           "rnElements": 69,
-          "nativeElements": 42,
-          "matched": 42,
-          "missing": 27,
-          "withinPt": 40,
-          "textBox": 1,
-          "worstDeltaPt": 6.899999999999999
+          "nativeElements": 69,
+          "matched": 69,
+          "missing": 0,
+          "withinPt": 69,
+          "textBox": 0,
+          "worstDeltaPt": 0
         }
       },
-      "waivers": [
-        "text-box-rule"
-      ],
-      "at": "2026-12-16T12:34:24.798Z"
+      "at": "2026-12-16T15:36:12.015Z"
     },
     {
       "id": "today",
       "status": "fail",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 92.05,
-        "firstInkMatch": 92.05,
-        "contentMatch": 99.09,
-        "rawMatch": 99.48,
-        "largestClusterPx": 310,
+        "inkMatch": 95.7,
+        "firstInkMatch": 95.7,
+        "contentMatch": 99.52,
+        "rawMatch": 99.69,
+        "largestClusterPx": 300,
         "frames": {
           "rnElements": 43,
-          "nativeElements": 9,
-          "matched": 9,
-          "missing": 34,
-          "withinPt": 8,
+          "nativeElements": 43,
+          "matched": 43,
+          "missing": 0,
+          "withinPt": 42,
           "textBox": 0,
-          "worstDeltaPt": 214.09999999999997
+          "worstDeltaPt": 6.800000000000001
         }
       },
-      "at": "2026-12-16T12:34:38.209Z"
+      "at": "2026-12-16T15:36:28.991Z"
     },
     {
       "id": "habit",
       "status": "fail",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 91.82,
-        "firstInkMatch": 91.82,
-        "contentMatch": 98.22,
-        "rawMatch": 98.88,
-        "largestClusterPx": 152,
+        "inkMatch": 95.4,
+        "firstInkMatch": 95.4,
+        "contentMatch": 99.02,
+        "rawMatch": 99.35,
+        "largestClusterPx": 64,
         "frames": {
           "rnElements": 72,
-          "nativeElements": 55,
-          "matched": 55,
-          "missing": 17,
-          "withinPt": 51,
+          "nativeElements": 72,
+          "matched": 72,
+          "missing": 0,
+          "withinPt": 72,
           "textBox": 0,
-          "worstDeltaPt": 232
+          "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T12:34:51.993Z"
+      "at": "2026-12-16T15:36:46.758Z"
     }
   ],
   "summary": {
     "total": 5,
     "pass": 0,
     "candidate": 0,
-    "close": 0,
-    "fail": 5,
+    "close": 2,
+    "fail": 3,
     "verdict": "fail"
   },
   "waivers": [

@@ -1,8 +1,8 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-15T21:08:32.208Z",
+  "generated": "2026-12-16T13:36:23.446Z",
   "title": "RealWorld (Conduit): Laravel to Express",
-  "verdict": "fail",
+  "verdict": "pass",
   "old": {
     "name": "laravel",
     "baseUrl": "http://127.0.0.1:18101"
@@ -18,28 +18,16 @@
       "medium": 0,
       "low": 0
     },
-    "noise": 3,
-    "cascade": 1,
-    "waived": 5
+    "noise": 0,
+    "cascade": 0,
+    "waived": 6
   },
   "noiseFloor": {
     "runs": 1,
     "total": 403,
-    "differing": 5,
-    "steps": [
-      "feed/07-main-checks-feed",
-      "feed/08-feed-with-limit-1",
-      "feed/09-feed-with-limit-1-offset-1",
-      "pagination/04-list-with-limit-1-most-recent-first-so-slug2",
-      "pagination/05-list-with-limit-1-offset-1-second-page-so-slug1"
-    ],
-    "ids": [
-      "response:feed/07-main-checks-feed:value",
-      "response:feed/08-feed-with-limit-1:value",
-      "response:feed/09-feed-with-limit-1-offset-1:value",
-      "response:pagination/04-list-with-limit-1-most-recent-first-so-slug2:value",
-      "response:pagination/05-list-with-limit-1-offset-1-second-page-so-slug1:value"
-    ]
+    "differing": 0,
+    "steps": [],
+    "ids": []
   },
   "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
   "nextActions": [],
@@ -116,174 +104,6 @@
       "waiver": "json-only"
     },
     {
-      "id": "response:feed/07-main-checks-feed:value",
-      "area": "response",
-      "step": "feed/07-main-checks-feed",
-      "repro": {
-        "method": "GET",
-        "path": "/api/articles/feed",
-        "headers": {
-          "Authorization": "Token <redacted>",
-          "Accept": "application/json"
-        }
-      },
-      "category": "value",
-      "severity": "medium",
-      "summary": "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title`, `articles[1].body`, `articles[1].description` (+2) differs",
-      "fixHint": "Make `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title`, `articles[1].body`, `articles[1].description` (+2) equal to laravel's (e.g. articles[0].body: \"Feed body 1\" vs \"Feed body 2\").",
-      "evidence": {
-        "old": [
-          {
-            "path": "articles[0].body",
-            "value": "Feed body 1"
-          },
-          {
-            "path": "articles[0].description",
-            "value": "Feed test 1"
-          },
-          {
-            "path": "articles[0].slug",
-            "value": "<slug1>"
-          },
-          {
-            "path": "articles[0].title",
-            "value": "Feed Article 1 r1"
-          }
-        ],
-        "new": [
-          {
-            "path": "articles[0].body",
-            "value": "Feed body 2"
-          },
-          {
-            "path": "articles[0].description",
-            "value": "Feed test 2"
-          },
-          {
-            "path": "articles[0].slug",
-            "value": "<slug2>"
-          },
-          {
-            "path": "articles[0].title",
-            "value": "Feed Article 2 r1"
-          }
-        ]
-      },
-      "noise": true
-    },
-    {
-      "id": "response:feed/08-feed-with-limit-1:value",
-      "area": "response",
-      "step": "feed/08-feed-with-limit-1",
-      "repro": {
-        "method": "GET",
-        "path": "/api/articles/feed?limit=1",
-        "headers": {
-          "Authorization": "Token <redacted>",
-          "Accept": "application/json"
-        }
-      },
-      "category": "value",
-      "severity": "medium",
-      "summary": "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
-      "fixHint": "Make `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` equal to laravel's (e.g. articles[0].body: \"Feed body 1\" vs \"Feed body 2\").",
-      "evidence": {
-        "old": [
-          {
-            "path": "articles[0].body",
-            "value": "Feed body 1"
-          },
-          {
-            "path": "articles[0].description",
-            "value": "Feed test 1"
-          },
-          {
-            "path": "articles[0].slug",
-            "value": "<slug1>"
-          },
-          {
-            "path": "articles[0].title",
-            "value": "Feed Article 1 r1"
-          }
-        ],
-        "new": [
-          {
-            "path": "articles[0].body",
-            "value": "Feed body 2"
-          },
-          {
-            "path": "articles[0].description",
-            "value": "Feed test 2"
-          },
-          {
-            "path": "articles[0].slug",
-            "value": "<slug2>"
-          },
-          {
-            "path": "articles[0].title",
-            "value": "Feed Article 2 r1"
-          }
-        ]
-      },
-      "noise": true
-    },
-    {
-      "id": "response:feed/09-feed-with-limit-1-offset-1:value",
-      "area": "response",
-      "step": "feed/09-feed-with-limit-1-offset-1",
-      "repro": {
-        "method": "GET",
-        "path": "/api/articles/feed?limit=1&offset=1",
-        "headers": {
-          "Authorization": "Token <redacted>",
-          "Accept": "application/json"
-        }
-      },
-      "category": "value",
-      "severity": "medium",
-      "summary": "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
-      "fixHint": "Make `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` equal to laravel's (e.g. articles[0].body: \"Feed body 2\" vs \"Feed body 1\").",
-      "evidence": {
-        "old": [
-          {
-            "path": "articles[0].body",
-            "value": "Feed body 2"
-          },
-          {
-            "path": "articles[0].description",
-            "value": "Feed test 2"
-          },
-          {
-            "path": "articles[0].slug",
-            "value": "<slug2>"
-          },
-          {
-            "path": "articles[0].title",
-            "value": "Feed Article 2 r1"
-          }
-        ],
-        "new": [
-          {
-            "path": "articles[0].body",
-            "value": "Feed body 1"
-          },
-          {
-            "path": "articles[0].description",
-            "value": "Feed test 1"
-          },
-          {
-            "path": "articles[0].slug",
-            "value": "<slug1>"
-          },
-          {
-            "path": "articles[0].title",
-            "value": "Feed Article 1 r1"
-          }
-        ]
-      },
-      "noise": true
-    },
-    {
       "id": "response:fx-no-accept-header-401:content-type",
       "area": "response",
       "step": "fx-no-accept-header-401",
@@ -351,7 +171,8 @@
         "new": [
           "slug2"
         ]
-      }
+      },
+      "waiver": "no-duplicate-titles"
     },
     {
       "id": "response:fx-no-accept-header-422:header:location",

@@ -64,6 +64,9 @@ jobs:
       - name: Agent evals, scripted agents (good passes every task, cheat is caught on every task)
         if: matrix.node == 22
         run: node dist/src/cli.js eval check contrib harness
+      - name: Committed eval reports match their tables
+        if: matrix.node == 22
+        run: for f in docs/trust/*-eval.json; do node dist/src/cli.js eval report --check "$f"; done
       - name: The migration workflow template takes the judge and the original from the base commit
         if: matrix.node == 22
         run: node scripts/check-prove-template.mjs

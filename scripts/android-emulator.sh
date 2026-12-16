@@ -34,7 +34,10 @@ adb shell input keyevent 82 || true
 # the software-rendered emulator makes the launcher miss its deadlines: never show 'isn't responding' dialogs over the captures
 adb shell settings put global hide_error_dialogs 1 || true
 adb shell settings put global anr_show_background 0 || true
-for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
+# Animation scales stay at 1 (Android's default). With them at 0 the Streakly original's Reanimated entering animations (the
+# staggered habit cards on Today) never finish: three cold starts settled in three different broken states (probe, run 49814534390),
+# so the original itself was not stable. The captures wait for a stable frame instead.
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 1; done
 adb shell settings put secure show_ime_with_hard_keyboard 0 || true
 adb shell getprop ro.product.model; adb shell getprop ro.build.version.release; adb shell wm size; adb shell wm density
 # let the launcher and Play services finish their first-boot work before anything is captured

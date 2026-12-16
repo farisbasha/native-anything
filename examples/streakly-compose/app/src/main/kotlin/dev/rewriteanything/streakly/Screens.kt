@@ -328,7 +328,7 @@ fun HistoryCalendar(h: Habit, log: HabitLog, today: String, onToggleDay: (String
                         val state = dayState(h, log, key, today)
                         val (fill, text, border) = dayColors(state, accent, p)
                         RNView(
-                            Modifier.tap(state != DayState.Future && state != DayState.Before) { onToggleDay(key, state) },
+                            Modifier.tap(state != DayState.Future && state != DayState.Before, label = "${day.dayOfMonth}") { onToggleDay(key, state) },
                             width = CELL, height = CELL, align = RNAlign.Center, justify = RNJustify.Center,
                             shape = CircleShape, background = fill, border = 2.dp, borderColor = border,
                         ) { Txt("${day.dayOfMonth}", Type.Label, text, weight = if (key == today) 900 else null) }

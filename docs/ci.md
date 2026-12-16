@@ -133,7 +133,7 @@ gh run download <run-id> -n android-proof -D out/        # board, proof-report.v
 | `structural` | A script that writes `original/`, `original-b/`, `flutter/`, `flutter-b/` element trees; the job then runs `rwa web compare` with the noise runs |
 | `extra_args` | Appended to `rwa prove` (default `--frames`) |
 
-The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, animations off, headless with software GPU
+The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, default animation scales (zero scales stop the Reanimated original from settling), headless with software GPU
 (`swiftshader_indirect`). The report records the runner, the image and the profile (`--env`). **An emulator capture is not a physical-device
 capture**: fonts, the rasteriser and the system bars differ, so numbers from this workflow are never mixed with the A22 numbers in one comparison.
 The original is built for x86_64 only (its Release APK would not run on the emulator otherwise) and cached by commit.

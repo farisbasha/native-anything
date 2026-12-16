@@ -21,3 +21,7 @@ npm run check            # no Chrome: SVG outputs, allow-list, and "posters matc
   again from the same spec (base, banner, stack), not scaled down.
 - Pick the logotype: `"logotype"` in `tokens.json` (`equals` or `hyphen`), then `npm run build`.
 - Add a technology: see "Adding a technology" in [../TRADEMARKS.md](../TRADEMARKS.md).
+
+## Poster claims need a verified pack
+
+A pack poster may claim a verdict ("N of N match", a band, the "=" sign) only when the proof ledger counts the pack as verified. This kit has no ledger, so `posters/pack-status.json` holds the verified packs that have a poster; `node scripts/check-proofs.mjs` (CI) fails when that file and the ledger disagree, and `npm run check` fails a poster that claims a verdict (`verdict: true` in its spec, an "=", or words like "match" and "looks the same") for a pack that is not in the file. An experimental pack's poster says so and shows its gate result instead (see `pack-react-web-to-expo` in `src/posters.mjs`); any number from one sample is labelled as that sample's.

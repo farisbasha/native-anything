@@ -76,6 +76,12 @@ describe('rwa eval: report', () => {
     assert.match(md, /\| a \| 100 \(100-100, sd 0\) \[100 100 100\]/);
   });
 
+  it('a partial round shows its task count in the table', () => {
+    const rows = [row('with', 'a', 1, 100), row('with', 'b', 1, 50), row('with', 'a', 2, 100)];
+    const md = reportMarkdown(buildReport(rows, { suite: 's', arms: ['with'] }), 'r.json');
+    assert.match(md, /\| 75, 100 \(1 of 2 tasks\) \|/);
+  });
+
   it('report --check fails when the Markdown is not generated from the JSON', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-eval-rep-'));
     const rows = path.join(dir, 'rows.jsonl');

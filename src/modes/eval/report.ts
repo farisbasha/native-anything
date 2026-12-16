@@ -172,6 +172,14 @@ export function buildReport(
   };
 }
 
+/** Round means; a round with fewer tasks than the fullest one shows its task count (a partial round is not comparable). */
+const roundMeans = (s: ArmSummary) => {
+  const full = Math.max(0, ...s.rounds.map((r) => r.tasks));
+  return s.rounds
+    .map((r) => (r.tasks < full ? `${r.mean} (${r.tasks} of ${full} tasks)` : `${r.mean}`))
+    .join(', ');
+};
+
 const fmt = (s: Stats) =>
   s.mean === null ? 'n/a' : s.n === 1 ? `${s.mean}` : `${s.mean} (${s.min}-${s.max}, sd ${s.sd})`;
 
@@ -192,7 +200,7 @@ export function reportMarkdown(rep: EvalReport, jsonName: string): string {
   L.push('|---|---|---|---|---|---|');
   for (const s of rep.summary)
     L.push(
-      `| ${s.agent} / ${s.arm} | ${s.runs}${s.invalid ? ` (+${s.invalid} invalid)` : ''} | ${fmt(s.score)} | ${s.rounds.map((r) => r.mean).join(', ')} | ${s.cost_usd} | ${Math.round(s.seconds / 60)} |`,
+      `| ${s.agent} / ${s.arm} | ${s.runs}${s.invalid ? ` (+${s.invalid} invalid)` : ''} | ${fmt(s.score)} | ${roundMeans(s)} | ${s.cost_usd} | ${Math.round(s.seconds / 60)} |`,
     );
   if (rep.comparison) {
     const c = rep.comparison;

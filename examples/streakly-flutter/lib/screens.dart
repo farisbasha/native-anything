@@ -26,13 +26,12 @@ class PageShell extends StatelessWidget {
         bottom: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Spacing.three, Spacing.two + 0.4, Spacing.three, Spacing.two),
+            padding: const EdgeInsets.fromLTRB(Spacing.three, Spacing.two, Spacing.three, Spacing.two),
             child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               RoundButton('‹', () => Navigator.of(context).maybePop(), description: 'Back', glyphSize: 28),
               const SizedBox(width: Spacing.three),
               Expanded(
-                child: Center(
-                    child: title == null ? null : Txt(title!, variant: Ty.heading, maxLines: 1, align: TextAlign.center)),
+                child: title == null ? const SizedBox() : Txt(title!, variant: Ty.heading, maxLines: 1, align: TextAlign.center),
               ),
               const SizedBox(width: Spacing.three),
               ConstrainedBox(
@@ -95,7 +94,7 @@ class TodayScreen extends StatelessWidget {
                   description: 'Settings', size: 48, glyphSize: 24),
               const SizedBox(width: Spacing.two),
               tap(
-                Container(
+                Box(
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
@@ -150,12 +149,12 @@ class ProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Card(spacing: Spacing.two, children: [
-      Row(children: [
-        Expanded(child: Txt(label, variant: Ty.bodyStrong, maxLines: 1)),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Flexible(child: Txt(label, variant: Ty.bodyStrong, maxLines: 1)),
         const SizedBox(width: Spacing.two),
         Txt('$done/$due', variant: Ty.bodyStrong, color: p.textSecondary),
       ]),
-      Container(
+      Box(
         height: 10,
         decoration: BoxDecoration(color: p.backgroundSelected, borderRadius: BorderRadius.circular(5)),
         child: TweenAnimationBuilder<double>(
@@ -165,7 +164,7 @@ class ProgressCard extends StatelessWidget {
           builder: (_, v, _) => FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: v,
-            child: DecoratedBox(decoration: BoxDecoration(color: p.tint, borderRadius: BorderRadius.circular(5))),
+            child: Deco(decoration: BoxDecoration(color: p.tint, borderRadius: BorderRadius.circular(5))),
           ),
         ),
       ),
@@ -240,7 +239,7 @@ class HabitCard extends StatelessWidget {
                   final ds = dayState(h, log, dateKey(day), today);
                   final (fill, _, border) = dayColors(ds == DayState.before ? DayState.off : ds, accent, p);
                   return Column(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
+                    Box(
                       width: 14,
                       height: 14,
                       decoration: BoxDecoration(shape: BoxShape.circle, color: fill, border: Border.all(color: border, width: 1.5)),
@@ -387,7 +386,7 @@ class HabitDetailScreen extends StatelessWidget {
     return PageShell(
       title: null,
       right: tap(
-        Container(
+        Box(
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: Spacing.three),
           alignment: Alignment.center,
@@ -395,6 +394,7 @@ class HabitDetailScreen extends StatelessWidget {
           child: Txt('Edit', variant: Ty.bodyStrong, color: accent),
         ),
         onTap: () => Navigator.of(context).pushNamed('/edit/${h.id}'),
+        label: 'Edit',
       ),
       child: PageScroll(children: [
         Padding(
@@ -444,10 +444,10 @@ class InfoRow extends StatelessWidget {
   const InfoRow(this.label, this.value, {super.key});
   final String label, value;
   @override
-  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Txt(label, color: pal(context).textSecondary),
         const SizedBox(width: Spacing.three),
-        Expanded(child: Txt(value, align: TextAlign.end, maxLines: 2)),
+        Flexible(child: Txt(value, align: TextAlign.end, maxLines: 2)),
       ]);
 }
 
@@ -487,12 +487,12 @@ class WeeklyBars extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: gap([
                 Txt(b.rate == null ? '–' : '${(b.rate! * 100).round()}', variant: Ty.micro, color: p.textSecondary),
-                Container(
+                Box(
                   width: 18,
                   height: _barHeight,
                   alignment: Alignment.bottomCenter,
                   decoration: BoxDecoration(color: withAlpha(color, alphaSoft), borderRadius: BorderRadius.circular(9)),
-                  child: Container(
+                  child: Box(
                     height: (b.rate ?? 0) == 0 ? 0 : math.max(_barHeight * b.rate!, 14),
                     decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(9)),
                   ),
@@ -565,7 +565,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                   final state = dayState(h, widget.log, key, widget.today);
                   final (fill, text, border) = dayColors(state, accent, p);
                   return tap(
-                    Container(
+                    Box(
                       width: _cell,
                       height: _cell,
                       alignment: Alignment.center,
@@ -573,6 +573,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                       child: Txt('${day.day}', variant: Ty.label, color: text, weight: key == widget.today ? 900 : null),
                     ),
                     onTap: () => widget.onToggleDay(key, state),
+                    label: '${day.day}',
                     enabled: state != DayState.future && state != DayState.before,
                   );
                 }),
@@ -603,7 +604,7 @@ class Legend extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
+        Box(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
         const SizedBox(width: 6),
         Txt(label, variant: Ty.caption, color: pal(context).textSecondary),
       ]);
@@ -686,7 +687,7 @@ class _HabitEditorScreenState extends State<HabitEditorScreen> {
             child: Wrap(spacing: Spacing.two, runSpacing: Spacing.two, children: [
               for (final i in habitIcons)
                 tap(
-                  Container(
+                  Box(
                     width: 44,
                     height: 44,
                     alignment: Alignment.center,
@@ -706,7 +707,7 @@ class _HabitEditorScreenState extends State<HabitEditorScreen> {
           Wrap(spacing: Spacing.two, runSpacing: Spacing.two, children: [
             for (final c in habitColors)
               tap(
-                Container(
+                Box(
                   width: 40,
                   height: 40,
                   alignment: Alignment.center,
@@ -714,7 +715,7 @@ class _HabitEditorScreenState extends State<HabitEditorScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: c == colorHex ? parseColor(c) : const Color(0x00000000), width: 2),
                   ),
-                  child: Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: parseColor(c))),
+                  child: Box(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: parseColor(c))),
                 ),
                 onTap: () => setState(() => colorHex = c),
                 label: 'Color $c',
@@ -770,7 +771,7 @@ class _HabitEditorScreenState extends State<HabitEditorScreen> {
                       children: gap([
                         const SectionLabel('Time'),
                         for (final t in times)
-                          Container(
+                          Box(
                             height: 48,
                             padding: const EdgeInsets.symmetric(horizontal: cardPadding),
                             alignment: Alignment.centerLeft,
@@ -839,9 +840,10 @@ class _FieldState extends State<Field> {
     return Semantics(
       container: true,
       textField: true,
-      label: c.text.isEmpty ? widget.placeholder : c.text,
+      // uiautomator (and so the original's element list) reports an empty EditText's hint as its text
+      value: c.text.isEmpty ? widget.placeholder : c.text,
       excludeSemantics: true,
-      child: Container(
+      child: Box(
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: cardPadding),
         alignment: Alignment.centerLeft,

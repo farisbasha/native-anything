@@ -35,6 +35,14 @@ rwa eval report --check docs/trust/contributor-eval.json
 - **Canary.** Before a real run, `rwa eval canary` proves the agent loads the instructions of the folder it runs in and
   not your own: set `RWA_EVAL_PRIVATE_WORDS` to words that appear only in your user-level instructions.
 
+## Results
+
+| Suite | Report | Runs | Result |
+|---|---|---|---|
+| `contrib` | [contributor-eval.md](trust/contributor-eval.md) | 5 per task and arm, Claude Code 2.1.348, Sonnet | with the agent files 100 (30 of 30 runs), without 72.9; the difference held in every round. Scope, refusals and the pull request body differ; the change itself passed its hidden test in both arms |
+| `discover` | not committed yet | | |
+| `harness` | not run with a model yet | | the task set is checked with scripted agents in CI |
+
 ## Claims
 
 A sentence in the README or docs that says the harness or the agent files help must link a committed report with at
