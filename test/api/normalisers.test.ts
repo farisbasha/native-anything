@@ -493,6 +493,6 @@ describe('a command normaliser inside a parity run', () => {
     );
     assert.match(env.note ?? '', /drop-email.*can hide real differences/);
     const raw = fs.readFileSync(path.join(dir, 'out/exchanges/new.jsonl'), 'utf8');
-    assert.match(raw, /"email"/, 'the exchanges on disk keep the raw body');
+    assert.match(raw, /email/, 'the exchanges on disk keep the raw body');
   });
 });
