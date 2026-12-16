@@ -1,0 +1,44 @@
+{
+  "start": "/",
+  "states": [
+    { "name": "home", "note": "global feed, page 1 of 50, popular tags, signed-out banner" },
+    { "name": "home-tag", "actions": [{ "tap": "dragons" }], "note": "tag feed after tapping a popular tag (client-side navigation)" },
+    { "name": "article", "start": "/article/sample-article", "note": "article detail with markdown body, tags, comments, signed-out comment prompt" },
+    { "name": "profile", "start": "/profile/plumrx", "note": "author profile with their articles (child route)" },
+    { "name": "profile-favorites", "start": "/profile/plumrx/favorites", "note": "second child route of the profile" },
+    { "name": "login", "start": "/login" },
+    { "name": "register", "start": "/register" },
+    {
+      "name": "home-signed-in",
+      "start": "/login",
+      "actions": [
+        { "type": { "selector": "input[name=email]", "text": "plumrx@example.com" } },
+        { "type": { "selector": "input[name=password]", "text": "secret-password" } },
+        { "tap": "Sign in", "nth": 1 }
+      ],
+      "note": "login form submitted, lands on the home page with the Your Feed tab and the signed-in navigation"
+    },
+    {
+      "name": "settings",
+      "start": "/login",
+      "actions": [
+        { "type": { "selector": "input[name=email]", "text": "plumrx@example.com" } },
+        { "type": { "selector": "input[name=password]", "text": "secret-password" } },
+        { "tap": "Sign in", "nth": 1 },
+        { "tap": "Settings" }
+      ],
+      "note": "guarded route, form prefilled from the signed-in user"
+    },
+    {
+      "name": "editor",
+      "start": "/login",
+      "actions": [
+        { "type": { "selector": "input[name=email]", "text": "plumrx@example.com" } },
+        { "type": { "selector": "input[name=password]", "text": "secret-password" } },
+        { "tap": "Sign in", "nth": 1 },
+        { "tap": "New Article" }
+      ],
+      "note": "guarded route, empty article editor"
+    }
+  ]
+}
