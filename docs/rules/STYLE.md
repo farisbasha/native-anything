@@ -30,8 +30,9 @@ not relax a higher one.
 - Inside a pack or a stack folder, write the short id (`query.04`). The folder name is the namespace: the full id is
   `express-to-fastify/query.04`. Cite full ids everywhere else (mapping rows, other packs, issues).
 - An id is never reused. When a rule is deleted, its number stays unused.
-- The area is the first part of a pack id (`query`, `navigation`, `lists`). A unit tagged with that area in
-  `plan.json` gets those rules while it is ported.
+- The first part of a pack id names the topic (`query`, `handlers`, `keep`). Which units get a rule is decided by
+  `when`: a unit tagged in `plan.json` with an area listed in `area=` gets it, and a file with no `area` key applies to
+  every unit.
 
 ## A rule block
 
