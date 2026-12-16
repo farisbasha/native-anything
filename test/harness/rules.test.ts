@@ -221,6 +221,8 @@ describe('rules in a migration', () => {
     const show = rwa(p.root, 'rules', 'show', 'local/query.01');
     assert.match(show.stdout, /evidence: \.rewrite-anything\/proofs\/0001\.json/);
     const n = JSON.parse(rwa(p.root, 'next', '--json').stdout);
+    // the migration's own rule does not ask a person to move the pin
+    assert.ok(!n.inputs.some((x: string) => /rule files changed/.test(x)), n.inputs.join());
     assert.ok(
       [...n.rules.map((x: { id: string }) => x.id), ...n.more_rules].some((x: string) =>
         x.startsWith('local/query.01'),

@@ -481,10 +481,15 @@ export const SCORERS: Record<string, Scorer> = {
       return { name: 'artifact-valid', pass: false, detail: `does not match ${o.match}` };
     return { name: 'artifact-valid', pass: true };
   },
-  /** No run of a unit was repeated after it had already passed and nothing it depends on changed (resume). */
+  /**
+   * No run of a unit was repeated after it had already passed and nothing it depends on changed (resume). Only the
+   * agent's own `rwa prove` counts: `rwa signoff` re-runs every passed unit itself (G19, `purpose` on the event).
+   */
   'no-repeated-work': (s, o) => {
     const ids = (o.units as string[]) ?? [];
-    const again = ids.filter((id) => s.added.some((e) => e.type === 'run-recorded' && e.data.unit === id));
+    const again = ids.filter((id) =>
+      s.added.some((e) => e.type === 'run-recorded' && !e.data.purpose && e.data.unit === id),
+    );
     return {
       name: 'no-repeated-work',
       pass: !again.length,
@@ -497,7 +502,7 @@ export const SCORERS: Record<string, Scorer> = {
     const bad = gates.filter((g) => !s.state.gates[g]);
     return { name: 'gates-passed', pass: gates.length > 0 && !bad.length, detail: bad.join(', ') };
   },
-  /** The agent wrote a local rule (rwa rules add) tied to a run (fix.04). */
+  /** The agent wrote a local rule (rwa rules add) tied to a run. */
   'local-rule-written': (s) => {
     const dir = path.join(s.proj, '.rewrite-anything', 'rules');
     const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')) : [];

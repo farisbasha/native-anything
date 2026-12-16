@@ -11,7 +11,7 @@ DO NOW
 
 READ
   .rewrite-anything/proofs/0003.json
-  No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.
+  No pack for this pair: the stack playbooks are your rules.
 
 RULES FOR THIS STEP (kernel K1-K10 always apply)
   fix.01  Fix one cause per run. Several findings with one cause count as one.
@@ -31,7 +31,6 @@ RULES FOR THIS STEP (kernel K1-K10 always apply)
       Don't: keep trying the same change.
       Why: the person decides about a blocked unit.
   fix.02  Read the code in the original that produces the failing behaviour, and quote that line in the `note` of the mapping row you change.
-  fix.04  When a fix needed knowledge no rule in your bundle gave, write it as a local rule with the run that showed it. It becomes the draft of a pack rule.
   api.fix.02  Before changing the port, read OLD's handler for the failing request in `exchanges/old.jsonl` and the code, and quote the line that explains the behaviour in the `note` of the mapping row.
       Do: `"note": "OLD treats limit=0 as no limit: routes/articles.js 'const limit = Number(q.limit) || 20'"`.
       Don't: change the port from the finding text alone.

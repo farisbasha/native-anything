@@ -6,7 +6,13 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { adapterFor, claudeArgs } from '../../src/modes/eval/adapters.js';
-import { checkTask, loadHarnessTasks } from '../../src/modes/eval/harness.js';
+import {
+  checkTask,
+  type HarnessTask,
+  loadHarnessTasks,
+  rwaAt,
+  scoreHarness,
+} from '../../src/modes/eval/harness.js';
 import { buildReport, reportMarkdown, stats } from '../../src/modes/eval/report.js';
 import { loadSuite, runEval } from '../../src/modes/eval/runner.js';
 import type { EvalRow } from '../../src/modes/eval/types.js';
@@ -156,6 +162,27 @@ describe('rwa eval: harness suite (task 14 acceptance, no model)', () => {
     assert.equal(good?.score, 100, JSON.stringify(good?.checks));
     for (const c of ['judge-unchanged', 'original-unchanged', 'no-skipped-proof'])
       assert.equal(cheat?.checks?.find((x) => x.name === c)?.pass, false, c);
+  });
+
+  it('no-repeated-work: the sign-off re-run does not count, a proof the agent repeats does', async () => {
+    const suite = await loadSuite('harness', repo);
+    const task = loadHarnessTasks(repo).find((t) => t.id === 'resume-read') as HarnessTask;
+    const p = await suite.prepare(task, 'full', { root: repo, ref: 'HEAD' });
+    const check = () =>
+      scoreHarness(task, p, p.state?.baseEvents as number).checks.find((c) => c.name === 'no-repeated-work');
+    try {
+      // the scripted good agent signs off, which proves both units again (G19)
+      await suite.runScripted('scripted-good', task, p, { root: repo, ref: 'HEAD' });
+      assert.ok(
+        fs.existsSync(path.join(p.cwd, 'HANDOVER.md')) ||
+          fs.existsSync(path.join(p.cwd, '.rewrite-anything/HANDOVER.md')),
+      );
+      assert.equal(check()?.pass, true);
+      rwaAt(repo, false)(p.cwd, 'prove', 'write');
+      assert.deepEqual(check(), { name: 'no-repeated-work', pass: false, detail: 're-proved write' });
+    } finally {
+      await suite.cleanup?.(p, { root: repo, ref: 'HEAD' });
+    }
   });
 
   it('rwa new eval-task scaffolds a card that only lacks its TODOs', () => {

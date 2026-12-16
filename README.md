@@ -93,14 +93,14 @@ DO NOW
 
 READ
   .rewrite-anything/proofs/0003.json
-  No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.
+  No pack for this pair: the stack playbooks are your rules.
 
 RULES FOR THIS STEP (kernel K1-K10 always apply)
   fix.01  Fix one cause per run. Several findings with one cause count as one.
       Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
       Don't: change five files for five findings and prove once.
       Why: when the next run fails you know which change did it.
-  ... 15 more: fix.03, fix.05, fix.06, fix.02, fix.04, api.fix.01 to .05, express/keep.01 to .05 ...
+  ... 14 more: fix.03, fix.05, fix.06, fix.02, api.fix.01 to .05, express/keep.01 to .05 ...
 
 PRODUCE
   port change  new/src/profiles.ts or the shared paths
