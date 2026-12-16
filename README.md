@@ -12,7 +12,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Rewrite any app. Prove nothing changed.</b></p>
+<p align="center"><b>Rewrite any application. Prove nothing changed.</b></p>
 
 <p align="center">A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a
 deterministic judge that decides when a step is done.</p>

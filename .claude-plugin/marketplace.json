@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "rewrite-anything",
-  "description": "Rewrite any app. Prove nothing changed. A migration harness for coding agents.",
+  "description": "Rewrite any application. Prove nothing changed. A migration harness for coding agents.",
   "owner": {
     "name": "Faris Basha"
   },

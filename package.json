@@ -1,7 +1,7 @@
 {
   "name": "rewrite-anything",
   "version": "0.4.0-alpha.3",
-  "description": "Rewrite any app. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a deterministic judge that decides when a step is done.",
+  "description": "Rewrite any application. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a deterministic judge that decides when a step is done.",
   "type": "module",
   "bin": {
     "rewrite-anything": "dist/src/cli.js",
