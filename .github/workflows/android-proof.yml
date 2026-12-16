@@ -155,7 +155,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/orig
-          key: android-original-${{ env.SOURCE_SHA }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}
+          key: android-original-${{ env.SOURCE_SHA }}-${{ env.ANDROID_PACKAGE }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}
 
       - name: Original APK (x86_64, debuggable Release, bundle embedded)
         id: orig
