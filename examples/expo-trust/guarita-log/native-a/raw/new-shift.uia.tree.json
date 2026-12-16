@@ -1,0 +1,345 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "text",
+      "name": "Nova Ocorrência",
+      "text": "Nova Ocorrência",
+      "rect": {
+        "x": 56.53333333333333,
+        "y": 40.17777777777778,
+        "w": 270.93333333333334,
+        "h": 40.17777777777778
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "textbox",
+      "name": "Seu nome",
+      "text": "Seu nome",
+      "rect": {
+        "x": 70.04444444444445,
+        "y": 88.53333333333333,
+        "w": 244.62222222222223,
+        "h": 48
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n2",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 182.04444444444445,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Revólveres cal.38 (3)",
+      "text": "Revólveres cal.38 (3)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 176.35555555555555,
+        "w": 148.26666666666668,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 222.22222222222223,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Munições (32)",
+      "text": "Munições (32)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 216.53333333333333,
+        "w": 102.75555555555556,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 262.4,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Placas balísticas (3 pares)",
+      "text": "Placas balísticas (3 pares)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 256.7111111111111,
+        "w": 186.66666666666666,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 302.5777777777778,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "Tonfas (3)",
+      "text": "Tonfas (3)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 296.8888888888889,
+        "w": 73.24444444444444,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n10",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 342.75555555555553,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "Lanterna (1)",
+      "text": "Lanterna (1)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 337.06666666666666,
+        "w": 86.4,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n12",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 382.93333333333334,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "Livro de ocorrências (1)",
+      "text": "Livro de ocorrências (1)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 377.24444444444447,
+        "w": 168.17777777777778,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n14",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17777777777778,
+        "y": 423.1111111111111,
+        "w": 13.155555555555555,
+        "h": 12.8
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "CheckBox"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "Celular corporativo (1)",
+      "text": "Celular corporativo (1)",
+      "rect": {
+        "x": 109.15555555555555,
+        "y": 417.4222222222222,
+        "w": 158.22222222222223,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "textbox",
+      "name": "Ocorrências/Observações",
+      "text": "Ocorrências/Observações",
+      "rect": {
+        "x": 16,
+        "y": 481.77777777777777,
+        "w": 352,
+        "h": 96
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n17",
+      "role": "button",
+      "name": "Voltar",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 600.5333333333333,
+        "w": 125.5111111111111,
+        "h": 48.355555555555554
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "Voltar",
+      "text": "Voltar",
+      "rect": {
+        "x": 32,
+        "y": 612.2666666666667,
+        "w": 93.5111111111111,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "button",
+      "name": "Confirmar",
+      "text": "",
+      "rect": {
+        "x": 149.33333333333334,
+        "y": 600.5333333333333,
+        "w": 218.66666666666666,
+        "h": 48.355555555555554
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "Confirmar",
+      "text": "Confirmar",
+      "rect": {
+        "x": 165.33333333333334,
+        "y": 612.2666666666667,
+        "w": 186.66666666666666,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ],
+    "spans": false
+  },
+  "meta": {
+    "device": "emulator-5554",
+    "variant": "a",
+    "flowState": "new-shift"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "title": "React (Vite) to Next.js",
-  "subtitle": "Same browser on both sides. Needs its first proof.",
+  "subtitle": "Same browser on both sides. Compare the pixels, fall back to structure.",
   "from": {
     "label": "React (Vite)"
   },

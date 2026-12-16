@@ -13,6 +13,19 @@ const seeded = path.resolve(import.meta.dirname, '../../examples/web-trust/seede
 
 type Row = [structural: string, pixel: string, strict: string];
 
+/** The states each defect was recorded in (only those it changes are committed): judged by name, so a lost file fails the run. */
+const RECORDED: Record<string, string> = {
+  'active-class-dropped': 'home',
+  'block-shifted': 'home',
+  'colour-slightly-off': 'article,home',
+  'element-missing': 'home',
+  'nbsp-dropped': 'article',
+  'text-changed': 'home',
+  'text-node-split-counter': 'article',
+  'text-node-split-link': 'article',
+  'whitespace-lost': 'article',
+};
+
 const EXPECTED: Record<string, Record<string, Row>> = {
   'angular-to-react': {
     'active-class-dropped': ['fail', 'fail', 'fail'],
@@ -48,7 +61,11 @@ async function verdict(args: string[]): Promise<string> {
     console.log = log;
     console.error = err;
   }
-  const states = JSON.parse(fs.readFileSync(out, 'utf8')).states as Record<string, { verdict: string }>;
+  const states = JSON.parse(fs.readFileSync(out, 'utf8')).states as Record<
+    string,
+    { verdict: string; notCaptured?: boolean }
+  >;
+  assert.ok(!Object.values(states).some((s) => s.notCaptured), 'a recorded state is missing');
   return Object.values(states).some((s) => s.verdict === 'fail') ? 'fail' : 'pass';
 }
 
@@ -76,10 +93,11 @@ for (const [pack, defects] of Object.entries(EXPECTED)) {
     for (const [name, want] of Object.entries(defects)) {
       it(`${name}: structural, pixel (default thresholds), pixel strict = ${want.join(', ')}`, async () => {
         const port = path.join(dir, name);
+        const only = ['--state', RECORDED[name]];
         const got = [
-          await verdict([ref, port]),
-          await verdict([ref, port, '--pixel', '--device', 'desktop-1280', '--tolerant']),
-          await verdict([ref, port, '--pixel', '--device', 'desktop-1280', '--noise', noise]),
+          await verdict([ref, port, ...only]),
+          await verdict([ref, port, ...only, '--pixel', '--device', 'desktop-1280', '--tolerant']),
+          await verdict([ref, port, ...only, '--pixel', '--device', 'desktop-1280', '--noise', noise]),
         ];
         assert.deepEqual(got, want);
       });

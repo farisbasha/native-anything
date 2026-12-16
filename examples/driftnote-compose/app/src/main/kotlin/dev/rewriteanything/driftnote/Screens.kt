@@ -379,21 +379,20 @@ fun TrashScreen(store: Store) {
             RNView(flex = 1f, scroll = true) {
                 RNView(gap = 12.dp, pad = rnPad(16.dp)) {
                     store.trash.forEach { n ->
-                        CardBox(radius = 12.dp, padding = 16.dp, snap = true) {
-                            RNView {
-                                RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 8.dp)) {
-                                    Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
-                                    Txt(formatTrashDate(n.updatedAt), 12f, p.textMuted)
+                        // RN has no wrapper view inside the card, so none here: an extra RNView rounds the offsets twice (text.15)
+                        CardBox(radius = 12.dp, padding = 16.dp) {
+                            RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 8.dp)) {
+                                Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
+                                Txt(formatTrashDate(n.updatedAt), 12f, p.textMuted)
+                            }
+                            if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
+                            Hair(p.surfaceBorder)
+                            RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, gap = 16.dp, pad = RNPad(top = 12.dp)) {
+                                RNView(Modifier.tap(glyph("rotate-ccw") + ", Restore"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                    Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
                                 }
-                                if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
-                                Hair(p.surfaceBorder)
-                                RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, gap = 16.dp, pad = RNPad(top = 12.dp)) {
-                                    RNView(Modifier.tap(glyph("rotate-ccw") + ", Restore"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
-                                        Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
-                                    }
-                                    RNView(Modifier.tap(glyph("trash-2") + ", Delete Permanently"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
-                                        Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
-                                    }
+                                RNView(Modifier.tap(glyph("trash-2") + ", Delete Permanently"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                    Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
                                 }
                             }
                         }

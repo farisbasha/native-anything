@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16T20:39:51.715Z",
+  "generated": "2026-12-16T21:38:19.998Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.3"
+    "version": "0.4.0-alpha.4"
   },
   "title": "RealWorld (Conduit): React 19 + Vite 7 to Next.js 16",
   "mode": "app",
@@ -370,7 +370,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 41,
+          "matched": 39,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -420,7 +420,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 42,
+          "matched": 40,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -670,7 +670,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 32,
+          "matched": 30,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -695,7 +695,7 @@
         "structure": {
           "verdict": "pass",
           "coverage": 1,
-          "matched": 28,
+          "matched": 30,
           "missing": 0,
           "extra": 0,
           "worst": {
@@ -872,9 +872,10 @@
     "device": "desktop-1280, galaxy-a22-5g",
     "appearance": "light",
     "tools": {
-      "node": "v22.21.0",
-      "rewrite-anything": "0.4.0-alpha.3",
-      "chrome": "Google Chrome for Testing 158.0.8127.18"
+      "chrome": "Google Chrome 159.0.8154.58",
+      "node": "v22.24.0",
+      "runner": "ubuntu26 20261214.36.1",
+      "rewrite-anything": "0.4.0-alpha.4"
     }
   }
 }

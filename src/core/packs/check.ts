@@ -40,6 +40,8 @@ export interface PackCheckResult {
     recorded: string;
     streak: number;
     isolation?: string;
+    /** The newest proof of each application, primary first (`app` is '' for the first, reference application). */
+    applications: { app: string; result: string; run: string; recorded: string }[];
   };
   findings: Finding[];
   /** Number of mapping files and how many of them have evidence. */
@@ -489,6 +491,12 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       recorded: ps.entry.meta.recorded,
       streak: ps.streak,
       isolation: ps.entry.meta.isolation,
+      applications: ps.apps.map((a) => ({
+        app: a.app,
+        result: a.entry.meta.result,
+        run: a.entry.meta.run.url,
+        recorded: a.entry.meta.recorded,
+      })),
     };
   result.effective = effective;
   if (m.status && m.status !== effective && m.status !== 'experimental')

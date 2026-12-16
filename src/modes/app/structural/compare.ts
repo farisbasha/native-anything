@@ -60,6 +60,8 @@ export const toleranceFloor = (a: ElementTree, b: ElementTree): Tolerances =>
   sameBrowser(a, b) ? SAME_BROWSER_TOLERANCES : DEFAULT_TOLERANCES;
 
 export type FindingKind =
+  /** Nothing was judged: one side has no capture of the state (web-cli.ts). */
+  | 'not-captured'
   | 'missing'
   | 'extra'
   | 'text'

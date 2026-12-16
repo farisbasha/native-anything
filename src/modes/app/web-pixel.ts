@@ -10,6 +10,8 @@ import { LOCAL_INK_MATCH_LIMIT, type LocalRegion, worstLocalRegion } from './web
 
 export interface WebPixelState {
   verdict: 'pass' | 'fail';
+  /** One side has no screenshot of this state: it fails without having been judged. */
+  notCaptured?: true;
   reasons: string[];
   pixel: Pick<
     PixelResult,

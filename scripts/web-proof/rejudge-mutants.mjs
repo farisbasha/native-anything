@@ -30,11 +30,17 @@ const verdict = (args) => {
   const r = spawnSync('node', [rwa, 'web', 'compare', ref, ...args, '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   try {
     const states = JSON.parse(r.stdout).states;
+    if (Object.values(states).some((s) => s.notCaptured)) return 'error';
     return Object.values(states).some((s) => s.verdict === 'fail') ? 'fail' : 'pass';
   } catch {
     return 'error';
   }
 };
+const statesOf = (d) =>
+  fs
+    .readdirSync(d)
+    .filter((f) => f.endsWith('.tree.json'))
+    .map((f) => f.slice(0, -'.tree.json'.length));
 const defects = fs
   .readdirSync(dir, { withFileTypes: true })
   .filter((e) => e.isDirectory() && !e.name.startsWith('original'))
@@ -43,8 +49,13 @@ const defects = fs
 console.log(['defect', 'structural', 'pixel', 'pixel-strict', 'combined-default'].join('\t'));
 for (const name of defects) {
   const port = fs.existsSync(path.join(dir, name, 'out')) ? path.join(dir, name, 'out') : path.join(dir, name);
-  const s = verdict([port]);
-  const p = verdict([port, '--pixel', '--device', values.device, '--tolerant']);
-  const q = verdict([port, '--pixel', '--device', values.device, '--noise', noise]);
+  // Only the states a defect changes are kept in some folders: judge those, and say so. An empty folder is an error.
+  const kept = statesOf(port);
+  const gone = statesOf(ref).filter((n) => !kept.includes(n));
+  if (gone.length) console.error(`${name}: recorded without ${gone.join(', ')}; judged on ${kept.join(', ') || 'nothing'}`);
+  const only = ['--state', (kept.length ? kept : statesOf(ref)).join(',')];
+  const s = verdict([port, ...only]);
+  const p = verdict([port, ...only, '--pixel', '--device', values.device, '--tolerant']);
+  const q = verdict([port, ...only, '--pixel', '--device', values.device, '--noise', noise]);
   console.log([name, s, p, q, s === 'fail' || p === 'fail' ? 'fail' : s === 'error' || p === 'error' ? 'error' : 'pass'].join('\t'));
 }

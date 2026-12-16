@@ -1,0 +1,1416 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "rn-tree",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 30.133331298828125,
+        "w": 91.37777709960938,
+        "h": 32.355560302734375
+      },
+      "depth": 4,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 16.188888549804688,
+        "y": 34.04443359375,
+        "w": 79.28888702392578,
+        "h": 24.17779541015625
+      },
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "🏋️ Gymlog",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 16.188888549804688,
+        "y": 34.04443359375,
+        "w": 79.11944580078125,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n2",
+      "role": "link",
+      "name": "Workouts",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 82.39999389648438,
+        "w": 80.71111297607422,
+        "h": 32
+      },
+      "depth": 5,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "",
+      "text": "Workouts",
+      "rect": {
+        "x": 16.188888549804688,
+        "y": 86.31112670898438,
+        "w": 68.62222290039062,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Workouts",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 16.188888549804688,
+        "y": 86.31112670898438,
+        "w": 68.38055419921875,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n4",
+      "role": "link",
+      "name": "Records",
+      "text": "",
+      "rect": {
+        "x": 103.30000305175781,
+        "y": 82.39999389648438,
+        "w": 70.40000915527344,
+        "h": 32
+      },
+      "depth": 5,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "",
+      "text": "Records",
+      "rect": {
+        "x": 108.9888916015625,
+        "y": 86.31112670898438,
+        "w": 58.66667175292969,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Records",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 108.9888916015625,
+        "y": 86.31112670898438,
+        "w": 58.5180549621582,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n6",
+      "role": "link",
+      "name": "Lessons",
+      "text": "",
+      "rect": {
+        "x": 185.7888946533203,
+        "y": 82.39999389648438,
+        "w": 71.82221984863281,
+        "h": 32
+      },
+      "depth": 5,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "",
+      "text": "Lessons",
+      "rect": {
+        "x": 191.477783203125,
+        "y": 86.31112670898438,
+        "w": 59.73333740234375,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lessons",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 191.477783203125,
+        "y": 86.31112670898438,
+        "w": 59.733333587646484,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n8",
+      "role": "button",
+      "name": "KG",
+      "text": "",
+      "rect": {
+        "x": 315.5666809082031,
+        "y": 78.4888916015625,
+        "w": 46.933319091796875,
+        "h": 40.177764892578125
+      },
+      "depth": 4,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "",
+      "text": "KG",
+      "rect": {
+        "x": 328.3666687011719,
+        "y": 86.31112670898438,
+        "w": 20.977783203125,
+        "h": 24.177764892578125
+      },
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "KG",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 328.3666687011719,
+        "y": 86.31112670898438,
+        "w": 20.73611068725586,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 10.5,
+        "y": 135.37777709960938,
+        "w": 352,
+        "h": 42.66667175292969
+      },
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "fontSize": 14,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+          "fg": "#5c4400",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 11.21111112833023,
+        "y": 135.37777709960938,
+        "w": 353.7305603027344,
+        "h": 42.66666793823242
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n11",
+      "role": "heading",
+      "name": "",
+      "text": "Lessons",
+      "rect": {
+        "x": 10.5,
+        "y": 207.91107177734375,
+        "w": 352,
+        "h": 48
+      },
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lessons",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 10.5,
+        "y": 207.91107177734375,
+        "w": 119.90555572509766,
+        "h": 48
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "",
+      "text": "Each lesson is a small interactive demo. Open its source file next to the page, change something, and watch it hot-reload.",
+      "rect": {
+        "x": 10.5,
+        "y": 271.91107177734375,
+        "w": 352,
+        "h": 72.5333251953125
+      },
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Each lesson is a small interactive demo. Open its source file next to the page, change something, and watch it hot-reload.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 10.5,
+        "y": 271.91107177734375,
+        "w": 350.16387939453125,
+        "h": 72.53333473205566
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n13",
+      "role": "heading",
+      "name": "",
+      "text": "Beginner",
+      "rect": {
+        "x": 10.5,
+        "y": 374.6666259765625,
+        "w": 69.33333587646484,
+        "h": 22.4000244140625
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 13,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Beginner",
+          "fg": "#ffffff",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 18.5,
+        "y": 375.9166259765625,
+        "w": 53.162498474121094,
+        "h": 19.55555534362793
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n14",
+      "role": "link",
+      "name": "Components, JSX and props · Functions that return UI. Props in, markup out.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 420.88885498046875,
+        "w": 352,
+        "h": 110.22222900390625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "",
+      "text": "Components, JSX and props · Functions that return UI. Props in, markup out.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 435.82220458984375,
+        "w": 321.77777099609375,
+        "h": 48.35552978515625
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Components, JSX and props",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "Functions that return UI. Props in, markup out.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 435.82220458984375,
+        "w": 322.3944396972656,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 492,
+        "w": 16,
+        "h": 24.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 492,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n17",
+      "role": "link",
+      "name": "State and events · useState, re-renders, updater functions, immutability.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 541.4221801757812,
+        "w": 352,
+        "h": 110.22222900390625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "",
+      "text": "State and events · useState, re-renders, updater functions, immutability.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 556.3555297851562,
+        "w": 321.77777099609375,
+        "h": 48.35552978515625
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "State and events",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "useState, re-renders, updater functions, immutability.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 556.3555297851562,
+        "w": 280.92083740234375,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 612.5333251953125,
+        "w": 16,
+        "h": 24.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 612.5333251953125,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n20",
+      "role": "link",
+      "name": "Lists, keys and conditionals · map(), why keys matter, &&, ternaries.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 661.9555053710938,
+        "w": 352,
+        "h": 110.22222900390625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "",
+      "text": "Lists, keys and conditionals · map(), why keys matter, &&, ternaries.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 676.8888549804688,
+        "w": 321.77777099609375,
+        "h": 48.35552978515625
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lists, keys and conditionals",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "map(), why keys matter, &&, ternaries.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 676.8888549804688,
+        "w": 292.4444580078125,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 733.066650390625,
+        "w": 16,
+        "h": 24.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 733.066650390625,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n23",
+      "role": "link",
+      "name": "Forms · Controlled vs uncontrolled inputs.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 782.4888916015625,
+        "w": 352,
+        "h": 54.04443359375
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n24",
+      "role": "text",
+      "name": "",
+      "text": "Forms · Controlled vs uncontrolled inputs.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 797.4221801757812,
+        "w": 296.88885498046875,
+        "h": 24.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Forms",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "Controlled vs uncontrolled inputs.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 797.4221801757812,
+        "w": 296.64862060546875,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n25",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 331.21112060546875,
+        "y": 797.4221801757812,
+        "w": 16,
+        "h": 24.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 331.21112060546875,
+        "y": 797.4221801757812,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n26",
+      "role": "heading",
+      "name": "",
+      "text": "Junior",
+      "rect": {
+        "x": 10.5,
+        "y": 866.4000244140625,
+        "w": 54.04444885253906,
+        "h": 22.4000244140625
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 13,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Junior",
+          "fg": "#ffffff",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 18.5,
+        "y": 867.6500244140625,
+        "w": 37.81111145019531,
+        "h": 19.55555534362793
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n27",
+      "role": "link",
+      "name": "Lifecycle and useEffect · Mount, update, unmount, cleanup, StrictMode.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 912.6221923828125,
+        "w": 352,
+        "h": 110.5777587890625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n28",
+      "role": "text",
+      "name": "",
+      "text": "Lifecycle and useEffect · Mount, update, unmount, cleanup, StrictMode.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 927.5555419921875,
+        "w": 321.77777099609375,
+        "h": 48.3555908203125
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lifecycle and useEffect",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "Mount, update, unmount, cleanup, StrictMode.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 927.5555419921875,
+        "w": 288.9861145019531,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n29",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 983.7332763671875,
+        "w": 16,
+        "h": 24.1778564453125
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 983.7332763671875,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n30",
+      "role": "link",
+      "name": "useRef · DOM access and values that don’t re-render.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 1033.155517578125,
+        "w": 352,
+        "h": 110.5777587890625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n31",
+      "role": "text",
+      "name": "",
+      "text": "useRef · DOM access and values that don’t re-render.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1048.0888671875,
+        "w": 321.77777099609375,
+        "h": 48.3555908203125
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "useRef",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "DOM access and values that don’t re-render.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1048.0888671875,
+        "w": 307.1152648925781,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n32",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1104.2667236328125,
+        "w": 16,
+        "h": 24.1778564453125
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1104.2667236328125,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n33",
+      "role": "link",
+      "name": "Lifting state and context · Sharing state between components.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 1153.6888427734375,
+        "w": 352,
+        "h": 110.5777587890625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n34",
+      "role": "text",
+      "name": "",
+      "text": "Lifting state and context · Sharing state between components.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1168.6221923828125,
+        "w": 321.77777099609375,
+        "h": 48.3555908203125
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lifting state and context",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "Sharing state between components.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1168.6221923828125,
+        "w": 284.8944396972656,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n35",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1224.800048828125,
+        "w": 16,
+        "h": 24.177734375
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1224.800048828125,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n36",
+      "role": "heading",
+      "name": "",
+      "text": "Fresher",
+      "rect": {
+        "x": 10.5,
+        "y": 1293.77783203125,
+        "w": 61.155555725097656,
+        "h": 22.4000244140625
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 13,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Fresher",
+          "fg": "#ffffff",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 18.5,
+        "y": 1295.02783203125,
+        "w": 44.89583206176758,
+        "h": 19.55555534362793
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n37",
+      "role": "link",
+      "name": "Custom hooks and data fetching · useFetch, useLocalStorage, race conditions.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 1340,
+        "w": 352,
+        "h": 110.5777587890625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n38",
+      "role": "text",
+      "name": "",
+      "text": "Custom hooks and data fetching · useFetch, useLocalStorage, race conditions.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1354.933349609375,
+        "w": 321.77777099609375,
+        "h": 48.3555908203125
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Custom hooks and data fetching",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "useFetch, useLocalStorage, race conditions.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1354.933349609375,
+        "w": 317.55694580078125,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n39",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1411.111083984375,
+        "w": 16,
+        "h": 24.177734375
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1411.111083984375,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n40",
+      "role": "link",
+      "name": "useReducer · Centralised, testable state transitions.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 1460.5333251953125,
+        "w": 352,
+        "h": 110.5777587890625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n41",
+      "role": "text",
+      "name": "",
+      "text": "useReducer · Centralised, testable state transitions.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1475.4666748046875,
+        "w": 321.77777099609375,
+        "h": 48.3555908203125
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "useReducer",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "Centralised, testable state transitions.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1475.4666748046875,
+        "w": 285.7291564941406,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n42",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1531.64453125,
+        "w": 16,
+        "h": 24.177734375
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1531.64453125,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n43",
+      "role": "link",
+      "name": "Rendering and performance · memo, useMemo, useCallback, render counts.",
+      "text": "",
+      "rect": {
+        "x": 10.5,
+        "y": 1581.066650390625,
+        "w": 352,
+        "h": 110.5777587890625
+      },
+      "depth": 6,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n44",
+      "role": "text",
+      "name": "",
+      "text": "Rendering and performance · memo, useMemo, useCallback, render counts.",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1596,
+        "w": 321.77777099609375,
+        "h": 48.3555908203125
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Rendering and performance",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "memo, useMemo, useCallback, render counts.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1596,
+        "w": 274.34027099609375,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n45",
+      "role": "text",
+      "name": "",
+      "text": "→",
+      "rect": {
+        "x": 25.433334350585938,
+        "y": 1652.1778564453125,
+        "w": 16,
+        "h": 24.1778564453125
+      },
+      "depth": 7,
+      "interactive": false,
+      "hidden": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "→",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 25.433334350585938,
+        "y": 1652.1778564453125,
+        "w": 16,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": true,
+    "textStyle": true,
+    "roleGroups": [],
+    "spans": true,
+    "textBox": "lines"
+  },
+  "meta": {
+    "producer": {
+      "name": "rwa-rn-tree",
+      "reactNative": "0.88.2",
+      "textLayout": true
+    },
+    "window": {
+      "w": 384,
+      "h": 856.1777777777778,
+      "scale": 2.8125,
+      "fontScale": 1
+    },
+    "origin": {
+      "x": -5.5,
+      "y": -4,
+      "samples": 13
+    },
+    "device": "emulator-5554",
+    "variant": "b",
+    "flowState": "lessons",
+    "originSamples": 13
+  }
+}
