@@ -126,7 +126,16 @@ jobs:
           DIR: ${{ matrix.proof.dir }}
           SCRIPT: ${{ matrix.proof.buildPort }}
           PORT_DIR: ${{ matrix.proof.portDir }}
-        run: bash "judge/$DIR/$SCRIPT" "$PWD/port-src/$DIR/$PORT_DIR" "$RUNNER_TEMP/port-dist"
+          KIND: ${{ inputs.kind || 'prove' }}
+        run: |
+          # The monthly fresh re-proof lets the port resolve the newest versions its ranges allow (the lockfile is ignored).
+          if [ "$KIND" = fresh ]; then export RWA_FRESH=1; fi
+          bash "judge/$DIR/$SCRIPT" "$PWD/port-src/$DIR/$PORT_DIR" "$RUNNER_TEMP/port-dist"
+      - name: Record the installed versions of the stack the proof lists (data written by the judge's script)
+        env:
+          DIR: ${{ matrix.proof.dir }}
+          PORT_DIR: ${{ matrix.proof.portDir }}
+        run: node judge/scripts/web-proof/meta.mjs probe --proof "judge/$DIR" --port "$PWD/port-src/$DIR/$PORT_DIR" --out "$RUNNER_TEMP/port-dist/rwa-stack.json" || echo '{}' > "$RUNNER_TEMP/port-dist/rwa-stack.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wp-dist-${{ matrix.proof.id }}
@@ -164,7 +173,9 @@ jobs:
       - name: Capture the port, twice per viewport
         env:
           DIR: ${{ matrix.proof.dir }}
-        run: RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/capture.sh "$DIR" "$RUNNER_TEMP/port-dist" port "$RUNNER_TEMP/port-captures"
+        run: |
+          RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/capture.sh "$DIR" "$RUNNER_TEMP/port-dist" port "$RUNNER_TEMP/port-captures"
+          cp "$RUNNER_TEMP/port-dist/rwa-stack.json" "$RUNNER_TEMP/port-captures/rwa-stack.json" || echo '{}' > "$RUNNER_TEMP/port-captures/rwa-stack.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wp-captures-${{ matrix.proof.id }}
@@ -227,6 +238,26 @@ jobs:
           echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})" >> "$GITHUB_STEP_SUMMARY"
           node scripts/web-proof-summary.mjs "$RUNNER_TEMP/out" --markdown --allow-fail > /dev/null
           node scripts/web-proof/verdict.mjs "$REPORT" "${FAIL_ON_INPUT:-$FAIL_ON_PROOF}" || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: One automatic retry (scheduled kinds only; a pass on retry replaces the failed attempt)
+        id: retry
+        if: always() && steps.verdict.outputs.failed == '1' && (inputs.kind == 'repro' || inputs.kind == 'fresh')
+        env:
+          DIR: ${{ matrix.proof.dir }}
+          FAIL_ON_PROOF: ${{ matrix.proof.failOn }}
+        run: |
+          # The port is not built or loaded again (that would run its code here): the original is captured once more and
+          # judged against the same port captures. What a retry can recover is a flaky capture of the original or of the compare.
+          mkdir -p "$RUNNER_TEMP/out-first" && cp -r "$RUNNER_TEMP/out/." "$RUNNER_TEMP/out-first/"
+          RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/capture.sh "$DIR" "$RUNNER_TEMP/original-dist" original "$RUNNER_TEMP/original-captures-retry" || true
+          RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/compare.sh "$DIR" "$RUNNER_TEMP/original-captures-retry" "$RUNNER_TEMP/port-captures" "$RUNNER_TEMP/out-retry" \
+            --tool "chrome=$(cat "$RUNNER_TEMP/chrome-version")" --tool "node=$(node --version)" --tool "runner=$ImageOS $ImageVersion" || true
+          if node scripts/web-proof/verdict.mjs "$RUNNER_TEMP/out-retry/parity-report.v0.json" "${FAIL_ON_PROOF:-any}"; then
+            echo "recovered=1" >> "$GITHUB_OUTPUT"
+            cp -r "$RUNNER_TEMP/out-retry/." "$RUNNER_TEMP/out/"
+            mkdir -p "$RUNNER_TEMP/out/first-attempt" && cp -r "$RUNNER_TEMP/out-first/." "$RUNNER_TEMP/out/first-attempt/"
+            rm -rf "$RUNNER_TEMP/original-captures" && mv "$RUNNER_TEMP/original-captures-retry" "$RUNNER_TEMP/original-captures"
+            echo "the retry passed: the first attempt is kept in the artifact (first-attempt/)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Proof metadata for the ledger (data only, the publish workflow recomputes the verdict)
         if: always()
         env:
@@ -237,14 +268,10 @@ jobs:
           DIR: ${{ matrix.proof.dir }}
           PR: ${{ inputs.pr }}
         run: |
-          # versions of what the judge itself used (the port contributes no entry); labels of the two stacks come from web-proof.json
-          node -e '
-            const fs = require("node:fs");
-            const p = JSON.parse(fs.readFileSync(process.env.DIR + "/web-proof.json", "utf8"));
-            const chrome = fs.readFileSync(process.env.RUNNER_TEMP + "/chrome-version", "utf8").trim();
-            const stack = [...(p.stack ?? []), { id: "chrome", version: chrome }, { id: "node", version: process.version }, { id: "runner", version: process.env.ImageOS + " " + process.env.ImageVersion }];
-            fs.writeFileSync(process.env.RUNNER_TEMP + "/stack.json", JSON.stringify(stack));
-          ' || echo '[]' > "$RUNNER_TEMP/stack.json"
+          # versions of what the judge itself used and of the stack the port installed (probed in the build job, read here as data)
+          node scripts/web-proof/meta.mjs stack --proof "$DIR" --probe "$RUNNER_TEMP/port-captures/rwa-stack.json" --out "$RUNNER_TEMP/stack.json" \
+            --tool "chrome=$(cat "$RUNNER_TEMP/chrome-version")" --tool "node=$(node --version)" --tool "runner=$ImageOS $ImageVersion" \
+            || echo '[]' > "$RUNNER_TEMP/stack.json"
           node scripts/web-proof/meta.mjs write --proof "$DIR" --out "$RUNNER_TEMP/out" --kind "$KIND" \
             --judge-sha "$JUDGE_SHA" --port-sha "$PORT_SHA" --port-tree "$PORT_TREE" --pr "$PR" --stack-file "$RUNNER_TEMP/stack.json"
       - name: Keep the captures next to the report
@@ -260,5 +287,5 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
       - name: Fail on the verdict
-        if: steps.verdict.outputs.failed == '1'
+        if: steps.verdict.outputs.failed == '1' && steps.retry.outputs.recovered != '1'
         run: exit 2

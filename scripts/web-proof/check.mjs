@@ -34,11 +34,21 @@ for (const d of dirs) {
   if (!Array.isArray(p.devices) || p.devices.length === 0 || p.devices.some((x) => !DEVICES.includes(x))) fail(d, `devices must be a non-empty list of ${DEVICES.join(', ')}`);
   if (!FAIL_ON.includes(p.failOn ?? 'any')) fail(d, `failOn must be one of ${FAIL_ON.join(', ')}`);
   if (p.mockApi && (typeof p.mockApi.script !== 'string' || !Number.isInteger(p.mockApi.port))) fail(d, 'mockApi needs a "script" and an integer "port"');
+  if (p.stack !== undefined) {
+    if (!Array.isArray(p.stack)) fail(d, '"stack" must be a list of { id, version, package? }');
+    else
+      for (const [i, e] of p.stack.entries())
+        if (typeof e?.id !== 'string' || !e.id || (e.package !== undefined && (typeof e.package !== 'string' || !e.package)))
+          fail(d, `stack[${i}] needs an "id" and, when given, a "package" (npm name read from the port's node_modules for the ledger)`);
+  }
   for (const f of [p.flow, p.buildOriginal, p.buildPort, p.mockApi?.script, `${p.portDir}/`, 'README.md'].filter(Boolean))
     if (!fs.existsSync(path.join(d, f))) fail(d, `missing ${f}`);
   for (const s of [p.buildOriginal, p.buildPort])
     if (s && fs.existsSync(path.join(d, s)) && !(fs.statSync(path.join(d, s)).mode & 0o100)) fail(d, `${s} is not executable`);
   if (p.pack && !fs.existsSync(path.join(root, 'packs', p.pack, 'pack.yaml'))) fail(d, `pack ${p.pack} does not exist in packs/`);
+  const build = fs.existsSync(path.join(d, p.buildPort ?? '')) ? fs.readFileSync(path.join(d, p.buildPort), 'utf8') : '';
+  if (build && !build.includes('RWA_FRESH'))
+    fail(d, `${p.buildPort} must honour RWA_FRESH=1 (the monthly fresh run: install the newest versions the ranges allow, lockfile ignored; see templates/web-proof/build-port.sh.tpl)`);
   const orig = fs.existsSync(path.join(d, p.buildOriginal ?? '')) ? fs.readFileSync(path.join(d, p.buildOriginal), 'utf8') : '';
   if (orig && !/[0-9a-f]{40}/.test(orig)) fail(d, `${p.buildOriginal} must pin the original at a full 40-character commit SHA`);
   for (const f of p.flow ? [p.flow] : []) {

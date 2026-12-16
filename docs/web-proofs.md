@@ -50,9 +50,15 @@ gate.sh              optional: everything above in order, for a local run
   "buildOriginal": "build-original.sh",
   "buildPort": "build-port.sh",
   "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "stack": [{ "id": "react", "version": "19", "package": "react" }],
   "failOn": "any"
 }
 ```
+
+`stack` is optional: each entry is shown in the [version matrix](proof-freshness.md#what-the-catalog-shows). With `package`, the
+hosted run records the version installed in the port's `node_modules` after the build, so the monthly `fresh` run shows which
+version moved. `build-port.sh` must honour `RWA_FRESH=1` (the monthly run: ignore the lockfile and install the newest versions
+the ranges allow); `check.mjs` refuses a script that does not mention it.
 
 `failOn` is what the hosted run must reach for the job to be green: `any` (every state passes both comparators, what `verified`
 needs) or `none` (report only; use it while a port is still being fixed). Both build scripts read the API address from
@@ -112,7 +118,8 @@ allow it), in a job with no token, no secrets and nothing worth reading; dispatc
 
 ### Into the ledger
 
-A run started by `workflow_dispatch` or the schedule is picked up by `prove-publish.yml` (it lists "Web proof (hosted)"): it
+The weekly (`repro`) and monthly (`fresh`) runs of [proof freshness](proof-freshness.md) call this workflow too, with one automatic
+retry before a failure counts. A run started by `workflow_dispatch` or the schedule is picked up by `prove-publish.yml` (it lists "Web proof (hosted)"): it
 validates the report as data, recomputes the verdict, attests the report and appends an entry for the pack, exactly as for API proofs
 ([how an entry gets in](proof-ledger.md#how-an-entry-gets-in)). `proof-meta.json` carries `mode: web`, the judge commit, the port commit
 and git tree, and the stack versions the judge itself used (Chrome, node, the runner image; the two framework labels come from

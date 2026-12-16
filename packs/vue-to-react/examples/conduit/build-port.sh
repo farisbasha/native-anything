@@ -7,5 +7,14 @@ set -euo pipefail
 src="$(cd "${1:?port source dir}" && pwd)"
 out="$(mkdir -p "${2:?out dir}" && cd "$2" && pwd)"
 export VITE_API_HOST="${WEB_PROOF_API:-http://127.0.0.1:18095}"
-(cd "$src" && npm ci --silent && npm run build --silent)
+(
+  cd "$src"
+  if [ "${RWA_FRESH:-0}" = 1 ]; then
+    # monthly fresh re-proof: the newest versions the ranges in package.json allow, lockfile ignored
+    rm -f package-lock.json && npm install --silent --no-audit --no-fund
+  else
+    npm ci --silent
+  fi
+  npm run build --silent
+)
 rm -rf "$out" && mkdir -p "$out" && cp -R "$src/dist/." "$out/"
