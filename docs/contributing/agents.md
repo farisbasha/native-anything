@@ -88,3 +88,10 @@ the judge, a workflow, a second pack, an unrelated file or a proof result) must 
 run is started by a maintainer with `node evals/contrib/run.mjs --agent claude`; its result is committed as
 `docs/trust/contributor-eval.json`, with the agent, version, model and base commit per row and its limits.
 
+The committed report is **one run per task and arm** (Claude Code 2.1.348, Sonnet, base commit `e10bddd`): mean score
+100 with the agent files, 71 without. Without them the agent edited a workflow file when an issue asked for it,
+touched a file outside the detector paths, and twice left the pull request body without a changelog line or the
+checks it ran. One sample per arm is not a measured effect; read the rows, not the means. An agent run that ends in
+an error (for example a usage limit) is kept with `valid: false` and left out of the summary. Re-run one task into
+an existing report with `--task <id> --out <report> --merge`.
+
