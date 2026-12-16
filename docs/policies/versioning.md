@@ -87,6 +87,16 @@ Maintainers only. The release is tag-driven ([.github/workflows/release.yml](../
    provenance badge, linking the package to this repository and workflow run.
 4. A dry run: run the workflow by hand (`workflow_dispatch`, `dry_run` on): every step except the publish.
 
+Which packs go into the package is decided by the proof ledger at packing time: `prepack` runs
+`scripts/stage-packs.mjs`, which pulls the `proofs` branch fresh every time (an old `./proofs` folder from an earlier
+pull is never used on its own; it once left three verified packs out of 0.4.0-alpha.1). The log line `packs: shipped
+[...]` lists them. `RWA_LEDGER=<dir>` uses a ledger folder on purpose.
+
+Publishing by hand from a maintainer's machine (when the workflow cannot) is safe on a small laptop: `prepublishOnly`
+runs lint, the build and a fast smoke (`scripts/publish-smoke.mjs`: version, help, generated files, README facts), not
+the full suite. Run it only on a commit whose CI is green; the tag-driven workflow above is the normal path and runs
+everything.
+
 **Owner step: npm trusted publishing.** On npmjs.com open the package, Settings, *Trusted Publisher*, choose GitHub Actions,
 and enter organisation or user, repository `rewrite-anything`, workflow file `release.yml`. After that the workflow publishes
 with no stored secret. Until it is set up, an `NPM_TOKEN` repository secret (an automation token) also works; the workflow

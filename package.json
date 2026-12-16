@@ -32,7 +32,7 @@
     "lint": "biome check src test && node scripts/check-boundaries.mjs",
     "smoke:mcp": "node scripts/smoke-mcp.mjs",
     "test": "npm run build && node scripts/test.mjs",
-    "prepublishOnly": "npm run lint && npm test",
+    "prepublishOnly": "npm run lint && npm run build && node scripts/publish-smoke.mjs",
     "prepack": "npm run build && node scripts/stage-packs.mjs",
     "check:package": "npm run build && node scripts/stage-packs.mjs && node scripts/check-package.mjs"
   },
