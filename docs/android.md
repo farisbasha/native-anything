@@ -63,7 +63,7 @@ from `dumpsys window`.
 ## Emulator and CI
 
 The same driver runs on an Android emulator. `.github/workflows/android-proof.yml` boots an API 34 x86_64 emulator on a hosted runner, builds
-the apps for x86_64, runs `rwa parity` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
+the apps for x86_64, runs `rwa prove` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
 Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
 apart. Flutter apps: [docs/flutter.md](flutter.md).
 

@@ -117,7 +117,7 @@ gh workflow run android-proof.yml \
   -f config=examples/streakly-flutter/rewrite-anything.config.json \
   -f to_framework=flutter -f noise_floor=true \
   -f structural=examples/streakly-flutter/gate/capture-structural.mjs
-gh run download <run-id> -n android-proof -D out/        # board, parity-report.v0.json, structural report
+gh run download <run-id> -n android-proof -D out/        # board, proof-report.v0.json, structural report
 ```
 
 | Input | Meaning |
@@ -131,7 +131,7 @@ gh run download <run-id> -n android-proof -D out/        # board, parity-report.
 | `flutter` | Install the Flutter SDK (default on) |
 | `native_build` | Command that builds the port for x86_64; empty uses the config's `native.build` (Flutter builds read `FLUTTER_TARGET_PLATFORM=android-x64`) |
 | `structural` | A script that writes `original/`, `original-b/`, `flutter/`, `flutter-b/` element trees; the job then runs `rwa web compare` with the noise runs |
-| `extra_args` | Appended to `rwa parity` (default `--frames`) |
+| `extra_args` | Appended to `rwa prove` (default `--frames`) |
 
 The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, animations off, headless with software GPU
 (`swiftshader_indirect`). The report records the runner, the image and the profile (`--env`). **An emulator capture is not a physical-device

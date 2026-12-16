@@ -1,7 +1,7 @@
 name: Android proof (hosted emulator)
 
 # Reproducible Android proof in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM (scripts/android-emulator.sh, SDK only, no third-party action)
-# (fixed device profile, animations off), runs `rwa parity` with the Android driver and uploads the board and reports.
+# (fixed device profile, animations off), runs `rwa prove` with the Android driver and uploads the board and reports.
 # Results from this workflow are EMULATOR captures: keep them apart from physical-device captures (the report records the
 # runner, the emulator image and the device profile). Modelled on ios-proof.yml. Not a gate yet: continue-on-error.
 on:
@@ -19,7 +19,7 @@ on:
         type: choice
         options: [light, dark]
       noise_floor:
-        description: Also run `parity --noise-floor` first (captures the original n times)
+        description: Also run `prove --noise-floor` first (captures the original n times)
         default: false
         type: boolean
       captures:
@@ -45,7 +45,7 @@ on:
         description: Optional structural capture script in the repo (writes original/, original-b/, flutter/, flutter-b/ trees), then `rwa web compare`
         default: ''
       extra_args:
-        description: Extra arguments appended to `rwa parity` (for example --frames)
+        description: Extra arguments appended to `rwa prove` (for example --frames)
         default: '--frames'
   pull_request:
     paths:

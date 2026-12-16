@@ -3,9 +3,9 @@
 ```
 rwa doctor --platform android   # adb and a device
 rwa capture                     # the Flutter original: screenshots + element frames (cached per day)
-rwa parity <screen>             # build the Expo app, install, capture, diff (frames when pixels pass)
-rwa parity --all                # every screen
-rwa report                      # HTML board + parity.gif
+rwa prove <screen>             # build the Expo app, install, capture, diff (frames when pixels pass)
+rwa prove --all                # every screen
+rwa report                      # HTML board + proof.gif
 rwa shutdown                    # restore night mode, font scale, demo mode
 ```
 

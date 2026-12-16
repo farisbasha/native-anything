@@ -18,7 +18,7 @@ status: experimental   # experimental -> verified -> stable; see docs/packs/STYL
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -33,7 +33,7 @@ commands:
     purpose: Zero-build card with screens, risky plugins and an effort estimate.
   - run: npx rewrite-anything inventory <flutter-app> --init
     purpose: List routes, plugins, platform channels and the port order of the Flutter app.
-  - run: npx rewrite-anything parity <screen>
+  - run: npx rewrite-anything prove <screen>
     purpose: Build the Expo screen, capture it on the device and diff it against the Flutter original.
 proof:
   # no report yet: the first Flutter original port records one in proof/

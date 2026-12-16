@@ -2,11 +2,11 @@
 
 ```
 rwa doctor --platform android   # adb and a device
-rwa parity <screen> --no-build  # install the downloaded CI APK, capture, diff (frames when pixels pass)
-rwa parity <screen> --frames    # always read element frames
-rwa parity --all                # every screen, one build
+rwa prove <screen> --no-build  # install the downloaded CI APK, capture, diff (frames when pixels pass)
+rwa prove <screen> --frames    # always read element frames
+rwa prove --all                # every screen, one build
 rwa capture --refresh           # recapture the original screens
-rwa report                      # HTML board + parity.gif
+rwa report                      # HTML board + proof.gif
 rwa shutdown                    # restore night mode, font scale, demo mode
 ```
 
@@ -37,7 +37,7 @@ crashes, run `rwa shutdown` before you use the device for anything else.
 | Seed fails with `run-as: package not debuggable` | Build the Release APK debuggable (`fixtures.md`). |
 | Every Flutter element is `MISS` | The accessibility tree is off: call `SemanticsBinding.instance.ensureSemantics()` in `main()`. |
 | The route opens the home screen | `getInitialRoute` is not overridden, or `onGenerateInitialRoutes` builds the whole prefix stack (Flutter splits `/a/b` into `/`, `/a`, `/a/b` by default). |
-| `parity` runs `./build.sh` and takes minutes | `build.sh` skips the build when the APK exists; download the CI artifact to `build/app/outputs/flutter-apk/` or use `--no-build`. |
+| `prove` runs `./build.sh` and takes minutes | `build.sh` skips the build when the APK exists; download the CI artifact to `build/app/outputs/flutter-apk/` or use `--no-build`. |
 | uiautomator dump fails ("could not get idle state") | A running animation: wait, or stop it for the capture. |
 | `MISS` on a card, row or field | RN exposes one element per Pressable, labelled with its child texts joined by ", ". Wrap the tappable in `Semantics(container: true, label: <same text>, excludeSemantics: true)` (`tap()` in `snippets/rn_text.dart`, `layout-rules.md`). |
 | `MISS` on every element of the previous page | A transparent-modal stack keeps the page below mounted: `rwa` drops it when an earlier full-screen page covers it; check the dump if it does not. |

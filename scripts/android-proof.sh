@@ -9,12 +9,12 @@ TARGET="${SCREENS:-}"; [ -n "$TARGET" ] || TARGET="--all"
 $RWA doctor --platform android --config "$CI_CONFIG" || true
 $RWA capture --config "$CI_CONFIG" ${SCREENS:+$SCREENS} || echo "capture exit $?"
 if [ "${NOISE_FLOOR:-false}" = "true" ]; then
-  $RWA parity --noise-floor $TARGET --captures "${CAPTURES:-3}" --config "$CI_CONFIG" || echo "noise floor exit $?"
+  $RWA prove --noise-floor $TARGET --captures "${CAPTURES:-3}" --config "$CI_CONFIG" || echo "noise floor exit $?"
 fi
-$RWA parity $TARGET --no-build ${EXTRA_ARGS:-} --config "$CI_CONFIG" || echo "parity exit $? (differences are reported, not a job failure)"
+$RWA prove $TARGET --no-build ${EXTRA_ARGS:-} --config "$CI_CONFIG" || echo "proof exit $? (differences are reported, not a job failure)"
 $RWA report --no-gif --config "$CI_CONFIG" || true
 $RWA report convert "$RWA_OUT/report/board.json" --config "$CI_CONFIG" --from "$FROM" --to "$TO" \
-  $EMU_ENV --out "$RWA_OUT/report/parity-report.v0.json" || true
+  $EMU_ENV --out "$RWA_OUT/report/proof-report.v0.json" || true
 # Debug aid: relaunch the port on the last route and keep its log, so a blank screen can be explained
 PKG=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.CI_CONFIG)).native.bundleId)')
 SER="${ANDROID_SERIAL:-emulator-5554}"
