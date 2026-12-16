@@ -41,7 +41,7 @@ A pack is data, but the data tells an agent what to do with your credentials and
 - No workflow uses `pull_request_target` (a test enforces it). Pull request automation that needs a write token is split: an unprivileged `pull_request` recorder uploads the pull request number, and a `workflow_run` workflow runs default-branch code, checks that number against the run's head commit through the API and treats it as untrusted ([CI](ci.md#pull-request-workflows-the-recorder-split)).
 - A `run-proof` label starts a hosted proof only when the person who added it has write, maintain or admin access and that same person triggered the recorded event; the label is removed before the proof starts, so newer commits need a new look.
 - Workflow runs from outside contributors need a maintainer's approval.
-- Actions are pinned by commit hash; Dependabot keeps them current.
+- Actions are pinned by commit hash; Dependabot keeps them current. Dependabot alerts in frozen fixtures (`evals/**`, `examples/**`, `packs/**/examples/**`, `test/fixtures/**`: pinned old versions that proofs and evals depend on, never deployed or installed by users) are dismissed with that reason, so the banner after a push is about real code only; an alert anywhere else (`package.json`, `site/`, workflows) is fixed.
 - Maintainers do not check out and run a contributor's branch on their own machines.
 - Proof workflows run the judge and upload the report as data; a separate publish workflow (`prove-publish.yml`) is the only writer of the proof ledger, checks the judge commit is on the default branch, and attests each report ([proof ledger](proof-ledger.md)).
 

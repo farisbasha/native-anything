@@ -78,10 +78,12 @@ device or Docker needed. Adding a pack is a different path: see [If you add a pa
 1. Pick an issue: [good first issues](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
    (or [help wanted](https://github.com/farisbasha/rewrite-anything/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)).
    Comment "I'll take this" so two people do not do the same one. No need to wait for an answer on the small ones.
-2. Fork, clone your fork, branch, and install:
+2. Fork, clone your fork, add the project as `upstream`, branch from it, and install (every outside contribution comes from a
+   fork: [the whole flow](#from-a-fork-the-normal-case)):
    ```sh
    git clone https://github.com/<you>/rewrite-anything && cd rewrite-anything
-   git switch -c my-change
+   git remote add upstream https://github.com/farisbasha/rewrite-anything
+   git fetch upstream && git switch -c my-change upstream/main
    npm ci
    ```
 3. Make the change. Each good first issue names the files and has an acceptance list.
@@ -94,11 +96,36 @@ device or Docker needed. Adding a pack is a different path: see [If you add a pa
    CI runs the full suite (`npm test`, about two minutes) on your pull request, so you do not have to. When a test fails,
    `npm test` ends with a `FAILED TESTS` list: each test, its file and the first lines of its error.
 5. Add a changelog fragment `changes/<slug>.md` (see [changes/README.md](changes/README.md)), or write `no-changelog: <reason>` in the pull request.
-6. Push and open the pull request. CI takes about 10 minutes (jobs wait for a runner, and `ci-ok` shows up in `gh pr checks` only when every job
+6. Push to your fork (`git push -u origin my-change`) and open the pull request against `main` of this repository. CI takes about 10 minutes (jobs wait for a runner, and `ci-ok` shows up in `gh pr checks` only when every job
    has finished), so do something else meanwhile. The first pull request from a new contributor also waits for a maintainer to approve the CI run; that is normal.
    Plain imperative commit message. One logical change.
 
 If a step does not work as written, that is a bug in this page: open an issue or fix it in your pull request.
+
+## From a fork (the normal case)
+
+You have no write access here, so every pull request comes from your fork. Nothing in the process needs a repository secret or
+a setting on your fork; the project's workflows are written for pull requests from forks.
+
+1. **Fork and clone** (step 2 above). Branch from `upstream/main`, not from your fork's `main`: a fork's `main` only moves when you
+   sync it, and CI checks your change merged with the project's `main`.
+2. **Check before you push.** `node dist/src/cli.js pr ready` uses `upstream/main` as the base when that remote exists, and says
+   so when it does not (your `origin` is your fork, so `origin/main` can be old). Keep the branch current with
+   `git fetch upstream && git rebase upstream/main`, then `git push --force-with-lease`.
+3. **Push and open the pull request** from your branch to `farisbasha/rewrite-anything` `main` (`gh pr create --repo farisbasha/rewrite-anything`
+   works too). Leave "Allow edits from maintainers" ticked, so a maintainer can fix a nit for you.
+4. **Wait for the first approval.** For a first-time contributor GitHub does not start CI by itself: the pull request shows
+   "workflows awaiting approval" until a maintainer presses "Approve and run". Nothing is wrong and you cannot speed it up;
+   do not close and reopen. Newer pushes may need approving again until your first pull request is merged.
+5. **Read the results on the pull request.** The checks run in this repository's Actions, not in your fork's Actions tab. Within
+   a few minutes bots add labels by path and, when you touched a pack, an example or the judge, one comment with the proof evidence.
+   They run from `main` and only read your branch as data, so they work the same for a fork and need nothing from you.
+   Merging needs `ci-ok` green and a maintainer's approval.
+6. **A hosted proof** (API or web proofs of a pack): you cannot start workflows here. Run the proof on your machine, commit the
+   report, and write `run-proof please` in the pull request body. A maintainer reads `rig/` and `port/` and adds the label
+   `run-proof`; the run is pinned to the commit the label was added to, so after a newer push ask again.
+7. **Dependabot or security banners** that GitHub shows after a push are about the project's `main`, not about your change. The open
+   alerts are in frozen fixtures (eval inputs, example apps) that are never deployed, and the maintainers dismiss them with that reason; ignore the banner.
 
 ## What "green" means
 
@@ -128,7 +155,7 @@ Open the pull request with the pack template: add `?template=pack.md` to the pul
 `changes/pack-<id>.md`.
 
 **Who runs the hosted proof?** You cannot start workflows from a fork. Run the proof on your machine, commit the report,
-and ask in the pull request; a maintainer (write access) reads `rig/` and `port/` and adds the label `run-proof`, which runs the hosted proof
+and write `run-proof please` in the pull request ([from a fork](#from-a-fork-the-normal-case)); a maintainer (write access) reads `rig/` and `port/` and adds the label `run-proof`, which runs the hosted proof
 ([details](docs/api-proofs.md#who-runs-the-hosted-proof)). The hosted run never blocks the merge. The pack stays `experimental` until a
 proof run from `main` is attested in the ledger; that is normal, not a failure. Evidence for every mapping file is a
 warning in `pack check`, but reviewers treat it as required.
