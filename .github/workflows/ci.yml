@@ -29,6 +29,8 @@ jobs:
         node: [20, 22]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2 # the merge commit and its first parent, the base (check-proofs --pr)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
@@ -69,16 +71,11 @@ jobs:
         id: slow
         env:
           NODE: ${{ matrix.node }}
-      - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
-        run: |
-          node dist/src/cli.js pack check --all
-          for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
-            node dist/src/cli.js pack check "$d" --strict
-          done
-      - name: The README lists no pack the ledger does not back (a pack verified since is a notice only)
-        run: if [ -d proofs ]; then node scripts/readme-facts.mjs --packs; fi
-      - name: Ledger entries are intact and the proofs every pack links validate
-        run: node scripts/check-proofs.mjs
+      - name: Check every pack in packs/ (warnings are shown; the --strict check of verified packs is in the next step)
+        run: node dist/src/cli.js pack check --all
+      - name: Proofs of every pack validate, and the README, posters and reports claim only what the ledger backs
+        # --pr: a disagreement this pull request neither brought nor touches is a warning (docs/ci.md#when-the-ledger-moves)
+        run: node scripts/check-proofs.mjs ${{ github.event_name == 'pull_request' && '--pr' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Committed match badges are current

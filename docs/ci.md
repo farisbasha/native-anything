@@ -52,6 +52,21 @@ failed. Use `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/force-can
 To add a check: a step in `test` when it needs the build, a step in `small-checks` when it does not. To add a slow one, give it a
 `start` line and a `wait` step.
 
+## When the ledger moves
+
+The [proof ledger](proof-ledger.md) changes without a pull request. When a proof fails today, the README table, a poster or a committed
+report can still call that pack verified. `scripts/check-proofs.mjs` finds every such disagreement; who it stops depends on where it runs:
+
+| Where | A disagreement |
+|---|---|
+| a pull request that brought it (it is not on the base commit with the same ledger) | fails `ci-ok` |
+| a pull request that changes the claim (README table, pack files, the report, the poster list) or the code of these checks | fails `ci-ok` |
+| any other pull request | a warning that names the pack and the run |
+| CI on main, and `ledger-drift.yml` after every ledger publish and every merge that touches a claim | fails, and one issue (label `ledger-drift`) names the pack and the run; it closes by itself |
+
+When the base cannot be read, the pull request fails. A broken report or a missing board is not a ledger question: that fails everywhere.
+The way out is a proof that passes again, or a pull request that takes the claim back. Nobody edits the ledger.
+
 ## PR evidence
 
 `.github/workflows/pr-evidence.yml` puts **one sticky comment** on a pull request that touches the proof, and removes

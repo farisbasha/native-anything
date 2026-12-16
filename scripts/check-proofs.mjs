@@ -9,30 +9,46 @@
 //  - the committed showcase report of a pack with ledger entries shows the same result as the first application's latest
 //    deciding entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
 //    `Showcase run: <run id>` in the pack's proof README (and then matches that entry)
+//  - the README's table of verified packs lists no pack the ledger does not back
 // The ledger is the `proofs` branch (rwa ledger pull). Without it the ledger checks are skipped with a warning.
-// Usage: node scripts/check-proofs.mjs [--attest] [pack-id ...]   (default: every pack)
+// Usage: node scripts/check-proofs.mjs [--attest] [--pr] [--json <file>] [pack-id ...]   (default: every pack)
+//   --pr     in a pull request's CI job: the ledger moves without a pull request, so a disagreement between the ledger and
+//            the repository that was there before and that the pull request does not touch is a warning, not a failure. Anything
+//            the pull request adds or touches still fails (scripts/ledger-claims.mjs has the rule). Without --pr, every
+//            disagreement fails: main pushes and ledger-drift.yml run it that way.
+//   --json   write the findings to a file
+//   --tree   internal: check this other checkout with this checkout's code (the base of the pull request)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
+import { decide, prContext } from './ledger-claims.mjs';
+import { packTable } from './readme-facts.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'dist/src/cli.js');
+const code = path.resolve(import.meta.dirname, '..');
+const cli = path.join(code, 'dist/src/cli.js');
 const args = process.argv.slice(2);
+const take = (flag) => {
+  const i = args.indexOf(flag);
+  return i < 0 ? undefined : path.resolve(args.splice(i, 2)[1]);
+};
+const jsonFile = take('--json');
+const root = take('--tree') ?? code;
 const attest = args.includes('--attest');
 const only = args.filter((a) => !a.startsWith('--'));
 const packs = fs
   .readdirSync(path.join(root, 'packs'))
   .filter((d) => fs.existsSync(path.join(root, 'packs', d, 'pack.yaml')))
   .filter((d) => only.length === 0 || only.includes(d));
-const { loadLedgerFor, decidingEntries, entryApp, PRIMARY_APP } = await import(path.join(root, 'dist/src/core/ledger/ledger.js'));
-const { checkPack } = await import(path.join(root, 'dist/src/core/packs/check.js'));
+const { loadLedgerFor, decidingEntries, entryApp, PRIMARY_APP } = await import(path.join(code, 'dist/src/core/ledger/ledger.js'));
+const { checkPack } = await import(path.join(code, 'dist/src/core/packs/check.js'));
 const REPO = 'farisbasha/rewrite-anything';
-let bad = 0;
-const fail = (id, msg) => {
-  console.error(`FAIL ${id}: ${msg}`);
-  bad++;
-};
+/** Every problem found. `about` is missing for a problem of the repository alone; those always fail. */
+const findings = [];
+const fail = (id, msg) => findings.push({ key: `${id}: repository`, pack: id, message: msg });
+/** A disagreement between the ledger and the repository: `check` + pack identify it, `paths` are the files that make the claim. */
+const disagree = (check, id, msg, paths = []) =>
+  findings.push({ key: `${id}: ${check}`, pack: id, message: msg, about: check, paths: [`packs/${id}/`, ...paths] });
 const rwa = (...a) => spawnSync('node', [cli, ...a], { cwd: root, encoding: 'utf8' });
 const SUMMARY_KEYS = ['total', 'pass', 'candidate', 'close', 'fail', 'verdict'];
 const shown = (summary) => SUMMARY_KEYS.map((k) => `${k} ${summary?.[k]}`).join(', ');
@@ -77,29 +93,34 @@ for (const id of packs) {
     const all = decidingEntries(ledger, id);
     const first = all.filter((e) => entryApp(e) === PRIMARY_APP);
     const msg = showcaseMismatch(dir, path.resolve(dir, proof.report), first.length ? first : all);
-    if (msg) fail(id, msg);
+    if (msg) disagree('showcase report', id, msg, [path.relative(root, path.resolve(dir, proof.report))]);
   }
   for (const e of ledger.forPack(id)) {
     if (!e.counts) {
-      fail(id, `ledger entry ${e.key} does not count: ${e.problems.join('; ')}`);
+      disagree(`entry ${e.key}`, id, `ledger entry ${e.key} does not count: ${e.problems.join('; ')}`);
       continue;
     }
     if (e.meta.provenance === 'migrated' && process.env.GH_TOKEN) {
       const mm = /actions\/runs\/(\d+)/.exec(e.meta.run.url);
       const r = spawnSync('gh', ['api', `repos/${REPO}/actions/runs/${mm?.[1]}`, '--jq', '.conclusion'], { encoding: 'utf8' });
-      if (r.status !== 0 || r.stdout.trim() !== 'success') fail(id, `migrated entry ${e.key}: CI run is not green (${r.stdout.trim() || r.stderr.trim()})`);
+      if (r.status !== 0 || r.stdout.trim() !== 'success') disagree(`migrated ${e.key}`, id, `migrated entry ${e.key}: CI run is not green (${r.stdout.trim() || r.stderr.trim()})`);
     }
   }
   if (attest && ledger.root) {
     const v = rwa('ledger', 'verify', '--ledger', ledger.root, '--attest');
-    if (v.status !== 0) fail(id, `ledger verify --attest\n${v.stdout}${v.stderr}`);
+    if (v.status !== 0) disagree('attestation', id, `ledger verify --attest\n${v.stdout}${v.stderr}`);
   }
   const res = checkPack(dir, { ledger });
   if (res.effective && res.effective !== 'experimental') {
     const r = rwa('pack', 'check', dir, '--strict', '--ledger', ledger.root);
-    if (r.status !== 0) fail(id, `pack check --strict\n${r.stdout}${r.stderr}`);
+    if (r.status !== 0) disagree('pack check --strict', id, `pack check --strict\n${r.stdout}${r.stderr}`);
   }
-  console.log(`${bad ? '' : 'ok   '}${id} (${res.effective}${res.flags.length ? `, ${res.flags.join(', ')}` : ''})`);
+  console.log(`${findings.some((f) => f.pack === id) ? '     ' : 'ok   '}${id} (${res.effective}${res.flags.length ? `, ${res.flags.join(', ')}` : ''})`);
+}
+/** The ledger's reason for a pack's status, with the run that decided it. */
+function why(id) {
+  const r = checkPack(path.join(root, 'packs', id), { ledger });
+  return r.demotions.length ? `. Ledger: ${r.demotions[0]}` : '';
 }
 if (ledger.root && only.length === 0) {
   const posterPacks = fs
@@ -111,7 +132,32 @@ if (ledger.root && only.length === 0) {
     return eff === 'verified' || eff === 'stable';
   });
   const have = JSON.parse(fs.readFileSync(path.join(root, 'brand/posters/pack-status.json'), 'utf8')).verified;
-  if ([...want].sort().join() !== [...have].sort().join())
-    fail('posters', `brand/posters/pack-status.json lists [${have}] but the ledger counts [${want}] as verified among the packs with a poster. Fix the file, then rebuild the posters (npm run build in brand/): a poster may claim a verdict only for a verified pack`);
+  for (const id of posterPacks.filter((x) => want.includes(x) !== have.includes(x)))
+    disagree(
+      'poster',
+      id,
+      `brand/posters/pack-status.json ${have.includes(id) ? 'lists it as verified but the ledger does not' : 'does not list it but the ledger counts it as verified'}. Fix the file, then rebuild the posters (npm run build in brand/): a poster may claim a verdict only for a verified pack${why(id)}`,
+      ['brand/posters/pack-status.json', `brand/posters/packs/pack-${id}-`],
+    );
+  const unknown = have.filter((id) => !posterPacks.includes(id));
+  if (unknown.length) fail('posters', `brand/posters/pack-status.json lists packs without a poster: ${unknown.join(', ')}`);
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const { over, next } = await packTable(root, readme, ledger);
+  for (const id of over)
+    disagree('README', id, `the README lists it as verified but the ledger does not back it${why(id)}`, ['README.md#packs']);
+  if (!over.length && next !== readme)
+    console.log('notice: the README pack table is behind the ledger; run node scripts/readme-facts.mjs --packs --write');
 }
-process.exit(bad ? 1 : 0);
+
+const ctx = args.includes('--pr') ? prContext(code, import.meta.filename) : undefined;
+const { blocking, warnings } = findings.length ? decide(findings, ctx?.(), ctx !== undefined) : { blocking: [], warnings: [] };
+for (const f of warnings) {
+  console.log(`WARN ${f.key}: ${f.message}`);
+  console.log(`::warning title=Proof ledger: ${f.pack}::${f.message.split('\n')[0]} (not caused by this pull request, so it does not fail here; main reports it)`);
+}
+for (const f of blocking) {
+  console.error(`FAIL ${f.key}: ${f.message}`);
+  if (process.env.GITHUB_ACTIONS && root === code) console.log(`::error title=Proof check: ${f.pack}::${f.message.split('\n')[0]}`);
+}
+if (jsonFile) fs.writeFileSync(jsonFile, JSON.stringify(findings, null, 2));
+process.exit(blocking.length ? 1 : 0);
