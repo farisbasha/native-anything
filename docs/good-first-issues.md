@@ -21,6 +21,20 @@ Every good first issue has the same parts, so you can judge it in a minute:
 
 Comment "I'll take this" before you start, so two people do not do the same one.
 
+### A good first pack (a backend pair)
+
+The issue names the pair, the original (a pinned commit) and the closest existing proof folder. The steps are always
+the same; never copy a proof folder by hand:
+
+1. `npm ci && npm run build`, then `npm run rwa -- new pack <from>-to-<to> --mode api --maintainer <you>`.
+2. `npm run rwa -- new proof <from>-to-<to>` (add `--from <closest folder under examples/>` when the issue names one, and
+   `--lang ts` for a TypeScript target). It picks a unique container prefix and two free host ports.
+3. Edit what a generator cannot know: `pins.env`, `rig/Dockerfile.old`, the stack entry in `proof.json`.
+4. Write `port/`, run `scripts/api-proof/run.sh examples/api-<from>-to-<to> out` (Docker; Node 22 for `rwa`), fill the pack,
+   then `npm run rwa -- pack ready <from>-to-<to>`.
+
+The full list, with Node on a Docker-only box, is [docs/api-proofs.md](api-proofs.md#add-another-pair).
+
 ## Not for contributors (yet)
 
 Some work is being built by maintainers right now, or needs a design decision first. These are not labelled
