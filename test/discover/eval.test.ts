@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { DETECTORS } from '../../src/core/detect/registry.js';
 import { type DiscoverTruth, scoreDiscovery } from '../../src/core/discover/score.js';
 import { validateDiscovery } from '../../src/core/discover/validate.js';
 
@@ -103,13 +104,20 @@ describe('discover eval set (evals/discover/repos.json)', () => {
       assert.match(r.commit, /^[0-9a-f]{40}$/, 'pin a full commit SHA');
       assert.ok(OSI.includes(r.licence), `licence ${r.licence}`);
       assert.ok(r.why, 'say what makes this repository worth measuring');
+      assert.ok(
+        Array.isArray(r.overlap),
+        'overlap: the repo paths the stack playbooks quote from this upstream ([] if none)',
+      );
       const t = json(ev(r.truth)) as DiscoverTruth;
       assert.equal(t.schema, 'rewrite-anything/discover-truth@0');
       assert.ok(t.stacks.length >= 1);
       for (const s of t.stacks) {
         assert.ok(s.dir && !s.dir.startsWith('/') && !s.dir.includes('..'), `dir ${s.dir}`);
         assert.ok(KINDS.includes(s.kind), `kind ${s.kind}`);
-        assert.ok(s.frameworkId);
+        assert.ok(
+          DETECTORS.ids().includes(s.frameworkId),
+          `frameworkId ${s.frameworkId} is not a detector id`,
+        );
         for (const a of ([] as string[]).concat(s.auth ?? [])) assert.ok(AUTH.includes(a), `auth ${a}`);
         for (const x of s.routes ?? [])
           assert.match(x, /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \/\S*$/, x);

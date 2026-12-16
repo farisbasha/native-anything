@@ -6,7 +6,7 @@ from the repository's own files. No model scores anything.
 
 | File | What |
 |---|---|
-| `repos.json` | The repositories: `id`, `repo` (git URL), `commit` (full SHA), `licence`, `truth`, `why` (what makes it worth measuring) |
+| `repos.json` | The repositories: `id`, `repo` (git URL), `commit` (full SHA), `licence`, `truth`, `why` (what makes it worth measuring), `overlap` (folders of this repository built from that upstream: a sample port, a pack, a proof rig) |
 | `truth/<id>.json` | Hand-labelled truth (`rewrite-anything/discover-truth@0`): stacks with folder, framework id, kind, accepted run commands, accepted auth kinds, and routes (`routesComplete: true` only when every route is listed, so recall is scored only then) |
 | `fixtures.json`, `scripted-good/`, `scripted-bad/` | The pipeline check on a committed fixture with scripted agents (no model); CI runs it in `test/discover/eval.test.ts` |
 | `results/` | Committed result files: date, agent, model, arm, every row. Never third-party code |
@@ -54,5 +54,11 @@ only has to give the agent a read-only clone at `commit` and collect `discovery.
   wrong. Read the rows, not only the mean.
 - Most repositories implement the public RealWorld spec, which models have seen. `nestjs-realworld` implements only
   four routes on purpose: reciting the spec costs precision there.
+- Eight repositories have `overlap`: this project already holds a port, pack or rig built from them, and some
+  playbook examples quote those folders. An agent with the playbooks may get hints there that a fresh repository
+  would not give. Report the rows with and without overlap separately.
+- The truth (`discover-truth@0`) is a reduced form of `discovery@0`: folder, framework id, kind, accepted run commands
+  and auth kinds, and routes, without evidence or samples. Evidence is checked on the agent's file by the validator
+  (`quote-not-found`), not compared with the truth.
 - `routesComplete: false` (Spring Boot with GraphQL, Django Ninja with a third-party auth router, Fastify autoload
   with plugin routes) scores route precision only.
