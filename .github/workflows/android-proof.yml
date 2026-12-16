@@ -250,6 +250,7 @@ jobs:
             ${{ runner.temp }}/rwa-out/structural
             ${{ runner.temp }}/rwa-out/runs
             ${{ runner.temp }}/rwa-out/ref
+            ${{ runner.temp }}/rwa-out/noise
             ${{ runner.temp }}/rwa-out/probe
           if-no-files-found: warn
           retention-days: 30

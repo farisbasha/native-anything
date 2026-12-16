@@ -153,7 +153,7 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
         </View>
         <View style={{ width: 14 }} />
         <View style={{ flex: 1, alignItems: 'flex-start' }}>
-          <Txt v="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done} numberOfLines={1}>
+          <Txt v="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done ? c.onSurface : undefined} numberOfLines={1}>
             {habit.name}
           </Txt>
           <View style={{ height: 2 }} />

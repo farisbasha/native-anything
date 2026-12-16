@@ -81,11 +81,6 @@ export function LargeAppBar({ c, top, title }: { c: Colors; top: number; title: 
   );
 }
 
-const barElevation6 = [
-  { offsetX: 0, offsetY: 3, blurRadius: 5, spreadDistance: -1, color: 'rgba(0,0,0,0.2)' },
-  { offsetX: 0, offsetY: 6, blurRadius: 10, spreadDistance: 0, color: 'rgba(0,0,0,0.14)' },
-  { offsetX: 0, offsetY: 1, blurRadius: 18, spreadDistance: 0, color: 'rgba(0,0,0,0.12)' },
-];
 
 /** FloatingActionButton.extended: 56 dp high, radius 16, 16 dp before the icon, 20 dp after the label, elevation 6. */
 export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: IconName; label: string; onPress: () => void }) {
@@ -101,7 +96,7 @@ export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: Icon
         backgroundColor: c.primaryContainer,
         flexDirection: 'row',
         alignItems: 'center',
-        boxShadow: barElevation6,
+        elevation: 6,
       }}
     >
       <Icon name={icon} color={c.onPrimaryContainer} />
@@ -122,13 +117,11 @@ export interface Destination {
 /** NavigationBar (Material 3): 68 dp plus the bottom inset, 64x32 indicator pill, label 4 dp below the icon. */
 export function NavigationBar({
   c,
-  bottomInset,
   items,
   index,
   onSelect,
 }: {
   c: Colors;
-  bottomInset: number;
   items: Destination[];
   index: number;
   onSelect: (i: number) => void;
@@ -137,7 +130,7 @@ export function NavigationBar({
   const content = 32 + 4 + labelBox;
   const top = (68 - content) / 2;
   return (
-    <View style={{ backgroundColor: c.surfaceContainer, paddingBottom: bottomInset }}>
+    <View style={{ backgroundColor: c.surfaceContainer }}>
       <View style={{ height: 68, flexDirection: 'row' }}>
         {items.map((item, i) => {
           const sel = i === index;

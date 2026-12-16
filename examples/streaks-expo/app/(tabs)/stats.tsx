@@ -33,7 +33,7 @@ export default function StatsScreen() {
             <View>
               {ranked.map((h) => (
                 <View key={h.id} accessible accessibilityLabel={`${h.name}\n${days(store.streak(h))}`} style={{ height: 56, flexDirection: 'row', alignItems: 'center' }}>
-                  <View style={{ width: 40, alignItems: 'flex-start' }}>
+                  <View style={{ width: 24, alignItems: 'flex-start' }}>
                     <Icon name={habitIconName[h.icon]} color={h.color} />
                   </View>
                   <View style={{ width: 16 }} />
