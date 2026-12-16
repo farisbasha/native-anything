@@ -14,7 +14,6 @@ to:
 driver: android
 comparator: replica
 profiles: [rn-expo, flutter]
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -35,4 +34,3 @@ commands:
     purpose: Install the Flutter APK (built in CI), capture the screen on the device and diff it against the original.
 proof:
   report: proof/proof-report.v0.json
-  reproduced_in_ci: false
