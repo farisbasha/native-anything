@@ -5,6 +5,8 @@ import SwiftUI
 /// `<Txt>`: a type style + a theme colour.
 struct Txt: View {
     @Environment(\.theme) private var theme
+    @Environment(\.lineLimit) private var lineLimit
+    @Environment(\.multilineTextAlignment) private var alignment
     let text: String
     var variant: TypeVariant = .body
     var color: Color? = nil
@@ -21,7 +23,12 @@ struct Txt: View {
     }
 
     var body: some View {
-        Text(text).variant(variant, weight: weight, kerning: kerning).foregroundStyle(color ?? theme.text)
+        // Drawn through TextKit like every RN <Text> (RNText), so light-on-dark text gets the same rendering
+        // as the original; SwiftUI's Text draws light text on dark differently.
+        RNText(
+            text: text, font: variant.uiFont(weight: weight), color: UIColor(color ?? theme.text),
+            alignment: alignment.nsAlignment, kerning: kerning ?? variant.kerning, numberOfLines: lineLimit ?? 0,
+            hug: true)
     }
 }
 
