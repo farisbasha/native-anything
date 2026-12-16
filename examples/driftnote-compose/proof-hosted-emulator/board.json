@@ -12,18 +12,18 @@
     "#FFFFFF",
     "#E2E8F0"
   ],
-  "generated": "2026-12-16 14:47",
+  "generated": "2026-12-16 20:06",
   "screens": [
     {
       "screen": "notes",
       "route": "/(tabs)",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
-      "firstInk": 91.76,
-      "ink": 91.76,
-      "content": 93.47,
-      "raw": 99.36,
-      "largestClusterPx": 35,
+      "firstInk": 99.49,
+      "ink": 99.49,
+      "content": 99.6,
+      "raw": 99.96,
+      "largestClusterPx": 0,
       "frames": {
         "rnElements": 38,
         "nativeElements": 46,
@@ -34,19 +34,19 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:45:39.188Z",
+      "at": "2026-12-16T20:04:47.028Z",
       "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
     },
     {
       "screen": "search",
       "route": "/search",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
-      "firstInk": 87.91,
-      "ink": 87.91,
-      "content": 90.62,
-      "raw": 99.15,
-      "largestClusterPx": 26,
+      "firstInk": 99.35,
+      "ink": 99.35,
+      "content": 99.48,
+      "raw": 99.96,
+      "largestClusterPx": 0,
       "frames": {
         "rnElements": 36,
         "nativeElements": 45,
@@ -57,7 +57,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:45:56.783Z",
+      "at": "2026-12-16T20:05:07.256Z",
       "note": "Search tab, empty query, two recent searches"
     },
     {
@@ -65,11 +65,11 @@
       "route": "/sync",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 98.83,
-      "ink": 98.83,
-      "content": 98.86,
-      "raw": 99.79,
-      "largestClusterPx": 29,
+      "firstInk": 99.58,
+      "ink": 99.58,
+      "content": 99.59,
+      "raw": 99.93,
+      "largestClusterPx": 0,
       "frames": {
         "rnElements": 18,
         "nativeElements": 26,
@@ -80,18 +80,18 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:46:14.245Z",
+      "at": "2026-12-16T20:05:26.748Z",
       "note": "Sync tab with 2 pending notes"
     },
     {
       "screen": "settings",
       "route": "/settings",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
-      "firstInk": 97.4,
-      "ink": 97.4,
-      "content": 97.97,
-      "raw": 99.89,
+      "firstInk": 99.29,
+      "ink": 99.29,
+      "content": 99.44,
+      "raw": 99.97,
       "largestClusterPx": 0,
       "frames": {
         "rnElements": 24,
@@ -103,42 +103,42 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:46:31.929Z",
+      "at": "2026-12-16T20:05:46.227Z",
       "note": "Settings tab (first viewport)"
     },
     {
       "screen": "editor",
       "route": "/editor?id=n1",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
-      "firstInk": 97.92,
-      "ink": 97.92,
-      "content": 98.03,
-      "raw": 99.96,
-      "largestClusterPx": 2,
+      "firstInk": 99.74,
+      "ink": 99.74,
+      "content": 99.75,
+      "raw": 100,
+      "largestClusterPx": 0,
       "frames": {
         "rnElements": 32,
-        "nativeElements": 33,
-        "matched": 31,
-        "missing": 1,
-        "withinPt": 31,
+        "nativeElements": 34,
+        "matched": 32,
+        "missing": 0,
+        "withinPt": 32,
         "textBox": 0,
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:46:49.185Z",
+      "at": "2026-12-16T20:06:05.695Z",
       "note": "Editor with the pinned seeded note"
     },
     {
       "screen": "history",
       "route": "/history?id=n1",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
-      "firstInk": 97.56,
-      "ink": 97.56,
-      "content": 97.74,
-      "raw": 99.62,
-      "largestClusterPx": 23,
+      "firstInk": 99.47,
+      "ink": 99.47,
+      "content": 99.51,
+      "raw": 99.92,
+      "largestClusterPx": 0,
       "frames": {
         "rnElements": 36,
         "nativeElements": 36,
@@ -149,19 +149,19 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:47:06.783Z",
+      "at": "2026-12-16T20:06:25.333Z",
       "note": "Version history, 3 snapshots"
     },
     {
       "screen": "trash",
       "route": "/trash",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
-      "firstInk": 89.13,
-      "ink": 89.13,
-      "content": 91.28,
-      "raw": 99.65,
-      "largestClusterPx": 25,
+      "firstInk": 97.54,
+      "ink": 97.54,
+      "content": 98.02,
+      "raw": 99.86,
+      "largestClusterPx": 0,
       "frames": {
         "rnElements": 23,
         "nativeElements": 23,
@@ -172,7 +172,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T14:47:24.051Z",
+      "at": "2026-12-16T20:06:44.439Z",
       "note": "Trash with 2 notes"
     }
   ]

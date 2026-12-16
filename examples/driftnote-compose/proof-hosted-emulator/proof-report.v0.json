@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 14:47",
+  "generated": "2026-12-16 20:06",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.1"
+    "version": "0.4.0-alpha.3"
   },
   "title": "Driftnote: React Native to Jetpack Compose",
   "mode": "app",
@@ -71,68 +71,8 @@
     ]
   },
   "noiseFloor": {
-    "status": "measured",
-    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
-    "mode": "light",
-    "runs": 3,
-    "captures": 3,
-    "pairs": 3,
-    "worstInkMatch": 100,
-    "worstClusterPx": 0,
-    "worstFrameDeltaPt": 0,
-    "unstable": [],
-    "items": [
-      {
-        "id": "notes",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "search",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "sync",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "settings",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "editor",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "history",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "trash",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      }
-    ],
-    "thresholds": {
-      "inkMatch": 98.5,
-      "framePt": 2,
-      "maxClusterPx": 150,
-      "closeInkMatch": 96.5,
-      "closeFrameShare": 0.8
-    },
-    "note": "The defaults already clear the floor; thresholds unchanged."
+    "status": "not-measured",
+    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`)."
   },
   "comparator": {
     "id": "replica",
@@ -153,14 +93,14 @@
   "results": [
     {
       "id": "notes",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 91.76,
-        "firstInkMatch": 91.76,
-        "contentMatch": 93.47,
-        "rawMatch": 99.36,
-        "largestClusterPx": 35,
+        "inkMatch": 99.49,
+        "firstInkMatch": 99.49,
+        "contentMatch": 99.6,
+        "rawMatch": 99.96,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 38,
           "nativeElements": 46,
@@ -171,18 +111,18 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:45:39.188Z"
+      "at": "2026-12-16T20:04:47.028Z"
     },
     {
       "id": "search",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 87.91,
-        "firstInkMatch": 87.91,
-        "contentMatch": 90.62,
-        "rawMatch": 99.15,
-        "largestClusterPx": 26,
+        "inkMatch": 99.35,
+        "firstInkMatch": 99.35,
+        "contentMatch": 99.48,
+        "rawMatch": 99.96,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 36,
           "nativeElements": 45,
@@ -193,18 +133,18 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:45:56.783Z"
+      "at": "2026-12-16T20:05:07.256Z"
     },
     {
       "id": "sync",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 98.83,
-        "firstInkMatch": 98.83,
-        "contentMatch": 98.86,
-        "rawMatch": 99.79,
-        "largestClusterPx": 29,
+        "inkMatch": 99.58,
+        "firstInkMatch": 99.58,
+        "contentMatch": 99.59,
+        "rawMatch": 99.93,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 18,
           "nativeElements": 26,
@@ -215,17 +155,17 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:46:14.245Z"
+      "at": "2026-12-16T20:05:26.748Z"
     },
     {
       "id": "settings",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 97.4,
-        "firstInkMatch": 97.4,
-        "contentMatch": 97.97,
-        "rawMatch": 99.89,
+        "inkMatch": 99.29,
+        "firstInkMatch": 99.29,
+        "contentMatch": 99.44,
+        "rawMatch": 99.97,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 24,
@@ -237,40 +177,40 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:46:31.929Z"
+      "at": "2026-12-16T20:05:46.227Z"
     },
     {
       "id": "editor",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 97.92,
-        "firstInkMatch": 97.92,
-        "contentMatch": 98.03,
-        "rawMatch": 99.96,
-        "largestClusterPx": 2,
+        "inkMatch": 99.74,
+        "firstInkMatch": 99.74,
+        "contentMatch": 99.75,
+        "rawMatch": 100,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 32,
-          "nativeElements": 33,
-          "matched": 31,
-          "missing": 1,
-          "withinPt": 31,
+          "nativeElements": 34,
+          "matched": 32,
+          "missing": 0,
+          "withinPt": 32,
           "textBox": 0,
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:46:49.185Z"
+      "at": "2026-12-16T20:06:05.695Z"
     },
     {
       "id": "history",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 97.56,
-        "firstInkMatch": 97.56,
-        "contentMatch": 97.74,
-        "rawMatch": 99.62,
-        "largestClusterPx": 23,
+        "inkMatch": 99.47,
+        "firstInkMatch": 99.47,
+        "contentMatch": 99.51,
+        "rawMatch": 99.92,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 36,
           "nativeElements": 36,
@@ -281,18 +221,18 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:47:06.783Z"
+      "at": "2026-12-16T20:06:25.333Z"
     },
     {
       "id": "trash",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 89.13,
-        "firstInkMatch": 89.13,
-        "contentMatch": 91.28,
-        "rawMatch": 99.65,
-        "largestClusterPx": 25,
+        "inkMatch": 97.54,
+        "firstInkMatch": 97.54,
+        "contentMatch": 98.02,
+        "rawMatch": 99.86,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 23,
           "nativeElements": 23,
@@ -303,15 +243,15 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T14:47:24.051Z"
+      "at": "2026-12-16T20:06:44.439Z"
     }
   ],
   "summary": {
     "total": 7,
-    "pass": 1,
+    "pass": 6,
     "candidate": 0,
-    "close": 3,
-    "fail": 3,
+    "close": 1,
+    "fail": 0,
     "verdict": "fail"
   },
   "waivers": [
