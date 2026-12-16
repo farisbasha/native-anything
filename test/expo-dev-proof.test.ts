@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -84,5 +85,21 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
 
   it('at least one sample is registered', () => {
     assert.ok(samples.length >= 1);
+  });
+
+  it('reads an object of ci.json as JSON (fieldNames is parsed again by the capture script)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-ci-'));
+    const cfg = path.join(dir, 'ci.json');
+    fs.writeFileSync(
+      cfg,
+      JSON.stringify({ port: 'p', fieldNames: { "input[placeholder='a b']": 'Name *' } }),
+    );
+    const script = fs.readFileSync(path.join(repo, 'scripts/expo-dev-proof.sh'), 'utf8');
+    const fn = /^cfg\(\) .*$/m.exec(script)?.[0];
+    const value = (key: string) =>
+      execFileSync('bash', ['-c', `${fn}\nCFG="$1"; cfg "$2"`, 'x', cfg, key], { encoding: 'utf8' }).trim();
+    assert.deepEqual(JSON.parse(value('fieldNames')), { "input[placeholder='a b']": 'Name *' });
+    assert.equal(value('port'), 'p');
+    assert.equal(value('nothing.here'), '');
   });
 });

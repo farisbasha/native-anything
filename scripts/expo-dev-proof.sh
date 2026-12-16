@@ -14,7 +14,7 @@ ROOT="${RWA_ROOT:-$PWD}"; OUT="${OUT:-${RUNNER_TEMP:-/tmp}/expo-dev-proof}"; mkd
 RWA="node $ROOT/dist/src/cli.js"
 case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
 [ -f "$CFG" ] || { echo "sample file not found: $CFG"; exit 1; }
-cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v??"")' "$CFG" "$1"; }
+cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v&&typeof v==="object"?JSON.stringify(v):v??"")' "$CFG" "$1"; }
 PORT_DIR="$ROOT/$(cfg port)"; FLOW="$ROOT/$(cfg flow)"
 
 # Android draws sans-serif and system-ui in Roboto; a Linux runner would draw the web original in DejaVu or Noto, which are 10-20% wider,
