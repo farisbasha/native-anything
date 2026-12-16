@@ -1,0 +1,38 @@
+name: New adapter (driver, profile, comparator, API adapter)
+description: Propose code for a new platform, framework, comparator or API corpus, database or sink adapter
+labels: ["type:feature", "status:needs-triage"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind
+      options:
+        - Driver (a platform)
+        - Profile (a framework)
+        - Comparator
+        - API corpus importer
+        - API database adapter
+        - API sink
+        - Benchmark task
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: What it is for
+      placeholder: Flutter on iOS, MySQL, gRPC corpus
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: How would we know it works
+      description: "The fixture or reference you will test against, and what pass means. Code adapters need a test a maintainer can run in one command."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and who maintains it
+    validations:
+      required: true

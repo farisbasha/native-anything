@@ -1,0 +1,26 @@
+FAIL detail  coverage 100%  matched 7/7  worst: position 1.4 dp, text size 2%, colour dE 0
+     role: "Edit" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Back" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL edit  coverage 100%  matched 12/12  worst: position 1.4 dp, text size 2%, colour dE 0
+     role: "Cancel" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL list  coverage 100%  matched 12/12  worst: position 1.8 dp, text size 2%, colour dE 0
+     role: "Create Note" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+     role: "Groceries" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL list-empty  coverage 100%  matched 11/11  worst: position 1.8 dp, text size 2%, colour dE 0
+     role: "Create Note" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL new  coverage 100%  matched 12/12  worst: position 1.4 dp, text size 1%, colour dE 0
+     role: "Cancel" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL new-filled  coverage 100%  matched 12/12  worst: position 1.4 dp, text size 1%, colour dE 0
+     role: "Cancel" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+FAIL tags-modal  coverage 100%  matched 13/13  worst: position 7.9 dp, text size 3%, colour dE 0
+     role: "Create Note" is a link in the original and a button in the port
+       fix: Match the semantic role (link) of the original.
+7 of 7 states fail

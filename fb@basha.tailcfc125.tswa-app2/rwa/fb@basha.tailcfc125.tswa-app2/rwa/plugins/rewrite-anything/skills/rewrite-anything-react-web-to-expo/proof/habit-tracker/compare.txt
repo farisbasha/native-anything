@@ -1,0 +1,31 @@
+PASS dashboard  coverage 100%  matched 30/30  worst: position 3.4 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+PASS habit-detail  coverage 100%  matched 48/48  worst: position 3.6 dp, text size 8%, colour dE 4
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (5 pairs)
+FAIL new-habit  coverage 100%  matched 42/42  worst: position 3.4 dp, text size 1800%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     size: "15 minutes of Spanish practice on Duo..." is 307x20 dp, original 302x1 dp (+2% wide, +1800% tall)
+       fix: Different line count or line height: check numberOfLines, width of the container and lineHeight.
+FAIL rewards  coverage 88%  matched 22/25  worst: position 1.7 dp, text size 4%, colour dE 32
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     missing: text "11 days" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=360 (check it is not clipped, hidden or split differently).
+     missing: text "Gold" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=409 (check it is not clipped, hidden or split differently).
+     missing: text "Bronze · 0 d Silver · 7 d Gold · 21 d..." is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=440 (check it is not clipped, hidden or split differently).
+     extra: text "Bronze · 0d Silver · 7d" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Gold · 21d Platinum · 50d" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     text: text differs: original "Best streak:", port "Best streak: 11 days"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     color: "Best streak:" text colour #6b7280 vs #1f2937 in the original (dE 32)
+       fix: Use color: '#1f2937'.
+     text: text differs: original "10 more day s of streak to reach", port "10 more days of streak to reach Gold"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     color: "10 more day s of streak to reach" text colour #6b7280 vs #374151 in the original (dE 21)
+       fix: Use color: '#374151'.
+PASS stats  coverage 100%  matched 19/19  worst: position 2.2 dp, text size 3%, colour dE 0
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+2 of 5 states fail

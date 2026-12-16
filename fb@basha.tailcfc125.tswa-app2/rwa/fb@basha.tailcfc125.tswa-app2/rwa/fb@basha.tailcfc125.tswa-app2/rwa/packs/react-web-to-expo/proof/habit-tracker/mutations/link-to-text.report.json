@@ -1,0 +1,79 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "fail",
+      "coverage": 0.9666666666666667,
+      "counts": {
+        "ref": 30,
+        "cand": 30,
+        "matched": 29,
+        "missing": 1,
+        "extra": 1
+      },
+      "worst": {
+        "position": 3.400825988567182,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 0.66733391754945,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "link \"Stats\" is in the original but not in the port",
+          "hint": "Add a pressable with accessibilityLabel/text \"Stats\" at about y=12.",
+          "ref": {
+            "id": "n7",
+            "role": "link",
+            "label": "Stats",
+            "rect": {
+              "x": 191.265625,
+              "y": 12,
+              "w": 56.5625,
+              "h": 36
+            }
+          }
+        },
+        {
+          "kind": "extra",
+          "severity": "error",
+          "message": "text \"Stats\" is in the port but not in the original",
+          "hint": "Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).",
+          "cand": {
+            "id": "n3",
+            "role": "text",
+            "label": "Stats",
+            "rect": {
+              "x": 201.24444444444444,
+              "y": 19.911111111111115,
+              "w": 33.422222222222224,
+              "h": 20.266666666666666
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 3,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

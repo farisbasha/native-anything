@@ -1,0 +1,198 @@
+import SwiftUI
+import UIKit
+
+// Layout helpers that reproduce how React Native lays out text and boxes on iOS.
+// From native-anything (skills/native-anything/snippets/RNLayout.swift). MIT.
+
+/// Yoga rounds layout to the pixel grid (1/3 pt on 3x screens).
+func rnRound(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale).rounded() / scale }
+/// RN measures text and rounds the size up to the pixel grid.
+func rnCeil(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale - 0.001).rounded(.up) / scale }
+
+/// Text drawn the way React Native draws `<Text>` on iOS: through TextKit, not `UILabel`.
+/// RN's `RCTParagraphComponentView.drawRect` calls `RCTTextLayoutManager drawAttributedString`, which builds an
+/// `NSTextStorage` + `NSLayoutManager` (`usesFontLeading = NO`) + `NSTextContainer` (`lineFragmentPadding = 0`,
+/// `maximumNumberOfLines`, clipping unless lines are limited), applies the baseline offset and calls
+/// `drawBackgroundForGlyphRange` / `drawGlyphsForGlyphRange` at the frame origin. Emoji go through the same path.
+/// `RNTextView` does exactly that; `RNText` is the SwiftUI wrapper. Wrapping uses `lineBreakStrategy = []` (RN sets no
+/// orphan avoidance), the line height model is RN's (min = max line height, baseline lifted by
+/// (lineHeight - font.lineHeight) / 2) and the measured size is rounded up to the pixel grid. The width is the
+/// measured width: the parent (frame or stack) snaps the final position to the pixel grid.
+final class RNTextView: UIView {
+    var attributed = NSAttributedString()
+    var numberOfLines = 0 { didSet { setNeedsDisplay() } }
+    var text = "" { didSet { accessibilityLabel = text } }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = .clear
+        contentMode = .redraw
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// RCTTextLayoutManager _textStorageAndLayoutManagerWithAttributesString:paragraphAttributes:size:
+    static func layout(_ a: NSAttributedString, size: CGSize, lines: Int) -> (NSTextStorage, NSLayoutManager, NSTextContainer) {
+        let container = NSTextContainer(size: size)
+        container.lineFragmentPadding = 0
+        container.lineBreakMode = lines > 0 ? .byTruncatingTail : .byClipping
+        container.maximumNumberOfLines = lines
+        let manager = NSLayoutManager()
+        manager.usesFontLeading = false
+        manager.addTextContainer(container)
+        let storage = NSTextStorage(attributedString: a)
+        storage.addLayoutManager(manager)
+        return (storage, manager, container)
+    }
+
+    override func draw(_ rect: CGRect) {
+        // The layout manager only holds its text storage weakly: keep the storage alive while drawing.
+        let (storage, manager, container) = RNTextView.layout(attributed, size: bounds.size, lines: numberOfLines)
+        withExtendedLifetime(storage) {
+            let range = manager.glyphRange(for: container)
+            manager.drawBackground(forGlyphRange: range, at: .zero)
+            manager.drawGlyphs(forGlyphRange: range, at: .zero)
+        }
+    }
+
+    /// RCTTextLayoutManager measureAttributedString: used rect of the laid-out text, ceiled to the pixel grid.
+    func measure(width: CGFloat?) -> CGSize {
+        let w = width ?? .greatestFiniteMagnitude
+        let (storage, manager, container) = RNTextView.layout(attributed, size: CGSize(width: w, height: .greatestFiniteMagnitude), lines: numberOfLines)
+        let used = withExtendedLifetime(storage) { () -> CGRect in
+            manager.ensureLayout(for: container)
+            return manager.usedRect(for: container)
+        }
+        return CGSize(width: rnCeil(used.width), height: rnCeil(used.height))
+    }
+}
+
+struct RNText: UIViewRepresentable {
+    let text: String
+    let font: UIFont
+    let color: UIColor
+    var alignment: NSTextAlignment = .natural
+    var lineHeight: CGFloat? = nil
+    var kerning: CGFloat = 0
+    var numberOfLines = 0
+    /// RN text boxes are as wide as their widest line: report that instead of the whole proposed width.
+    var shrinkToFit = false
+
+    func makeUIView(context: Context) -> RNTextView {
+        let v = RNTextView()
+        v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return v
+    }
+
+    func updateUIView(_ v: RNTextView, context: Context) {
+        v.numberOfLines = numberOfLines
+        v.attributed = attributed
+        v.text = text
+        v.setNeedsDisplay()
+    }
+
+    var attributed: NSAttributedString {
+        let p = NSMutableParagraphStyle()
+        p.alignment = alignment
+        p.lineBreakStrategy = []
+        var attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: p]
+        if kerning != 0 { attrs[.kern] = kerning }
+        if let lh = lineHeight {
+            p.minimumLineHeight = lh
+            p.maximumLineHeight = lh
+            if lh >= font.lineHeight { attrs[.baselineOffset] = (lh - font.lineHeight) / 2 }
+        }
+        return NSAttributedString(string: text, attributes: attrs)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: RNTextView, context: Context) -> CGSize? {
+        uiView.attributed = attributed
+        uiView.numberOfLines = numberOfLines
+        let s = uiView.measure(width: proposal.width)
+        return CGSize(width: shrinkToFit ? min(s.width, proposal.width ?? s.width) : (proposal.width ?? s.width), height: s.height)
+    }
+}
+
+extension View {
+    /// RN draws a 22 pt emoji centred in a 44 pt circle 1/3 pt (one pixel) further left and 1/3 pt higher than
+    /// SwiftUI does, even with `RNText` drawing through the same TextKit path. Calibrated, not derived: on the hosted
+    /// iOS 26.5 runner every one of the 12 emoji in the icon grid matched exactly after shifting the native one
+    /// 1 px up (and the 1 px left found earlier). The likely cause is pixel snapping of the centred frame
+    /// (Yoga rounds the origin, SwiftUI the other way on an exact half pixel). Not needed for the 23 pt bubble emoji.
+    /// Check with `rwa parity` before reusing it at other sizes.
+    func rnEmojiOffset() -> some View {
+        offset(x: -1.0 / 3, y: -1.0 / 3)
+    }
+
+    /// RN `alignItems: 'stretch'` (the default): the child takes the full cross-axis width.
+    func rnStretch(_ alignment: Alignment = .leading) -> some View {
+        frame(maxWidth: .infinity, alignment: alignment)
+    }
+}
+
+/// RN `<Switch>` on iOS. Both sides draw a UISwitch (63 x 28 on iOS 26), but RN gives it a
+/// (width + 2) x height box and SwiftUI's Toggle draws 2 pt past its trailing edge and 10/3 pt
+/// lower. Calibrated against RN 0.88 on iOS 26.4 (examples/streakly-swiftui settings screen).
+struct RNSwitch: View {
+    @Binding var isOn: Bool
+    var tint: Color
+    var body: some View {
+        Toggle("", isOn: $isOn)
+            .labelsHidden()
+            .tint(tint)
+            .offset(x: -2, y: -10.0 / 3)
+    }
+}
+
+/// RN `<TextInput>` (single line) on iOS: a UITextField whose padding is a text inset, so the
+/// field's own frame (what VoiceOver and the element-frame check see) is the whole padded box.
+/// SwiftUI's TextField with `.padding()` reports only the inner text box.
+struct RNTextInput: UIViewRepresentable {
+    @Binding var text: String
+    var placeholder: String
+    var font: UIFont
+    var color: UIColor
+    var placeholderColor: UIColor
+    var horizontalPadding: CGFloat
+    var maxLength: Int? = nil
+
+    final class Field: UITextField {
+        var inset: CGFloat = 0
+        override func textRect(forBounds b: CGRect) -> CGRect { b.insetBy(dx: inset, dy: 0) }
+        override func editingRect(forBounds b: CGRect) -> CGRect { b.insetBy(dx: inset, dy: 0) }
+        override func placeholderRect(forBounds b: CGRect) -> CGRect { b.insetBy(dx: inset, dy: 0) }
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: RNTextInput
+        init(_ p: RNTextInput) { parent = p }
+        @objc func changed(_ f: UITextField) {
+            var t = f.text ?? ""
+            if let m = parent.maxLength, t.count > m { t = String(t.prefix(m)); f.text = t }
+            parent.text = t
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> Field {
+        let f = Field()
+        f.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
+        f.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        f.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return f
+    }
+
+    func updateUIView(_ f: Field, context: Context) {
+        context.coordinator.parent = self
+        if f.text != text { f.text = text }
+        f.font = font
+        f.textColor = color
+        f.inset = horizontalPadding
+        f.attributedPlaceholder = NSAttributedString(
+            string: placeholder, attributes: [.foregroundColor: placeholderColor, .font: font])
+    }
+}

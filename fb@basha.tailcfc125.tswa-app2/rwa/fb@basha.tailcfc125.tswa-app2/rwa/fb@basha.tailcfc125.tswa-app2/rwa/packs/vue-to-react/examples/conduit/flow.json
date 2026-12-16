@@ -1,0 +1,43 @@
+{
+  "start": "/#/",
+  "states": [
+    { "name": "home", "note": "global feed, page 1 of 50, popular tags" },
+    { "name": "home-tag", "actions": [{ "tap": "dragons" }], "note": "tag feed after tapping a popular tag" },
+    { "name": "article", "start": "/#/article/sample-article", "note": "article detail with markdown body, tags, comments, signed-out comment prompt" },
+    { "name": "profile", "start": "/#/profile/plumrx", "note": "author profile with their articles" },
+    { "name": "profile-favorites", "start": "/#/profile/plumrx/favorites" },
+    { "name": "login", "start": "/#/login" },
+    { "name": "register", "start": "/#/register" },
+    { "name": "not-found", "start": "/#/no/such/page" },
+    {
+      "name": "home-signed-in",
+      "start": "/#/login",
+      "actions": [
+        { "type": { "selector": "input[aria-label=Email]", "text": "plumrx@example.com" } },
+        { "type": { "selector": "input[aria-label=Password]", "text": "secret-password" } },
+        { "tap": "Sign in", "nth": 1 }
+      ],
+      "note": "login form submitted, lands on the home page with the Your Feed tab and the signed-in navigation"
+    },
+    {
+      "name": "settings",
+      "start": "/#/login",
+      "actions": [
+        { "type": { "selector": "input[aria-label=Email]", "text": "plumrx@example.com" } },
+        { "type": { "selector": "input[aria-label=Password]", "text": "secret-password" } },
+        { "tap": "Sign in", "nth": 1 },
+        { "tap": "Settings" }
+      ]
+    },
+    {
+      "name": "editor",
+      "start": "/#/login",
+      "actions": [
+        { "type": { "selector": "input[aria-label=Email]", "text": "plumrx@example.com" } },
+        { "type": { "selector": "input[aria-label=Password]", "text": "secret-password" } },
+        { "tap": "Sign in", "nth": 1 },
+        { "tap": "New Post" }
+      ]
+    }
+  ]
+}

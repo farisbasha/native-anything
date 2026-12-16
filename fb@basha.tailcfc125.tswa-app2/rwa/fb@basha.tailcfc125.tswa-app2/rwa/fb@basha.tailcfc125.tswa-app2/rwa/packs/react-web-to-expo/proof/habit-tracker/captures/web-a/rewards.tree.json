@@ -1,0 +1,3557 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 3720
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 3720
+      },
+      "id": "n1",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 61
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "link",
+      "name": "✅",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 16,
+        "w": 24.96875,
+        "h": 28
+      },
+      "id": "n3",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "✅",
+      "rect": {
+        "x": 16,
+        "y": 16,
+        "w": 24.96875,
+        "h": 28
+      },
+      "id": "n4",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 20,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 95.515625,
+        "y": 12,
+        "w": 272.484375,
+        "h": 36
+      },
+      "id": "n5",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "Dashboard",
+      "text": "Dashboard",
+      "rect": {
+        "x": 95.515625,
+        "y": 12,
+        "w": 91.75,
+        "h": 36
+      },
+      "id": "n6",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Stats",
+      "text": "Stats",
+      "rect": {
+        "x": 191.265625,
+        "y": 12,
+        "w": 56.5625,
+        "h": 36
+      },
+      "id": "n7",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 251.828125,
+        "y": 12,
+        "w": 78.171875,
+        "h": 36
+      },
+      "id": "n8",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#4338ca",
+        "bg": "#eef2ff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "Switch to dark mode",
+      "text": "",
+      "rect": {
+        "x": 334,
+        "y": 13,
+        "w": 34,
+        "h": 34
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 342,
+        "y": 21,
+        "w": 18,
+        "h": 18
+      },
+      "id": "n10",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 61,
+        "w": 384,
+        "h": 3659
+      },
+      "id": "n11",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "heading",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 16,
+        "y": 85,
+        "w": 352,
+        "h": 32
+      },
+      "id": "n12",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Earn Consistency Coins from check-ins. Higher streaks unlock better brand coupons.",
+      "rect": {
+        "x": 16,
+        "y": 117,
+        "w": 352,
+        "h": 40
+      },
+      "id": "n13",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 169,
+        "w": 98.328125,
+        "h": 70
+      },
+      "id": "n14",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Balance",
+      "rect": {
+        "x": 33,
+        "y": 182,
+        "w": 64.328125,
+        "h": 16
+      },
+      "id": "n15",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "3,613",
+      "rect": {
+        "x": 33,
+        "y": 198,
+        "w": 64.328125,
+        "h": 24
+      },
+      "id": "n16",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 201,
+        "w": 18,
+        "h": 18
+      },
+      "id": "n17",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Demo feature — brands and codes are fictional. Real partner coupons need a backend and brand deals.",
+      "rect": {
+        "x": 16,
+        "y": 263,
+        "w": 352,
+        "h": 50
+      },
+      "id": "n18",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#92400e",
+        "bg": "#fffbeb",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 337,
+        "w": 352,
+        "h": 140
+      },
+      "id": "n19",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Your tier",
+      "rect": {
+        "x": 37,
+        "y": 358,
+        "w": 52.046875,
+        "h": 20
+      },
+      "id": "n20",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Silver",
+      "rect": {
+        "x": 97.046875,
+        "y": 358,
+        "w": 50.28125,
+        "h": 20
+      },
+      "id": "n21",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1e293b",
+        "bg": "#e2e8f0",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Best streak:",
+      "rect": {
+        "x": 221.078125,
+        "y": 358,
+        "w": 125.921875,
+        "h": 20
+      },
+      "id": "n22",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "11 days",
+      "rect": {
+        "x": 297.921875,
+        "y": 360,
+        "w": 49.078125,
+        "h": 16
+      },
+      "id": "n23",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "10 more day s of streak to reach",
+      "rect": {
+        "x": 37,
+        "y": 408,
+        "w": 310,
+        "h": 16
+      },
+      "id": "n24",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Gold",
+      "rect": {
+        "x": 208.578125,
+        "y": 409,
+        "w": 24.890625,
+        "h": 14
+      },
+      "id": "n25",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Bronze · 0 d",
+      "rect": {
+        "x": 37,
+        "y": 440,
+        "w": 59.75,
+        "h": 16
+      },
+      "id": "n26",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Silver · 7 d",
+      "rect": {
+        "x": 112.75,
+        "y": 440,
+        "w": 51.765625,
+        "h": 16
+      },
+      "id": "n27",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Gold · 21 d",
+      "rect": {
+        "x": 180.515625,
+        "y": 440,
+        "w": 54.078125,
+        "h": 16
+      },
+      "id": "n28",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Platinum · 50 d",
+      "rect": {
+        "x": 250.59375,
+        "y": 440,
+        "w": 77,
+        "h": 16
+      },
+      "id": "n29",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 501,
+        "w": 352,
+        "h": 118
+      },
+      "id": "n30",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Coins earned",
+      "rect": {
+        "x": 37,
+        "y": 522,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n31",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "3,613",
+      "rect": {
+        "x": 37,
+        "y": 546,
+        "w": 310,
+        "h": 32
+      },
+      "id": "n32",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 552,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n33",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "+ 5 per check-in, plus streak & milestone bonuses",
+      "rect": {
+        "x": 37,
+        "y": 582,
+        "w": 310,
+        "h": 16
+      },
+      "id": "n34",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 635,
+        "w": 352,
+        "h": 118
+      },
+      "id": "n35",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Coins spent",
+      "rect": {
+        "x": 37,
+        "y": 656,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n36",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "0",
+      "rect": {
+        "x": 37,
+        "y": 680,
+        "w": 310,
+        "h": 32
+      },
+      "id": "n37",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "0 coupon s claimed",
+      "rect": {
+        "x": 37,
+        "y": 716,
+        "w": 310,
+        "h": 16
+      },
+      "id": "n38",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 769,
+        "w": 352,
+        "h": 98
+      },
+      "id": "n39",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Available",
+      "rect": {
+        "x": 37,
+        "y": 790,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n40",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "3,613",
+      "rect": {
+        "x": 37,
+        "y": 814,
+        "w": 310,
+        "h": 32
+      },
+      "id": "n41",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "heading",
+      "name": "Coupon store",
+      "text": "Coupon store",
+      "rect": {
+        "x": 16,
+        "y": 891,
+        "w": 352,
+        "h": 20
+      },
+      "id": "n42",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h2"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 923,
+        "w": 352,
+        "h": 243
+      },
+      "id": "n43",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "InkWell",
+      "rect": {
+        "x": 37,
+        "y": 944,
+        "w": 54.109375,
+        "h": 20
+      },
+      "id": "n44",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Stationery",
+      "rect": {
+        "x": 37,
+        "y": 964,
+        "w": 54.109375,
+        "h": 16
+      },
+      "id": "n45",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Bronze",
+      "rect": {
+        "x": 289.296875,
+        "y": 944,
+        "w": 57.703125,
+        "h": 20
+      },
+      "id": "n46",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#92400e",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "15% off notebooks & pens",
+      "rect": {
+        "x": 37,
+        "y": 992,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n47",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Stock up on your journaling supplies.",
+      "rect": {
+        "x": 37,
+        "y": 1020,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n48",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "150",
+      "rect": {
+        "x": 37,
+        "y": 1056,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n49",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1058,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n50",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1092,
+        "w": 310,
+        "h": 53
+      },
+      "id": "n51",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Claim",
+      "text": "Claim",
+      "rect": {
+        "x": 37,
+        "y": 1109,
+        "w": 310,
+        "h": 36
+      },
+      "id": "n52",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1182,
+        "w": 352,
+        "h": 263
+      },
+      "id": "n53",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Brew & Bean",
+      "rect": {
+        "x": 37,
+        "y": 1203,
+        "w": 79.484375,
+        "h": 20
+      },
+      "id": "n54",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Food & Drink",
+      "rect": {
+        "x": 37,
+        "y": 1223,
+        "w": 79.484375,
+        "h": 16
+      },
+      "id": "n55",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Bronze",
+      "rect": {
+        "x": 289.296875,
+        "y": 1203,
+        "w": 57.703125,
+        "h": 20
+      },
+      "id": "n56",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#92400e",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "10% off any order",
+      "rect": {
+        "x": 37,
+        "y": 1251,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n57",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Valid on coffee, beans, and merch at brewandbean.example.",
+      "rect": {
+        "x": 37,
+        "y": 1279,
+        "w": 310,
+        "h": 40
+      },
+      "id": "n58",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "200",
+      "rect": {
+        "x": 37,
+        "y": 1335,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n59",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1337,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n60",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1371,
+        "w": 310,
+        "h": 53
+      },
+      "id": "n61",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Claim",
+      "text": "Claim",
+      "rect": {
+        "x": 37,
+        "y": 1388,
+        "w": 310,
+        "h": 36
+      },
+      "id": "n62",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1461,
+        "w": 352,
+        "h": 243
+      },
+      "id": "n63",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "PagePress",
+      "rect": {
+        "x": 37,
+        "y": 1482,
+        "w": 67.75,
+        "h": 20
+      },
+      "id": "n64",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Books",
+      "rect": {
+        "x": 37,
+        "y": 1502,
+        "w": 67.75,
+        "h": 16
+      },
+      "id": "n65",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Bronze",
+      "rect": {
+        "x": 289.296875,
+        "y": 1482,
+        "w": 57.703125,
+        "h": 20
+      },
+      "id": "n66",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#92400e",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "₹50 off orders over ₹499",
+      "rect": {
+        "x": 37,
+        "y": 1530,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n67",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Any title, any genre.",
+      "rect": {
+        "x": 37,
+        "y": 1558,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n68",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "250",
+      "rect": {
+        "x": 37,
+        "y": 1594,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n69",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1596,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n70",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1630,
+        "w": 310,
+        "h": 53
+      },
+      "id": "n71",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Claim",
+      "text": "Claim",
+      "rect": {
+        "x": 37,
+        "y": 1647,
+        "w": 310,
+        "h": 36
+      },
+      "id": "n72",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1720,
+        "w": 352,
+        "h": 243
+      },
+      "id": "n73",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "GreenCrate",
+      "rect": {
+        "x": 37,
+        "y": 1741,
+        "w": 71.0625,
+        "h": 20
+      },
+      "id": "n74",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Groceries",
+      "rect": {
+        "x": 37,
+        "y": 1761,
+        "w": 71.0625,
+        "h": 16
+      },
+      "id": "n75",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Silver",
+      "rect": {
+        "x": 296.71875,
+        "y": 1741,
+        "w": 50.28125,
+        "h": 20
+      },
+      "id": "n76",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#1e293b",
+        "bg": "#e2e8f0",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Free delivery for a month",
+      "rect": {
+        "x": 37,
+        "y": 1789,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n77",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Unlimited grocery deliveries, no minimum.",
+      "rect": {
+        "x": 37,
+        "y": 1817,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n78",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "450",
+      "rect": {
+        "x": 37,
+        "y": 1853,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n79",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1855,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n80",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 1889,
+        "w": 310,
+        "h": 53
+      },
+      "id": "n81",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Claim",
+      "text": "Claim",
+      "rect": {
+        "x": 37,
+        "y": 1906,
+        "w": 310,
+        "h": 36
+      },
+      "id": "n82",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1979,
+        "w": 352,
+        "h": 243
+      },
+      "id": "n83",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "FitFuel",
+      "rect": {
+        "x": 37,
+        "y": 2000,
+        "w": 46.40625,
+        "h": 20
+      },
+      "id": "n84",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Nutrition",
+      "rect": {
+        "x": 37,
+        "y": 2020,
+        "w": 46.40625,
+        "h": 16
+      },
+      "id": "n85",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Silver",
+      "rect": {
+        "x": 296.71875,
+        "y": 2000,
+        "w": 50.28125,
+        "h": 20
+      },
+      "id": "n86",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#1e293b",
+        "bg": "#e2e8f0",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "20% off protein & supplements",
+      "rect": {
+        "x": 37,
+        "y": 2048,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n87",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "For habits that build on the ones you already kept.",
+      "rect": {
+        "x": 37,
+        "y": 2076,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n88",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "600",
+      "rect": {
+        "x": 37,
+        "y": 2112,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n89",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2114,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n90",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2148,
+        "w": 310,
+        "h": 53
+      },
+      "id": "n91",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Claim",
+      "text": "Claim",
+      "rect": {
+        "x": 37,
+        "y": 2165,
+        "w": 310,
+        "h": 36
+      },
+      "id": "n92",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2238,
+        "w": 352,
+        "h": 243
+      },
+      "id": "n93",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "GlowLab",
+      "rect": {
+        "x": 37,
+        "y": 2259,
+        "w": 54.40625,
+        "h": 20
+      },
+      "id": "n94",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Skincare",
+      "rect": {
+        "x": 37,
+        "y": 2279,
+        "w": 54.40625,
+        "h": 16
+      },
+      "id": "n95",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Silver",
+      "rect": {
+        "x": 296.71875,
+        "y": 2259,
+        "w": 50.28125,
+        "h": 20
+      },
+      "id": "n96",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#1e293b",
+        "bg": "#e2e8f0",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "15% off sitewide",
+      "rect": {
+        "x": 37,
+        "y": 2307,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n97",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "A small reward for a three-week run.",
+      "rect": {
+        "x": 37,
+        "y": 2335,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n98",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "700",
+      "rect": {
+        "x": 37,
+        "y": 2371,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n99",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2373,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n100",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2407,
+        "w": 310,
+        "h": 53
+      },
+      "id": "n101",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Claim",
+      "text": "Claim",
+      "rect": {
+        "x": 37,
+        "y": 2424,
+        "w": 310,
+        "h": 36
+      },
+      "id": "n102",
+      "depth": 9,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2497,
+        "w": 352,
+        "h": 227
+      },
+      "id": "n103",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Zenith Wear",
+      "rect": {
+        "x": 37,
+        "y": 2518,
+        "w": 75.484375,
+        "h": 20
+      },
+      "id": "n104",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Apparel",
+      "rect": {
+        "x": 37,
+        "y": 2538,
+        "w": 75.484375,
+        "h": 16
+      },
+      "id": "n105",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Gold",
+      "rect": {
+        "x": 302.15625,
+        "y": 2518,
+        "w": 44.84375,
+        "h": 20
+      },
+      "id": "n106",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#854d0e",
+        "bg": "#fef9c3",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "25% off one item",
+      "rect": {
+        "x": 37,
+        "y": 2566,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n107",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Premium basics and activewear.",
+      "rect": {
+        "x": 37,
+        "y": 2594,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n108",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1,500",
+      "rect": {
+        "x": 37,
+        "y": 2630,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n109",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2632,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n110",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2666,
+        "w": 310,
+        "h": 37
+      },
+      "id": "n111",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔒 Reach a 21 -day streak ( Gold )",
+      "rect": {
+        "x": 37,
+        "y": 2683,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n112",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2740,
+        "w": 352,
+        "h": 227
+      },
+      "id": "n113",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "SoundWave",
+      "rect": {
+        "x": 37,
+        "y": 2761,
+        "w": 73.9375,
+        "h": 20
+      },
+      "id": "n114",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Audio",
+      "rect": {
+        "x": 37,
+        "y": 2781,
+        "w": 73.9375,
+        "h": 16
+      },
+      "id": "n115",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Gold",
+      "rect": {
+        "x": 302.15625,
+        "y": 2761,
+        "w": 44.84375,
+        "h": 20
+      },
+      "id": "n116",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#854d0e",
+        "bg": "#fef9c3",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "₹500 off headphones",
+      "rect": {
+        "x": 37,
+        "y": 2809,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n117",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "On any pair over ₹2,999.",
+      "rect": {
+        "x": 37,
+        "y": 2837,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n118",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1,800",
+      "rect": {
+        "x": 37,
+        "y": 2873,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n119",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2875,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n120",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 2909,
+        "w": 310,
+        "h": 37
+      },
+      "id": "n121",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔒 Reach a 21 -day streak ( Gold )",
+      "rect": {
+        "x": 37,
+        "y": 2926,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n122",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2983,
+        "w": 352,
+        "h": 227
+      },
+      "id": "n123",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "PixelKart",
+      "rect": {
+        "x": 37,
+        "y": 3004,
+        "w": 59.125,
+        "h": 20
+      },
+      "id": "n124",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Electronics",
+      "rect": {
+        "x": 37,
+        "y": 3024,
+        "w": 59.125,
+        "h": 16
+      },
+      "id": "n125",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Gold",
+      "rect": {
+        "x": 302.15625,
+        "y": 3004,
+        "w": 44.84375,
+        "h": 20
+      },
+      "id": "n126",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#854d0e",
+        "bg": "#fef9c3",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "10% off accessories",
+      "rect": {
+        "x": 37,
+        "y": 3052,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n127",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Cables, stands, chargers — capped at ₹1,000 off.",
+      "rect": {
+        "x": 37,
+        "y": 3080,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n128",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2,000",
+      "rect": {
+        "x": 37,
+        "y": 3116,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n129",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 3118,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n130",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 3152,
+        "w": 310,
+        "h": 37
+      },
+      "id": "n131",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔒 Reach a 21 -day streak ( Gold )",
+      "rect": {
+        "x": 37,
+        "y": 3169,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n132",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3226,
+        "w": 352,
+        "h": 227
+      },
+      "id": "n133",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "PixelKart",
+      "rect": {
+        "x": 37,
+        "y": 3247,
+        "w": 59.125,
+        "h": 20
+      },
+      "id": "n134",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Electronics",
+      "rect": {
+        "x": 37,
+        "y": 3267,
+        "w": 59.125,
+        "h": 16
+      },
+      "id": "n135",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Platinum",
+      "rect": {
+        "x": 278.765625,
+        "y": 3247,
+        "w": 68.234375,
+        "h": 20
+      },
+      "id": "n136",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#3730a3",
+        "bg": "#e0e7ff",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "₹1,500 off orders over ₹9,999",
+      "rect": {
+        "x": 37,
+        "y": 3295,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n137",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "The big one. 50 days of consistency earned this.",
+      "rect": {
+        "x": 37,
+        "y": 3323,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n138",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "4,500",
+      "rect": {
+        "x": 37,
+        "y": 3359,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n139",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 3361,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n140",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 3395,
+        "w": 310,
+        "h": 37
+      },
+      "id": "n141",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔒 Reach a 50 -day streak ( Platinum )",
+      "rect": {
+        "x": 37,
+        "y": 3412,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n142",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 3469,
+        "w": 352,
+        "h": 227
+      },
+      "id": "n143",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "CloudNine",
+      "rect": {
+        "x": 37,
+        "y": 3490,
+        "w": 65.3125,
+        "h": 20
+      },
+      "id": "n144",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Travel",
+      "rect": {
+        "x": 37,
+        "y": 3510,
+        "w": 65.3125,
+        "h": 16
+      },
+      "id": "n145",
+      "depth": 10,
+      "interactive": false,
+      "style": {
+        "fg": "#9ca3af",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Platinum",
+      "rect": {
+        "x": 278.765625,
+        "y": 3490,
+        "w": 68.234375,
+        "h": 20
+      },
+      "id": "n146",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#3730a3",
+        "bg": "#e0e7ff",
+        "fontSize": 12,
+        "fontWeight": 600,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "₹2,000 travel credit",
+      "rect": {
+        "x": 37,
+        "y": 3538,
+        "w": 310,
+        "h": 24
+      },
+      "id": "n147",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Toward any flight or stay booking.",
+      "rect": {
+        "x": 37,
+        "y": 3566,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n148",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "5,000",
+      "rect": {
+        "x": 37,
+        "y": 3602,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n149",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 3604,
+        "w": 16,
+        "h": 16
+      },
+      "id": "n150",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#374151",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 37,
+        "y": 3638,
+        "w": 310,
+        "h": 37
+      },
+      "id": "n151",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔒 Reach a 50 -day streak ( Platinum )",
+      "rect": {
+        "x": 37,
+        "y": 3655,
+        "w": 310,
+        "h": 20
+      },
+      "id": "n152",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 3720
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in rwa (rewrite-anything) does not work as expected
+labels: ["type:bug", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions go to [Discussions](https://github.com/farisbasha/rewrite-anything/discussions). If the judge gave a wrong
+        PASS or FAIL, use the "Wrong verdict" form instead. Security problems: see SECURITY.md, not here.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where
+      options:
+        - app, iOS
+        - app, Android
+        - app, web
+        - API mode
+        - packs (check, catalog, scaffold)
+        - CLI in general
+        - MCP server
+        - GitHub Action
+        - docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest way to reproduce
+      description: Commands, and the relevant part of rewrite-anything.config.json (remove secrets).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `rwa doctor --json`
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rwa version (`rwa --version`)
+      placeholder: "0.2.0-alpha.2"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Only for app mode, Xcode and simulator or Android device versions
+      description: Leave empty for other modes.

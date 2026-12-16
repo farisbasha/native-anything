@@ -1,0 +1,200 @@
+{
+  "schema": "rewrite-anything/noise-floor@0",
+  "mode": "light",
+  "measuredAt": "2026-12-15T21:36:12.716Z",
+  "captures": 3,
+  "pairsPerScreen": 3,
+  "settings": {
+    "captures": 3,
+    "unstableInk": 95,
+    "inkMargin": 0.25,
+    "clusterFactor": 1.5
+  },
+  "screens": [
+    {
+      "screen": "settings",
+      "captures": 3,
+      "pairs": [
+        {
+          "a": 1,
+          "b": 2,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        }
+      ],
+      "worstInkMatch": 100,
+      "worstClusterPx": 0,
+      "worstFrameDeltaPt": 0,
+      "frameMissing": 0
+    },
+    {
+      "screen": "new",
+      "captures": 3,
+      "pairs": [
+        {
+          "a": 1,
+          "b": 2,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        }
+      ],
+      "worstInkMatch": 100,
+      "worstClusterPx": 0,
+      "worstFrameDeltaPt": 0,
+      "frameMissing": 0
+    },
+    {
+      "screen": "edit",
+      "captures": 3,
+      "pairs": [
+        {
+          "a": 1,
+          "b": 2,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        }
+      ],
+      "worstInkMatch": 100,
+      "worstClusterPx": 0,
+      "worstFrameDeltaPt": 0,
+      "frameMissing": 0
+    },
+    {
+      "screen": "today",
+      "captures": 3,
+      "pairs": [
+        {
+          "a": 1,
+          "b": 2,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        }
+      ],
+      "worstInkMatch": 100,
+      "worstClusterPx": 0,
+      "worstFrameDeltaPt": 0,
+      "frameMissing": 0
+    },
+    {
+      "screen": "habit",
+      "captures": 3,
+      "pairs": [
+        {
+          "a": 1,
+          "b": 2,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        },
+        {
+          "a": 2,
+          "b": 3,
+          "inkMatch": 100,
+          "largestClusterPx": 0,
+          "frameDeltaPt": 0,
+          "frameMissing": 0
+        }
+      ],
+      "worstInkMatch": 100,
+      "worstClusterPx": 0,
+      "worstFrameDeltaPt": 0,
+      "frameMissing": 0
+    }
+  ],
+  "worstInkMatch": 100,
+  "worstClusterPx": 0,
+  "worstFrameDeltaPt": 0,
+  "unstable": [],
+  "derived": {
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "adjustments": [],
+    "usable": true
+  }
+}

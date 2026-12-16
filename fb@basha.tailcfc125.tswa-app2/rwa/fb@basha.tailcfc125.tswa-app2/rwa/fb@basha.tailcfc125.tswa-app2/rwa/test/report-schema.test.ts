@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { type BoardJson, boardToParityReport } from '../src/core/report/parity-report.js';
+import { validateAgainst, validateParityReport } from '../src/core/schema/validate.js';
+
+const repo = path.resolve(import.meta.dirname, '../..');
+const example = path.join(repo, 'examples/streakly-swiftui/parity');
+const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
+
+describe('parity report v0', () => {
+  it('the committed Streakly report is valid', () => {
+    assert.deepEqual(validateParityReport(read(path.join(example, 'parity-report.v0.json'))), []);
+  });
+
+  it('the committed report is what the adapter makes from board.json', () => {
+    const committed = read(path.join(example, 'parity-report.v0.json'));
+    const fresh = boardToParityReport(read(path.join(example, 'board.json')) as BoardJson, {
+      toolVersion: committed.tool.version,
+      environment: committed.environment.tools,
+      direction: { from: 'react-native-expo', to: 'swiftui' },
+      config: { device: 'iPhone 16', appearance: 'light', screens: [] },
+    });
+    assert.deepEqual(fresh, committed);
+  });
+
+  it('the raw legacy board.json is NOT a valid report', () => {
+    assert.ok(validateParityReport(read(path.join(example, 'board.json'))).length > 0);
+  });
+
+  const good = () => read(path.join(example, 'parity-report.v0.json'));
+
+  it('rejects a missing required section', () => {
+    const r = good();
+    delete r.noiseFloor;
+    assert.ok(validateParityReport(r).some((e) => e.includes('"noiseFloor"')));
+  });
+
+  it('rejects a wrong schema id, unknown status and unknown property', () => {
+    const r = good();
+    r.schema = 'rewrite-anything/parity-report@1';
+    r.results[0].status = 'great';
+    r.extra = 1;
+    const errs = validateParityReport(r);
+    assert.ok(errs.some((e) => e.includes('$.schema')));
+    assert.ok(errs.some((e) => e.includes('results[0].status')));
+    assert.ok(errs.some((e) => e.includes('unknown property "extra"')));
+  });
+
+  it('rejects inconsistent summary and verdict', () => {
+    const r = good();
+    r.results[0].status = 'fail';
+    const errs = validateParityReport(r);
+    assert.ok(errs.some((e) => e.includes('summary.pass')));
+    assert.ok(errs.some((e) => e.includes('summary.verdict')));
+  });
+
+  it('rejects results outside the corpus, duplicates and undeclared waivers', () => {
+    const r = good();
+    r.results[1].id = r.results[0].id;
+    r.results[0].waivers = ['nope'];
+    const errs = validateParityReport(r);
+    assert.ok(errs.some((e) => e.includes('duplicate result')));
+    assert.ok(errs.some((e) => e.includes('waiver "nope"')));
+    assert.ok(errs.some((e) => e.includes('has no result')));
+  });
+
+  it('rejects a wrong corpus count', () => {
+    const r = good();
+    r.corpus.count = 99;
+    assert.ok(validateParityReport(r).some((e) => e.includes('corpus.count')));
+  });
+
+  it('rejects an out-of-range noise floor', () => {
+    const r = good();
+    r.noiseFloor = { status: 'measured', worstInkMatch: 120 };
+    assert.ok(validateParityReport(r).some((e) => e.includes('above 100')));
+  });
+
+  it('adapter reports the noise floor as not measured and lists the text-box waiver', () => {
+    const r = good();
+    assert.equal(r.noiseFloor.status, 'not-measured');
+    assert.ok(r.waivers.some((w: { id: string }) => w.id === 'text-box-rule'));
+  });
+});
+
+describe('mini JSON Schema validator', () => {
+  const schema = {
+    type: 'object',
+    required: ['a'],
+    additionalProperties: false,
+    properties: {
+      a: { type: 'integer', minimum: 1 },
+      b: { type: 'array', items: { enum: ['x', 'y'] } },
+      c: { $ref: '#/$defs/c' },
+    },
+    $defs: { c: { type: ['string', 'null'] } },
+  };
+  it('accepts and rejects', () => {
+    assert.deepEqual(validateAgainst({ a: 1, b: ['x'], c: null }, schema), []);
+    assert.equal(validateAgainst({ a: 0 }, schema).length, 1);
+    assert.equal(validateAgainst({ a: 1.5 }, schema).length, 1);
+    assert.equal(validateAgainst({ a: 1, b: ['z'] }, schema).length, 1);
+    assert.equal(validateAgainst({ a: 1, c: 3 }, schema).length, 1);
+    assert.equal(validateAgainst({ a: 1, d: 1 }, schema).length, 1);
+    assert.equal(validateAgainst([], schema).length > 0, true);
+  });
+});

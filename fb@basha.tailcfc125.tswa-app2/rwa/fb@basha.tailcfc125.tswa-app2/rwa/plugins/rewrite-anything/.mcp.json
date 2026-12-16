@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "rewrite-anything": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "rewrite-anything",
+        "mcp"
+      ]
+    }
+  }
+}

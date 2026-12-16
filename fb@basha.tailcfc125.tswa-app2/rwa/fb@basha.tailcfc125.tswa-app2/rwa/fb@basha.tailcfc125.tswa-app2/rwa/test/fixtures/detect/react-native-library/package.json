@@ -1,0 +1,17 @@
+{
+  "name": "react-native-thing",
+  "main": "lib/commonjs/index.js",
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-native": "0.76.3",
+    "typescript": "^5.6.0"
+  },
+  "scripts": {
+    "prepare": "bob build",
+    "test": "jest"
+  }
+}

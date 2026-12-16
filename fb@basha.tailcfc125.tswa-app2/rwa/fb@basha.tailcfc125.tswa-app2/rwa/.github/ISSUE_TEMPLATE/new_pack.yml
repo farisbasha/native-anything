@@ -1,0 +1,64 @@
+name: New pack
+description: Propose a pack you will write (it gets tracked here)
+labels: ["pack:new", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [WRITING-A-PACK.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/WRITING-A-PACK.md)
+        first. You can open the pull request straight away; this issue is only for agreeing on the pair and the sample.
+        Only want to ask for a migration someone else writes? Use Discussions, category "Migration requests".
+  - type: input
+    id: id
+    attributes:
+      label: Pack id
+      description: "<from>-to-<to>, lower case"
+      placeholder: vue-to-react
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - app
+        - api
+        - lib
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions you will test
+      placeholder: Vue 3.5, React 19, Vite 6
+    validations:
+      required: true
+  - type: input
+    id: sample
+    attributes:
+      label: Sample app or service
+      description: "Its URL and licence (permissive only, for example MIT, Apache-2.0, BSD, ISC, CC0, CC-BY)."
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof path
+      description: "Which driver and comparator would show the port matches (iOS simulator, Android, web, HTTP corpus)? Is there one today?"
+    validations:
+      required: true
+  - type: input
+    id: handle
+    attributes:
+      label: Your GitHub handle (the maintainer)
+    validations:
+      required: true
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Checks
+      options:
+        - label: I read STYLE.md and WRITING-A-PACK.md
+          required: true
+        - label: I understand that experimental packs are not shipped in npm and that "verified" is earned in this project's CI
+          required: true

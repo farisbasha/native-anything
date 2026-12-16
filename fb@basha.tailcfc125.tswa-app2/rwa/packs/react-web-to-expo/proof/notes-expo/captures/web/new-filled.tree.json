@@ -1,0 +1,348 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 24,
+        "w": 384,
+        "h": 619.3125
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "heading",
+      "name": "Create Note",
+      "text": "Create Note",
+      "rect": {
+        "x": 12,
+        "y": 24,
+        "w": 360,
+        "h": 33.3125
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 27.76,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Name",
+      "rect": {
+        "x": 12,
+        "y": 81.3125,
+        "w": 42.640625,
+        "h": 24
+      },
+      "id": "n2",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label"
+    },
+    {
+      "role": "textbox",
+      "name": "Name",
+      "text": "Groceries",
+      "rect": {
+        "x": 12,
+        "y": 113.3125,
+        "w": 168,
+        "h": 38
+      },
+      "id": "n3",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Tags",
+      "rect": {
+        "x": 204,
+        "y": 81.3125,
+        "w": 34.609375,
+        "h": 24
+      },
+      "id": "n4",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 204,
+        "y": 113.3125,
+        "w": 168,
+        "h": 38
+      },
+      "id": "n5",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 4,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Create",
+      "rect": {
+        "x": 215,
+        "y": 120.3125,
+        "w": 109,
+        "h": 24
+      },
+      "id": "n6",
+      "depth": 11,
+      "interactive": false,
+      "style": {
+        "fg": "#808080",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "textbox",
+      "name": "Tags",
+      "text": "",
+      "rect": {
+        "x": 215,
+        "y": 120.3125,
+        "w": 3.96875,
+        "h": 24
+      },
+      "id": "n7",
+      "depth": 12,
+      "interactive": true,
+      "style": {
+        "fg": "#333333",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 343,
+        "y": 122.3125,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n8",
+      "depth": 12,
+      "interactive": false,
+      "style": {
+        "fg": "#cccccc",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg",
+      "hidden": true
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Text",
+      "rect": {
+        "x": 12,
+        "y": 175.3125,
+        "w": 30.4375,
+        "h": 24
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label"
+    },
+    {
+      "role": "textbox",
+      "name": "Text",
+      "text": "Milk, eggs and bread for the week.",
+      "rect": {
+        "x": 12,
+        "y": 207.3125,
+        "w": 360,
+        "h": 374
+      },
+      "id": "n10",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "textarea"
+    },
+    {
+      "role": "button",
+      "name": "Save",
+      "text": "Save",
+      "rect": {
+        "x": 229.078125,
+        "y": 605.3125,
+        "w": 60.21875,
+        "h": 38
+      },
+      "id": "n11",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#0d6efd",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "Cancel",
+      "text": "",
+      "rect": {
+        "x": 297.296875,
+        "y": 605.3125,
+        "w": 74.703125,
+        "h": 38
+      },
+      "id": "n12",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0d6efd",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "Cancel",
+      "text": "Cancel",
+      "rect": {
+        "x": 297.296875,
+        "y": 605.3125,
+        "w": 74.703125,
+        "h": 38
+      },
+      "id": "n13",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#6c757d",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Create a habit, find it on Today, open its detail. UNVERIFIED selectors: the save control sits below the first
+# viewport of the form, so its label is a best guess ("Create habit|Save|Add habit"). The first hosted run decides;
+# fix the regex there and keep this file as the example of a flow that needs scrolling and typing.
+appId: dev.nativeanything.gate.streakly
+name: Create a habit and open it
+---
+- launchApp
+- assertVisible: "Today"
+- tapOn: "New habit"
+- assertVisible: "NAME"
+- takeScreenshot: 01-empty-form
+- tapOn:
+    point: "50%,35%"
+- inputText: "Stretch"
+- hideKeyboard
+- takeScreenshot: 02-name-typed
+- scrollUntilVisible:
+    element:
+      text: "Create habit|Save|Add habit"
+- tapOn: "Create habit|Save|Add habit"
+- assertVisible: "Stretch.*"
+- takeScreenshot: 03-today-with-new-habit
+- tapOn: "Stretch.*"
+- assertVisible: "Frequency"
+- takeScreenshot: 04-new-habit-detail

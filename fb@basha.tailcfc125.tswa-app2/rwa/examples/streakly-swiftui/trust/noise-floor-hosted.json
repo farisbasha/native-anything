@@ -1,0 +1,61 @@
+{
+  "schema": "rewrite-anything/noise-floor-summary@0",
+  "source": "GitHub Actions run 49636851486 (ios-proof.yml, workflow_dispatch on main)",
+  "runner": "macos-26",
+  "ios": "26.5",
+  "xcode": "Xcode 26.6",
+  "device": "NA CI iPhone 16",
+  "appearance": "light",
+  "noiseFloor": {
+    "status": "measured",
+    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
+    "mode": "light",
+    "runs": 3,
+    "captures": 3,
+    "pairs": 3,
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "worstFrameDeltaPt": 0,
+    "unstable": [],
+    "items": [
+      {
+        "id": "settings",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "new",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "edit",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "today",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "habit",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      }
+    ],
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "note": "The defaults already clear the floor; thresholds unchanged."
+  }
+}

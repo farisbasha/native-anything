@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<hierarchy rotation="0">
+  <node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.example.app" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,2408]">
+    <node index="0" text="" resource-id="" class="android.view.ViewGroup" package="com.example.app" content-desc="" clickable="false" enabled="true" bounds="[0,0][1080,2408]">
+      <node index="0" text="Today" resource-id="title" class="android.widget.TextView" package="com.example.app" content-desc="" clickable="false" enabled="true" bounds="[45,180][300,260]" />
+      <node index="1" text="" resource-id="" class="android.view.ViewGroup" package="com.example.app" content-desc="Drink water &amp; stretch" clickable="true" enabled="true" bounds="[45,300][1035,500]" />
+      <node index="2" text="Rock &amp; Roll &quot;live&quot;" resource-id="" class="android.widget.TextView" package="com.example.app" content-desc="" clickable="false" enabled="true" bounds="[45,520][600,580]" />
+      <node index="3" text="Hidden" resource-id="" class="android.widget.TextView" package="com.example.app" content-desc="" clickable="false" enabled="true" bounds="[0,0][0,0]" />
+      <node index="4" text="Under the nav bar" resource-id="" class="android.widget.TextView" package="com.example.app" content-desc="" clickable="false" enabled="true" bounds="[45,2300][600,2360]" />
+    </node>
+  </node>
+  <node index="1" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" clickable="false" enabled="true" bounds="[0,0][1080,96]">
+    <node index="0" text="9:41" resource-id="com.android.systemui:id/clock" class="android.widget.TextView" package="com.android.systemui" content-desc="9:41 AM" clickable="false" enabled="true" bounds="[45,20][160,76]" />
+  </node>
+  <node index="2" text="" resource-id="com.android.systemui:id/navigation_bar_frame" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" clickable="false" enabled="true" bounds="[0,2288][1080,2408]" />
+</hierarchy>
+UI hierchary dumped to: /dev/tty

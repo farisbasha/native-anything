@@ -1,0 +1,85 @@
+{
+  "screen": "settings",
+  "route": "/settings",
+  "iteration": 2,
+  "at": "2026-12-12T22:23:11.405Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.96,
+    "maskedMatch": 99.96,
+    "contentMatch": 99.91,
+    "inkMatch": 98.65,
+    "diffPx": 1066,
+    "contentPx": 1222283,
+    "inkPx": 78722,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [
+      {
+        "x": 98,
+        "y": 246,
+        "w": 17,
+        "h": 16,
+        "pixels": 29
+      },
+      {
+        "x": 111,
+        "y": 281,
+        "w": 4,
+        "h": 3,
+        "pixels": 9
+      }
+    ],
+    "largestClusterPx": 29
+  },
+  "frames": {
+    "rnElements": 14,
+    "nativeElements": 19,
+    "matched": 14,
+    "missing": 0,
+    "withinPt": 9,
+    "textBox": 5,
+    "worstDeltaPt": 0
+  },
+  "offsets": [
+    {
+      "cluster": {
+        "x": 98,
+        "y": 246,
+        "w": 17,
+        "h": 16,
+        "pixels": 29
+      },
+      "dx": 0,
+      "dy": 6,
+      "improvement": 0.81
+    },
+    {
+      "cluster": {
+        "x": 111,
+        "y": 281,
+        "w": 4,
+        "h": 3,
+        "pixels": 9
+      },
+      "dx": 0,
+      "dy": 6,
+      "improvement": 0.87
+    }
+  ],
+  "timings": {
+    "reference": 106,
+    "build": 12245,
+    "capture": 4300,
+    "pixel": 429,
+    "frames": 20695
+  },
+  "referenceDay": "2026-12-13",
+  "note": "Settings page (no fixture data)"
+}

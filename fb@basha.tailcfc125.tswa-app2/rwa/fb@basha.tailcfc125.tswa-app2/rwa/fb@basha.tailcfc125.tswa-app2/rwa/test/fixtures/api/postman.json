@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "Mini",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }, { "key": "tenant", "value": "acme" }],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('ok', () => pm.response.to.have.status(200));",
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"token\", jsonData.access.token);",
+                  "pm.collectionVariables.set(\"session\", pm.response.headers.get(\"X-Session\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"a@b.c\",\"password\":\"pw\"}" },
+            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get order",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Off", "value": "1", "disabled": true }],
+        "url": { "raw": "{{baseUrl}}/orders/{{order_id}}?expand=lines", "path": ["orders", "{{order_id}}"] }
+      }
+    },
+    {
+      "name": "Upload",
+      "request": {
+        "method": "POST",
+        "body": { "mode": "formdata", "formdata": [] },
+        "url": "{{baseUrl}}/upload"
+      }
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": {
+    "runs": 24
+  },
+  "states": {
+    "article": {
+      "verdict": "fail",
+      "coverage": 0.9642857142857143,
+      "counts": {
+        "ref": 28,
+        "cand": 27,
+        "matched": 27,
+        "missing": 1,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.755915729975718,
+        "textSize": 0.021739130434782483,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.021739130434782483
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"early\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=336 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n20",
+            "role": "text",
+            "label": "early",
+            "rect": {
+              "x": 79.078125,
+              "y": 336.46875,
+              "w": 41.984375,
+              "h": 22
+            }
+          }
+        },
+        {
+          "kind": "text",
+          "severity": "error",
+          "message": "text differs: original \"Types document intent.\\n\\nThey also c...\", port \"Types document intent.\\n\\nThey also c...\"",
+          "hint": "Use the original string exactly (copy from the web source or i18n file).",
+          "ref": {
+            "id": "n19",
+            "role": "text",
+            "label": "Types document intent.\\n\\nThey also catch mistakes .",
+            "rect": {
+              "x": 8,
+              "y": 314.46875,
+              "w": 368,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "text",
+            "label": "Types document intent.\\n\\nThey also catch mistakes early.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 315.73333333333335,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"or to add comments on this article.\" is beside \"Sign in\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n31",
+            "role": "text",
+            "label": "or to add comments on this article.",
+            "rect": {
+              "x": 8,
+              "y": 540.46875,
+              "w": 368,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n31",
+            "role": "text",
+            "label": "or to add comments on this article.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 542.2222222222223,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Sign up\" is beside \"or to add comments on this article.\" in the original but above it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n33",
+            "role": "link",
+            "label": "Sign up",
+            "rect": {
+              "x": 85.484375,
+              "y": 540.46875,
+              "w": 56.90625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n34",
+            "role": "button",
+            "label": "Sign up",
+            "rect": {
+              "x": 87.11111111111111,
+              "y": 542.2222222222223,
+              "w": 56.888888888888886,
+              "h": 22.044444444444444
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n36",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 600.46875,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n36",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 602.3111111111111,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n37",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 622.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n39",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 624.3555555555556,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 12,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "article-in": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 28,
+        "cand": 28,
+        "matched": 28,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.837038077418814,
+        "textSize": 0.11111111111111116,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.11111111111111116
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n37",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 582.46875,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n35",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 584.1777777777778,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n38",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 604.46875,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n40",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 606.2222222222223,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 11,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "editor": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 15,
+        "cand": 15,
+        "matched": 15,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.391468238007482,
+        "textSize": 0.1074380165289257,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.1074380165289257
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n26",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 507.5625,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 508.80000000000007,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 7,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "home": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 21,
+        "cand": 21,
+        "matched": 21,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.514157444218883,
+        "textSize": 0.09756097560975607,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.09756097560975607
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 10,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "home-feed": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 22,
+        "cand": 22,
+        "matched": 22,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.5513402168284616,
+        "textSize": 0.006060606060605989,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 12,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "home-tag": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 21,
+        "cand": 21,
+        "matched": 21,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.5070057125477123,
+        "textSize": 0.006060606060605989,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 11,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "login": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 13,
+        "cand": 13,
+        "matched": 13,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.5539527022312312,
+        "textSize": 0.11475409836065587,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.11475409836065587
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 401.65625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 403.20000000000005,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 7,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "login-filled": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 13,
+        "cand": 13,
+        "matched": 13,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.5539527022312312,
+        "textSize": 0.11475409836065587,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.11475409836065587
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n21",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 401.65625,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n19",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 403.20000000000005,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 7,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "not-found": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 11,
+        "cand": 11,
+        "matched": 11,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.1243653902820685,
+        "textSize": 0.014492753623188248,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.014492753623188248
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n16",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 660.59375,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n13",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 661.3333333333334,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        },
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n17",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 682.59375,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n16",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 683.3777777777779,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 6,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "profile": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 22,
+        "cand": 22,
+        "matched": 22,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.631934397132232,
+        "textSize": 0.009523809523809712,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 11,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "register": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 14,
+        "cand": 14,
+        "matched": 14,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 1.3650977967159594,
+        "textSize": 0.010570824524312794,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0.009345794392523255
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"Thinkster\" is beside \"An interactive learning project from ...\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n23",
+            "role": "link",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8,
+              "y": 445.25,
+              "w": 71.640625,
+              "h": 22
+            }
+          },
+          "cand": {
+            "id": "n20",
+            "role": "button",
+            "label": "Thinkster",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 446.5777777777778,
+              "w": 73.95555555555555,
+              "h": 22.044444444444444
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 7,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "settings": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 18,
+        "cand": 18,
+        "matched": 18,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 4.271062606763723,
+        "textSize": 0.010570824524312794,
+        "boxSize": 0.10548631085543836,
+        "color": 0.3493438148946622,
+        "typeScale": 0
+      },
+      "findings": [
+        {
+          "kind": "relation",
+          "severity": "error",
+          "message": "\"An interactive learning project from ...\" is beside \"conduit\" in the original but below it in the port",
+          "hint": "Check flexDirection (row vs column) and flexWrap on the shared parent.",
+          "ref": {
+            "id": "n30",
+            "role": "text",
+            "label": "An interactive learning project from . Code & design licensed under MIT.",
+            "rect": {
+              "x": 8,
+              "y": 667.03125,
+              "w": 337.171875,
+              "h": 44
+            }
+          },
+          "cand": {
+            "id": "n22",
+            "role": "text",
+            "label": "An interactive learning project from .Code & design licensed under MIT.",
+            "rect": {
+              "x": 8.177777777777777,
+              "y": 668.8000000000001,
+              "w": 368,
+              "h": 44.08888888888889
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 7,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

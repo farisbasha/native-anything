@@ -1,0 +1,48 @@
+# Path to label map for .github/workflows/label.yml (scripts/label-pr.mjs). Globs: ** crosses folders, * does not.
+# `packs/<id>/**` also gets the label `pack:<id>` (dynamic, see the script).
+"area:app-ios":
+  - src/modes/app/drivers/ios/**
+  - src/modes/app/profiles/swiftui/**
+  - src/modes/app/run.ts
+"area:app-android":
+  - src/modes/app/drivers/android/**
+  - src/modes/app/run-android.ts
+  - src/modes/app/doctor-android.ts
+"area:app-web":
+  - src/modes/app/drivers/web/**
+  - src/modes/app/structural/**
+  - src/modes/app/web-cli.ts
+"area:api":
+  - src/modes/api/**
+  - docs/api-mode.md
+"area:packs":
+  - packs/**
+  - templates/**
+  - src/core/packs/**
+  - docs/packs/**
+"area:core-report":
+  - src/core/report/**
+  - src/core/schema/**
+"area:cli":
+  - src/cli.ts
+"area:mcp":
+  - src/mcp/**
+"area:action":
+  - action.yml
+  - .github/workflows/**
+"area:bench":
+  - bench/**
+"area:docs":
+  - docs/**
+  - "*.md"
+"area:brand":
+  - .github/assets/**
+  - docs/BRAND.md
+"judge-change":
+  - src/modes/app/comparators/**
+  - src/modes/app/structural/**
+  - src/modes/api/compare/**
+  - src/core/scoring.ts
+  - src/core/waivers/**
+"schema-change":
+  - src/core/schema/*.json

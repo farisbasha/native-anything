@@ -1,0 +1,45 @@
+name: Wrong verdict
+description: The judge passed something that differs, or failed something that is the same
+labels: ["type:wrong-verdict", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports are the most valuable the project gets, and they are looked at first. A confirmed false pass becomes a
+        planted defect in the judge's self-test, so the same miss cannot return.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - False PASS (the judge passed, but the two sides differ)
+        - False FAIL (the judge failed, but the two sides are the same)
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - app, replica (pixels and element frames)
+        - app, structural (web)
+        - API
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Two captures (app mode) or the two exchanges (API mode), or links to them. Say which parts differ.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report or finding id, and the parity report if you can share it
+  - type: input
+    id: version
+    attributes:
+      label: rwa version
+    validations:
+      required: true

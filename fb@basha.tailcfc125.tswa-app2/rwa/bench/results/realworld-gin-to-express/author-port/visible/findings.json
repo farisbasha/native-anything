@@ -1,0 +1,37 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-15T19:30:39.287Z",
+  "title": "RealWorld API: Go Gin to Express: visible",
+  "verdict": "pass",
+  "old": {
+    "name": "reference",
+    "baseUrl": "http://127.0.0.1:18701"
+  },
+  "new": {
+    "name": "submission",
+    "baseUrl": "http://127.0.0.1:18702"
+  },
+  "totals": {
+    "requests": 301,
+    "findings": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 301,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [],
+  "findings": [],
+  "unusedWaivers": [],
+  "warnings": []
+}

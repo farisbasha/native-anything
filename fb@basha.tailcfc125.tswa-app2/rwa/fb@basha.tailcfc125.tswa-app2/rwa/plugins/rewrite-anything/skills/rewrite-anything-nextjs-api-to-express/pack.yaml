@@ -1,0 +1,36 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: nextjs-api-to-express
+title: Next.js API to Express
+mode: api
+from:
+  framework: nextjs-api
+  tested_versions: ["Next.js 14.0.3 (App Router route handlers, middleware)", "next-auth 4.24 (credentials provider, JWT sessions)", "Prisma 5.22 on PostgreSQL 17"]
+to:
+  framework: express
+  tested_versions: ["Express 4.21 on Node 22 (TypeScript)", "Prisma 5.22 on PostgreSQL 17"]
+profiles: []
+status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/likui628/next-fullstack-realworld-app
+commands:
+  - run: npx rewrite-anything assess <next-app-dir>
+    purpose: List pages, API routes, server actions, middleware and the database layer of the Next.js app before porting.
+  - run: npx rewrite-anything parity api --plan --config rewrite-anything.api.json
+    purpose: Show what would be replayed against the original and the Express service, touching nothing.
+  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+    purpose: Replay the same requests against both services, diff responses, database state and access, write the report.
+  - run: npx rewrite-anything report validate results/parity-report.v0.json
+    purpose: Check the report against the parity report schema.
+proof:
+  report: proof/parity-report.v0.json
+  reproduced_in_ci: false   # needs Docker and a database; reproduced on the project's Linux box, not on a hosted runner yet

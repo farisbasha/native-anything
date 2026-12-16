@@ -1,0 +1,42 @@
+{
+ "states": [
+  {
+   "name": "home"
+  },
+  {
+   "name": "daily",
+   "actions": [
+    {
+     "tap": "每日练习 10 道小题"
+    }
+   ]
+  },
+  {
+   "name": "special",
+   "actions": [
+    {
+     "tap": "专项练习 选一个题型"
+    }
+   ]
+  },
+  {
+   "name": "special-session",
+   "actions": [
+    {
+     "tap": "专项练习 选一个题型"
+    },
+    {
+     "tap": "20以内加法"
+    }
+   ]
+  },
+  {
+   "name": "mistakes",
+   "actions": [
+    {
+     "tap": "错题再练 都掌握啦"
+    }
+   ]
+  }
+ ]
+}

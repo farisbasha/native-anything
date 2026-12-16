@@ -1,0 +1,293 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "数学练习乐园",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 36.977777777777774,
+        "w": 167.46666666666667,
+        "h": 48
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "✦",
+      "text": "✦",
+      "rect": {
+        "x": 34.48888888888889,
+        "y": 49.06666666666667,
+        "w": 14.933333333333334,
+        "h": 23.822222222222223
+      },
+      "depth": 13,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "数学练习乐园",
+      "text": "数学练习乐园",
+      "rect": {
+        "x": 67.91111111111111,
+        "y": 48.355555555555554,
+        "w": 97.42222222222222,
+        "h": 24.88888888888889
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n3",
+      "role": "button",
+      "name": "回首页",
+      "text": "",
+      "rect": {
+        "x": 291.55555555555554,
+        "y": 39.111111111111114,
+        "w": 80.71111111111111,
+        "h": 44.08888888888889
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n4",
+      "role": "text",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 307.55555555555554,
+        "y": 48.355555555555554,
+        "w": 48.71111111111111,
+        "h": 24.88888888888889
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n5",
+      "role": "button",
+      "name": "回首页",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 125.15555555555555,
+        "w": 80.71111111111111,
+        "h": 44.08888888888889
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n6",
+      "role": "text",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 28.08888888888889,
+        "y": 134.4,
+        "w": 48.71111111111111,
+        "h": 24.88888888888889
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "专项练习",
+      "text": "专项练习",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 189.15555555555557,
+        "w": 324.26666666666665,
+        "h": 24.88888888888889
+      },
+      "depth": 11,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "text",
+      "name": "选一个今天想练的题型",
+      "text": "选一个今天想练的题型",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 224,
+        "w": 324.26666666666665,
+        "h": 38.4
+      },
+      "depth": 11,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n9",
+      "role": "button",
+      "name": "20以内加法",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 286.5777777777778,
+        "w": 359.8222222222222,
+        "h": 151.82222222222222
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "+",
+      "text": "+",
+      "rect": {
+        "x": 58.31111111111111,
+        "y": 345.6,
+        "w": 13.511111111111111,
+        "h": 33.77777777777778
+      },
+      "depth": 13,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "20以内加法",
+      "text": "20以内加法",
+      "rect": {
+        "x": 112,
+        "y": 346.6666666666667,
+        "w": 125.15555555555555,
+        "h": 31.288888888888888
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n12",
+      "role": "button",
+      "name": "20以内减法",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 456.53333333333336,
+        "w": 359.8222222222222,
+        "h": 151.82222222222222
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "-",
+      "text": "-",
+      "rect": {
+        "x": 59.37777777777778,
+        "y": 515.5555555555555,
+        "w": 11.377777777777778,
+        "h": 33.77777777777778
+      },
+      "depth": 13,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n14",
+      "role": "text",
+      "name": "20以内减法",
+      "text": "20以内减法",
+      "rect": {
+        "x": 112,
+        "y": 516.6222222222223,
+        "w": 125.15555555555555,
+        "h": 31.288888888888888
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n15",
+      "role": "button",
+      "name": "100以内数的认识",
+      "text": "",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 626.4888888888889,
+        "w": 359.8222222222222,
+        "h": 151.82222222222222
+      },
+      "depth": 11,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "10",
+      "text": "10",
+      "rect": {
+        "x": 50.48888888888889,
+        "y": 685.5111111111111,
+        "w": 29.511111111111113,
+        "h": 33.77777777777778
+      },
+      "depth": 13,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "100以内数的认识",
+      "text": "100以内数的认识",
+      "rect": {
+        "x": 112,
+        "y": 686.5777777777778,
+        "w": 187.73333333333332,
+        "h": 31.288888888888888
+      },
+      "depth": 12,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "special"
+  }
+}

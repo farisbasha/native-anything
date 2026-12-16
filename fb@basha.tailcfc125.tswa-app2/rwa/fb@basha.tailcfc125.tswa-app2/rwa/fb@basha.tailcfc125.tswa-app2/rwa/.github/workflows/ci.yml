@@ -1,0 +1,184 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Validate the committed Streakly parity report (schema v0)
+        run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
+      - name: Judge self-test (planted defects on recorded captures; committed result must be current)
+        run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,docs/trust.md
+      - name: Waiver audit (every waiver, mask, offset and tolerance of the Streakly proof must be justified)
+        run: node dist/src/cli.js waivers audit --config examples/streakly-swiftui/nativeany.config.json
+      - name: Validate the committed API-mode reports (schema v0)
+        run: |
+          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
+          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-hono/results/nextjs-vs-hono/parity-report.v0.json
+      - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
+        run: npm run smoke:mcp
+      - name: API proof folders follow the contract (proof.json, pins, rig commands)
+        run: node scripts/api-proof/check.mjs
+      - name: Web proof folders follow the contract (web-proof.json, pinned original, scripts)
+        run: node scripts/web-proof/check.mjs
+      - name: Pull the proof ledger (statuses are computed from it, never typed in a pack)
+        run: |
+          node dist/src/cli.js ledger pull || echo "no ledger yet, every pack counts as experimental"
+      - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
+        run: |
+          node dist/src/cli.js pack check --all
+          for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
+            node dist/src/cli.js pack check "$d" --strict
+          done
+      - name: Ledger entries are intact and the proofs every pack links validate
+        run: node scripts/check-proofs.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Committed parity badges are current
+        run: node scripts/badges.mjs --check
+      - name: Docs are true (Markdown links, anchors, repo paths)
+        run: node dist/src/cli.js docs check
+      - name: Plugin, marketplace and llms-full.txt are up to date
+        run: node dist/src/cli.js agents sync --check
+      - name: rwa init into a scratch project, twice (second run changes nothing)
+        run: |
+          mkdir /tmp/init-proj
+          node dist/src/cli.js init --agent all --dir /tmp/init-proj --pack expo-to-swiftui --cli "$PWD/dist/src/cli.js" --json > /tmp/init1.json
+          node dist/src/cli.js init --agent all --dir /tmp/init-proj --pack expo-to-swiftui --cli "$PWD/dist/src/cli.js" --json | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));const bad=r.actions.filter(a=>a.kind!=='unchanged');if(bad.length){console.error(bad);process.exit(1)}"
+      - name: The pack catalog builds
+        run: node dist/src/cli.js pack catalog > /tmp/PACKS.generated.md && test -s /tmp/PACKS.generated.md
+      - name: npm package holds templates and schemas, and no experimental pack
+        run: node scripts/stage-packs.mjs && node scripts/check-package.mjs
+      - name: Assess card on a fixture
+        run: node dist/src/cli.js assess test/fixtures/expo-router-app --json > /tmp/assess.json && node dist/src/cli.js assess test/fixtures/expo-router-app --svg /tmp/card.svg > /dev/null
+      - name: "Launch readiness audit (informational, table in the job summary, never fails the build)"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/readiness.mjs --online
+      - name: Legacy command still runs
+        run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
+
+  # Every pull request that changes code or packs adds a fragment in changes/ (or says no-changelog: reason).
+  # Advisory for now (continue-on-error); becomes required with ci-ok once every lane knows the rule.
+  changelog:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - run: node scripts/changelog.mjs check --base "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+
+  # The two Next.js backend extractions compile and their session code passes its tests (no database needed).
+  nextjs-backends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        app: [nextjs-realworld-express, nextjs-realworld-hono]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Install, build and test examples/${{ matrix.app }}/new
+        working-directory: examples/${{ matrix.app }}/new
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
+
+  # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
+  action:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Streakly (SwiftUI) must stay at parity
+        uses: ./
+        with:
+          report: examples/streakly-swiftui/parity/parity-report.v0.json
+          board: examples/streakly-swiftui/parity
+          command: node dist/src/cli.js
+          fail-on: any
+          tag: streakly-swiftui
+      - name: "Gin vs Express (a known-failing report, shown but never fails the job)"
+        uses: ./
+        with:
+          report: examples/api-realworld/results/gin-vs-express/parity-report.v0.json
+          board: examples/api-realworld/results/gin-vs-express/report.html
+          command: node dist/src/cli.js
+          fail-on: none
+          comment: 'false'
+          status: 'false'
+          tag: api-gin-vs-express
+
+  # The one required check. Branch protection requires only `ci-ok`, so renaming or adding matrix jobs never blocks merges.
+  # Advisory jobs (changelog, macos-inventory) are deliberately not listed.
+  ci-ok:
+    if: always()
+    needs: [test, action]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every required job succeeded (or was skipped on purpose)
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -Eq '"result": "(failure|cancelled)"'; then
+            echo "a required job failed or was cancelled"; exit 1
+          fi
+
+  macos-inventory:
+    # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.
+    # Informational and not part of ci-ok: run it on main only, so pull requests don't queue for the
+    # few hosted macOS slots that the iOS proof workflows need.
+    if: github.event_name == 'push'
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv
+      - name: Doctor (informational)
+        run: node dist/src/cli.js doctor --json || true

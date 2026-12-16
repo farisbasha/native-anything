@@ -1,0 +1,9 @@
+{
+  "task": "realworld-gin-to-express",
+  "agent": {
+    "kind": "baseline",
+    "name": "echo-stub",
+    "version": "1",
+    "note": "Scripted: Naive stand-in: right empty envelopes for lists, echoes request bodies, no state, auth or validation. No model, no port."
+  }
+}

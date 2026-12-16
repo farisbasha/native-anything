@@ -1,0 +1,122 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "fail",
+      "coverage": 0.9666666666666667,
+      "counts": {
+        "ref": 30,
+        "cand": 29,
+        "matched": 29,
+        "missing": 1,
+        "extra": 0
+      },
+      "worst": {
+        "position": 81.44553461737334,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 0.66733391754945,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "link \"Rewards\" is in the original but not in the port",
+          "hint": "Add a pressable with accessibilityLabel/text \"Rewards\" at about y=12.",
+          "ref": {
+            "id": "n8",
+            "role": "link",
+            "label": "Rewards",
+            "rect": {
+              "x": 251.828125,
+              "y": 12,
+              "w": 78.171875,
+              "h": 36
+            }
+          }
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Dashboard\" is right by 80.7 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=12 x=96.",
+          "ref": {
+            "id": "n6",
+            "role": "link",
+            "label": "Dashboard",
+            "rect": {
+              "x": 95.515625,
+              "y": 12,
+              "w": 91.75,
+              "h": 36
+            }
+          },
+          "cand": {
+            "id": "n1",
+            "role": "button",
+            "label": "Dashboard",
+            "rect": {
+              "x": 175.64444444444445,
+              "y": 12.088888888888892,
+              "w": 92.8,
+              "h": 36.266666666666666
+            }
+          },
+          "value": 80.12886874775499,
+          "tolerance": 8
+        },
+        {
+          "kind": "position",
+          "severity": "error",
+          "message": "\"Stats\" is right by 81.8 dp than in the original",
+          "hint": "Check margin/padding/gap on the parents above it; the original is at y=12 x=191.",
+          "ref": {
+            "id": "n7",
+            "role": "link",
+            "label": "Stats",
+            "rect": {
+              "x": 191.265625,
+              "y": 12,
+              "w": 56.5625,
+              "h": 36
+            }
+          },
+          "cand": {
+            "id": "n3",
+            "role": "button",
+            "label": "Stats",
+            "rect": {
+              "x": 272.7111111111111,
+              "y": 12.088888888888892,
+              "w": 57.24444444444445,
+              "h": 36.266666666666666
+            }
+          },
+          "value": 81.44553461737334,
+          "tolerance": 8
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 3,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

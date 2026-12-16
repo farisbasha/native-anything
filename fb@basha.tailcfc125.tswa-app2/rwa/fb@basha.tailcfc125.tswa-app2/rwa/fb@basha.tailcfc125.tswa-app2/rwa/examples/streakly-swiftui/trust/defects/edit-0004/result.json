@@ -1,0 +1,47 @@
+{
+  "screen": "edit",
+  "route": "/edit/h1",
+  "iteration": 4,
+  "at": "2026-12-12T22:34:19.037Z",
+  "status": "close",
+  "reasons": [
+    "2 element(s) more than 2 pt off: \"Drink water\" d=36, \"8 glasses a day\" d=36"
+  ],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.98,
+    "maskedMatch": 99.98,
+    "contentMatch": 99.97,
+    "inkMatch": 99.76,
+    "diffPx": 466,
+    "contentPx": 1850677,
+    "inkPx": 196134,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 41,
+    "nativeElements": 66,
+    "matched": 41,
+    "missing": 0,
+    "withinPt": 34,
+    "textBox": 5,
+    "worstDeltaPt": 36
+  },
+  "offsets": [],
+  "timings": {
+    "reference": 94,
+    "build": 931,
+    "capture": 5485,
+    "pixel": 479,
+    "frames": 17216
+  },
+  "referenceDay": "2026-12-13",
+  "note": "Edit form prefilled with the seeded \"Drink water\" habit"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Next.js API to Hono",
+  "subtitle": "Move the backend out of Next.js. Replay the same requests, diff responses and database.",
+  "from": { "label": "Next.js", "icon": "nextjs" },
+  "to": { "label": "Hono", "icon": "hono" },
+  "status": "experimental",
+  "badge": "one sample app, see proof/README.md"
+}

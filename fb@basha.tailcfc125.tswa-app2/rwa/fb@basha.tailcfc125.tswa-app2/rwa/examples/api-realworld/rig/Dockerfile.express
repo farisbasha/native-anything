@@ -1,0 +1,6 @@
+FROM node:22
+WORKDIR /app
+COPY src/express/backend/package.json ./
+RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY src/express/backend/ ./
+CMD ["node","index.js"]

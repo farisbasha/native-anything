@@ -1,0 +1,76 @@
+{
+  "name": "rewrite-anything",
+  "version": "0.3.0-alpha.2",
+  "description": "Rewrite any app or backend with any AI agent, then prove it still works the same. Pre-release: app mode (React Native/Expo to SwiftUI on iOS) works today.",
+  "type": "module",
+  "bin": {
+    "rewrite-anything": "dist/src/cli.js",
+    "rwa": "dist/src/cli.js"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./schema/*": "./dist/src/core/schema/*"
+  },
+  "files": [
+    "dist/src",
+    "dist/packs",
+    "templates",
+    "AGENTS.md",
+    "llms.txt",
+    "llms-full.txt",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check src test && node scripts/check-boundaries.mjs",
+    "smoke:mcp": "node scripts/smoke-mcp.mjs",
+    "test": "npm run build && node scripts/test.mjs",
+    "prepublishOnly": "npm run lint && npm test",
+    "prepack": "npm run build && node scripts/stage-packs.mjs",
+    "check:package": "npm run build && node scripts/stage-packs.mjs && node scripts/check-package.mjs"
+  },
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "equivalence",
+    "expo",
+    "ios",
+    "migration",
+    "migration-verification",
+    "parity",
+    "pixel-diff",
+    "port",
+    "react-native",
+    "rewrite",
+    "rewrite-anything",
+    "simulator",
+    "swiftui",
+    "visual-regression"
+  ],
+  "author": "Faris Basha",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farisbasha/rewrite-anything.git"
+  },
+  "homepage": "https://github.com/farisbasha/rewrite-anything#readme",
+  "bugs": "https://github.com/farisbasha/rewrite-anything/issues",
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^22.0.0",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "^6.0.3"
+  }
+}

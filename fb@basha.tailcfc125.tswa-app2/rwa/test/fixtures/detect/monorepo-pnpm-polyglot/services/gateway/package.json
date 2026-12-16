@@ -1,0 +1,10 @@
+{
+  "name": "gateway",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  }
+}

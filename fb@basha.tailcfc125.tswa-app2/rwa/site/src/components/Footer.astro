@@ -1,0 +1,20 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import facts from '../generated/facts.json';
+---
+
+<Default><slot /></Default>
+<p class="rwa-foot">
+  rewrite-anything {facts.version} is a pre-release. Every number on this site is read from a report committed in the{' '}
+  <a href={facts.repo}>repository</a> when the site is built. MIT licence. Not affiliated with Meta, Apple, Google or Expo;
+  framework names are plain text.
+</p>
+
+<style>
+  .rwa-foot {
+    margin-top: 1.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    max-width: 60ch;
+  }
+</style>

@@ -1,0 +1,11 @@
+{
+  "title": "Next.js to Expo",
+  "subtitle": "Port the App Router front end to a phone app. Compare structure, not pixels.",
+  "from": {
+    "label": "Next.js"
+  },
+  "to": {
+    "label": "Expo Router"
+  },
+  "example": "next-fullstack-realworld-app"
+}

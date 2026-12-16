@@ -1,0 +1,94 @@
+# All app containers use the host network so they can reach the sinks that `rwa parity api` opens on 127.0.0.1.
+name: rwa2
+services:
+  rwa2-pg:
+    image: postgres:17-alpine
+    container_name: rwa2-pg
+    environment: {POSTGRES_PASSWORD: rwa2-pg-pass}
+    command: ["postgres", "-c", "port=15432", "-c", "fsync=off"]
+    network_mode: host
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -p 15432 -U postgres"]
+      interval: 2s
+      retries: 30
+  rwa2-laravel:
+    image: rwa2-laravel
+    container_name: rwa2-laravel
+    build: {context: .., dockerfile: rig/Dockerfile.laravel}
+    network_mode: host
+    depends_on: {rwa2-pg: {condition: service_healthy}}
+    environment:
+      PORT: "18101"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: "base64:cndhLWNvbmR1aXQtbGFyYXZlbC1maXh0dXJlLWtleSE="
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "15432"
+      DB_DATABASE: laravel
+      DB_USERNAME: postgres
+      DB_PASSWORD: rwa2-pg-pass
+      QUEUE_CONNECTION: sync
+      API_RATE_LIMIT: "100000"
+      MAIL_MAILER: smtp
+      MAIL_HOST: ${RWA_SMTP_HOST:-127.0.0.1}
+      MAIL_PORT: ${RWA_SMTP_PORT:-2525}
+      MAIL_FROM_ADDRESS: conduit@example.test
+      MAIL_FROM_NAME: Conduit
+      WEBHOOK_URL: ${RWA_HTTP_SINK_URL:-}
+  # Same Laravel image on MySQL, for the MySQL to PostgreSQL pair (laravel-mysql-vs-express.api.json).
+  rwa2-mysql:
+    image: mirror.gcr.io/library/mysql:8.4
+    container_name: rwa2-mysql
+    network_mode: host
+    profiles: [mysql]
+    environment: {MYSQL_ROOT_PASSWORD: rwa2-mysql-pass, MYSQL_DATABASE: laravel}
+    command: ["mysqld", "--port=13306", "--bind-address=127.0.0.1", "--skip-log-bin", "--innodb-flush-log-at-trx-commit=0"]
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -P 13306 -prwa2-mysql-pass --silent"]
+      interval: 3s
+      retries: 40
+  rwa2-laravel-mysql:
+    image: rwa2-laravel
+    container_name: rwa2-laravel-mysql
+    network_mode: host
+    profiles: [mysql]
+    depends_on: {rwa2-mysql: {condition: service_healthy}}
+    environment:
+      PORT: "18101"
+      API_RATE_LIMIT: "100000"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: "base64:cndhLWNvbmR1aXQtbGFyYXZlbC1maXh0dXJlLWtleSE="
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "13306"
+      DB_DATABASE: laravel
+      DB_USERNAME: root
+      DB_PASSWORD: rwa2-mysql-pass
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: smtp
+      MAIL_HOST: ${RWA_SMTP_HOST:-127.0.0.1}
+      MAIL_PORT: ${RWA_SMTP_PORT:-2525}
+      MAIL_FROM_ADDRESS: conduit@example.test
+      MAIL_FROM_NAME: Conduit
+      WEBHOOK_URL: ${RWA_HTTP_SINK_URL:-}
+  rwa2-express:
+    image: rwa2-express
+    container_name: rwa2-express
+    build: {context: .., dockerfile: rig/Dockerfile.express, args: {PLANT: "${PLANT:-}"}}
+    network_mode: host
+    depends_on: {rwa2-pg: {condition: service_healthy}}
+    environment:
+      PORT: "18102"
+      API_RATE_LIMIT: "100000"
+      DATABASE_URL: postgres://postgres:rwa2-pg-pass@127.0.0.1:15432/express
+      JWT_SECRET: rwa-conduit-express-fixture-secret
+      MAIL_HOST: ${RWA_SMTP_HOST:-127.0.0.1}
+      MAIL_PORT: ${RWA_SMTP_PORT:-2525}
+      MAIL_FROM: Conduit <conduit@example.test>
+      WEBHOOK_URL: ${RWA_HTTP_SINK_URL:-}

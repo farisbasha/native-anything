@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "notes-expo",
+    "slug": "notes-expo",
+    "version": "1.0.0",
+    "scheme": "notes-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "ios": { "supportsTablet": true },
+    "android": { "predictiveBackGestureEnabled": false }
+  }
+}

@@ -1,0 +1,1590 @@
+{
+  "schema": "rewrite-anything/parity-report@0",
+  "generated": "2026-12-15T19:25:55.079Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.2.0-alpha.1"
+  },
+  "title": "Notes service: Express 4.21.2 to 5.1.0, dependency bump only",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "express",
+      "version": "4.21.2"
+    },
+    "to": {
+      "framework": "express",
+      "version": "5.1.0"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, www-authenticate, allow, location",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "24 corpus request(s) and 50 generated edge probe(s), replayed on both sides from a clean reset"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 74,
+    "items": [
+      {
+        "id": "health",
+        "locator": "GET /health"
+      },
+      {
+        "id": "list-empty",
+        "locator": "GET /notes"
+      },
+      {
+        "id": "create-1",
+        "locator": "POST /notes"
+      },
+      {
+        "id": "create-2",
+        "locator": "POST /notes"
+      },
+      {
+        "id": "create-3-form",
+        "locator": "POST /notes"
+      },
+      {
+        "id": "create-no-body",
+        "locator": "POST /notes"
+      },
+      {
+        "id": "create-empty-json",
+        "locator": "POST /notes"
+      },
+      {
+        "id": "create-bad-json",
+        "locator": "POST /notes"
+      },
+      {
+        "id": "list-all",
+        "locator": "GET /notes"
+      },
+      {
+        "id": "list-tag",
+        "locator": "GET /notes?tag=b"
+      },
+      {
+        "id": "list-filter-tag",
+        "locator": "GET /notes?filter[tag]=b"
+      },
+      {
+        "id": "list-filter-tag-a",
+        "locator": "GET /notes?filter[tag]=a"
+      },
+      {
+        "id": "get-1",
+        "locator": "GET /notes/{{n1}}"
+      },
+      {
+        "id": "get-missing",
+        "locator": "GET /notes/999"
+      },
+      {
+        "id": "summary-1",
+        "locator": "GET /notes/{{n1}}/summary"
+      },
+      {
+        "id": "summary-missing",
+        "locator": "GET /notes/999/summary"
+      },
+      {
+        "id": "archive-1",
+        "locator": "POST /notes/{{n1}}/archive"
+      },
+      {
+        "id": "archive-missing",
+        "locator": "POST /notes/999/archive"
+      },
+      {
+        "id": "get-after-archive",
+        "locator": "GET /notes/{{n1}}"
+      },
+      {
+        "id": "delete-2",
+        "locator": "DELETE /notes/{{n2}}"
+      },
+      {
+        "id": "delete-2-again",
+        "locator": "DELETE /notes/{{n2}}"
+      },
+      {
+        "id": "list-after-delete",
+        "locator": "GET /notes"
+      },
+      {
+        "id": "unknown-route",
+        "locator": "GET /nope"
+      },
+      {
+        "id": "wrong-method",
+        "locator": "PUT /notes"
+      },
+      {
+        "id": "probe/health/pagination-limit-0",
+        "locator": "GET /health?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/health/pagination-limit-1",
+        "locator": "GET /health?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/health/pagination-limit-abc",
+        "locator": "GET /health?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/health/pagination-limit-1000000",
+        "locator": "GET /health?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/health/pagination-offset-1",
+        "locator": "GET /health?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/health/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /health",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/list-empty/pagination-limit-0",
+        "locator": "GET /notes?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/list-empty/pagination-limit-1",
+        "locator": "GET /notes?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/list-empty/pagination-limit-abc",
+        "locator": "GET /notes?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/list-empty/pagination-limit-1000000",
+        "locator": "GET /notes?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/list-empty/pagination-offset-1",
+        "locator": "GET /notes?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/list-empty/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /notes",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/create-1/body-empty-object-body-is",
+        "locator": "POST /notes",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/create-1/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /notes",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/create-1/body-null-body-is-null",
+        "locator": "POST /notes",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/create-1/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /notes",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/create-1/body-no-content-type-sent-without-content-type",
+        "locator": "POST /notes",
+        "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/create-1/field-missing-title-omitted",
+        "locator": "POST /notes",
+        "note": "probe (field-missing): title omitted"
+      },
+      {
+        "id": "probe/get-1/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /notes/rwa-does-not-exist-0",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/get-1/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /notes/-1",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/get-missing/pagination-limit-0",
+        "locator": "GET /notes/999?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/get-missing/pagination-limit-1",
+        "locator": "GET /notes/999?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/get-missing/pagination-limit-abc",
+        "locator": "GET /notes/999?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/get-missing/pagination-limit-1000000",
+        "locator": "GET /notes/999?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/get-missing/pagination-offset-1",
+        "locator": "GET /notes/999?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/get-missing/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /notes/999",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/summary-1/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /notes/rwa-does-not-exist-0/summary",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/summary-1/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /notes/-1/summary",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/summary-1/pagination-limit-0",
+        "locator": "GET /notes/{{n1}}/summary?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/summary-1/pagination-limit-1",
+        "locator": "GET /notes/{{n1}}/summary?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/summary-1/pagination-limit-abc",
+        "locator": "GET /notes/{{n1}}/summary?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/summary-1/pagination-limit-1000000",
+        "locator": "GET /notes/{{n1}}/summary?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/summary-missing/pagination-limit-0",
+        "locator": "GET /notes/999/summary?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/summary-missing/pagination-limit-1",
+        "locator": "GET /notes/999/summary?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/summary-missing/pagination-limit-abc",
+        "locator": "GET /notes/999/summary?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/summary-missing/pagination-limit-1000000",
+        "locator": "GET /notes/999/summary?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/summary-missing/pagination-offset-1",
+        "locator": "GET /notes/999/summary?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/summary-missing/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /notes/999/summary",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/archive-1/unknown-id-resource-id-that-does-not-exist",
+        "locator": "POST /notes/rwa-does-not-exist-0/archive",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/archive-1/unknown-id-resource-id-is-a-negative-number",
+        "locator": "POST /notes/-1/archive",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/archive-missing/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /notes/999/archive",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/delete-2/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /notes/rwa-does-not-exist-0",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/delete-2/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /notes/-1",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/unknown-route/pagination-limit-0",
+        "locator": "GET /nope?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/unknown-route/pagination-limit-1",
+        "locator": "GET /nope?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/unknown-route/pagination-limit-abc",
+        "locator": "GET /nope?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/unknown-route/pagination-limit-1000000",
+        "locator": "GET /nope?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/unknown-route/pagination-offset-1",
+        "locator": "GET /nope?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/unknown-route/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /nope",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/unknown-route",
+        "locator": "GET /rwa-unknown-route",
+        "note": "probe (unknown-route): route that does not exist"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "express-4.21.2 was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 74,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 6,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "health",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "list-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "create-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "create-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": []
+      }
+    },
+    {
+      "id": "create-3-form",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 201,
+        "newStatus": 201,
+        "findings": [
+          {
+            "id": "response:create-3-form:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "POST /notes: express-5.1.0 omits field(s) `tags[0]`, `tags[1]` that express-4.21.2 returns"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `tags[0]`, `tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2."
+      ]
+    },
+    {
+      "id": "create-no-body",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:create-no-body:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "POST /notes returns 500 on express-5.1.0; express-4.21.2 returns 422"
+          }
+        ]
+      },
+      "reasons": [
+        "POST /notes returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "create-empty-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "create-bad-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "list-all",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:list-all:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes: express-5.1.0 omits field(s) `notes[2].tags[0]`, `notes[2].tags[1]` that express-4.21.2 returns"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `notes[2].tags[0]`, `notes[2].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2."
+      ]
+    },
+    {
+      "id": "list-tag",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "list-filter-tag",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:list-filter-tag:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:list-filter-tag:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes: value of `count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Make `count` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "list-filter-tag-a",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:list-filter-tag-a:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:list-filter-tag-a:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes: express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:list-filter-tag-a:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes: value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "get-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "get-missing",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "summary-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:summary-1:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/{{n1}}/summary returns 500 on express-5.1.0; express-4.21.2 returns 200"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/{{n1}}/summary returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here."
+      ]
+    },
+    {
+      "id": "summary-missing",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:summary-missing:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/999/summary returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/999/summary returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "archive-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 202,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:archive-1:status",
+            "severity": "medium",
+            "category": "status",
+            "summary": "POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202"
+          }
+        ]
+      },
+      "reasons": [
+        "POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202. Make express-5.1.0 return 202 here."
+      ]
+    },
+    {
+      "id": "archive-missing",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "get-after-archive",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "delete-2",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 204,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:delete-2:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /notes/{{n2}} returns 500 on express-5.1.0; express-4.21.2 returns 204"
+          },
+          {
+            "id": "response:delete-2:content-type",
+            "severity": "medium",
+            "category": "content-type",
+            "summary": "DELETE /notes/{{n2}}: content type is \"application/json\" on express-5.1.0, \"none\" on express-4.21.2"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 204. Make express-5.1.0 return 204 here.",
+        "Send Content-Type (none) from express-5.1.0 for this request."
+      ]
+    },
+    {
+      "id": "delete-2-again",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:delete-2-again:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /notes/{{n2}} returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "list-after-delete",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:list-after-delete:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:list-after-delete:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes: express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:list-after-delete:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes: value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "wrong-method",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/health/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/list-empty/pagination-limit-0",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:probe/list-empty/pagination-limit-0:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes (limit=0): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-0:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes (limit=0): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-0:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes (limit=0): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "probe/list-empty/pagination-limit-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:probe/list-empty/pagination-limit-1:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes (limit=-1): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-1:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes (limit=-1): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-1:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes (limit=-1): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "probe/list-empty/pagination-limit-abc",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:probe/list-empty/pagination-limit-abc:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes (limit=abc): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-abc:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes (limit=abc): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-abc:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes (limit=abc): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "probe/list-empty/pagination-limit-1000000",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:probe/list-empty/pagination-limit-1000000:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes (limit=1000000): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-1000000:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes (limit=1000000): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-limit-1000000:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes (limit=1000000): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "probe/list-empty/pagination-offset-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:probe/list-empty/pagination-offset-1:field-added",
+            "severity": "medium",
+            "category": "field-added",
+            "summary": "GET /notes (offset=-1): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-offset-1:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /notes (offset=-1): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns"
+          },
+          {
+            "id": "response:probe/list-empty/pagination-offset-1:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /notes (offset=-1): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Remove `notes[2]` from the express-5.1.0 response.",
+        "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+        "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+      ]
+    },
+    {
+      "id": "probe/list-empty/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/create-1/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/create-1/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/create-1/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/create-1/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/create-1/body-no-content-type-sent-without-content-type",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/create-1/body-no-content-type-sent-without-content-type:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "POST /notes (sent without Content-Type) returns 500 on express-5.1.0; express-4.21.2 returns 422"
+          }
+        ]
+      },
+      "reasons": [
+        "POST /notes (sent without Content-Type) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/create-1/field-missing-title-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-1/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-1/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-missing/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-missing/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-missing/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-missing/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-missing/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/get-missing/method-unsupported-delete-on-a-get-route",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/get-missing/method-unsupported-delete-on-a-get-route:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /notes/999 (DELETE on a GET route) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /notes/999 (DELETE on a GET route) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-1/unknown-id-resource-id-that-does-not-exist",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-1/unknown-id-resource-id-that-does-not-exist:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/rwa-does-not-exist-0/summary (resource id that does not exist) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/rwa-does-not-exist-0/summary (resource id that does not exist) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-1/unknown-id-resource-id-is-a-negative-number",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-1/unknown-id-resource-id-is-a-negative-number:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/-1/summary (resource id is a negative number) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/-1/summary (resource id is a negative number) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-1/pagination-limit-0",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-1/pagination-limit-0:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/{{n1}}/summary (limit=0) returns 500 on express-5.1.0; express-4.21.2 returns 200"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/{{n1}}/summary (limit=0) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here."
+      ]
+    },
+    {
+      "id": "probe/summary-1/pagination-limit-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-1/pagination-limit-1:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/{{n1}}/summary (limit=-1) returns 500 on express-5.1.0; express-4.21.2 returns 200"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/{{n1}}/summary (limit=-1) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here."
+      ]
+    },
+    {
+      "id": "probe/summary-1/pagination-limit-abc",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-1/pagination-limit-abc:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/{{n1}}/summary (limit=abc) returns 500 on express-5.1.0; express-4.21.2 returns 200"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/{{n1}}/summary (limit=abc) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here."
+      ]
+    },
+    {
+      "id": "probe/summary-1/pagination-limit-1000000",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-1/pagination-limit-1000000:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/{{n1}}/summary (limit=1000000) returns 500 on express-5.1.0; express-4.21.2 returns 200"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/{{n1}}/summary (limit=1000000) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here."
+      ]
+    },
+    {
+      "id": "probe/summary-missing/pagination-limit-0",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-missing/pagination-limit-0:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/999/summary (limit=0) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/999/summary (limit=0) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-missing/pagination-limit-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-missing/pagination-limit-1:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/999/summary (limit=-1) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/999/summary (limit=-1) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-missing/pagination-limit-abc",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-missing/pagination-limit-abc:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/999/summary (limit=abc) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/999/summary (limit=abc) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-missing/pagination-limit-1000000",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-missing/pagination-limit-1000000:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/999/summary (limit=1000000) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/999/summary (limit=1000000) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-missing/pagination-offset-1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/summary-missing/pagination-offset-1:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /notes/999/summary (offset=-1) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "GET /notes/999/summary (offset=-1) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/summary-missing/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/archive-1/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/archive-1/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/archive-missing/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/delete-2/unknown-id-resource-id-that-does-not-exist",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/delete-2/unknown-id-resource-id-that-does-not-exist:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /notes/rwa-does-not-exist-0 (resource id that does not exist) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /notes/rwa-does-not-exist-0 (resource id that does not exist) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/delete-2/unknown-id-resource-id-is-a-negative-number",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 500,
+        "findings": [
+          {
+            "id": "response:probe/delete-2/unknown-id-resource-id-is-a-negative-number:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /notes/-1 (resource id is a negative number) returns 500 on express-5.1.0; express-4.21.2 returns 404"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /notes/-1 (resource id is a negative number) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+      ]
+    },
+    {
+      "id": "probe/unknown-route/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 74,
+    "pass": 43,
+    "candidate": 0,
+    "close": 0,
+    "fail": 31,
+    "verdict": "fail"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.12.0",
+      "rewrite-anything": "0.2.0-alpha.1",
+      "old": "express-4.21.2 (http://127.0.0.1:18201)",
+      "new": "express-5.1.0 (http://127.0.0.1:18202)"
+    }
+  }
+}

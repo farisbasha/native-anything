@@ -1,0 +1,150 @@
+{
+  "title": "RealWorld (Conduit): gin to express",
+  "outDir": "results/gin-vs-express",
+  "old": {
+    "name": "gin",
+    "baseUrl": "http://127.0.0.1:18081",
+    "reset": "${RIG_DIR}/rig/rig.sh reset gin >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "express",
+    "baseUrl": "http://127.0.0.1:18083",
+    "reset": "${RIG_DIR}/rig/rig.sh reset express >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${SPEC_DIR}/specs/api/bruno"
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "python3 ${RIG_DIR}/rig/sqlq.py ${RIG_DIR}/data/gin/gin.db"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from user_models",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select group_concat(tg.tag,',') from (select t.tag from article_tags at join tag_models t on t.id=at.tag_model_id where at.article_model_id=a.id order by t.tag) tg) as tags, a.deleted_at is not null as deleted from article_models a join article_user_models au on au.id=a.author_id join user_models u on u.id=au.user_model_id",
+        "comments": "select a.title as article,u.username as author,c.body, c.deleted_at is not null as deleted from comment_models c join article_models a on a.id=c.article_id join article_user_models au on au.id=c.author_id join user_models u on u.id=au.user_model_id",
+        "follows": "select u1.username as follower,u2.username as followed, f.deleted_at is not null as deleted from follow_models f join user_models u1 on u1.id=f.followed_by_id join user_models u2 on u2.id=f.following_id",
+        "favorites": "select u.username,a.title as article, f.deleted_at is not null as deleted from favorite_models f join article_models a on a.id=f.favorite_id join article_user_models au on au.id=f.favorite_by_id join user_models u on u.id=au.user_model_id",
+        "tags": "select tag from tag_models"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${RIG_DIR}/rig/sqlq-pg.sh"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from \"Users\"",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(\"tagName\",',' order by \"tagName\") from \"TagList\" tl where tl.\"articleId\"=a.id) as tags, false as deleted from \"Articles\" a join \"Users\" u on u.id=a.\"userId\"",
+        "comments": "select a.title as article,u.username as author,c.body,false as deleted from \"Comments\" c join \"Articles\" a on a.id=c.\"articleId\" join \"Users\" u on u.id=c.\"userId\"",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from \"Followers\" f join \"Users\" u1 on u1.id=f.\"followerId\" join \"Users\" u2 on u2.id=f.\"userId\"",
+        "favorites": "select u.username,a.title as article,false as deleted from \"Favorites\" f join \"Users\" u on u.id=f.\"userId\" join \"Articles\" a on a.id=f.\"articleId\"",
+        "tags": "select name as tag from \"Tags\""
+      }
+    }
+  },
+  "matrix": {
+    "methods": [
+      "GET"
+    ]
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ]
+}

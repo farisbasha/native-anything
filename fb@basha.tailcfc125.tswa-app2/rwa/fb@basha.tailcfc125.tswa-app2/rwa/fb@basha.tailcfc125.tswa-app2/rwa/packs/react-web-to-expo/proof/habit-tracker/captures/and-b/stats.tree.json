@@ -1,0 +1,375 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "✅",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 39.111111111111114,
+        "w": 24.177777777777777,
+        "h": 28.08888888888889
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "button",
+      "name": "Dashboard",
+      "text": "",
+      "rect": {
+        "x": 92.44444444444444,
+        "y": 35.2,
+        "w": 93.15555555555555,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "Dashboard",
+      "text": "Dashboard",
+      "rect": {
+        "x": 104.17777777777778,
+        "y": 43.022222222222226,
+        "w": 68.97777777777777,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n3",
+      "role": "button",
+      "name": "Stats",
+      "text": "",
+      "rect": {
+        "x": 189.51111111111112,
+        "y": 35.2,
+        "w": 57.24444444444445,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n4",
+      "role": "text",
+      "name": "Stats",
+      "text": "Stats",
+      "rect": {
+        "x": 201.24444444444444,
+        "y": 43.022222222222226,
+        "w": 33.422222222222224,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n5",
+      "role": "button",
+      "name": "Rewards",
+      "text": "",
+      "rect": {
+        "x": 251.0222222222222,
+        "y": 35.2,
+        "w": 78.93333333333334,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n6",
+      "role": "text",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 262.75555555555553,
+        "y": 43.022222222222226,
+        "w": 55.111111111111114,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n7",
+      "role": "button",
+      "name": "Switch to dark mode",
+      "text": "",
+      "rect": {
+        "x": 333.8666666666667,
+        "y": 36.266666666666666,
+        "w": 34.13333333333333,
+        "h": 34.13333333333333
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n8",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 342.0444444444444,
+        "y": 44.44444444444444,
+        "w": 18.133333333333333,
+        "h": 18.133333333333333
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "Stats",
+      "text": "Stats",
+      "rect": {
+        "x": 16,
+        "y": 110.22222222222223,
+        "w": 56.888888888888886,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n10",
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 208,
+        "y": 108.44444444444444,
+        "w": 160,
+        "h": 36.62222222222222
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "Total habits",
+      "text": "Total habits",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 189.15555555555557,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "8",
+      "text": "8",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 213.33333333333334,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "Total check-ins",
+      "text": "Total check-ins",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 189.15555555555557,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n14",
+      "role": "text",
+      "name": "401",
+      "text": "401",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 213.33333333333334,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "Avg completion (30d)",
+      "text": "Avg completion (30d)",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 303.2888888888889,
+        "w": 126.22222222222223,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "81%",
+      "text": "81%",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 347.73333333333335,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "Longest streak",
+      "text": "Longest streak",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 303.2888888888889,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "53 days",
+      "text": "53 days",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 327.46666666666664,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "Check-ins over time",
+      "text": "Check-ins over time",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 446.22222222222223,
+        "w": 127.28888888888889,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "30 active days",
+      "text": "30 active days",
+      "rect": {
+        "x": 269.8666666666667,
+        "y": 448.35555555555555,
+        "w": 76.8,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n21",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 478.5777777777778,
+        "w": 310.0444444444444,
+        "h": 240
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "By category",
+      "text": "By category",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 784.3555555555556,
+        "w": 310.0444444444444,
+        "h": 0.7111111111111111
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ]
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "stats"
+  }
+}

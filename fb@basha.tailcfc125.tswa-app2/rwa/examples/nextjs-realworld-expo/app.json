@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "nextjs-realworld-expo",
+    "slug": "nextjs-realworld-expo",
+    "version": "1.0.0",
+    "scheme": "conduit",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "ios": { "supportsTablet": true },
+    "android": { "predictiveBackGestureEnabled": false }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "React Web to Expo",
+  "subtitle": "Port the web app to phones. Compare structure, not pixels.",
+  "from": {
+    "label": "React (web)"
+  },
+  "to": {
+    "label": "Expo"
+  },
+  "example": "shiyi-math-practice"
+}

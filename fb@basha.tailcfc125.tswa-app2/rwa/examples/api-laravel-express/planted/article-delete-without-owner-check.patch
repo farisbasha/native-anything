@@ -1,0 +1,12 @@
+diff --git a/src/routes/articles.ts b/src/routes/articles.ts
+index 789317f..237e74b 100644
+--- a/src/routes/articles.ts
++++ b/src/routes/articles.ts
+@@ -162,7 +162,6 @@ export function articlesRouter(deps: Deps, auth: RequestHandler) {
+   // ArticleController@delete (rows go with it through ON DELETE CASCADE)
+   route(r, 'delete', '/articles/:slug', auth, async (req, res) => {
+     const a = await bySlug(req.params.slug as string);
+-    if (a.author_id !== (await me(req)).id) throw forbidden();
+     await db('articles').where('id', a.id).delete();
+     res.json({ message: 'Article deleted.' });
+   });

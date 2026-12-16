@@ -1,0 +1,7 @@
+{
+  "scale": 3,
+  "statusBarPt": 62,
+  "homeIndicatorPt": 34,
+  "flats": ["#FFFFFF", "#F0F0F3", "#E0E1E6"],
+  "source": "Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light mode, recorded 12 Dec 2026 (final run of each screen; defects/ holds earlier real defective runs)"
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "rewrite-anything/bench-result@0",
+  "task": {
+    "id": "realworld-gin-to-express",
+    "title": "RealWorld API: Go Gin to Express",
+    "cardSha256": "fff2a7957eac6d5bf840398f27e0db18190f0011190c6c933e85656dbd224346",
+    "target": "express"
+  },
+  "run": {
+    "id": "mxp3eug6",
+    "date": "2026-12-15T19:26:53.094Z",
+    "tool": {
+      "name": "rewrite-anything",
+      "version": "0.2.0-alpha.1"
+    },
+    "trust": "scripted",
+    "machine": "linux-x64, node v22.12.0"
+  },
+  "agent": {
+    "kind": "baseline",
+    "name": "noop",
+    "version": "1",
+    "note": "Scripted: 404 for every request. No model, no port."
+  },
+  "usage": {},
+  "budget": {
+    "status": "within",
+    "details": [
+      "scripted baseline: no model, no tokens"
+    ]
+  },
+  "stackCheck": {
+    "passed": true,
+    "details": [
+      "scripted baseline: stack check not applicable"
+    ]
+  },
+  "holdout": {
+    "commitment": "6855f73813af20ab6aeeba4cded9ad596a8f48c751260376066f2713f6d6e573",
+    "seed": "round-0-public",
+    "round": "round-0",
+    "note": "Public seed: a smoke round. Anyone can regenerate these hidden requests, so this round does not limit leakage."
+  },
+  "status": "scored",
+  "suites": {
+    "visible": {
+      "requests": 301,
+      "passing": 0,
+      "failing": 301,
+      "findings": {
+        "high": 34,
+        "medium": 92,
+        "low": 175
+      },
+      "byCategory": {
+        "response:status": 108,
+        "response:cascade": 175,
+        "response:error-shape": 15,
+        "response:content-type": 3
+      },
+      "excluded": {
+        "noise": 0
+      },
+      "cascadeCounted": 175,
+      "referenceNoise": 0,
+      "score": 3
+    },
+    "hidden": {
+      "requests": 305,
+      "passing": 0,
+      "failing": 305,
+      "findings": {
+        "high": 72,
+        "medium": 40,
+        "low": 193
+      },
+      "byCategory": {
+        "response:status": 100,
+        "response:cascade": 193,
+        "response:error-shape": 12
+      },
+      "excluded": {
+        "noise": 0
+      },
+      "cascadeCounted": 193,
+      "referenceNoise": 0,
+      "score": 2
+    }
+  },
+  "score": {
+    "total": 2.4,
+    "visible": 3,
+    "hidden": 2,
+    "gap": 1
+  },
+  "report": "visible/parity-report.v0.json"
+}

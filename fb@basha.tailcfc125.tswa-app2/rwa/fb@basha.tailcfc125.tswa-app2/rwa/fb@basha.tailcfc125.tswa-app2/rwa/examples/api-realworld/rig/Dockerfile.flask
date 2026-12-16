@@ -1,0 +1,8 @@
+FROM mirror.gcr.io/library/python:3.12-slim
+WORKDIR /app
+COPY rig/requirements.flask.txt /tmp/req.txt
+RUN pip install --retries 10 --timeout 60 --no-cache-dir -r /tmp/req.txt
+RUN pip install --retries 10 --timeout 60 --no-cache-dir webargs==5.5.3 apispec==0.39.0
+COPY src/flask/ ./
+ENV PYTHONUNBUFFERED=1
+CMD ["sh","-c","python -c \"from conduit.app import create_app; from conduit.settings import ProdConfig; from conduit.database import db; a=create_app(ProdConfig); a.app_context().push(); db.create_all()\" && exec gunicorn -w1 -b 0.0.0.0:8080 autoapp:app"]

@@ -1,0 +1,214 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PassThrough } from 'node:stream';
+import { describe, it } from 'node:test';
+import vm from 'node:vm';
+
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
+import {
+  DEFAULT_DETERMINISM,
+  determinismScript,
+  findChrome,
+  PROFILES,
+  serveStatic,
+  WebSession,
+} from '../src/modes/app/drivers/web/capture.js';
+import { CdpConnection } from '../src/modes/app/drivers/web/cdp.js';
+
+const repo = path.resolve(import.meta.dirname, '../..');
+const fixture = path.join(repo, 'test/fixtures/web');
+
+describe('web driver: CDP pipe framing', () => {
+  it('matches replies by id, splits NUL-delimited chunks and dispatches events', async () => {
+    const toChrome = new PassThrough();
+    const fromChrome = new PassThrough();
+    const sent: string[] = [];
+    toChrome.on('data', (d: Buffer) => sent.push(...d.toString().split('\0').filter(Boolean)));
+    const cdp = new CdpConnection(toChrome, fromChrome);
+    const events: unknown[] = [];
+    cdp.on('Page.loadEventFired', (p) => events.push(p));
+
+    const a = cdp.send('A.one', { x: 1 });
+    const b = cdp.send('B.two');
+    await new Promise((r) => setImmediate(r));
+    assert.equal(sent.length, 2);
+    assert.deepEqual(JSON.parse(sent[0]), { id: 1, method: 'A.one', params: { x: 1 } });
+
+    // Replies arrive out of order and split mid-message.
+    const m2 = `${JSON.stringify({ id: 2, result: { ok: 'b' } })}\0`;
+    const ev = `${JSON.stringify({ method: 'Page.loadEventFired', params: { t: 5 } })}\0`;
+    const m1 = `${JSON.stringify({ id: 1, result: { ok: 'a' } })}\0`;
+    fromChrome.write(m2.slice(0, 10));
+    fromChrome.write(m2.slice(10) + ev + m1.slice(0, 5));
+    fromChrome.write(m1.slice(5));
+    assert.deepEqual(await b, { ok: 'b' });
+    assert.deepEqual(await a, { ok: 'a' });
+    assert.deepEqual(events, [{ t: 5 }]);
+  });
+
+  it('rejects on CDP errors and when the pipe closes', async () => {
+    const toChrome = new PassThrough();
+    const fromChrome = new PassThrough();
+    const cdp = new CdpConnection(toChrome, fromChrome);
+    const bad = cdp.send('X.fail');
+    fromChrome.write(`${JSON.stringify({ id: 1, error: { message: 'nope' } })}\0`);
+    await assert.rejects(bad, /nope/);
+    const open = cdp.send('X.hang');
+    fromChrome.end();
+    await assert.rejects(open, /closed/);
+    await assert.rejects(cdp.send('X.after'), /closed/);
+  });
+});
+
+describe('web driver: deterministic shim', () => {
+  const run = () => {
+    const win: Record<string, unknown> = { performance: { now: () => 123 } };
+    vm.runInNewContext(determinismScript(DEFAULT_DETERMINISM), {
+      window: win,
+      Date,
+      Math,
+      performance: win.performance,
+    });
+    return win;
+  };
+  it('freezes the clock', () => {
+    const win = run() as { Date: DateConstructor };
+    assert.equal(new win.Date().toISOString(), DEFAULT_DETERMINISM.now);
+    assert.equal(win.Date.now(), new Date(DEFAULT_DETERMINISM.now).getTime());
+    assert.equal(new win.Date(2020, 0, 5).getFullYear(), 2020);
+  });
+  it('seeds Math.random identically on every run', () => {
+    const seq = () => {
+      const ctx = {
+        window: {} as Record<string, unknown>,
+        Date,
+        Math: Object.create(Math) as Math,
+        performance: { now: () => 1 },
+      };
+      vm.runInNewContext(
+        `${determinismScript(DEFAULT_DETERMINISM).replace('Math.random =', 'Math.random =')}; out = [Math.random(), Math.random(), Math.random()]`,
+        {
+          ...ctx,
+          out: [],
+        },
+      );
+      return ctx;
+    };
+    const a: number[] = [];
+    const b: number[] = [];
+    for (const target of [a, b]) {
+      const sandbox: Record<string, unknown> = {
+        window: {},
+        Date,
+        Math: Object.create(Math),
+        performance: { now: () => 1 },
+      };
+      vm.runInNewContext(
+        `${determinismScript(DEFAULT_DETERMINISM)}; out = [Math.random(), Math.random(), Math.random()]`,
+        sandbox,
+      );
+      target.push(...(sandbox.out as number[]));
+    }
+    assert.deepEqual(a, b);
+    assert.ok(a.every((v) => v >= 0 && v < 1));
+    assert.notEqual(a[0], a[1]);
+    void seq;
+  });
+});
+
+describe('web driver: static server', () => {
+  it('serves files and falls back to index.html', async () => {
+    const srv = await serveStatic(fixture);
+    try {
+      const home = await (await fetch(`${srv.url}/`)).text();
+      assert.match(home, /Fixture app/);
+      const deep = await (await fetch(`${srv.url}/some/route`)).text();
+      assert.match(deep, /Fixture app/);
+      const trav = await fetch(`${srv.url}/..%2f..%2fpackage.json`);
+      assert.notEqual(trav.status, 200);
+    } finally {
+      await srv.close();
+    }
+  });
+});
+
+const chrome = (() => {
+  try {
+    return findChrome();
+  } catch {
+    return null;
+  }
+})();
+
+describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not installed' }, () => {
+  it('captures a phone-sized page deterministically and returns an element tree', async () => {
+    const srv = await serveStatic(fixture);
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-test-'));
+    const shots: string[] = [];
+    const trees: string[] = [];
+    try {
+      for (const run of [1, 2]) {
+        const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+        try {
+          await s.goto(srv.url);
+          const tree = await s.capture(path.join(out, `run${run}`));
+          assert.equal(tree.source, 'web');
+          assert.deepEqual([tree.viewport.w, tree.viewport.h, tree.viewport.scale], [384, 762, 2.8125]);
+          const byText = (t: string) => tree.items.find((i) => i.text === t || i.name === t);
+          assert.equal(byText('Fixture app')?.role, 'heading');
+          assert.equal(byText('Go')?.role, 'button');
+          assert.equal(byText('Go')?.interactive, true);
+          assert.equal(byText('Name')?.role, 'textbox');
+          assert.ok(
+            tree.items.some((i) => i.text === '2026-03-02'),
+            'frozen clock reaches the page',
+          );
+          // CSS animation is off: the card sits at its laid-out x (12), not mid-translate.
+          const card = tree.items.find((i) => i.role === 'container' && i.rect.w > 300 && i.rect.h < 200);
+          assert.equal(Math.round(card?.rect.x ?? -1), 12);
+          const goBtn = byText('Go');
+          assert.equal(goBtn?.style?.bg, '#3b5bdb');
+          assert.equal(goBtn?.style?.fg, '#ffffff');
+          await s.tapText('Go');
+          assert.ok((await s.tree()).items.some((i) => i.text === 'tapped'));
+          shots.push(path.join(out, `run${run}.png`));
+          trees.push(
+            JSON.stringify(
+              tree.items.map((i) => [
+                i.role,
+                i.text,
+                i.name,
+                Math.round(i.rect.x),
+                Math.round(i.rect.y),
+                Math.round(i.rect.w),
+                Math.round(i.rect.h),
+              ]),
+            ),
+          );
+          const rnd = tree.items.find((i) => /^0\.\d+$/.test(i.text))?.text;
+          assert.ok(rnd, 'seeded random value is rendered');
+          shots.push(rnd);
+        } finally {
+          await s.close();
+        }
+      }
+      // Same page twice: the same seeded random text and the same element frames. Pixels may differ by
+      // a few anti-aliasing pixels between runs on some platforms, so they are compared with a budget.
+      assert.equal(shots[1], shots[3]);
+      assert.equal(trees[0], trees[1]);
+      const a = PNG.sync.read(fs.readFileSync(shots[0]));
+      const b = PNG.sync.read(fs.readFileSync(shots[2]));
+      const diff = pixelmatch(a.data, b.data, undefined, a.width, a.height, { threshold: 0.1 });
+      assert.ok(diff < a.width * a.height * 0.002, `${diff} pixels differ between two captures`);
+      const png = fs.readFileSync(path.join(out, 'run1.png'));
+      assert.equal(png.readUInt32BE(16), 1080);
+      assert.equal(png.readUInt32BE(20), 2143);
+    } finally {
+      await srv.close();
+      fs.rmSync(out, { recursive: true, force: true });
+    }
+  });
+});

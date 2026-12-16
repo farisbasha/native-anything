@@ -1,0 +1,1507 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-15T19:25:55.079Z",
+  "title": "Notes service: Express 4.21.2 to 5.1.0, dependency bump only",
+  "verdict": "fail",
+  "old": {
+    "name": "express-4.21.2",
+    "baseUrl": "http://127.0.0.1:18201"
+  },
+  "new": {
+    "name": "express-5.1.0",
+    "baseUrl": "http://127.0.0.1:18202"
+  },
+  "totals": {
+    "requests": 74,
+    "findings": {
+      "high": 20,
+      "medium": 27,
+      "low": 0
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 74,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [
+    {
+      "id": "response:create-3-form:field-removed",
+      "severity": "medium",
+      "fix": "Add `tags[0]`, `tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2."
+    },
+    {
+      "id": "response:create-no-body:status",
+      "severity": "high",
+      "fix": "POST /notes returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2's error body."
+    },
+    {
+      "id": "response:list-all:field-removed",
+      "severity": "medium",
+      "fix": "Add `notes[2].tags[0]`, `notes[2].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2."
+    },
+    {
+      "id": "response:list-filter-tag:field-added",
+      "severity": "medium",
+      "fix": "Remove `notes[2]` from the express-5.1.0 response."
+    },
+    {
+      "id": "response:list-filter-tag:value",
+      "severity": "medium",
+      "fix": "Make `count` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+    },
+    {
+      "id": "response:list-filter-tag-a:field-added",
+      "severity": "medium",
+      "fix": "Remove `notes[2]` from the express-5.1.0 response."
+    },
+    {
+      "id": "response:list-filter-tag-a:field-removed",
+      "severity": "medium",
+      "fix": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2."
+    },
+    {
+      "id": "response:list-filter-tag-a:value",
+      "severity": "medium",
+      "fix": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3)."
+    },
+    {
+      "id": "response:summary-1:status",
+      "severity": "high",
+      "fix": "GET /notes/{{n1}}/summary returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here."
+    },
+    {
+      "id": "response:summary-missing:status",
+      "severity": "high",
+      "fix": "GET /notes/999/summary returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+    },
+    {
+      "id": "response:archive-1:status",
+      "severity": "medium",
+      "fix": "POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202. Make express-5.1.0 return 202 here."
+    },
+    {
+      "id": "response:delete-2:status",
+      "severity": "high",
+      "fix": "DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 204. Make express-5.1.0 return 204 here."
+    },
+    {
+      "id": "response:delete-2:content-type",
+      "severity": "medium",
+      "fix": "Send Content-Type (none) from express-5.1.0 for this request."
+    },
+    {
+      "id": "response:delete-2-again:status",
+      "severity": "high",
+      "fix": "DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body."
+    },
+    {
+      "id": "response:list-after-delete:field-added",
+      "severity": "medium",
+      "fix": "Remove `notes[2]` from the express-5.1.0 response."
+    }
+  ],
+  "findings": [
+    {
+      "id": "response:create-no-body:status",
+      "area": "response",
+      "step": "create-no-body",
+      "repro": {
+        "method": "POST",
+        "path": "/notes"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /notes returns 500 on express-5.1.0; express-4.21.2 returns 422",
+      "fixHint": "POST /notes returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 422,
+          "body": {
+            "error": "title is required"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:delete-2-again:status",
+      "area": "response",
+      "step": "delete-2-again",
+      "repro": {
+        "method": "DELETE",
+        "path": "/notes/{{n2}}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /notes/{{n2}} returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:delete-2:status",
+      "area": "response",
+      "step": "delete-2",
+      "repro": {
+        "method": "DELETE",
+        "path": "/notes/{{n2}}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /notes/{{n2}} returns 500 on express-5.1.0; express-4.21.2 returns 204",
+      "fixHint": "DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 204. Make express-5.1.0 return 204 here.",
+      "evidence": {
+        "old": {
+          "status": 204,
+          "body": ""
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/create-1/body-no-content-type-sent-without-content-type:status",
+      "area": "response",
+      "step": "probe/create-1/body-no-content-type-sent-without-content-type",
+      "repro": {
+        "method": "POST",
+        "path": "/notes",
+        "body": "{\"title\":\"first\",\"body\":\"hello\",\"tags\":[\"a\",\"b\"]}"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "POST /notes (sent without Content-Type) returns 500 on express-5.1.0; express-4.21.2 returns 422",
+      "fixHint": "POST /notes (sent without Content-Type) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 422,
+          "body": {
+            "error": "title is required"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/delete-2/unknown-id-resource-id-is-a-negative-number:status",
+      "area": "response",
+      "step": "probe/delete-2/unknown-id-resource-id-is-a-negative-number",
+      "repro": {
+        "method": "DELETE",
+        "path": "/notes/-1"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /notes/-1 (resource id is a negative number) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "DELETE /notes/-1 (resource id is a negative number) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/delete-2/unknown-id-resource-id-that-does-not-exist:status",
+      "area": "response",
+      "step": "probe/delete-2/unknown-id-resource-id-that-does-not-exist",
+      "repro": {
+        "method": "DELETE",
+        "path": "/notes/rwa-does-not-exist-0"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /notes/rwa-does-not-exist-0 (resource id that does not exist) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "DELETE /notes/rwa-does-not-exist-0 (resource id that does not exist) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/get-missing/method-unsupported-delete-on-a-get-route:status",
+      "area": "response",
+      "step": "probe/get-missing/method-unsupported-delete-on-a-get-route",
+      "repro": {
+        "method": "DELETE",
+        "path": "/notes/999"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "DELETE /notes/999 (DELETE on a GET route) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "DELETE /notes/999 (DELETE on a GET route) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-1/pagination-limit-0:status",
+      "area": "response",
+      "step": "probe/summary-1/pagination-limit-0",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/{{n1}}/summary?limit=0"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/{{n1}}/summary (limit=0) returns 500 on express-5.1.0; express-4.21.2 returns 200",
+      "fixHint": "GET /notes/{{n1}}/summary (limit=0) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "id": "<id>",
+            "length": 5,
+            "title": "first"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-1/pagination-limit-1:status",
+      "area": "response",
+      "step": "probe/summary-1/pagination-limit-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/{{n1}}/summary?limit=-1"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/{{n1}}/summary (limit=-1) returns 500 on express-5.1.0; express-4.21.2 returns 200",
+      "fixHint": "GET /notes/{{n1}}/summary (limit=-1) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "id": "<id>",
+            "length": 5,
+            "title": "first"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-1/pagination-limit-1000000:status",
+      "area": "response",
+      "step": "probe/summary-1/pagination-limit-1000000",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/{{n1}}/summary?limit=1000000"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/{{n1}}/summary (limit=1000000) returns 500 on express-5.1.0; express-4.21.2 returns 200",
+      "fixHint": "GET /notes/{{n1}}/summary (limit=1000000) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "id": "<id>",
+            "length": 5,
+            "title": "first"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-1/pagination-limit-abc:status",
+      "area": "response",
+      "step": "probe/summary-1/pagination-limit-abc",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/{{n1}}/summary?limit=abc"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/{{n1}}/summary (limit=abc) returns 500 on express-5.1.0; express-4.21.2 returns 200",
+      "fixHint": "GET /notes/{{n1}}/summary (limit=abc) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "id": "<id>",
+            "length": 5,
+            "title": "first"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-1/unknown-id-resource-id-is-a-negative-number:status",
+      "area": "response",
+      "step": "probe/summary-1/unknown-id-resource-id-is-a-negative-number",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/-1/summary"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/-1/summary (resource id is a negative number) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/-1/summary (resource id is a negative number) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-1/unknown-id-resource-id-that-does-not-exist:status",
+      "area": "response",
+      "step": "probe/summary-1/unknown-id-resource-id-that-does-not-exist",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/rwa-does-not-exist-0/summary"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/rwa-does-not-exist-0/summary (resource id that does not exist) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/rwa-does-not-exist-0/summary (resource id that does not exist) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-missing/pagination-limit-0:status",
+      "area": "response",
+      "step": "probe/summary-missing/pagination-limit-0",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/999/summary?limit=0"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/999/summary (limit=0) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/999/summary (limit=0) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-missing/pagination-limit-1:status",
+      "area": "response",
+      "step": "probe/summary-missing/pagination-limit-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/999/summary?limit=-1"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/999/summary (limit=-1) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/999/summary (limit=-1) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-missing/pagination-limit-1000000:status",
+      "area": "response",
+      "step": "probe/summary-missing/pagination-limit-1000000",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/999/summary?limit=1000000"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/999/summary (limit=1000000) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/999/summary (limit=1000000) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-missing/pagination-limit-abc:status",
+      "area": "response",
+      "step": "probe/summary-missing/pagination-limit-abc",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/999/summary?limit=abc"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/999/summary (limit=abc) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/999/summary (limit=abc) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:probe/summary-missing/pagination-offset-1:status",
+      "area": "response",
+      "step": "probe/summary-missing/pagination-offset-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/999/summary?offset=-1"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/999/summary (offset=-1) returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/999/summary (offset=-1) returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:summary-1:status",
+      "area": "response",
+      "step": "summary-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/{{n1}}/summary"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/{{n1}}/summary returns 500 on express-5.1.0; express-4.21.2 returns 200",
+      "fixHint": "GET /notes/{{n1}}/summary returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.",
+      "evidence": {
+        "old": {
+          "status": 200,
+          "body": {
+            "id": "<id>",
+            "length": 5,
+            "title": "first"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:summary-missing:status",
+      "area": "response",
+      "step": "summary-missing",
+      "repro": {
+        "method": "GET",
+        "path": "/notes/999/summary"
+      },
+      "category": "status",
+      "severity": "high",
+      "summary": "GET /notes/999/summary returns 500 on express-5.1.0; express-4.21.2 returns 404",
+      "fixHint": "GET /notes/999/summary returns 500 on express-5.1.0 (response: {\"error\":\"internal error\"}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2's error body.",
+      "evidence": {
+        "old": {
+          "status": 404,
+          "body": {
+            "error": "not found"
+          }
+        },
+        "new": {
+          "status": 500,
+          "body": {
+            "error": "internal error"
+          }
+        }
+      }
+    },
+    {
+      "id": "response:archive-1:status",
+      "area": "response",
+      "step": "archive-1",
+      "repro": {
+        "method": "POST",
+        "path": "/notes/{{n1}}/archive"
+      },
+      "category": "status",
+      "severity": "medium",
+      "summary": "POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202",
+      "fixHint": "POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202. Make express-5.1.0 return 202 here.",
+      "evidence": {
+        "old": {
+          "status": 202,
+          "body": {
+            "archived": true,
+            "id": "<id>"
+          }
+        },
+        "new": {
+          "status": 200,
+          "body": 202
+        }
+      }
+    },
+    {
+      "id": "response:create-3-form:field-removed",
+      "area": "response",
+      "step": "create-3-form",
+      "repro": {
+        "method": "POST",
+        "path": "/notes",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "title=from+a+form&body=x&tags[]=a&tags[]=c"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "POST /notes: express-5.1.0 omits field(s) `tags[0]`, `tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `tags[0]`, `tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:delete-2:content-type",
+      "area": "response",
+      "step": "delete-2",
+      "repro": {
+        "method": "DELETE",
+        "path": "/notes/{{n2}}"
+      },
+      "category": "content-type",
+      "severity": "medium",
+      "summary": "DELETE /notes/{{n2}}: content type is \"application/json\" on express-5.1.0, \"none\" on express-4.21.2",
+      "fixHint": "Send Content-Type (none) from express-5.1.0 for this request.",
+      "evidence": {
+        "old": "",
+        "new": "application/json"
+      }
+    },
+    {
+      "id": "response:list-after-delete:field-added",
+      "area": "response",
+      "step": "list-after-delete",
+      "repro": {
+        "method": "GET",
+        "path": "/notes"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-after-delete:field-removed",
+      "area": "response",
+      "step": "list-after-delete",
+      "repro": {
+        "method": "GET",
+        "path": "/notes"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes: express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-after-delete:value",
+      "area": "response",
+      "step": "list-after-delete",
+      "repro": {
+        "method": "GET",
+        "path": "/notes"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes: value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-all:field-removed",
+      "area": "response",
+      "step": "list-all",
+      "repro": {
+        "method": "GET",
+        "path": "/notes"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes: express-5.1.0 omits field(s) `notes[2].tags[0]`, `notes[2].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[2].tags[0]`, `notes[2].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[2].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[2].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-filter-tag-a:field-added",
+      "area": "response",
+      "step": "list-filter-tag-a",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?filter[tag]=a"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-filter-tag-a:field-removed",
+      "area": "response",
+      "step": "list-filter-tag-a",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?filter[tag]=a"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes: express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-filter-tag-a:value",
+      "area": "response",
+      "step": "list-filter-tag-a",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?filter[tag]=a"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes: value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-filter-tag:field-added",
+      "area": "response",
+      "step": "list-filter-tag",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?filter[tag]=b"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:list-filter-tag:value",
+      "area": "response",
+      "step": "list-filter-tag",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?filter[tag]=b"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes: value of `count` differs",
+      "fixHint": "Make `count` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-0:field-added",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-0",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=0"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes (limit=0): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-0:field-removed",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-0",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=0"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes (limit=0): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-0:value",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-0",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=0"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes (limit=0): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-1:field-added",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=-1"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes (limit=-1): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-1:field-removed",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=-1"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes (limit=-1): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-1:value",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=-1"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes (limit=-1): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-1000000:field-added",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-1000000",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=1000000"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes (limit=1000000): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-1000000:field-removed",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-1000000",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=1000000"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes (limit=1000000): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-1000000:value",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-1000000",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=1000000"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes (limit=1000000): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-abc:field-added",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-abc",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=abc"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes (limit=abc): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-abc:field-removed",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-abc",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=abc"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes (limit=abc): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-limit-abc:value",
+      "area": "response",
+      "step": "probe/list-empty/pagination-limit-abc",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?limit=abc"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes (limit=abc): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-offset-1:field-added",
+      "area": "response",
+      "step": "probe/list-empty/pagination-offset-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?offset=-1"
+      },
+      "category": "field-added",
+      "severity": "medium",
+      "summary": "GET /notes (offset=-1): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return",
+      "fixHint": "Remove `notes[2]` from the express-5.1.0 response.",
+      "evidence": {
+        "new": [
+          {
+            "path": "notes[2]",
+            "value": {
+              "archived": false,
+              "body": "x",
+              "id": "<id>",
+              "tags": [],
+              "title": "from a form"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-offset-1:field-removed",
+      "area": "response",
+      "step": "probe/list-empty/pagination-offset-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?offset=-1"
+      },
+      "category": "field-removed",
+      "severity": "medium",
+      "summary": "GET /notes (offset=-1): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns",
+      "fixHint": "Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.",
+      "evidence": {
+        "old": [
+          {
+            "path": "notes[1].tags[1]",
+            "value": "c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response:probe/list-empty/pagination-offset-1:value",
+      "area": "response",
+      "step": "probe/list-empty/pagination-offset-1",
+      "repro": {
+        "method": "GET",
+        "path": "/notes?offset=-1"
+      },
+      "category": "value",
+      "severity": "medium",
+      "summary": "GET /notes (offset=-1): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs",
+      "fixHint": "Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2's (e.g. count: 2 vs 3).",
+      "evidence": {
+        "old": [
+          {
+            "path": "count",
+            "value": 2
+          },
+          {
+            "path": "notes[1].body",
+            "value": "x"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "a"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "from a form"
+          }
+        ],
+        "new": [
+          {
+            "path": "count",
+            "value": 3
+          },
+          {
+            "path": "notes[1].body",
+            "value": "world"
+          },
+          {
+            "path": "notes[1].tags[0]",
+            "value": "b"
+          },
+          {
+            "path": "notes[1].title",
+            "value": "second"
+          }
+        ]
+      }
+    }
+  ],
+  "unusedWaivers": [],
+  "warnings": []
+}

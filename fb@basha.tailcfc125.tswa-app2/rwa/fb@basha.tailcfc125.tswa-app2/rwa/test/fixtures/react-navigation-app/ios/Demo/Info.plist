@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key>
+  <string>Demo</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.example.demo</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>demoapp</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

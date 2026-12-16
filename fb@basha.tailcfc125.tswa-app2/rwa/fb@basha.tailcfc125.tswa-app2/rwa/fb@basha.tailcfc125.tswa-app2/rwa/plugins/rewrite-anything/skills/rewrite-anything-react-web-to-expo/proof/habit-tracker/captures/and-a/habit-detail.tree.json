@@ -1,0 +1,1263 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "✅",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 39.111111111111114,
+        "w": 24.177777777777777,
+        "h": 28.08888888888889
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "button",
+      "name": "Dashboard",
+      "text": "",
+      "rect": {
+        "x": 92.44444444444444,
+        "y": 35.2,
+        "w": 93.15555555555555,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "Dashboard",
+      "text": "Dashboard",
+      "rect": {
+        "x": 104.17777777777778,
+        "y": 43.022222222222226,
+        "w": 68.97777777777777,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n3",
+      "role": "button",
+      "name": "Stats",
+      "text": "",
+      "rect": {
+        "x": 189.51111111111112,
+        "y": 35.2,
+        "w": 57.24444444444445,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n4",
+      "role": "text",
+      "name": "Stats",
+      "text": "Stats",
+      "rect": {
+        "x": 201.24444444444444,
+        "y": 43.022222222222226,
+        "w": 33.422222222222224,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n5",
+      "role": "button",
+      "name": "Rewards",
+      "text": "",
+      "rect": {
+        "x": 251.0222222222222,
+        "y": 35.2,
+        "w": 78.93333333333334,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n6",
+      "role": "text",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 262.75555555555553,
+        "y": 43.022222222222226,
+        "w": 55.111111111111114,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n7",
+      "role": "button",
+      "name": "Switch to dark mode",
+      "text": "",
+      "rect": {
+        "x": 333.8666666666667,
+        "y": 36.266666666666666,
+        "w": 34.13333333333333,
+        "h": 34.13333333333333
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n8",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 342.0444444444444,
+        "y": 44.44444444444444,
+        "w": 18.133333333333333,
+        "h": 18.133333333333333
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n9",
+      "role": "button",
+      "name": "← Dashboard",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 108.44444444444444,
+        "w": 87.11111111111111,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "← Dashboard",
+      "text": "← Dashboard",
+      "rect": {
+        "x": 16,
+        "y": 108.44444444444444,
+        "w": 87.11111111111111,
+        "h": 20.266666666666666
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "Practice Spanish",
+      "text": "Practice Spanish",
+      "rect": {
+        "x": 16,
+        "y": 152.53333333333333,
+        "w": 275.55555555555554,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "15 minutes of Spanish practice on Duolingo",
+      "text": "15 minutes of Spanish practice on Duolingo",
+      "rect": {
+        "x": 16,
+        "y": 192.35555555555555,
+        "w": 275.55555555555554,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n13",
+      "role": "button",
+      "name": "Mark today incomplete",
+      "text": "",
+      "rect": {
+        "x": 320,
+        "y": 152.53333333333333,
+        "w": 48,
+        "h": 48
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n14",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 332.0888888888889,
+        "y": 164.62222222222223,
+        "w": 23.822222222222223,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "Today",
+      "text": "Today",
+      "rect": {
+        "x": 327.46666666666664,
+        "y": 204.44444444444446,
+        "w": 32.71111111111111,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "Learning",
+      "text": "Learning",
+      "rect": {
+        "x": 16,
+        "y": 220.8,
+        "w": 67.55555555555556,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "3×/week",
+      "text": "3×/week",
+      "rect": {
+        "x": 91.02222222222223,
+        "y": 220.8,
+        "w": 66.84444444444445,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "🔥 1 week",
+      "text": "🔥 1 week",
+      "rect": {
+        "x": 165.6888888888889,
+        "y": 220.8,
+        "w": 75.73333333333333,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "This week",
+      "text": "This week",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 285.8666666666667,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "Week streak",
+      "text": "Week streak",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 285.8666666666667,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "1 / 3",
+      "text": "1 / 3",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 310.0444444444444,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "3× per week",
+      "text": "3× per week",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 345.9555555555556,
+        "w": 126.22222222222223,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n23",
+      "role": "text",
+      "name": "1 wk",
+      "text": "1 wk",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 310.0444444444444,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n24",
+      "role": "text",
+      "name": "Total check-ins",
+      "text": "Total check-ins",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 420.26666666666665,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n25",
+      "role": "text",
+      "name": "9",
+      "text": "9",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 444.44444444444446,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n26",
+      "role": "text",
+      "name": "30-day adherence",
+      "text": "30-day adherence",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 420.26666666666665,
+        "w": 126.22222222222223,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n27",
+      "role": "text",
+      "name": "70%",
+      "text": "70%",
+      "rect": {
+        "x": 221.15555555555557,
+        "y": 444.44444444444446,
+        "w": 126.22222222222223,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n28",
+      "role": "text",
+      "name": "Calendar",
+      "text": "Calendar",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 542.2222222222222,
+        "w": 310.0444444444444,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n29",
+      "role": "button",
+      "name": "Previous month",
+      "text": "",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 574.5777777777778,
+        "w": 17.066666666666666,
+        "h": 36.62222222222222
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n30",
+      "role": "text",
+      "name": "March 2026",
+      "text": "March 2026",
+      "rect": {
+        "x": 153.24444444444444,
+        "y": 582.4,
+        "w": 76.8,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n31",
+      "role": "button",
+      "name": "Next month",
+      "text": "",
+      "rect": {
+        "x": 329.9555555555556,
+        "y": 574.5777777777778,
+        "w": 17.066666666666666,
+        "h": 36.62222222222222
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n32",
+      "role": "text",
+      "name": "S",
+      "text": "S",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 622.9333333333333,
+        "w": 40.888888888888886,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n33",
+      "role": "text",
+      "name": "M",
+      "text": "M",
+      "rect": {
+        "x": 81.77777777777777,
+        "y": 622.9333333333333,
+        "w": 41.24444444444445,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n34",
+      "role": "text",
+      "name": "T",
+      "text": "T",
+      "rect": {
+        "x": 126.57777777777778,
+        "y": 622.9333333333333,
+        "w": 41.24444444444445,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n35",
+      "role": "text",
+      "name": "W",
+      "text": "W",
+      "rect": {
+        "x": 171.37777777777777,
+        "y": 622.9333333333333,
+        "w": 41.24444444444445,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n36",
+      "role": "text",
+      "name": "T",
+      "text": "T",
+      "rect": {
+        "x": 216.17777777777778,
+        "y": 622.9333333333333,
+        "w": 41.24444444444445,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n37",
+      "role": "text",
+      "name": "F",
+      "text": "F",
+      "rect": {
+        "x": 260.97777777777776,
+        "y": 622.9333333333333,
+        "w": 41.24444444444445,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n38",
+      "role": "text",
+      "name": "S",
+      "text": "S",
+      "rect": {
+        "x": 305.77777777777777,
+        "y": 622.9333333333333,
+        "w": 40.888888888888886,
+        "h": 20.622222222222224
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n39",
+      "role": "button",
+      "name": "1",
+      "text": "",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 647.1111111111111,
+        "w": 40.17777777777778,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n40",
+      "role": "text",
+      "name": "1",
+      "text": "1",
+      "rect": {
+        "x": 53.333333333333336,
+        "y": 659.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n41",
+      "role": "button",
+      "name": "2",
+      "text": "",
+      "rect": {
+        "x": 81.42222222222222,
+        "y": 647.1111111111111,
+        "w": 44.08888888888889,
+        "h": 44.44444444444444
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n42",
+      "role": "text",
+      "name": "2",
+      "text": "2",
+      "rect": {
+        "x": 99.91111111111111,
+        "y": 660.9777777777778,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n43",
+      "role": "button",
+      "name": "3",
+      "text": "",
+      "rect": {
+        "x": 129.42222222222222,
+        "y": 647.1111111111111,
+        "w": 40.53333333333333,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n44",
+      "role": "text",
+      "name": "3",
+      "text": "3",
+      "rect": {
+        "x": 145.77777777777777,
+        "y": 659.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n45",
+      "role": "button",
+      "name": "4",
+      "text": "",
+      "rect": {
+        "x": 173.86666666666667,
+        "y": 647.1111111111111,
+        "w": 40.17777777777778,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n46",
+      "role": "text",
+      "name": "4",
+      "text": "4",
+      "rect": {
+        "x": 190.22222222222223,
+        "y": 659.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n47",
+      "role": "button",
+      "name": "5",
+      "text": "",
+      "rect": {
+        "x": 217.95555555555555,
+        "y": 647.1111111111111,
+        "w": 40.17777777777778,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n48",
+      "role": "text",
+      "name": "5",
+      "text": "5",
+      "rect": {
+        "x": 234.3111111111111,
+        "y": 659.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n49",
+      "role": "button",
+      "name": "6",
+      "text": "",
+      "rect": {
+        "x": 262.4,
+        "y": 647.1111111111111,
+        "w": 40.17777777777778,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n50",
+      "role": "text",
+      "name": "6",
+      "text": "6",
+      "rect": {
+        "x": 278.75555555555553,
+        "y": 659.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n51",
+      "role": "button",
+      "name": "7",
+      "text": "",
+      "rect": {
+        "x": 306.84444444444443,
+        "y": 647.1111111111111,
+        "w": 40.17777777777778,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n52",
+      "role": "text",
+      "name": "7",
+      "text": "7",
+      "rect": {
+        "x": 323.2,
+        "y": 659.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n53",
+      "role": "button",
+      "name": "8",
+      "text": "",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 695.1111111111111,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n54",
+      "role": "text",
+      "name": "8",
+      "text": "8",
+      "rect": {
+        "x": 53.68888888888889,
+        "y": 707.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n55",
+      "role": "button",
+      "name": "9",
+      "text": "",
+      "rect": {
+        "x": 81.77777777777777,
+        "y": 695.1111111111111,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n56",
+      "role": "text",
+      "name": "9",
+      "text": "9",
+      "rect": {
+        "x": 98.4888888888889,
+        "y": 707.2,
+        "w": 7.111111111111111,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n57",
+      "role": "button",
+      "name": "10",
+      "text": "",
+      "rect": {
+        "x": 126.57777777777778,
+        "y": 695.1111111111111,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n58",
+      "role": "text",
+      "name": "10",
+      "text": "10",
+      "rect": {
+        "x": 139.73333333333332,
+        "y": 707.2,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n59",
+      "role": "button",
+      "name": "11",
+      "text": "",
+      "rect": {
+        "x": 171.37777777777777,
+        "y": 695.1111111111111,
+        "w": 40.53333333333333,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n60",
+      "role": "text",
+      "name": "11",
+      "text": "11",
+      "rect": {
+        "x": 184.53333333333333,
+        "y": 707.2,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n61",
+      "role": "button",
+      "name": "12",
+      "text": "",
+      "rect": {
+        "x": 216.53333333333333,
+        "y": 695.1111111111111,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n62",
+      "role": "text",
+      "name": "12",
+      "text": "12",
+      "rect": {
+        "x": 229.6888888888889,
+        "y": 707.2,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n63",
+      "role": "button",
+      "name": "13",
+      "text": "",
+      "rect": {
+        "x": 261.3333333333333,
+        "y": 695.1111111111111,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n64",
+      "role": "text",
+      "name": "13",
+      "text": "13",
+      "rect": {
+        "x": 274.4888888888889,
+        "y": 707.2,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n65",
+      "role": "button",
+      "name": "14",
+      "text": "",
+      "rect": {
+        "x": 306.1333333333333,
+        "y": 695.1111111111111,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n66",
+      "role": "text",
+      "name": "14",
+      "text": "14",
+      "rect": {
+        "x": 319.2888888888889,
+        "y": 707.2,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n67",
+      "role": "button",
+      "name": "15",
+      "text": "",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 739.9111111111112,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n68",
+      "role": "text",
+      "name": "15",
+      "text": "15",
+      "rect": {
+        "x": 50.13333333333333,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n69",
+      "role": "button",
+      "name": "16",
+      "text": "",
+      "rect": {
+        "x": 81.77777777777777,
+        "y": 739.9111111111112,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n70",
+      "role": "text",
+      "name": "16",
+      "text": "16",
+      "rect": {
+        "x": 94.93333333333334,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n71",
+      "role": "button",
+      "name": "17",
+      "text": "",
+      "rect": {
+        "x": 126.57777777777778,
+        "y": 739.9111111111112,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n72",
+      "role": "text",
+      "name": "17",
+      "text": "17",
+      "rect": {
+        "x": 139.73333333333332,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n73",
+      "role": "button",
+      "name": "18",
+      "text": "",
+      "rect": {
+        "x": 171.37777777777777,
+        "y": 739.9111111111112,
+        "w": 40.53333333333333,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n74",
+      "role": "text",
+      "name": "18",
+      "text": "18",
+      "rect": {
+        "x": 184.53333333333333,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n75",
+      "role": "button",
+      "name": "19",
+      "text": "",
+      "rect": {
+        "x": 216.53333333333333,
+        "y": 739.9111111111112,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n76",
+      "role": "text",
+      "name": "19",
+      "text": "19",
+      "rect": {
+        "x": 229.6888888888889,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n77",
+      "role": "button",
+      "name": "20",
+      "text": "",
+      "rect": {
+        "x": 261.3333333333333,
+        "y": 739.9111111111112,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n78",
+      "role": "text",
+      "name": "20",
+      "text": "20",
+      "rect": {
+        "x": 274.4888888888889,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n79",
+      "role": "button",
+      "name": "21",
+      "text": "",
+      "rect": {
+        "x": 306.1333333333333,
+        "y": 739.9111111111112,
+        "w": 40.888888888888886,
+        "h": 40.888888888888886
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n80",
+      "role": "text",
+      "name": "21",
+      "text": "21",
+      "rect": {
+        "x": 319.2888888888889,
+        "y": 752,
+        "w": 13.866666666666667,
+        "h": 16
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ]
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "habit-detail"
+  }
+}

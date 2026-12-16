@@ -1,0 +1,149 @@
+{
+  "screen": "habit",
+  "route": "/habit/h1",
+  "iteration": 1,
+  "at": "2026-12-12T22:25:55.718Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.96,
+    "maskedMatch": 99.95,
+    "contentMatch": 99.92,
+    "inkMatch": 99.56,
+    "diffPx": 1268,
+    "contentPx": 1527836,
+    "inkPx": 286313,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [
+      {
+        "x": 109,
+        "y": 246,
+        "w": 6,
+        "h": 3,
+        "pixels": 13
+      },
+      {
+        "x": 107,
+        "y": 268,
+        "w": 9,
+        "h": 10,
+        "pixels": 10
+      },
+      {
+        "x": 110,
+        "y": 281,
+        "w": 4,
+        "h": 3,
+        "pixels": 9
+      },
+      {
+        "x": 1029,
+        "y": 2320,
+        "w": 2,
+        "h": 4,
+        "pixels": 4
+      },
+      {
+        "x": 99,
+        "y": 258,
+        "w": 2,
+        "h": 2,
+        "pixels": 2
+      },
+      {
+        "x": 105,
+        "y": 252,
+        "w": 1,
+        "h": 1,
+        "pixels": 1
+      }
+    ],
+    "largestClusterPx": 13
+  },
+  "frames": {
+    "rnElements": 41,
+    "nativeElements": 41,
+    "matched": 41,
+    "missing": 0,
+    "withinPt": 33,
+    "textBox": 8,
+    "worstDeltaPt": 0
+  },
+  "offsets": [
+    {
+      "cluster": {
+        "x": 109,
+        "y": 246,
+        "w": 6,
+        "h": 3,
+        "pixels": 13
+      },
+      "dx": -1,
+      "dy": 6,
+      "improvement": 0.82
+    },
+    {
+      "cluster": {
+        "x": 107,
+        "y": 268,
+        "w": 9,
+        "h": 10,
+        "pixels": 10
+      },
+      "dx": -1,
+      "dy": 6,
+      "improvement": 0.84
+    },
+    {
+      "cluster": {
+        "x": 110,
+        "y": 281,
+        "w": 4,
+        "h": 3,
+        "pixels": 9
+      },
+      "dx": -1,
+      "dy": 6,
+      "improvement": 0.88
+    },
+    {
+      "cluster": {
+        "x": 1029,
+        "y": 2320,
+        "w": 2,
+        "h": 4,
+        "pixels": 4
+      },
+      "dx": -1,
+      "dy": 3,
+      "improvement": 0.22
+    },
+    {
+      "cluster": {
+        "x": 99,
+        "y": 258,
+        "w": 2,
+        "h": 2,
+        "pixels": 2
+      },
+      "dx": 0,
+      "dy": 6,
+      "improvement": 0.8
+    }
+  ],
+  "timings": {
+    "reference": 22680,
+    "build": 827,
+    "capture": 4762,
+    "pixel": 462,
+    "frames": 17822
+  },
+  "referenceDay": "2026-12-13",
+  "note": "Habit detail with 52 days of seeded history; top of the scroll view"
+}

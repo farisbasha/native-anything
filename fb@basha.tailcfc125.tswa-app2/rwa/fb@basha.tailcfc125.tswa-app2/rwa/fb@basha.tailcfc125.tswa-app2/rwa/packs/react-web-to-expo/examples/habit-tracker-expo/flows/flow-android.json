@@ -1,0 +1,9 @@
+{
+ "states": [
+  { "name": "dashboard", "actions": [ { "wait": 1500 } ] },
+  { "name": "new-habit", "actions": [ { "wait": 1500 }, { "tap": "+ New habit" }, { "wait": 500 } ] },
+  { "name": "stats", "actions": [ { "wait": 1500 }, { "tap": "Stats" }, { "wait": 1000 } ] },
+  { "name": "rewards", "actions": [ { "wait": 1500 }, { "tap": "Rewards" }, { "wait": 1000 } ] },
+  { "name": "habit-detail", "actions": [ { "wait": 1500 }, { "tap": "Practice Spanish" }, { "wait": 1500 } ] }
+ ]
+}

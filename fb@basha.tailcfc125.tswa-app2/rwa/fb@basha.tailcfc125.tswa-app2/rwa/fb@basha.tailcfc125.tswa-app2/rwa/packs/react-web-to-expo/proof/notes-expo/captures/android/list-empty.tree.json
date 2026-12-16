@@ -1,0 +1,218 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 785.0666666666667,
+  "items": [
+    {
+      "id": "n0",
+      "role": "text",
+      "name": "Your Notes List",
+      "text": "Your Notes List",
+      "rect": {
+        "x": 11.733333333333333,
+        "y": 47.28888888888889,
+        "w": 125.5111111111111,
+        "h": 100.26666666666667
+      },
+      "depth": 16,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "button",
+      "name": "Create Note",
+      "text": "",
+      "rect": {
+        "x": 161.42222222222222,
+        "y": 82.4888888888889,
+        "w": 110.93333333333334,
+        "h": 38.044444444444444
+      },
+      "depth": 16,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Create Note",
+      "text": "",
+      "rect": {
+        "x": 161.42222222222222,
+        "y": 82.4888888888889,
+        "w": 110.93333333333334,
+        "h": 38.044444444444444
+      },
+      "depth": 17,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Create Note",
+      "text": "Create Note",
+      "rect": {
+        "x": 174.22222222222223,
+        "y": 89.24444444444444,
+        "w": 84.97777777777777,
+        "h": 24.177777777777777
+      },
+      "depth": 18,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Edit Tags",
+      "text": "",
+      "rect": {
+        "x": 280.53333333333336,
+        "y": 82.4888888888889,
+        "w": 91.73333333333333,
+        "h": 38.044444444444444
+      },
+      "depth": 16,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Edit Tags",
+      "text": "Edit Tags",
+      "rect": {
+        "x": 293.3333333333333,
+        "y": 89.24444444444444,
+        "w": 65.77777777777777,
+        "h": 24.177777777777777
+      },
+      "depth": 17,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "text",
+      "name": "You can filter list via name and tags",
+      "text": "You can filter list via name and tags",
+      "rect": {
+        "x": 12.088888888888889,
+        "y": 179.55555555555554,
+        "w": 360.53333333333336,
+        "h": 25.955555555555556
+      },
+      "depth": 16,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Name",
+      "text": "Name",
+      "rect": {
+        "x": 11.733333333333333,
+        "y": 213.6888888888889,
+        "w": 42.31111111111111,
+        "h": 24.177777777777777
+      },
+      "depth": 16,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "text",
+      "name": "Tags",
+      "text": "Tags",
+      "rect": {
+        "x": 203.73333333333332,
+        "y": 213.6888888888889,
+        "w": 34.48888888888889,
+        "h": 24.177777777777777
+      },
+      "depth": 16,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n9",
+      "role": "textbox",
+      "name": "Name",
+      "text": "Name",
+      "rect": {
+        "x": 11.733333333333333,
+        "y": 245.6888888888889,
+        "w": 168.53333333333333,
+        "h": 38.4
+      },
+      "depth": 16,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "Select",
+      "text": "Select",
+      "rect": {
+        "x": 215.11111111111111,
+        "y": 252.8,
+        "w": 44.44444444444444,
+        "h": 24.177777777777777
+      },
+      "depth": 17,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 215.11111111111111,
+        "y": 252.8,
+        "w": 4.266666666666667,
+        "h": 24.177777777777777
+      },
+      "depth": 17,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n12",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 343.1111111111111,
+        "y": 254.93333333333334,
+        "w": 19.91111111111111,
+        "h": 19.91111111111111
+      },
+      "depth": 17,
+      "interactive": false,
+      "kind": "ImageView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "list-empty"
+  }
+}

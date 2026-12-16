@@ -1,0 +1,38 @@
+{
+  "screen": "new",
+  "route": "/new",
+  "iteration": 5,
+  "at": "2026-12-12T22:29:42.390Z",
+  "status": "candidate",
+  "reasons": [
+    "pixels pass; element frames not checked yet (run with --frames)"
+  ],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.98,
+    "inkMatch": 99.83,
+    "diffPx": 331,
+    "contentPx": 1850608,
+    "inkPx": 196424,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0
+  },
+  "frames": null,
+  "offsets": [],
+  "timings": {
+    "reference": 71,
+    "build": 9994,
+    "capture": 11550,
+    "pixel": 447
+  },
+  "referenceDay": "2026-12-13",
+  "note": "New habit form, empty"
+}

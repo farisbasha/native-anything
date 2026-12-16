@@ -1,0 +1,646 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 360,
+    "h": 800,
+    "scale": 2
+  },
+  "contentTop": 0,
+  "contentBottom": 800,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 360,
+        "h": 1201.75
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 0,
+        "w": 336,
+        "h": 70
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "button",
+      "name": "数学练习乐园",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 14,
+        "w": 173.953125,
+        "h": 48
+      },
+      "id": "n2",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#26364f",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "✦",
+      "rect": {
+        "x": 35.25,
+        "y": 26,
+        "w": 13.484375,
+        "h": 24
+      },
+      "id": "n3",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1e6bb8",
+        "bg": "#dff0ff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "数学练习乐园",
+      "rect": {
+        "x": 68,
+        "y": 26,
+        "w": 103.953125,
+        "h": 24
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#26364f",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 264.015625,
+        "y": 16,
+        "w": 83.984375,
+        "h": 44
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#315273",
+        "bg": "#ffffff",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 70,
+        "w": 336,
+        "h": 1131.75
+      },
+      "id": "n6",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "一年级下册",
+      "rect": {
+        "x": 12,
+        "y": 136,
+        "w": 86.625,
+        "h": 24
+      },
+      "id": "n7",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#63748a",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "heading",
+      "name": "李安岚的数学练习乐园",
+      "text": "李安岚的数学练习乐园",
+      "rect": {
+        "x": 12,
+        "y": 165,
+        "w": 308.609375,
+        "h": 86.078125
+      },
+      "id": "n8",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 34,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "每天一点点，数字会越来越熟。",
+      "rect": {
+        "x": 12,
+        "y": 260.15625,
+        "w": 291.75,
+        "h": 67.796875
+      },
+      "id": "n9",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#516375",
+        "bg": "#fbfcff",
+        "fontSize": 24,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "landmark",
+      "name": "练习入口",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 379.75,
+        "w": 336,
+        "h": 534
+      },
+      "id": "n10",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "section"
+    },
+    {
+      "role": "button",
+      "name": "每日练习 10 道小题",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 379.75,
+        "w": 336,
+        "h": 166
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#dff1ff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "☀",
+      "rect": {
+        "x": 50,
+        "y": 412.75,
+        "w": 28,
+        "h": 40
+      },
+      "id": "n12",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#dff1ff",
+        "fontSize": 28,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "每日练习",
+      "rect": {
+        "x": 38,
+        "y": 454.75,
+        "w": 121.328125,
+        "h": 42
+      },
+      "id": "n13",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#dff1ff",
+        "fontSize": 30,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "10 道小题",
+      "rect": {
+        "x": 38,
+        "y": 493.75,
+        "w": 85.625,
+        "h": 26
+      },
+      "id": "n14",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#536376",
+        "bg": "#dff1ff",
+        "fontSize": 19,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "small"
+    },
+    {
+      "role": "button",
+      "name": "专项练习 选一个题型",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 563.75,
+        "w": 336,
+        "h": 166
+      },
+      "id": "n15",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#e3f8e8",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "◇",
+      "rect": {
+        "x": 55.390625,
+        "y": 595.75,
+        "w": 17.21875,
+        "h": 40
+      },
+      "id": "n16",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#e3f8e8",
+        "fontSize": 28,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "专项练习",
+      "rect": {
+        "x": 38,
+        "y": 638.75,
+        "w": 121.328125,
+        "h": 42
+      },
+      "id": "n17",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#e3f8e8",
+        "fontSize": 30,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "选一个题型",
+      "rect": {
+        "x": 38,
+        "y": 677.75,
+        "w": 96.8125,
+        "h": 26
+      },
+      "id": "n18",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#536376",
+        "bg": "#e3f8e8",
+        "fontSize": 19,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "small"
+    },
+    {
+      "role": "button",
+      "name": "错题再练 都掌握啦",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 747.75,
+        "w": 336,
+        "h": 166
+      },
+      "id": "n19",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#ffe7f0",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "↻",
+      "rect": {
+        "x": 52.34375,
+        "y": 779.75,
+        "w": 23.296875,
+        "h": 40
+      },
+      "id": "n20",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#ffe7f0",
+        "fontSize": 28,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "错题再练",
+      "rect": {
+        "x": 38,
+        "y": 822.75,
+        "w": 121.328125,
+        "h": 42
+      },
+      "id": "n21",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#23344d",
+        "bg": "#ffe7f0",
+        "fontSize": 30,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "都掌握啦",
+      "rect": {
+        "x": 38,
+        "y": 861.75,
+        "w": 77.453125,
+        "h": 26
+      },
+      "id": "n22",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#536376",
+        "bg": "#ffe7f0",
+        "fontSize": 19,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "small"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 943.75,
+        "w": 336,
+        "h": 202
+      },
+      "id": "n23",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "section"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "练习小记录",
+      "rect": {
+        "x": 37,
+        "y": 968.75,
+        "w": 86.625,
+        "h": 24
+      },
+      "id": "n24",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#63748a",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "heading",
+      "name": "最近完成",
+      "text": "最近完成",
+      "rect": {
+        "x": 37,
+        "y": 1002.75,
+        "w": 121.328125,
+        "h": 42
+      },
+      "id": "n25",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 30,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h2"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "完成一次练习后，这里会出现小记录。",
+      "rect": {
+        "x": 37,
+        "y": 1068.75,
+        "w": 271.0625,
+        "h": 52
+      },
+      "id": "n26",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#63748a",
+        "bg": "#fbfcff",
+        "fontSize": 19,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 360,
+      "h": 1202
+    },
+    "profile": {
+      "width": 360,
+      "height": 800,
+      "scale": 2,
+      "mobile": true
+    }
+  }
+}

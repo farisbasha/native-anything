@@ -1,0 +1,25 @@
+meta {
+  name: List items
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{host}}/api/items?limit=10
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Token {{token}}
+  ~X-Disabled: yes
+}
+
+assert {
+  res.status: eq 200
+}
+
+vars:post-response {
+  first_id: res.body.items[0].id
+  loc: res.headers.location
+}

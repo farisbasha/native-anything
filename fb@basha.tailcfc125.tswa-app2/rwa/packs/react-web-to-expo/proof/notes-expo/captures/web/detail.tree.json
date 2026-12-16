@@ -1,0 +1,209 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 24,
+        "w": 384,
+        "h": 89.3125
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "heading",
+      "name": "Groceries",
+      "text": "Groceries",
+      "rect": {
+        "x": 12,
+        "y": 24,
+        "w": 134.671875,
+        "h": 33.3125
+      },
+      "id": "n1",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 27.76,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "link",
+      "name": "Edit",
+      "text": "",
+      "rect": {
+        "x": 170.671875,
+        "y": 25.65625,
+        "w": 53.09375,
+        "h": 38
+      },
+      "id": "n2",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0d6efd",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "Edit",
+      "text": "Edit",
+      "rect": {
+        "x": 170.671875,
+        "y": 25.65625,
+        "w": 53.09375,
+        "h": 38
+      },
+      "id": "n3",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#0d6efd",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Delete",
+      "text": "Delete",
+      "rect": {
+        "x": 231.765625,
+        "y": 25.65625,
+        "w": 71.078125,
+        "h": 38
+      },
+      "id": "n4",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#dc3545",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "link",
+      "name": "Back",
+      "text": "",
+      "rect": {
+        "x": 310.84375,
+        "y": 25.65625,
+        "w": 61.15625,
+        "h": 38
+      },
+      "id": "n5",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#0d6efd",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "Back",
+      "text": "Back",
+      "rect": {
+        "x": 310.84375,
+        "y": 25.65625,
+        "w": 61.15625,
+        "h": 38
+      },
+      "id": "n6",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#6c757d",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Milk, eggs and bread for the week.",
+      "rect": {
+        "x": 12,
+        "y": 89.3125,
+        "w": 360,
+        "h": 24
+      },
+      "id": "n7",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#212529",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

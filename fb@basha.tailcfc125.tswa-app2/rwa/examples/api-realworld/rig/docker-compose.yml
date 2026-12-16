@@ -1,0 +1,50 @@
+name: rwa
+services:
+  rwa-pg:
+    image: postgres:17-alpine
+    container_name: rwa-pg
+    environment:
+      POSTGRES_PASSWORD: rwa-pg-pass
+      POSTGRES_DB: tony
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tony"]
+      interval: 2s
+      retries: 30
+    networks: [rwa-net]
+  rwa-gin:
+    image: rwa-gin
+    build: {context: .., dockerfile: rig/Dockerfile.gin}
+    container_name: rwa-gin
+    user: "${RWA_UID:-1000}:${RWA_GID:-1000}"
+    environment: {PORT: "8080", DB_PATH: /data/gin.db, GIN_MODE: release}
+    volumes: ["../data/gin:/data"]
+    ports: ["127.0.0.1:18081:8080"]
+    networks: [rwa-net]
+  rwa-express:
+    image: rwa-express
+    build: {context: .., dockerfile: rig/Dockerfile.express}
+    container_name: rwa-express
+    depends_on: {rwa-pg: {condition: service_healthy}}
+    environment:
+      DEV_DB_USERNAME: postgres
+      DEV_DB_PASSWORD: rwa-pg-pass
+      DEV_DB_NAME: tony
+      DEV_DB_HOSTNAME: rwa-pg
+      DEV_DB_DIALECT: postgres
+      JWT_KEY: rwa-jwt-key
+      PORT: "3001"
+    ports: ["127.0.0.1:18083:3001"]
+    networks: [rwa-net]
+  rwa-flask:
+    image: rwa-flask
+    build: {context: .., dockerfile: rig/Dockerfile.flask}
+    container_name: rwa-flask
+    user: "${RWA_UID:-1000}:${RWA_GID:-1000}"
+    environment: {DATABASE_URL: "sqlite:////data/flask.db", CONDUIT_SECRET: rwa-flask-secret}
+    volumes: ["../data/flask:/data"]
+    ports: ["127.0.0.1:18084:8080"]
+    networks: [rwa-net]
+networks:
+  rwa-net: {name: rwa-net}

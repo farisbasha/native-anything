@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "vue-to-react-conduit",
+  "title": "RealWorld (Conduit): Vue 3 to React 19",
+  "pack": "vue-to-react",
+  "from": { "framework": "vue", "version": "3.5" },
+  "to": { "framework": "react", "version": "19" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "react-conduit",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "failOn": "any"
+}

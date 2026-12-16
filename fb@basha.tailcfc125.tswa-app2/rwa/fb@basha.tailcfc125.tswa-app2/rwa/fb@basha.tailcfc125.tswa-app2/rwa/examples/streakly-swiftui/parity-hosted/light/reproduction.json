@@ -1,0 +1,68 @@
+{
+  "reproduced": false,
+  "inkTolerance": 1,
+  "committedVerdict": "pass",
+  "reproducedVerdict": "fail",
+  "screens": [
+    {
+      "id": "settings",
+      "committed": "pass",
+      "reproduced": "pass",
+      "sameStatus": true,
+      "inkCommitted": 98.94,
+      "inkReproduced": 98.94,
+      "inkDelta": 0,
+      "inkWithinTolerance": true
+    },
+    {
+      "id": "new",
+      "committed": "pass",
+      "reproduced": "pass",
+      "sameStatus": true,
+      "inkCommitted": 99.83,
+      "inkReproduced": 99.83,
+      "inkDelta": 0,
+      "inkWithinTolerance": true
+    },
+    {
+      "id": "edit",
+      "committed": "pass",
+      "reproduced": "pass",
+      "sameStatus": true,
+      "inkCommitted": 99.82,
+      "inkReproduced": 99.82,
+      "inkDelta": 0,
+      "inkWithinTolerance": true
+    },
+    {
+      "id": "today",
+      "committed": "pass",
+      "reproduced": "close",
+      "sameStatus": false,
+      "inkCommitted": 98.93,
+      "inkReproduced": 98.96,
+      "inkDelta": 0.03,
+      "inkWithinTolerance": true
+    },
+    {
+      "id": "habit",
+      "committed": "pass",
+      "reproduced": "pass",
+      "sameStatus": true,
+      "inkCommitted": 99.67,
+      "inkReproduced": 99.67,
+      "inkDelta": 0,
+      "inkWithinTolerance": true
+    }
+  ],
+  "environment": {
+    "device": "NA CI iPhone 16",
+    "appearance": "light",
+    "tools": {
+      "runner": "macos-26",
+      "ios": "26.5",
+      "xcode": "Xcode 26.6",
+      "appearance": "light"
+    }
+  }
+}

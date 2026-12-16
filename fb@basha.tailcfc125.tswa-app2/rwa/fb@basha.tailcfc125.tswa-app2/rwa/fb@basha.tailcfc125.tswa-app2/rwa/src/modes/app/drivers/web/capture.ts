@@ -1,0 +1,371 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+
+import { type ElementTree, TREE_SCHEMA, type TreeItem } from '../../structural/types.js';
+import { type CdpConnection, spawnChrome } from './cdp.js';
+import { EXTRACT_TREE_SCRIPT } from './page-script.js';
+
+export interface DeviceProfile {
+  /** Viewport in CSS px (dp on a phone). */
+  width: number;
+  height: number;
+  /** Device pixel ratio (physical pixels per CSS px). */
+  scale: number;
+  mobile?: boolean;
+  userAgent?: string;
+}
+
+/**
+ * Viewport = the area an app draws in, in dp: the screen minus status bar and (3-button) navigation
+ * bar. `galaxy-a22-5g` is the SM-A226B test phone: 1080x2408 px at 450 dpi = 384 dp wide, 65 px
+ * status bar and a 200 px navigation bar, so 762 dp of content.
+ */
+export const PROFILES: Record<string, DeviceProfile> = {
+  'galaxy-a22-5g': { width: 384, height: 762, scale: 2.8125, mobile: true },
+  'iphone-16': { width: 393, height: 852, scale: 3, mobile: true },
+  /** A laptop window: 1280 x 900 CSS px, 1x, no touch emulation. For web-to-web pairs, where both sides run in this browser. */
+  'desktop-1280': { width: 1280, height: 900, scale: 1, mobile: false },
+};
+
+export interface Determinism {
+  /** Frozen clock, ISO string. */
+  now: string;
+  /** Seed for Math.random (mulberry32); the port must use the same generator. */
+  seed: number;
+  /** IANA zone, e.g. `UTC`. */
+  timezone: string;
+  locale: string;
+  /** Extra CSS injected into every page (font override, hidden scrollbars). */
+  css?: string;
+}
+
+export const DEFAULT_DETERMINISM: Determinism = {
+  now: '2026-03-02T09:00:00.000Z',
+  seed: 20260302,
+  timezone: 'UTC',
+  locale: 'en-US',
+};
+
+const FREEZE_CSS =
+  '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';
+
+/** The page-side shim: frozen Date and a seeded Math.random. Exported so ports can mirror it. */
+export const determinismScript = (d: Determinism): string => `(() => {
+  const base = new Date(${JSON.stringify(d.now)}).getTime();
+  const RealDate = Date;
+  class FixedDate extends RealDate {
+    constructor(...a) { if (a.length === 0) super(base); else super(...a); }
+    static now() { return base; }
+  }
+  window.Date = FixedDate;
+  if (window.performance) { const t0 = performance.now(); performance.now = () => t0; }
+  const seed0 = ${d.seed >>> 0};
+  let s = seed0;
+  window.__rwaReseed = () => { s = seed0; };
+  Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+})();`;
+
+export function findChrome(): string {
+  const candidates = [
+    process.env.CHROME_BIN,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter((x): x is string => Boolean(x));
+  const hit = candidates.find((c) => fs.existsSync(c));
+  if (!hit) throw new Error('Chrome not found. Install Chrome/Chromium or set CHROME_BIN.');
+  return hit;
+}
+
+export interface WebSessionOptions {
+  profile: DeviceProfile;
+  determinism?: Determinism | false;
+  /** Private profile dir. Defaults to a fresh temp dir that is removed on close. */
+  userDataDir?: string;
+  chromeBin?: string;
+}
+
+export class WebSession {
+  private constructor(
+    readonly cdp: CdpConnection,
+    private readonly kill: () => Promise<void>,
+    readonly sessionId: string,
+    readonly opts: WebSessionOptions,
+  ) {}
+
+  /**
+   * Starts Chrome and attaches to its page. A cold Chrome on a loaded CI runner can miss the first
+   * `Target.getTargets` (seen as "timed out after 30000 ms"), so the start is tried twice and the first
+   * connect waits longer on CI. On failure the message carries the tail of Chrome's stderr.
+   */
+  static async open(opts: WebSessionOptions): Promise<WebSession> {
+    const firstConnectMs = process.env.CI ? 60_000 : 30_000;
+    let last: unknown;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await WebSession.openOnce(opts, firstConnectMs);
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  }
+
+  private static async openOnce(opts: WebSessionOptions, firstConnectMs: number): Promise<WebSession> {
+    const dir = opts.userDataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-chrome-'));
+    const own = !opts.userDataDir;
+    const { child, cdp, stderrTail } = spawnChrome(opts.chromeBin ?? findChrome(), [
+      '--headless=new',
+      `--user-data-dir=${dir}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-extensions',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-color-profile=srgb',
+      '--font-render-hinting=none',
+      '--disable-lcd-text',
+      '--disable-partial-raster',
+      '--disable-background-networking',
+      '--disable-component-update',
+      '--mute-audio',
+      // CI containers and root shells have no user namespaces for Chrome's sandbox.
+      ...(process.env.CI || process.getuid?.() === 0 ? ['--no-sandbox'] : []),
+      'about:blank',
+    ]);
+    const kill = async () => {
+      const exited = new Promise<void>((r) =>
+        child.exitCode !== null ? r() : child.once('exit', () => r()),
+      );
+      if (!cdp.closed) await cdp.send('Browser.close', {}, undefined, 5_000).catch(() => undefined);
+      const timer = setTimeout(() => child.kill('SIGKILL'), 5_000);
+      await exited;
+      clearTimeout(timer);
+      // Helper processes can outlive the main one for a moment; a leftover temp dir is harmless.
+      if (own) {
+        try {
+          fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+        } catch {}
+      }
+    };
+    try {
+      const { targetInfos } = await cdp.send<{ targetInfos: Array<{ type: string; targetId: string }> }>(
+        'Target.getTargets',
+        {},
+        undefined,
+        firstConnectMs,
+      );
+      const page = targetInfos.find((t) => t.type === 'page');
+      if (!page) throw new Error('Chrome opened without a page target');
+      const { sessionId } = await cdp.send<{ sessionId: string }>('Target.attachToTarget', {
+        targetId: page.targetId,
+        flatten: true,
+      });
+      const s = new WebSession(cdp, kill, sessionId, opts);
+      await s.setup();
+      return s;
+    } catch (e) {
+      await kill();
+      const err = stderrTail();
+      if (e instanceof Error && err) e.message = `${e.message}\nChrome stderr (tail):\n${err}`;
+      throw e;
+    }
+  }
+
+  private send<T = Record<string, unknown>>(method: string, params: Record<string, unknown> = {}) {
+    return this.cdp.send<T>(method, params, this.sessionId);
+  }
+
+  private async setup(): Promise<void> {
+    const { profile, determinism } = this.opts;
+    await this.send('Page.enable');
+    await this.send('Runtime.enable');
+    await this.send('Emulation.setDeviceMetricsOverride', {
+      width: profile.width,
+      height: profile.height,
+      deviceScaleFactor: profile.scale,
+      mobile: profile.mobile ?? true,
+    });
+    if (profile.mobile ?? true)
+      await this.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    if (profile.userAgent)
+      await this.send('Emulation.setUserAgentOverride', { userAgent: profile.userAgent });
+    if (determinism !== false) {
+      const d = determinism ?? DEFAULT_DETERMINISM;
+      await this.send('Emulation.setTimezoneOverride', { timezoneId: d.timezone });
+      await this.send('Emulation.setLocaleOverride', { locale: d.locale }).catch(() => undefined);
+      await this.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+      });
+      await this.send('Page.addScriptToEvaluateOnNewDocument', { source: determinismScript(d) });
+      const css = `${FREEZE_CSS}${d.css ?? ''}`;
+      await this.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s)})`,
+      });
+    }
+  }
+
+  async goto(url: string): Promise<void> {
+    // A hash-only change (`/#/login` after `/#/`) never fires a load event: set the hash and let the router react.
+    const current = await this.eval<string>('location.href');
+    const [curBase] = current.split('#');
+    const [nextBase, nextHash] = url.split('#');
+    if (current !== 'about:blank' && curBase === nextBase && nextHash !== undefined) {
+      await this.eval(`location.hash = ${JSON.stringify(`#${nextHash}`)}`);
+      await this.settle();
+      return;
+    }
+    const loaded = this.cdp.waitFor('Page.loadEventFired', 30_000);
+    await this.send('Page.navigate', { url });
+    await loaded;
+    await this.settle();
+    // Frameworks draw a few random numbers while mounting (React: instance keys). Restart the
+    // sequence so the first draw made by the app's own code is draw #1, as in the native build.
+    if (this.opts.determinism !== false) await this.eval('window.__rwaReseed && window.__rwaReseed()');
+  }
+
+  async eval<T = unknown>(expression: string): Promise<T> {
+    const r = await this.send<{
+      result: { value?: T };
+      exceptionDetails?: { text: string; exception?: { description?: string } };
+    }>('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails)
+      throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value as T;
+  }
+
+  /** Fonts ready, two animation frames, and a short quiet period. */
+  async settle(): Promise<void> {
+    await this.eval(`(async () => {
+      await document.fonts.ready;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 120));
+    })()`);
+  }
+
+  /**
+   * Taps the first visible control whose accessible name equals `label` (aria-label, else its text
+   * without aria-hidden parts, like the element tree), or whose full text equals it.
+   */
+  async tapText(label: string, nth = 0): Promise<void> {
+    const ok = await this.eval<boolean>(`(() => {
+      const want = ${JSON.stringify(label)};
+      const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
+      const accName = (root) => {
+        const parts = [];
+        const rec = (e) => {
+          if (e.nodeType === 3) { parts.push(e.textContent); return; }
+          if (e.nodeType !== 1 || e.getAttribute('aria-hidden') === 'true') return;
+          const c = getComputedStyle(e);
+          if (c.display === 'none' || c.visibility === 'hidden') return;
+          const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
+          if (block) parts.push(' ');
+          for (const k of e.childNodes) rec(k);
+          if (block) parts.push(' ');
+        };
+        rec(root);
+        return norm(parts.join(''));
+      };
+      const all = Array.from(document.querySelectorAll('button,a,[role=button],input,[onclick]')).filter((e) => {
+        const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+      }).filter((e) => norm(e.getAttribute('aria-label')) === want || accName(e) === want || norm(e.innerText || e.value) === want);
+      const el = all[${nth}];
+      if (!el) return false;
+      el.click();
+      return true;
+    })()`);
+    if (!ok) throw new Error(`nothing to tap with text "${label}"`);
+    await this.settle();
+  }
+
+  async type(selector: string, text: string): Promise<void> {
+    await this.eval(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      el.focus();
+      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(text)});
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await this.settle();
+  }
+
+  async screenshot(file: string): Promise<void> {
+    const { data } = await this.send<{ data: string }>('Page.captureScreenshot', {
+      format: 'png',
+      captureBeyondViewport: false,
+    });
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  }
+
+  /** The element tree in the neutral shape. A browser viewport has no status bar, so the chrome offsets are 0. */
+  async tree(): Promise<ElementTree> {
+    const raw = await this.eval<{
+      viewport: { w: number; h: number; scale: number };
+      doc: { w: number; h: number };
+      items: TreeItem[];
+    }>(EXTRACT_TREE_SCRIPT);
+    return {
+      schema: TREE_SCHEMA,
+      source: 'web',
+      viewport: raw.viewport,
+      contentTop: 0,
+      contentBottom: raw.viewport.h,
+      items: raw.items,
+      meta: { doc: raw.doc, profile: this.opts.profile },
+    };
+  }
+
+  /** Screenshot + tree of the current page state, written as `<base>.png` and `<base>.tree.json`. */
+  async capture(base: string): Promise<ElementTree> {
+    await this.settle();
+    await this.screenshot(`${base}.png`);
+    const tree = await this.tree();
+    fs.writeFileSync(`${base}.tree.json`, `${JSON.stringify(tree, null, 2)}\n`);
+    return tree;
+  }
+
+  async close(): Promise<void> {
+    await this.kill();
+  }
+}
+
+/** Static file server for a built web app (SPA fallback to index.html). Returns the base URL. */
+export function serveStatic(dir: string): Promise<{ url: string; close: () => Promise<void> }> {
+  const root = path.resolve(dir);
+  const types: Record<string, string> = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.woff2': 'font/woff2',
+    '.woff': 'font/woff',
+    '.ttf': 'font/ttf',
+  };
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let file = path.join(root, pathname);
+    if (!file.startsWith(root)) {
+      res.writeHead(403).end();
+      return;
+    }
+    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(root, 'index.html');
+    res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address() as { port: number };
+      resolve({
+        url: `http://127.0.0.1:${addr.port}`,
+        close: () => new Promise<void>((r) => server.close(() => r())),
+      });
+    });
+  });
+}

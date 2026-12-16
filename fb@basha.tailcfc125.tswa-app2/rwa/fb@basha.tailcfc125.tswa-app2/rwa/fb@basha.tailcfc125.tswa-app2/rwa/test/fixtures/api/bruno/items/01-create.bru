@@ -1,0 +1,29 @@
+meta {
+  name: Create item
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{host}}/api/items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "item": {
+      "title": "Thing {{uid}}",
+      "price": 12,
+      "tags": ["a"]
+    }
+  }
+}
+
+script:post-response {
+  bru.setVar("item_id", res.body.item.id);
+}

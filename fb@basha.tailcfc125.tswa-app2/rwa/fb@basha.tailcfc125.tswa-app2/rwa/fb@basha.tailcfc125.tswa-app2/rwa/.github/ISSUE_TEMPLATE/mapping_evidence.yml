@@ -1,0 +1,38 @@
+name: Mapping with evidence
+description: Propose a rule that makes a port match its original (layout, data, behaviour), with the evidence
+labels: ["type:feature", "area:packs", "status:needs-triage"]
+body:
+  - type: input
+    id: pack
+    attributes:
+      label: Pack
+      placeholder: expo-to-swiftui
+    validations:
+      required: true
+  - type: textarea
+    id: original
+    attributes:
+      label: Original side (code or request)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: rewrite
+    attributes:
+      label: Rewrite that matches, and the attempt that first did not, if you have both
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Evidence
+      description: A parity report or numbers before and after the rule. A rule without evidence will not be merged.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions (frameworks, OS, tools)
+    validations:
+      required: true

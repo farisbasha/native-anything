@@ -1,0 +1,69 @@
+# Example: Laravel to Express (RealWorld), API mode
+
+An Express (TypeScript, Knex, PostgreSQL) port of the Laravel RealWorld backend
+[f1amy/laravel-realworld-example-app](https://github.com/f1amy/laravel-realworld-example-app) (MIT, commit `c14fb83`),
+written by an agent following the [`laravel-to-express` pack](../../packs/laravel-to-express), and checked with
+`rwa parity api`. Run on 16 Dec 2026 on a Linux box with Docker.
+
+| | |
+|---|---|
+| requests per run | 403 (157 RealWorld Bruno collection, 11 written for side effects, 235 generated probes) |
+| items passing | 451 of 455 |
+| counted findings | 0 high, 0 medium, 0 low (5 waived or not counted, below) |
+| noise floor | Laravel differs from itself on 5 of 403 requests |
+| compared | responses, 6 logical DB tables, mail and webhook sinks, access matrix with isolated write trials |
+| side effects seen | 4 mails and 12 webhook calls on each side, identical |
+
+Board: [report.html](results/laravel-vs-express/report.html). Agent file: [findings.json](results/laravel-vs-express/findings.json).
+
+## How it got there
+
+The first run had 2 high, 51 medium and 13 low findings. The report named each cause, the port was fixed, and it was
+rerun: validation messages (a failed `required` stops the other rules for that field), the 405 wording, `timestamptz`
+leaking `+00` into every date, then a tie-break for same-second ordering. The change log of decisions is
+[express/MAPPING.md](express/MAPPING.md).
+
+## Residuals, honestly
+
+- Two requests omit `Accept: application/json`. Laravel then answers HTML or a 302; the port always answers JSON. Waived
+  (`json-only`) with the reason in the config.
+- Same-second ordering: `latest()` orders by a one-second column, so on ties Laravel itself differs between runs
+  (5 requests, listed as noise). The port breaks ties by id.
+- One corpus request depends on a slug the collection never captures (cascade, not counted).
+- The tool's verdict stays `fail` while "candidate" items exist; none of them is a counted finding.
+- One corpus, one pair, JSON only. Jobs, uploads and scheduled work are not covered.
+
+## Planted defects
+
+[planted/](planted) holds four small patches (mail to the wrong person, webhook without slug, comment hard delete,
+article delete without an owner check). [results/planted-bugs](results/planted-bugs) is the report with all four applied.
+
+## MySQL
+
+`laravel-mysql-vs-express.api.json` runs the same Laravel image on MySQL 8.4 against the PostgreSQL port
+(`rig/rig.sh up-mysql`). Run without probes or a noise run: 214 of 220 items pass, 0 DB findings (the database diff goes through the `mysql` client). The 5 medium findings are the same-second ordering requests that the PostgreSQL run lists as noise (no noise run here to mark them), plus the two waived no-`Accept` requests. The first MySQL run found a bug in the tool: `mysql --batch` prints NULL as the word NULL, which showed up as false `bio` and `image` differences; fixed and tested. Report: [results/laravel-mysql-vs-express](results/laravel-mysql-vs-express/report.html).
+
+## Reproduce
+
+```bash
+export RIG_DIR=$PWD SPEC_DIR=$PWD/spec
+git clone --depth 1 https://github.com/realworld-apps/realworld $SPEC_DIR   # read at run time, not vendored
+rig/rig.sh up
+npx rewrite-anything parity api --config laravel-vs-express.api.json
+rig/rig.sh down && rig/rig.sh clean-images
+```
+
+The Laravel source is cloned at the pinned commit and patched by `rig/rig.sh up` ([patch notes](laravel-patches/README.md)).
+A full run takes about 25 minutes (one reset per write endpoint and role).
+
+## Planted defects: result
+
+With all four patches applied, the report (planted-bugs, no probes, no noise run) shows 10 high and 18 medium findings and
+catches each one by a different comparator:
+
+| planted | caught by |
+|---|---|
+| mail to the wrong person | sink: `effect-missing` and `effect-extra` on both follow requests (high) |
+| webhook without `slug` | sink: `effect-payload` differs at `slug` (medium, 12 times) |
+| comment hard delete | DB: `retention`, Laravel keeps 1 soft-deleted comment, the port 0 (medium) |
+| article delete without owner check | access matrix: `door-opened`, other-user may DELETE (high), plus status findings |

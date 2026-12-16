@@ -1,0 +1,58 @@
+===== build.ts =====
+/**
+ * TODO(profile): start the laravel service so requests can be sent to it, and stop it again.
+ * Return `{ ok, seconds, log }` and keep the last 8000 characters of the log.
+ */
+export async function buildLaravel(
+  _root: string,
+): Promise<{ ok: boolean; seconds: number; log: string }> {
+  throw new Error('profile laravel: build is not implemented yet');
+}
+
+===== inventory/modules.ts =====
+/**
+ * Curated map from laravel packages to their target counterparts, like `rn-expo/inventory/modules.ts`.
+ * `effort` is what porting that dependency costs when a unit uses it:
+ *   drop   nothing to port (build tooling, dev-only)
+ *   easy   one view or one system call
+ *   medium a few views or a small layer of code
+ *   hard   a real chunk of work (custom drawing, native SDK, no 1:1 API)
+ */
+export type Effort = 'drop' | 'easy' | 'medium' | 'hard';
+
+export interface ModuleMapping {
+  /** Exact package names; a trailing `*` makes it a prefix match. */
+  match: string[];
+  effort: Effort;
+  target: string;
+  note: string;
+}
+
+// TODO(profile): add entries. Every entry needs a note on what to watch for.
+export const MODULE_TABLE: ModuleMapping[] = [];
+
+===== README.md =====
+# Profile: laravel
+
+A profile teaches the engine how to build, run and read one framework. It is code, so it needs a
+maintainer review and tests. Packs (data) sit on top of profiles.
+
+## To do
+
+- [ ] `build.ts`: build or start the laravel app so the driver can open it (TODO(profile)).
+- [ ] `inventory/modules.ts`: fill `MODULE_TABLE` with the packages that need a counterpart.
+- [ ] A scanner in `inventory/` that lists screens or routes. Mirror `rn-expo/inventory/scan.ts`.
+- [ ] `test/profile-laravel.test.ts`: replace the `test.todo` lines with real tests on a small fixture.
+- [ ] A fixture app under `test/fixtures/` (a few files; keep it tiny and licence-clean).
+- [ ] A pack that uses this profile: `rwa new pack laravel-to-<target>`.
+
+Never run code from a contributed pack or sample on a maintainer machine: profiles may only run
+commands that the user's own config names.
+
+===== ../../../../../test/profile-laravel.test.ts =====
+import { test } from 'node:test';
+
+// TODO(profile): replace these with real tests on a fixture under test/fixtures/.
+test.todo('laravel: detects a project from its manifest');
+test.todo('laravel: lists screens or routes');
+test.todo('laravel: maps native modules to their counterparts');

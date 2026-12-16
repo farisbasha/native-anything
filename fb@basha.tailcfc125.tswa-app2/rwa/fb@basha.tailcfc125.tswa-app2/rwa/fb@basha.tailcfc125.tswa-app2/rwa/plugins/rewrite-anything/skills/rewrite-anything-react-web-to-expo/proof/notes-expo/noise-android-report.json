@@ -1,0 +1,147 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "detail": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 7,
+        "cand": 7,
+        "matched": 7,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    },
+    "edit": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 12,
+        "cand": 12,
+        "matched": 12,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    },
+    "list": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 12,
+        "cand": 12,
+        "matched": 12,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    },
+    "list-empty": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 11,
+        "cand": 11,
+        "matched": 11,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    },
+    "new": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 12,
+        "cand": 12,
+        "matched": 12,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    },
+    "new-filled": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 12,
+        "cand": 12,
+        "matched": 12,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    },
+    "tags-modal": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 13,
+        "cand": 13,
+        "matched": 13,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 0,
+        "textSize": 0,
+        "boxSize": 0,
+        "color": 0,
+        "typeScale": 0
+      },
+      "findings": []
+    }
+  }
+}

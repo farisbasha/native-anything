@@ -1,0 +1,39 @@
+name: Label
+
+# pull_request_target on purpose: fork pull requests get a read-only token under pull_request.
+# Safe because this job checks out the BASE branch only and reads the changed file NAMES from the API.
+# It must never check out or run pull request code.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # no `ref:`: for pull_request_target this is the base branch
+      - name: Label a pull request by path
+        if: github.event_name == 'pull_request_target'
+        run: node scripts/label-pr.mjs "$NUMBER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+      - name: Label a new issue for triage
+        if: github.event_name == 'issues'
+        run: node scripts/label-pr.mjs --issue "$NUMBER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}

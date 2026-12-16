@@ -196,3 +196,76 @@ struct RNTextInput: UIViewRepresentable {
             string: placeholder, attributes: [.foregroundColor: placeholderColor, .font: font])
     }
 }
+
+/// RN `<Switch trackColor={{ false, true }} thumbColor="#FFF">` on iOS: a UISwitch whose off track is
+/// `trackColor.false` (RN sets tintColor and backgroundColor and rounds the view), not the system grey.
+struct RNSwitchTrack: UIViewRepresentable {
+    @Binding var isOn: Bool
+    var on: UIColor
+    var off: UIColor
+
+    final class Coordinator: NSObject {
+        var parent: RNSwitchTrack
+        init(_ p: RNSwitchTrack) { parent = p }
+        @objc func changed(_ s: UISwitch) { parent.isOn = s.isOn }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    func makeUIView(context: Context) -> UISwitch {
+        let s = UISwitch()
+        s.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        s.setContentHuggingPriority(.required, for: .horizontal)
+        s.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return s
+    }
+    func updateUIView(_ s: UISwitch, context: Context) {
+        context.coordinator.parent = self
+        s.isOn = isOn
+        s.onTintColor = on
+        s.tintColor = off   // RN sets tintColor (the off outline); the off fill stays the system grey
+        s.thumbTintColor = .white
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? { uiView.intrinsicContentSize }
+}
+
+/// RN multiline `<TextInput>` on iOS: a UITextView with no text container padding (RN's own padding comes from the style).
+struct RNTextArea: UIViewRepresentable {
+    @Binding var text: String
+    var placeholder: String
+    var font: UIFont
+    var color: UIColor
+    var lineHeight: CGFloat
+    var minHeight: CGFloat
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: RNTextArea
+        init(_ p: RNTextArea) { parent = p }
+        func textViewDidChange(_ t: UITextView) { parent.text = t.text }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    func makeUIView(context: Context) -> UITextView {
+        let t = UITextView()
+        t.delegate = context.coordinator
+        t.backgroundColor = .clear
+        t.textContainerInset = .zero
+        t.textContainer.lineFragmentPadding = 0
+        t.isScrollEnabled = false
+        return t
+    }
+    func updateUIView(_ t: UITextView, context: Context) {
+        context.coordinator.parent = self
+        let p = NSMutableParagraphStyle()
+        p.minimumLineHeight = lineHeight
+        p.maximumLineHeight = lineHeight
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: font, .foregroundColor: color, .paragraphStyle: p,
+            .baselineOffset: (lineHeight - font.lineHeight) / 2,
+        ]
+        if t.text != text || t.attributedText.length == 0 { t.attributedText = NSAttributedString(string: text, attributes: attrs) }
+        t.typingAttributes = attrs
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        let w = proposal.width ?? 300
+        let s = uiView.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude))
+        return CGSize(width: w, height: max(s.height, minHeight))
+    }
+}

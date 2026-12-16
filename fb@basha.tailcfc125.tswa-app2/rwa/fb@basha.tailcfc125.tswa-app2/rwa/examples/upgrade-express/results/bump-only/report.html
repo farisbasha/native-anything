@@ -1,0 +1,800 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes service: Express 4.21.2 to 5.1.0, dependency bump only</title><style>:root{--ink:#18181f;--muted:#6e7079;--bg:#f7f7f9;--card:#fff;--line:#e4e4ea;--pass:#22a05a;--close:#d69614;--fail:#dc3c3c;--code:#f0f0f4}
+@media (prefers-color-scheme:dark){:root{--ink:#ececf1;--muted:#9a9ca6;--bg:#111114;--card:#1b1b20;--line:#2c2c33;--code:#25252c}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 10px}.sub{color:var(--muted);margin:0 0 18px}
+.pill{display:inline-block;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--line);margin-right:8px}.pill.pass{background:var(--pass);color:#fff}.pill.fail{background:var(--fail);color:#fff}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:120px}.tile b{display:block;font-size:24px}.tile span{color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:12px;padding:14px 18px;margin:12px 0}.card.high{border-left-color:var(--fail)}.card.medium{border-left-color:var(--close)}.card.low{border-left-color:var(--muted)}
+.chip{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--line);margin-right:6px}.chip.high{background:var(--fail);color:#fff}.chip.medium{background:var(--close);color:#fff}
+.fix{background:var(--code);border-radius:8px;padding:8px 10px;margin:8px 0 0;font-size:13px}.fix b{color:var(--muted);font-weight:600}
+code,pre{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--code);padding:8px 10px;border-radius:8px;overflow:auto;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+td.same{color:var(--muted)}td.diff{background:rgba(220,60,60,.14);font-weight:600}td.door{background:var(--fail);color:#fff;font-weight:700}.s-pass{color:var(--pass)}.s-fail{color:var(--fail)}.s-close,.s-candidate{color:var(--close)}
+details{margin:6px 0}summary{cursor:pointer;color:var(--muted)}ul.lim{color:var(--muted);font-size:13px}footer{color:var(--muted);font-size:13px;margin-top:28px}</style></head><body><main><h1>Notes service: Express 4.21.2 to 5.1.0, dependency bump only</h1><p class="sub">express-4.21.2 &rarr; express-5.1.0 &middot; 2026-12-15T19:25:55.079Z &middot; schema <code>rewrite-anything/parity-report@0</code> &middot; the script decides, no model is involved</p>
+<span class="pill fail">NOT AT PARITY</span><span class="pill">43 of 74 items pass</span>
+<div class="tiles"><div class="tile"><b>74</b><span>requests replayed</span></div><div class="tile"><b>20</b><span>high findings</span></div><div class="tile"><b>27</b><span>medium findings</span></div><div class="tile"><b>0</b><span>low findings</span></div><div class="tile"><b>0/74</b><span>differ between two runs of the original (noise floor)</span></div><div class="tile"><b>0</b><span>waived</span></div></div>
+<h2>Fix these first (47)</h2><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>POST /notes returns 500 on express-5.1.0; express-4.21.2 returns 422</b><div class="fix"><b>Fix:</b> POST /notes returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 422,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;title is required&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>POST /notes
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:create-no-body:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /notes/{{n2}} returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /notes/{{n2}}
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete-2-again:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /notes/{{n2}} returns 500 on express-5.1.0; express-4.21.2 returns 204</b><div class="fix"><b>Fix:</b> DELETE /notes/{{n2}} returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 204. Make express-5.1.0 return 204 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 204,
+    &quot;body&quot;: &quot;&quot;
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /notes/{{n2}}
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete-2:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>POST /notes (sent without Content-Type) returns 500 on express-5.1.0; express-4.21.2 returns 422</b><div class="fix"><b>Fix:</b> POST /notes (sent without Content-Type) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 422. Make express-5.1.0 return 422 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 422,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;title is required&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>POST /notes
+
+
+{&quot;title&quot;:&quot;first&quot;,&quot;body&quot;:&quot;hello&quot;,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;]}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/create-1/body-no-content-type-sent-without-content-type:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /notes/-1 (resource id is a negative number) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> DELETE /notes/-1 (resource id is a negative number) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /notes/-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/delete-2/unknown-id-resource-id-is-a-negative-number:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /notes/rwa-does-not-exist-0 (resource id that does not exist) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> DELETE /notes/rwa-does-not-exist-0 (resource id that does not exist) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /notes/rwa-does-not-exist-0
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/delete-2/unknown-id-resource-id-that-does-not-exist:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /notes/999 (DELETE on a GET route) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> DELETE /notes/999 (DELETE on a GET route) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /notes/999
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/get-missing/method-unsupported-delete-on-a-get-route:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/{{n1}}/summary (limit=0) returns 500 on express-5.1.0; express-4.21.2 returns 200</b><div class="fix"><b>Fix:</b> GET /notes/{{n1}}/summary (limit=0) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+      &quot;length&quot;: 5,
+      &quot;title&quot;: &quot;first&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/{{n1}}/summary?limit=0
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-1/pagination-limit-0:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/{{n1}}/summary (limit=-1) returns 500 on express-5.1.0; express-4.21.2 returns 200</b><div class="fix"><b>Fix:</b> GET /notes/{{n1}}/summary (limit=-1) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+      &quot;length&quot;: 5,
+      &quot;title&quot;: &quot;first&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/{{n1}}/summary?limit=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-1/pagination-limit-1:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/{{n1}}/summary (limit=1000000) returns 500 on express-5.1.0; express-4.21.2 returns 200</b><div class="fix"><b>Fix:</b> GET /notes/{{n1}}/summary (limit=1000000) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+      &quot;length&quot;: 5,
+      &quot;title&quot;: &quot;first&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/{{n1}}/summary?limit=1000000
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-1/pagination-limit-1000000:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/{{n1}}/summary (limit=abc) returns 500 on express-5.1.0; express-4.21.2 returns 200</b><div class="fix"><b>Fix:</b> GET /notes/{{n1}}/summary (limit=abc) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+      &quot;length&quot;: 5,
+      &quot;title&quot;: &quot;first&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/{{n1}}/summary?limit=abc
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-1/pagination-limit-abc:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/-1/summary (resource id is a negative number) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/-1/summary (resource id is a negative number) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/-1/summary
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-1/unknown-id-resource-id-is-a-negative-number:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/rwa-does-not-exist-0/summary (resource id that does not exist) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/rwa-does-not-exist-0/summary (resource id that does not exist) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/rwa-does-not-exist-0/summary
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-1/unknown-id-resource-id-that-does-not-exist:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/999/summary (limit=0) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/999/summary (limit=0) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/999/summary?limit=0
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-missing/pagination-limit-0:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/999/summary (limit=-1) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/999/summary (limit=-1) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/999/summary?limit=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-missing/pagination-limit-1:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/999/summary (limit=1000000) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/999/summary (limit=1000000) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/999/summary?limit=1000000
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-missing/pagination-limit-1000000:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/999/summary (limit=abc) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/999/summary (limit=abc) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/999/summary?limit=abc
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-missing/pagination-limit-abc:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/999/summary (offset=-1) returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/999/summary (offset=-1) returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/999/summary?offset=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/summary-missing/pagination-offset-1:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/{{n1}}/summary returns 500 on express-5.1.0; express-4.21.2 returns 200</b><div class="fix"><b>Fix:</b> GET /notes/{{n1}}/summary returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 200. Make express-5.1.0 return 200 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+      &quot;length&quot;: 5,
+      &quot;title&quot;: &quot;first&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/{{n1}}/summary
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:summary-1:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>GET /notes/999/summary returns 500 on express-5.1.0; express-4.21.2 returns 404</b><div class="fix"><b>Fix:</b> GET /notes/999/summary returns 500 on express-5.1.0 (response: {&quot;error&quot;:&quot;internal error&quot;}); express-4.21.2 returns 404. Make express-5.1.0 return 404 here, with express-4.21.2&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;not found&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 500,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;internal error&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>GET /notes/999/summary
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:summary-missing:status</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">status</span> <b>POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202</b><div class="fix"><b>Fix:</b> POST /notes/{{n1}}/archive returns 200 on express-5.1.0; express-4.21.2 returns 202. Make express-5.1.0 return 202 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 202,
+    &quot;body&quot;: {
+      &quot;archived&quot;: true,
+      &quot;id&quot;: &quot;&lt;id&gt;&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: 202
+  }
+}</pre></details><details><summary>repro request</summary><pre>POST /notes/{{n1}}/archive
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:archive-1:status</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>POST /notes: express-5.1.0 omits field(s) `tags[0]`, `tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `tags[0]`, `tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>POST /notes
+Content-Type: application/x-www-form-urlencoded
+
+title=from+a+form&amp;body=x&amp;tags[]=a&amp;tags[]=c</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:create-3-form:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">content-type</span> <b>DELETE /notes/{{n2}}: content type is &quot;application/json&quot; on express-5.1.0, &quot;none&quot; on express-4.21.2</b><div class="fix"><b>Fix:</b> Send Content-Type (none) from express-5.1.0 for this request.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: &quot;&quot;,
+  &quot;new&quot;: &quot;application/json&quot;
+}</pre></details><details><summary>repro request</summary><pre>DELETE /notes/{{n2}}
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:delete-2:content-type</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-after-delete:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes: express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-after-delete:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes: value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-after-delete:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes: express-5.1.0 omits field(s) `notes[2].tags[0]`, `notes[2].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[2].tags[0]`, `notes[2].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[2].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-all:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?filter[tag]=a
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-filter-tag-a:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes: express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?filter[tag]=a
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-filter-tag-a:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes: value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?filter[tag]=a
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-filter-tag-a:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes: express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?filter[tag]=b
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-filter-tag:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes: value of `count` differs</b><div class="fix"><b>Fix:</b> Make `count` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?filter[tag]=b
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:list-filter-tag:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes (limit=0): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=0
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-0:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes (limit=0): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=0
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-0:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes (limit=0): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=0
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-0:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes (limit=-1): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-1:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes (limit=-1): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-1:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes (limit=-1): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-1:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes (limit=1000000): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=1000000
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-1000000:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes (limit=1000000): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=1000000
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-1000000:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes (limit=1000000): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=1000000
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-1000000:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes (limit=abc): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=abc
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-abc:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes (limit=abc): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=abc
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-abc:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes (limit=abc): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?limit=abc
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-limit-abc:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-added</span> <b>GET /notes (offset=-1): express-5.1.0 adds field(s) `notes[2]` that express-4.21.2 does not return</b><div class="fix"><b>Fix:</b> Remove `notes[2]` from the express-5.1.0 response.</div><details><summary>evidence</summary><pre>{
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[2]&quot;,
+      &quot;value&quot;: {
+        &quot;archived&quot;: false,
+        &quot;body&quot;: &quot;x&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;tags&quot;: [],
+        &quot;title&quot;: &quot;from a form&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?offset=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-offset-1:field-added</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /notes (offset=-1): express-5.1.0 omits field(s) `notes[1].tags[1]` that express-4.21.2 returns</b><div class="fix"><b>Fix:</b> Add `notes[1].tags[1]` to the express-5.1.0 response with the same meaning as in express-4.21.2.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notes[1].tags[1]&quot;,
+      &quot;value&quot;: &quot;c&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?offset=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-offset-1:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /notes (offset=-1): value of `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` differs</b><div class="fix"><b>Fix:</b> Make `count`, `notes[1].body`, `notes[1].tags[0]`, `notes[1].title` equal to express-4.21.2&#39;s (e.g. count: 2 vs 3).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;x&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;from a form&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 3
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].body&quot;,
+      &quot;value&quot;: &quot;world&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].tags[0]&quot;,
+      &quot;value&quot;: &quot;b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;notes[1].title&quot;,
+      &quot;value&quot;: &quot;second&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /notes?offset=-1
+</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:probe/list-empty/pagination-offset-1:value</code></div></div>
+<h2>Every corpus item</h2><details><summary>74 items</summary><table><tr><th>id</th><th>request</th><th>old</th><th>new</th><th>result</th></tr><tr><td><code>health</code></td><td>GET /health</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>list-empty</code></td><td>GET /notes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>create-1</code></td><td>POST /notes</td><td>201</td><td>201</td><td class="s-pass">pass</td></tr><tr><td><code>create-2</code></td><td>POST /notes</td><td>201</td><td>201</td><td class="s-pass">pass</td></tr><tr><td><code>create-3-form</code></td><td>POST /notes</td><td>201</td><td>201</td><td class="s-fail">fail</td></tr><tr><td><code>create-no-body</code></td><td>POST /notes</td><td>422</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>create-empty-json</code></td><td>POST /notes</td><td>422</td><td>422</td><td class="s-pass">pass</td></tr><tr><td><code>create-bad-json</code></td><td>POST /notes</td><td>500</td><td>500</td><td class="s-pass">pass</td></tr><tr><td><code>list-all</code></td><td>GET /notes</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>list-tag</code></td><td>GET /notes?tag=b</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>list-filter-tag</code></td><td>GET /notes?filter[tag]=b</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>list-filter-tag-a</code></td><td>GET /notes?filter[tag]=a</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>get-1</code></td><td>GET /notes/{{n1}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>get-missing</code></td><td>GET /notes/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>summary-1</code></td><td>GET /notes/{{n1}}/summary</td><td>200</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>summary-missing</code></td><td>GET /notes/999/summary</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>archive-1</code></td><td>POST /notes/{{n1}}/archive</td><td>202</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>archive-missing</code></td><td>POST /notes/999/archive</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>get-after-archive</code></td><td>GET /notes/{{n1}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>delete-2</code></td><td>DELETE /notes/{{n2}}</td><td>204</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>delete-2-again</code></td><td>DELETE /notes/{{n2}}</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>list-after-delete</code></td><td>GET /notes</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>unknown-route</code></td><td>GET /nope</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>wrong-method</code></td><td>PUT /notes</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/health/pagination-limit-0</code></td><td>GET /health?limit=0</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>probe/health/pagination-limit-1</code></td><td>GET /health?limit=-1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>probe/health/pagination-limit-abc</code></td><td>GET /health?limit=abc</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>probe/health/pagination-limit-1000000</code></td><td>GET /health?limit=1000000</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>probe/health/pagination-offset-1</code></td><td>GET /health?offset=-1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>probe/health/method-unsupported-delete-on-a-get-route</code></td><td>DELETE /health</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/list-empty/pagination-limit-0</code></td><td>GET /notes?limit=0</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>probe/list-empty/pagination-limit-1</code></td><td>GET /notes?limit=-1</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>probe/list-empty/pagination-limit-abc</code></td><td>GET /notes?limit=abc</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>probe/list-empty/pagination-limit-1000000</code></td><td>GET /notes?limit=1000000</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>probe/list-empty/pagination-offset-1</code></td><td>GET /notes?offset=-1</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>probe/list-empty/method-unsupported-delete-on-a-get-route</code></td><td>DELETE /notes</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/create-1/body-empty-object-body-is</code></td><td>POST /notes</td><td>422</td><td>422</td><td class="s-pass">pass</td></tr><tr><td><code>probe/create-1/body-bad-json-body-is-not-valid-json</code></td><td>POST /notes</td><td>500</td><td>500</td><td class="s-pass">pass</td></tr><tr><td><code>probe/create-1/body-null-body-is-null</code></td><td>POST /notes</td><td>500</td><td>500</td><td class="s-pass">pass</td></tr><tr><td><code>probe/create-1/body-wrong-content-type-sent-as-application-x-www-form-urlencoded</code></td><td>POST /notes</td><td>422</td><td>422</td><td class="s-pass">pass</td></tr><tr><td><code>probe/create-1/body-no-content-type-sent-without-content-type</code></td><td>POST /notes</td><td>422</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/create-1/field-missing-title-omitted</code></td><td>POST /notes</td><td>422</td><td>422</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-1/unknown-id-resource-id-that-does-not-exist</code></td><td>GET /notes/rwa-does-not-exist-0</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-1/unknown-id-resource-id-is-a-negative-number</code></td><td>GET /notes/-1</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-missing/pagination-limit-0</code></td><td>GET /notes/999?limit=0</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-missing/pagination-limit-1</code></td><td>GET /notes/999?limit=-1</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-missing/pagination-limit-abc</code></td><td>GET /notes/999?limit=abc</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-missing/pagination-limit-1000000</code></td><td>GET /notes/999?limit=1000000</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-missing/pagination-offset-1</code></td><td>GET /notes/999?offset=-1</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/get-missing/method-unsupported-delete-on-a-get-route</code></td><td>DELETE /notes/999</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-1/unknown-id-resource-id-that-does-not-exist</code></td><td>GET /notes/rwa-does-not-exist-0/summary</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-1/unknown-id-resource-id-is-a-negative-number</code></td><td>GET /notes/-1/summary</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-1/pagination-limit-0</code></td><td>GET /notes/{{n1}}/summary?limit=0</td><td>200</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-1/pagination-limit-1</code></td><td>GET /notes/{{n1}}/summary?limit=-1</td><td>200</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-1/pagination-limit-abc</code></td><td>GET /notes/{{n1}}/summary?limit=abc</td><td>200</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-1/pagination-limit-1000000</code></td><td>GET /notes/{{n1}}/summary?limit=1000000</td><td>200</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-missing/pagination-limit-0</code></td><td>GET /notes/999/summary?limit=0</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-missing/pagination-limit-1</code></td><td>GET /notes/999/summary?limit=-1</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-missing/pagination-limit-abc</code></td><td>GET /notes/999/summary?limit=abc</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-missing/pagination-limit-1000000</code></td><td>GET /notes/999/summary?limit=1000000</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-missing/pagination-offset-1</code></td><td>GET /notes/999/summary?offset=-1</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/summary-missing/method-unsupported-delete-on-a-get-route</code></td><td>DELETE /notes/999/summary</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/archive-1/unknown-id-resource-id-that-does-not-exist</code></td><td>POST /notes/rwa-does-not-exist-0/archive</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/archive-1/unknown-id-resource-id-is-a-negative-number</code></td><td>POST /notes/-1/archive</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/archive-missing/method-unsupported-delete-on-a-post-route</code></td><td>DELETE /notes/999/archive</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/delete-2/unknown-id-resource-id-that-does-not-exist</code></td><td>DELETE /notes/rwa-does-not-exist-0</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/delete-2/unknown-id-resource-id-is-a-negative-number</code></td><td>DELETE /notes/-1</td><td>404</td><td>500</td><td class="s-fail">fail</td></tr><tr><td><code>probe/unknown-route/pagination-limit-0</code></td><td>GET /nope?limit=0</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/unknown-route/pagination-limit-1</code></td><td>GET /nope?limit=-1</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/unknown-route/pagination-limit-abc</code></td><td>GET /nope?limit=abc</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/unknown-route/pagination-limit-1000000</code></td><td>GET /nope?limit=1000000</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/unknown-route/pagination-offset-1</code></td><td>GET /nope?offset=-1</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/unknown-route/method-unsupported-delete-on-a-get-route</code></td><td>DELETE /nope</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>probe/unknown-route</code></td><td>GET /rwa-unknown-route</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr></table></details>
+<h2>What this report claims, and what it does not</h2><p class="sub">request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell</p><ul class="lim"><li>Status code, content type and these headers: content-type, www-authenticate, allow, location</li><li>JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)</li><li>24 corpus request(s) and 50 generated edge probe(s), replayed on both sides from a clean reset</li></ul><p class="sub">Not covered:</p><ul class="lim"><li>Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches</li><li>Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)</li><li>Performance, load and latency</li><li>Streaming, websockets, file uploads and background jobs</li><li>Authentication beyond headers a request carries (no OAuth dance, no browser sessions)</li><li>Password-hash and token portability between the two backends</li><li>Database tables that have no logical mapping in the config; only mapped tables and named checks are compared</li><li>gRPC, GraphQL subscriptions and message queues</li></ul>
+<footer>Noise floor: express-4.21.2 was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators No request differed between runs of the original: the normalisation is sufficient for this corpus.</footer></main></body></html>

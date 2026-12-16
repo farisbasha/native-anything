@@ -1,0 +1,4 @@
+---
+type: change
+---
+`rwa web compare --pixel` takes its budget of differing pixels from the noise pairs (`--noise <a>,<b>`: the original against itself), so a clean original, which is 0 px in one browser, means a budget of 0 px and any differing pixel fails. The budget only tightens the default thresholds. A hand-typed `--max-diff-px` looser than the measured floor needs `--justification "<why>"` (or a `web.pixelBudget` in a config with a `web-pixel-budget` entry in `waivers`, which `rwa waivers audit` checks like any other waiver); `--tolerant` keeps the old default-thresholds-only rule. Without `--noise` the report says the floor was not measured. The web pixel comparator is now in `rwa conformance web-pixel` (21 planted defects caught, 0 false alarms on 6 benign probes and 3 clean inputs) with a committed table and three recorded Conduit screenshots in `examples/web-trust`.

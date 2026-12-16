@@ -1,0 +1,45 @@
+{
+  "screen": "edit",
+  "route": "/edit/h1",
+  "iteration": 5,
+  "at": "2026-12-12T22:35:56.599Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.98,
+    "inkMatch": 99.82,
+    "diffPx": 345,
+    "contentPx": 1850677,
+    "inkPx": 195297,
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 41,
+    "nativeElements": 66,
+    "matched": 41,
+    "missing": 0,
+    "withinPt": 36,
+    "textBox": 5,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "reference": 108,
+    "build": 9135,
+    "capture": 4494,
+    "pixel": 457,
+    "frames": 16632
+  },
+  "referenceDay": "2026-12-13",
+  "note": "Edit form prefilled with the seeded \"Drink water\" habit"
+}

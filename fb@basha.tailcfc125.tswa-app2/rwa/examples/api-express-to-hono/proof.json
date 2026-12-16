@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "express-to-hono",
+  "title": "RealWorld (Conduit): Express 5 to Hono 4",
+  "pack": "express-to-hono",
+  "config": "express-vs-hono.api.json",
+  "newImage": "rwa-eh-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any"
+}

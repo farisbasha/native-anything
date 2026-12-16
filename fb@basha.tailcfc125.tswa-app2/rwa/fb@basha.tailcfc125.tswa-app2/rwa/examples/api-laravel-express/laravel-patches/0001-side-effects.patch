@@ -1,0 +1,393 @@
+diff --git a/app/Events/ArticlePublished.php b/app/Events/ArticlePublished.php
+new file mode 100644
+index 0000000..27d32a0
+--- /dev/null
++++ b/app/Events/ArticlePublished.php
+@@ -0,0 +1,16 @@
++<?php
++
++namespace App\Events;
++
++use Illuminate\Foundation\Events\Dispatchable;
++use App\Models\Article;
++
++/** Fired after an article is stored. */
++class ArticlePublished
++{
++    use Dispatchable;
++
++    public function __construct(public Article $article)
++    {
++    }
++}
+diff --git a/app/Events/AuthorFollowed.php b/app/Events/AuthorFollowed.php
+new file mode 100644
+index 0000000..acc5cca
+--- /dev/null
++++ b/app/Events/AuthorFollowed.php
+@@ -0,0 +1,16 @@
++<?php
++
++namespace App\Events;
++
++use Illuminate\Foundation\Events\Dispatchable;
++use App\Models\User;
++
++/** Fired when a user starts following an author (rewrite-anything fixture, see laravel-patches/README.md). */
++class AuthorFollowed
++{
++    use Dispatchable;
++
++    public function __construct(public User $author, public User $follower)
++    {
++    }
++}
+diff --git a/app/Events/CommentPosted.php b/app/Events/CommentPosted.php
+new file mode 100644
+index 0000000..07a1886
+--- /dev/null
++++ b/app/Events/CommentPosted.php
+@@ -0,0 +1,16 @@
++<?php
++
++namespace App\Events;
++
++use Illuminate\Foundation\Events\Dispatchable;
++use App\Models\Comment;
++
++/** Fired after a comment is stored. */
++class CommentPosted
++{
++    use Dispatchable;
++
++    public function __construct(public Comment $comment)
++    {
++    }
++}
+diff --git a/app/Http/Controllers/Api/Articles/ArticleController.php b/app/Http/Controllers/Api/Articles/ArticleController.php
+index 374f0dc..ef561f7 100644
+--- a/app/Http/Controllers/Api/Articles/ArticleController.php
++++ b/app/Http/Controllers/Api/Articles/ArticleController.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Http\Controllers\Api\Articles;
+ 
++use App\Events\ArticlePublished;
+ use App\Http\Controllers\Controller;
+ use App\Http\Requests\Api\ArticleListRequest;
+ use App\Http\Requests\Api\FeedRequest;
+@@ -91,6 +92,8 @@ public function create(NewArticleRequest $request)
+             $article->attachTags($tags);
+         }
+ 
++        ArticlePublished::dispatch($article);
++
+         return (new ArticleResource($article))
+             ->response()
+             ->setStatusCode(201);
+diff --git a/app/Http/Controllers/Api/Articles/CommentsController.php b/app/Http/Controllers/Api/Articles/CommentsController.php
+index 216b341..9350594 100644
+--- a/app/Http/Controllers/Api/Articles/CommentsController.php
++++ b/app/Http/Controllers/Api/Articles/CommentsController.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Http\Controllers\Api\Articles;
+ 
++use App\Events\CommentPosted;
+ use App\Http\Controllers\Controller;
+ use App\Http\Requests\Api\NewCommentRequest;
+ use App\Http\Resources\Api\CommentResource;
+@@ -46,6 +47,8 @@ public function create(NewCommentRequest $request, string $slug)
+             'body' => $request->input('comment.body'),
+         ]);
+ 
++        CommentPosted::dispatch($comment);
++
+         return (new CommentResource($comment))
+             ->response()
+             ->setStatusCode(201);
+diff --git a/app/Http/Controllers/Api/ProfileController.php b/app/Http/Controllers/Api/ProfileController.php
+index 4404f88..e580d7d 100644
+--- a/app/Http/Controllers/Api/ProfileController.php
++++ b/app/Http/Controllers/Api/ProfileController.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Http\Controllers\Api;
+ 
++use App\Events\AuthorFollowed;
+ use App\Http\Controllers\Controller;
+ use App\Http\Resources\Api\ProfileResource;
+ use App\Models\User;
+@@ -35,9 +36,13 @@ public function follow(Request $request, string $username)
+         $profile = User::whereUsername($username)
+             ->firstOrFail();
+ 
+-        $profile->followers()
++        $changes = $profile->followers()
+             ->syncWithoutDetaching($request->user());
+ 
++        if (count($changes['attached']) > 0) {
++            AuthorFollowed::dispatch($profile, $request->user());
++        }
++
+         return new ProfileResource($profile);
+     }
+ 
+diff --git a/app/Listeners/PostArticleWebhook.php b/app/Listeners/PostArticleWebhook.php
+new file mode 100644
+index 0000000..06fc8a0
+--- /dev/null
++++ b/app/Listeners/PostArticleWebhook.php
+@@ -0,0 +1,28 @@
++<?php
++
++namespace App\Listeners;
++
++use App\Events\ArticlePublished;
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Support\Facades\Http;
++
++/** Queued listener; QUEUE_CONNECTION=sync runs it inside the request. */
++class PostArticleWebhook implements ShouldQueue
++{
++    public function handle(ArticlePublished $event): void
++    {
++        $url = config('services.webhook.url');
++        if (empty($url)) {
++            return;
++        }
++
++        $article = $event->article;
++
++        Http::timeout(3)->post($url, [
++            'event' => 'article.published',
++            'slug' => $article->slug,
++            'title' => $article->title,
++            'author' => $article->author->username,
++        ]);
++    }
++}
+diff --git a/app/Listeners/SendNewCommentMail.php b/app/Listeners/SendNewCommentMail.php
+new file mode 100644
+index 0000000..9875414
+--- /dev/null
++++ b/app/Listeners/SendNewCommentMail.php
+@@ -0,0 +1,23 @@
++<?php
++
++namespace App\Listeners;
++
++use App\Events\CommentPosted;
++use App\Mail\NewCommentMail;
++use Illuminate\Support\Facades\Mail;
++
++class SendNewCommentMail
++{
++    public function handle(CommentPosted $event): void
++    {
++        $comment = $event->comment;
++        $owner = $comment->article->author;
++
++        // authors are not told about their own comments
++        if ($owner->getKey() === $comment->author_id) {
++            return;
++        }
++
++        Mail::to($owner->email)->send(new NewCommentMail($comment));
++    }
++}
+diff --git a/app/Listeners/SendNewFollowerMail.php b/app/Listeners/SendNewFollowerMail.php
+new file mode 100644
+index 0000000..d69f4b6
+--- /dev/null
++++ b/app/Listeners/SendNewFollowerMail.php
+@@ -0,0 +1,15 @@
++<?php
++
++namespace App\Listeners;
++
++use App\Events\AuthorFollowed;
++use App\Mail\NewFollowerMail;
++use Illuminate\Support\Facades\Mail;
++
++class SendNewFollowerMail
++{
++    public function handle(AuthorFollowed $event): void
++    {
++        Mail::to($event->author->email)->send(new NewFollowerMail($event->author, $event->follower));
++    }
++}
+diff --git a/app/Mail/NewCommentMail.php b/app/Mail/NewCommentMail.php
+new file mode 100644
+index 0000000..06b6e7c
+--- /dev/null
++++ b/app/Mail/NewCommentMail.php
+@@ -0,0 +1,19 @@
++<?php
++
++namespace App\Mail;
++
++use App\Models\Comment;
++use Illuminate\Mail\Mailable;
++
++class NewCommentMail extends Mailable
++{
++    public function __construct(public Comment $comment)
++    {
++    }
++
++    public function build()
++    {
++        return $this->subject('New comment on "' . $this->comment->article->title . '"')
++            ->text('emails.new-comment');
++    }
++}
+diff --git a/app/Mail/NewFollowerMail.php b/app/Mail/NewFollowerMail.php
+new file mode 100644
+index 0000000..f2cd1c6
+--- /dev/null
++++ b/app/Mail/NewFollowerMail.php
+@@ -0,0 +1,19 @@
++<?php
++
++namespace App\Mail;
++
++use App\Models\User;
++use Illuminate\Mail\Mailable;
++
++class NewFollowerMail extends Mailable
++{
++    public function __construct(public User $author, public User $follower)
++    {
++    }
++
++    public function build()
++    {
++        return $this->subject("{$this->follower->username} is now following you")
++            ->text('emails.new-follower');
++    }
++}
+diff --git a/app/Models/Comment.php b/app/Models/Comment.php
+index e7fe01e..94ea128 100644
+--- a/app/Models/Comment.php
++++ b/app/Models/Comment.php
+@@ -4,6 +4,7 @@
+ 
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+ use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\SoftDeletes;
+ 
+ /**
+  * App\Models\Comment
+@@ -30,7 +31,7 @@
+  */
+ class Comment extends Model
+ {
+-    use HasFactory;
++    use HasFactory, SoftDeletes;
+ 
+     /**
+      * The attributes that are mass assignable.
+diff --git a/app/Providers/EventServiceProvider.php b/app/Providers/EventServiceProvider.php
+index 969c57a..7dd3416 100644
+--- a/app/Providers/EventServiceProvider.php
++++ b/app/Providers/EventServiceProvider.php
+@@ -2,6 +2,12 @@
+ 
+ namespace App\Providers;
+ 
++use App\Events\ArticlePublished;
++use App\Events\AuthorFollowed;
++use App\Events\CommentPosted;
++use App\Listeners\PostArticleWebhook;
++use App\Listeners\SendNewCommentMail;
++use App\Listeners\SendNewFollowerMail;
+ use Illuminate\Auth\Events\Registered;
+ use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
+ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+@@ -18,6 +24,9 @@ class EventServiceProvider extends ServiceProvider
+         /*Registered::class => [
+             SendEmailVerificationNotification::class,
+         ],*/
++        AuthorFollowed::class => [SendNewFollowerMail::class],
++        CommentPosted::class => [SendNewCommentMail::class],
++        ArticlePublished::class => [PostArticleWebhook::class],
+     ];
+ 
+     /**
+diff --git a/app/Providers/RouteServiceProvider.php b/app/Providers/RouteServiceProvider.php
+index ea87f2e..46b8f9a 100644
+--- a/app/Providers/RouteServiceProvider.php
++++ b/app/Providers/RouteServiceProvider.php
+@@ -46,7 +46,7 @@ public function boot()
+     protected function configureRateLimiting()
+     {
+         RateLimiter::for('api', function (Request $request) {
+-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
++            return Limit::perMinute((int) env("API_RATE_LIMIT", 60))->by($request->user()?->id ?: $request->ip());
+         });
+     }
+ }
+diff --git a/config/services.php b/config/services.php
+index 0ace530..4069a80 100644
+--- a/config/services.php
++++ b/config/services.php
+@@ -25,6 +25,10 @@
+         'token' => env('POSTMARK_TOKEN'),
+     ],
+ 
++    'webhook' => [
++        'url' => env('WEBHOOK_URL'),
++    ],
++
+     'ses' => [
+         'key' => env('AWS_ACCESS_KEY_ID'),
+         'secret' => env('AWS_SECRET_ACCESS_KEY'),
+diff --git a/database/migrations/2026_12_16_000000_add_soft_deletes_to_comments_table.php b/database/migrations/2026_12_16_000000_add_soft_deletes_to_comments_table.php
+new file mode 100644
+index 0000000..6478e2e
+--- /dev/null
++++ b/database/migrations/2026_12_16_000000_add_soft_deletes_to_comments_table.php
+@@ -0,0 +1,22 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up()
++    {
++        Schema::table('comments', function (Blueprint $table) {
++            $table->softDeletes();
++        });
++    }
++
++    public function down()
++    {
++        Schema::table('comments', function (Blueprint $table) {
++            $table->dropSoftDeletes();
++        });
++    }
++};
+diff --git a/resources/views/emails/new-comment.blade.php b/resources/views/emails/new-comment.blade.php
+new file mode 100644
+index 0000000..a687988
+--- /dev/null
++++ b/resources/views/emails/new-comment.blade.php
+@@ -0,0 +1,5 @@
++Hi {{ $comment->article->author->username }},
++
++{{ $comment->author->username }} commented on "{{ $comment->article->title }}":
++
++{{ $comment->body }}
+diff --git a/resources/views/emails/new-follower.blade.php b/resources/views/emails/new-follower.blade.php
+new file mode 100644
+index 0000000..51ba2cc
+--- /dev/null
++++ b/resources/views/emails/new-follower.blade.php
+@@ -0,0 +1,3 @@
++Hi {{ $author->username }},
++
++{{ $follower->username }} is now following you.
