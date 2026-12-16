@@ -127,7 +127,7 @@ export function Field({
       <TextInput
         accessibilityLabel={name ?? label}
         placeholder={placeholder ?? ''}
-        placeholderTextColor="#9aa1ab"
+        placeholderTextColor="#757575"
         style={{
           height,
           paddingVertical: 0,
