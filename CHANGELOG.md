@@ -2,6 +2,56 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.4 (2026-12-17)
+
+### Added
+
+- angular-to-react has a proof: the Angular RealWorld (Conduit) app is ported to React and a hosted web proof passes all 10 states at a phone and a desktop size at 0 differing pixels. The pack gains what the pixel check found while porting (whitespace, text nodes, host elements, active links), the proof folder `packs/angular-to-react/examples/conduit` with its seeded defects, and a flow with sign-in steps.
+- angular-to-react is verified: the ledger has an attested entry from a hosted web proof run on main (20 of 20 states at 0 differing pixels), and the pack ships the proof report, the raw results and screenshots.
+- New workflow `expo-dev-proof.yml`: the Web to Expo structural check on the hosted Android emulator, with the Expo port as a debug build loading its bundle from Metro and the in-app tree source on, so Web to Expo samples no longer need a physical phone. Samples are `ci.json` files. The capture script is now `packs/react-web-to-expo/snippets/capture-android.mjs` (Expo Go or your own debug build).
+- expo-to-flutter ships `RNView` and `RNText` (snippets `rn_view.dart`, `rn_text.dart`, rules in `mappings/pixel-snapping.md`): a Flutter flexbox container that does Yoga's float layout and pixel-grid rounding, and text from Android's own layout and renderer (`textBox`, `renderText` channels). The Streakly Flutter port is rebuilt on them: 4 of 5 screens pass on the hosted emulator. The Android proof workflow can record a Flutter ledger proof (config and target pick the pack).
+- Next.js backend packs: `examples/api-nextjs-api-to-express` and `examples/api-nextjs-api-to-hono` are now proof folders the hosted API proof can run (original built from its pinned commit, port built from `port/`), and a third target, `nextjs-api-to-fastify` (Fastify 5), joins them: 171 of 171 items pass on all three.
+- New `django-to-fastapi` pack: a Django Ninja RealWorld backend and its FastAPI port in `examples/api-django-to-fastapi`, with the rig, the proof config, five mapping files of rules and the committed report of a local run. Reproduce with `scripts/api-proof/run.sh examples/api-django-to-fastapi out`.
+- **Second sample app: Driftnote** (`examples/driftnote-swiftui`, `examples/driftnote-compose`, licence checklist in
+  `LICENSES.md`): an MIT Expo notes app (tabs, lists, search, forms) pinned at one commit, with SwiftUI and Compose
+  ports in progress. `rwa inventory` now reads `useLocalSearchParams` query parameters (`/editor?id=`), and
+  `ios-proof.yml` takes the original app's repo, commit, bundle id and install command as inputs.
+
+  **iOS driver:** after the original's hierarchy is read (the target screen is up), the screenshot is retaken and
+  compared with the first one; a different frame (a launch or splash frame that looked stable) replaces it and is
+  confirmed again with backoff, and the run fails with a clear error if the screen never settles.
+
+  Both ports reach the hosted proof: SwiftUI 6 of 7 screens pass (notes close), Compose on the hosted emulator and on
+  a physical phone passes the sync screen and is close or short elsewhere (sub-pixel text and card rounding; numbers
+  in `examples/driftnote-compose/proof-hosted-emulator`). `android-proof.yml` takes the same original-app inputs as
+  `ios-proof.yml`. New opt-in layout helpers (`RNColumn`, a Compose restretch option) leave Streakly unchanged.
+
+### Fixed
+
+- `rwa validate` on discovery.json checks that each quote sits on its cited `line` (`quote-wrong-line`) and warns when `line` is missing (`quote-no-line`). The discover rule, kernel K8 and every stack playbook say to copy quotes from the file read, with path and line, never from an example.
+- The discover eval no longer scores a file that fails `rwa validate` like a valid one: such a file is capped at 50 (`rawScore` keeps the mean). The committed discover report is scored again offline with that rule (no new runs): playbooks 85.1, bare 84.9, still no consistent difference.
+- Hosted Web to Expo proof: the web original is drawn in Roboto for system-ui and ui-sans-serif too (Tailwind default font stack), not only for named Roboto, so line widths match what Android draws.
+- `rwa pr ready` on a fork clone uses `upstream/main` as the base when that remote exists and says how to add it when only a fork's own `origin` is there (its `main` is only as new as the last sync). The pull request workflows compare the fork's name without case; tests simulate fork pull request payloads for `scripts/pr-run.mjs`.
+- After `rwa judge lock`, a changed plan no longer dead-ends: `rwa next` says `rwa judge relock --reason "..."`, which proves the rig again for the new plan and renews the lock; `rwa judge lock` answers `plan-changed-after-lock`.
+- The web capture driver now reads colours written in oklch(), lab(), color() and color-mix() (Tailwind 4 uses oklch for every palette colour). Before, such backgrounds were reported as white and such text colours were missing, so dark Tailwind 4 pages were compared against the wrong colours.
+- Web to Expo check: sibling inline elements on the web (a bold title and a grey description in one block) are one text with spans, like a nested React Native `Text`; a text with a comma inside a link, and a label above an input, are no longer mistaken for part of the control. The pack has a rule for it (`text.01` to `text.06`).
+
+### Changed
+
+- New logo: the "onion skin" mark (four frames of one app tile, dotted to solid) in the brand kit, favicons, app icon, README header, docs site header (animated) and every poster; the logotype now carries the mark.
+- Web to Expo pack: rules for text structure (block elements are separate `Text`, an inline run is a nested `Text`), stacking and rows, forms and labels, a fidelity checklist to run before proving, and `snippets/web-outline.mjs` that prints what a web state needs. Each rule cites the fifth-sample run it came from.
+- The tagline now says "Rewrite any application. Prove nothing changed." in the README, the npm description, the plugin and the docs site.
+
+### Docs
+
+- Discover eval: five runs per repository and arm committed in docs/trust/discover-eval.md. With the stack playbooks 96.6, without 96.0; the difference changes sign between rounds, so no effect is claimed. Eval report metrics now show three decimals.
+- The three Next.js backend packs (Express, Hono, Fastify) are verified in the proof ledger; the README pack table lists them.
+
+### Internal
+
+- Trust evidence: every committed capture set with a recorded proof report is listed in `docs/trust/capture-sets.json` and re-judged offline by `scripts/trust/check-captures.mjs` (a sample in pull requests, all sets weekly). Full-size captures added for the Galaxy A22, hosted dark, Compose and Driftnote emulator sets. The anti-aliasing re-judge table is regenerated from them (the earlier one used board thumbnails).
+- Judge research: an optional 1-px edge band for the pixel comparator (`RWA_SELFTEST_EDGE_BAND=1 rwa selftest`, off by default, not adopted) and `docs/trust/aa-tolerance.md`, the measured table of why it was not adopted. Verdicts of every pack are unchanged.
+
 ## 0.4.0-alpha.3 (2026-12-16)
 
 ### Added
