@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-flutter-to-expo
-description: Port a Flutter app to Expo (React Native) one screen at a time, and check each screen against the original on a real Android device with `rwa parity`. Use when asked to rewrite, migrate or port a Flutter app (or some of its screens) to Expo / React Native, or to compare an Expo screen with a Flutter screen. Experimental, the method is the reverse of the measured Expo-to-Flutter pack and has no measured proof yet.
+description: Port a Flutter app to Expo (React Native) one screen at a time, and check each screen against the original on a real Android device with `rwa prove`. Use when asked to rewrite, migrate or port a Flutter app (or some of its screens) to Expo / React Native, or to compare an Expo screen with a Flutter screen. Experimental, the method is the reverse of the measured Expo-to-Flutter pack and has no measured proof yet.
 ---
 
 # rewrite-anything pack: Flutter to Expo, one checked screen at a time
 
 You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
-`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
+`rwa prove <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
 masks or flats to make a screen pass.
 
 **Status: experimental, not measured.** The Flutter profile (inventory, assess, build) is tested on fixtures. The
@@ -28,7 +28,7 @@ Run `npx rewrite-anything doctor --platform android` first and fix every FAIL li
   (`checklists/fixtures.md`).
 - **Honest results.** If a screen cannot reach the threshold, leave it `close` and write down why. Charts and
   `CustomPaint` screens are drawn, not composed: compare them by pixels only and say so.
-- **The device is shared.** `rwa parity` changes night mode, font scale and demo mode; `rwa shutdown` puts them back.
+- **The device is shared.** `rwa prove` changes night mode, font scale and demo mode; `rwa shutdown` puts them back.
 - **Real React Native.** Function components, hooks, expo-router, typed props. Use an Expo module only where the
   Flutter app used a plugin for the same thing (`mappings/native-modules.md`).
 
@@ -44,7 +44,7 @@ Run `npx rewrite-anything doctor --platform android` first and fix every FAIL li
 4. **Capture references** with `rwa capture`; the original opens through its deep link.
 5. **Port one screen** in inventory order. Read the widget and everything it builds. Use `mappings/layout-rules.md` and
    `mappings/widgets.md`. Port the data logic too (formatters, derived values).
-6. **Parity loop.** `rwa parity <screen>`. Fix one cause per iteration. Expo builds take minutes: use a Release build with the
+6. **Proof loop.** `rwa prove <screen>`. Fix one cause per iteration. Expo builds take minutes: use a Release build with the
    bundle embedded, not Expo Go, for the final numbers.
 7. **Next screen, then report.** `rwa report`, `rwa report convert`, `rwa shutdown`.
 

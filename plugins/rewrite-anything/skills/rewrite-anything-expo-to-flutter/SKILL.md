@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-expo-to-flutter
-description: Port a React Native / Expo app to Flutter one screen at a time, and check each screen against the original on a real Android device with `rwa parity` (pixel ink-match plus uiautomator element frames in dp). Use when asked to rewrite, migrate or port an RN/Expo app (or some of its screens) to Flutter, or to compare a Flutter screen with an RN screen.
+description: Port a React Native / Expo app to Flutter one screen at a time, and check each screen against the original on a real Android device with `rwa prove` (pixel ink-match plus uiautomator element frames in dp). Use when asked to rewrite, migrate or port an RN/Expo app (or some of its screens) to Flutter, or to compare a Flutter screen with an RN screen.
 ---
 
 # rewrite-anything pack: React Native to Flutter, one checked screen at a time
 
 You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
-`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
+`rwa prove <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
 masks or flats to make a screen pass.
 
 Flutter paints with its own engine (Skia / Impeller), not with the platform's views, so two things differ from the
@@ -29,7 +29,7 @@ the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you cont
 - **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same fixture into both apps.
 - **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down why. Do not crop,
   mask or re-shoot to hide a difference. Masks are only for content that is different by nature (clock, live date).
-- **The device is shared.** `rwa parity` changes night mode, font scale and status-bar demo mode and puts them back with
+- **The device is shared.** `rwa prove` changes night mode, font scale and status-bar demo mode and puts them back with
   `rwa shutdown`. Never touch apps that are not part of the port.
 - **Real Flutter.** Idiomatic widgets, `ChangeNotifier` or the state package the team already uses, immutable models.
   Draw a control yourself only where the Material widget differs from the RN one, and note each use.
@@ -50,7 +50,7 @@ the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you cont
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders. Translate layout with
    `mappings/layout-rules.md` and text with `snippets/rn_text.dart`. Port the data logic too.
 6. **Build and check.** Push the branch (or run the workflow by hand), download the artifact to the path the config names,
-   then `rwa parity <screen> --no-build`. Read the cluster lines: each says where (dp) and by how much the Flutter
+   then `rwa prove <screen> --no-build`. Read the cluster lines: each says where (dp) and by how much the Flutter
    content is off. Fix one cause per iteration. A Flutter CI build is minutes, not seconds: batch several fixes per
    build, and use the cluster offsets to decide them.
 7. **Next screen.** Shared widgets fixed on one screen improve the others; rerun earlier screens before you finish.
@@ -63,7 +63,7 @@ pixels that are not a flat surface colour). A **cluster** over 150 px² fails ev
 `box` = RN reports a stretched box and Flutter the text box (fine), `OFF` = misplaced, `MISS` = no element with that label.
 Mirror RN's label with `Semantics(label: ...)` (see `mappings/layout-rules.md`, Accessibility).
 
-Details: `checklists/parity-loop.md`, thresholds and their evidence: `checklists/thresholds.md`.
+Details: `checklists/prove-loop.md`, thresholds and their evidence: `checklists/thresholds.md`.
 
 ## References
 

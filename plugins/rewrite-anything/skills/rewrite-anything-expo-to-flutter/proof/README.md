@@ -1,6 +1,6 @@
 # Proof
 
-[`parity-report.v0.json`](parity-report.v0.json) (schema v0, `rwa report validate` says valid) is the proof report of the
+[`proof-report.v0.json`](proof-report.v0.json) (schema v0, `rwa report validate` says valid) is the proof report of the
 Streakly port to Flutter, produced by the hosted workflow
 [`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49796320289, `ubuntu-latest`, Android emulator
 API 34 (`google_apis`, x86_64, profile `pixel_6`, animations off), light mode, Flutter 3.50.3, original = Streakly at commit

@@ -18,7 +18,7 @@ status: experimental   # experimental -> verified -> stable; see docs/packs/STYL
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -31,8 +31,8 @@ commands:
     purpose: Check adb and that a device is online before the first port.
   - run: npx rewrite-anything inventory
     purpose: List routes, deep links and native modules of the original app.
-  - run: npx rewrite-anything parity <screen> --no-build
+  - run: npx rewrite-anything prove <screen> --no-build
     purpose: Install the Flutter APK (built in CI), capture the screen on the device and diff it against the original.
 proof:
-  report: proof/parity-report.v0.json
+  report: proof/proof-report.v0.json
   reproduced_in_ci: false
