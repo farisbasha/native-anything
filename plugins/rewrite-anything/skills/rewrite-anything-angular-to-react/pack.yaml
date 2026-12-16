@@ -13,7 +13,6 @@ to:
 profiles: []
 driver: web
 comparator: structural
-status: experimental   # deprecated, ignored: the status is computed from the proof ledger (docs/proof-ledger.md)
 maintainers:
   - farisbasha
 targets_schema:

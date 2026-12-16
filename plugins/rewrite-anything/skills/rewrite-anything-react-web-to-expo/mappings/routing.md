@@ -1,19 +1,25 @@
+---
+when: phase=port|fix, mode=app, area=navigation|routing
+level: should
+check: review
+evidence: packs/react-web-to-expo/examples/notes-expo/app
+---
 # Routing: react-router to Expo Router
 
 Evidence: second sample, [notes-expo](../examples/notes-expo) (a port of a Vite + React 19 + react-router-dom 7 notes app with
 five routes), seven states captured and compared on a phone. See [proof/README.md](../proof/README.md).
 
-| react-router (web) | Expo Router (port) | Why |
-|---|---|---|
-| `<Route path="/" element={<NoteList/>}/>` | `app/index.tsx` | One file per route. |
-| `<Route path="/new" .../>` | `app/new.tsx` | |
-| `<Route path="/:id" element={<NoteLayout/>}>` with children `index` and `edit` | `app/[id]/_layout.tsx`, `app/[id]/index.tsx`, `app/[id]/edit.tsx` | A layout route with children becomes a folder with `_layout.tsx`. |
-| `useParams()` | `useLocalSearchParams()` | |
-| `<Outlet context={note}/>` and `useOutletContext()` | A React context provided in `_layout.tsx` and read by a `useNote()` hook | Expo Router has no outlet context. |
-| `<Navigate to="/" replace/>` and `<Route path="*">` | `<Redirect href="/"/>` in `app/+not-found.tsx` and in the layout when the id is unknown | |
-| `navigate('/', { replace: true })`, `navigate('..')` after a save | `router.replace('/')` | The web uses a relative `..` from the form route; spell the target out. |
-| `<Link to="/new"><Button/></Link>` | `<Link href="/new" asChild><Pressable accessibilityRole="link"><Button onPress={() => router.push(href)}/></Pressable></Link>` | See below. |
-| `BrowserRouter` and page transitions | `Stack` with `headerShown: false`; `animation: 'none'` in test builds | The web driver turns animations off; slide transitions would otherwise be captured half way. |
+| id | react-router (web) | Expo Router (port) | Why |
+|---|---|---|---|
+| routing.01 | `<Route path="/" element={<NoteList/>}/>` | `app/index.tsx` | One file per route. |
+| routing.02 | `<Route path="/new" .../>` | `app/new.tsx` | |
+| routing.03 | `<Route path="/:id" element={<NoteLayout/>}>` with children `index` and `edit` | `app/[id]/_layout.tsx`, `app/[id]/index.tsx`, `app/[id]/edit.tsx` | A layout route with children becomes a folder with `_layout.tsx`. |
+| routing.04 | `useParams()` | `useLocalSearchParams()` | |
+| routing.05 | `<Outlet context={note}/>` and `useOutletContext()` | A React context provided in `_layout.tsx` and read by a `useNote()` hook | Expo Router has no outlet context. |
+| routing.06 | `<Navigate to="/" replace/>` and `<Route path="*">` | `<Redirect href="/"/>` in `app/+not-found.tsx` and in the layout when the id is unknown | |
+| routing.07 | `navigate('/', { replace: true })`, `navigate('..')` after a save | `router.replace('/')` | The web uses a relative `..` from the form route; spell the target out. |
+| routing.08 | `<Link to="/new"><Button/></Link>` | `<Link href="/new" asChild><Pressable accessibilityRole="link"><Button onPress={() => router.push(href)}/></Pressable></Link>` | See below. |
+| routing.09 | `BrowserRouter` and page transitions | `Stack` with `headerShown: false`; `animation: 'none'` in test builds | The web driver turns animations off; slide transitions would otherwise be captured half way. |
 
 ## What the compare showed
 

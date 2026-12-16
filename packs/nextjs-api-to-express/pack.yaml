@@ -10,7 +10,6 @@ to:
   framework: express
   tested_versions: ["Express 4.21 on Node 22 (TypeScript)", "Prisma 5.22 on PostgreSQL 17"]
 profiles: []
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -33,4 +32,3 @@ commands:
     purpose: Check the report against the parity report schema.
 proof:
   report: proof/parity-report.v0.json
-  reproduced_in_ci: false   # needs Docker and a database; reproduced on the project's Linux box, not on a hosted runner yet

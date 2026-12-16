@@ -8,7 +8,7 @@ description: Port the front end of a Next.js (App Router) app to Expo Router one
 You port pages. The `rwa` CLI checks them. A Next.js page and an Expo screen never match pixel for pixel (different
 text engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a user sees:
 which texts and controls exist, in what order, where, how big, and in which colours. A state is done only when
-`rwa web compare` prints **PASS** for it. Never edit tolerances to make a state pass.
+`rwa web compare` prints **PASS** for it.
 
 Status: experimental. Measured on one sample (a RealWorld blog, 12 states) with headless Chrome against an Expo app in
 Expo Go on one Android phone. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, SSR and
@@ -27,17 +27,14 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
 2. **Sessions.** A NextAuth cookie is an httpOnly header a phone does not manage for you (`mappings/forms-and-auth.md`).
 3. **Styling.** A Tailwind or global stylesheet does not exist in React Native. Check what the original really draws
    before you copy any CSS (`mappings/styling.md`).
-4. **Routing.** App Router folders map to Expo Router files; the locale segment is dropped (`mappings/routing.md`).
 
-## Guardrails
+## How to work
 
-- **Do not change the Next.js app.** It is the reference. Read it; never edit it.
-- **Same data on both sides.** Reset and seed both databases from the same rows before every capture. Never compare
-  a seeded page with an empty one. Freeze the clock (the web driver does; `examples/nextjs-realworld-expo/src/determinism.ts` does it in the port).
-- **Honest results.** If a state cannot pass, leave it failing and write down why. Do not hide an element, shrink a
-  viewport or add an ignore rule to get a pass. An ignore rule is only for system UI and needs a reason in your report.
-- **Keep a mapping file** (`MAPPING.md` next to the port): web file to native file, what you dropped and why, and every
-  rule you learnt, with the compare run that showed it. Mark each row proven or docs-only.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -52,10 +49,22 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
    contexts first: auth, locale.
 5. **Port one state at a time** with the mappings. Give every control the accessible name the web page has.
 6. **Capture the port** on the phone with the same flow, against the API with the same seed (`examples/nextjs-realworld-expo/gate`).
-7. **Compare**: `npx rewrite-anything web compare web-ref native-out`. Fix one cause per iteration, rerun, repeat. Stop
-   after about 15 iterations on one state and report what is left.
+7. **Compare**: `npx rewrite-anything web compare web-ref native-out`. Fix one cause per iteration; stop after about 15 on one state and report what is left.
 8. **Noise floor** before you claim a pass: capture each side twice and pass `--noise web-ref,web-ref2 --noise native-out,native-out2`.
-9. **Write down what the check does not cover** (below) and test those another way.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/data-and-rendering.md](mappings/data-and-rendering.md) | port, fix | data, lists | `data.*` (11) |
+| [mappings/forms-and-auth.md](mappings/forms-and-auth.md) | port, fix | forms, auth | `forms.*` (13) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (13) |
+| [mappings/styling.md](mappings/styling.md) | scaffold, port, fix | all | `styles.*` (9) |
 
 ## What the check can and cannot see
 

@@ -8,27 +8,19 @@ description: Port an Express backend to Hono one endpoint at a time and check ev
 You port a running Express service to Hono. The original keeps running as the reference; `rwa parity api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission
 matrix. An endpoint is done when the same request returns the same response from both services, the rows each
-side stored are the same, and the access matrix shows no new open door. Never edit the original, a tolerance or a
-waiver to get a pass.
+side stored are the same, and the access matrix shows no new open door.
 
 Status: experimental until a maintainer runs the hosted proof on this branch and commits the run (see `proof/README.md`). The proof here was
 measured on one pair (the RealWorld backend, 19 endpoints, Postgres through Sequelize). It does not cover
 streaming, uploads, websockets, background jobs or performance.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it.
-- **Keep the data layer first.** If the original uses an ORM or a query layer that works outside Express (Sequelize,
-  Prisma, Knex, TypeORM), keep it and port only the HTTP layer. The database rows then match by construction and the
-  check can spend its effort on the HTTP behaviour. Change the data layer in a second, separate port.
-- **Reproduce before you improve.** Hono is built on the Fetch API (`Request`/`Response`), has no body-parser stage and is case-sensitive. Every place the
-  original is lax (accepts any content type, answers 500 with the error message, returns its own 404 page) is
-  behaviour clients may depend on. Reproduce it, list it in `MAPPING.md`, and fix it in a later change that the report
-  will show as an intended difference.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted without discussion: a request whose
-  variable could not be captured on either side because the original itself fails earlier in the flow
-  (`mappings/behaviour-to-keep.md`, last row). Never waive a difference between the two sides.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -50,6 +42,18 @@ streaming, uploads, websockets, background jobs or performance.
    and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `express-to-hono/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (7) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, query, handlers, errors, auth | `routing.*`, `handlers.*` (20) |
 
 ## Where to run it
 
