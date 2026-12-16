@@ -16,7 +16,7 @@ test('prove-publish listens to every proof workflow that uploads a ledger artifa
   }
 });
 
-test('the Android ledger artifact only runs for a pack's own config, light, all screens, off a pull request', () => {
+test('the Android ledger artifact only runs for a pack config, light, all screens, off a pull request', () => {
   const text = wf('android-proof.yml');
   const guard = /Proof metadata for the ledger[\s\S]*?run: \|/.exec(text)?.[0] ?? '';
   for (const need of [
