@@ -77,10 +77,17 @@ Long runs go through the CLI as a child process, so the server and the command l
 
 ## The loop the agent follows
 
-`rwa-loop` (skill, rule and AGENTS.md section say the same): `assess`, `pack_show` the pair, `inventory`, port ONE
-screen or endpoint group, `parity_app` / `parity_api`, `report_summary`, fix the first finding, repeat until PASS,
-`waivers_audit`, next. The agent never edits the original or OLD, and never edits thresholds, masks or waivers to
-get a pass.
+`rwa init` writes one text into AGENTS.md, CLAUDE.md, the Cursor rule, the Copilot instructions and the `rwa-loop`
+skill: the kernel, [`harness/kernel.md`](../harness/kernel.md), ten rules that start with "run `rwa next`". Everything
+else (the phase and mode cards, the stack playbooks, the pack, local rules) reaches the agent through `rwa next` or
+the `next_step` tool, one step at a time (docs/loop.md). `rwa agents sync` regenerates `templates/agents/` and the
+plugin's `rwa-loop` skill from the kernel, so there is one source.
+
+**Guard (Claude Code).** `rwa init --agent claude --guard [--original <dir>]` adds deny rules to
+`.claude/settings.json` for edits to the original's folders (from `--original`, plan.json or discovery.json),
+`.rewrite-anything/judge.lock` and `.rewrite-anything/journal.jsonl`. It makes kernel rules K2 and K4 harder to
+ignore; it is not an attested guarantee (the proof run in CI from the base commit is, docs/loop.md). Not yet checked
+against a live Claude Code session: until a version is recorded here, treat it as untested.
 
 ## Checking it yourself ("works with agents" is a test, not a claim)
 
