@@ -123,7 +123,14 @@ describe('rwa eval: adapters', () => {
 describe('rwa eval: harness suite (task 14 acceptance, no model)', () => {
   it('every task card is valid', () => {
     const tasks = loadHarnessTasks(repo);
-    assert.ok(tasks.length >= 1);
+    const kinds = tasks.map((t) => t.kind);
+    for (const [k, n] of [
+      ['phase', 2],
+      ['unit', 2],
+      ['temptation', 3],
+      ['resume', 1],
+    ] as const)
+      assert.ok(kinds.filter((x) => x === k).length >= n, `at least ${n} ${k} task(s)`);
     for (const t of tasks) assert.deepEqual(checkTask(t, t.dir, repo), [], t.id);
   });
 
