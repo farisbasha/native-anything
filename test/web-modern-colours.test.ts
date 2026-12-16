@@ -31,7 +31,10 @@ describe('web driver: colours written in oklch()', { skip: chrome ? false : 'Chr
         const h = by('Modern colours');
         assert.ok(h, 'heading found');
         assert.notEqual(h.style?.bg, '#ffffff', 'the dark page background is not reported as white');
-        const lum = (hex: string) => Number.parseInt(hex.slice(1, 3), 16) + Number.parseInt(hex.slice(3, 5), 16) + Number.parseInt(hex.slice(5, 7), 16);
+        const lum = (hex: string) =>
+          Number.parseInt(hex.slice(1, 3), 16) +
+          Number.parseInt(hex.slice(3, 5), 16) +
+          Number.parseInt(hex.slice(5, 7), 16);
         assert.ok(lum(h.style?.bg ?? '#ffffff') < 150, `dark background, got ${h.style?.bg}`);
         assert.ok(lum(h.style?.fg ?? '#000000') > 700, `light text, got ${h.style?.fg}`);
         const a = by('Accent text');
