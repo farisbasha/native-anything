@@ -1,0 +1,19 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "expo",
+      "kind": "mobile-app",
+      "run": [
+        "npm start",
+        "expo start",
+        "npx expo start",
+        "npm run ios",
+        "npm run android",
+        "expo run:ios",
+        "npx expo run:ios"
+      ]
+    }
+  ]
+}

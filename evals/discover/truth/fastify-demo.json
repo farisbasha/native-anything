@@ -1,0 +1,35 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "fastify",
+      "kind": "backend",
+      "run": [
+        "npm start",
+        "npm run start",
+        "node dist/server.js"
+      ],
+      "auth": [
+        "session-cookie"
+      ],
+      "routes": [
+        "GET /",
+        "GET /api",
+        "POST /api/auth/login",
+        "GET /api/tasks",
+        "GET /api/tasks/{id}",
+        "POST /api/tasks",
+        "PATCH /api/tasks/{id}",
+        "DELETE /api/tasks/{id}",
+        "POST /api/tasks/{id}/assign",
+        "POST /api/tasks/{id}/upload",
+        "GET /api/tasks/{f}/image",
+        "DELETE /api/tasks/{f}/image",
+        "GET /api/tasks/download/csv",
+        "PUT /api/users/update-password"
+      ],
+      "routesComplete": false
+    }
+  ]
+}
