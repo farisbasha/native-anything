@@ -17,7 +17,7 @@ export interface MatrixConfig {
   strategy?: 'one-axis' | 'cross';
   /** An explicit list; overrides the axes and the strategy. */
   variants?: { appearance?: 'light' | 'dark'; fontScale?: number; locale?: string }[];
-  /** Refuse to expand more variants than this (default 12): each is a full parity pass on a device. */
+  /** Refuse to expand more variants than this (default 12): each is a full proof pass on a device. */
   maxVariants?: number;
 }
 
@@ -93,7 +93,7 @@ export interface RwaConfig {
   root: string;
   /** Seconds to wait for a stable frame. */
   settleTimeout: number;
-  /** Appearance matrix (`rwa matrix`): appearance x text size x language, one parity pass per variant. */
+  /** Appearance matrix (`rwa matrix`): appearance x text size x language, one proof pass per variant. */
   matrix?: MatrixConfig;
   /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
   waivers?: WaiverEntry[];

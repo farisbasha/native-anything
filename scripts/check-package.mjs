@@ -14,7 +14,7 @@ for (const must of [
   'templates/pack/common/AGENTS.md.tpl',
   'templates/profile/common/README.md.tpl',
   'dist/src/core/schema/pack.v0.json',
-  'dist/src/core/schema/parity-report.v0.json',
+  'dist/src/core/schema/proof-report.v0.json',
   'dist/packs/index.json',
   'templates/agents/core.md',
   'stacks/express/DISCOVER.md',

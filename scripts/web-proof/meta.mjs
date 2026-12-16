@@ -8,7 +8,7 @@
 //   meta.mjs stack --proof <pair-dir> --probe <file> --out <file> [--tool id=version ...]
 //       the ledger `stack` array: the proof's own stack entries (version from the probe when there is one), then the tools
 //   meta.mjs write --proof <pair-dir> --out <dir> --kind prove|repro|fresh --judge-sha <sha> [--port-sha <sha>] [--port-tree <hash>] [--pr <n>] [--stack-file <json>]
-//       writes <out>/proof-meta.json next to parity-report.v0.json. The publish workflow treats it as data and recomputes the verdict.
+//       writes <out>/proof-meta.json next to proof-report.v0.json. The publish workflow treats it as data and recomputes the verdict.
 // Stack versions: <stack-file> is a JSON array [{ id, version }] written by the judge job from the tools it ran (Chrome, node,
 // the original's pinned version). Nothing in it comes from the port.
 import { spawnSync } from 'node:child_process';

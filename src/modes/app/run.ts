@@ -193,7 +193,7 @@ export interface ParityOptions {
   refresh?: boolean;
 }
 
-/** One parity iteration for one screen. Every run is kept under runs/<screen>/<n>/ for the board. */
+/** One proof iteration for one screen. Every run is kept under runs/<screen>/<n>/ for the board. */
 export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptions = {}): Promise<RunRecord> {
   const { cfg, device } = s;
   const timings: Record<string, number> = {};

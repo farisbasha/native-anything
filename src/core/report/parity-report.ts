@@ -39,7 +39,7 @@ export interface ConvertOptions {
 const TEXT_BOX_WAIVER = 'text-box-rule';
 
 /**
- * Adapter: board.json (pre-schema) to parity report v0. It cannot invent what the board never
+ * Adapter: board.json (pre-schema) to proof report v0. It cannot invent what the board never
  * recorded, so the noise floor is reported as not measured and waivers are only those the
  * comparator itself applies (the text-box rule) plus per-screen masks when a config is given.
  */
@@ -120,7 +120,7 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
     },
     noiseFloor: o.noiseFloor ?? {
       status: 'not-measured',
-      note: 'The original was not captured repeatedly to measure its own run-to-run difference (run `rwa parity --noise-floor`).',
+      note: 'The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`).',
     },
     comparator: {
       id: 'replica',

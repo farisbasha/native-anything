@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compare a fresh parity report with the committed one: same corpus, same verdict, same counts?
+// Compare a fresh proof report with the committed one: same corpus, same verdict, same counts?
 // Usage: compare.mjs <committed> <fresh> [--strict]   (--strict: exit 1 on any difference; default: print only)
 import fs from 'node:fs';
 

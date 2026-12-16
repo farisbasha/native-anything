@@ -119,13 +119,13 @@ const safe = (s: string) => s.replace(/</g, '\\u003c');
 export function renderPage(lb: Leaderboard): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParityBench: rewrite-anything</title>
+<title>RewriteBench: rewrite-anything</title>
 <style>body{font:15px/1.5 ui-sans-serif,system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#14171c;background:#fff}@media(prefers-color-scheme:dark){body{background:#0f1216;color:#e8ebef}}h1{margin-bottom:.1em}</style>
 </head><body>
-<h1>ParityBench</h1>
+<h1>RewriteBench</h1>
 <p>Agents port the same reference services; a script scores how close the port is. Visible and hidden checks, reproducible, no model in the scorer.</p>
-<parity-bench-table><script type="application/json">${safe(JSON.stringify(lb))}</script></parity-bench-table>
-<script src="parity-bench-table.js"></script>
+<rewrite-bench-table><script type="application/json">${safe(JSON.stringify(lb))}</script></rewrite-bench-table>
+<script src="rewrite-bench-table.js"></script>
 </body></html>
 `;
 }

@@ -11,7 +11,7 @@ import { comparePngs, type PixelOptions } from './comparators/pixel.js';
 
 /**
  * Noise floor (app mode): how different the ORIGINAL app is from itself between captures of the
- * same state. A parity threshold tighter than this floor would fail a perfect port at random.
+ * same state. A match threshold tighter than this floor would fail a perfect port at random.
  *
  * Every original state is captured N times; all N(N-1)/2 pairs go through the same pixel and
  * frame comparators the judge uses. The worst pair per screen is the floor. Thresholds are then
@@ -212,7 +212,7 @@ export function summariseNoise(
   };
 }
 
-/** The `noiseFloor` block of a parity report v0 for a measured floor. */
+/** The `noiseFloor` block of a proof report v0 for a measured floor. */
 export function noiseFloorForReport(n: NoiseFloorResult): Record<string, unknown> {
   const unstable = n.unstable.length ? ` Unstable (mask the changing region): ${n.unstable.join(', ')}.` : '';
   return {
@@ -325,7 +325,7 @@ export async function measureNoiseFloor(
     if (caps.length < 2) {
       throw new Error(
         `no recorded captures for "${screen.name}" (have ${caps.length}, need 2+) in ${path.join(noiseDir(cfg, mode), screen.name)}. ` +
-          'Run `rwa parity --noise-floor` with the simulator available to capture them, or copy recorded captures there.',
+          'Run `rwa prove --noise-floor` with the simulator available to capture them, or copy recorded captures there.',
       );
     }
     out.push(measureScreenNoise(screen.name, caps, pixelOptionsFor(cfg, screen), cfg.thresholds.framePt));

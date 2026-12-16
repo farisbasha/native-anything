@@ -1,7 +1,7 @@
 name: iOS proof (hosted macOS)
 
 # Task 6: does the Streakly proof reproduce on a hosted macOS runner?
-# Builds the original (Expo, Release) and the SwiftUI port, boots a simulator, runs `rwa parity --all` and compares the
+# Builds the original (Expo, Release) and the SwiftUI port, boots a simulator, runs `rwa prove --all` and compares the
 # verdicts with the committed report. Not yet a gate: continue-on-error until the result is understood.
 on:
   workflow_dispatch:
@@ -23,14 +23,14 @@ on:
         type: choice
         options: [light, dark]
       noise_floor:
-        description: Also run `parity --noise-floor` first (captures the original n times)
+        description: Also run `prove --noise-floor` first (captures the original n times)
         default: false
         type: boolean
       captures:
         description: Captures per original state for the noise floor
         default: '3'
       extra_args:
-        description: Extra arguments appended to `rwa parity` (for example --frames)
+        description: Extra arguments appended to `rwa prove` (for example --frames)
         default: ''
       flows:
         description: Maestro flow files in the repo, space separated; each runs on the original and the port (rwa flows run)
@@ -159,14 +159,14 @@ jobs:
           export STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app"
           TARGET="${SCREENS:---all}"; [ -n "$SCREENS" ] || TARGET="--all"
           if [ "$NOISE_FLOOR" = "true" ]; then
-            $RWA parity --noise-floor $TARGET --captures "$CAPTURES" --config "$CI_CONFIG" || echo "noise floor exit $?"
+            $RWA prove --noise-floor $TARGET --captures "$CAPTURES" --config "$CI_CONFIG" || echo "noise floor exit $?"
           fi
           $RWA parity $TARGET $EXTRA_ARGS --config "$CI_CONFIG" || echo "parity exit $? (differences are reported below)"
           $RWA report --no-gif --config "$CI_CONFIG"
           $RWA report convert "$REWRITE_ANYTHING_OUT_DIR/report/board.json" --config "$CI_CONFIG" \
             --from react-native-expo --to swiftui --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \
             --env "xcode=$(xcodebuild -version | head -1)" --env "appearance=$APPEARANCE" \
-            --out "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json"
+            --out "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json"
 
       - name: Behavioural flows (optional, rwa flows run)
         if: env.FLOWS != ''
@@ -175,7 +175,7 @@ jobs:
           cd "$CI_DIR"
           ARGS=""; for f in $FLOWS; do ARGS="$ARGS $GITHUB_WORKSPACE/$f"; done
           export STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app"
-          node "$GITHUB_WORKSPACE/dist/src/cli.js" flows run $ARGS --no-build --config "$CI_CONFIG" --report "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "flows exit $? (differences are reported above)"
+          node "$GITHUB_WORKSPACE/dist/src/cli.js" flows run $ARGS --no-build --config "$CI_CONFIG" --report "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "flows exit $? (differences are reported above)"
       - name: Appearance matrix (optional, rwa matrix run)
         if: env.MATRIX != ''
         continue-on-error: true
@@ -185,13 +185,13 @@ jobs:
           export STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app"
           $RWA matrix plan --config "$CI_CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"
           VARIANT=""; [ "$MATRIX" = "all" ] || VARIANT="--variant $MATRIX"
-          $RWA matrix run $SCREENS $VARIANT --no-build --config "$CI_CONFIG" --out "$REWRITE_ANYTHING_OUT_DIR/matrix" --report "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "matrix exit $? (differences are reported above)"
+          $RWA matrix run $SCREENS $VARIANT --no-build --config "$CI_CONFIG" --out "$REWRITE_ANYTHING_OUT_DIR/matrix" --report "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "matrix exit $? (differences are reported above)"
 
       - name: Do the verdicts reproduce? (only meaningful for the default light, all-screens run)
         if: env.APPEARANCE == 'light' && env.SCREENS == '' && env.CONFIG == 'examples/streakly-swiftui/rewrite-anything.config.json'
         run: |
-          node scripts/compare-reports.mjs examples/streakly-swiftui/parity/parity-report.v0.json \
-            "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" \
+          node scripts/compare-reports.mjs examples/streakly-swiftui/proof/proof-report.v0.json \
+            "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json" \
             --out "$REWRITE_ANYTHING_OUT_DIR/reproduction.json" --md "$REWRITE_ANYTHING_OUT_DIR/reproduction.md" | tee -a "$GITHUB_STEP_SUMMARY"
           exit_code=${PIPESTATUS[0]}
           echo "compare exit $exit_code"

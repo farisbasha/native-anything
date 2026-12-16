@@ -1,8 +1,8 @@
-# Upgrade parity
+# Upgrade check
 
 Frameworks change under you: Express 4 to 5, Django minor releases, an Expo SDK, a React Native version. The question
 is the same as for a rewrite: **is it still the same product?** `rwa upgrade` answers it by running the same
-service before and after the upgrade through the same replay and the same comparators as `rwa parity api`.
+service before and after the upgrade through the same replay and the same comparators as `rwa prove api`.
 OLD is the build before the upgrade, NEW the build after. The script decides, no model is involved.
 
 Status: **API mode works** (alpha) and has one real example. App mode (Expo SDK n to n+1, RN versions) is **not

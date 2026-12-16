@@ -13,7 +13,7 @@ that matches yours:
 
 | Mode | Gold pack | Its proof |
 | --- | --- | --- |
-| App (screens, `--mode app`, the default) | [`packs/expo-to-swiftui`](https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-swiftui) | a parity report on the Streakly sample |
+| App (screens, `--mode app`, the default) | [`packs/expo-to-swiftui`](https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-swiftui) | a proof report on the Streakly sample |
 | Backend (endpoints, `--mode api`) | [`packs/express-to-fastify`](https://github.com/farisbasha/rewrite-anything/tree/main/packs/express-to-fastify) | [`examples/api-express-to-fastify`](https://github.com/farisbasha/rewrite-anything/tree/main/examples/api-express-to-fastify), reproduced in hosted CI |
 
 A backend pair also needs a proof folder: after step 2 run `rwa new proof <pack-id>` and follow
@@ -53,7 +53,7 @@ Copy the shape of the gold pack's [`pack.yaml`](https://github.com/farisbasha/re
 - `maintainers`: your GitHub handle. You are the person we ask when a new version breaks the pack.
 - `examples.licence` and `examples.source`: see step 6.
 - `commands`: every shell command your skill tells an agent to run. Readers audit this list. A backend pack lists
-  `parity api` (the scaffold already does).
+  `prove api` (the scaffold already does).
 - `proof.report` and `proof.board` (backend packs): paths to the committed run in `examples/api-<id>/results/`, added once you have a
   green run. They are not a claim; the status comes from the ledger.
 - Do not add a `status`. It is computed from the [proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md); you earn the levels, you do not claim them.
@@ -66,7 +66,7 @@ A mapping says: when the source looks like this, write the target like that, and
    a table per area (source, target, why).
 2. Put the pitfall in the "why" column. An agent can look up the syntax; it cannot guess the trap.
 3. For every mapping file, add a row to `mappings/README.md` with at least one evidence link: a
-   parity run, a sample port in this repository, or an upstream doc. No evidence, no mapping.
+   proof run, a sample port in this repository, or an upstream doc. No evidence, no mapping.
 4. Mark measured numbers **calibrated** and name the versions.
 
 ## 5. Write the skill and the checklists
@@ -89,7 +89,7 @@ No third-party logos.
 
 ## 7. Prove it (when you can)
 
-The gold pack's proof is a parity report ([schema v0](https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/parity-report.v0.json))
+The gold pack's proof is a proof report ([schema v0](https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/proof-report.v0.json))
 produced by running the port. Put your report in `proof/`, link it in `pack.yaml`
 (`proof.report`) and check it with `rwa report validate <file>`.
 

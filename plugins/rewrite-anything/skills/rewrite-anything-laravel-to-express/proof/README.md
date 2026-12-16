@@ -1,6 +1,6 @@
 # Proof
 
-[parity-report.v0.json](parity-report.v0.json) is the report of the sample port (schema v0, checked with
+[proof-report.v0.json](proof-report.v0.json) is the report of the sample port (schema v0, checked with
 `rwa report validate`). Board: [report.html](../../../examples/api-laravel-express/results/laravel-vs-express/report.html).
 
 Measured 16 Dec 2026 on a Linux box with Docker: Laravel (f1amy, commit `c14fb83`, plus the fixture patch) against

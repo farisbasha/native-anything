@@ -47,7 +47,7 @@ export function matrixBlockFromDisk(
   return buildVariantsBlock(rows.filter((r) => r.records.length > 0));
 }
 
-/** Runs one parity pass per variant (iOS simulator or Android device) and returns the grouped block. Always restores the device. */
+/** Runs one proof pass per variant (iOS simulator or Android device) and returns the grouped block. Always restores the device. */
 export async function runMatrix(cfg: RwaConfig, o: MatrixRunOptions = {}): Promise<VariantsBlock> {
   const variants = variantsOf(cfg, o.variants);
   const names = o.screens?.length ? o.screens : cfg.screens.map((s) => s.name);

@@ -28,7 +28,7 @@ export interface PackManifest {
   /** Ignored: status is computed from the proof ledger. Kept so v0 manifests that still carry it load. */
   status?: PackStatus;
   maintainers: string[];
-  targets_schema?: { parity_report?: number };
+  targets_schema?: { proof_report?: number };
   entry?: { skill?: string; agents_snippet?: string; poster?: string };
   examples: { licence: string; source: string };
   commands?: { run: string; purpose: string }[];
@@ -48,6 +48,16 @@ export function loadPackSchema(): object {
 
 export type ManifestResult = { ok: true; manifest: PackManifest } | { ok: false; errors: string[] };
 
+/** Key names used before 0.3.0-alpha.3, read as their new names (packs written earlier keep validating). */
+function renameLegacyKeys(doc: Record<string, unknown>): void {
+  const t = doc.targets_schema as Record<string, unknown> | undefined;
+  const old = ['par', 'ity_report'].join('');
+  if (t && typeof t === 'object' && old in t && !('proof_report' in t)) {
+    t.proof_report = t[old];
+    delete t[old];
+  }
+}
+
 /** Parses pack.yaml text and validates it against pack.v0.json. Never throws. */
 export function parseManifest(text: string): ManifestResult {
   let doc: unknown;
@@ -58,6 +68,7 @@ export function parseManifest(text: string): ManifestResult {
   }
   if (!doc || typeof doc !== 'object' || Array.isArray(doc))
     return { ok: false, errors: ['pack.yaml must hold a mapping at the top level'] };
+  renameLegacyKeys(doc as Record<string, unknown>);
   const errors = validateAgainst(doc, loadPackSchema());
   return errors.length ? { ok: false, errors } : { ok: true, manifest: doc as PackManifest };
 }

@@ -26,7 +26,7 @@ final class Router {
         if let initial { open(initial) }
     }
 
-    /// `-RwaRoute /habit/h1` (used by `rwa parity`) or a `streaklynative://` link.
+    /// `-RwaRoute /habit/h1` (used by `rwa prove`) or a `streaklynative://` link.
     func open(_ raw: String) {
         let trimmed = raw.replacingOccurrences(of: "streaklynative://", with: "")
         path = Route(path: trimmed).map { [$0] } ?? []

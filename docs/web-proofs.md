@@ -81,13 +81,13 @@ RWA=$PWD/dist/src/cli.js packs/vue-to-react/examples/conduit/gate.sh /tmp/condui
 | build the original | `build-original.sh <out>` | the built Vue app |
 | build the port | `build-port.sh <src> <out>` | the built React app |
 | capture one side, twice per viewport | `scripts/web-proof/capture.sh <pair> <app> original\|port <out>` | `<out>/<device>/<side>-a`, `-b`: a screenshot and an element tree per state |
-| judge | `scripts/web-proof/compare.sh <pair> <original-out> <port-out> <out>` | per viewport `structural.json`, `pixel.json`, `pixel-tolerant.json`, `pixel-noise-original.json`, diff images; then `parity-report.v0.json` |
+| judge | `scripts/web-proof/compare.sh <pair> <original-out> <port-out> <out>` | per viewport `structural.json`, `pixel.json`, `pixel-tolerant.json`, `pixel-noise-original.json`, diff images; then `proof-report.v0.json` |
 | summary | `scripts/web-proof-summary.mjs <out>` | a table per viewport |
 
-## The report: one parity report v0 for both comparators
+## The report: one proof report v0 for both comparators
 
 `rwa web report <out> --flow flow.json --title ... --from vue --to react` (called by `compare.sh`) folds the structural and the pixel
-result of every viewport into **one** `parity-report.v0.json`, the format the ledger takes:
+result of every viewport into **one** `proof-report.v0.json`, the format the ledger takes:
 
 - one result per state and viewport (`article@desktop-1280`), `pass` only when the structure check **and** the replica check pass it;
   the reasons of each comparator are listed with a `structure,` or `replica:` prefix; the metrics carry the pixel numbers and a
@@ -110,7 +110,7 @@ schedule. Four jobs; the port's code never runs in a job that has a token:
 | `plan` | read | `scripts/web-proof/plan.mjs` lists every `web-proof.json`; git only for the port commit and tree | the matrix |
 | `build-port` | none (`permissions: {}`) | the pair's `build-port.sh` (from **`judge_ref`**) on the sources of **`port_ref`**: the port's own npm scripts run here and nowhere else | the built port, plain files |
 | `capture-port` | none | loads the built port in Chrome and captures it twice per viewport | screenshots and element trees (data) |
-| `judge` | read | checks out **`judge_ref`**, builds `rwa`, builds and captures the original from its pinned commit, judges the two sets of captures **as data**, writes the report, validates it, gates on `failOn` | `parity-report.v0.json`, `proof-meta.json`, the captures and diffs, as an artifact |
+| `judge` | read | checks out **`judge_ref`**, builds `rwa`, builds and captures the original from its pinned commit, judges the two sets of captures **as data**, writes the report, validates it, gates on `failOn` | `proof-report.v0.json`, `proof-meta.json`, the captures and diffs, as an artifact |
 
 A pull request therefore cannot change how it is judged: the flow, the build scripts, the pin and `rwa` come from the judge commit.
 The remaining exposure is the port's JavaScript running in headless Chrome without Chrome's own sandbox (hosted runners do not

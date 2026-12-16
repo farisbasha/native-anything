@@ -110,7 +110,7 @@ describe('api parity end to end (two loopback fixture apps)', () => {
     assert.equal(noise.differing, 0);
     const files = out.files.map((f) => path.basename(f));
     for (const f of [
-      'parity-report.v0.json',
+      'proof-report.v0.json',
       'findings.json',
       'report.html',
       'old.jsonl',

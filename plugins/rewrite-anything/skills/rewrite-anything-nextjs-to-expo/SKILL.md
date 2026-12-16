@@ -72,7 +72,7 @@ Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping r
 - It sees the first viewport only. Content below the fold, scrolling, pagination links further down, and anything that
   happens after the first frame are invisible to it.
 - It cannot see SSR, streaming, caching, metadata, or what a server action does. A state passing says the screen looks
-  the same, not that a button writes the same row. Test behaviour against the API (`rwa parity api` covers the API side).
+  the same, not that a button writes the same row. Test behaviour against the API (`rwa prove api` covers the API side).
 - The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. The comparator therefore treats link and button as one
   "actionable" family against Android and prints an info note ("role precision limited by platform"); a link that turns into a button is not detectable there. Roles it can see (text, text box, a missing control) are still checked.
 - Dump with `--compressed` (`RWA_COMPRESSED=1` in the sample's capture script) so decorative text you hide with `importantForAccessibility` stays out of the tree.

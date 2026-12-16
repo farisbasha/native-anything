@@ -227,7 +227,8 @@ async function cmdSeed(values: Values, _rest: string[]): Promise<number> {
   return 0;
 }
 
-async function cmdParity(values: Values, rest: string[]): Promise<number> {
+/** `rwa prove`: compare screens (app), endpoints (`prove api`) or measure the noise floor. Lane A's prove.ts wraps it. */
+export async function cmdProveDirect(values: Values, rest: string[]): Promise<number> {
   if (rest[0] === 'api') return apiParity(values);
   const cfg = loadConfig(values.config);
   if (values['noise-floor']) {
@@ -282,7 +283,7 @@ async function cmdParity(values: Values, rest: string[]): Promise<number> {
 async function cmdReport(values: Values, rest: string[]): Promise<number> {
   if (rest[0] === 'validate') {
     const file = rest[1];
-    if (!file) throw new Error('usage: rwa report validate <parity-report.json>');
+    if (!file) throw new Error('usage: rwa report validate <proof-report.json>');
     const errs = validateParityReport(JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')));
     if (values.json) console.log(JSON.stringify({ file, valid: errs.length === 0, errors: errs }, null, 2));
     else if (errs.length) console.log(errs.map((e) => `  - ${e}`).join('\n'));
@@ -508,9 +509,9 @@ async function apiParity(
   }
   const nf = out.report.noiseFloor as { status: string; differing?: number; total?: number };
   info(
-    `${upgrade ? `${upgrade.framework} ${upgrade.from} -> ${upgrade.to}: ` : ''}${s.verdict === 'pass' ? c.green('PARITY') : c.red('NOT AT PARITY')}: ${s.pass}/${s.total} items pass; ${sev('high')} high, ${sev('medium')} medium, ${sev('low')} low finding(s); noise floor ${nf.status === 'measured' ? `${nf.differing}/${nf.total} differ` : 'not measured'}`,
+    `${upgrade ? `${upgrade.framework} ${upgrade.from} -> ${upgrade.to}: ` : ''}${s.verdict === 'pass' ? c.green('MATCH') : c.red('NO MATCH')}: ${s.pass}/${s.total} items pass; ${sev('high')} high, ${sev('medium')} medium, ${sev('low')} low finding(s); noise floor ${nf.status === 'measured' ? `${nf.differing}/${nf.total} differ` : 'not measured'}`,
   );
-  for (const f of out.files.filter((x) => /report\.html|findings\.json|parity-report/.test(x)))
+  for (const f of out.files.filter((x) => /report\.html|findings\.json|proof-report|parity-report/.test(x)))
     info(`${c.green('wrote')} ${f}`);
   return out.exitCode;
 }
@@ -526,7 +527,7 @@ export const LEGACY_COMMANDS = {
   selftest: cmdSelftest,
   waivers: cmdWaivers,
   seed: cmdSeed,
-  parity: cmdParity,
+  prove: cmdProveDirect,
   report: cmdReport,
   ci: cmdCi,
   badge: cmdBadge,

@@ -1,13 +1,13 @@
 # Example: RealWorld (Conduit), Express 5 to Fastify 5
 
-A Fastify port of an Express backend, proven by `rwa parity api` **in this repository's CI on a GitHub-hosted
+A Fastify port of an Express backend, proven by `rwa prove api` **in this repository's CI on a GitHub-hosted
 ubuntu runner**, with nothing run on a maintainer's machine.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
 | Express 5 + Sequelize + Postgres | Fastify 5 + the same Sequelize models + Postgres | 436 of 436 (verdict `pass`) | 0 / 0 / 0 (22 waived, see below) | 0 of 419 requests differ between two runs of the original |
 
-The report is [results/parity-report.v0.json](results/parity-report.v0.json), the board
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
 [results/report.html](results/report.html), the agent file `results/findings.json`. The CI run that produced them
 is named in [packs/express-to-fastify/pack.yaml](../../packs/express-to-fastify/pack.yaml) (`proof.ci_run`).
 

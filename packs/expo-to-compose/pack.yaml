@@ -16,7 +16,7 @@ comparator: replica
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -29,8 +29,8 @@ commands:
     purpose: Check adb and that a device is online before the first port.
   - run: npx rewrite-anything inventory
     purpose: List routes, deep links and native modules of the original app.
-  - run: npx rewrite-anything parity <screen>
+  - run: npx rewrite-anything prove <screen>
     purpose: Build and capture the native screen on the device and diff it against the original.
 proof:
-  report: ../../examples/streakly-compose/parity/parity-report.v0.json
-  board: ../../examples/streakly-compose/parity/index.html
+  report: ../../examples/streakly-compose/proof/proof-report.v0.json
+  board: ../../examples/streakly-compose/proof/index.html

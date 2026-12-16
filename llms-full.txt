@@ -26,9 +26,9 @@
 - `rwa doctor`: check Xcode, simulator, Maestro, ffmpeg
 - `rwa inventory <app> [--init]`: routes, deep links, native modules with SwiftUI equivalents, port order
 - `rwa capture [--build]`: capture the original screens
-- `rwa parity <screen|--all> [--frames]`: build, capture and diff the native screen
+- `rwa prove <screen|--all> [--frames]`: build, capture and diff the native screen
 - `rwa report`: HTML parity board and red-to-green GIF
-- `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, parity_app, parity_api, report_summary, pack_list, pack_show, waivers_audit)
+- `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, prove_app, prove_api, report_summary, pack_list, pack_show, waivers_audit)
 - `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project
 
 ---
@@ -135,7 +135,7 @@ Pitfalls and rules with their evidence are in `mappings/`.
 # Django to Express
 
 Port a Django Ninja HTTP API to Express. The original keeps running as the reference. After every group of
-endpoints you run `rwa parity api`: the same requests go to both services and the tool diffs the responses, the
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses, the
 database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report shows no
 counted finding for it, or every remaining difference is a waiver with a written reason.
 
@@ -177,7 +177,7 @@ counted finding for it, or every remaining difference is a waiver with a written
    calls. Write the handler with the same order of checks: auth, body and query validation, lookup, permission,
    write, side effect, response (`mappings/routing-and-ninja.md`). Port mail and webhooks with
    `mappings/side-effects.md`. Write unit tests with values produced by Django (a password hash, a token, a slug).
-6. **Compare.** Run `rwa parity api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
    OLD. Rebuild NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
    record.
 7. **Waive on purpose.** A difference you choose to keep becomes a waiver with a reason in the config and a
@@ -196,7 +196,7 @@ See `checklists/` for the tickable lists and `mappings/README.md` for the rules 
 # rewrite-anything pack: React Native to Jetpack Compose, one verified screen at a time
 
 You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
-`rwa parity <screen>` prints **PASS**.
+`rwa prove <screen>` prints **PASS**.
 
 Requirements: Node 20+, `adb`, one Android device with USB debugging (or an emulator), a JDK 17 and
 the Android SDK for the builds (they can run on another machine: see step 2). Run
@@ -233,11 +233,11 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
    per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
-6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
+6. **Parity loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
    - Read the cluster lines (where, in dp, and by how much: `dx`, `dy`), fix one cause in the Compose code,
      rerun. `CANDIDATE` = pixels pass, frames not read; `PASS` needs both. Stop after about 20 iterations.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
-   earlier screens before you finish (`rwa parity --all`).
+   earlier screens before you finish (`rwa prove --all`).
 8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. `rwa report convert` writes the
    parity report (schema v0). Share both. Run `rwa shutdown` to restore the device.
 
@@ -271,7 +271,7 @@ the stretched box and Compose the text box (fine). More: `checklists/parity-loop
 # rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
 
 You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
-`rwa parity <screen>` prints **PASS**.
+`rwa prove <screen>` prints **PASS**.
 
 Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
 `npx rewrite-anything doctor` first and fix every FAIL line.
@@ -303,7 +303,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
    Translate layout with `mappings/layout-rules.md` (it lists the traps that cost the most
    iterations). Port the data logic too (formatters, derived values), not just the look.
-6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
+6. **Parity loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
    - Read the reasons and the cluster lines: each cluster says where (pt) and by how much the
      native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
    - Fix the cause in the SwiftUI code, rerun. One cause per iteration.
@@ -311,7 +311,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
      accessibility label is missing or different: mirror RN's label (see layout rules).
    - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
-   earlier screens before you finish (`rwa parity --all`).
+   earlier screens before you finish (`rwa prove --all`).
 8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. Share both.
 
 ## Rules in this pack
@@ -341,7 +341,7 @@ reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 
 
 # Express to Fastify
 
-You port a running Express service to Fastify. The original keeps running as the reference; `rwa parity api`
+You port a running Express service to Fastify. The original keeps running as the reference; `rwa prove api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission
 matrix. An endpoint group is done when the same requests return the same responses from both services, the rows each
 side stored are the same, and the access matrix shows no new open door.
@@ -394,7 +394,7 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 
 # Express to Hono
 
-You port a running Express service to Hono. The original keeps running as the reference; `rwa parity api`
+You port a running Express service to Hono. The original keeps running as the reference; `rwa prove api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission
 matrix. An endpoint is done when the same request returns the same response from both services, the rows each
 side stored are the same, and the access matrix shows no new open door.
@@ -455,7 +455,7 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 
 # Flask to FastAPI
 
-You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa parity api` replays one
+You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa prove api` replays one
 request corpus against both and compares status, headers, body, database rows and the permission matrix. An endpoint
 is done when the same request returns the same response from both services, the rows each side stored are the same, and
 the access matrix shows no new open door.
@@ -516,7 +516,7 @@ In containers on a CI runner or a throw-away host, never against production: the
 # Laravel to Express
 
 Port a Laravel HTTP API to Express. The original keeps running as the reference. After every group of
-endpoints you run `rwa parity api`: the same requests go to both services and the tool diffs the responses,
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses,
 the database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report
 shows no counted finding for it, or every remaining difference is a waiver with a written reason.
 
@@ -548,7 +548,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    policy it uses. Write the handler with the same order of checks: auth, validation, lookup, policy
    (`mappings/errors-and-resources.md`, `eloquent-to-knex.md`). Port events and mail with
    `mappings/side-effects.md`.
-6. **Compare.** Run `rwa parity api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
    OLD. Restart NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
    record.
 7. **Waive on purpose.** A difference you choose to keep (for example JSON errors where Laravel redirected)
@@ -585,7 +585,7 @@ Ids are short; the full id is `laravel-to-express/<id>`. Cite them in your mappi
 # rewrite-anything pack: Next.js API to Express
 
 You move the server half of a Next.js app into an Express service. The original keeps running as the reference.
-`rwa parity api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
 in the database and who may call what. An endpoint is done when the report shows no finding for it.
 
 Status: experimental. Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
@@ -656,7 +656,7 @@ Ids are short; the full id is `nextjs-api-to-express/<id>`. Cite them in your ma
 # rewrite-anything pack: Next.js API to Hono
 
 You move the server half of a Next.js app into a Hono service. The original keeps running as the reference.
-`rwa parity api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
 in the database and who may call what. An endpoint is done when the report shows no finding for it.
 
 Status: experimental. Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
@@ -793,7 +793,7 @@ Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping r
 - It sees the first viewport only. Content below the fold, scrolling, pagination links further down, and anything that
   happens after the first frame are invisible to it.
 - It cannot see SSR, streaming, caching, metadata, or what a server action does. A state passing says the screen looks
-  the same, not that a button writes the same row. Test behaviour against the API (`rwa parity api` covers the API side).
+  the same, not that a button writes the same row. Test behaviour against the API (`rwa prove api` covers the API side).
 - The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. The comparator therefore treats link and button as one
   "actionable" family against Android and prints an info note ("role precision limited by platform"); a link that turns into a button is not detectable there. Roles it can see (text, text box, a missing control) are still checked.
 - Dump with `--compressed` (`RWA_COMPRESSED=1` in the sample's capture script) so decorative text you hide with `importantForAccessibility` stays out of the tree.
@@ -885,7 +885,7 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 
 # Spring Boot to NestJS
 
-You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa parity api`
+You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa prove api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
 An endpoint is done when the same request returns the same response from both services, the rows each side stored
 are the same, and the access matrix shows no new open door.
@@ -1079,8 +1079,8 @@ The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill pe
 | `init_auto` | writes `rewrite-anything.config.json` + agent files for the confirmed stack and target; `dryRun` to preview; keeps user edits | no |
 | `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
 | `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
-| `parity_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
-| `parity_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
+| `prove_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
+| `prove_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
 | `report_summary` | what is still wrong, highest severity first, with fix hints (compact) | no |
 | `pack_list` / `pack_show` | the migration packs; one pack's method, mappings, checklists | no |
 | `waivers_audit` | every waiver, mask and offset the proof leans on, flagged when unjustified | no |
@@ -1128,7 +1128,7 @@ node scripts/live-agent-check.mjs codex
 
 `smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
 `inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, the harness tools, prompts and resource templates on a started migration (`next_step` must equal `rwa next --json`), `report_summary` on a committed
-findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
+findings file, `prove_app` down its error path (no simulator in CI), and a real `prove_api` run against two
 loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
 protocol messages reaches stdout. `live-agent-check` makes a real agent call `pack_list` through the server and
 prints PASS/FAIL with the agent version; record a PASS (agent, version, date) in the table above.

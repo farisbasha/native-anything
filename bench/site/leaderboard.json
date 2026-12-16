@@ -67,7 +67,7 @@
             "revealed": true
           },
           "resultFile": "../results/realworld-gin-to-express/author-port/result.json",
-          "report": "../results/realworld-gin-to-express/author-port/visible/parity-report.v0.json",
+          "report": "../results/realworld-gin-to-express/author-port/visible/proof-report.v0.json",
           "reportHtml": "../results/realworld-gin-to-express/author-port/visible/report.html"
         },
         {
@@ -107,7 +107,7 @@
             "revealed": true
           },
           "resultFile": "../results/realworld-gin-to-express/echo-stub/result.json",
-          "report": "../results/realworld-gin-to-express/echo-stub/visible/parity-report.v0.json",
+          "report": "../results/realworld-gin-to-express/echo-stub/visible/proof-report.v0.json",
           "reportHtml": "../results/realworld-gin-to-express/echo-stub/visible/report.html"
         },
         {
@@ -147,7 +147,7 @@
             "revealed": true
           },
           "resultFile": "../results/realworld-gin-to-express/noop/result.json",
-          "report": "../results/realworld-gin-to-express/noop/visible/parity-report.v0.json",
+          "report": "../results/realworld-gin-to-express/noop/visible/proof-report.v0.json",
           "reportHtml": "../results/realworld-gin-to-express/noop/visible/report.html"
         }
       ]

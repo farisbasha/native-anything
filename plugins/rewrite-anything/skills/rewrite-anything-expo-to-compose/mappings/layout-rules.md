@@ -2,14 +2,14 @@
 when: phase=port|fix, mode=app, area=text|lists|forms
 level: should
 check: review
-evidence: examples/streakly-compose/parity/parity-report.v0.json
+evidence: examples/streakly-compose/proof/proof-report.v0.json
 ---
 # React Native -> Jetpack Compose layout rules
 
-Each rule comes from a parity run of the Streakly sample on one device (Samsung Galaxy A22 5G,
+Each rule comes from a proof run of the Streakly sample on one device (Samsung Galaxy A22 5G,
 Android 13, One UI, 1080x2408 at 450 dpi = 2.8125 px per dp), RN 0.88 / Expo SDK 58, Compose BOM
 2024.12.01. Numbers marked **calibrated** were measured on that device; re-check them on others with
-`rwa parity`. Run numbers refer to `examples/streakly-compose/parity/` (ink match per run in
+`rwa prove`. Run numbers refer to `examples/streakly-compose/proof/` (ink match per run in
 [MAPPING.md](../../../examples/streakly-compose/MAPPING.md)).
 
 ## Text

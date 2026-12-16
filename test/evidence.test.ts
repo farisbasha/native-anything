@@ -36,7 +36,7 @@ function pair(): { base: string; head: string } {
         waivers: [],
       }),
     );
-    write(r, 'examples/app/parity/parity-report.v0.json', fs.readFileSync(goldReport, 'utf8'));
+    write(r, 'examples/app/parity/proof-report.v0.json', fs.readFileSync(goldReport, 'utf8'));
     write(
       r,
       'docs/trust/selftest.json',
@@ -108,7 +108,7 @@ describe('PR evidence', () => {
     const r = JSON.parse(fs.readFileSync(goldReport, 'utf8'));
     r.results[0].status = 'fail';
     r.summary.verdict = 'fail';
-    write(head, 'examples/app/parity/parity-report.v0.json', JSON.stringify(r));
+    write(head, 'examples/app/parity/proof-report.v0.json', JSON.stringify(r));
     const ev = computeEvidence(base, head);
     assert.equal(ev.flips.length, 1);
     assert.equal(ev.flips[0].base, 'pass');
@@ -120,7 +120,7 @@ describe('PR evidence', () => {
     const { base, head } = pair();
     const r = JSON.parse(fs.readFileSync(goldReport, 'utf8'));
     r.waivers = [...(r.waivers ?? []), { id: 'new-one', reason: 'because' }];
-    write(head, 'examples/app/parity/parity-report.v0.json', JSON.stringify(r));
+    write(head, 'examples/app/parity/proof-report.v0.json', JSON.stringify(r));
     assert.equal(computeEvidence(base, head).waivers[0].added[0], 'waiver:new-one');
   });
 

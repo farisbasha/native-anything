@@ -31,11 +31,11 @@ rwa routes [dir] --framework nextjs|react-web     skip auto-detection
 - the route list (also in `--json` as `web.routes`);
 - a backend vs front end split, effort estimates per side in the same style as the rest of the card;
 - **rewrite paths** with the pack that covers each (or "no pack yet") and the command that checks the result
-  (`rwa parity api` for the backend, `rwa web capture` / `rwa web compare` for the front end).
+  (`rwa prove api` for the backend, `rwa web capture` / `rwa web compare` for the front end).
 
 **Honesty about packs.** `react-web-to-expo` exists (experimental, one sample app). `nextjs-api-to-express` and
 `nextjs-to-expo` are listed as packs only when they exist in this repository's pack index; until then the card says
-"no pack yet". `proven` is `false` for every web path: it turns true only with a committed, CI-reproduced parity report.
+"no pack yet". `proven` is `false` for every web path: it turns true only with a committed, CI-reproduced proof report.
 The effort numbers are counts times constants (see the note printed with them), not measurements.
 
 ## Limits (read before trusting a count)

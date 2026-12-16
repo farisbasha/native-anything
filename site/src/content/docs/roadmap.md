@@ -5,12 +5,12 @@ sidebar:
   order: 2
 ---
 
-A direction becomes "supported" only with a published parity report reproduced in CI. Until then it is experimental. This table is the honest state; [the README](https://github.com/farisbasha/rewrite-anything#readme) carries the same.
+A direction becomes "supported" only with a published proof report reproduced in CI. Until then it is experimental. This table is the honest state; [the README](https://github.com/farisbasha/rewrite-anything#readme) carries the same.
 
 | Area | Status |
 | --- | --- |
-| App mode, iOS simulator: React Native / Expo to SwiftUI | Works: 5 of 5 screens of one sample app pass ([report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/parity-report.v0.json)). Light mode, first viewport, still frames. Not yet reproduced in CI. |
-| App mode, Android: React Native / Expo to Jetpack Compose | Alpha, one real phone, one sample: 5 of 5 screens pass ([report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/parity/parity-report.v0.json)). Emulators and CI not done. |
+| App mode, iOS simulator: React Native / Expo to SwiftUI | Works: 5 of 5 screens of one sample app pass ([report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/proof/proof-report.v0.json)). Light mode, first viewport, still frames. Not yet reproduced in CI. |
+| App mode, Android: React Native / Expo to Jetpack Compose | Alpha, one real phone, one sample: 5 of 5 screens pass ([report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/proof/proof-report.v0.json)). Emulators and CI not done. |
 | Web to Expo (structural check) | Experimental: one sample, Chrome against one Android phone ([evidence](https://github.com/farisbasha/rewrite-anything/blob/main/docs/web-to-expo.md)). iOS and Mobile Safari unmeasured. Three samples: one passes, a third app run with the comparator unchanged passes 3 of 5 states (not in the launch set). |
 | API mode: HTTP corpus replay on old and new backends | Alpha: three RealWorld backends, two pairs, in Docker. Other stacks, MySQL against a real server and side effects against a real app are unproven. |
 | Report format v0 and validator | Alpha: may change before 0.2.0 final. |

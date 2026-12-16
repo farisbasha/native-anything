@@ -40,7 +40,7 @@ Made with the `laravel-to-express` pack. One row per original file, then the dec
   answers JSON. Waived in `laravel-vs-express.api.json` (`json-only`) for the two requests that omit `Accept`.
 - **D4 Timestamps.** Columns are `timestamp(0)` without time zone, like Laravel's `timestamps()`, and the API prints
   `2026-12-16T10:00:00.000000Z` like Eloquent. A first version used `timestamptz` and printed `+00` before the
-  fraction; the parity report showed it (every `createdAt` and `updatedAt` differed).
+  fraction; the proof report showed it (every `createdAt` and `updatedAt` differed).
 - **D5 No transactions.** The Laravel controllers write without a transaction (an article is stored, then its
   tags, then the webhook). The port keeps that order. A failing listener answers 500 after the row exists, in
   both.

@@ -1,6 +1,6 @@
 // Scripted smoke test of `rwa mcp`: spawns the real server over stdio, performs the MCP handshake and calls
 // every tool on committed fixtures (no simulator needed). `npm run smoke:mcp` (needs `npm run build`).
-// parity_api runs for real against two loopback fixture backends (one with planted drifts).
+// prove_api runs for real against two loopback fixture backends (one with planted drifts).
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -110,10 +110,10 @@ await check('tools/list', async () => {
     'next_step',
     'pack_list',
     'pack_show',
-    'parity_api',
-    'parity_app',
     'plan',
     'prove',
+    'prove_api',
+    'prove_app',
     'report_summary',
     'rules_for',
     'status',
@@ -155,7 +155,7 @@ await check('pack_list', async () => {
 });
 await check('pack_show', async () => {
   const r = await call('pack_show', { id: 'expo-to-swiftui', sections: ['skill', 'checklists'] });
-  expect(r.json.skill?.includes('rwa parity') && 'thresholds.md' in r.json.checklists, 'skill or checklists missing');
+  expect(r.json.skill?.includes('rwa prove') && 'thresholds.md' in r.json.checklists, 'skill or checklists missing');
   return `${Object.keys(r.json.checklists).length} checklists`;
 });
 await check('waivers_audit', async () => {
@@ -163,13 +163,13 @@ await check('waivers_audit', async () => {
   expect(r.json?.pass === true, 'audit did not pass');
   return `${r.json.rows.length} rows`;
 });
-await check('parity_api (plan)', async () => {
-  const r = await call('parity_api', { config: apiConfig, plan: true });
+await check('prove_api (plan)', async () => {
+  const r = await call('prove_api', { config: apiConfig, plan: true });
   expect(r.json?.requests === 2, `plan ${r.text.slice(0, 120)}`);
   return `${r.json.requests} requests`;
 });
-await check('parity_api (real run, progress)', async () => {
-  const r = await call('parity_api', { config: apiConfig, failOn: 'high' }, 'smoke-1');
+await check('prove_api (real run, progress)', async () => {
+  const r = await call('prove_api', { config: apiConfig, failOn: 'high' }, 'smoke-1');
   expect(!r.isError, r.text.slice(0, 200));
   expect(r.json.verdict === 'fail', `verdict ${r.json.verdict}`);
   expect(r.json.findings.length > 0 && r.json.findings.every((f) => f.fix), 'findings without fix hints');
@@ -190,8 +190,8 @@ await check('report_summary (committed report)', async () => {
   expect(r.json.findings.length === 3 && r.json.findings[0].severity === 'high', 'not severity ordered');
   return `top: ${r.json.findings[0].id}`;
 });
-await check('parity_app (error path, no simulator)', async () => {
-  const r = await call('parity_app', { screens: ['home'], config: 'missing.config.json' });
+await check('prove_app (error path, no simulator)', async () => {
+  const r = await call('prove_app', { screens: ['home'], config: 'missing.config.json' });
   expect(!r.isError && r.json.results[0].status === 'error' && r.json.verdict === 'fail', r.text.slice(0, 200));
   return 'reports a clean error';
 });

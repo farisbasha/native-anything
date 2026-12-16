@@ -2,7 +2,7 @@ import { Global, Injectable, Module } from '@nestjs/common';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
 // The same schema as the original's Flyway migration V1__create_tables.sql (kept verbatim so the logical
-// mapping of the parity config is one SQL per table on both sides).
+// mapping of the proof config is one SQL per table on both sides).
 const MIGRATION = `
 create table if not exists users (
   id varchar(255) primary key,

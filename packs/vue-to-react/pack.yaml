@@ -16,7 +16,7 @@ comparator: structural
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -34,4 +34,4 @@ commands:
   - run: npx rewrite-anything web compare out/desktop/vue out/desktop/react --noise out/desktop/vue,out/desktop/vue-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 proof:
-  report: proof/results/parity-report.v0.json   # the committed run (Linux box); the ledger entry comes from the hosted web proof
+  report: proof/results/proof-report.v0.json   # the committed run (Linux box); the ledger entry comes from the hosted web proof

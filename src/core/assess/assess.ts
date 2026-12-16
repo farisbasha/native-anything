@@ -37,7 +37,7 @@ export interface RewritePath {
   /** The rwa command that checks the result. */
   verify: string;
   pack: { id: string; status: string; shipped: boolean } | null;
-  /** True only when a committed, CI-reproduced parity report exists for this pair. Nothing for web yet. */
+  /** True only when a committed, CI-reproduced proof report exists for this pair. Nothing for web yet. */
   proven: boolean;
   note: string;
 }
@@ -263,7 +263,7 @@ function assessRn(abs: string, packs: PackIndexEntry[], scanExpo: AssessOptions[
       'swiftui',
       'SwiftUI (iOS)',
       base,
-      [...basis, 'verified screen by screen with rwa parity'],
+      [...basis, 'verified screen by screen with rwa prove'],
       packs,
       'expo-to-swiftui',
     ),
@@ -271,7 +271,7 @@ function assessRn(abs: string, packs: PackIndexEntry[], scanExpo: AssessOptions[
       'jetpack-compose',
       'Jetpack Compose (Android)',
       base * 1.2,
-      [...basis, '+20%: no Compose pack, module table or parity driver yet'],
+      [...basis, '+20%: no Compose pack, module table or proof driver yet'],
       packs,
       'expo-to-compose',
     ),
@@ -294,7 +294,7 @@ function assessRn(abs: string, packs: PackIndexEntry[], scanExpo: AssessOptions[
     steps: [
       'rwa inventory . --init     (routes, deep links, port order, starter config)',
       'rwa doctor                  (Xcode, simulator, Maestro, ffmpeg)',
-      'Port the easiest screen first; it is done when rwa parity <screen> prints PASS',
+      'Port the easiest screen first; it is done when rwa prove <screen> prints PASS',
     ],
   };
 }

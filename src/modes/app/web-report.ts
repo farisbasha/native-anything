@@ -48,7 +48,7 @@ const readJson = <T>(f: string): T | undefined =>
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * Folds the structural and the pixel result of a web-to-web pair into one parity report v0 (the ledger contract).
+ * Folds the structural and the pixel result of a web-to-web pair into one proof report v0 (the ledger contract).
  * One result per state and viewport (`<state>@<device>`); it passes only when BOTH comparators pass it. `comparator` is the
  * combined comparator older readers know, `comparators` lists the two that decided. Throws when a viewport lacks one of
  * the two files: a report that silently drops a comparator is not a report of this pair.

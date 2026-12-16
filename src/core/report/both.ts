@@ -125,7 +125,7 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 @media (max-width:860px){.cols{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>${esc(title)}</h1>
-<p class="sub"><span class="tot">${ios.platform}: ${pass(a)}/${names.length} at parity</span><span class="tot">${android.platform}: ${pass(b)}/${names.length} at parity</span>
+<p class="sub"><span class="tot">${ios.platform}: ${pass(a)}/${names.length} match</span><span class="tot">${android.platform}: ${pass(b)}/${names.length} match</span>
 One Expo app, two native ports. Each port is measured on its own platform against the original running there.</p>
 ${cards.join('\n')}
 <footer><p><b>Pass</b> = ink match &ge; ${a.thresholds.inkMatch}%, no solid diff cluster over ${a.thresholds.maxClusterPx} px&sup2;, and every labelled React Native element found in the native accessibility tree within ${a.thresholds.framePt} pt (dp on Android). Same thresholds on both platforms. Light mode, first viewport only, status and navigation bars masked. Made with <a href="https://github.com/farisbasha/rewrite-anything">rewrite-anything</a>.</p></footer>

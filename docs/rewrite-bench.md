@@ -1,11 +1,11 @@
-# ParityBench
+# RewriteBench
 
 A benchmark for **agents that rewrite software**: every agent ports the same reference service, a script scores how
 close the port is, and the numbers are reproducible. No model is involved in scoring. v1 covers API tasks that run
 fully in Docker on Linux, so scoring can run in CI; app tasks come later (see "Not in v1").
 
 Leaderboard data and a ready-made page: [`bench/site/`](../bench/site/index.html) (`leaderboard.json`,
-`parity-bench-table.js`, `index.html`). Task cards: [`bench/tasks/`](../bench/tasks).
+`rewrite-bench-table.js`, `index.html`). Task cards: [`bench/tasks/`](../bench/tasks).
 
 ## The tasks
 
@@ -23,7 +23,7 @@ visible corpus, the hidden generator and the scoring rules. `rwa bench show <tas
 `rwa bench kit <task> --out <dir>` builds the agent's workspace: `TASK.md`, the pinned source and spec clones in
 `inputs/`, the reference rig (a Dockerfile that builds the Gin service from the pinned commit), and a
 `rewrite-anything.api.json` that runs the **visible suite** against the reference, so the agent can loop on
-`rwa parity api` as often as it likes. The kit contains no hidden-suite code.
+`rwa prove api` as often as it likes. The kit contains no hidden-suite code.
 
 A submission is a folder with a `Dockerfile` (service on port 3000, ready when `GET /api/tags` answers, all state
 inside the container, an empty database on every fresh container) and a `bench-submission.json`:
@@ -85,7 +85,7 @@ stack check, holdout commitment, both suite scores (counts by severity and categ
 invalidates old results: `rwa bench leaderboard` refuses to mix them.
 
 `rwa bench leaderboard` turns `bench/results/<task>/<entry>/result.json` into `bench/site/leaderboard.json` and a static
-`index.html`. The page is one custom element, `<parity-bench-table src="leaderboard.json">` (no dependencies, light and
+`index.html`. The page is one custom element, `<rewrite-bench-table src="leaderboard.json">` (no dependencies, light and
 dark, data may also be inlined); the docs site can embed the same element. A test fails when the committed
 `leaderboard.json` is stale.
 

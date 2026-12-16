@@ -122,7 +122,7 @@ export const SPECS = {
       headline: ['Same app.', 'New', 'framework.'],
       banner: ['Same app.', 'New framework.'],
       figure: { big: `${s.pass}/${s.total}`, lines: ['screens look the same', 'on a real Android phone'] },
-      visual: (sc) => phonePair(sc, { ...pairSpec(d, 'android'), left: { img: 'examples/streakly-compose/parity/img/today-original.png', label: 'Expo (before)' }, right: { img: 'examples/streakly-compose/parity/img/today-native.png', label: 'Jetpack Compose (after)' }, sign: all ? 'eq' : 'neq' }),
+      visual: (sc) => phonePair(sc, { ...pairSpec(d, 'android'), left: { img: 'examples/streakly-compose/proof/img/today-original.png', label: 'Expo (before)' }, right: { img: 'examples/streakly-compose/proof/img/today-native.png', label: 'Jetpack Compose (after)' }, sign: all ? 'eq' : 'neq' }),
       band: all ? { title: 'Looks the same.', num: `${s.pass} of ${s.total} screens match` } : null,
       allPass: all,
     };

@@ -7,7 +7,7 @@ evidence: examples/api-spring-to-nestjs/port
 # Spring Boot to NestJS: concepts
 
 How the Spring Boot 2.6 constructs of a typical REST service map to NestJS 11 (Express 5 adapter), with the pitfall
-the parity run showed. All rows were exercised by the RealWorld port in `examples/api-spring-to-nestjs/port`.
+the proof run showed. All rows were exercised by the RealWorld port in `examples/api-spring-to-nestjs/port`.
 
 ## Server, security and routing
 
@@ -50,6 +50,6 @@ the parity run showed. All rows were exercised by the RealWorld port in `example
 | data.06 | `jjwt` HS512 with `exp` 86400 s | `jsonwebtoken`, `algorithm: 'HS512'`, `expiresIn: 86400` | Tokens are masked by the comparator; only validity matters. |
 | data.07 | `UUID.randomUUID()` ids, epoch-millisecond timestamps | `crypto.randomUUID()`, `Date.now()` | `sqlite-jdbc` stores `Timestamp` as integer milliseconds. |
 
-Evidence: [the proof report](../../../examples/api-spring-to-nestjs/results/parity-report.v0.json), the port in
+Evidence: [the proof report](../../../examples/api-spring-to-nestjs/results/proof-report.v0.json), the port in
 [examples/api-spring-to-nestjs/port](../../../examples/api-spring-to-nestjs/port). Versions: Spring Boot 2.6.3, Spring
 Security 5.6, Hibernate Validator 6.2, MyBatis 2.2.2, NestJS 11, Node 22 (**calibrated**: the rows describe these versions).

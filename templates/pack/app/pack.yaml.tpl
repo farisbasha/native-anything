@@ -14,7 +14,7 @@ profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs
 maintainers:
   - {{maintainer}}
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -26,4 +26,4 @@ commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # TODO(pack): optional: report: proof/parity-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
+proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own showcase report, once `rwa report validate` accepts it)

@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-expo-to-compose
-description: Port a React Native / Expo app to Jetpack Compose one screen at a time, proving each screen matches the original on a real Android device with `rwa parity` (pixel ink-match + uiautomator element frames in dp). Use when asked to rewrite, migrate or port an RN/Expo app (or some of its screens) to native Android / Jetpack Compose, or to check a Compose screen against an RN screen.
+description: Port a React Native / Expo app to Jetpack Compose one screen at a time, proving each screen matches the original on a real Android device with `rwa prove` (pixel ink-match + uiautomator element frames in dp). Use when asked to rewrite, migrate or port an RN/Expo app (or some of its screens) to native Android / Jetpack Compose, or to check a Compose screen against an RN screen.
 ---
 
 # rewrite-anything pack: React Native to Jetpack Compose, one verified screen at a time
 
 You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
-`rwa parity <screen>` prints **PASS**.
+`rwa prove <screen>` prints **PASS**.
 
 Requirements: Node 20+, `adb`, one Android device with USB debugging (or an emulator), a JDK 17 and
 the Android SDK for the builds (they can run on another machine: see step 2). Run
@@ -43,13 +43,13 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
    per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
-6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
+6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
    - Read the cluster lines (where, in dp, and by how much: `dx`, `dy`), fix one cause in the Compose code,
      rerun. `CANDIDATE` = pixels pass, frames not read; `PASS` needs both. Stop after about 20 iterations.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
-   earlier screens before you finish (`rwa parity --all`).
-8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. `rwa report convert` writes the
-   parity report (schema v0). Share both. Run `rwa shutdown` to restore the device.
+   earlier screens before you finish (`rwa prove --all`).
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. `rwa report convert` writes the
+   proof report (schema v0). Share both. Run `rwa shutdown` to restore the device.
 
 ## Rules in this pack
 
@@ -59,7 +59,7 @@ Ids are short; the full id is `expo-to-compose/<id>`. Cite them in your mapping 
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (6) |
-| [checklists/parity-loop.md](checklists/parity-loop.md) | prove, fix | all | `failures.*` (10) |
+| [checklists/prove-loop.md](checklists/prove-loop.md) | prove, fix | all | `failures.*` (10) |
 | [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (7) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (15) |
 | [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
@@ -72,4 +72,4 @@ Ids are short; the full id is `expo-to-compose/<id>`. Cite them in your mapping 
 
 On Android the `pt` in proof lines are dp: `scale` is `wm density / 160` (2.8125 px per dp on a 450 dpi screen); move
 the native element by the opposite of `dx`/`dy` (1 px = 1 / scale dp). Frame rows: `ok` within 2 dp, `box` = RN reports
-the stretched box and Compose the text box (fine). More: `checklists/parity-loop.md`, `checklists/thresholds.md`.
+the stretched box and Compose the text box (fine). More: `checklists/prove-loop.md`, `checklists/thresholds.md`.

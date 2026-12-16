@@ -74,7 +74,7 @@ export function dominantColors(img: PNG, ignore: Uint8Array, minShare: number, m
 }
 
 /**
- * Pixel parity of two same-size screenshots: pixelmatch diff, masked scores, content and ink
+ * Pixel match of two same-size screenshots: pixelmatch diff, masked scores, content and ink
  * scores, and clusters of counted diff pixels. Returns the diff image too.
  */
 export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: PixelResult; diff: PNG } {

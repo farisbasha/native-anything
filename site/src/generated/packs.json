@@ -27,14 +27,14 @@
       ]
     },
     "path": "packs/expo-to-compose",
-    "proof": "examples/streakly-compose/parity/parity-report.v0.json",
+    "proof": "examples/streakly-compose/proof/proof-report.v0.json",
     "reproducedInCi": false,
     "demotions": [],
     "subtitle": "Same loop on a real Android phone. Honest numbers, screens still red.",
     "posterDark": "/rewrite-anything/posters/pack-expo-to-compose-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-expo-to-compose-light.png",
     "hasPoster": true,
-    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/parity/parity-report.v0.json",
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/proof/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-compose",
     "facts": {
       "kind": "report",
@@ -45,7 +45,7 @@
       "close": 1,
       "fail": 4,
       "generated": "2026-12-15",
-      "source": "examples/streakly-compose/parity/parity-report.v0.json",
+      "source": "examples/streakly-compose/proof/proof-report.v0.json",
       "noise": {
         "status": "measured"
       },
@@ -114,14 +114,14 @@
       ]
     },
     "path": "packs/expo-to-swiftui",
-    "proof": "examples/streakly-swiftui/parity/parity-report.v0.json",
+    "proof": "examples/streakly-swiftui/proof/proof-report.v0.json",
     "reproducedInCi": false,
     "demotions": [],
     "subtitle": "Port one screen at a time. Prove each one matches the original.",
     "posterDark": "/rewrite-anything/posters/pack-expo-to-swiftui-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-expo-to-swiftui-light.png",
     "hasPoster": true,
-    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/parity-report.v0.json",
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/proof/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-swiftui",
     "facts": {
       "kind": "report",
@@ -132,7 +132,7 @@
       "close": 0,
       "fail": 0,
       "generated": "2026-12-12",
-      "source": "examples/streakly-swiftui/parity/parity-report.v0.json",
+      "source": "examples/streakly-swiftui/proof/proof-report.v0.json",
       "noise": {
         "status": "not-measured"
       },
@@ -203,7 +203,7 @@
       ]
     },
     "path": "packs/express-to-fastify",
-    "proof": "examples/api-express-to-fastify/results/parity-report.v0.json",
+    "proof": "examples/api-express-to-fastify/results/proof-report.v0.json",
     "reproducedInCi": true,
     "ciRun": "https://github.com/farisbasha/rewrite-anything/actions/runs/49635901012",
     "demotions": [],
@@ -211,7 +211,7 @@
     "posterDark": "/rewrite-anything/posters/pack-express-to-fastify-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-express-to-fastify-light.png",
     "hasPoster": false,
-    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-express-to-fastify/results/parity-report.v0.json",
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-express-to-fastify/results/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/express-to-fastify",
     "facts": null
   },

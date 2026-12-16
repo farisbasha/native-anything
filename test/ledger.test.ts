@@ -23,7 +23,7 @@ function artifact(opts: { report?: string | null; meta?: Record<string, unknown>
   fs.mkdirSync(dir, { recursive: true });
   if (opts.report !== null)
     fs.writeFileSync(
-      path.join(dir, 'parity-report.v0.json'),
+      path.join(dir, 'proof-report.v0.json'),
       opts.report ?? fs.readFileSync(goldReport, 'utf8'),
     );
   fs.writeFileSync(
@@ -84,7 +84,7 @@ describe('ledger: publish step (addEntry)', () => {
     assert.equal(add(artifact({ report: '{"schema":"x"}' }), ledgerDir()).meta.result, 'error');
   });
 
-  it('a report the port dropped next to the real one is not read: only parity-report.v0.json counts', () => {
+  it('a report the port dropped next to the real one is not read: only proof-report.v0.json counts', () => {
     const a = artifact({ report: null });
     fs.writeFileSync(path.join(a, 'report.json'), fs.readFileSync(goldReport, 'utf8'));
     assert.equal(add(a, ledgerDir()).meta.result, 'error');

@@ -11,10 +11,10 @@ import { type SideRun, sideDir } from './run.js';
 /**
  * Flow comparator: the same Maestro flow ran on the original and on the port and captured the screen and the element
  * tree at every checkpoint. Each checkpoint is judged exactly like a screen (pixel ink + clusters + element frames, the
- * same `judgePair` as `rwa parity`); the flow passes when every checkpoint passes and every step ran on both apps.
+ * same `judgePair` as `rwa prove`); the flow passes when every checkpoint passes and every step ran on both apps.
  *
  * Meanings that matter:
- *  - a step that fails on the PORT is a parity finding (`step-failed`): the behaviour differs;
+ *  - a step that fails on the PORT is a finding (`step-failed`): the behaviour differs;
  *  - a step that fails on the ORIGINAL makes the flow INVALID (`flow-invalid`): fix the flow, nothing was compared.
  */
 

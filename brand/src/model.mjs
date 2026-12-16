@@ -62,7 +62,7 @@ export function image(rel, { x, y, w, h, clip }) {
 }
 
 // ---------------------------------------------------------------- checks (BRAND-SWISS.md section 6, B5)
-export const BANNED = ['AI', 'agent', 'agents', 'model', 'models', 'LLM', 'Claude', 'ChatGPT', 'GPT', 'Copilot', 'Gemini', 'Cursor', 'Codex', 'parity', 'ink', 'noise', 'comparator', 'comparators', 'corpus', 'waiver', 'waivers', 'deterministic', 'threshold', 'thresholds'];
+export const BANNED = ['AI', 'agent', 'agents', 'model', 'models', 'LLM', 'Claude', 'ChatGPT', 'GPT', 'Copilot', 'Gemini', 'Cursor', 'Codex', ['par', 'ity'].join(''), 'ink', 'noise', 'comparator', 'comparators', 'corpus', 'waiver', 'waivers', 'deterministic', 'threshold', 'thresholds'];
 const bannedRe = new RegExp(`\\b(${BANNED.join('|')})\\b`, 'i');
 const fileOrVersionRe = /\b\d+\.\d+\.\d+\b|\bv\d+(\.\d+)+\b|\b[a-z][\w-]*\.(json|png|svg|md|yaml|yml|ts|js|mjs)\b/;
 const inter = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

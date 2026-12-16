@@ -57,8 +57,8 @@ The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill pe
 | `init_auto` | writes `rewrite-anything.config.json` + agent files for the confirmed stack and target; `dryRun` to preview; keeps user edits | no |
 | `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
 | `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
-| `parity_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
-| `parity_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
+| `prove_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
+| `prove_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
 | `report_summary` | what is still wrong, highest severity first, with fix hints (compact) | no |
 | `pack_list` / `pack_show` | the migration packs; one pack's method, mappings, checklists | no |
 | `waivers_audit` | every waiver, mask and offset the proof leans on, flagged when unjustified | no |
@@ -70,7 +70,7 @@ Long runs go through the CLI as a child process, so the server and the command l
 ## The loop the agent follows
 
 `rwa-loop` (skill, rule and AGENTS.md section say the same): `assess`, `pack_show` the pair, `inventory`, port ONE
-screen or endpoint group, `parity_app` / `parity_api`, `report_summary`, fix the first finding, repeat until PASS,
+screen or endpoint group, `prove_app` / `prove_api`, `report_summary`, fix the first finding, repeat until PASS,
 `waivers_audit`, next. The agent never edits the original or OLD, and never edits thresholds, masks or waivers to
 get a pass.
 
@@ -85,7 +85,7 @@ node scripts/live-agent-check.mjs codex
 
 `smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
 `inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, `report_summary` on a committed
-findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
+findings file, `prove_app` down its error path (no simulator in CI), and a real `prove_api` run against two
 loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
 protocol messages reaches stdout. `live-agent-check` makes a real agent call `pack_list` through the server and
 prints PASS/FAIL with the agent version; record a PASS (agent, version, date) in the table above.

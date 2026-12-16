@@ -167,9 +167,9 @@ export function nextCommands(s: Stack, t: PlanTarget | undefined, root = '.'): s
     cmds.push('rwa doctor');
     if (s.frameworkId === 'react-native-expo')
       cmds.push(`rwa inventory${at(s.dir) || ' .'} --out .rewrite-anything`);
-    cmds.push('rwa parity <screen>   (one screen at a time; rwa parity --all when every screen is ported)');
+    cmds.push('rwa prove <screen>   (one screen at a time; rwa prove --all when every screen is ported)');
   } else if (t.mode === 'api') {
-    cmds.push('rwa parity api --plan', 'rwa parity api');
+    cmds.push('rwa prove api --plan', 'rwa prove api');
   } else if (MOBILE.has(t.to)) {
     cmds.push(
       'rwa web capture <original url> --flow rewrite-anything.flow.json --out captures/original',

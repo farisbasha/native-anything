@@ -1,6 +1,6 @@
 # Mappings and their evidence
 
-Every mapping in this pack points at evidence: a parity run, the sample port, or an upstream doc. The sample
+Every mapping in this pack points at evidence: a proof run, the sample port, or an upstream doc. The sample
 is [f1amy/laravel-realworld-example-app](https://github.com/f1amy/laravel-realworld-example-app) (MIT) ported
 to Express in [examples/api-laravel-express](../../../examples/api-laravel-express). The report that backs the
 rows is [the board](../../../examples/api-laravel-express/results/laravel-vs-express/report.html).

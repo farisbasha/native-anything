@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPORT = 'examples/streakly-swiftui/parity/board.json';
-const REPORT_LINK = 'examples/streakly-swiftui/parity/parity-report.v0.json';
+const REPORT = 'examples/streakly-swiftui/proof/board.json';
+const REPORT_LINK = 'examples/streakly-swiftui/proof/proof-report.v0.json';
 
 // The README names the screens in its own words; the id and route come from the report.
 const LABELS = {

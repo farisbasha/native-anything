@@ -2,7 +2,7 @@ name: Web proof (hosted)
 
 # Reproduces web-to-web proofs (Vue to React, Angular to React, ...) on GitHub-hosted ubuntu runners with the Chrome that ships on
 # the image: the same browser captures the original and the port, so the structural compare and the pixel (replica) compare both
-# run, and their results are folded into one parity report v0, the format of the proof ledger. A proof is a folder
+# run, and their results are folded into one proof report v0, the format of the proof ledger. A proof is a folder
 # packs/<pack>/examples/<name>/ with a web-proof.json (docs/web-proofs.md); `pair: all` runs every one of them.
 #
 # Trust split (the same as api-proof.yml, REVIEW-FABLE-COMMUNITY 5.1): the port is built in an unprivileged job (no token, no
@@ -214,7 +214,7 @@ jobs:
         with:
           name: wp-captures-${{ matrix.proof.id }}
           path: ${{ runner.temp }}/port-captures
-      - name: Judge the two sets of captures (data only) and write the parity report
+      - name: Judge the two sets of captures (data only) and write the proof report
         env:
           DIR: ${{ matrix.proof.dir }}
         run: |
@@ -232,7 +232,7 @@ jobs:
           JUDGE_REF: ${{ needs.plan.outputs.judge }}
           PORT_REF: ${{ needs.plan.outputs.port }}
         run: |
-          REPORT="$RUNNER_TEMP/out/parity-report.v0.json"
+          REPORT="$RUNNER_TEMP/out/proof-report.v0.json"
           [ -f "$REPORT" ] || { echo "no report was written" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
           node dist/src/cli.js report validate "$REPORT"
           echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})" >> "$GITHUB_STEP_SUMMARY"

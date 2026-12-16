@@ -365,7 +365,7 @@ export function parseApiConfig(raw: unknown, root: string, env: NodeJS.ProcessEn
     isolatedWrites: p.bool(matrix, 'isolatedWrites', '$.matrix') ?? false,
   };
   const cfg: ApiConfig = {
-    title: p.str(o, 'title', '$') ?? 'API parity',
+    title: p.str(o, 'title', '$') ?? 'API check',
     root,
     outDir: path.resolve(root, p.str(o, 'outDir', '$') ?? '.rewrite-anything/api'),
     old: side(p, o, 'old'),

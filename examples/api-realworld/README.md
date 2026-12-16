@@ -1,7 +1,7 @@
 # Example: RealWorld (Conduit) backends, API mode
 
 Three open-source implementations of the same public API spec ([RealWorld](https://github.com/gothinkster/realworld)),
-all claiming to be the same backend. Two runs of `rwa parity api`, 15-16 Dec 2026, on a Linux box with Docker:
+all claiming to be the same backend. Two runs of `rwa prove api`, 15-16 Dec 2026, on a Linux box with Docker:
 
 | old | new | items passing | high / medium / low findings | noise floor |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ what the report says and how an agent would use it. Nothing here is a claim abou
 (the Flask one is archived and runs on a patched 2026 dependency set; see `rig/Dockerfile.flask`).
 
 Open the boards: [gin-vs-express](results/gin-vs-express/report.html), [gin-vs-flask](results/gin-vs-flask/report.html).
-Agent files: `results/*/findings.json`; schema-v0 reports: `results/*/parity-report.v0.json`.
+Agent files: `results/*/findings.json`; schema-v0 reports: `results/*/proof-report.v0.json`.
 
 ## What it found that response diffing alone would not
 
@@ -58,7 +58,7 @@ git clone https://github.com/TonyMckes/conduit-realworld-example-app    $RIG_DIR
 git clone https://github.com/gothinkster/flask-realworld-example-app    $RIG_DIR/src/flask     # MIT, 4b95fb2
 git clone --depth 1 https://github.com/gothinkster/realworld $SPEC_DIR                          # collection used at run time only
 $RIG_DIR/rig/rig.sh up
-npx rewrite-anything parity api --config gin-vs-express.api.json    # results/ in the current folder
+npx rewrite-anything prove api --config gin-vs-express.api.json    # results/ in the current folder
 $RIG_DIR/rig/rig.sh down && $RIG_DIR/rig/rig.sh clean-images
 ```
 

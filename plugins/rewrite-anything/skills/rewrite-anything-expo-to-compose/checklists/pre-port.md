@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=app
 level: should
 check: review
-evidence: examples/streakly-compose/parity/parity-report.v0.json
+evidence: examples/streakly-compose/proof/proof-report.v0.json
 ---
 # Pre-port checklist
 
@@ -20,4 +20,4 @@ evidence: examples/streakly-compose/parity/parity-report.v0.json
 - pre-port.12 Every Pressable carries the joined-text label; every text field carries its placeholder label.
 - pre-port.13 Fixture seeded on both sides; both Release APKs debuggable so `run-as` works.
 - pre-port.14 The one build-time change: a Gradle init script outside the app source sets `debuggable = true` on the Release build type, so `adb shell run-as` can seed the same fixture into both apps (`checklists/fixtures.md`). The JS bundle and Hermes bytecode stay the Release ones.
-- pre-port.15 The device is shared: `rwa parity` changes night mode, font scale and status-bar demo mode and `rwa shutdown` puts them back. Touch only the original and the port on it.
+- pre-port.15 The device is shared: `rwa prove` changes night mode, font scale and status-bar demo mode and `rwa shutdown` puts them back. Touch only the original and the port on it.

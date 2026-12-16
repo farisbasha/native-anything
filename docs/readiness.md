@@ -20,7 +20,7 @@ This page holds the offline checks, so it is reproducible from a checkout; the C
 | Packs | Pack status claims match the proof ledger | MANUAL |
 | PLAN 6 | App mode proven on at least 2 real open-source apps (committed app reports) | FAIL |
 | Docs | rwa docs check passes (links, anchors, repo paths) | PASS |
-| Claims | Committed parity badges are current (regenerated from the reports they show) | PASS |
+| Claims | Committed match badges are current (regenerated from the reports they show) | PASS |
 | Agents | Plugin, marketplace and llms-full.txt are up to date | PASS |
 | PLAN 6 | Trust: judge self-test result committed, current and published in the README | PASS |
 | Community | Security, conduct, governance, support, licence, release and Action files exist | PASS |
@@ -92,7 +92,7 @@ command adapter: missing templates/command-adapter, docs/contributing/command-ad
 Status: MANUAL
 
 ```text
-still v0: adapter-protocol.v0.json, bench-task.v0.json, detect.v0.json, pack.v0.json, parity-report.v0.json. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)
+still v0: adapter-protocol.v0.json, bench-task.v0.json, detect.v0.json, pack.v0.json, proof-report.v0.json. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)
 ```
 
 ### Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance)

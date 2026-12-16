@@ -3,7 +3,7 @@
 An Express (TypeScript, Knex, PostgreSQL) port of the Laravel RealWorld backend
 [f1amy/laravel-realworld-example-app](https://github.com/f1amy/laravel-realworld-example-app) (MIT, commit `c14fb83`),
 written by an agent following the [`laravel-to-express` pack](../../packs/laravel-to-express), and checked with
-`rwa parity api`. Run on 16 Dec 2026 on a Linux box with Docker.
+`rwa prove api`. Run on 16 Dec 2026 on a Linux box with Docker.
 
 | | |
 |---|---|

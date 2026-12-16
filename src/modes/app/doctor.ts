@@ -83,7 +83,7 @@ export async function doctor(device?: string): Promise<Check[]> {
   });
   const ffmpeg = await which('ffmpeg');
   checks.push({
-    name: 'ffmpeg (parity GIF)',
+    name: 'ffmpeg (proof GIF)',
     ok: !!ffmpeg,
     required: false,
     detail: ffmpeg ?? 'not found: `rwa report` still writes the HTML board',

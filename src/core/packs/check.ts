@@ -372,7 +372,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
     add(
       'warn',
       'evidence',
-      `no evidence link in mappings/README.md for: ${missingEvidence.join(', ')} (a parity run, a sample port or an upstream doc)`,
+      `no evidence link in mappings/README.md for: ${missingEvidence.join(', ')} (a proof run, a sample port or an upstream doc)`,
       'mappings/README.md',
     );
 

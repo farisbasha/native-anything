@@ -6,7 +6,7 @@ evidence: examples/api-express-to-fastify/port
 ---
 # Express to Fastify: concepts
 
-How the Express constructs of a typical service map to Fastify 5, with the pitfall that the parity run showed.
+How the Express constructs of a typical service map to Fastify 5, with the pitfall that the proof run showed.
 All rows were exercised by the RealWorld port in `examples/api-express-to-fastify/port`.
 
 ## Server and routing
@@ -34,6 +34,6 @@ All rows were exercised by the RealWorld port in `examples/api-express-to-fastif
 | handlers.06 | error middleware `(err, req, res, next)` | `app.setErrorHandler((err, request, reply) => ...)` | Map every error to the same status and `{errors:{body:[message]}}`; Fastify's own errors (415, 400, body limit) must go through the same mapping. |
 | handlers.07 | listen after `sequelize.sync()` was fire-and-forget | `await sync()` then `app.listen` | The port is ready only when the tables exist; the readiness probe depends on it. |
 
-Evidence: [the proof report](../../../examples/api-express-to-fastify/results/parity-report.v0.json), the port in
+Evidence: [the proof report](../../../examples/api-express-to-fastify/results/proof-report.v0.json), the port in
 [examples/api-express-to-fastify/port](../../../examples/api-express-to-fastify/port). Versions: Express 5.2, Fastify 5.x,
 Node 22, Sequelize 6 (**calibrated**: the rows describe these versions).

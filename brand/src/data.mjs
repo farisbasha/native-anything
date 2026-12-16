@@ -9,7 +9,7 @@ export const REC = 'examples/streakly-swiftui/trust/recorded';
 const rel = (f) => path.relative(ROOT, f);
 
 function appBoard(dir) {
-  const report = readJson(R(dir, 'parity-report.v0.json'));
+  const report = readJson(R(dir, 'proof-report.v0.json'));
   const board = readJson(R(dir, 'board.json'));
   return {
     title: board.title,
@@ -23,12 +23,12 @@ function appBoard(dir) {
     generated: report.generated,
     noise: report.noiseFloor,
     screens: board.screens.map((s) => ({ id: s.screen, route: s.route, status: s.status, runs: s.iterations, first: s.firstInk, ink: s.ink })),
-    source: rel(R(dir, 'parity-report.v0.json')),
+    source: rel(R(dir, 'proof-report.v0.json')),
   };
 }
 
 function apiPair(dir, label) {
-  const f = R(dir, 'parity-report.v0.json');
+  const f = R(dir, 'proof-report.v0.json');
   const r = readJson(f);
   const cats = {};
   for (const x of r.results) for (const fi of x.metrics?.findings ?? []) cats[fi.category] = (cats[fi.category] ?? 0) + 1;
@@ -70,7 +70,7 @@ function packInfo(id) {
 
 /** One plain backend finding: requests where the old server answers 2xx and the new one crashes (5xx). */
 function apiCrash(dir) {
-  const f = R(dir, 'parity-report.v0.json');
+  const f = R(dir, 'proof-report.v0.json');
   const r = readJson(f);
   const hits = r.results.filter((x) => x.metrics?.oldStatus >= 200 && x.metrics?.oldStatus < 300 && x.metrics?.newStatus >= 500);
   if (!hits.length) throw new Error(`no 2xx-vs-5xx finding in ${rel(f)}`);
@@ -81,7 +81,7 @@ function apiCrash(dir) {
   return { from: r.direction.from.framework, to: r.direction.to.framework, method: m[1], path: m[2], oldStatus: hits[0].metrics.oldStatus, newStatus: hits[0].metrics.newStatus, sameRequest: same.length, crashes: hits.length, total: r.summary.total, source: rel(f) };
 }
 function apiPass(dir) {
-  const f = R(dir, 'parity-report.v0.json');
+  const f = R(dir, 'proof-report.v0.json');
   const r = readJson(f);
   const ids = r.corpus.items.map((i) => i.id);
   const tables = ids.filter((i) => i.startsWith('db:')).length;
@@ -111,7 +111,7 @@ function caughtFix() {
 /** Vue to React: pages that pass at desktop size (results with id ending @desktop-1280), the route of each page. */
 function vueReact() {
   const dir = 'packs/vue-to-react/proof';
-  const f = R(dir, 'results', 'parity-report.v0.json');
+  const f = R(dir, 'results', 'proof-report.v0.json');
   const r = readJson(f);
   const desk = r.results.filter((x) => x.id.endsWith('@desktop-1280'));
   if (!desk.length) throw new Error(`no @desktop-1280 results in ${rel(f)}`);
@@ -155,8 +155,8 @@ function lazy(o, name, fn) {
 
 export function loadData() {
   const d = {
-    ios: appBoard('examples/streakly-swiftui/parity'),
-    android: appBoard('examples/streakly-compose/parity'),
+    ios: appBoard('examples/streakly-swiftui/proof'),
+    android: appBoard('examples/streakly-compose/proof'),
     apiExpress: apiPair('examples/api-realworld/results/gin-vs-express', 'Gin to Express'),
     apiFlask: apiPair('examples/api-realworld/results/gin-vs-flask', 'Gin to Flask'),
     nextExpress: apiPass('examples/nextjs-realworld-express/results/nextjs-vs-express'),

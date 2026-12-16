@@ -10,7 +10,7 @@ Generated from `rwa --help` of rewrite-anything 0.3.0-alpha.2 when the site is b
 
 ```text
 rewrite-anything 0.3.0-alpha.2 (alias: rwa): rewrite an app with any agent, then prove it still works the same.
-App mode (iOS, Android, web), API mode, upgrade checks and ParityBench (pre-release).
+App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench (pre-release).
 
 Usage
   rwa detect [dir] [--json] [--to <target>] [--detector <command>]
@@ -29,17 +29,17 @@ Usage
                       [--init]                  also write a starter rewrite-anything.config.json
   rwa capture [screen...] [--build]       capture the original app's screens (references)
                     [--refresh]                 recapture even if today's reference exists
-  rwa parity <screen...|--all>            build + capture the native screen, diff it
+  rwa prove <screen...|--all>            build + capture the native screen, diff it
                    [--frames|--no-frames]       element frames: always / never (default: on pixel pass)
                    [--no-build] [--refresh]
-  rwa parity api [--config <file>]        API mode (alpha): replay one corpus on OLD and NEW backends, diff
+  rwa prove api [--config <file>]        API mode (alpha): replay one corpus on OLD and NEW backends, diff
                  [--out <dir>] [--fail-on high|medium|low|none]   responses, DB state, side effects, access
                  [--no-probes] [--noise-runs <n>] [--plan]        exit 0 parity, 2 differences, 1 error
-  rwa parity --noise-floor [screen...|--all]
+  rwa prove --noise-floor [screen...|--all]
                 [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
                                               derive per-mode thresholds; --offline uses recorded captures only
   rwa upgrade [--config <file>] [--out <dir>] [--fail-on high|medium|low|none] [--plan]
-                                          upgrade parity (alpha, API): the same service before and after a
+                                          upgrade check (alpha, API): the same service before and after a
                                           framework upgrade, OLD = before, NEW = after (rewrite-anything.upgrade.json)
   rwa bench list                          task cards (source pinned, target stack, budget)
   rwa bench show <task>                   the card, human readable
@@ -54,7 +54,7 @@ Usage
   rwa flows check <flow.yaml...>          parse Maestro flows, list their checkpoints ("- takeScreenshot: <name>")
   rwa flows run <flow.yaml...> [--config f] [--out dir] [--no-build] [--only original|native]
                                           run each flow on the original and the port, capture screen + element tree
-                                          at every checkpoint, compare per checkpoint ("flow parity")
+                                          at every checkpoint, compare per checkpoint ("flow match")
   rwa flows compare <dir> [--report <parity-report>] [--json]
                                           compare captures of an earlier run; --report adds the optional flows block;
                                           exit 2 on a difference, 1 when a flow does not run on the original
@@ -71,16 +71,16 @@ Usage
   rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <parity-report>] [--out dir]
                                           appearance matrix: the same screens in light/dark, text sizes (x1.0, x1.3,
                                           x2.0) and languages (en, ar, right-to-left); config "matrix"; plan prints the
-                                          variants and device commands, run does one parity pass per variant, the
+                                          variants and device commands, run does one proof pass per variant, the
                                           report groups results by variant (optional variants block)
   rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]
                                           list every waiver, mask, offset and tolerance the proof relies on;
                                           exit 1 when one has no (or a placeholder) justification
   rwa seed                                run the config's seed hook (same data in both apps)
-  rwa report [--no-gif]                   HTML parity board + red-to-green GIF
+  rwa report [--no-gif]                   HTML proof board + red-to-green GIF
   rwa report both <ios-dir> <android-dir> [--out <dir>] [--device <name>]
                                           both-natives board from an iOS and an Android board
-  rwa report validate <file>              check a parity report (v0) against the schema
+  rwa report validate <file>              check a proof report (v0) against the schema
   rwa report convert <board.json>         turn a board.json into a v0 report [--out f] [--config f] [--env k=v]
   rwa ci check <report> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]
                                           validate + summarise a report, write the PR comment body;
@@ -89,7 +89,7 @@ Usage
                                           what a pull request changes about the proof: packs and their status, waivers,
                                           thresholds, committed verdicts, the judge self-test (reads both trees as data)
   rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
-                                          write a parity badge (SVG + shields.io endpoint JSON)
+                                          write a match badge (SVG + shields.io endpoint JSON)
   rwa pack check [path|--all] [--strict] [--ledger <dir>]
                                           check a community pack: schema, files, links, style; its status is
                                           computed from the proof ledger, never from pack.yaml
@@ -126,8 +126,8 @@ Usage
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
                                           the agent files; prints every guess with its confidence; keeps your edits
   rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
-  rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, parity_app,
-                                          parity_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
+  rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, prove_app,
+                                          prove_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
 Options
@@ -164,9 +164,9 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
                                           structural parity of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
 
-  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out parity-report.v0.json]
+  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out proof-report.v0.json]
                                           folds the structural and pixel results of every <out-dir>/<device>/ (written by
-                                          the two compares above) into one parity report v0, the format of the proof ledger
+                                          the two compares above) into one proof report v0, the format of the proof ledger
 
 Every state starts from a fresh page load, so states never depend on each other. The clock is frozen,
 Math.random is seeded and animations are off unless --no-deterministic is given.
@@ -174,4 +174,4 @@ Math.random is seeded and animations are off unless --no-deterministic is given.
 
 ## Exit codes
 
-`0` pass or parity, `1` error or failed check, `2` differences found (`rwa parity api`, `rwa selftest`). Pack and docs checks exit `1` on problems.
+`0` pass or parity, `1` error or failed check, `2` differences found (`rwa prove api`, `rwa selftest`). Pack and docs checks exit `1` on problems.

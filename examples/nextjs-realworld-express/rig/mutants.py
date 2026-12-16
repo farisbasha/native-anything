@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Seeded-defect check of the parity run: plant one defect at a time in the Express port, rebuild, run
-`rwa parity api` and record whether the run caught it. Run on the Linux box next to rig.sh (needs `rwa` on PATH).
+"""Seeded-defect check of the proof run: plant one defect at a time in the Express port, rebuild, run
+`rwa prove api` and record whether the run caught it. Run on the Linux box next to rig.sh (needs `rwa` on PATH).
   python3 rig/mutants.py [--only id,id] > results/mutants.json
 A defect that is NOT caught is as informative as one that is: see "expected miss"."""
 import json, os, shutil, subprocess, sys
@@ -47,7 +47,7 @@ def main():
         b = sh(f"bash {HERE}/rig.sh rebuild-new")
         if b.returncode: out.append({"id": mid, "error": "build failed", "log": b.stdout[-400:] + b.stderr[-400:]}); continue
         od = f"/tmp/mut-{mid}"; shutil.rmtree(od, ignore_errors=True)
-        r = sh(f"{RWA} parity api --config {CONFIG} --out {od} --no-probes --noise-runs 0 --json", env={**os.environ, "RIG_DIR": EX})
+        r = sh(f"{RWA} prove api --config {CONFIG} --out {od} --no-probes --noise-runs 0 --json", env={**os.environ, "RIG_DIR": EX})
         try:
             fj = json.loads(r.stdout)
             findings = [x for x in fj["findings"] if not x.get("waiver") and not x.get("noise") and x.get("category") != "cascade"]

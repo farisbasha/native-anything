@@ -10,10 +10,10 @@ import { commentMarker, failsOn, renderComment, summarize } from '../src/core/ci
 
 const root = path.resolve(import.meta.dirname, '../..');
 const load = (f: string) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-const swift = () => load('examples/streakly-swiftui/parity/parity-report.v0.json');
+const swift = () => load('examples/streakly-swiftui/proof/proof-report.v0.json');
 // A failing app report: the Streakly Compose run from before the layout helpers (0 of 5 screens passed).
 const compose = () => load('test/fixtures/ci/failing-app-report.v0.json');
-const api = () => load('examples/api-realworld/results/gin-vs-express/parity-report.v0.json');
+const api = () => load('examples/api-realworld/results/gin-vs-express/proof-report.v0.json');
 const cli = path.join(root, 'dist/src/cli.js');
 
 test('summary: passing app report', () => {

@@ -43,7 +43,7 @@ node dist/src/cli.js pack check --all      # every pack in packs/
 node dist/src/cli.js pack catalog > /dev/null  # the catalog builds (generated, not committed)
 ```
 
-Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
+Unit tests run on any OS. Features that drive the simulator (`capture`, `prove`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
 
 ## Your first pull request
 
@@ -92,7 +92,7 @@ node dist/src/cli.js pack ready <pack-id>   # checker + stale generated files + 
 node dist/src/cli.js agents sync            # regenerate plugins/ and llms-full.txt, then commit what it wrote (CI fails if you forget)
 node dist/src/cli.js pack check --all       # every pack in packs/
 node scripts/api-proof/check.mjs            # backend packs: proof folders follow the contract
-node dist/src/cli.js report validate <examples/.../parity-report.v0.json>   # the report your pack links
+node dist/src/cli.js report validate <examples/.../proof-report.v0.json>   # the report your pack links
 node dist/src/cli.js docs check             # links and paths in Markdown
 npm run lint && npm run typecheck && npm test
 ```
@@ -122,7 +122,7 @@ and [docs/packs/STYLE.md](/rewrite-anything/packs/style-guide/). `rwa new pack <
 `rwa new profile <framework>` scaffolds a profile.
 
 **We never run contributed code on maintainer machines.** `rwa pack check` only reads files. A pack
-is judged on what it says, and on a parity report reproduced in this project's own CI on a reference
+is judged on what it says, and on a proof report reproduced in this project's own CI on a reference
 app that the project owns. If your pack needs a build script or a seed hook, declare it under
 `commands` in `pack.yaml` so reviewers can read it; it is never run for you.
 
@@ -132,7 +132,7 @@ Maintainers and co-reviewers tick these before merging:
 
 - [ ] `rwa pack check --all` is green in CI and the catalog builds.
 - [ ] I read `SKILL.md`, `AGENTS.md` and every command in `pack.yaml` `commands`: nothing asks an agent to download and run unknown code, read secrets, or touch files outside the project.
-- [ ] Every mapping has evidence I opened (a parity run, a sample port or an upstream doc).
+- [ ] Every mapping has evidence I opened (a proof run, a sample port or an upstream doc).
 - [ ] The sample licence is permissive and matches the licence file kept in the pack's `examples/` folder; no third-party logos or private screenshots.
 - [ ] The status is honest: `experimental` unless the proof was reproduced in this repository's CI.
 - [ ] The maintainer is reachable (a GitHub handle that will answer when a new version breaks the pack).
@@ -147,7 +147,7 @@ listed in [PACKS.md](https://github.com/farisbasha/rewrite-anything/blob/main/PA
 | --- | --- |
 | `src/cli.ts` | Command-line entry. |
 | `src/core/` | Engine-neutral parts: config, scoring, run records, report, schemas (`schema/`), pack tools (`packs/`). |
-| `src/modes/app/` | App mode: parity run, comparators (pixel, element frames), drivers (`drivers/ios/`), profiles (`profiles/rn-expo/`, `profiles/swiftui/`). |
+| `src/modes/app/` | App mode: proof run, comparators (pixel, element frames), drivers (`drivers/ios/`), profiles (`profiles/rn-expo/`, `profiles/swiftui/`). |
 | `packs/` | Community packs. `packs/expo-to-swiftui/` is the gold pack to copy. |
 | `templates/` | What `rwa new pack` and `rwa new profile` copy. |
 | `docs/packs/` | Pack style guide and the step-by-step guide. |
@@ -168,11 +168,11 @@ listed in [PACKS.md](https://github.com/farisbasha/rewrite-anything/blob/main/PA
 
 Rules live in `packs/expo-to-swiftui/mappings/`, with code in `packs/expo-to-swiftui/snippets/`.
 
-Every rule needs evidence: a parity run before the rule (the mismatch) and after it (the match), with the numbers in the pull request. A rule without numbers will not be merged. Use the "New RN to SwiftUI rule" issue form to discuss it first.
+Every rule needs evidence: a proof run before the rule (the mismatch) and after it (the match), with the numbers in the pull request. A rule without numbers will not be merged. Use the "New RN to SwiftUI rule" issue form to discuss it first.
 
-## Parity thresholds
+## Match thresholds
 
-Do not change parity thresholds without evidence. Show runs that justify the new value and say which screens move.
+Do not change match thresholds without evidence. Show runs that justify the new value and say which screens move.
 
 ## Screenshots
 

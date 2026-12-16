@@ -11,7 +11,7 @@ const read = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'
 describe('examples/api-realworld', () => {
   for (const pair of ['gin-vs-express', 'gin-vs-flask']) {
     it(`${pair}: committed report is valid v0, boundary api, noise measured`, () => {
-      const r = read(`results/${pair}/parity-report.v0.json`);
+      const r = read(`results/${pair}/proof-report.v0.json`);
       assert.deepEqual(validateParityReport(r), []);
       assert.equal(r.mode, 'api');
       assert.equal(r.noiseFloor.status, 'measured');

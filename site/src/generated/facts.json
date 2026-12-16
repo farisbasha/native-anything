@@ -8,7 +8,7 @@
     "close": 0,
     "fail": 0,
     "generated": "2026-12-12",
-    "source": "examples/streakly-swiftui/parity/parity-report.v0.json",
+    "source": "examples/streakly-swiftui/proof/proof-report.v0.json",
     "noise": {
       "status": "not-measured"
     },
@@ -59,7 +59,7 @@
     "close": 1,
     "fail": 4,
     "generated": "2026-12-15",
-    "source": "examples/streakly-compose/parity/parity-report.v0.json",
+    "source": "examples/streakly-compose/proof/proof-report.v0.json",
     "noise": {
       "status": "measured"
     },
@@ -110,7 +110,7 @@
     "close": 3,
     "fail": 318,
     "generated": "2026-12-15",
-    "source": "examples/api-realworld/results/gin-vs-express/parity-report.v0.json",
+    "source": "examples/api-realworld/results/gin-vs-express/proof-report.v0.json",
     "noise": {
       "status": "measured",
       "total": 369,
@@ -2053,7 +2053,7 @@
     "close": 0,
     "fail": 366,
     "generated": "2026-12-15",
-    "source": "examples/api-realworld/results/gin-vs-flask/parity-report.v0.json",
+    "source": "examples/api-realworld/results/gin-vs-flask/proof-report.v0.json",
     "noise": {
       "status": "measured",
       "total": 369,

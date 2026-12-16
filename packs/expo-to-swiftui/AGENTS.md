@@ -6,7 +6,7 @@ Paste this block into your project's `AGENTS.md` / `CLAUDE.md` / Cursor rules / 
   package: copy the folder from https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-swiftui
   into your repo.
 - Run `rwa doctor` first, then `rwa inventory <rn-app> --init`.
-- Port ONE screen at a time. A screen is done only when `rwa parity <screen>` prints PASS.
+- Port ONE screen at a time. A screen is done only when `rwa prove <screen>` prints PASS.
   Never decide that yourself, and never edit thresholds, masks or flats to make a screen pass.
 - Do not edit the React Native app; it is the reference.
 - Keep `MAPPING.md` next to the native app (template: `mappings/mapping-file-template.md`).

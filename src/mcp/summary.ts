@@ -68,7 +68,7 @@ export function summarizeRuns(latest: Map<string, RunRecord>, source: string, li
     next:
       fails === 0
         ? 'All screens PASS.'
-        : 'Fix the first finding, then call parity_app for that screen again until it is PASS.',
+        : 'Fix the first finding, then call prove_app for that screen again until it is PASS.',
   };
 }
 
@@ -97,11 +97,11 @@ export function summarizeApiFindings(j: any, source: string, limit: number): Rep
       fix: f.fixHint,
     })),
     omitted: Math.max(0, real.length - limit),
-    next: j.howToLoop ?? 'Fix the findings in order and run parity_api again.',
+    next: j.howToLoop ?? 'Fix the findings in order and run prove_api again.',
   };
 }
 
-/** A parity report v0 file (either mode): one finding per result that is not PASS. */
+/** A proof report v0 file (either mode): one finding per result that is not PASS. */
 export function summarizeParityReport(j: any, source: string, limit: number): ReportSummary {
   const results = (j.results ?? []) as any[];
   const bad = results.filter((r) => r.status !== 'pass');
@@ -130,7 +130,7 @@ export function summarizeFile(file: string, limit: number): ReportSummary {
     return summarizeApiFindings(j, file, limit);
   if (j.results && j.summary) return summarizeParityReport(j, file, limit);
   throw new Error(
-    `${file} is not a rewrite-anything report (expected a parity report v0 or an API findings.json)`,
+    `${file} is not a rewrite-anything report (expected a proof report v0 or an API findings.json)`,
   );
 }
 
@@ -188,7 +188,7 @@ export function summarize(
   const loc = locateLatest(cwd, o.config);
   if (!loc)
     throw new Error(
-      'no report found. Run parity_app or parity_api first, or pass `report` (a parity-report.v0.json or an API findings.json).',
+      'no report found. Run prove_app or prove_api first, or pass `report` (a proof-report.v0.json or an API findings.json).',
     );
   if (loc.kind === 'api-findings' && loc.file) return summarizeFile(loc.file, limit);
   return summarizeRuns(latestRuns(loc.config as string), loc.config as string, limit);

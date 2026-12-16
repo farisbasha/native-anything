@@ -90,7 +90,7 @@ const readJson = (root: string, rel: string): Record<string, unknown> | undefine
 };
 
 const isConfig = (r: string): boolean => /(^|\/)[^/]*(\.config\.json|\.api\.json)$/.test(r);
-const isReport = (r: string): boolean => /(^|\/)parity-report\.v0\.json$/.test(r);
+const isReport = (r: string): boolean => /(^|\/)(proof|parity)-report\.v0\.json$/.test(r);
 
 /** Waiver ids a config (app or API) declares: its own `waivers`, flats, masks and ignored labels. */
 function configWaivers(j: Record<string, unknown>): Set<string> {

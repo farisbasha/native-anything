@@ -86,7 +86,7 @@ export async function cmdFlows(values: Values, rest: string[]): Promise<number> 
     block = compareFlowDir(outDir, values.config);
   } else if (sub === 'compare') {
     if (!args[0])
-      throw new Error('usage: rwa flows compare <dir> [--config f] [--report parity-report] [--json]');
+      throw new Error('usage: rwa flows compare <dir> [--config f] [--report proof-report] [--json]');
     block = compareFlowDir(args[0], values.config);
   } else throw new Error('usage: rwa flows check|run|compare ...  (docs/flows.md)');
 

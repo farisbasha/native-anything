@@ -25,21 +25,21 @@ const SHOTS = [
   ...['today', 'habit', 'settings'].flatMap((s) => ['original', 'native'].map((k) => `examples/streakly-swiftui/trust/recorded/${s}/${k}.png`)),
   'examples/streakly-swiftui/trust/defects/settings-0001/native.png',
   'examples/streakly-swiftui/trust/defects/settings-0001/result.json',
-  ...['original', 'native'].map((k) => `examples/streakly-compose/parity/img/today-${k}.png`),
+  ...['original', 'native'].map((k) => `examples/streakly-compose/proof/img/today-${k}.png`),
   ...['original', 'port'].map((k) => `packs/vue-to-react/proof/img/article@desktop-1280-${k}.png`),
 ];
 const INPUTS = [
-  'examples/streakly-swiftui/parity/parity-report.v0.json',
-  'examples/streakly-swiftui/parity/board.json',
+  'examples/streakly-swiftui/proof/proof-report.v0.json',
+  'examples/streakly-swiftui/proof/board.json',
   'examples/streakly-swiftui/trust/fixture.json',
   'examples/streakly-swiftui/MAPPING.md',
-  'examples/streakly-compose/parity/parity-report.v0.json',
-  'examples/streakly-compose/parity/board.json',
-  'examples/api-realworld/results/gin-vs-express/parity-report.v0.json',
-  'examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json',
+  'examples/streakly-compose/proof/proof-report.v0.json',
+  'examples/streakly-compose/proof/board.json',
+  'examples/api-realworld/results/gin-vs-express/proof-report.v0.json',
+  'examples/nextjs-realworld-express/results/nextjs-vs-express/proof-report.v0.json',
   'examples/api-laravel-express/results/planted-bugs/findings.json',
   'examples/api-laravel-express/README.md',
-  'packs/vue-to-react/proof/results/parity-report.v0.json',
+  'packs/vue-to-react/proof/results/proof-report.v0.json',
   'docs/trust/selftest.json',
   'packs/react-web-to-expo/proof/README.md',
   'packs/expo-to-swiftui/pack.yaml',
@@ -188,7 +188,7 @@ function frameSheet(theme) {
   sc.rect(0, 0, 1280, 720, { fill: 'paper', role: 'bg' });
   const ios = d.iosBands;
   phone(sc, 'round', 'examples/streakly-swiftui/trust/recorded/today/native.png', { x: 64, y: 80, sw: 160, bands: ios, flat: ios.flat });
-  phone(sc, 'square', 'examples/streakly-compose/parity/img/today-native.png', { x: 264, y: 80, sw: 154, bands: { top: 28, bottom: 48 } });
+  phone(sc, 'square', 'examples/streakly-compose/proof/img/today-native.png', { x: 264, y: 80, sw: 154, bands: { top: 28, bottom: 48 } });
   tablet(sc, null, { x: 460, y: 80, sw: 250, aspect: 1.33 });
   browser(sc, 'packs/vue-to-react/proof/img/home@desktop-1280-port.png', { x: 760, y: 80, w: 456, route: '/' });
   laptop(sc, 'packs/vue-to-react/proof/img/article@desktop-1280-port.png', { x: 800, y: 400, sw: 360 });

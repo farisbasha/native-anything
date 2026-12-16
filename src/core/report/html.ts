@@ -22,7 +22,7 @@ const esc = (s: string) =>
   );
 
 const STATUS_LABEL: Record<Status, string> = {
-  pass: 'At parity',
+  pass: 'Match',
   candidate: 'Pixels pass, frames not checked',
   close: 'Close',
   fail: 'Not yet',
@@ -51,7 +51,7 @@ function copyScaled(src: string, dst: string, width = 393): void {
   writePng(dst, resize(readPng(src), width));
 }
 
-/** Writes report/index.html (+ images, board.json) and report/parity.gif. */
+/** Writes report/index.html (+ images, board.json) and report/proof.gif. */
 export async function writeReport(cfg: RwaConfig, opts: { gif: boolean }): Promise<ReportOutput> {
   const out = path.join(cfg.outDir, 'report');
   const img = path.join(out, 'img');
@@ -129,7 +129,7 @@ ${last.reasons.length ? `<ul class="reasons">${last.reasons.map((r) => `<li>${es
   const generated = new Date().toISOString().replace('T', ' ').slice(0, 16);
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(cfg.title)}: parity board</title>
+<title>${esc(cfg.title)}: proof board</title>
 <style>
 :root{--ink:#18181f;--muted:#6e7079;--bg:#f7f7f9;--card:#fff;--line:#e4e4ea;--pass:#22a05a;--close:#d69614;--fail:#dc3c3c}
 @media (prefers-color-scheme:dark){:root{--ink:#ececf1;--muted:#9a9ca6;--bg:#111114;--card:#1b1b20;--line:#2c2c33}}
@@ -156,7 +156,7 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 @media (max-width:720px){.trip{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>${esc(cfg.title)}</h1>
-<p class="sub"><span class="total${done === cfg.screens.length ? ' all' : ''}">${done}/${cfg.screens.length} screens at parity</span>
+<p class="sub"><span class="total${done === cfg.screens.length ? ' all' : ''}">${done}/${cfg.screens.length} screens match</span>
 &nbsp; ${cfg.platform === 'android' ? 'Android device' : 'iOS simulator'}, ${cfg.appearance} mode, status bar and ${cfg.platform === 'android' ? 'navigation bar' : 'home indicator'} masked. Generated ${generated} UTC.</p>
 ${cards.join('\n')}
 <footer>
@@ -180,7 +180,7 @@ no solid diff cluster over ${t.maxClusterPx} px&sup2;, and every labelled React 
 }
 
 /**
- * parity.gif: every screen side by side, stepping through the iterations (each screen shows
+ * proof.gif: every screen side by side, stepping through the iterations (each screen shows
  * its own iteration k, or its last one), so the board flips from red to green.
  */
 async function writeGif(
@@ -189,7 +189,7 @@ async function writeGif(
   out: string,
 ): Promise<string | undefined> {
   if (!(await which('ffmpeg'))) {
-    warn('ffmpeg not found: skipping parity.gif');
+    warn('ffmpeg not found: skipping proof.gif');
     return undefined;
   }
   const screens = cfg.screens.filter((s) => (all.get(s.name) ?? []).length > 0);
@@ -234,7 +234,7 @@ async function writeGif(
     .join('\n');
   const listFile = path.join(framesDir, 'list.txt');
   fs.writeFileSync(listFile, concat);
-  const gif = path.join(out, 'parity.gif');
+  const gif = path.join(out, 'proof.gif');
   const r = await run('ffmpeg', [
     '-y',
     '-loglevel',

@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-laravel-to-express
-description: Port a Laravel API to Express (TypeScript) one endpoint group at a time and prove it matches with rwa parity api. Use when asked to rewrite, migrate or port a Laravel backend (or some of its routes) to Express or Node.
+description: Port a Laravel API to Express (TypeScript) one endpoint group at a time and prove it matches with rwa prove api. Use when asked to rewrite, migrate or port a Laravel backend (or some of its routes) to Express or Node.
 ---
 
 # Laravel to Express
 
 Port a Laravel HTTP API to Express. The original keeps running as the reference. After every group of
-endpoints you run `rwa parity api`: the same requests go to both services and the tool diffs the responses,
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses,
 the database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report
 shows no counted finding for it, or every remaining difference is a waiver with a written reason.
 
@@ -38,7 +38,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    policy it uses. Write the handler with the same order of checks: auth, validation, lookup, policy
    (`mappings/errors-and-resources.md`, `eloquent-to-knex.md`). Port events and mail with
    `mappings/side-effects.md`.
-6. **Compare.** Run `rwa parity api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
    OLD. Restart NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
    record.
 7. **Waive on purpose.** A difference you choose to keep (for example JSON errors where Laravel redirected)

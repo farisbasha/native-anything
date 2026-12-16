@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Gate for a hosted web proof run. Usage: verdict.mjs <parity-report.v0.json> <failOn: any|none>
+// Gate for a hosted web proof run. Usage: verdict.mjs <proof-report.v0.json> <failOn: any|none>
 // any: the report's own verdict must be "pass" (every state passes both comparators). none: never fails (report only).
 // Exit 0 ok, 2 worse than failOn, 1 unreadable input.
 import fs from 'node:fs';

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/parity-report.v0.json",
-  "title": "rewrite-anything parity report, v0 (alpha)",
-  "description": "A parity report states what was compared (boundary, corpus), how much measurement noise there is (noise floor), how it was compared (comparator), what happened (results), what was excused (waivers) and where it ran (environment). v0 may change without notice before 0.2.0 final.",
+  "$id": "https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/proof-report.v0.json",
+  "title": "rewrite-anything proof report, v0 (alpha)",
+  "description": "A proof report states what was compared (boundary, corpus), how much measurement noise there is (noise floor), how it was compared (comparator), what happened (results), what was excused (waivers) and where it ran (environment). v0 may change without notice before 0.2.0 final.",
   "type": "object",
   "required": [
     "schema",
@@ -21,7 +21,7 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "rewrite-anything/parity-report@0" },
+    "schema": { "const": "rewrite-anything/proof-report@0" },
     "generated": {
       "type": "string",
       "minLength": 1,

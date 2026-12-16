@@ -11,11 +11,11 @@ const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 describe('parity report v0', () => {
   it('the committed Streakly report is valid', () => {
-    assert.deepEqual(validateParityReport(read(path.join(example, 'parity-report.v0.json'))), []);
+    assert.deepEqual(validateParityReport(read(path.join(example, 'proof-report.v0.json'))), []);
   });
 
   it('the committed report is what the adapter makes from board.json', () => {
-    const committed = read(path.join(example, 'parity-report.v0.json'));
+    const committed = read(path.join(example, 'proof-report.v0.json'));
     const fresh = boardToParityReport(read(path.join(example, 'board.json')) as BoardJson, {
       toolVersion: committed.tool.version,
       environment: committed.environment.tools,
@@ -29,7 +29,7 @@ describe('parity report v0', () => {
     assert.ok(validateParityReport(read(path.join(example, 'board.json'))).length > 0);
   });
 
-  const good = () => read(path.join(example, 'parity-report.v0.json'));
+  const good = () => read(path.join(example, 'proof-report.v0.json'));
 
   it('rejects a missing required section', () => {
     const r = good();

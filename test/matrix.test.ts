@@ -151,7 +151,7 @@ describe('report grouped by variant', () => {
   });
   it('is valid inside a parity report', () => {
     const report = JSON.parse(
-      fs.readFileSync(path.join(repo, 'examples/streakly-swiftui/parity/parity-report.v0.json'), 'utf8'),
+      fs.readFileSync(path.join(repo, 'examples/streakly-swiftui/proof/proof-report.v0.json'), 'utf8'),
     );
     report.variants = block;
     assert.deepEqual(validateParityReport(report), []);

@@ -5,7 +5,7 @@ report. This page describes how a proof is reproduced in this repository's CI on
 (Docker is available there), and how to add one.
 
 Nothing runs on a maintainer's machine, and nothing here needs a macOS runner or a device: a proof is two
-containers (the original, the port), their databases, and `rwa parity api`.
+containers (the original, the port), their databases, and `rwa prove api`.
 
 ## What you need on your machine
 
@@ -27,9 +27,9 @@ A Linux box with Docker is the easiest place. You do not need a macOS runner, a 
 proof.json          the contract below
 pins.env            repositories and commit SHAs of the original and of the corpus source (never vendored)
 rig/rig.sh          fetch, build-old, build-new, up, reset, logs, down   (and the Dockerfiles it uses)
-<name>.api.json     the parity config: corpus, probes, roles, the logical DB mapping for both sides
+<name>.api.json     the proof config: corpus, probes, roles, the logical DB mapping for both sides
 port/               the port's source: code, small, MIT or compatible, no build outputs
-results/            the committed report of a green run: parity-report.v0.json, findings.json, report.html
+results/            the committed report of a green run: proof-report.v0.json, findings.json, report.html
 README.md           what it is, the numbers, how to reproduce, limits
 ```
 
@@ -64,7 +64,7 @@ npm ci && npm run build
 scripts/api-proof/run.sh examples/api-express-to-fastify out      # report, findings, board, logs in ./out
 ```
 
-Extra arguments go to `rwa parity api`, for example `--no-probes --noise-runs 0` for a fast loop while fixing.
+Extra arguments go to `rwa prove api`, for example `--no-probes --noise-runs 0` for a fast loop while fixing.
 
 ## The hosted workflow
 
@@ -137,7 +137,7 @@ $RWA new proof express-to-hono                                               # 2
 # 3. write the port in examples/api-express-to-hono/port/ (see below)
 scripts/api-proof/run.sh examples/api-express-to-hono out                    # 4. the proof, locally: report, board, logs in ./out
 # 5. fill the pack (SKILL.md, mappings, checklists, proof/README.md), see WRITING-A-PACK
-$RWA report validate out/parity-report.v0.json                               # 6. the report is valid schema v0
+$RWA report validate out/proof-report.v0.json                               # 6. the report is valid schema v0
 $RWA pack ready express-to-hono                                              # 7. everything else a pull request needs
 node scripts/api-proof/check.mjs examples/api-express-to-hono                # 8. the proof folder follows the contract
 ```
@@ -145,7 +145,7 @@ node scripts/api-proof/check.mjs examples/api-express-to-hono                # 8
 What each step does and what to know:
 
 1. **The pack.** [WRITING-A-PACK](packs/WRITING-A-PACK.md). The gold pack for backends is `packs/express-to-fastify`.
-   The scaffold already lists the `parity api` command and says "an Express".
+   The scaffold already lists the `prove api` command and says "an Express".
 2. **The proof folder.** `rwa new proof <pack-id>` copies the gold folder `examples/api-express-to-fastify/` (not its port,
    not its results) and rewrites what must be unique: the container prefix (`rwa-<initials>-`, a digit is added when it is
    taken), the network, the image names, the config file name (`<from>-vs-<to>.api.json`), `proof.json`, and the two host
@@ -155,14 +155,14 @@ What each step does and what to know:
    `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not Node. Keep the contract commands of `rig.sh`.
 3. **The port.** Keep what the corpus cannot tell apart (models, helpers) and rewrite the layer the pair is about.
    Source only: no `node_modules`, no build outputs. The original's licence goes next to it as `port/LICENSE-original`.
-4. **The run.** Extra arguments go to `rwa parity api`: `--no-probes --noise-runs 0` is a fast loop while fixing. A first
+4. **The run.** Extra arguments go to `rwa prove api`: `--no-probes --noise-runs 0` is a fast loop while fixing. A first
    run takes a couple of minutes (fetch, two image builds, three corpus passes). It must reach the `failOn` of `proof.json`.
 5. **The pack.** Every command your skill runs goes under `commands` in `pack.yaml`. After a green run copy
-   `out/parity-report.v0.json`, `out/report.html` and `out/findings.json` to `examples/api-<id>/results/` and set
+   `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` to `examples/api-<id>/results/` and set
    `proof.report` and `proof.board` in `pack.yaml` (the scaffold has them commented out). Numbers in the READMEs come from
    that report and nowhere else. The generated `README.md` of the proof folder is a template with `TODO(proof)` lines:
    replace each one or delete it.
-6. **`rwa report validate`** checks a report against `parity-report.v0.json`; `pack check` validates the linked report too.
+6. **`rwa report validate`** checks a report against `proof-report.v0.json`; `pack check` validates the linked report too.
 7. **`rwa pack ready <pack-id>`** prints one list: the checker result, **stale generated files** (CI fails when
    `rwa agents sync` was not run and its output committed), the proof folder contract, the report link, the changelog
    fragment, and what to run before you push. Fix every red line.

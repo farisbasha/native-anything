@@ -8,7 +8,7 @@ import path from 'node:path';
  *
  * Layout of a ledger folder (the root of the `proofs` branch, or a checkout of it):
  *   <pack-id>/<date>-<run-id>/meta.json     who ran what, on which commits, with which stack versions
- *   <pack-id>/<date>-<run-id>/report.json   the parity report, covered by a GitHub artifact attestation
+ *   <pack-id>/<date>-<run-id>/report.json   the proof report, covered by a GitHub artifact attestation
  *
  * Internal module: the stable surface is `rwa ledger` and `rwa pack check --ledger`.
  */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tier 2: re-validate the proof every pack points at, and the ledger behind every status.
-//  - the committed showcase report a pack links is a valid parity report v0, and its board file exists
+//  - the committed showcase report a pack links is a valid proof report v0, and its board file exists
 //  - every ledger entry of the pack is intact (report hash matches) and, with GH_TOKEN, `migrated` entries name a green run
 //    of this repository; with --attest, attested entries also pass `gh attestation verify`
 //  - a pack the ledger counts as verified or stable passes `rwa pack check --strict`

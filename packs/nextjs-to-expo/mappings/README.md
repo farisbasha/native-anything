@@ -1,6 +1,6 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a parity run, a sample port, or an upstream doc.
+Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc.
 A mapping without evidence is a guess and does not belong here. All rows come from one sample port (a RealWorld
 blog on Next.js 14, 13 states) checked against it on one Android phone. Each row says **proven** (a state of the
 check shows it) or **docs-only** (the port uses it, nothing measured it). See [proof/README.md](../proof/README.md).

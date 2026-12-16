@@ -21,7 +21,7 @@ cd src/laravel && git checkout c14fb83 && git apply ../../laravel-patches/0001-s
 ```
 
 The rig does this for you (`rig/rig.sh up`). Mail goes to `MAIL_HOST`/`MAIL_PORT`, the webhook to `WEBHOOK_URL`;
-the rig sets them from the sinks that `rwa parity api` opens (`RWA_SMTP_HOST`, `RWA_SMTP_PORT`, `RWA_HTTP_SINK_URL`).
+the rig sets them from the sinks that `rwa prove api` opens (`RWA_SMTP_HOST`, `RWA_SMTP_PORT`, `RWA_HTTP_SINK_URL`).
 
 ## 0002-stable-order.patch
 

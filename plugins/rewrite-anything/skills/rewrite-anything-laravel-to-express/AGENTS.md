@@ -4,7 +4,7 @@ Paste this block into your project's `AGENTS.md` / `CLAUDE.md` / Cursor rules / 
 
 - Method: follow `packs/laravel-to-express/SKILL.md`. Read `mappings/validation.md`, `auth.md` and
   `routing-and-middleware.md` before the first endpoint.
-- Port ONE route group at a time. It is done when `rwa parity api` shows no counted finding for it, or each
+- Port ONE route group at a time. It is done when `rwa prove api` shows no counted finding for it, or each
   remaining difference is a waiver with a reason.
 - Do not edit the original Laravel app. It is the reference.
 - Fix the new service from `findings.json` (`nextActions` first). Copy quirks before you improve anything.

@@ -51,7 +51,12 @@ export function waiversCommand(rest: string[], o: WaiversOptions): number {
   const cfg = loadConfig(configFile);
   const reportFile = o.report
     ? path.resolve(o.report)
-    : path.join(cfg.root, 'parity', 'parity-report.v0.json');
+    : ([
+        ['proof', 'proof-report.v0.json'],
+        ['parity', 'parity-report.v0.json'],
+      ]
+        .map((p) => path.join(cfg.root, ...p))
+        .find((f) => fs.existsSync(f)) ?? path.join(cfg.root, 'proof', 'proof-report.v0.json'));
   const report = fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null;
   const result = auditWaivers(cfg, path.relative(process.cwd(), configFile) || configFile, {
     strict: o.strict,

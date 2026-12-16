@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-expo-to-swiftui
-description: Port a React Native / Expo app to SwiftUI one screen at a time, proving each screen matches the original on the iOS simulator with `rwa parity` (pixel ink-match + element frames). Use when asked to rewrite, migrate or port an RN/Expo app (or some of its screens) to native iOS / SwiftUI, or to check a SwiftUI screen against an RN screen.
+description: Port a React Native / Expo app to SwiftUI one screen at a time, proving each screen matches the original on the iOS simulator with `rwa prove` (pixel ink-match + element frames). Use when asked to rewrite, migrate or port an RN/Expo app (or some of its screens) to native iOS / SwiftUI, or to check a SwiftUI screen against an RN screen.
 ---
 
 # rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
 
 You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
-`rwa parity <screen>` prints **PASS**.
+`rwa prove <screen>` prints **PASS**.
 
 Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
 `npx rewrite-anything doctor` first and fix every FAIL line.
@@ -38,7 +38,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
    Translate layout with `mappings/layout-rules.md` (it lists the traps that cost the most
    iterations). Port the data logic too (formatters, derived values), not just the look.
-6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
+6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
    - Read the reasons and the cluster lines: each cluster says where (pt) and by how much the
      native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
    - Fix the cause in the SwiftUI code, rerun. One cause per iteration.
@@ -46,8 +46,8 @@ unit you port. Otherwise follow the method below and read the rule files in the 
      accessibility label is missing or different: mirror RN's label (see layout rules).
    - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
-   earlier screens before you finish (`rwa parity --all`).
-8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. Share both.
+   earlier screens before you finish (`rwa prove --all`).
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. Share both.
 
 ## Rules in this pack
 
@@ -57,7 +57,7 @@ Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping 
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (8) |
-| [checklists/parity-loop.md](checklists/parity-loop.md) | prove, fix | all | `failures.*` (9) |
+| [checklists/prove-loop.md](checklists/prove-loop.md) | prove, fix | all | `failures.*` (9) |
 | [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (11) |
 | [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
@@ -68,4 +68,4 @@ Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping 
 
 Move the native element by the opposite of `dx`/`dy` (1/3 pt is one pixel on 3x). Frame rows: `ok` within 2 pt, `box` = RN
 reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 10 to 20 s without frames; the frame check
-(about 30 s) runs once pixels pass. More: `checklists/parity-loop.md`, `checklists/thresholds.md`.
+(about 30 s) runs once pixels pass. More: `checklists/prove-loop.md`, `checklists/thresholds.md`.

@@ -4,7 +4,7 @@ import type { RwaConfig, ScreenConfig } from './config.js';
 import type { Status } from './scoring.js';
 import type { FrameResult, PixelResult } from './types.js';
 
-// Run records: what one parity run writes to `<outDir>/runs/<screen>/<nnnn>/result.json`.
+// Run records: what one proof run writes to `<outDir>/runs/<screen>/<nnnn>/result.json`.
 
 export interface ReferenceMeta {
   screen: string;

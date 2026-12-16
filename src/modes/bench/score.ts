@@ -2,10 +2,10 @@ import type { Finding } from '../api/findings.js';
 import type { SuiteScore, TaskCard } from './types.js';
 
 /**
- * Parity score of one suite. Every request starts with full credit; each counted finding takes its severity weight,
+ * Match score of one suite. Every request starts with full credit; each counted finding takes its severity weight,
  * a finding in a `fatalCategories` category (a wrong status code) costs the whole request, a request is capped
  * at `maxRequestPenalty` (so one broken endpoint cannot sink the score by itself), and the loss is a share of that cap. Noise (the reference differs from itself) and waived findings are not counted. Cascades ARE
- * counted: the parity report hides them to tell an agent what to fix first, but for scoring a request that cannot even
+ * counted: the proof report hides them to tell an agent what to fix first, but for scoring a request that cannot even
  * be made because an earlier step failed is a failed request (it costs the whole request) (otherwise a server that answers 404 to everything
  * would score as "clean" on everything downstream of its first failure).
  */

@@ -63,8 +63,8 @@ describe('mcp server', () => {
       'next_step',
       'pack_list',
       'pack_show',
-      'parity_api',
-      'parity_app',
+      'prove_api',
+      'prove_app',
       'plan',
       'prove',
       'report_summary',
@@ -194,7 +194,7 @@ describe('mcp server', () => {
     const ok = payload(
       await c.call('report_summary', {
         cwd: repo,
-        report: 'examples/streakly-swiftui/parity/parity-report.v0.json',
+        report: 'examples/streakly-swiftui/proof/proof-report.v0.json',
       }),
     );
     assert.equal(ok.verdict, 'pass');
@@ -236,10 +236,10 @@ describe('mcp server', () => {
     assert.equal(s.verdict, 'fail');
   });
 
-  it('parity_app sends progress per screen and returns compact results (fake CLI)', async () => {
+  it('prove_app sends progress per screen and returns compact results (fake CLI)', async () => {
     process.env.RWA_MCP_CLI = fakeCli;
     const c = connect();
-    const r = payload(await c.call('parity_app', { screens: ['home', 'bad'] }, { progressToken: 'p1' }));
+    const r = payload(await c.call('prove_app', { screens: ['home', 'bad'] }, { progressToken: 'p1' }));
     assert.equal(r.total, 2);
     assert.equal(r.pass, 1);
     assert.equal(r.verdict, 'fail');
@@ -260,13 +260,13 @@ describe('mcp server', () => {
       'progress never goes backwards',
     );
     assert.ok(prog.some((p: any) => /building/.test(p.message)));
-    assert.equal((await c.call('parity_app', {})).isError, true);
+    assert.equal((await c.call('prove_app', {})).isError, true);
   });
 
-  it('parity_api filters noise and cascades and sorts by severity (fake CLI)', async () => {
+  it('prove_api filters noise and cascades and sorts by severity (fake CLI)', async () => {
     process.env.RWA_MCP_CLI = fakeCli;
     const c = connect();
-    const r = payload(await c.call('parity_api', { limit: 10 }));
+    const r = payload(await c.call('prove_api', { limit: 10 }));
     assert.equal(r.verdict, 'fail');
     assert.deepEqual(
       r.findings.map((f: any) => f.id),
@@ -279,7 +279,7 @@ describe('mcp server', () => {
     const c = connect();
     let responded = false;
     const p = c
-      .request('tools/call', { name: 'parity_app', arguments: { screens: ['slow'] } }, 77)
+      .request('tools/call', { name: 'prove_app', arguments: { screens: ['slow'] } }, 77)
       .then(() => {
         responded = true;
       });

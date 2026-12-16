@@ -2,17 +2,17 @@
 when: phase=prove|fix, mode=app
 level: should
 check: review
-evidence: examples/streakly-compose/parity/parity-report.v0.json
+evidence: examples/streakly-compose/proof/proof-report.v0.json
 ---
-# The parity loop
+# The prove loop
 
 ```
 rwa doctor --platform android   # adb and a device
-rwa parity <screen>             # build, install, capture, diff (frames when pixels pass)
-rwa parity <screen> --frames    # always read element frames
-rwa parity --all                # every screen, one build
+rwa prove <screen>             # build, install, capture, diff (frames when pixels pass)
+rwa prove <screen> --frames    # always read element frames
+rwa prove --all                # every screen, one build
 rwa capture --refresh           # recapture the original screens
-rwa report                      # HTML board + parity.gif
+rwa report                      # HTML board + proof.gif
 rwa shutdown                    # restore night mode, font scale, demo mode
 ```
 

@@ -1,11 +1,11 @@
 ---
 name: rewrite-anything-express-to-fastify
-description: Port an Express backend to Fastify one endpoint at a time and check every response and every database row against the original with `rwa parity api`. Use when asked to rewrite, migrate or port an Express service (or some of its endpoints) to Fastify.
+description: Port an Express backend to Fastify one endpoint at a time and check every response and every database row against the original with `rwa prove api`. Use when asked to rewrite, migrate or port an Express service (or some of its endpoints) to Fastify.
 ---
 
 # Express to Fastify
 
-You port a running Express service to Fastify. The original keeps running as the reference; `rwa parity api`
+You port a running Express service to Fastify. The original keeps running as the reference; `rwa prove api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission
 matrix. An endpoint group is done when the same requests return the same responses from both services, the rows each
 side stored are the same, and the access matrix shows no new open door.
@@ -31,7 +31,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 4. **Port the global behaviour next**, before any endpoint: content-type parsers, error handler, not-found handler,
    CORS. These cause most of the differences a first run shows.
 5. **Port one endpoint group** with `handlers.*`, keeping the statement order (`per-unit.02`).
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
    loop and the full run for the proof. Fix one cause per run.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
 

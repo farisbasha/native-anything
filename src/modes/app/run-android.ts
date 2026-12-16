@@ -216,7 +216,7 @@ export interface AndroidParityOptions {
   refresh?: boolean;
 }
 
-/** One parity iteration for one screen on a real device. Same record shape and thresholds as iOS. */
+/** One proof iteration for one screen on a real device. Same record shape and thresholds as iOS. */
 export async function parityAndroid(
   s: AndroidSession,
   screen: ScreenConfig,

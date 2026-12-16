@@ -1,6 +1,6 @@
 # Android app mode (alpha)
 
-`rwa parity` also works on a real Android device over adb. The same loop as iOS: install both apps,
+`rwa prove` also works on a real Android device over adb. The same loop as iOS: install both apps,
 open one screen in each, capture, diff pixels (ink match), compare element frames. Set
 `"platform": "android"` in the config.
 
@@ -75,5 +75,5 @@ sources and the before/after numbers. The driver does not depend on them.
   in the diff, so the score does not depend on it.
 - uiautomator needs an idle UI: a looping animation makes the dump fail.
 - Only the first viewport of each screen is compared, light mode, one font scale.
-- The device is shared with whatever else you run on it: `rwa parity` changes night mode and font scale
+- The device is shared with whatever else you run on it: `rwa prove` changes night mode and font scale
   while it runs. `rwa shutdown` restores them. If a run crashes, run `rwa shutdown` before anything else.

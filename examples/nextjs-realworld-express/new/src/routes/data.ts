@@ -7,7 +7,7 @@ import { notFound, ok } from '../lib/response.js';
 /**
  * Read endpoints that did NOT exist in the Next.js app: its pages read through server components
  * (src/actions/*.ts). They are new surface under /api/data so a mobile or web client can read what the pages
- * rendered. They have no counterpart on the old side, so `rwa parity api` cannot compare them over HTTP.
+ * rendered. They have no counterpart on the old side, so `rwa prove api` cannot compare them over HTTP.
  */
 export const data = Router();
 

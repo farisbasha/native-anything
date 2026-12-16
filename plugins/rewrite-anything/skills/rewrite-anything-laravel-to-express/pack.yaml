@@ -13,7 +13,7 @@ profiles: []
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -24,12 +24,12 @@ examples:
 commands:
   - run: npx rewrite-anything assess
     purpose: Size the service before the port.
-  - run: npx rewrite-anything parity api --plan
+  - run: npx rewrite-anything prove api --plan
     purpose: Show which requests would run on both backends, without sending any.
-  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
     purpose: Replay the corpus on the Laravel and Express services and diff responses, database, mail and access.
-  - run: npx rewrite-anything report validate proof/parity-report.v0.json
-    purpose: Check that the report matches the parity report schema.
+  - run: npx rewrite-anything report validate proof/proof-report.v0.json
+    purpose: Check that the report matches the proof report schema.
 proof:
-  report: proof/parity-report.v0.json
+  report: proof/proof-report.v0.json
   board: ../../examples/api-laravel-express/results/laravel-vs-express/report.html

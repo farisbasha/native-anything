@@ -1,10 +1,10 @@
 name: brand
 on:
   pull_request:
-    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md', '.github/workflows/brand.yml', 'examples/**/trust/recorded/**', 'examples/**/trust/fixture.json', 'packs/**/proof/img/**', 'packs/**/proof/results/parity-report.v0.json', 'examples/api-laravel-express/**']
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/proof-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/proof/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md', '.github/workflows/brand.yml', 'examples/**/trust/recorded/**', 'examples/**/trust/fixture.json', 'packs/**/proof/img/**', 'packs/**/proof/results/proof-report.v0.json', 'examples/api-laravel-express/**']
   push:
     branches: [main]
-    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md', '.github/workflows/brand.yml', 'examples/**/trust/recorded/**', 'examples/**/trust/fixture.json', 'packs/**/proof/img/**', 'packs/**/proof/results/parity-report.v0.json', 'examples/api-laravel-express/**']
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/proof-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/proof/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md', '.github/workflows/brand.yml', 'examples/**/trust/recorded/**', 'examples/**/trust/fixture.json', 'packs/**/proof/img/**', 'packs/**/proof/results/proof-report.v0.json', 'examples/api-laravel-express/**']
 permissions:
   contents: read
 jobs:

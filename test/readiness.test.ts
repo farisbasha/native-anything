@@ -53,7 +53,7 @@ function fixture(readme: string, report?: object) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-ready-'));
   fs.mkdirSync(path.join(dir, 'examples/app'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'README.md'), readme);
-  if (report) fs.writeFileSync(path.join(dir, 'examples/app/parity-report.v0.json'), JSON.stringify(report));
+  if (report) fs.writeFileSync(path.join(dir, 'examples/app/proof-report.v0.json'), JSON.stringify(report));
   return dir;
 }
 const claimOf = (dir: string) =>
@@ -62,7 +62,7 @@ const claimOf = (dir: string) =>
 test('a claim passes when its numbers appear in the linked report, fails without a link, flags a mismatch for a human', () => {
   const report = { summary: { total: 5, pass: 5, fail: 0 } };
   assert.equal(
-    claimOf(fixture('Parity: 5/5 pass ([report](examples/app/parity-report.v0.json)).', report)).status,
+    claimOf(fixture('Parity: 5/5 pass ([report](examples/app/proof-report.v0.json)).', report)).status,
     'pass',
   );
   assert.equal(claimOf(fixture('Parity: 5/5 pass.', report)).status, 'fail');

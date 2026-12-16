@@ -2,7 +2,7 @@
 when: phase=scaffold, mode=app
 level: should
 check: review
-evidence: examples/streakly-compose/parity/parity-report.v0.json
+evidence: examples/streakly-compose/proof/proof-report.v0.json
 ---
 # Same data in both apps
 

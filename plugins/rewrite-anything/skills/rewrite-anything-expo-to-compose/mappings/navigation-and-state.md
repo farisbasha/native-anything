@@ -20,7 +20,7 @@ evidence: examples/streakly-compose/app/src/main/kotlin/dev/rewriteanything/stre
 | navigation.08 | `presentation: 'transparentModal'` + custom slide | `enterTransition = slideInHorizontally(...) { it }`, previous page stays (`exitTransition = ExitTransition.None`) | The sample's pages slide over Home in 280 ms on one curve; the port uses the same duration and `CubicBezierEasing(0.2f, 0f, 0f, 1f)`. |
 | navigation.09 | React Navigation `linking.config.screens` | the same paths in `navDeepLink` or in the manifest intent filter | |
 
-Keep the route paths identical to the original. `rwa parity` opens the native screen with
+Keep the route paths identical to the original. `rwa prove` opens the native screen with
 `am start -n <package>/<launcher activity> --es RwaRoute <route>` (an intent extra, no
 chooser, no verification prompt): read it in `MainActivity` with `snippets/RwaRoute.kt`.
 Also add the `VIEW` intent filter for the app scheme so real deep links keep working; set

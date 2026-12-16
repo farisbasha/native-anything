@@ -7,7 +7,7 @@ evidence: examples/api-laravel-express/port/src/routes/articles.ts
 # Eloquent to Knex
 
 Models, relations and scopes become query-builder calls. Keep the schema first and the ORM second: when the
-Express service uses the same tables, `rwa parity api` can compare the database with one SQL text per table
+Express service uses the same tables, `rwa prove api` can compare the database with one SQL text per table
 and any difference is a behaviour difference, not a naming difference.
 
 | id | Laravel | Express (Knex, PostgreSQL) | Why |

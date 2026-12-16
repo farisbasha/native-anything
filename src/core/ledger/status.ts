@@ -67,7 +67,7 @@ export function proofStatus(
       `the latest proof ${latest.meta.result === 'fail' ? 'failed' : 'could not run'} (${latest.meta.run.url})`,
     );
   const errs = validateParityReport(latest.report as never);
-  if (errs.length) st.reasons.push(`the latest report is not a valid parity report: ${errs[0]}`);
+  if (errs.length) st.reasons.push(`the latest report is not a valid proof report: ${errs[0]}`);
   const t = Date.parse(latest.meta.recorded);
   if (!Number.isNaN(t)) st.ageDays = (now.getTime() - t) / day;
   if (portTree && latest.meta.port.tree && portTree !== latest.meta.port.tree) st.portChanged = true;

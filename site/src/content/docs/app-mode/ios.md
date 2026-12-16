@@ -22,8 +22,8 @@ The pack [`expo-to-swiftui`](https://github.com/farisbasha/rewrite-anything/tree
 rwa inventory ../my-expo-app --init   # routes, deep links, native modules -> SwiftUI, port order
 rwa capture --build                   # Release build of the original, capture every route
 # the agent ports one screen to SwiftUI
-rwa parity settings                   # build, open the same route, diff, PASS / CLOSE / FAIL
-rwa report                            # HTML board + parity.gif
+rwa prove settings                   # build, open the same route, diff, PASS / CLOSE / FAIL
+rwa report                            # HTML board + proof.gif
 ```
 
 ## What PASS means

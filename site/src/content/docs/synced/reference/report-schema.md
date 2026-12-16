@@ -1,14 +1,14 @@
 ---
-title: Parity report schema
+title: Proof report schema
 slug: reference/report-schema
-description: "The v0 parity report format: boundary, corpus, noise floor, comparator, results, waivers. Generated from the JSON Schema."
+description: "The v0 proof report format: boundary, corpus, noise floor, comparator, results, waivers. Generated from the JSON Schema."
 sidebar:
   order: 2
 ---
 
-Every run of rewrite-anything can write one **parity report**: a JSON file that says what was compared, how noisy the measurement is, how it was judged and what happened. Check a file with `rwa report validate <file>`. This is **schema v0 (alpha)**: it may change before 0.2.0 final.
+Every run of rewrite-anything can write one **proof report**: a JSON file that says what was compared, how noisy the measurement is, how it was judged and what happened. Check a file with `rwa report validate <file>`. This is **schema v0 (alpha)**: it may change before 0.2.0 final.
 
-Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/parity-report.v0.json`. Top-level fields:
+Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/proof-report.v0.json`. Top-level fields:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=app
 level: should
 check: review
-evidence: examples/streakly-compose/parity/parity-report.v0.json
+evidence: examples/streakly-compose/proof/proof-report.v0.json
 ---
 # React Native to Jetpack Compose: layout and pixel snapping
 

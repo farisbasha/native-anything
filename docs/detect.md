@@ -70,9 +70,9 @@ recorded), the proof mode, and the exact commands to run next. `--to <target>` p
 
 | Source | Mode | What proves the port |
 |---|---|---|
-| React Native / Expo, native iOS or Android, Flutter | `app` | `rwa parity <screen>` on a simulator or phone |
+| React Native / Expo, native iOS or Android, Flutter | `app` | `rwa prove <screen>` on a simulator or phone |
 | Web app (React, Next.js, Vue, Angular, Svelte, Nuxt) to a web app or to Expo | `web` | `rwa web capture` + `rwa web compare` |
-| Backend (any detected framework, Next.js API routes) | `api` | `rwa parity api` (OLD and NEW side by side) |
+| Backend (any detected framework, Next.js API routes) | `api` | `rwa prove api` (OLD and NEW side by side) |
 
 Libraries and shared workspace packages get no target: rewrite the app or service that uses them. Targets without a
 pack are listed too (the proof runs; the method is yours).
@@ -134,7 +134,7 @@ confidence and source, then a short to-do list of what it could not know:
   from the API routes `rwa routes` reads (else one smoke request); and, when the engine and tables can be read
   (Prisma, migrations, Rails schema, Django/SQLAlchemy/JPA/TypeORM/EF models, SQL files), a database mapping
   skeleton whose connections are **environment variable names only** (`RWA_OLD_DATABASE_URL`...). The file loads
-  with `rwa parity api --plan` as written.
+  with `rwa prove api --plan` as written.
 - **app** (React Native / Expo sources): the starter config of `rwa inventory --init`, screens from the router.
 - **web**: `rewrite-anything.flow.json`, one state per static route `rwa routes` finds (home only for frameworks it
   cannot read yet).
@@ -143,7 +143,7 @@ confidence and source, then a short to-do list of what it could not know:
   The matched pack is copied in when this install has it.
 
 **The reset command erases data.** `old.reset` (migrate fresh and seed, flush, schema drop) runs against the database
-the original's own settings point at, on every parity run: point those settings at a disposable copy first. The
+the original's own settings point at, on every proof run: point those settings at a disposable copy first. The
 command never carries a production override flag, and `init --auto` prints this warning.
 
 In a monorepo, one config holds one part per mode: `rwa init --auto apps/api` then `rwa init --auto apps/mobile`

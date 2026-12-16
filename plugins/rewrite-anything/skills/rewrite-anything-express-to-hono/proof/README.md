@@ -1,6 +1,6 @@
 # Proof
 
-Report: [parity-report.v0.json](../../../examples/api-express-to-hono/results/parity-report.v0.json) (schema v0,
+Report: [proof-report.v0.json](../../../examples/api-express-to-hono/results/proof-report.v0.json) (schema v0,
 check it with `rwa report validate <file>`), board: [report.html](../../../examples/api-express-to-hono/results/report.html),
 agent file: `findings.json` next to them. Produced by `scripts/api-proof/run.sh` on a Linux Docker host. The pack is
 `verified` because a maintainer-dispatched run of the hosted workflow `API proof (hosted)` from `main`

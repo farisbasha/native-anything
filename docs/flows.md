@@ -1,8 +1,8 @@
 # Behavioural flows
 
-A parity run compares still screens. A **flow** compares what happens when someone uses the app: the same Maestro flow
+A proof run compares still screens. A **flow** compares what happens when someone uses the app: the same Maestro flow
 runs on the original and on the port, the screen and the element tree are captured at every checkpoint, and each
-checkpoint is judged exactly like a screen. The report gets a **flow parity** number (flows that passed on every
+checkpoint is judged exactly like a screen. The report gets a **flow match** number (flows that passed on every
 checkpoint, out of all flows run) in an optional `flows` block; the screen verdicts and `summary.verdict` are untouched.
 
 ## Write a flow
@@ -31,7 +31,7 @@ port (that is also what makes the accessibility comparison pass).
 ```
 rwa flows check examples/streakly-swiftui/flows/*.yaml     # parse, list checkpoints
 rwa flows run <flow.yaml...> --config rewrite-anything.config.json  # run on both apps, compare (simulator/device + Maestro)
-rwa flows compare <dir> --report parity-report.v0.json        # compare captures of an earlier run
+rwa flows compare <dir> --report proof-report.v0.json        # compare captures of an earlier run
 ```
 
 Each run starts from the seeded fixture (the config's `seed` hook runs before every flow and every app), because a flow
@@ -68,7 +68,7 @@ The Streakly flows in `examples/streakly-swiftui/flows/` were written from the r
 the first viewport) and is marked unverified in the file. Run them on a hosted macOS runner with the **iOS proof**
 workflow (`flows` input, for example `examples/streakly-swiftui/flows/habit-detail.yaml`); the board and the
 `flows` block are uploaded as the `ios-proof-board` artifact. Results of those runs are recorded in the pull request that
-adds them; nothing in the README claims flow parity until a committed report shows it.
+adds them; nothing in the README claims flow match until a committed report shows it.
 
 ## Add support for another platform
 

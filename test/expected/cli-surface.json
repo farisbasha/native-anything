@@ -258,7 +258,7 @@
     "mapping.v0.json": ["rows", "schema"],
     "next.v0.json": ["action", "check", "if_blocked", "phase", "progress", "rules", "schema", "unit"],
     "pack.v0.json": ["examples", "from", "id", "maintainers", "mode", "schema_version", "title", "to"],
-    "parity-report.v0.json": [
+    "proof-report.v0.json": [
       "boundary",
       "comparator",
       "corpus",

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Inner-loop build for the parity loop: SwiftUI sources -> simulator .app in seconds, no Xcode project.
+# Inner-loop build for the check loop: SwiftUI sources -> simulator .app in seconds, no Xcode project.
 # Usage: set APP (module/executable name) and keep Sources/*.swift + Info.plist next to this file.
 # For the shipping app, generate an Xcode project (e.g. XcodeGen project.yml) from the same sources.
 set -e

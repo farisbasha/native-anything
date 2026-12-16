@@ -2,13 +2,13 @@
 when: phase=port|fix, mode=app
 level: should
 check: review
-evidence: examples/streakly-swiftui/parity/parity-report.v0.json
+evidence: examples/streakly-swiftui/proof/proof-report.v0.json
 ---
 # React Native -> SwiftUI layout rules
 
-Each rule comes from a parity run (step-0 gate, or the Streakly sample in
+Each rule comes from a proof run (step-0 gate, or the Streakly sample in
 `examples/streakly-swiftui`). Measured with RN 0.88 / Expo SDK 58 on the iOS 26.4 simulator.
-Re-check calibrated numbers (marked **calibrated**) on other versions with `rwa parity`.
+Re-check calibrated numbers (marked **calibrated**) on other versions with `rwa prove`.
 
 ## Box model
 

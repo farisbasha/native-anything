@@ -112,7 +112,7 @@ describe('flows: run files, compare, report', () => {
     assert.equal(b.summary.verdict, 'pass');
     assert.equal(b.results[0].checkpoints.length, 3);
     const report = JSON.parse(
-      fs.readFileSync(path.join(repo, 'examples/streakly-swiftui/parity/parity-report.v0.json'), 'utf8'),
+      fs.readFileSync(path.join(repo, 'examples/streakly-swiftui/proof/proof-report.v0.json'), 'utf8'),
     );
     report.flows = b;
     assert.deepEqual(validateParityReport(report), []);

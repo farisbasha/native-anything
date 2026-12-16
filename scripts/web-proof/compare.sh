@@ -3,7 +3,7 @@
 #   compare.sh <pair-dir> <original-out> <port-out> <out-dir> [--tool name=version]...
 # <original-out> and <port-out> are the <out-dir> of capture.sh for each side. Writes, per viewport, structural.json,
 # pixel.json (budget = noise floor of the ORIGINAL), pixel-tolerant.json, pixel-noise-original.json and diff images, then
-# <out-dir>/parity-report.v0.json (the ledger format). Exit 0 whatever the verdict: the caller decides (verdict.mjs).
+# <out-dir>/proof-report.v0.json (the ledger format). Exit 0 whatever the verdict: the caller decides (verdict.mjs).
 set -euo pipefail
 pair="$(cd "${1:?pair dir}" && pwd)"
 orig="$(cd "${2:?original captures}" && pwd)"
@@ -24,4 +24,4 @@ for device in $(cfg devices); do
   node "$RWA" web compare "$o/original-a" "$o/original-b" --pixel --device "$device" --tolerant --out "$d/pixel-noise-original.json" >/dev/null || true
 done
 node "$RWA" web report "$out" --flow "$pair/$(cfg flow)" --title "$(cfg title)" \
-  --from "$(cfg from.framework)" --to "$(cfg to.framework)" "$@" --out "$out/parity-report.v0.json"
+  --from "$(cfg from.framework)" --to "$(cfg to.framework)" "$@" --out "$out/proof-report.v0.json"

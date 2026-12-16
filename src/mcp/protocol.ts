@@ -84,6 +84,9 @@ export function memoryPair(): { client: Transport; server: Transport } {
   return { client, server };
 }
 
+/** Tool names used before 0.3.0-alpha.3; still callable, never listed. */
+const LEGACY_TOOL_NAMES: Record<string, string> = { prove_app: 'prove_app', prove_api: 'prove_api' };
+
 export const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 export interface ToolContext {
@@ -343,7 +346,8 @@ export class McpServer {
   }
 
   private async callTool(id: number | string | undefined, params: any): Promise<void> {
-    const tool = this.o.tools.find((x) => x.name === params?.name);
+    const wanted = LEGACY_TOOL_NAMES[params?.name] ?? params?.name;
+    const tool = this.o.tools.find((x) => x.name === wanted);
     if (!tool) throw new RpcError(-32602, `Unknown tool: ${params?.name}`);
     const args = (params.arguments ?? {}) as Record<string, any>;
     const problems = checkArgs(tool.inputSchema, args);

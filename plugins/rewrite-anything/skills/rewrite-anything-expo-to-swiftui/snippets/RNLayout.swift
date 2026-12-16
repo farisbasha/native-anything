@@ -123,7 +123,7 @@ extension View {
     /// iOS 26.5 runner every one of the 12 emoji in the icon grid matched exactly after shifting the native one
     /// 1 px up (and the 1 px left found earlier). The likely cause is pixel snapping of the centred frame
     /// (Yoga rounds the origin, SwiftUI the other way on an exact half pixel). Not needed for the 23 pt bubble emoji.
-    /// Check with `rwa parity` before reusing it at other sizes.
+    /// Check with `rwa prove` before reusing it at other sizes.
     func rnEmojiOffset() -> some View {
         offset(x: -1.0 / 3, y: -1.0 / 3)
     }

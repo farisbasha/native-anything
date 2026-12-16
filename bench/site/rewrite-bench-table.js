@@ -1,5 +1,5 @@
-/* <parity-bench-table src="leaderboard.json"> : renders the ParityBench leaderboard. No dependencies.
-   Data may also be passed inline: <parity-bench-table><script type="application/json">...</script></parity-bench-table>
+/* <rewrite-bench-table src="leaderboard.json"> : renders the RewriteBench leaderboard. No dependencies.
+   Data may also be passed inline: <rewrite-bench-table><script type="application/json">...</script></rewrite-bench-table>
    Colours follow docs/BRAND.md (green text #0F9D63 on light, #2FD68F on dark). */
 (() => {
   const esc = (s) =>
@@ -48,7 +48,7 @@ th{font-size:.78em;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
       .join('');
     return `<style>${CSS}</style><ul class="notes">${notes}</ul>${tasks}<p class="sub">Data ${esc(data.generated)}, built by ${esc(data.tool.name)} ${esc(data.tool.version)}.</p>`;
   }
-  class ParityBenchTable extends HTMLElement {
+  class RewriteBenchTable extends HTMLElement {
     async connectedCallback() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       try {
@@ -62,5 +62,5 @@ th{font-size:.78em;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
       }
     }
   }
-  if (!customElements.get('parity-bench-table')) customElements.define('parity-bench-table', ParityBenchTable);
+  if (!customElements.get('rewrite-bench-table')) customElements.define('rewrite-bench-table', RewriteBenchTable);
 })();

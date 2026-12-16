@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=app
 level: should
 check: review
-evidence: examples/streakly-swiftui/parity/parity-report.v0.json
+evidence: examples/streakly-swiftui/proof/proof-report.v0.json
 ---
 # Pre-port checklist
 

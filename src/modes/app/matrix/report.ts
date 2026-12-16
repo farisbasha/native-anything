@@ -1,7 +1,7 @@
 import type { RunRecord } from '../../../core/records.js';
 import type { Variant } from './variants.js';
 
-/** Optional `variants` block of a parity report (v0-compatible): the same screens grouped by variant. */
+/** Optional `variants` block of a proof report (v0-compatible): the same screens grouped by variant. */
 export const VARIANTS_BLOCK_SCHEMA = 'rewrite-anything/variants@0';
 
 export interface VariantResult {

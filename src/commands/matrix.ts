@@ -11,7 +11,7 @@ import { matrixBlockFromDisk, runMatrix, variantsOf } from '../modes/app/matrix/
 
 /**
  * `rwa matrix plan`                    list the variants and the exact device commands, change nothing
- * `rwa matrix run [screen...]`         one parity pass per variant (simulator or device), grouped report
+ * `rwa matrix run [screen...]`         one proof pass per variant (simulator or device), grouped report
  * `rwa matrix report`                  rebuild the grouped report from the runs on disk
  * Variants: `--variant id,id` (ids from `plan`) limits the run. Exit 0 all variants pass, 2 a difference.
  */

@@ -31,7 +31,7 @@ export function formatNoise(n: NoiseFloorResult): string {
   return lines.join('\n');
 }
 
-/** `rwa parity --noise-floor`: capture the original N times per screen (or read recorded captures) and derive thresholds. */
+/** `rwa prove --noise-floor`: capture the original N times per screen (or read recorded captures) and derive thresholds. */
 export async function noiseFloorCommand(
   cfg: RwaConfig,
   names: string[],

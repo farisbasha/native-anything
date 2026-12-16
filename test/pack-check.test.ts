@@ -261,7 +261,7 @@ describe('pack check: status comes from the proof ledger', () => {
       mk((m) => {
         m.status = 'stable';
         m.proof = {
-          report: 'proof/parity-report.v0.json',
+          report: 'proof/proof-report.v0.json',
           reproduced_in_ci: true,
           ci_run: 'https://github.com/farisbasha/rewrite-anything/actions/runs/1',
         };

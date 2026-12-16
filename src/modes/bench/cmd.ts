@@ -68,7 +68,7 @@ A script replays requests against the reference service and your port and diffs 
 
 ## Run the visible suite yourself
 \`\`\`
-docker build -t rwab-ref rig/ && npx rewrite-anything parity api --config rewrite-anything.api.json
+docker build -t rwab-ref rig/ && npx rewrite-anything prove api --config rewrite-anything.api.json
 \`\`\`
 `;
 }

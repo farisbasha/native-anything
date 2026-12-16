@@ -20,7 +20,7 @@ evidence: examples/streakly-swiftui/Sources
 | navigation.08 | `presentation: 'transparentModal'` + custom slide | push with a hidden navigation bar and your own header view |
 | navigation.09 | React Navigation `linking.config.screens` | the same paths in `Route(path:)` |
 
-Keep the route paths identical to the original. `rwa parity` opens the native screen with
+Keep the route paths identical to the original. `rwa prove` opens the native screen with
 `-RwaRoute <route>` (a launch argument, read from `UserDefaults`), so there is no system
 "Open in …?" prompt. Use `snippets/RwaRoute.swift`. Also wire `.onOpenURL` so real deep
 links keep working; set `native.routeMode: "deeplink"` in the config to test them.

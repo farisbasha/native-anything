@@ -97,5 +97,5 @@
     "hidden": 3.9,
     "gap": -1.6
   },
-  "report": "visible/parity-report.v0.json"
+  "report": "visible/proof-report.v0.json"
 }
