@@ -207,7 +207,7 @@ jobs:
         env:
           DIR: ${{ matrix.proof.dir }}
         run: |
-          chrome="$($CHROME_BIN --version | head -1)"
+          chrome="$($CHROME_BIN --version | head -1 | sed 's/ *$//')"
           RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/compare.sh "$DIR" "$RUNNER_TEMP/original-captures" "$RUNNER_TEMP/port-captures" "$RUNNER_TEMP/out" \
             --tool "chrome=$chrome" --tool "node=$(node --version)" --tool "runner=$ImageOS $ImageVersion"
           echo "$chrome" > "$RUNNER_TEMP/chrome-version"
