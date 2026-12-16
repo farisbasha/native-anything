@@ -18,7 +18,8 @@ compares the two apps as element trees:
    `relation`, `position`, `size`, `color`, `background`. Exit code 1 when any state fails.
 
 Tolerances start from a platform floor (position 8 dp by edge, text size 15 %, control size 10 %, +4 dp,
-colour distance 14). A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
+colour distance 14). A state that one side (or a noise folder) did not capture fails; `--flow flow.json` names the states that
+must be there. A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
 Colours and text frames are read from the screenshots, the same way on both sides.
 
 ## What is proven
