@@ -90,6 +90,7 @@ export const OPTIONS = {
   artifact: { type: 'string' },
   'run-id': { type: 'string' },
   'run-url': { type: 'string' },
+  'cancelled-by': { type: 'string' },
   'main-ref': { type: 'string' },
   event: { type: 'string' },
   workflow: { type: 'string' },

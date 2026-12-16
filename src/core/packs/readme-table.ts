@@ -7,6 +7,7 @@ const NOTES: Record<string, string> = {
   'port-changed': 'the port folder changed after the proof',
   stale: 'proof older than 120 days or newest versions fail',
   demoted: 'latest scheduled proof did not pass',
+  cancelled: 'the newest proof was cancelled before it finished; the one before it decides',
   unmaintained: 'no maintainer answered for 60 days',
 };
 

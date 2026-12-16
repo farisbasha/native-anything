@@ -22,6 +22,8 @@ export interface EntryOptions {
   /** `app` (default), `api` or `web`. */
   mode?: string;
   result?: ProofResult;
+  /** A cancelled entry without its `cancelledBy` (a malformed one). */
+  noCancelledBy?: boolean;
   recorded?: string;
   runId?: string;
   provenance?: 'attested' | 'migrated';
@@ -65,6 +67,7 @@ export function writeEntry(root: string, o: EntryOptions = {}): string {
     },
     stack: o.stack ?? [],
     waivers: o.waivers,
+    ...(o.result === 'cancelled' && !o.noCancelledBy ? { cancelledBy: 'maintainer' } : {}),
     provenance: o.provenance ?? 'attested',
     ...((o.provenance ?? 'attested') === 'attested'
       ? { attestation: { repo: LEDGER_REPO, subjectDigest: `sha256:${sha256(raw)}` } }

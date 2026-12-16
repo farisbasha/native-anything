@@ -3,10 +3,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { validateParityReport } from '../schema/validate.js';
-import { decidingEntries, entryApp, type Ledger, type LedgerEntry, PRIMARY_APP } from './ledger.js';
+import {
+  decidingEntries,
+  entryApp,
+  type Ledger,
+  type LedgerEntry,
+  PRIMARY_APP,
+  proofEntries,
+} from './ledger.js';
 
 export const STABLE_MAX_AGE_DAYS = 180;
 export const STABLE_MIN_STREAK = 3;
+/** Cancelled runs in a row (newer than the deciding proof of an application) after which the pack is no longer verified. */
+export const CANCELLED_LIMIT = 2;
 
 /** The newest deciding proof of one application. */
 export interface AppProof {
@@ -30,6 +39,8 @@ export interface ProofStatus {
   ageDays?: number;
   /** Why the pack is not at least verified; empty means the ledger backs `verified`. */
   reasons: string[];
+  /** Cancelled runs newer than the deciding proof of their application, newest first. */
+  cancelled: LedgerEntry[];
   /** Set when the port in the checkout differs from the one that was proven. */
   portChanged: boolean;
 }
@@ -49,6 +60,7 @@ export function proofStatus(
     streak: 0,
     repros: 0,
     reasons: [],
+    cancelled: [],
     portChanged: false,
   };
   if (!ledger?.root) {
@@ -82,6 +94,19 @@ export function proofStatus(
             ? 1
             : a.app.localeCompare(b.app),
     );
+  // A cancelled run does not decide, but it is never hidden, and cancelling every new proof cannot keep an old pass alive.
+  for (const e of proofEntries(ledger, pack)) {
+    if (e.meta.result !== 'cancelled') continue;
+    const decided = newest.get(entryApp(e));
+    if (!decided || e.meta.recorded > decided.meta.recorded) st.cancelled.push(e);
+  }
+  for (const app of new Set(st.cancelled.map(entryApp))) {
+    const n = st.cancelled.filter((e) => entryApp(e) === app).length;
+    if (n >= CANCELLED_LIMIT)
+      st.reasons.push(
+        `the last ${n} proofs${app === PRIMARY_APP ? '' : ` of application "${app}"`} were cancelled before they finished (${st.cancelled.find((e) => entryApp(e) === app)?.meta.run.url})`,
+      );
+  }
   for (const a of st.apps) {
     const of = a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`;
     if (!a.passing)

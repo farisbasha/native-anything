@@ -12,7 +12,8 @@ const USAGE = `usage: rwa ledger pull [--dir <folder>]
        rwa ledger list [--ledger <dir>] [--json]
        rwa ledger show <pack> [--ledger <dir>]
        rwa ledger verify [--ledger <dir>] [--attest]
-       rwa ledger add --artifact <dir> --ledger <dir> --run-id <id> --run-url <url> --event <name> [--main-ref origin/main]`;
+       rwa ledger add --artifact <dir> --ledger <dir> --run-id <id> --run-url <url> --event <name> [--main-ref origin/main]
+                 [--cancelled-by <login>]   a person cancelled the run (prove-publish.yml reads it from the run)`;
 
 function need(v: string | undefined, name: string): string {
   if (!v) throw new Error(`--${name} is required\n${USAGE}`);
@@ -147,6 +148,7 @@ function add(values: Values): number {
       attempt: values.attempt ? Number(values.attempt) : undefined,
     },
     event: need(values.event, 'event'),
+    cancelledBy: values['cancelled-by'] || undefined,
     judgeOnMain: (sha) =>
       spawnSync('git', ['merge-base', '--is-ancestor', sha, ref], { stdio: 'ignore' }).status === 0,
   });
