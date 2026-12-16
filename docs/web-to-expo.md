@@ -153,7 +153,7 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 }
 ```
 
-Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
+Both sides are captured in the light colour scheme. Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
 (`EXPO_PUBLIC_RWA_NOW`, `EXPO_PUBLIC_RWA_SEED`; the port installs `snippets/determinism.ts`). A flow can `scroll` to an offset and `blur` a field; both
 are done inside the app by the tree source. A state that cannot be reached leaves `<state>.failed.json`, does not stop the others, and fails the comparison.
 

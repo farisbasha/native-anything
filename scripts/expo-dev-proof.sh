@@ -97,6 +97,7 @@ case "$CMD" in
     adb shell wm size; adb shell wm density
     adb install -r "$OUT/port-debug.apk"
     start_metro "$OUT/metro.log"
+    adb shell cmd uimode night no >/dev/null 2>&1 || true # light, like the web driver
     # the zone of the web driver, so that a date formatted by the port is the same day
     adb shell cmd alarm set-timezone UTC >/dev/null 2>&1 || true; echo "emulator time zone: $(adb shell getprop persist.sys.timezone)"
     for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x" || echo "native-$x: not every state was captured"; done ;;

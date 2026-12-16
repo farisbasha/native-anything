@@ -258,6 +258,21 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     }
   });
 
+  it('answers prefers-color-scheme itself, not with the setting of the machine', async () => {
+    for (const colorScheme of [undefined, 'light', 'dark'] as const) {
+      const s = await WebSession.open({
+        profile: PROFILES['galaxy-a22-5g'],
+        determinism: { ...DEFAULT_DETERMINISM, colorScheme },
+      });
+      try {
+        const dark = await s.eval<boolean>("matchMedia('(prefers-color-scheme: dark)').matches");
+        assert.equal(dark, colorScheme === 'dark');
+      } finally {
+        await s.close();
+      }
+    }
+  });
+
   it('scrolls, blurs, and keeps going after a state that cannot be reached', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-flow-'));
     const out = path.join(dir, 'out');

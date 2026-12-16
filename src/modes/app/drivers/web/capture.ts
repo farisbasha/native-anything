@@ -39,6 +39,8 @@ export interface Determinism {
   locale: string;
   /** Extra CSS injected into every page (font override, hidden scrollbars). */
   css?: string;
+  /** What `prefers-color-scheme` answers. Default light. */
+  colorScheme?: 'light' | 'dark';
 }
 
 export const DEFAULT_DETERMINISM: Determinism = {
@@ -199,7 +201,11 @@ export class WebSession {
       await this.send('Emulation.setTimezoneOverride', { timezoneId: d.timezone });
       await this.send('Emulation.setLocaleOverride', { locale: d.locale }).catch(() => undefined);
       await this.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+        features: [
+          { name: 'prefers-reduced-motion', value: 'reduce' },
+          // Otherwise the page follows the machine: dark on a desk in dark mode, light on a CI runner.
+          { name: 'prefers-color-scheme', value: d.colorScheme ?? 'light' },
+        ],
       });
       await this.send('Page.addScriptToEvaluateOnNewDocument', { source: determinismScript(d) });
       const css = `${FREEZE_CSS}${d.css ?? ''}`;
