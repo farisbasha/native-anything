@@ -128,7 +128,11 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 ```
 
 Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
-the captures of a physical phone in one comparison. The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
+the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
+Pixel 6 profile has a camera cutout, which makes the top inset 45 dp instead of the 24 dp status bar), and the web original is drawn in
+Roboto (Android's sans-serif and system-ui; a Linux runner would use DejaVu or Noto, 10-20% wider, so lines would break differently for
+a reason that has nothing to do with the port). First run on gymlog, unchanged port: 4 of 5 states pass (home, workouts, records,
+lessons), workout-detail fails on the known name-and-tag wrapping fault ([`proof/gymlog/hosted-emulator`](../packs/react-web-to-expo/proof/gymlog/hosted-emulator)). The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
 `ci.json`; `test/expo-dev-proof.test.ts` checks the file against the repository.
 
 ## The pack
