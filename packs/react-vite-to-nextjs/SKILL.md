@@ -48,12 +48,12 @@ Ids are short; the full id is `react-vite-to-nextjs/<id>`. Cite them in your map
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
-| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (13) |
+| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (15) |
 | [mappings/data-and-state.md](mappings/data-and-state.md) | port, fix | data, state, auth | `state.*` (10) |
 | [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (8) |
 | [mappings/styles-and-assets.md](mappings/styles-and-assets.md) | scaffold, port, fix | styles, assets | `styles.*` (6) |
 | [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (6) |
-| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (TODO) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (8) |
 
 ## What the check cannot see
 

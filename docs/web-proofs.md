@@ -155,6 +155,6 @@ A `run-proof` label on a pull request runs the same workflow as a preview for th
 
 ## Limits
 
-Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the
+The capture serves the built folder the way a static host does: the file, then `<path>.html`, `<path>/index.html`, the export's `404.html` (status 404), then the single-page fallback `index.html`, so a multi-page export such as Next.js `output: 'export'` can be proven. Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the
 first paint, scrolling, hover and focus, animations, dark mode and server rendering are not covered
 ([what is not proven](web-to-web.md#what-is-not-proven)). The port's JavaScript runs unsandboxed in a token-less job (above).
