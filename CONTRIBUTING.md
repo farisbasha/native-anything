@@ -91,9 +91,11 @@ device or Docker needed. Adding a pack is a different path: see [If you add a pa
    npm run lint && npm run typecheck
    node dist/src/cli.js docs check   # if you edited Markdown
    ```
-   CI runs the full suite (`npm test`, about two minutes) on your pull request, so you do not have to.
+   CI runs the full suite (`npm test`, about two minutes) on your pull request, so you do not have to. When a test fails,
+   `npm test` ends with a `FAILED TESTS` list: each test, its file and the first lines of its error.
 5. Add a changelog fragment `changes/<slug>.md` (see [changes/README.md](changes/README.md)), or write `no-changelog: <reason>` in the pull request.
-6. Push and open the pull request. The first pull request from a new contributor waits for a maintainer to approve the CI run; that is normal.
+6. Push and open the pull request. CI takes about 10 minutes (jobs wait for a runner, and `ci-ok` shows up in `gh pr checks` only when every job
+   has finished), so do something else meanwhile. The first pull request from a new contributor also waits for a maintainer to approve the CI run; that is normal.
    Plain imperative commit message. One logical change.
 
 If a step does not work as written, that is a bug in this page: open an issue or fix it in your pull request.
@@ -103,7 +105,7 @@ If a step does not work as written, that is a bug in this page: open an issue or
 CI shows many jobs, but only one is required: **`ci-ok`**. It waits for the others, so a renamed or added job never changes what
 you have to watch. A pull request merges when `ci-ok` is green and a maintainer approves. The first pull request of a new
 contributor waits for a maintainer to approve the CI run; that is normal. `npm run lint` alone takes about two minutes on a
-laptop, `npm test` about two, and a full CI round about five.
+laptop and `npm test` about two. A full CI round takes about ten minutes, most of it waiting for a runner.
 
 ## If you add a pack
 
