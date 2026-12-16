@@ -11,6 +11,7 @@ export const OPTIONS = {
   from: { type: 'string' },
   to: { type: 'string' },
   init: { type: 'boolean' },
+  auto: { type: 'boolean' },
   routes: { type: 'boolean' },
   openapi: { type: 'boolean' },
   requests: { type: 'boolean' },

@@ -56,6 +56,50 @@ stack owns (the `android/` and `ios/` of an Expo or Flutter app, the modules of 
 neither are `test`, `tests`, `fixtures`, `examples`, `docs` and `lib` folders unless a workspace or compose file points
 into them.
 
+## The plan: what you can do with it
+
+After the stacks, `rwa detect` prints a plan (and `--json` adds it under `plan`): for every app or service, the rewrite
+targets, the pack that covers each pair with its status from the proof ledger (`experimental` until a proof is
+recorded), the proof mode, and the exact commands to run next. `--to <target>` picks the target.
+
+| Source | Mode | What proves the port |
+|---|---|---|
+| React Native / Expo, native iOS or Android, Flutter | `app` | `rwa parity <screen>` on a simulator or phone |
+| Web app (React, Next.js, Vue, Angular, Svelte, Nuxt) to a web app or to Expo | `web` | `rwa web capture` + `rwa web compare` |
+| Backend (any detected framework, Next.js API routes) | `api` | `rwa parity api` (OLD and NEW side by side) |
+
+Libraries and shared workspace packages get no target: rewrite the app or service that uses them. Targets without a
+pack are listed too (the proof runs; the method is yours).
+
+## Zero setup: `rwa init --auto`
+
+```
+rwa init --auto                         # the first app or service found, its first target
+rwa init --auto apps/api --to fastify   # a folder of a monorepo, a chosen target
+```
+
+writes `rewrite-anything.config.json` for the detected stack, plus the agent files, and prints every guess with its
+confidence and source, then a short to-do list of what it could not know:
+
+- **api**: OLD side with `start` (the detected run command, started in the background, log and pid in
+  `.rewrite-anything/`), `stop`, `reset` (the framework's migrate-fresh-and-seed command, or a seeder it found), the
+  port, a readiness path; NEW side on the next port; the corpus from an OpenAPI file in the project or, for Next.js,
+  from the API routes `rwa routes` reads (else one smoke request); and, when the engine and tables can be read
+  (Prisma, migrations, Rails schema, Django/SQLAlchemy/JPA/TypeORM/EF models, SQL files), a database mapping
+  skeleton whose connections are **environment variable names only** (`RWA_OLD_DATABASE_URL`...). The file loads
+  with `rwa parity api --plan` as written.
+- **app** (React Native / Expo sources): the starter config of `rwa inventory --init`, screens from the router.
+- **web**: `rewrite-anything.flow.json`, one state per static route `rwa routes` finds (home only for frameworks it
+  cannot read yet).
+- **agents**: the files of the agents already in the project (`CLAUDE.md`/`.claude`, `.cursor`, `AGENTS.md`,
+  `.github/copilot-instructions.md`); when there are none, `AGENTS.md`, which most agents read. `--agent` overrides.
+  The matched pack is copied in when this install has it.
+
+It is idempotent and never overwrites your edits: the config carries a hash of its own content under `_generated`;
+a later run refreshes the file only while the hash still matches, and keeps it as soon as you change anything
+(`--force` replaces it). `--dry-run` shows what would be written; `--json` prints the guesses and actions. It runs
+nothing: the start command is only written, never started, until you run a proof.
+
 ## The report (`--json`)
 
 Schema: [`src/core/schema/detect.v0.json`](../src/core/schema/detect.v0.json) (`rewrite-anything/detect@0`). Within v0

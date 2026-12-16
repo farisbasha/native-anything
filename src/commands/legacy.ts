@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { agentsCommand, initCommand } from '../agents/cmd.js';
+import { agentsCommand, initAutoCommand, initCommand } from '../agents/cmd.js';
 import { VERSION } from '../cli-help.js';
 import type { Values } from '../cli-options.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from '../core/assess/render.js';
@@ -119,7 +119,7 @@ async function cmdInventory(values: Values, rest: string[]): Promise<number> {
   fs.writeFileSync(path.join(out, 'inventory.json'), `${JSON.stringify(inv, null, 2)}\n`);
   fs.writeFileSync(path.join(out, 'inventory.md'), renderMarkdown(inv));
   if (values.init) {
-    const f = path.join(process.cwd(), 'nativeany.config.json');
+    const f = path.join(process.cwd(), 'rewrite-anything.config.json');
     if (fs.existsSync(f)) info(c.yellow(`kept existing ${f}`));
     else {
       fs.writeFileSync(f, `${JSON.stringify(starterConfig(inv, dir, process.cwd()), null, 2)}\n`);
@@ -352,7 +352,18 @@ async function cmdBadge(values: Values, rest: string[]): Promise<number> {
   return badgeCommand(rest, { out: values.out, name: values.name, label: values.label });
 }
 
-async function cmdInit(values: Values, _rest: string[]): Promise<number> {
+async function cmdInit(values: Values, rest: string[]): Promise<number> {
+  if (values.auto)
+    return initAutoCommand({
+      dir: values.dir,
+      stack: rest[0],
+      to: values.to,
+      agent: values.agent,
+      cli: values.cli,
+      dryRun: values['dry-run'],
+      force: values.force,
+      json: values.json,
+    });
   return initCommand({
     dir: values.dir,
     agent: values.agent,

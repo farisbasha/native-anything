@@ -36,6 +36,7 @@
     "artifact": "string",
     "attempt": "string",
     "attest": "boolean",
+    "auto": "boolean",
     "base": "string",
     "bench": "string",
     "board-url": "string",
@@ -121,7 +122,7 @@
     "workflow": "string"
   },
   "usage": [
-    "rwa detect [dir] [--json] [--detector <command>]",
+    "rwa detect [dir] [--json] [--to <target>] [--detector <command>]",
     "rwa assess [dir] [--json|--md] [--svg <file>]",
     "rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]",
     "rwa doctor [--device <name|udid>]",
@@ -167,6 +168,7 @@
     "rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]",
     "rwa web capture <url|dir> --flow <f>",
     "rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]",
+    "rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]",
     "rwa agents sync [--check]",
     "rwa mcp",
     "rwa shutdown"

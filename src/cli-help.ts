@@ -6,14 +6,15 @@ export const VERSION: string = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
 ).version;
 
-export const HELP = `rewrite-anything ${VERSION} (alias: rwa, nativeany): rewrite an app with any agent, then prove it still works the same.
+export const HELP = `rewrite-anything ${VERSION} (alias: rwa): rewrite an app with any agent, then prove it still works the same.
 App mode (iOS, Android, web), API mode, upgrade checks and ParityBench (pre-release).
 
 Usage
-  rwa detect [dir] [--json] [--detector <command>]
+  rwa detect [dir] [--json] [--to <target>] [--detector <command>]
                                           every project in a folder: language, framework, kind (mobile/web/backend/
                                           library), build/run/test commands, ports, database, auth, with evidence;
-                                          monorepos (workspaces, turbo/nx, compose) included. Reads files only
+                                          monorepos (workspaces, turbo/nx, compose) included; then the plan: targets,
+                                          packs and their status, mode (app/api/web), exact next commands. Reads files only
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
@@ -22,7 +23,7 @@ Usage
   rwa doctor [--device <name|udid>]       check Xcode, simulator, Maestro, ffmpeg
              [--platform android]               Android: adb and a connected device
   rwa inventory [dir] [--out <dir>]       routes, deep links, native modules, port order
-                      [--init]                  also write a starter nativeany.config.json
+                      [--init]                  also write a starter rewrite-anything.config.json
   rwa capture [screen...] [--build]       capture the original app's screens (references)
                     [--refresh]                 recapture even if today's reference exists
   rwa parity <screen...|--all>            build + capture the native screen, diff it
@@ -111,13 +112,17 @@ ${BENCH_HELP}
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project
                                           (never overwrites your files: marked sections, merged JSON)
+  rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
+                                          zero setup: detect the stack, write rewrite-anything.config.json for it (api:
+                                          start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
+                                          the agent files; prints every guess with its confidence; keeps your edits
   rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
   rwa mcp                                 MCP server on stdio: assess, inventory, parity_app, parity_api, report_summary,
                                           pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
 Options
-  --config <file>   path to nativeany.config.json (default: search upwards)
+  --config <file>   path to rewrite-anything.config.json (default: search upwards)
   --json            machine-readable output where supported
   -q, --quiet       less progress output
   -h, --help        this help
