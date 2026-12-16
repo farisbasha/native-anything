@@ -118,6 +118,23 @@ describe('stack playbooks', () => {
           const p = m[1].replace(/\.$/, '');
           assert.ok(fs.existsSync(path.join(repo, p)), `${p} is cited but does not exist`);
         }
+        // a quoted example must really be in the file it names (the same rule G1 applies to discovery.json)
+        const quoted = [
+          ...[...t.matchAll(/quote `([^`]+)` \(((?:examples|packs|test\/fixtures)\/[^)\s]+)\)/g)].map((m) => [
+            m[2],
+            m[1],
+          ]),
+          ...[
+            ...t.matchAll(
+              /"file": "((?:examples|packs|test\/fixtures)\/[^"]+)", "quote": "((?:[^"\\]|\\.)*)"/g,
+            ),
+          ].map((m) => [m[1], m[2].replace(/\\"/g, '"')]),
+        ];
+        for (const [p, q] of quoted) {
+          const abs = path.join(repo, p);
+          assert.ok(fs.existsSync(abs) && fs.statSync(abs).isFile(), `${p} is quoted but is not a file`);
+          assert.ok(fs.readFileSync(abs, 'utf8').includes(q), `quote not in ${p}: ${q}`);
+        }
         if (f === 'DISCOVER.md') {
           const areas = new Set(rs.map((r) => r.id.split('.')[0]));
           for (const need of ['run', 'auth'])
