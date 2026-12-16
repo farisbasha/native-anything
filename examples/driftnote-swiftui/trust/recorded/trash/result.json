@@ -2,7 +2,7 @@
   "screen": "trash",
   "route": "/trash",
   "iteration": 1,
-  "at": "2026-12-16T13:16:07.133Z",
+  "at": "2026-12-16T17:51:17.026Z",
   "status": "pass",
   "reasons": [],
   "pixel": {
@@ -35,11 +35,11 @@
   },
   "offsets": [],
   "timings": {
-    "build": 782,
-    "reference": 108,
-    "capture": 11908,
-    "pixel": 1844,
-    "frames": 32057
+    "build": 1039,
+    "reference": 210,
+    "capture": 10348,
+    "pixel": 613,
+    "frames": 39327
   },
   "referenceDay": "2026-12-16",
   "note": "Trash with 2 notes"

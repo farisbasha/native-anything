@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driftnote: React Native to SwiftUI: proof board</title>
+<style>
+:root{--ink:#18181f;--muted:#6e7079;--bg:#f7f7f9;--card:#fff;--line:#e4e4ea;--pass:#22a05a;--close:#d69614;--fail:#dc3c3c}
+@media (prefers-color-scheme:dark){:root{--ink:#ececf1;--muted:#9a9ca6;--bg:#111114;--card:#1b1b20;--line:#2c2c33}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 20px}
+.total{display:inline-block;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--line)}.total.all{background:var(--pass);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:14px;padding:18px 20px;margin:18px 0}
+.card.s-pass{border-left-color:var(--pass)}.card.s-close,.card.s-candidate{border-left-color:var(--close)}.card.s-fail{border-left-color:var(--fail)}
+header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}h2{margin:0;font-size:20px}code{color:var(--muted)}
+.badge{margin-left:auto;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--line)}
+.s-pass .badge{background:var(--pass);color:#fff}.s-close .badge,.s-candidate .badge{background:var(--close);color:#fff}.s-fail .badge{background:var(--fail);color:#fff}
+.note{color:var(--muted);margin:6px 0 0}
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+figure{margin:0;position:relative}figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.flip .before{position:absolute;top:0;left:0;opacity:0;transition:opacity .2s}.flip:hover .before{opacity:1}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.nums dt{font-size:12px;color:var(--muted)}.nums dd{margin:0}.nums small{color:var(--muted)}
+.spark{display:block;margin-top:4px}.spark .line{fill:none;stroke:var(--muted);stroke-width:1.5}.spark .thr{stroke:var(--pass);stroke-dasharray:3 3}
+.spark .s-pass{fill:var(--pass)}.spark .s-close,.spark .s-candidate{fill:var(--close)}.spark .s-fail{fill:var(--fail)}
+.reasons{color:var(--muted);font-size:13px;margin:10px 0 0;padding-left:18px}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+@media (max-width:720px){.trip{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Driftnote: React Native to SwiftUI</h1>
+<p class="sub"><span class="total">6/7 screens match</span>
+&nbsp; iOS simulator, light mode, status bar and home indicator masked. Generated 2026-12-16 17:51 UTC.</p>
+<section class="card s-close">
+<header><h2>notes</h2><code>/(tabs)</code><span class="badge">Close</span></header>
+<p class="note">Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)</p>
+<div class="trip">
+<figure><img src="img/notes-original.png" alt="notes: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/notes-native.png" alt="notes: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/notes-diff.png" alt="notes: differences in red, latest iteration" loading="lazy"><img class="before" src="img/notes-first-diff.png" alt="notes: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.9%</b> <small>(pass &ge; 98.5%, first run 99.9%)</small></dd></div>
+<div><dt>Elements</dt><dd>17/17 elements pass (17 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>0 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.93% / 99.99%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,4.4" class="line"/><circle cx="110.0" cy="4.4" r="3" class="s-close"><title>#1: 99.9% (close)</title></circle></svg></dd></div>
+</dl>
+<ul class="reasons"><li>flat surface in the wrong colour: 175 px² of background or card fill differ from the original by more than the flat-colour tolerance</li></ul>
+</section>
+<section class="card s-pass">
+<header><h2>search</h2><code>/search</code><span class="badge">Match</span></header>
+<p class="note">Search tab, empty query, two recent searches</p>
+<div class="trip">
+<figure><img src="img/search-original.png" alt="search: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/search-native.png" alt="search: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/search-diff.png" alt="search: differences in red, latest iteration" loading="lazy"><img class="before" src="img/search-first-diff.png" alt="search: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.79%</b> <small>(pass &ge; 98.5%, first run 99.79%)</small></dd></div>
+<div><dt>Elements</dt><dd>19/19 elements pass (19 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>0 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.84% / 99.99%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,4.8" class="line"/><circle cx="110.0" cy="4.8" r="3" class="s-pass"><title>#1: 99.79% (pass)</title></circle></svg></dd></div>
+</dl>
+
+</section>
+<section class="card s-pass">
+<header><h2>sync</h2><code>/sync</code><span class="badge">Match</span></header>
+<p class="note">Sync tab with 2 pending notes</p>
+<div class="trip">
+<figure><img src="img/sync-original.png" alt="sync: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/sync-native.png" alt="sync: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/sync-diff.png" alt="sync: differences in red, latest iteration" loading="lazy"><img class="before" src="img/sync-first-diff.png" alt="sync: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.96%</b> <small>(pass &ge; 98.5%, first run 99.96%)</small></dd></div>
+<div><dt>Elements</dt><dd>16/16 elements pass (16 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>0 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.97% / 99.99%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,4.1" class="line"/><circle cx="110.0" cy="4.1" r="3" class="s-pass"><title>#1: 99.96% (pass)</title></circle></svg></dd></div>
+</dl>
+
+</section>
+<section class="card s-pass">
+<header><h2>settings</h2><code>/settings</code><span class="badge">Match</span></header>
+<p class="note">Settings tab (first viewport)</p>
+<div class="trip">
+<figure><img src="img/settings-original.png" alt="settings: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/settings-native.png" alt="settings: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/settings-diff.png" alt="settings: differences in red, latest iteration" loading="lazy"><img class="before" src="img/settings-first-diff.png" alt="settings: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.98%</b> <small>(pass &ge; 98.5%, first run 99.98%)</small></dd></div>
+<div><dt>Elements</dt><dd>30/30 elements pass (30 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>0 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.99% / 100%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,4.1" class="line"/><circle cx="110.0" cy="4.1" r="3" class="s-pass"><title>#1: 99.98% (pass)</title></circle></svg></dd></div>
+</dl>
+
+</section>
+<section class="card s-pass">
+<header><h2>editor</h2><code>/editor?id=n1</code><span class="badge">Match</span></header>
+<p class="note">Editor with the pinned seeded note</p>
+<div class="trip">
+<figure><img src="img/editor-original.png" alt="editor: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/editor-native.png" alt="editor: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/editor-diff.png" alt="editor: differences in red, latest iteration" loading="lazy"><img class="before" src="img/editor-first-diff.png" alt="editor: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.18%</b> <small>(pass &ge; 98.5%, first run 99.18%)</small></dd></div>
+<div><dt>Elements</dt><dd>0/0 elements pass (0 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>0 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.27% / 99.99%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,7.0" class="line"/><circle cx="110.0" cy="7.0" r="3" class="s-pass"><title>#1: 99.18% (pass)</title></circle></svg></dd></div>
+</dl>
+
+</section>
+<section class="card s-pass">
+<header><h2>history</h2><code>/history?id=n1</code><span class="badge">Match</span></header>
+<p class="note">Version history, 3 snapshots</p>
+<div class="trip">
+<figure><img src="img/history-original.png" alt="history: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/history-native.png" alt="history: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/history-diff.png" alt="history: differences in red, latest iteration" loading="lazy"><img class="before" src="img/history-first-diff.png" alt="history: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.08%</b> <small>(pass &ge; 98.5%, first run 99.08%)</small></dd></div>
+<div><dt>Elements</dt><dd>22/22 elements pass (22 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>90 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.16% / 99.87%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,7.3" class="line"/><circle cx="110.0" cy="7.3" r="3" class="s-pass"><title>#1: 99.08% (pass)</title></circle></svg></dd></div>
+</dl>
+
+</section>
+<section class="card s-pass">
+<header><h2>trash</h2><code>/trash</code><span class="badge">Match</span></header>
+<p class="note">Trash with 2 notes</p>
+<div class="trip">
+<figure><img src="img/trash-original.png" alt="trash: original React Native screen" loading="lazy"><figcaption>React Native (original)</figcaption></figure>
+<figure><img src="img/trash-native.png" alt="trash: SwiftUI port" loading="lazy"><figcaption>SwiftUI (port)</figcaption></figure>
+<figure class="flip"><img src="img/trash-diff.png" alt="trash: differences in red, latest iteration" loading="lazy"><img class="before" src="img/trash-first-diff.png" alt="trash: differences in red, first iteration" loading="lazy"><figcaption>Diff (red = counted). Hover: iteration #1</figcaption></figure>
+</div>
+<dl class="nums">
+<div><dt>Ink match</dt><dd><b>99.44%</b> <small>(pass &ge; 98.5%, first run 99.44%)</small></dd></div>
+<div><dt>Elements</dt><dd>12/12 elements pass (12 within 2 pt, 0 by the text-box rule)</dd></div>
+<div><dt>Largest diff cluster</dt><dd>0 px&sup2; <small>(max 150)</small></dd></div>
+<div><dt>Content / raw</dt><dd>99.61% / 99.99%</dd></div>
+<div><dt>Iterations</dt><dd>1 <svg class="spark" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="ink match per iteration">
+<line x1="0" x2="220" y1="9.4" y2="9.4" class="thr"/>
+<polyline points="110.0,6.0" class="line"/><circle cx="110.0" cy="6.0" r="3" class="s-pass"><title>#1: 99.44% (pass)</title></circle></svg></dd></div>
+</dl>
+
+</section>
+<footer>
+<p><b>Pass</b> = ink match &ge; 98.5% (pixels that are not a flat surface colour: #F8FAFC, #FFFFFF, #E2E8F0),
+no solid diff cluster over 150 px&sup2;, and every labelled React Native element found in the SwiftUI accessibility tree within 2 pt.
+<b>Close</b> = ink &ge; 96.5%. Raw % is shown for reference only (a white background inflates it).</p>
+<p>Made with <a href="https://github.com/farisbasha/rewrite-anything">rewrite-anything</a>.</p>
+</footer></main></body></html>

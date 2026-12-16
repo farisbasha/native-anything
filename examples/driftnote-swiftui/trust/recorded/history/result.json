@@ -2,7 +2,7 @@
   "screen": "history",
   "route": "/history?id=n1",
   "iteration": 1,
-  "at": "2026-12-16T13:15:20.403Z",
+  "at": "2026-12-16T17:50:25.470Z",
   "status": "pass",
   "reasons": [],
   "pixel": {
@@ -272,11 +272,11 @@
     }
   ],
   "timings": {
-    "build": 807,
-    "reference": 93,
-    "capture": 8126,
-    "pixel": 886,
-    "frames": 34835
+    "build": 1894,
+    "reference": 174,
+    "capture": 6222,
+    "pixel": 674,
+    "frames": 24114
   },
   "referenceDay": "2026-12-16",
   "note": "Version history, 3 snapshots"

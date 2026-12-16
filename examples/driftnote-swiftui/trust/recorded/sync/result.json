@@ -2,19 +2,19 @@
   "screen": "sync",
   "route": "/sync",
   "iteration": 1,
-  "at": "2026-12-16T13:13:01.922Z",
+  "at": "2026-12-16T17:48:20.535Z",
   "status": "pass",
   "reasons": [],
   "pixel": {
     "width": 1179,
     "height": 2556,
-    "rawMatch": 99.98,
+    "rawMatch": 99.99,
     "maskedMatch": 99.99,
-    "contentMatch": 99.95,
-    "inkMatch": 99.95,
-    "diffPx": 260,
-    "contentPx": 566488,
-    "inkPx": 549984,
+    "contentMatch": 99.97,
+    "inkMatch": 99.96,
+    "diffPx": 197,
+    "contentPx": 566344,
+    "inkPx": 549839,
     "flats": [
       "#F8FAFC",
       "#FFFFFF",
@@ -35,11 +35,11 @@
   },
   "offsets": [],
   "timings": {
-    "build": 2790,
-    "reference": 401,
-    "capture": 8292,
-    "pixel": 657,
-    "frames": 33122
+    "build": 1167,
+    "reference": 361,
+    "capture": 11342,
+    "pixel": 1081,
+    "frames": 34783
   },
   "referenceDay": "2026-12-16",
   "note": "Sync tab with 2 pending notes"

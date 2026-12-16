@@ -2,7 +2,7 @@
   "screen": "editor",
   "route": "/editor?id=n1",
   "iteration": 1,
-  "at": "2026-12-16T13:14:35.646Z",
+  "at": "2026-12-16T17:49:52.356Z",
   "status": "pass",
   "reasons": [],
   "pixel": {
@@ -35,11 +35,11 @@
   },
   "offsets": [],
   "timings": {
-    "build": 778,
-    "reference": 97,
-    "capture": 7287,
-    "pixel": 616,
-    "frames": 29976
+    "build": 1819,
+    "reference": 261,
+    "capture": 7345,
+    "pixel": 1076,
+    "frames": 33820
   },
   "referenceDay": "2026-12-16",
   "note": "Editor with the pinned seeded note"
