@@ -21,7 +21,7 @@ Board: [report.html](results/laravel-vs-express/report.html). Agent file: [findi
 The first run had 2 high, 51 medium and 13 low findings. The report named each cause, the port was fixed, and it was
 rerun: validation messages (a failed `required` stops the other rules for that field), the 405 wording, `timestamptz`
 leaking `+00` into every date, then a tie-break for same-second ordering. The change log of decisions is
-[express/MAPPING.md](express/MAPPING.md).
+[port/MAPPING.md](port/MAPPING.md).
 
 ## Residuals, honestly
 
@@ -45,16 +45,16 @@ article delete without an owner check). [results/planted-bugs](results/planted-b
 
 ## Reproduce
 
+From the repository root, with Docker (the Laravel app and the spec collection are cloned at their pinned commits):
+
 ```bash
-export RIG_DIR=$PWD SPEC_DIR=$PWD/spec
-git clone --depth 1 https://github.com/realworld-apps/realworld $SPEC_DIR   # read at run time, not vendored
-rig/rig.sh up
-npx rewrite-anything parity api --config laravel-vs-express.api.json
-rig/rig.sh down && rig/rig.sh clean-images
+npm ci && npm run build
+scripts/api-proof/run.sh examples/api-laravel-express out
 ```
 
-The Laravel source is cloned at the pinned commit and patched by `rig/rig.sh up` ([patch notes](laravel-patches/README.md)).
-A full run takes about 25 minutes (one reset per write endpoint and role).
+The Laravel source is patched by `rig/rig.sh fetch` ([patch notes](laravel-patches/README.md)). The contract is in
+[docs/api-proofs.md](../../docs/api-proofs.md). A full run takes about 25 minutes (one reset per write endpoint and role).
+MySQL variant: `rig/rig.sh up-mysql`, then the `laravel-mysql-vs-express.api.json` config.
 
 ## Planted defects: result
 

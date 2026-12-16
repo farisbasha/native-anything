@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=global|errors|resources
 level: should
 check: review
-evidence: examples/api-laravel-express/express/src/app.ts
+evidence: examples/api-laravel-express/port/src/app.ts
 ---
 # Exception handler and API resources
 
@@ -20,6 +20,6 @@ evidence: examples/api-laravel-express/express/src/app.ts
 | errors.10 | `Carbon` in `toArray` | A formatter used by every resource | One place to match the format. |
 | errors.11 | Pretty-printed JSON in error bodies | Compact JSON | The comparator parses JSON; whitespace is not behaviour. |
 
-Evidence: [error middleware](../../../examples/api-laravel-express/express/src/app.ts),
-[resources](../../../examples/api-laravel-express/express/src/resources.ts),
+Evidence: [error middleware](../../../examples/api-laravel-express/port/src/app.ts),
+[resources](../../../examples/api-laravel-express/port/src/resources.ts),
 [response comparison in the report](../../../examples/api-laravel-express/results/laravel-vs-express/findings.json).

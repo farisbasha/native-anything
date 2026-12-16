@@ -44,7 +44,7 @@ bodies from the original's answers (routing-and-middleware.md).
 - check: review
 
 Eloquent serializes dates as `2026-12-16T10:00:00.000000Z` and leaves out `$hidden` attributes
-(examples/api-laravel-express/express/MAPPING.md, D4).
+(examples/api-laravel-express/port/MAPPING.md, D4).
 
 ## keep.06 Keep the paginator's keys
 - level: should

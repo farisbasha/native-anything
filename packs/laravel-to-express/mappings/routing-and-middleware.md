@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=global|routing
 level: should
 check: review
-evidence: examples/api-laravel-express/express/src/app.ts
+evidence: examples/api-laravel-express/port/src/app.ts
 ---
 # Routing and middleware
 
@@ -22,6 +22,6 @@ in the order Laravel runs it, because the order decides which error a client see
 | routing.09 | Known URL, wrong method | 405 + `Allow`, message `The X method is not supported for this route. Supported methods: GET, HEAD.` | List `HEAD` after `GET`. Build the list from the same table that registers the routes. |
 | routing.10 | Case-sensitive paths | `app.set('case sensitive routing', true)` | Express is case-insensitive by default, Laravel is not. |
 
-Evidence: [routes and middleware in the example port](../../../examples/api-laravel-express/express/src/app.ts),
-[body cleaning](../../../examples/api-laravel-express/express/src/http/input.ts),
-[route registry](../../../examples/api-laravel-express/express/src/routes/registry.ts).
+Evidence: [routes and middleware in the example port](../../../examples/api-laravel-express/port/src/app.ts),
+[body cleaning](../../../examples/api-laravel-express/port/src/http/input.ts),
+[route registry](../../../examples/api-laravel-express/port/src/routes/registry.ts).

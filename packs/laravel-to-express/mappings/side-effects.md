@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=effects|mail|jobs
 level: should
 check: review
-evidence: examples/api-laravel-express/express/src/events.ts
+evidence: examples/api-laravel-express/port/src/events.ts
 ---
 # Events, mail, queues and webhooks
 
@@ -22,6 +22,6 @@ Side effects are where a quiet rewrite breaks: the HTTP response is identical an
 How to point the new service at the sinks: set `MAIL_HOST`, `MAIL_PORT` and the webhook URL from
 `RWA_SMTP_HOST`, `RWA_SMTP_PORT` and `RWA_HTTP_SINK_URL` in the reset command of both sides.
 
-Evidence: [events](../../../examples/api-laravel-express/express/src/events.ts),
+Evidence: [events](../../../examples/api-laravel-express/port/src/events.ts),
 [the original's fixture patch](../../../examples/api-laravel-express/laravel-patches/README.md),
 [planted defects the sinks caught](../../../examples/api-laravel-express/results/planted-bugs/findings.json).

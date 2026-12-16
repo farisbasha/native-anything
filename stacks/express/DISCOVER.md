@@ -40,7 +40,7 @@ Don't: write `"sample": "1"` without checking the seed has a row 1.
 - check: G1
 
 Search `authorization`, `jwt.verify`, `passport.authenticate`, `express-session`. Record kind, header and login route.
-Do: quote `const header = req.header('authorization') ?? '';` (examples/api-laravel-express/express/src/http/auth.ts), set `kind: "jwt-bearer"`, `header: "Authorization"` (scheme `Token`).
+Do: quote `const header = req.header('authorization') ?? '';` (examples/api-laravel-express/port/src/http/auth.ts), set `kind: "jwt-bearer"`, `header: "Authorization"` (scheme `Token`).
 Don't: mark a route `auth: true` by its name; only when the middleware is in its chain.
 
 ## seed.01 Find the reset and the seed the project already uses

@@ -15,7 +15,7 @@ containers (the original, the port), their databases, and `rwa parity api`.
 | git | the rig clones the original at its pinned commit |
 | curl | the rig waits for each side to answer |
 | Docker (a running daemon) | both sides and their databases run in containers; no Docker, no local run |
-| bash | the proof scripts start with `#!/bin/bash`; the Express proof rigs and everything `rwa new proof` writes work with the stock macOS bash 3.2. The other rigs (`api-flask-to-fastapi`, `api-spring-to-nestjs`, `api-realworld`, `api-laravel-express`) still use bash 4 arrays: on a Mac run them on Linux or put a newer bash first in `PATH` and start them with `bash scripts/api-proof/run.sh ...` |
+| bash | the proof scripts start with `#!/bin/bash`; the Express proof rigs and everything `rwa new proof` writes work with the stock macOS bash 3.2. The other rigs (`api-flask-to-fastapi`, `api-spring-to-nestjs`, `api-realworld`) still use bash 4 arrays: on a Mac run them on Linux or put a newer bash first in `PATH` and start them with `bash scripts/api-proof/run.sh ...` |
 
 A Linux box with Docker is the easiest place. You do not need a macOS runner, a device or any secret.
 

@@ -1,16 +1,17 @@
 # Laravel RealWorld (f1amy, MIT) + rewrite-anything side-effect fixture patch, served by the PHP built-in server.
+# Build context: $RIG_DIR/ctx-old (assembled by rig.sh build-old: laravel/ is the patched checkout).
 FROM mirror.gcr.io/library/php:8.1-cli
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev unzip git \
  && docker-php-ext-install pdo_pgsql pdo_mysql \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=mirror.gcr.io/library/composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
-COPY src/laravel/composer.json src/laravel/composer.lock ./
+COPY laravel/composer.json laravel/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
-COPY src/laravel/ ./
+COPY laravel/ ./
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
  && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
  && chmod -R a+rwX storage bootstrap/cache
-COPY rig/laravel-entrypoint.sh /usr/local/bin/laravel-entrypoint.sh
+COPY laravel-entrypoint.sh /usr/local/bin/laravel-entrypoint.sh
 ENV PHP_CLI_SERVER_WORKERS=4
 CMD ["/usr/local/bin/laravel-entrypoint.sh"]

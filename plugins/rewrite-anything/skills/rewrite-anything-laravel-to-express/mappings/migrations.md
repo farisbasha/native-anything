@@ -2,7 +2,7 @@
 when: phase=scaffold|port|fix, mode=api, area=data|schema
 level: should
 check: review
-evidence: examples/api-laravel-express/express/migrations/20260101000000_create_tables.ts
+evidence: examples/api-laravel-express/port/migrations/20260101000000_create_tables.ts
 ---
 # Migrations, data and the database diff
 
@@ -16,5 +16,5 @@ evidence: examples/api-laravel-express/express/migrations/20260101000000_create_
 | schema.06 | Soft-deleted rows | Map a `deleted` column so retention differences are reported | A DELETE answered 200 on both sides can still leave a row on one side. |
 
 Evidence: [DB mapping in the config](../../../examples/api-laravel-express/laravel-vs-express.api.json),
-[migration](../../../examples/api-laravel-express/express/migrations/20260101000000_create_tables.ts),
+[migration](../../../examples/api-laravel-express/port/migrations/20260101000000_create_tables.ts),
 [rig reset](../../../examples/api-laravel-express/rig/rig.sh).

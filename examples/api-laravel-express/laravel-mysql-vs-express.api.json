@@ -7,7 +7,7 @@
   "old": {
     "name": "laravel-mysql",
     "baseUrl": "http://127.0.0.1:18101",
-    "reset": "${RIG_DIR}/rig/rig.sh reset laravel-mysql >/dev/null",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset laravel-mysql >/dev/null",
     "ready": {
       "path": "/api/tags",
       "timeoutMs": 90000
@@ -16,7 +16,7 @@
   "new": {
     "name": "express",
     "baseUrl": "http://127.0.0.1:18102",
-    "reset": "${RIG_DIR}/rig/rig.sh reset express >/dev/null",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
     "ready": {
       "path": "/api/tags",
       "timeoutMs": 90000
@@ -25,7 +25,7 @@
   "corpus": [
     {
       "kind": "bruno",
-      "path": "${SPEC_DIR}/specs/api/bruno"
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
     },
     {
       "kind": "requests",
@@ -255,7 +255,7 @@
     "new": {
       "connection": {
         "kind": "command",
-        "command": "${RIG_DIR}/rig/sqlq-pg.sh express"
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh express"
       },
       "tables": {
         "users": "select username,email,bio,image,password from users",

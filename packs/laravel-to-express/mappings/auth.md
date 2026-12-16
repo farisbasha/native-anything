@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=auth
 level: should
 check: review
-evidence: examples/api-laravel-express/express/src/jwt.ts
+evidence: examples/api-laravel-express/port/src/jwt.ts
 ---
 # Auth: guards, tokens and policies
 
@@ -16,6 +16,6 @@ evidence: examples/api-laravel-express/express/src/jwt.ts
 | auth.06 | `Gate`/`Policy` + `authorize()` | An explicit check after the lookup, 403 `{"message": "This action is unauthorized."}` | Order: validation, lookup, policy. |
 | auth.07 | Token claims and `iat` | Copy the claims the validator reads (`sub`, `exp`) | The sample generator wrote `iat` equal to `exp` by mutating a date object. Nothing reads it; do not port the bug. |
 
-Evidence: [token code](../../../examples/api-laravel-express/express/src/jwt.ts),
-[guard](../../../examples/api-laravel-express/express/src/http/auth.ts),
+Evidence: [token code](../../../examples/api-laravel-express/port/src/jwt.ts),
+[guard](../../../examples/api-laravel-express/port/src/http/auth.ts),
 [access matrix in the parity report](../../../examples/api-laravel-express/results/laravel-vs-express/report.html).
