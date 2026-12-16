@@ -1,36 +1,84 @@
 name: Label
 
-# pull_request_target on purpose: fork pull requests get a read-only token under pull_request.
-# Safe because this job checks out the BASE branch only and reads the changed file NAMES from the API.
-# It must never check out or run pull request code.
+# Labels pull requests by path and new issues for triage (scripts/label-pr.mjs, map in .github/labeler.yml).
+# Pull requests: GitHub's recommended split. label-record.yml (`pull_request`, no token) records the pull request number;
+# this workflow starts on `workflow_run` when it finishes, so it always runs the DEFAULT branch's code. The recorded number is
+# untrusted data: scripts/pr-run.mjs checks it against the run's head commit through the API, and the changed file NAMES
+# come from the API too. Nothing here checks out or runs pull request code.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: ['Label (record)']
+    types: [completed]
   issues:
     types: [opened]
 
-permissions:
-  contents: read
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
-  label:
+  pr:
+    # Reads the recorder's artifact and checks it; no write permission here.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      ok: ${{ steps.pr.outputs.ok }}
+      number: ${{ steps.pr.outputs.number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        # no `ref:`: for pull_request_target this is the base branch
+        with:
+          persist-credentials: false
+      - name: Read and check the recorded pull request number
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name pr --dir "$RUNNER_TEMP/pr" || echo "no artifact"
+          node scripts/pr-run.mjs pr "$RUNNER_TEMP/pr" >> "$GITHUB_OUTPUT"
+
+  label:
+    needs: pr
+    if: needs.pr.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Label a pull request by path
-        if: github.event_name == 'pull_request_target'
         run: node scripts/label-pr.mjs "$NUMBER"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
+          NUMBER: ${{ needs.pr.outputs.number }}
+
+  issue:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Label a new issue for triage
-        if: github.event_name == 'issues'
         run: node scripts/label-pr.mjs --issue "$NUMBER"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -3,82 +3,122 @@ name: PR evidence
 # One sticky comment on pull requests that touch the proof: packs and their computed status, waivers added or removed,
 # thresholds loosened, committed verdicts that flipped, the judge self-test table. It informs reviewers; it never fails.
 #
-# pull_request_target so the comment also works on fork PRs. The trust rule: the code that runs is the BASE branch
-# (built here); the pull request's tree is checked out into head/ and only READ as data (JSON, YAML, hashes). No script,
-# package or test from head/ is ever executed, and no `npm install` runs there.
+# GitHub's recommended split, so it also works on fork pull requests: pr-evidence-record.yml (`pull_request`, no token, same
+# path filter) records the pull request number; this workflow starts on `workflow_run` when it finishes and runs the DEFAULT
+# branch's code only. The recorded number is untrusted: scripts/pr-run.mjs checks it against the run's head commit. The trust
+# rule: the evidence is computed HERE by the default branch's `rwa ci evidence` in a job with a read-only token; the pull
+# request's tree (the recorded head commit) is checked out into head/ and only READ as data (JSON, YAML, hashes). No script,
+# package or test from head/ is ever executed, and no `npm install` runs there. Only the comment job can write, and it checks
+# out nothing.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-    paths:
-      - 'packs/**'
-      - 'examples/**'
-      - 'docs/trust/**'
-      - 'src/core/scoring.ts'
-      - 'src/core/waivers/**'
-      - 'src/modes/app/comparators/**'
-      - 'src/modes/app/selftest/**'
-      - 'src/modes/api/compare/**'
-      - 'src/modes/api/findings.ts'
+  workflow_run:
+    workflows: ['PR evidence (record)']
+    types: [completed]
 
 permissions: {}
 
 concurrency:
-  group: pr-evidence-${{ github.event.pull_request.number }}
+  group: pr-evidence-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   evidence:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
-      pull-requests: write
+      pull-requests: read
+    outputs:
+      ok: ${{ steps.pr.outputs.ok }}
+      number: ${{ steps.pr.outputs.number }}
+      empty: ${{ steps.ev.outputs.empty }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: base
           persist-credentials: false
+      - name: Read and check the recorded pull request number
+        id: pr
+        working-directory: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name pr --dir "$RUNNER_TEMP/pr" || echo "no artifact"
+          node scripts/pr-run.mjs pr "$RUNNER_TEMP/pr" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.pr.outputs.ok == 'true'
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.sha }}
+          repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          ref: ${{ steps.pr.outputs.head }}
           path: head
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.pr.outputs.ok == 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: base/package-lock.json
-      - name: Build rwa from the base branch
+      - name: Build rwa from the default branch
+        if: steps.pr.outputs.ok == 'true'
         working-directory: base
         run: npm ci --ignore-scripts && npm run build
       - name: Fetch the proof ledger
+        if: steps.pr.outputs.ok == 'true'
         working-directory: base
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           node dist/src/cli.js ledger pull || echo "no ledger yet"
+          git config --local --unset-all http.https://github.com/.extraheader
       - name: Compute the evidence (reads head/ as data)
         id: ev
+        if: steps.pr.outputs.ok == 'true'
         working-directory: base
         run: |
-          node dist/src/cli.js ci evidence --base . --head ../head --out "$RUNNER_TEMP/evidence.md" --json > "$RUNNER_TEMP/evidence.json"
-          echo "empty=$(node -p "JSON.parse(require('fs').readFileSync('$RUNNER_TEMP/evidence.json','utf8')).empty")" >> "$GITHUB_OUTPUT"
-          cat "$RUNNER_TEMP/evidence.md" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/ev"
+          node dist/src/cli.js ci evidence --base . --head ../head --out "$RUNNER_TEMP/ev/evidence.md" --json > "$RUNNER_TEMP/ev/evidence.json"
+          echo "empty=$(node -p "JSON.parse(require('fs').readFileSync('$RUNNER_TEMP/ev/evidence.json','utf8')).empty === true")" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/ev/evidence.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.pr.outputs.ok == 'true'
+        with:
+          name: evidence
+          path: ${{ runner.temp }}/ev/evidence.md
+          retention-days: 3
+
+  comment:
+    # The only job that can write: it reads the evidence this workflow computed and checks out nothing.
+    needs: evidence
+    if: needs.evidence.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: evidence
+          path: ${{ runner.temp }}/ev
       - name: Sticky comment (updated in place; removed when there is nothing to say)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          EMPTY: ${{ steps.ev.outputs.empty }}
+          PR: ${{ needs.evidence.outputs.number }}
+          EMPTY: ${{ needs.evidence.outputs.empty }}
         run: |
           MARK='<!-- rewrite-anything-evidence -->'
-          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -n1)"
+          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARK\"))) | .id" | head -n1)"
           if [ "$EMPTY" = true ]; then
             [ -z "$id" ] || gh api -X DELETE "repos/$REPO/issues/comments/$id" > /dev/null
           elif [ -n "$id" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/evidence.md" > /dev/null
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/ev/evidence.md" > /dev/null
           else
-            gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/evidence.md" > /dev/null
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/ev/evidence.md" > /dev/null
           fi

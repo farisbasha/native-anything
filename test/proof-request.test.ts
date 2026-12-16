@@ -64,7 +64,7 @@ test('only api-* folders under examples/ count, once each, sorted', () => {
 
 test('the workflow runs no pull request code and the label exists', () => {
   const wf = fs.readFileSync(path.join(root, '.github/workflows/proof-request.yml'), 'utf8');
-  assert.match(wf, /pull_request_target/);
+  assert.match(wf, /workflow_run:\s*\n\s*workflows: \['Proof request \(record\)'\]/);
   assert.doesNotMatch(
     wf,
     /ref:\s*\$\{\{\s*github\.event\.pull_request\.head/,

@@ -138,7 +138,8 @@ A `run-proof` label on a pull request runs the same workflow as a preview for th
   pull request's commit after reading it. Only that path writes the ledger.
 - **A contributor, for a preview:** open the pull request, a maintainer reads it and adds the label `run-proof`. The workflow
   [proof-request.yml](../.github/workflows/proof-request.yml) runs for every `packs/*/examples/*/` web folder the pull request touches
-  and every `examples/api-*/` API folder, pinned to the commit as it was when the label was added. When the folder already exists on
+  and every `examples/api-*/` API folder, pinned to the commit as it was when the label was added (only a label added by someone with
+  write, maintain or admin access counts; see [the recorder split](ci.md#pull-request-workflows-the-recorder-split)). When the folder already exists on
   the base commit, the BASE supplies the flow, scripts and pins and only the port comes from the pull request; a folder that is new in
   the pull request is judged by its own scripts (a preview: the maintainer must have read them first). The result is a comment on the
   pull request; the label is removed so new commits need a new look.
