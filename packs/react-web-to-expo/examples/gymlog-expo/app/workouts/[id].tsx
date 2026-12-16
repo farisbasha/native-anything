@@ -1,13 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { type Exercise, exercisesOf, formatDate, totalVolume, volume, WORKOUTS } from '../../src/data';
-import { base, bold, Button, C, card, Field, H1, H3, kg, muted, Page, T } from '../../src/ui';
+import { bold, Button, C, card, Field, H1, H3, kg, muted, Page, T } from '../../src/ui';
 
 // Port of src/pages/WorkoutDetailPage.tsx + components/ExerciseCard.tsx + ExerciseForm.tsx.
 // In the original the card's two buttons are squeezed by flex-shrink (min-content): "✓ Done" wraps onto two lines, so the
-// action column is 111 dp wide (66 + 6 + 39) and the text column gets the rest (197 dp). React Native has no min-content
-// minimum, so the widths are set.
+// action column is 111 to 115 dp wide (66 to 70 + 6 + 39) and the text column gets the rest (194 to 198 dp). React Native has no
+// min-content minimum, so the widths are set: 70, the width of the card whose name wraps.
 function ExerciseCard({ e }: { e: Exercise }) {
   const done = e.completed;
   return (
@@ -19,30 +19,18 @@ function ExerciseCard({ e }: { e: Exercise }) {
       ]}
     >
       <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>
-          <T style={bold}>{e.name}</T>
-          <Text
-            style={{
-              fontSize: 12,
-              lineHeight: 18,
-              color: C.muted,
-              backgroundColor: C.border,
-              paddingVertical: 1,
-              paddingHorizontal: 6,
-              borderRadius: 99,
-              overflow: 'hidden',
-            }}
-          >
-            {e.muscleGroup}
-          </Text>
-        </View>
+        {/* <strong> name, then an inline tag with 6 px side padding: one run of text that wraps as a whole (text.02, text.11) */}
+        <T>
+          <T style={bold}>{e.name}</T>{' '}
+          <T style={{ fontSize: 12, color: C.muted, backgroundColor: C.border }}>{`\u00a0\u00a0${e.muscleGroup}\u00a0\u00a0`}</T>
+        </T>
         <T style={muted}>
           {e.sets} × {e.reps} {e.weightKg > 0 ? `@ ${kg(e.weightKg)}` : '(body weight)'}
           {volume(e) > 0 ? ` · volume ${kg(volume(e))}` : ''}
         </T>
       </View>
       <View style={{ flexDirection: 'row', columnGap: 6, flexShrink: 0, alignItems: 'stretch' }}>
-        <Button label={done ? '✓ Done' : 'Mark done'} style={{ width: 66 }} />
+        <Button label={done ? '✓ Done' : 'Mark done'} style={{ width: 70 }} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Delete ${e.name}`}
