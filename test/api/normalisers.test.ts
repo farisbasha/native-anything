@@ -247,7 +247,7 @@ describe('command normalisers rewrite copies of the bodies, in batches', () => {
     assert.deepEqual(seen[0].first, {
       kind: 'json',
       value: { i: 0 },
-      side: 'new',
+      side: 'old',
       request: 'r0',
       method: 'GET',
       path: '/x',
