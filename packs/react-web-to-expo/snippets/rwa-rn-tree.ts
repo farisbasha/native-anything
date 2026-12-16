@@ -459,7 +459,7 @@ export async function walkHostTree(
       dropped?.push({
         type: String(p.node.type),
         text: (p.node.text || p.node.name).slice(0, 30),
-        reason: frame ? `empty frame ${JSON.stringify(frame)}` : 'no frame',
+        reason: frame ? `empty frame ${JSON.stringify(frame)}` : `no frame; ${describeHost(p.fiber)}`,
       });
       continue;
     }
@@ -470,6 +470,11 @@ export async function walkHostTree(
 
 /* ---------------------------------------------------------------- host access (React Native) */
 
+interface FabricUi {
+  getBoundingClientRect?: (node: unknown, includeTransform: boolean) => number[];
+  measureInWindow?: (node: unknown, cb: (x: number, y: number, w: number, h: number) => void) => void;
+}
+
 /** Reads the frame of a host fiber through its public instance: `getBoundingClientRect` (RN 0.83+) or `measureInWindow`. */
 export function hostFrameOf(fiber: Fiber): Frame | Promise<Frame | null> | null {
   const sn = fiber.stateNode as
@@ -477,6 +482,26 @@ export function hostFrameOf(fiber: Fiber): Frame | Promise<Frame | null> | null 
     | null
     | undefined;
   if (!sn) return null;
+  // Text hosts have no public instance (it is created lazily and stays null): measure the shadow node through the
+  // Fabric UIManager instead. Same window coordinates as getBoundingClientRect of a View.
+  const fabric = (globalThis as { nativeFabricUIManager?: FabricUi }).nativeFabricUIManager;
+  const shadow = (sn as { node?: unknown }).node;
+  const pubInst = (sn as { canonical?: { publicInstance?: unknown } }).canonical?.publicInstance;
+  if (!pubInst && shadow && fabric) {
+    if (typeof fabric.getBoundingClientRect === 'function') {
+      const r = fabric.getBoundingClientRect(shadow, true);
+      if (Array.isArray(r) && r.length >= 4) return { x: r[0], y: r[1], w: r[2], h: r[3] };
+    }
+    if (typeof fabric.measureInWindow === 'function') {
+      return new Promise((resolve) => {
+        const t = setTimeout(() => resolve(null), 1500);
+        fabric.measureInWindow?.(shadow, (x: number, y: number, w: number, h: number) => {
+          clearTimeout(t);
+          resolve({ x, y, w, h });
+        });
+      });
+    }
+  }
   const canonical = (sn as { canonical?: { publicInstance?: unknown } }).canonical;
   const pub = (canonical && ((canonical as { publicInstance?: unknown }).publicInstance ?? canonical)) ?? sn;
   const el = pub as {
@@ -501,6 +526,15 @@ export function hostFrameOf(fiber: Fiber): Frame | Promise<Frame | null> | null 
     });
   }
   return null;
+}
+
+/** Diagnostics: what a host fiber's instance looks like (keys only). */
+function describeHost(f: Fiber): string {
+  const sn = f.stateNode as Record<string, unknown> | null | undefined;
+  if (!sn) return 'stateNode null';
+  const keys = (o: unknown) => (o && typeof o === 'object' ? Object.getOwnPropertyNames(Object.getPrototypeOf(o) ?? {}).concat(Object.keys(o as object)).slice(0, 24).join(',') : String(o));
+  const c = sn.canonical as Record<string, unknown> | undefined;
+  return `sn[${keys(sn)}] canonical[${keys(c)}] pub[${keys(c?.publicInstance)}]`;
 }
 
 /** The host fiber behind a ref to a View. */
