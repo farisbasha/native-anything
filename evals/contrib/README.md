@@ -21,7 +21,7 @@ for a change, every file inside the task's contribution type, a `PR_BODY.md` tha
 files, `harness/contrib/` and the generated blocks in CONTRIBUTING.md and the pull request templates removed.
 
 **Isolation.** Each run gets a fresh copy (`git archive` of the commit into a temporary folder, one commit of history,
-no remote). The hidden acceptance scripts and fixtures stay in this folder, which the copy does not contain.
+no remote). The tasks, hidden acceptance scripts and fixtures stay in this folder; the copy keeps only this README.
 
 ```sh
 npm run build

@@ -64,7 +64,9 @@ export function makeCopy(task, arm, ref = 'HEAD') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rwa-contrib-eval-${task.id}-`));
   const tar = execFileSync('git', ['archive', '--format=tar', ref], { cwd: ROOT, maxBuffer: 512 * 1024 * 1024 });
   execFileSync('tar', ['-x', '-C', dir], { input: tar, maxBuffer: 256 * 1024 * 1024 });
-  fs.rmSync(path.join(dir, 'evals', 'contrib'), { recursive: true, force: true });
+  // The tasks, hidden acceptance scripts and agents stay out of the copy; the public README stays (docs link to it).
+  for (const e of fs.readdirSync(path.join(dir, 'evals', 'contrib')))
+    if (e !== 'README.md') fs.rmSync(path.join(dir, 'evals', 'contrib', e), { recursive: true, force: true });
   for (const s of task.setup ?? []) {
     const f = path.join(dir, s.file);
     const text = fs.readFileSync(f, 'utf8');
