@@ -52,8 +52,12 @@ const flow = JSON.parse(fs.readFileSync(flowFile, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
 const collector = WANT_TREE ? await startCollector(TREE_PORT) : null;
 
-const size = /(\d+)x(\d+)/.exec(adbs('shell', 'wm', 'size'))?.slice(1).map(Number);
-const density = Number(/(\d+)/.exec(adbs('shell', 'wm', 'density'))?.[1]);
+// `wm size` and `wm density` print "Physical ..." and, when overridden (the hosted emulator is sized to the test phone), "Override ...": the override wins.
+const wm = (what) => adbs('shell', 'wm', what);
+const pick = (text, re) =>
+  new RegExp(`Override ${re.source}`).exec(text) ?? new RegExp(`Physical ${re.source}`).exec(text) ?? re.exec(text);
+const size = pick(wm('size'), /size: (\d+)x(\d+)/)?.slice(1).map(Number);
+const density = Number(pick(wm('density'), /density: (\d+)/)?.[1]);
 const scale = density / 160;
 const insets = adbs('shell', 'dumpsys', 'window');
 const sb = /type=ITYPE_STATUS_BAR frame=\[0,0\]\[\d+,(\d+)\]/.exec(insets);
