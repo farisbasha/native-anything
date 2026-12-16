@@ -77,7 +77,7 @@ Status column says what actually works today.
 Maintainers only. The release is tag-driven ([.github/workflows/release.yml](../../.github/workflows/release.yml)).
 
 1. A release pull request: `node scripts/changelog.mjs release <version>` folds the `changes/` fragments into
-   `CHANGELOG.md`, and `package.json` gets the version. `npm run check:package` must pass (it also refuses install scripts
+   `CHANGELOG.md`, and `package.json` gets the version. Then run `node scripts/readme-facts.mjs --write` so the README banner names the new version (a test fails otherwise). `npm run check:package` must pass (it also refuses install scripts
    and experimental packs).
 2. Merge, then tag the merge commit: `git tag v<version> && git push origin v<version>`.
 3. The workflow checks that the tag matches `package.json`, runs lint, typecheck, tests and the package check, and runs

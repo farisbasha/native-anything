@@ -17,7 +17,7 @@
 > **Pre-release, not announced yet.** `rewrite-anything` is the new name of `native-anything`
 > (renamed 15 Dec 2026). What exists today is *app mode* for one direction, React Native / Expo to
 > SwiftUI on iOS. Everything else is alpha or experimental, marked in the roadmap below. Interfaces and the report
-> format may still change (`0.2.0-alpha`).
+> format may still change (`0.3.0-alpha.2`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
@@ -122,7 +122,7 @@ plugin from this repo's marketplace.
 What is proven: `npm run smoke:mcp` (in CI) runs the real server and calls every tool on fixtures, and Claude Code
 was run live against it. Codex, Cursor and Copilot files are written to their documented formats but have **not**
 been run end to end. Per-agent snippets, the check table and how to run the checks: [docs/agents.md](docs/agents.md).
-`rwa mcp` and `rwa init` arrive with the next npm release; use a checkout until then.
+`rwa mcp` and `rwa init` ship in the npm package since 0.3.0-alpha.1.
 
 ## Trust card
 
@@ -205,6 +205,7 @@ parity board reproduced in CI.
 React Native 0.88, Expo Router, Reanimated 4). All five screens were ported to SwiftUI with the
 skill: [`examples/streakly-swiftui`](examples/streakly-swiftui).
 
+<!-- readme:streakly:start -->
 | Screen | Route | First run ink | Final ink | Elements: within 2 pt + text-box rule | Runs | Status |
 |---|---|---|---|---|---|---|
 | Settings | `/settings` | 89.25% | 98.94% | 9 + 5 of 14 | 5 | PASS |
@@ -212,6 +213,9 @@ skill: [`examples/streakly-swiftui`](examples/streakly-swiftui).
 | Edit habit | `/edit/h1` | 94.71% | 99.82% | 36 + 5 of 41 | 6 | PASS |
 | Today (3 seeded habits) | `/` | 96.43% | 98.93% | 7 + 2 of 9 | 7 | PASS |
 | Habit detail (stats, weekly chart, top of calendar) | `/habit/h1` | 99.56% | 99.67% | 33 + 8 of 41 | 5 | PASS |
+<!-- readme:streakly:end -->
+
+Source of every number in the table: [parity-report.v0.json](examples/streakly-swiftui/parity/parity-report.v0.json) and [board.json](examples/streakly-swiftui/parity/board.json) (the table is generated from `board.json` by `node scripts/readme-facts.mjs --write`).
 
 Runs include re-checks (the last run of every screen is a fresh recapture of both apps). Text-box
 rule: RN reports a stretched text box, SwiftUI the glyph box; same origin (or centre / trailing
