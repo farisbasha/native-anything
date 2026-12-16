@@ -467,7 +467,10 @@ const DIFFERENT: [NormItem, NormItem][] = [
 ];
 
 const SAMPLES: NormItem[] = [
-  { kind: 'json', value: { name: 'alice', count: 3, ok: true, none: null, list: [1, 2, 3], nested: { a: 'b' } } },
+  {
+    kind: 'json',
+    value: { name: 'alice', count: 3, ok: true, none: null, list: [1, 2, 3], nested: { a: 'b' } },
+  },
   { kind: 'json', value: [] },
   { kind: 'json', value: 'a bare string' },
   { kind: 'text', value: 'plain text body' },
@@ -486,7 +489,10 @@ async function normaliserChecks(o: ConformanceOptions, run: Run, sess: () => Ada
     );
     for (const [i, it] of items.entries())
       if (it.kind === 'text')
-        must(typeof out[i].value === 'string', `items[${i}] was text and came back as ${typeof out[i].value}`);
+        must(
+          typeof out[i].value === 'string',
+          `items[${i}] was text and came back as ${typeof out[i].value}`,
+        );
     return out.map((x) => x.value);
   };
   const again = (items: NormItem[], values: unknown[]): NormItem[] =>
@@ -503,7 +509,10 @@ async function normaliserChecks(o: ConformanceOptions, run: Run, sess: () => Ada
     },
   );
   await run('deterministic', 'the same input gives the same output (twice)', async () => {
-    must(same(await call(SAMPLES), await call(SAMPLES)), 'two calls with the same items answered differently');
+    must(
+      same(await call(SAMPLES), await call(SAMPLES)),
+      'two calls with the same items answered differently',
+    );
   });
   await run(
     'idempotent',

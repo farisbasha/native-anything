@@ -1,4 +1,4 @@
-# Writing an adapter (importer, database adapter, sink, detector)
+# Writing an adapter (importer, database adapter, sink, normaliser, detector)
 
 Adapters are how API mode reads a corpus, reads database rows and catches side effects. There are two ways to add
 one. Pick by who runs it.
@@ -90,6 +90,14 @@ port's `start` and `reset` commands). `drain` returns `events` since the last ca
 `subject`, `text` and `body`. Bind loopback only unless the config says otherwise. Optional `selftest` makes the sink
 produce one event so the kit can prove capture and "drain forgets".
 Config: `"sinks": { "commands": [{ "id": "outbox", "command": "...", "options": {} }] }`.
+
+### Normaliser (`kind: "normaliser"`, required operation `normalise`)
+
+Receives a batch of response bodies (`items: [{kind: "json" | "text", value, side, request, method, path, status}]`) and
+answers `{items: [{value}]}` in the same order. It must be deterministic and idempotent. Enable it with
+`{"normalise": {"commands": [{"id": "...", "command": "..."}]}}` in the API config. Scaffold with
+`rwa new normaliser <id>`; prove with `rwa conformance normaliser --source sample.json --golden golden.json -- <command>`.
+A working example is `examples/adapters/order-numbers`.
 
 ### Detector (`kind: "detector"`, required operation `detect`)
 

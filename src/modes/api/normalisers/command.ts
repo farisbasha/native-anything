@@ -40,7 +40,9 @@ export function checkNormaliseResult(sent: WireItem[], result: Record<string, un
   if (errs.length) throw new Error(`invalid result: ${errs[0]}`);
   const items = (result as { items: { value: unknown }[] }).items;
   if (items.length !== sent.length)
-    throw new Error(`sent ${sent.length} bodies and got ${items.length} back: it must answer every item, in order`);
+    throw new Error(
+      `sent ${sent.length} bodies and got ${items.length} back: it must answer every item, in order`,
+    );
   return items.map((it, i) => {
     if (sent[i].kind === 'text' && typeof it.value !== 'string')
       throw new Error(`items[${i}] was text and came back as ${typeof it.value}: a text body stays a string`);
@@ -64,7 +66,8 @@ export async function applyCommandNormalisers(
   const applied: AppliedNormaliser[] = [];
   for (const spec of specs) {
     const wrap = (e: unknown): never => {
-      if (e instanceof AdapterError) throw new Error(`normaliser "${spec.id}" (\`${spec.command}\`): ${e.message}`);
+      if (e instanceof AdapterError)
+        throw new Error(`normaliser "${spec.id}" (\`${spec.command}\`): ${e.message}`);
       if (e instanceof Error) throw new Error(`normaliser "${spec.id}" (\`${spec.command}\`): ${e.message}`);
       throw e;
     };

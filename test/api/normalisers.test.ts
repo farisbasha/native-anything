@@ -91,7 +91,11 @@ describe('built-in normalisers are a registry that keeps the old behaviour', () 
   });
 
   it('a rule is on by its option, by `extra`, or by its default; an unknown id is an error that lists the known ones', () => {
-    const custom: ValueNormaliser = { id: 'order-ref', describe: 'order references', string: () => undefined };
+    const custom: ValueNormaliser = {
+      id: 'order-ref',
+      describe: 'order references',
+      string: () => undefined,
+    };
     assert.equal(isOn(custom, base), false);
     assert.equal(isOn(custom, { ...base, extra: { 'order-ref': true } }), true);
     assert.equal(isOn({ ...custom, defaultOn: true }, base), true);
@@ -123,7 +127,10 @@ describe('built-in normalisers are a registry that keeps the old behaviour', () 
     // off unless asked for, and the same value still differs from a different one
     const off = { opts: DEFAULT_BODY_NORMALISE, captured: { list: [] } };
     assert.deepEqual(normaliseJson({ ref: 'ORD-77' }, off), { ref: 'ORD-77' });
-    assert.notDeepEqual(normaliseJson({ ref: 'ORD-77', n: 1 }, ctx), normaliseJson({ ref: 'ORD-77', n: 2 }, ctx));
+    assert.notDeepEqual(
+      normaliseJson({ ref: 'ORD-77', n: 1 }, ctx),
+      normaliseJson({ ref: 'ORD-77', n: 2 }, ctx),
+    );
   });
 });
 
@@ -141,7 +148,9 @@ describe('normalise.commands in the config', () => {
     );
 
   it('reads id, command, options and timeout', () => {
-    const c = cfgOf({ commands: [{ id: 'orders', command: 'node x.mjs', options: { a: 1 }, timeoutMs: 5000 }] });
+    const c = cfgOf({
+      commands: [{ id: 'orders', command: 'node x.mjs', options: { a: 1 }, timeoutMs: 5000 }],
+    });
     assert.deepEqual(c.normalise.commands, [
       { id: 'orders', command: 'node x.mjs', options: { a: 1 }, timeoutMs: 5000 },
     ]);
@@ -226,7 +235,11 @@ describe('command normalisers rewrite copies of the bodies, in batches', () => {
     await applyCommandNormalisers(cfgWith(cmd), [run('new', 'new', many)]);
     await closePooledSessions();
     await new Promise((r) => setTimeout(r, 100));
-    const seen = fs.readFileSync(calls, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    const seen = fs
+      .readFileSync(calls, 'utf8')
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l));
     assert.deepEqual(
       seen.map((s) => s.n),
       [BATCH, BATCH, 5],
@@ -244,7 +257,10 @@ describe('command normalisers rewrite copies of the bodies, in batches', () => {
 
   it('chains several commands in the order of the config', async () => {
     const add = (n: string) =>
-      adapter(`add-${n}`, source(`items.map((it) => ({ value: it.kind === 'json' ? { ...it.value, ${n}: true } : it.value }))`));
+      adapter(
+        `add-${n}`,
+        source(`items.map((it) => ({ value: it.kind === 'json' ? { ...it.value, ${n}: true } : it.value }))`),
+      );
     const cfg = {
       root: tmp,
       normalise: {
@@ -256,13 +272,19 @@ describe('command normalisers rewrite copies of the bodies, in batches', () => {
     } as unknown as ApiConfig;
     const r = await applyCommandNormalisers(cfg, [run('old', 'old', [ex('a', { json: { x: 1 } })])]);
     assert.deepEqual(r.runs[0].exchanges[0].json, { x: 1, one: true, two: true });
-    assert.deepEqual(r.applied.map((a) => a.id), ['one', 'two']);
+    assert.deepEqual(
+      r.applied.map((a) => a.id),
+      ['one', 'two'],
+    );
   });
 
   it('a result with the wrong length, a text turned into a non-string, or an error names the normaliser', async () => {
     const runs = [run('old', 'old', [ex('a', { json: { x: 1 } }), ex('b', { bodyText: 'x' })])];
     await assert.rejects(
-      applyCommandNormalisers(cfgWith(adapter('short', source('items.slice(1).map((it) => ({ value: it.value }))'))), runs),
+      applyCommandNormalisers(
+        cfgWith(adapter('short', source('items.slice(1).map((it) => ({ value: it.value }))'))),
+        runs,
+      ),
       /normaliser "test".*sent 2 bodies and got 1 back/,
     );
     await assert.rejects(
@@ -304,7 +326,10 @@ describe('the conformance kit for normalisers', () => {
   });
 
   it('fails a normaliser that hides everything (must still differ)', async () => {
-    const r = await kit('hide-all', source(`items.map((it) => ({ value: it.kind === 'json' ? '<masked>' : '<masked>' }))`));
+    const r = await kit(
+      'hide-all',
+      source(`items.map((it) => ({ value: it.kind === 'json' ? '<masked>' : '<masked>' }))`),
+    );
     assert.deepEqual(failed(r), ['still-differs']);
   });
 
@@ -325,23 +350,53 @@ describe('the conformance kit for normalisers', () => {
   });
 
   it('fails one that drops items or answers in the wrong shape', async () => {
-    assert.ok(failed(await kit('drop', source('items.slice(1).map((it) => ({ value: it.value }))'))).includes('answers-in-order'));
-    assert.ok(failed(await kit('nonobj', source('items.map((it) => it.value)'))).includes('answers-in-order'));
+    assert.ok(
+      failed(await kit('drop', source('items.slice(1).map((it) => ({ value: it.value }))'))).includes(
+        'answers-in-order',
+      ),
+    );
+    assert.ok(
+      failed(await kit('nonobj', source('items.map((it) => it.value)'))).includes('answers-in-order'),
+    );
   });
 
   it('fails one that crashes on missing parameters instead of answering an error', async () => {
-    const r = await kit('crash', source(identity).replace("else if (r.op === 'normalise') {", "else if (r.op === 'normalise') { if (!r.params?.items) process.exit(1);"));
+    const r = await kit(
+      'crash',
+      source(identity).replace(
+        "else if (r.op === 'normalise') {",
+        "else if (r.op === 'normalise') { if (!r.params?.items) process.exit(1);",
+      ),
+    );
     assert.ok(failed(r).includes('error-envelope'));
   });
 
-  it('--source and --golden check the author\'s own cases (and a wrong golden fails)', async () => {
+  it("--source and --golden check the author's own cases (and a wrong golden fails)", async () => {
     const src = path.join(tmp, 'src.json');
-    fs.writeFileSync(src, JSON.stringify([{ kind: 'json', value: { a: 1, email: 'x' } }, { kind: 'text', value: 'hi' }]));
+    fs.writeFileSync(
+      src,
+      JSON.stringify([
+        { kind: 'json', value: { a: 1, email: 'x' } },
+        { kind: 'text', value: 'hi' },
+      ]),
+    );
     const cmd = adapter('drop-email-kit', source(dropEmail));
-    const good = await runAdapterConformance({ kind: 'normaliser', command: cmd, cwd: tmp, source: src, golden: [{ a: 1 }, 'hi'] });
+    const good = await runAdapterConformance({
+      kind: 'normaliser',
+      command: cmd,
+      cwd: tmp,
+      source: src,
+      golden: [{ a: 1 }, 'hi'],
+    });
     assert.deepEqual(failed(good), []);
     assert.equal(good.checks.find((c) => c.id === 'golden')?.status, 'pass');
-    const wrong = await runAdapterConformance({ kind: 'normaliser', command: cmd, cwd: tmp, source: src, golden: [{ a: 1, email: 'x' }, 'hi'] });
+    const wrong = await runAdapterConformance({
+      kind: 'normaliser',
+      command: cmd,
+      cwd: tmp,
+      source: src,
+      golden: [{ a: 1, email: 'x' }, 'hi'],
+    });
     assert.deepEqual(failed(wrong), ['golden']);
     const none = await kit('no-src', source(identity));
     assert.equal(none.checks.find((c) => c.id === 'golden')?.status, 'skip');
@@ -351,10 +406,7 @@ describe('the conformance kit for normalisers', () => {
 describe('scaffold: rwa new normaliser', () => {
   it('writes an external normaliser that passes the kit out of the box', async () => {
     const r = scaffoldAdapter({ kind: 'normaliser', id: 'order-refs', root: tmp });
-    assert.deepEqual(
-      r.files.sort(),
-      ['LICENSE', 'README.md', 'adapter.mjs', 'golden.json', 'sample.json'],
-    );
+    assert.deepEqual(r.files.sort(), ['LICENSE', 'README.md', 'adapter.mjs', 'golden.json', 'sample.json']);
     const d = path.join(tmp, 'order-refs');
     const rep = await runAdapterConformance({
       kind: 'normaliser',
@@ -423,13 +475,22 @@ describe('a command normaliser inside a parity run', () => {
 
   it('without the normaliser the leaked field is a finding; with it the difference is hidden, listed in the report, and the raw exchanges are kept', async () => {
     const plain = await runApiParity(config({}), { toolVersion: 'test', write: false });
-    assert.ok(plain.findings.filter(counts).some((f) => f.step === 'profile/get' && f.category === 'field-added'));
+    assert.ok(
+      plain.findings.filter(counts).some((f) => f.step === 'profile/get' && f.category === 'field-added'),
+    );
 
-    const cfg = config({ normalise: { commands: [{ id: 'drop-email', command: adapter('drop-email-run', source(dropEmail)) }] } });
+    const cfg = config({
+      normalise: { commands: [{ id: 'drop-email', command: adapter('drop-email-run', source(dropEmail)) }] },
+    });
     const out = await runApiParity(cfg, { toolVersion: 'test' });
-    assert.ok(!out.findings.filter(counts).some((f) => f.step === 'profile/get' && f.category === 'field-added'));
+    assert.ok(
+      !out.findings.filter(counts).some((f) => f.step === 'profile/get' && f.category === 'field-added'),
+    );
     const env = out.report.environment as { tools: Record<string, string>; note?: string };
-    assert.match(env.tools['normaliser drop-email'], /test-norm 9 \(`node .*drop-email-run\.mjs`\), \d+ bodies/);
+    assert.match(
+      env.tools['normaliser drop-email'],
+      /test-norm 9 \(`node .*drop-email-run\.mjs`\), \d+ bodies/,
+    );
     assert.match(env.note ?? '', /can hide real differences.*drop-email/);
     const raw = fs.readFileSync(path.join(dir, 'out/exchanges/new.jsonl'), 'utf8');
     assert.match(raw, /"email"/, 'the exchanges on disk keep the raw body');

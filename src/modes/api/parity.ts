@@ -162,7 +162,19 @@ export async function runApiParity(
   }
   const { unused } = applyWaivers(findings, cfg.waivers);
   const { report, agent } = buildReports(
-    { cfg, corpus, runs, response, effects, db, matrix, findings, unusedWaivers: unused, warnings, normalisers },
+    {
+      cfg,
+      corpus,
+      runs,
+      response,
+      effects,
+      db,
+      matrix,
+      findings,
+      unusedWaivers: unused,
+      warnings,
+      normalisers,
+    },
     opts.toolVersion,
     new Date(),
     opts.direction,

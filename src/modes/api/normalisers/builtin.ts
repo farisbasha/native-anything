@@ -30,7 +30,8 @@ NORMALISERS.register({
 
 NORMALISERS.register({
   id: 'timestamps',
-  describe: 'ISO dates and times, epoch seconds under a time-like key; odd shapes keep their shape (<ts:9999-...>)',
+  describe:
+    'ISO dates and times, epoch seconds under a time-like key; odd shapes keep their shape (<ts:9999-...>)',
   defaultOn: true,
   string(v) {
     if (TS.test(v) && v.length >= 10) return '<ts>';
@@ -52,7 +53,8 @@ NORMALISERS.register({
 
 NORMALISERS.register({
   id: 'captured',
-  describe: 'values captured from responses during the run (slugs, tokens, ids), replaced by their variable name',
+  describe:
+    'values captured from responses during the run (slugs, tokens, ids), replaced by their variable name',
   defaultOn: true,
   string: (v, _key, ctx) => maskCaptured(v, ctx.captured),
   text: (s, ctx) => maskCaptured(s, ctx.captured),

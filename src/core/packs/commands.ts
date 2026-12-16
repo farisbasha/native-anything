@@ -207,7 +207,14 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log('Guide: docs/contributing/comparator.md');
     return 0;
   }
-  if ((kind === 'importer' || kind === 'db-adapter' || kind === 'sink' || kind === 'normaliser' || kind === 'detector') && name) {
+  if (
+    (kind === 'importer' ||
+      kind === 'db-adapter' ||
+      kind === 'sink' ||
+      kind === 'normaliser' ||
+      kind === 'detector') &&
+    name
+  ) {
     const r = scaffoldAdapter({ kind, id: name, builtin: flags.builtin, root: flags.dir });
     console.log(
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
@@ -226,7 +233,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
             ? ` --source ${name}/sample.json --golden ${name}/golden.json`
             : kind === 'detector'
               ? ` --source ${name}/sample --golden ${name}/golden.json`
-            : '';
+              : '';
       console.log(
         `\nNext: ${c.bold(`rwa conformance ${kind}${sample} -- node ${name}/adapter.mjs`)} (all PASS out of the box), then replace the TODO(adapter) parts and run it again.`,
       );
