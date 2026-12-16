@@ -131,6 +131,11 @@ export interface Norm {
   rect: Rect;
   /** Ink box (text), same coordinates. Geometry checks use it when present. */
   ink?: Rect;
+  /**
+   * Where the item is for reading order and row/column relations: the text's line box when both trees measure line boxes,
+   * else the layout rect. A `<label>` that wraps an input has the input inside its element box; its line box does not.
+   */
+  at?: Rect;
 }
 
 const ZERO_WIDTH = /\u200b|\u200c|\u200d|\u2060|\ufeff|\ufe0e|\ufe0f/g;
@@ -152,17 +157,18 @@ const CONTROL_ROLES: ItemRole[] = ['button', 'link', 'textbox', 'checkbox', 'swi
 /** Same visual row: vertical centres within half of the smaller height. */
 const sameRow = (a: Rect, b: Rect) => Math.abs(a.y + a.h / 2 - (b.y + b.h / 2)) <= Math.min(a.h, b.h) / 2;
 
-/** Reading order: top to bottom by row, left to right inside a row. */
-function readingOrder<T extends { rect: Rect }>(items: T[]): T[] {
-  const sorted = [...items].sort((p, q) => p.rect.y + p.rect.h / 2 - (q.rect.y + q.rect.h / 2));
+/** Reading order: top to bottom by row, left to right inside a row. `byFrame` orders by `at` (text line boxes) where an item has one. */
+function readingOrder<T extends { rect: Rect; at?: Rect }>(items: T[], byFrame = false): T[] {
+  const box = (p: T): Rect => (byFrame ? (p.at ?? p.rect) : p.rect);
+  const sorted = [...items].sort((p, q) => box(p).y + box(p).h / 2 - (box(q).y + box(q).h / 2));
   const rows: T[][] = [];
   for (const it of sorted) {
-    const row = rows.find((r) => sameRow(r[0].rect, it.rect));
+    const row = rows.find((r) => sameRow(box(r[0]), box(it)));
     if (row) row.push(it);
     else rows.push([it]);
   }
-  rows.sort((r1, r2) => r1[0].rect.y + r1[0].rect.h / 2 - (r2[0].rect.y + r2[0].rect.h / 2));
-  return rows.flatMap((r) => r.sort((p, q) => p.rect.x - q.rect.x));
+  rows.sort((r1, r2) => box(r1[0]).y + box(r1[0]).h / 2 - (box(r2[0]).y + box(r2[0]).h / 2));
+  return rows.flatMap((r) => r.sort((p, q) => box(p).x - box(q).x));
 }
 
 const union = (a: Rect, b: Rect): Rect => {
@@ -182,11 +188,18 @@ const compact = (s: string) => s.replace(/\s+/g, '');
 function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
   const owned = (t: Norm) =>
     controls.some((c) => {
+      // A text field has no text inside it: a <label> that wraps an input has the input inside its element box, but its text
+      // sits above the input and is compared as a text of its own on both sides.
+      if (c.item.role === 'textbox') return false;
       const cx = t.rect.x + t.rect.w / 2;
       const cy = t.rect.y + t.rect.h / 2;
       const inside =
         cx >= c.rect.x && cx <= c.rect.x + c.rect.w && cy >= c.rect.y && cy <= c.rect.y + c.rect.h;
-      return inside && (compact(c.label).includes(compact(t.label)) || compact(t.label).length === 0);
+      // The control's name is normalised by `normName` (React Native joins child labels with ", "), so the text is
+      // compared the same way: a text with a comma ("Components, JSX and props") is still part of its link's name.
+      return (
+        inside && (compact(c.label).includes(compact(normName(t.label))) || compact(t.label).length === 0)
+      );
     });
   const free = texts.filter((t) => !owned(t));
   const runs: Norm[] = [];
@@ -229,16 +242,20 @@ export function normalise(
   for (const item of tree.items) {
     // Inline elements that a parent text already carries as spans are not separate texts when both sides have spans.
     if (foldSpans && item.spanOf) continue;
+    // A web inline run (siblings in one inline formatting context) is one text only against a source that has spans.
+    if (!foldSpans && item.inlineRun) continue;
     // Screen-reader-only content is not visible text: it is checked against accessibility labels (`labelFindings`).
     if (item.visuallyHidden) continue;
     const r = item.rect;
     if (r.w <= 0 || r.h <= 0) continue;
     const cy = r.y + r.h / 2;
     const cx = r.x + r.w / 2;
-    const top = r.y - tree.contentTop;
     if (cy < tree.contentTop || cx < 0 || cx >= viewport.w) continue;
     // Items that reach past the shared visible height are clipped differently on each side: skip them.
-    if (cy - tree.contentTop >= limit || top + r.h >= limit - 1) continue;
+    // A text is clipped by where its text is (line boxes), not by its element: a <label> that wraps an input reaches past the bottom
+    // while its own line is fully visible.
+    const seen = useLines && item.textRect && !item.interactive ? item.textRect : r;
+    if (cy - tree.contentTop >= limit || seen.y - tree.contentTop + seen.h >= limit - 1) continue;
     const text = normText(
       foldSpans && item.spans?.length ? item.spans.map((x) => x.text).join('') : item.text,
     );
@@ -255,6 +272,7 @@ export function normalise(
       label,
       rect,
       ink,
+      at: kind === 'text' && useLines && ink ? ink : undefined,
     });
     if (item.interactive && CONTROL_ROLES.includes(item.role)) {
       const label = name || text;
@@ -268,7 +286,7 @@ export function normalise(
       others.push(mk('box', 'box', 'box'));
     }
   }
-  const out = [...readingOrder(coalesce(texts, controls)), ...readingOrder(controls), ...others];
+  const out = [...readingOrder(coalesce(texts, controls), useLines), ...readingOrder(controls), ...others];
   out.forEach((n, i) => {
     n.index = i;
   });
@@ -801,7 +819,8 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   const ordered = readingOrder(
     pairs
       .filter((p) => p.ref.kind === 'text' || p.ref.kind === 'control')
-      .map((p) => ({ ...p, rect: p.ref.rect })),
+      .map((p) => ({ ...p, rect: p.ref.rect, at: p.ref.at })),
+    true,
   );
   const relOf = (a: Rect, b: Rect): 'same-row' | 'below' | 'above' => {
     const ac = a.y + a.h / 2;
@@ -813,8 +832,8 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   for (let i = 1; i < ordered.length; i++) {
     const a = ordered[i - 1];
     const b = ordered[i];
-    const rr = relOf(a.ref.rect, b.ref.rect);
-    const cr = relOf(a.cand.rect, b.cand.rect);
+    const rr = relOf(a.ref.at ?? a.ref.rect, b.ref.at ?? b.ref.rect);
+    const cr = relOf(a.cand.at ?? a.cand.rect, b.cand.at ?? b.cand.rect);
     if (rr !== cr) {
       findings.push({
         kind: 'relation',

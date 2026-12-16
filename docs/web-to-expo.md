@@ -85,6 +85,26 @@ Text the page draws for screen readers only (`sr-only`, clipped, 1 px, `font-siz
 web driver. It is not visible text: the comparator leaves it out of texts and controls and requires its text to exist as an accessible
 name (`accessibilityLabel`) in the port (`missing` finding "accessibility label ..." with a fix).
 
+### Text structure: block elements and inline runs (since the fifth sample)
+
+The rule for a port, and what the comparator does with it. **Keep the web's text-node structure**: separate block elements are separate
+`Text`, an inline run is one `Text` with nested `Text`. Block elements are `div`, `p`, headings, list items and every flex or grid item
+(CSS blockifies them, even a `span`). An inline run is two or more inline elements (`<strong>Title</strong> <span>description</span>`) under
+a block that has no text of its own: they flow and wrap as one line, which is what a nested React Native `<Text>` does.
+
+- The web driver writes such a run as **one text item** with `spans` and `inlineRun: true`; the inline elements stay in the tree with `spanOf`.
+  Links, buttons, headings, images and `inline-block` atoms inside the run are items of their own and keep the block as it was (no run).
+- When both sides can express spans (web driver, in-app tree) the comparator compares the run as one text and judges each span's weight, italic
+  and colour (`span`, `color` findings). A port with two sibling `Text` instead of a nested one is a `missing`/`extra` pair; a port with one nested
+  `Text` for two web blocks (stacked) is the same. With a source that has no spans (`uiautomator`) the run is dropped and the siblings are compared as before.
+- A text that sits inside a control and is part of its accessible name belongs to the control. Two fixes made for this rule (both found
+  re-reading the fifth sample): the name was normalised without commas (React Native joins child labels with ", "), the text was not, so any
+  title with a comma was never recognised as part of its link; and "inside" was decided by the text's element box, so a `<label>` wrapping an
+  input counted as inside the input. It is decided by where the text is drawn (its line box or ink).
+- No tolerance moved. Recorded trees of the earlier samples compare as before; the fixtures and tests are `test/structural-inline-runs.test.ts`
+  and `test/fixtures/web/inline-runs.html`. Rules for agents: `mappings/text-structure.md`, `stacking.md`, `forms.md` and
+  `checklists/fidelity.md` in the pack.
+
 ## The pack
 
 [`packs/react-web-to-expo`](../packs/react-web-to-expo) holds the method for an agent, mappings from CSS and
