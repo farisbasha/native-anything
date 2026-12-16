@@ -1,0 +1,70 @@
+# The phase table of a migration (HARNESS-DESIGN 1.2). Data, read by `rwa next` and `rwa status`.
+# Gate ids are implemented in src/core/harness/gates.ts; a phase is done when all its gates are met.
+# The unit loop (port, prove, fix) repeats per unit; `rwa next` picks the unit (claimed, stale, failing, next todo).
+version: 1
+attempt_budget: 20
+claim_minutes: 120
+phases:
+  - id: discover
+    title: Discover the original
+    artifact: { name: discovery, path: .rewrite-anything/discovery.json, schema: rewrite-anything/discovery@0 }
+    do: >-
+      Confirm or correct every guess of `rwa detect`, and find how to run and reset the original, its seed data,
+      auth, external services and its routes or screens. Quote the file for every fact.
+    gates:
+      - { id: G1, title: "discovery.json validates and its quotes resolve", check: "rwa validate .rewrite-anything/discovery.json" }
+      - { id: G2, title: "the original starts and answers", check: "rwa start --check" }
+      - { id: G3, title: "original fingerprint recorded", check: "rwa start --check" }
+  - id: plan
+    title: Plan the units
+    artifact: { name: plan, path: .rewrite-anything/plan.json, schema: rewrite-anything/plan@0 }
+    do: >-
+      Split the work into units, order them, name the proof of each, list what is out of scope and every intended
+      difference.
+    gates:
+      - { id: G4, title: "plan.json validates; every route or screen is covered or out of scope", check: "rwa validate .rewrite-anything/plan.json" }
+      - { id: G7, title: "plan approved", check: "rwa approve plan" }
+  - id: scaffold
+    title: Scaffold the port and lock the judge
+    artifact: { name: mapping, path: .rewrite-anything/mapping.json, schema: rewrite-anything/mapping@0 }
+    do: >-
+      Create the empty port, the judge config, the seed or reset hook and the route hook, then prove the rig works
+      on both sides and lock the judge config.
+    gates:
+      - { id: G8, title: "both sides build and start", check: "rwa judge lock" }
+      - { id: G9, title: "the same seed reaches both sides", check: "rwa judge lock" }
+      - { id: G10, title: "one unit can be captured on both sides", check: "rwa judge lock" }
+      - { id: G5, title: "noise floor measured (original against itself)", check: "rwa judge lock" }
+      - { id: G6, title: "judge config locked", check: "rwa judge lock" }
+  - id: port
+    title: Port one unit
+    unit_loop: true
+    do: Read the original unit and everything it uses, write the port, add mapping rows.
+    gates:
+      - { id: G11, title: "one unit in progress per claim", check: "rwa claim <unit>" }
+      - { id: G12, title: "every original file of the unit has a mapping row and the targets exist", check: "rwa validate .rewrite-anything/mapping.json" }
+  - id: prove
+    title: Prove the unit
+    unit_loop: true
+    do: Run the proof of the unit on fresh captures of both sides.
+    gates:
+      - { id: G13, title: "original fingerprint unchanged", check: "rwa prove <unit>" }
+      - { id: G14, title: "judge config matches the lock", check: "rwa prove <unit>" }
+      - { id: G15, title: "fresh capture on both sides", check: "rwa prove <unit>" }
+  - id: fix
+    title: Fix the first finding
+    unit_loop: true
+    do: Fix the first finding in the port, then prove again.
+    gates:
+      - { id: G16, title: "only a PASS run marks a unit passed", check: "rwa prove <unit>" }
+      - { id: G17, title: "attempt budget", check: "rwa block <unit> --reason" }
+  - id: signoff
+    title: Sign off
+    artifact: { name: handover, path: .rewrite-anything/handover.json, schema: rewrite-anything/handover@0 }
+    do: Re-run everything from fresh captures and write the coverage statement.
+    gates:
+      - { id: G18, title: "every unit passed and fresh, or listed as an exception", check: "rwa signoff" }
+      - { id: G19, title: "full re-run from fresh captures", check: "rwa signoff" }
+      - { id: G20, title: "held-out probes (API)", check: "rwa signoff" }
+      - { id: G21, title: "waiver audit clean, no pending waiver", check: "rwa signoff" }
+      - { id: G22, title: "coverage statement present", check: "rwa signoff" }

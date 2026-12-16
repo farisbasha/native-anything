@@ -25,6 +25,7 @@ export const OPTIONS = {
   all: { type: 'boolean' },
   strict: { type: 'boolean' },
   check: { type: 'boolean' },
+  verify: { type: 'boolean' },
   mode: { type: 'string' },
   md: { type: 'boolean' },
   svg: { type: 'string' },

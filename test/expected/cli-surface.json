@@ -27,6 +27,7 @@
     "seed",
     "selftest",
     "shutdown",
+    "status",
     "upgrade",
     "validate",
     "waivers",
@@ -124,12 +125,14 @@
     "trust": "string",
     "type": "string",
     "variant": "string",
+    "verify": "boolean",
     "version": "boolean -v",
     "workflow": "string"
   },
   "usage": [
     "rwa detect [dir] [--json] [--to <target>] [--detector <command>]",
     "rwa validate <file>... [--dir <root>] [--json]",
+    "rwa status [--verify] [--json] [--dir <root>]",
     "rwa assess [dir] [--json|--md] [--svg <file>]",
     "rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]",
     "rwa doctor [--device <name|udid>]",

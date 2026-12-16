@@ -18,6 +18,8 @@ for (const must of [
   'dist/packs/index.json',
   'templates/agents/core.md',
   'stacks/express/DISCOVER.md',
+  'harness/phases.yaml',
+  'dist/src/core/schema/plan.v0.json',
   'templates/agents/skills/rwa-loop/SKILL.md',
   'llms-full.txt',
   'dist/src/cli.js',

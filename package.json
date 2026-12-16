@@ -16,6 +16,7 @@
     "dist/packs",
     "templates",
     "stacks",
+    "harness",
     "llms.txt",
     "llms-full.txt",
     "README.md",

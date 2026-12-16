@@ -19,6 +19,10 @@ Usage
                                           check a migration file your agent wrote (plan.json, mapping.json,
                                           discovery.json, journal.jsonl, ...) by its schema field: schema, quotes,
                                           coverage, mapping rows; every issue has a code, a JSON pointer and a fix
+  rwa status [--verify] [--json] [--dir <root>]
+                                          where the migration stands: phase, gates, every unit's state, waivers,
+                                          problems; derived from the journal (state.json is rebuilt). --verify
+                                          replays the hash chain and checks the prove records
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
