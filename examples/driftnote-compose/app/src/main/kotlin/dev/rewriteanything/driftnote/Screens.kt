@@ -33,18 +33,18 @@ fun NoteCard(note: Note, store: Store) {
             RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
                 RNView(row = true, align = RNAlign.Center, flex = 1f, margin = RNPad(end = 10.dp)) {
                     if (note.isPinned) Feather("bookmark", 13f, p.accent, margin = RNPad(end = 6.dp))
-                    Txt(note.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, kerning = -0.3f, maxLines = 1, flex = 1f, typeface = MediumFace)
+                    Txt(note.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, kerning = -0.3f, maxLines = 1, flex = 1f, fontFamily = MediumFamily)
                 }
                 SyncDot(note.isSynced, store.isOnline, 8.dp)
             }
-            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, weight = 500, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), typeface = MediumFace)
+            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), fontFamily = MediumFamily)
             RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween) {
-                Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, typeface = MediumFace)
+                Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, fontFamily = MediumFamily)
                 RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
-                    Txt(words, 12f, p.textMuted, weight = 500, typeface = MediumFace)
+                    Txt(words, 12f, p.textMuted, fontFamily = MediumFamily)
                     if (note.versions.isNotEmpty()) {
                         RNView(shape = RoundedCornerShape(6.dp), background = p.accentMuted) {
-                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), typeface = MediumFace, padInside = true)
+                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), fontFamily = MediumFamily, padInside = true)
                         }
                     }
                 }

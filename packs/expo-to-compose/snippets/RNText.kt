@@ -23,6 +23,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.text.style.LineHeightSpan
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,15 @@ private class RNLineHeightSpan(height: Float) : LineHeightSpan {
     }
 }
 
+/**
+ * Text rules that differ between React Native versions (rule text.10). The defaults are RN 0.88 (what the pack was calibrated
+ * on). `CustomStyleSpan` sets `isLinearText = true` from 0.88 on; RN 0.81 sets only `isSubpixelText`, so its lines use the
+ * font's hinted advances. Provide `RNTextRules(linearText = false)` at the root for an app on RN 0.81 or older.
+ */
+data class RNTextRules(val linearText: Boolean = true)
+
+val LocalRNTextRules = compositionLocalOf { RNTextRules() }
+
 private class LayoutBox {
     var layout: TextLayout? = null
     var version by mutableIntStateOf(0)
@@ -84,7 +94,15 @@ fun RNText(
     pad: RNPad = RNPad(),
     /** RN `fontFamily`: the base typeface (an icon font, `Typeface.create("sans-serif-medium", NORMAL)`); null = the system font. */
     typeface: Typeface? = null,
+    /**
+     * RN `fontFamily` naming a system family (`'sans-serif-medium'`, `'serif'`, ...) that is not an app font: RN builds
+     * `Typeface.create(family, style)` with only the NEAREST style (bold from weight 700, else normal) and never applies the
+     * numeric weight (`ReactFontManager.createAssetTypeface`). Relative to `sans-serif-medium` (base weight 500) that makes every
+     * weight below 700 render at 500 and 700+ at 800 (base + 300). Pass the RN `fontWeight` unchanged as `weight`.
+     */
+    fontFamily: String? = null,
 ) {
+    val rules = LocalRNTextRules.current
     val density = LocalDensity.current
     val scale = density.density * density.fontScale
     val sizePx = ceil(sizeSp * scale)
@@ -93,12 +111,16 @@ fun RNText(
     val padR = pad.end.value * density.density
     val padB = pad.bottom.value * density.density
     val box = remember { LayoutBox() }
-    val paint = remember(weight, sizePx, color, letterSpacingDp, tabularNums, typeface) {
+    val paint = remember(weight, sizePx, color, letterSpacingDp, tabularNums, typeface, fontFamily, rules) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.typeface = (typeface ?: Typeface.DEFAULT).let { if (Build.VERSION.SDK_INT >= 28) Typeface.create(it, weight, false) else it }
+            this.typeface = if (fontFamily != null) {
+                Typeface.create(fontFamily, if (weight >= 700) Typeface.BOLD else Typeface.NORMAL)
+            } else {
+                (typeface ?: Typeface.DEFAULT).let { if (Build.VERSION.SDK_INT >= 28) Typeface.create(it, weight, false) else it }
+            }
             textSize = sizePx
-            isSubpixelText = true // CustomStyleSpan sets both: unhinted, unrounded advances
-            isLinearText = true
+            isSubpixelText = true // CustomStyleSpan sets both from RN 0.88 (unhinted, unrounded advances); RN 0.81 sets only this one
+            isLinearText = rules.linearText
             this.color = color.toArgb()
             if (letterSpacingDp != 0f) letterSpacing = letterSpacingDp * density.density / sizePx
             if (tabularNums) fontFeatureSettings = "tnum"

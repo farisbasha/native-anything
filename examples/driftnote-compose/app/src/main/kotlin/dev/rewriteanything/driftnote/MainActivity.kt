@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
                     override val minimumTouchTargetSize get() = androidx.compose.ui.unit.DpSize.Zero
                 }
             }
-            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides vcNoTarget, LocalRNBorderInset provides true, LocalRNRestretch provides true) {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides vcNoTarget, LocalRNBorderInset provides true, LocalRNRestretch provides true, LocalRNTextRules provides RNTextRules(linearText = false /* RN 0.81.5 */)) {
             AppTheme(store.themeMode == "dark") {
                 val p = LocalPalette.current
                 val route by remember { mutableStateOf(raw) }
