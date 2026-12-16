@@ -37,7 +37,8 @@ case "$CMD" in
     cd "$PORT_DIR"
     # Metro in the foreground of this step's lifetime; only the PID we started is ever stopped
     export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
-    nohup npx expo start --port 8081 --host localhost > "$OUT/metro.log" 2>&1 &
+    # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
+    nohup npx expo start --port 8081 > "$OUT/metro.log" 2>&1 &
     METRO_PID=$!
     trap 'kill "$METRO_PID" 2>/dev/null || true' EXIT
     for _ in $(seq 1 120); do grep -q "Waiting on" "$OUT/metro.log" && break; sleep 1; done
@@ -47,6 +48,8 @@ case "$CMD" in
     for x in a b; do node "$ROOT/packs/react-web-to-expo/snippets/capture-android.mjs" "$FLOW" "$OUT/native-$x" "$x"; done ;;
   compare)
     cd "$OUT"
-    $RWA web compare web-a native-a --noise web-a,web-b --noise native-a,native-b --out structural-report.json | tee structural.txt || true ;;
+    NOISE="--noise web-a,web-b --noise native-a,native-b"
+    $RWA web compare web-a native-a $NOISE --out structural-report.json || true
+    $RWA web compare web-a native-a $NOISE 2>&1 | tee structural.txt || true ;;
   *) echo "unknown step $CMD"; exit 2 ;;
 esac
