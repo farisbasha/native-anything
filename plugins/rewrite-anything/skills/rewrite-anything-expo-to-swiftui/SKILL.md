@@ -47,7 +47,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
    earlier screens before you finish (`rwa prove --all`).
-8. **Report.** `rwa report` writes the HTML proof board and `parity.gif`. Share both.
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. Share both.
 
 ## Rules in this pack
 

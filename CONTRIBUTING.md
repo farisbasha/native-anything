@@ -16,7 +16,7 @@ Agents read the same table in the root AGENTS.md; both come from `harness/contri
 | You want to | Type | Read first | Time | Needs | Talk first |
 | --- | --- | --- | --- | --- | --- |
 | Translate a docs page | `translation` | [translation.md](harness/contrib/translation.md) | an hour per page | Node 20 | no |
-| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [pack-rule.md](harness/contrib/pack-rule.md) | an hour, plus the proof run (`rwa parity`) that is the evidence | Node 20 | no |
+| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [pack-rule.md](harness/contrib/pack-rule.md) | an hour, plus the proof run (`rwa prove`) that is the evidence | Node 20 | no |
 | Add a migration pair (a pack) | `pack` | [pack.md](harness/contrib/pack.md) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20; for a backend pair Docker, git, curl | no |
 | Write how to discover, leave or arrive at one framework (a stack playbook) | `stack` | [stack.md](harness/contrib/stack.md) | an hour or two | Node 20 | no |
 | Teach `rwa detect` a framework it does not know, or fix a wrong guess | `detector` | [detector.md](harness/contrib/detector.md) | an hour | Node 20 | no |

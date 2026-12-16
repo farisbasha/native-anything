@@ -12,7 +12,7 @@ rwa prove <screen>             # build, install, capture, diff (frames when pixe
 rwa prove <screen> --frames    # always read element frames
 rwa prove --all                # every screen, one build
 rwa capture --refresh           # recapture the original screens
-rwa report                      # HTML board + parity.gif
+rwa report                      # HTML board + proof.gif
 rwa shutdown                    # restore night mode, font scale, demo mode
 ```
 

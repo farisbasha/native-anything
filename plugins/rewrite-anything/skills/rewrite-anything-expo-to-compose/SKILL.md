@@ -48,7 +48,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
      rerun. `CANDIDATE` = pixels pass, frames not read; `PASS` needs both. Stop after about 20 iterations.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
    earlier screens before you finish (`rwa prove --all`).
-8. **Report.** `rwa report` writes the HTML proof board and `parity.gif`. `rwa report convert` writes the
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. `rwa report convert` writes the
    proof report (schema v0). Share both. Run `rwa shutdown` to restore the device.
 
 ## Rules in this pack

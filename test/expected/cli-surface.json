@@ -24,7 +24,6 @@
     "new",
     "next",
     "pack",
-    "parity",
     "poster",
     "pr",
     "prove",
@@ -177,9 +176,9 @@
     "rwa doctor [--device <name|udid>]",
     "rwa inventory [dir] [--out <dir>]",
     "rwa capture [screen...] [--build]",
-    "rwa parity <screen...|--all>",
-    "rwa parity api [--config <file>]",
-    "rwa parity --noise-floor [screen...|--all]",
+    "rwa prove <screen...|--all>",
+    "rwa prove api [--config <file>]",
+    "rwa prove --noise-floor [screen...|--all]",
     "rwa upgrade [--config <file>] [--out <dir>] [--fail-on high|medium|low|none] [--plan]",
     "rwa bench list",
     "rwa bench show <task>",
@@ -190,11 +189,11 @@
     "rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>] [--docs a.md,b.md]",
     "rwa flows check <flow.yaml...>",
     "rwa flows run <flow.yaml...> [--config f] [--out dir] [--no-build] [--only original|native]",
-    "rwa flows compare <dir> [--report <parity-report>] [--json]",
-    "rwa a11y [dir] [--config f] [--report <parity-report>] [--out <dir>] [--json]",
+    "rwa flows compare <dir> [--report <proof-report>] [--json]",
+    "rwa a11y [dir] [--config f] [--report <proof-report>] [--out <dir>] [--json]",
     "rwa conformance importer|db-adapter|sink|normaliser|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>",
     "rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]",
-    "rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <parity-report>] [--out dir]",
+    "rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <proof-report>] [--out dir]",
     "rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]",
     "rwa seed",
     "rwa report [--no-gif]",
@@ -258,6 +257,7 @@
     "mapping.v0.json": ["rows", "schema"],
     "next.v0.json": ["action", "check", "if_blocked", "phase", "progress", "rules", "schema", "unit"],
     "pack.v0.json": ["examples", "from", "id", "maintainers", "mode", "schema_version", "title", "to"],
+    "plan.v0.json": ["mode", "port", "schema", "units"],
     "proof-report.v0.json": [
       "boundary",
       "comparator",
@@ -273,7 +273,6 @@
       "tool",
       "waivers"
     ],
-    "plan.v0.json": ["mode", "port", "schema", "units"],
     "state.v0.json": ["journal_head", "phase", "schema", "units"]
   }
 }

@@ -11,7 +11,7 @@ rwa prove <screen>        # build, install, capture, diff (frames when pixels pa
 rwa prove <screen> --frames   # always read element frames (about 30 s)
 rwa prove --all           # every screen, one build
 rwa capture --refresh      # recapture the original screens
-rwa report                 # HTML board + parity.gif
+rwa report                 # HTML board + proof.gif
 rwa shutdown               # shut the simulator down when you stop
 ```
 
