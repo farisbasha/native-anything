@@ -74,7 +74,8 @@ export function CheckCircle({ c, checked, color, enabled, onPress }: { c: Colors
 export function LargeAppBar({ c, top, title }: { c: Colors; top: number; title: string }) {
   return (
     <View style={{ height: top + 152, backgroundColor: c.surface, justifyContent: 'flex-end', alignItems: 'flex-start', paddingLeft: 16, paddingRight: 16, paddingBottom: 28 }}>
-      <Txt v="headlineMedium" color={c.onSurface}>
+      {/* measured: the title sits 1 px right and 2 px above Flutter's */}
+      <Txt v="headlineMedium" color={c.onSurface} style={{ transform: [{ translateX: -1 / 2.625 }, { translateY: 2 / 2.625 }] }}>
         {title}
       </Txt>
     </View>

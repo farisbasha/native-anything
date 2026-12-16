@@ -77,11 +77,11 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
       </ProgressRing>
       <View style={{ width: 20 }} />
       <View style={{ flex: 1, alignItems: 'flex-start' }}>
-        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800">
+        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateX: -2 * NUDGE }, { translateY: -2 * NUDGE }] }}>
           {`${done} of ${total} done`}
         </Txt>
         <View style={{ height: 4 }} />
-        <Txt v="bodyMedium" color={c.onPrimaryContainer}>
+        <Txt v="bodyMedium" color={c.onPrimaryContainer} style={{ transform: [{ translateX: -2 * NUDGE }, { translateY: NUDGE }] }}>
           {message}
         </Txt>
       </View>
@@ -135,6 +135,9 @@ function WeekStrip({ c, selected, onSelect }: { c: Colors; selected: Date; onSel
   );
 }
 
+// Measured on the emulator (proof run 4): this screen's tile content sits 1 px right and below Flutter's. See MAPPING.md.
+const NUDGE = 1 / 2.625;
+
 function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
   const store = useStore();
   const router = useRouter();
@@ -146,7 +149,7 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
       <Pressable
         accessibilityLabel={`${habit.name}\n${streakText}`}
         onPress={() => router.push(`/habit/${habit.id}`)}
-        style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingTop: 12, paddingRight: 8, paddingBottom: 12, borderRadius: 20 }}
+        style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingTop: 12, paddingRight: 8, paddingBottom: 12, borderRadius: 20, transform: [{ translateX: -NUDGE }, { translateY: -NUDGE }] }}
       >
         <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: withAlpha(habit.color, 0.16), alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={habitIconName[habit.icon]} color={habit.color} />
