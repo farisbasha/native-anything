@@ -227,8 +227,14 @@ export function unitStatus(ctx: Context, id: string): UnitStatus {
   const mine = ctx.events.filter((e) => e.data.unit === id);
   const block = lastOf(mine, (e) => e.type === 'unit-blocked' || e.type === 'unit-unblocked');
   const claimEv = lastOf(mine, (e) => e.type === 'unit-claimed' || e.type === 'unit-released');
+  // a claim ends when it expires, is released, or the unit passes or is blocked after it
+  const ended = mine.some(
+    (e) =>
+      e.seq > (claimEv?.seq ?? 0) &&
+      ((e.type === 'run-recorded' && e.data.verdict === 'pass') || e.type === 'unit-blocked'),
+  );
   const claim =
-    claimEv?.type === 'unit-claimed' && new Date(claimEv.data.expires as string) > ctx.clock
+    claimEv?.type === 'unit-claimed' && !ended && new Date(claimEv.data.expires as string) > ctx.clock
       ? { owner: claimEv.data.owner as string, expires: claimEv.data.expires as string }
       : null;
   const since = block?.type === 'unit-unblocked' ? block.seq : 0;
