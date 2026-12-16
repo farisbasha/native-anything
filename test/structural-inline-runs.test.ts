@@ -43,7 +43,10 @@ describe('web driver: inline formatting contexts', { skip: chrome ? false : 'Chr
         assert.equal(run.spans?.[0].text, 'Components, JSX and props');
         assert.ok((run.spans?.[0].fontWeight ?? 0) >= 600);
         assert.equal(run.spans?.at(-1)?.fg, '#6b7280');
-        for (const sib of [by('Components, JSX and props'), by('· Functions that return UI. Props in, markup out.')]) {
+        for (const sib of [
+          by('Components, JSX and props'),
+          by('· Functions that return UI. Props in, markup out.'),
+        ]) {
           assert.equal(sib?.spanOf, run.id, `${sib?.text} folds into the run`);
         }
         // the run wraps: its text box is the union of the lines
@@ -116,7 +119,10 @@ function webRun(): ElementTree {
 
 describe('inline runs: the port must keep the web text-node structure', () => {
   it('inline run on the web, nested <Text> in the port: match', () => {
-    const port = tree([withRect(item('p1', 'Overhead Press · SHOULDERS', R(100, 300), { spans: [BOLD, GREY] }), R(100, 300))], 'rn-tree');
+    const port = tree(
+      [withRect(item('p1', 'Overhead Press · SHOULDERS', R(100, 300), { spans: [BOLD, GREY] }), R(100, 300))],
+      'rn-tree',
+    );
     const r = compareTrees(webRun(), port);
     assert.equal(r.verdict, 'pass', JSON.stringify(r.findings));
     assert.equal(r.counts.matched, 1);
@@ -126,7 +132,10 @@ describe('inline runs: the port must keep the web text-node structure', () => {
     const port = tree(
       [
         withRect(item('p1', 'Overhead Press', R(100, 140), { spans: [BOLD] }), R(100, 140)),
-        withRect(item('p2', '· SHOULDERS', R(124, 100), { spans: [{ ...GREY, text: '· SHOULDERS' }] }), R(124, 100)),
+        withRect(
+          item('p2', '· SHOULDERS', R(124, 100), { spans: [{ ...GREY, text: '· SHOULDERS' }] }),
+          R(124, 100),
+        ),
       ],
       'rn-tree',
     );
@@ -143,7 +152,17 @@ describe('inline runs: the port must keep the web text-node structure', () => {
       ],
       'web',
     );
-    const port = tree([withRect(item('p1', 'Overhead PressSHOULDERS', R(100, 300), { spans: [BOLD, { ...GREY, text: 'SHOULDERS' }] }), R(100, 300))], 'rn-tree');
+    const port = tree(
+      [
+        withRect(
+          item('p1', 'Overhead PressSHOULDERS', R(100, 300), {
+            spans: [BOLD, { ...GREY, text: 'SHOULDERS' }],
+          }),
+          R(100, 300),
+        ),
+      ],
+      'rn-tree',
+    );
     const r = compareTrees(web, port);
     assert.equal(r.verdict, 'fail');
     assert.ok(r.findings.some((f) => f.kind === 'missing' || f.kind === 'extra' || f.kind === 'text'));
@@ -151,13 +170,24 @@ describe('inline runs: the port must keep the web text-node structure', () => {
 
   it('block siblings on the web, two <Text> in a column in the port: match', () => {
     const web = tree(
-      [item('n1', 'Overhead Press', R(100, 140), { style: { fg: '#1c1f23', fontSize: 16, fontWeight: 700, source: 'css' } }), item('n2', 'SHOULDERS', R(124, 90), { style: { fg: '#6b7280', fontSize: 16, source: 'css' } })],
+      [
+        item('n1', 'Overhead Press', R(100, 140), {
+          style: { fg: '#1c1f23', fontSize: 16, fontWeight: 700, source: 'css' },
+        }),
+        item('n2', 'SHOULDERS', R(124, 90), { style: { fg: '#6b7280', fontSize: 16, source: 'css' } }),
+      ],
       'web',
     );
     const port = tree(
       [
         withRect(item('p1', 'Overhead Press', R(100, 140), { spans: [BOLD] }), R(100, 140)),
-        withRect(item('p2', 'SHOULDERS', R(124, 90), { spans: [{ ...GREY, text: 'SHOULDERS' }], style: { fg: '#6b7280', fontSize: 16, source: 'css' } }), R(124, 90)),
+        withRect(
+          item('p2', 'SHOULDERS', R(124, 90), {
+            spans: [{ ...GREY, text: 'SHOULDERS' }],
+            style: { fg: '#6b7280', fontSize: 16, source: 'css' },
+          }),
+          R(124, 90),
+        ),
       ],
       'rn-tree',
     );
@@ -177,7 +207,10 @@ describe('texts that are part of a control name', () => {
     const link = (id: string, name: string, r: TreeItem['rect']) =>
       item(id, '', r, { role: 'link' as ItemRole, name, interactive: true });
     const web = tree(
-      [link('n1', 'Components, JSX and props', { x: 16, y: 90, w: 352, h: 60 }), item('n2', 'Components, JSX and props', R(100, 200))],
+      [
+        link('n1', 'Components, JSX and props', { x: 16, y: 90, w: 352, h: 60 }),
+        item('n2', 'Components, JSX and props', R(100, 200)),
+      ],
       'web',
     );
     const names = normalise(web, [], undefined, false, false).map((n) => `${n.kind}:${n.label}`);

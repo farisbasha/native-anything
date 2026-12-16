@@ -191,7 +191,9 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
         cx >= c.rect.x && cx <= c.rect.x + c.rect.w && cy >= c.rect.y && cy <= c.rect.y + c.rect.h;
       // The control's name is normalised by `normName` (React Native joins child labels with ", "), so the text is
       // compared the same way: a text with a comma ("Components, JSX and props") is still part of its link's name.
-      return inside && (compact(c.label).includes(compact(normName(t.label))) || compact(t.label).length === 0);
+      return (
+        inside && (compact(c.label).includes(compact(normName(t.label))) || compact(t.label).length === 0)
+      );
     });
   const free = texts.filter((t) => !owned(t));
   const runs: Norm[] = [];
