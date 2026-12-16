@@ -1,6 +1,8 @@
 package dev.rewriteanything.streakly_flutter
 
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.Typeface
 import android.os.Build
 import android.text.SpannableString
@@ -70,6 +72,37 @@ class MainActivity : FlutterActivity() {
                         if (Build.VERSION.SDK_INT >= 28) b.setUseLineSpacingFromFallbacks(true)
                         val l = b.build()
                         result.success(listOf(l.height, l.getLineBaseline(0)))
+                    }
+                    "glyph" -> {
+                        // the outline and advance of a string as Android draws it (system fallback fonts included): for
+                        // symbols that Flutter would draw from a different font (U+2699 gear: Android's monochrome symbol
+                        // font, Flutter's colour emoji). Contours are flattened to points, in px, baseline at y = 0.
+                        val text = call.argument<String>("text") ?: ""
+                        val size = (call.argument<Double>("sizePx") ?: 14.0).toFloat()
+                        val weight = call.argument<Int>("weight") ?: 400
+                        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+                        paint.typeface = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, weight, false) else Typeface.DEFAULT
+                        paint.textSize = size
+                        paint.isSubpixelText = true
+                        paint.isLinearText = true
+                        val path = Path()
+                        paint.getTextPath(text, 0, text.length, 0f, 0f, path)
+                        val contours = ArrayList<List<Double>>()
+                        val pm = PathMeasure(path, true)
+                        do {
+                            val len = pm.length
+                            if (len <= 0f) continue
+                            val pts = ArrayList<Double>()
+                            val steps = maxOf(8, ceil(len / 0.5f).toInt())
+                            val pos = FloatArray(2)
+                            for (i in 0 until steps) {
+                                pm.getPosTan(len * i / steps, pos, null)
+                                pts.add(pos[0].toDouble())
+                                pts.add(pos[1].toDouble())
+                            }
+                            contours.add(pts)
+                        } while (pm.nextContour())
+                        result.success(mapOf("width" to paint.measureText(text).toDouble(), "contours" to contours))
                     }
                     else -> result.notImplemented()
                 }

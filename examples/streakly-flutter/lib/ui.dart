@@ -33,7 +33,9 @@ class Txt extends StatelessWidget {
     this.margin,
     this.alignSelf,
     this.width,
+    this.platformGlyph = false,
   });
+  final bool platformGlyph;
   final String text;
   final TypeStyle variant;
   final Color? color;
@@ -56,8 +58,8 @@ class Txt extends StatelessWidget {
     align: align,
     maxLines: maxLines,
     lineHeight: lineHeight,
-    // U+2699 has a colour emoji in Android's fallback chain; RN draws the monochrome symbol glyph
-    fontFamilyFallback: text.contains('⚙') ? symbolFallback : null,
+    // U+2699 has a colour emoji in Flutter's fallback chain; RN draws Android's monochrome symbol glyph
+    platformGlyph: platformGlyph,
     flex: flex,
     shrink: shrink,
     margin: margin,
@@ -65,8 +67,6 @@ class Txt extends StatelessWidget {
     width: width,
   );
 }
-
-const symbolFallback = ['Noto Sans Symbols', 'Noto Sans Symbols 2'];
 
 /// Vertical page with the standard padding, spacing and max width (`PageScroll` in ui.tsx).
 class PageScroll extends StatelessWidget {
@@ -248,7 +248,9 @@ class RoundButton extends StatelessWidget {
     this.background,
     this.disabled = false,
     this.plain = false,
+    this.platformGlyph = false,
   });
+  final bool platformGlyph;
   final String glyph;
   final VoidCallback onPress;
   final String? description;
@@ -265,7 +267,12 @@ class RoundButton extends StatelessWidget {
         RNCircle(
           size: size,
           color: plain ? null : (background ?? pal(context).backgroundElement),
-          child: Txt(glyph, size: gs, lineHeight: gs + 2),
+          child: Txt(
+            glyph,
+            size: gs,
+            lineHeight: gs + 2,
+            platformGlyph: platformGlyph,
+          ),
         ),
         onTap: onPress,
         label: description,
@@ -428,10 +435,10 @@ class WeekdayPicker extends StatelessWidget {
 }
 
 /// RN's Android `Switch` is an AppCompat `SwitchCompat`; Flutter has no widget with that shape, so the port draws it.
-/// Geometry measured on the emulator (Pixel 6 profile, 2.8125 px per dp) from the original's pixels: the view is
-/// 46.5 x 31 dp, the track starts 15.8 dp from its left edge and ends under the thumb, 13.4 dp high; the thumb is a
-/// 18.6 dp circle whose right edge sits 1.6 dp inside the view and that casts a small shadow; the checked track is the
-/// `trackColor` itself, the thumb the theme accent of the app (#008275).
+/// Geometry measured on the emulator (Pixel 6 profile, 2.625 px per dp) from the original's pixels: the view is 46.5 x 31 dp;
+/// the track is 14 dp high and starts 11.8 dp from the view's left edge; the 20 dp thumb sits 23.2 dp from it when checked
+/// (SwitchCompat's 36 dp track and 20 dp thumb, trimmed by its padding); the checked track is the `trackColor`, the thumb the
+/// app accent (#008275), with a small shadow.
 class RNSwitch extends StatelessWidget {
   const RNSwitch({
     super.key,

@@ -62,8 +62,7 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 500));
       expect(t.takeException(), isNull, reason: route);
-      final root =
-          t.getSemantics(find.byType(WidgetsApp));
+      final root = t.getSemantics(find.byType(WidgetsApp));
       final lines = <String>[];
       walk(root, Matrix4.identity(), (label, r) {
         lines.add(
