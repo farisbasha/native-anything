@@ -171,7 +171,9 @@ test('run-proof consent: on the PR now, last added by a writer, who also trigger
 test('the label is consumed only on a pull request bound to the run, by the run its adding started', () => {
   const o = { bad: '', labels: ['run-proof'], runActor: 'maint', labeller: 'maint' };
   assert.ok(pr.shouldConsume(o));
-  assert.ok(!pr.shouldConsume({ ...o, bad: 'the pull request head is not the commit this run was recorded for' }));
+  assert.ok(
+    !pr.shouldConsume({ ...o, bad: 'the pull request head is not the commit this run was recorded for' }),
+  );
   assert.ok(!pr.shouldConsume({ ...o, runActor: 'author' }));
   assert.ok(!pr.shouldConsume({ ...o, labels: [] }));
   assert.ok(!pr.shouldConsume({ ...o, labeller: '', runActor: '' }));
