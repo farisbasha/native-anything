@@ -105,6 +105,32 @@ a block that has no text of its own: they flow and wrap as one line, which is wh
   and `test/fixtures/web/inline-runs.html`. Rules for agents: `mappings/text-structure.md`, `stacking.md`, `forms.md` and
   `checklists/fidelity.md` in the pack.
 
+### Hosted emulator: no phone needed (`expo-dev-proof.yml`)
+
+`.github/workflows/expo-dev-proof.yml` runs the structural check for an Expo port on a GitHub-hosted runner: the web original at a pinned
+commit in headless Chrome (twice), the port as a **debug APK** (`expo prebuild`, `gradlew assembleDebug`, x86_64) on the hosted emulator
+sized to the 384 dp test phone (`wm size 1080x2408`, `wm density 450`), loading its development bundle from Metro with the in-app tree
+source on (docs/rn-tree.md), captured twice, then `rwa web compare` with the noise runs. Steps are in `scripts/expo-dev-proof.sh`;
+the capture script is `packs/react-web-to-expo/snippets/capture-android.mjs` (the same script drives Expo Go on a phone when
+`RWA_APP_PACKAGE` is not set). Dispatch it with the `sample` input.
+
+A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
+
+```json
+{
+  "web": { "repo": "https://github.com/...", "sha": "<40 hex>", "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist" },
+  "flow": "packs/react-web-to-expo/examples/<port>/flows/flow.json",
+  "port": "packs/react-web-to-expo/examples/<port>",
+  "androidPackage": "dev.rewriteanything.<port>", "scheme": "<expo scheme>",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": { "<css selector>": "<accessible name>" }
+}
+```
+
+Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
+the captures of a physical phone in one comparison. The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
+`ci.json`; `test/expo-dev-proof.test.ts` checks the file against the repository.
+
 ## The pack
 
 [`packs/react-web-to-expo`](../packs/react-web-to-expo) holds the method for an agent, mappings from CSS and
