@@ -1,0 +1,63 @@
+{
+  "schema": "rewrite-anything/discovery@0",
+  "name": "shop",
+  "agent": { "name": "fixture", "playbooks": ["express"] },
+  "stacks": [
+    {
+      "dir": ".",
+      "status": "confirmed",
+      "language": "JavaScript",
+      "framework": "Express",
+      "frameworkId": "express",
+      "version": "4.21.0",
+      "kind": "backend",
+      "evidence": [{ "file": "package.json", "quote": "\"express\": \"^4.21.0\"" }],
+      "install": { "command": "npm ci", "evidence": { "file": "package.json", "quote": "\"dependencies\"" } },
+      "run": { "command": "npm start", "evidence": { "file": "package.json", "quote": "\"start\": \"node src/server.js\"" } },
+      "seed": { "command": "npm run seed", "evidence": { "file": "package.json", "quote": "\"seed\": \"node src/seed.js\"" } },
+      "ports": [3000],
+      "readyPath": "/health",
+      "env": ["DATABASE_URL", "JWT_SECRET"],
+      "database": { "engines": ["postgres"], "urlEnv": "DATABASE_URL", "evidence": { "file": "package.json", "quote": "\"pg\"" } },
+      "auth": {
+        "kind": "jwt-bearer",
+        "library": "jsonwebtoken",
+        "header": "Authorization",
+        "login": {
+          "method": "POST",
+          "path": "/auth/login",
+          "body": { "email": "{{email}}", "password": "{{password}}" },
+          "tokenFrom": "body.token"
+        },
+        "evidence": { "file": "src/auth.js", "quote": "jwt.verify(" }
+      },
+      "surface": {
+        "source": "agent",
+        "count": 5,
+        "files": ["src/server.js", "src/routes/products.js"],
+        "routes": [
+          { "method": "GET", "path": "/health", "file": "src/server.js", "quote": "app.get('/health'" },
+          { "method": "POST", "path": "/auth/login", "file": "src/server.js", "quote": "app.post('/auth/login'" },
+          { "method": "GET", "path": "/api/products", "file": "src/routes/products.js", "quote": "router.get('/'," },
+          {
+            "method": "GET",
+            "path": "/api/products/{id}",
+            "file": "src/routes/products.js",
+            "quote": "router.get('/:id'",
+            "params": [{ "name": "id", "in": "path", "sample": "1" }]
+          },
+          {
+            "method": "POST",
+            "path": "/api/products",
+            "file": "src/routes/products.js",
+            "quote": "router.post('/', auth,",
+            "auth": true,
+            "body": { "name": "RWA sample {{runId}}" }
+          }
+        ]
+      },
+      "vars": { "email": "demo@example.com", "password": "demo-password" }
+    }
+  ],
+  "unknowns": [{ "question": "Which seed rows do the tests rely on?", "blocks": "none", "stack": "." }]
+}

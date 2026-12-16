@@ -17,6 +17,7 @@ for (const must of [
   'dist/src/core/schema/parity-report.v0.json',
   'dist/packs/index.json',
   'templates/agents/core.md',
+  'stacks/express/DISCOVER.md',
   'templates/agents/skills/rwa-loop/SKILL.md',
   'llms-full.txt',
   'dist/src/cli.js',

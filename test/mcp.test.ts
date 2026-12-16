@@ -43,7 +43,7 @@ describe('mcp server', () => {
     else process.env.RWA_MCP_CLI = saved;
   });
 
-  it('initializes, negotiates the protocol version and lists the eleven tools', async () => {
+  it('initializes, negotiates the protocol version and lists the twelve tools', async () => {
     const c = connect();
     const init = await c.request('initialize', {
       protocolVersion: '2025-06-18',
@@ -65,6 +65,7 @@ describe('mcp server', () => {
       'parity_api',
       'parity_app',
       'plan',
+      'playbook',
       'report_summary',
       'waivers_audit',
     ]);
@@ -147,7 +148,14 @@ describe('mcp server', () => {
     const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-mcp-'));
     const c = connect(empty);
     const list = (await c.request('resources/list')).result.resources.map((r: any) => r.uri);
-    assert.deepEqual(list.sort(), ['rwa://packs', 'rwa://report/latest']);
+    assert.deepEqual(list.filter((u: string) => !u.startsWith('rwa://stacks/')).sort(), [
+      'rwa://packs',
+      'rwa://report/latest',
+    ]);
+    assert.ok(list.includes('rwa://stacks/express/DISCOVER.md'));
+    const disc = (await c.request('resources/read', { uri: 'rwa://stacks/express/DISCOVER.md' })).result
+      .contents[0];
+    assert.match(disc.text, /## routes\.01 /);
     const none = JSON.parse(
       (await c.request('resources/read', { uri: 'rwa://report/latest' })).result.contents[0].text,
     );
@@ -157,6 +165,13 @@ describe('mcp server', () => {
     );
     assert.ok(packs.packs.length >= 1);
     assert.equal((await c.request('resources/read', { uri: 'rwa://nope' })).error.code, -32002);
+    const pb = await c.request('tools/call', {
+      name: 'playbook',
+      arguments: { stack: 'express', part: 'leaving' },
+    });
+    assert.match(pb.result.content[0].text, /# Express: leaving/);
+    const missing = await c.request('tools/call', { name: 'playbook', arguments: { stack: 'cobol' } });
+    assert.equal(missing.result.isError, true);
     fs.rmSync(empty, { recursive: true });
   });
 

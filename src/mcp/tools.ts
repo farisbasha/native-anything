@@ -5,6 +5,13 @@ import { findConfig, loadConfig } from '../core/config.js';
 import { detectStacks } from '../core/detect/engine.js';
 import { describeFound, pickStack } from '../core/detect/pick.js';
 import { buildPlan } from '../core/detect/plan.js';
+import {
+  listPlaybooks,
+  PLAYBOOK_FILES,
+  type PlaybookFile,
+  playbookFor,
+  readPlaybook,
+} from '../core/discover/playbooks.js';
 import { assess } from '../modes/app/assess.js';
 import { scanProject } from '../modes/app/profiles/rn-expo/inventory/scan.js';
 import { runCli } from './exec.js';
@@ -144,6 +151,40 @@ export function buildTools(): ToolDef[] {
         } catch (e) {
           return text((e as Error).message, undefined, true);
         }
+      },
+    },
+    {
+      name: 'playbook',
+      title: 'Stack playbook',
+      description:
+        'The playbook for one framework: DISCOVER (where its run command, routes, auth and seed live, and how to write them into .rewrite-anything/discovery.json), LEAVING (what it does implicitly that a port must keep) or ARRIVING (how to build a port in it that the proof can start). Pass the frameworkId from detect. Read-only.',
+      inputSchema: {
+        type: 'object',
+        required: ['stack'],
+        properties: {
+          stack: {
+            type: 'string',
+            description: 'frameworkId from detect (express, django, react-native-expo...).',
+          },
+          part: {
+            type: 'string',
+            enum: ['discover', 'leaving', 'arriving'],
+            description: 'Default: discover.',
+          },
+        },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        const id = playbookFor(String(args.stack ?? ''));
+        if (!id)
+          return text(
+            `No playbook for ${args.stack} yet (have: ${listPlaybooks().join(', ')}). Read the framework's own docs and fill discovery.json the same way.`,
+            undefined,
+            true,
+          );
+        const file = `${String(args.part ?? 'discover').toUpperCase()}.md` as PlaybookFile;
+        const body = readPlaybook(id, file);
+        return body ? text(body) : text(`stacks/${id}/${file} is missing`, undefined, true);
       },
     },
     {
@@ -475,6 +516,20 @@ export function buildResources(cwd: string): ResourceDef[] {
       mimeType: 'application/json',
       read: () => JSON.stringify({ packs: listPacks() }, null, 2),
     },
+    ...listPlaybooks().flatMap((id) =>
+      PLAYBOOK_FILES.map((f) => ({
+        uri: `rwa://stacks/${id}/${f}`,
+        name: `${id} ${f.replace('.md', '').toLowerCase()} playbook`,
+        description:
+          f === 'DISCOVER.md'
+            ? `Where a ${id} project keeps its run command, routes, auth and seed; how to fill discovery.json.`
+            : f === 'LEAVING.md'
+              ? `What ${id} does implicitly that a port away from it must keep.`
+              : `How to build a port in ${id} that the proof can start and reset.`,
+        mimeType: 'text/markdown',
+        read: () => readPlaybook(id, f) ?? '',
+      })),
+    ),
   ];
 }
 
