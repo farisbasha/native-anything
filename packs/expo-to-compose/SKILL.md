@@ -68,8 +68,8 @@ Ids are short; the full id is `expo-to-compose/<id>`. Cite them in your mapping 
 | [mappings/navigation-and-state.md](mappings/navigation-and-state.md) | port, fix | navigation, state | `navigation.*`, `state.*` (15) |
 | [mappings/pixel-snapping.md](mappings/pixel-snapping.md) | port, fix | all | `layout.*` (10) |
 
-## Reading parity output
+## Reading the proof output
 
-On Android the `pt` in parity lines are dp: `scale` is `wm density / 160` (2.8125 px per dp on a 450 dpi screen); move
+On Android the `pt` in proof lines are dp: `scale` is `wm density / 160` (2.8125 px per dp on a 450 dpi screen); move
 the native element by the opposite of `dx`/`dy` (1 px = 1 / scale dp). Frame rows: `ok` within 2 dp, `box` = RN reports
 the stretched box and Compose the text box (fine). More: `checklists/parity-loop.md`, `checklists/thresholds.md`.

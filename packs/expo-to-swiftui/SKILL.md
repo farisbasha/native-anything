@@ -64,7 +64,7 @@ Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping 
 | [mappings/layout-rules.md](mappings/layout-rules.md) | port, fix | all | `box.*`, `text.*` (21) |
 | [mappings/navigation-and-state.md](mappings/navigation-and-state.md) | port, fix | navigation, state | `navigation.*`, `state.*` (15) |
 
-## Reading parity output
+## Reading the proof output
 
 Move the native element by the opposite of `dx`/`dy` (1/3 pt is one pixel on 3x). Frame rows: `ok` within 2 pt, `box` = RN
 reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 10 to 20 s without frames; the frame check
