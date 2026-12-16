@@ -194,7 +194,7 @@ Every card links to the committed report it is drawn from. Numbers are read from
 </tr>
 <tr>
 <td width="50%"><a href="examples/streakly-swiftui/MAPPING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/caught-difference-dark.png"><img src="brand/posters/showcase/caught-difference-light.png" alt="Caught a difference: on the first try a switch sat 3 pt too low; caught and fixed"></picture></a><br><sub><b>Caught a difference.</b> A first-try mistake, the exact spot, fixed on the next run. <a href="examples/streakly-swiftui/MAPPING.md">mapping notes</a></sub></td>
-<td width="50%"><a href="examples/api-nextjs-api-to-express"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-match-dark.png"><img src="brand/posters/showcase/backend-match-light.png" alt="Backend rewritten, nothing changed: Next.js API to Express, 171 of 171 checks match"></picture></a><br><sub><b>Backend rewritten, nothing changed.</b> Next.js API to Express, 171 of 171 checks match. <a href="examples/api-nextjs-api-to-express/results/proof-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/api-nextjs-api-to-express"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-match-dark.png"><img src="brand/posters/showcase/backend-match-light.png" alt="Backend rewritten, nothing changed: Next.js API to Express, 186 of 186 checks match"></picture></a><br><sub><b>Backend rewritten, nothing changed.</b> Next.js API to Express, 186 of 186 checks match. <a href="examples/api-nextjs-api-to-express/results/proof-report.v0.json">report</a></sub></td>
 </tr>
 </table>
 
