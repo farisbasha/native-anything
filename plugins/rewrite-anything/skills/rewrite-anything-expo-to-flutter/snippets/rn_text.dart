@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'theme.dart';
 
 
-const platform = MethodChannel('dev.nativeanything/platform');
+const platform = MethodChannel('dev.rewriteanything/platform');
 
 /// Android's own line box for a font size and weight (`Paint.fontMetricsInt`), asked once per style over a platform
 /// channel. React Native lays text out in that box; Flutter uses the font's ascent and descent, which differ by a few

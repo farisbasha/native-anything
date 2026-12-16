@@ -1,4 +1,4 @@
-# The parity loop (Flutter original, Expo port)
+# The proof loop (Flutter original, Expo port)
 
 ```
 rwa doctor --platform android   # adb and a device
@@ -9,10 +9,10 @@ rwa report                      # HTML board + parity.gif
 rwa shutdown                    # restore night mode, font scale, demo mode
 ```
 
-Every run is kept in `.nativeany/runs/<screen>/<n>/` (`original.png`, `native.png`, `diff.png`, `result.json`, frames).
+Every run is kept in `.rewrite-anything/runs/<screen>/<n>/` (`original.png`, `native.png`, `diff.png`, `result.json`, frames).
 The original opens through its deep link (`am start -a VIEW -d <scheme>://<route>`), so the Flutter app needs an intent filter for the
 scheme and a router that reads the initial route (go_router does; with plain `Navigator`, handle `onGenerateInitialRoutes`).
-The Expo port opens through `--es NativeAnyRoute <route>` or its own deep link (`routeMode` in the config).
+The Expo port opens through `--es RwaRoute <route>` or its own deep link (`routeMode` in the config).
 
 ## Common failures and fixes
 

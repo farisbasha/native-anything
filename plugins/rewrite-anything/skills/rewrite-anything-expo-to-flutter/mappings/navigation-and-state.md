@@ -14,7 +14,7 @@ Evidence for every row: the Streakly Flutter port ([`main.dart`](../../../exampl
 | `router.dismissTo('/')`, `popToTop` | `Navigator.popUntil((r) => r.isFirst)` | The sample pops to the first route after a delete. |
 | Stack slide transition (`animation: 'slide_from_right'`) | `PageRouteBuilder` with `SlideTransition` (280 ms, the RN easing curve) | The Material page transition on Android is a zoom, not a slide: build the route yourself to match RN. |
 | Deep link `habitsapp://habit/h1` | Intent filter in `AndroidManifest.xml` plus `FlutterActivity.getInitialRoute` override | Flutter splits an initial route `/a/b` into `/`, `/a`, `/a/b` and builds all of them. Override `onGenerateInitialRoutes` to return only home plus the target ([`main.dart`](../../../examples/streakly-flutter/lib/main.dart)). |
-| `--es NativeAnyRoute /habit/h1` (parity harness) | Same `getInitialRoute` override reads the intent extra | [`snippets/MainActivity.kt`](../snippets/MainActivity.kt). |
+| `--es RwaRoute /habit/h1` (proof harness) | Same `getInitialRoute` override reads the intent extra | [`snippets/MainActivity.kt`](../snippets/MainActivity.kt). |
 | `useLocalSearchParams()` | Parse `RouteSettings.name` (or `GoRouterState.pathParameters`) | Parameters arrive as strings in both. |
 
 ## State

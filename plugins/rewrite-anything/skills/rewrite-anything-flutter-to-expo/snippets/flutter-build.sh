@@ -13,7 +13,7 @@ if [ -n "${FLUTTER_BUILD_HOST:-}" ]; then
   scp -q "$FLUTTER_BUILD_HOST:rwa-flutter/streakly-flutter/$APK" "$APK"
   exit 0
 fi
-[ -d android ] || flutter create --platforms=android --org dev.nativeanything --project-name streakly_flutter --no-overwrite . >/dev/null
+[ -d android ] || flutter create --platforms=android --org dev.rewriteanything --project-name streakly_flutter --no-overwrite . >/dev/null
 cp -R android-overlay/. android/
 # (the manifest overlay sets android:debuggable="true": the seed hook writes app data through `adb shell run-as`;
 #  a Gradle init script that flips the release build type makes Flutter build in debug mode, so do not use one)

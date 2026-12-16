@@ -34,5 +34,5 @@ commands:
   - run: npx rewrite-anything parity <screen> --no-build
     purpose: Install the Flutter APK (built in CI), capture the screen on the device and diff it against the original.
 proof:
-  # report: proof/parity-report.v0.json   # TODO(pack): add once `rwa report validate` accepts your report
+  report: proof/parity-report.v0.json
   reproduced_in_ci: false

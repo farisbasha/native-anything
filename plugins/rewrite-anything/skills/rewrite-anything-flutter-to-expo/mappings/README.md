@@ -1,7 +1,7 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a parity run, a sample port, or an upstream doc. This pack has no
-parity run of its own yet (status: experimental, not measured on a Flutter original). Its evidence is the upstream docs,
+Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc. This pack has no
+proof run of its own yet (status: experimental, not measured on a Flutter original). Its evidence is the upstream docs,
 the module table of the Flutter profile, and the measured port in the other direction.
 
 | Mapping | What it covers | Evidence |

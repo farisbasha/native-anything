@@ -5,7 +5,7 @@ description: Port a Flutter app to Expo (React Native) one screen at a time, and
 
 # rewrite-anything pack: Flutter to Expo, one checked screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
 `rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
 masks or flats to make a screen pass.
 
