@@ -64,6 +64,15 @@ describe('names', () => {
     assert.equal(titleCase('react-native'), 'React Native');
     assert.equal(pascalCase('react-native'), 'ReactNative');
   });
+  it('product names keep their own casing, identifiers stay plain', () => {
+    assert.equal(titleCase('express'), 'Express');
+    assert.equal(titleCase('nestjs'), 'NestJS');
+    assert.equal(titleCase('fastapi'), 'FastAPI');
+    assert.equal(titleCase('swiftui'), 'SwiftUI');
+    assert.equal(titleCase('nextjs-api'), 'Next.js API');
+    assert.equal(titleCase('aspnetcore'), 'ASP.NET Core');
+    assert.equal(pascalCase('nextjs'), 'Nextjs');
+  });
 });
 
 describe('pack scaffold', () => {
@@ -75,6 +84,29 @@ describe('pack scaffold', () => {
       'pack-api.txt',
       dump(renderPack({ name: 'alpha-to-beta', mode: 'api', maintainer: 'octocat' }).files),
     );
+  });
+  it('writes the rule format of the gold packs: front matter, rule ids, a rules table', () => {
+    for (const mode of ['app', 'api'] as const) {
+      const { files } = renderPack({ name: 'express-to-nestjs', mode });
+      for (const f of [
+        'checklists/pre-port.md',
+        'checklists/per-unit.md',
+        'checklists/done-when.md',
+        'mappings/concepts.md',
+      ]) {
+        const text = files.get(f) as string;
+        assert.match(
+          text,
+          /^---\nwhen: phase=[a-z|]+, mode=(app|api)\nlevel: (should|must)\ncheck: .+\nevidence: .+\n---\n/,
+          f,
+        );
+      }
+      assert.match(files.get('checklists/pre-port.md') as string, /^- pre-port\.01 /m);
+      assert.match(files.get('mappings/concepts.md') as string, /^\| id \| Express \| NestJS \| Why \|$/m);
+      assert.match(files.get('mappings/concepts.md') as string, /^\| routing\.01 \|/m);
+      assert.match(files.get('SKILL.md') as string, /## Rules in this pack\n[\s\S]*`pre-port\.\*` \(3\)/);
+      assert.ok(!/Nestjs/.test([...files.values()].join('\n')), 'no half-cased product name');
+    }
   });
   it('writes the folder, and a fresh pack passes pack check as experimental (warnings only)', () => {
     const r = scaffoldPack({ name: 'alpha-to-beta', maintainer: '@octocat', root: tmp });

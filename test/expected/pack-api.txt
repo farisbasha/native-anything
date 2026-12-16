@@ -1,27 +1,45 @@
 ===== checklists/done-when.md =====
+---
+when: phase=prove|signoff, mode=api
+level: must
+check: G18
+evidence: TODO(pack) a repository path or URL: your proof report
+---
 # Done when
 
-- Every unit in scope passes its check on a fresh run.
-- You wrote down what the check does not cover and tested that another way.
-- The report is saved next to the port.
-- TODO(pack): replace these lines with conditions a command can show.
+- done-when.01 Every unit in scope passes its check on a fresh run.
+- done-when.02 You wrote down what the check does not cover and tested that another way.
+- done-when.03 The report is saved next to the port.
+- TODO(pack): add conditions a command can show, each line starting with the next id (`done-when.04`).
 
 ===== checklists/per-unit.md =====
+---
+when: phase=port|fix, mode=api
+level: should
+check: review
+evidence: TODO(pack) a repository path or URL: your proof run or the sample the checks come from
+---
 # Per unit
 
-- Read the original unit and everything it calls.
-- Port the logic (formatters, derived values), not only the look.
-- Run the check for this unit and fix one cause per iteration.
-- Note every rule you used in `MAPPING.md`.
-- TODO(pack): add the steps that are specific to this pair.
+- per-unit.01 Read the original unit and everything it calls.
+- per-unit.02 Port the logic (formatters, derived values), not only the look.
+- per-unit.03 Run the check for this unit and fix one cause per iteration.
+- per-unit.04 Note every rule you used in `MAPPING.md`.
+- TODO(pack): add the steps that are specific to this pair, each line starting with the next id (`per-unit.05`).
 
 ===== checklists/pre-port.md =====
+---
+when: phase=plan|scaffold, mode=api
+level: should
+check: review
+evidence: TODO(pack) a repository path or URL: your proof run or the sample the checks come from
+---
 # Before the port
 
-- The original builds and runs on this machine.
-- Tests of the original pass, or the failing ones are listed.
-- The same seed data is available to both sides.
-- TODO(pack): add the checks that matter for Alpha and Beta.
+- pre-port.01 The original builds and runs on this machine.
+- pre-port.02 Tests of the original pass, or the failing ones are listed.
+- pre-port.03 The same seed data is available to both sides.
+- TODO(pack): add the checks that matter for Alpha and Beta, each line starting with the next id (`pre-port.04`).
 
 ===== examples/LICENSE.md =====
 # Licence of the sample
@@ -39,6 +57,12 @@ commit). Keep the pack under 1 MB: link big samples instead of copying them. Lic
 [LICENSE.md](LICENSE.md).
 
 ===== mappings/concepts.md =====
+---
+when: phase=port|fix, mode=api
+level: should
+check: review
+evidence: TODO(pack) a repository path or URL: your proof run, the sample port, or the upstream page you read
+---
 # Alpha to Beta: concepts
 
 TODO(pack): one or two lines on what this file covers. Split big areas into more files (navigation,
@@ -46,11 +70,12 @@ state, data, forms ...) and list each one in `README.md`.
 
 ## Routing
 
-| Alpha | Beta | Why |
-|---|---|---|
-| TODO(pack): the source pattern, as it appears in code | TODO(pack): the target pattern | TODO(pack): the pitfall, in one sentence |
+| id | Alpha | Beta | Why |
+|---|---|---|---|
+| routing.01 | TODO(pack): the source pattern, as it appears in code | TODO(pack): the target pattern | TODO(pack): the pitfall, in one sentence |
 
-Mark measured numbers as **calibrated** and say which versions you measured on.
+Every row of an `id` table is a rule: a short id (`<area>.<nn>`, never reused), the target pattern, and the pitfall
+as the "Why". Mark measured numbers as **calibrated** and say which versions you measured on.
 
 ===== mappings/README.md =====
 # Mappings and their evidence
@@ -145,3 +170,16 @@ is done. Copy the shape of `packs/express-to-fastify/SKILL.md`, the gold pack fo
 4. **Port one endpoint.** TODO(pack): read the original handler and everything it calls, then use `mappings/`.
 5. **Compare.** TODO(pack): how to send the same request to both and diff the responses and side effects.
 6. **Report.** Keep the comparison output with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `alpha-to-beta/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+TODO(pack): keep this table in step with the files: the counts, and one row for each file you add.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | all | `routing.*` (1) |

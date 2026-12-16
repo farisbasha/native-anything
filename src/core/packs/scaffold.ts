@@ -20,14 +20,60 @@ export function parsePackId(raw: string): { id: string; from: string; to: string
   return { id, from, to };
 }
 
-/** `react-native` -> `React Native`. */
-export const titleCase = (slug: string): string =>
-  slug
-    .split('-')
-    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
-    .join(' ');
+/**
+ * Product names whose spelling is not "first letter upper case". Keys are one slug word (the text between hyphens);
+ * add a line when a pack for a framework shows up with the wrong casing. `rwa new pack` and `rwa new proof` use it
+ * for every name they write (pack title, SKILL.md, README, poster, proof title).
+ */
+export const PRODUCT_NAMES: Readonly<Record<string, string>> = {
+  nestjs: 'NestJS',
+  fastapi: 'FastAPI',
+  swiftui: 'SwiftUI',
+  uikit: 'UIKit',
+  nextjs: 'Next.js',
+  nodejs: 'Node.js',
+  vuejs: 'Vue.js',
+  emberjs: 'Ember.js',
+  solidjs: 'SolidJS',
+  sveltekit: 'SvelteKit',
+  graphql: 'GraphQL',
+  trpc: 'tRPC',
+  jquery: 'jQuery',
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  aspnetcore: 'ASP.NET Core',
+  dotnet: '.NET',
+  ios: 'iOS',
+  macos: 'macOS',
+  ipados: 'iPadOS',
+  watchos: 'watchOS',
+  tvos: 'tvOS',
+  mongodb: 'MongoDB',
+  postgresql: 'PostgreSQL',
+  mysql: 'MySQL',
+  sqlite: 'SQLite',
+  mariadb: 'MariaDB',
+  dynamodb: 'DynamoDB',
+  htmx: 'htmx',
+  rxjs: 'RxJS',
+  openapi: 'OpenAPI',
+  php: 'PHP',
+  api: 'API',
+  ui: 'UI',
+  sdk: 'SDK',
+  jwt: 'JWT',
+};
 
-export const pascalCase = (slug: string): string => titleCase(slug).replace(/ /g, '');
+const capitalise = (w: string): string => (w ? w[0].toUpperCase() + w.slice(1) : w);
+
+/** One slug word -> its display name (`nestjs` -> `NestJS`, `react` -> `React`). */
+export const displayWord = (w: string): string => PRODUCT_NAMES[w] ?? capitalise(w);
+
+/** `react-native` -> `React Native`, `fastapi` -> `FastAPI`, `nextjs` -> `Next.js` (see PRODUCT_NAMES). */
+export const titleCase = (slug: string): string => slug.split('-').map(displayWord).join(' ');
+
+/** An identifier part: plain capitalised words, never the product spelling (`next.js` is not an identifier). */
+export const pascalCase = (slug: string): string => slug.split('-').map(capitalise).join('');
 
 /** `Express` -> `an Express`, `Fastify` -> `a Fastify`: the article by sound, good enough for framework names. */
 export const withArticle = (word: string): string =>

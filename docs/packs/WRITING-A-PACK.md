@@ -62,12 +62,18 @@ A mapping says: when the source looks like this, write the target like that, and
 3. For every mapping file, add a row to `mappings/README.md` with at least one evidence link: a
    proof run, a sample port in this repository, or an upstream doc. No evidence, no mapping.
 4. Mark measured numbers **calibrated** and name the versions.
+5. Keep the rule format the scaffold wrote: every mapping and checklist file starts with front matter (`when`, `level`,
+   `check`, `evidence`), a mapping table has an `id` column (`routing.01`) and a checklist line starts with its id
+   (`pre-port.01`). Replace the `evidence:` TODO with a path or URL. Ids are never reused; the format is in
+   [docs/rules/STYLE.md](../rules/STYLE.md).
 
 ## 5. Write the skill and the checklists
 
 - `SKILL.md`: front matter (`name: rewrite-anything-<id>`, a description that says "Use when ..."),
   then guardrails and a numbered method. Copy the gold pack's structure: inventory, build the
   original once, scaffold the new app, port one unit, run the check loop, report.
+  End it with the "Rules in this pack" table the scaffold wrote: one row per rule file, with its phases, areas, rule
+  id prefix and the number of rules.
 - No `AGENTS.md` snippet: `rwa init` writes the kernel into the user's agent file, and `rwa next` brings the
   pack's rules when a step needs them. Snippets in older packs are deprecated and still accepted until the next
   release.

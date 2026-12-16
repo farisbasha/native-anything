@@ -170,7 +170,7 @@ export function scaffoldProof(o: ScaffoldProofOptions): ScaffoldProofResult {
     .replaceAll(String(goldPorts[0]), String(ports[0]))
     .replaceAll(String(goldPorts[1]), String(ports[1]));
   const cfg = JSON.parse(cfgText) as { title?: string; old: { name: string }; new: { name: string } };
-  if (cfg.title) cfg.title = `${cfg.title.split(':')[0]}: ${from} to ${to}`;
+  if (cfg.title) cfg.title = `${cfg.title.split(':')[0]}: ${titleCase(from)} to ${titleCase(to)}`;
   cfg.old.name = from;
   cfg.new.name = to;
   files.set(config, `${JSON.stringify(cfg, null, 2)}\n`);

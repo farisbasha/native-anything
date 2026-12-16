@@ -23,3 +23,16 @@ is done. Copy the shape of `packs/express-to-fastify/SKILL.md`, the gold pack fo
 4. **Port one endpoint.** TODO(pack): read the original handler and everything it calls, then use `mappings/`.
 5. **Compare.** TODO(pack): how to send the same request to both and diff the responses and side effects.
 6. **Report.** Keep the comparison output with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `{{id}}/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+TODO(pack): keep this table in step with the files: the counts, and one row for each file you add.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | all | `routing.*` (1) |
