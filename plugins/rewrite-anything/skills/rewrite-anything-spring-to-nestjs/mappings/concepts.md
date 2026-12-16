@@ -42,7 +42,7 @@ the parity run showed. All rows were exercised by the RealWorld port in `example
 
 | id | Spring | NestJS | Why |
 |---|---|---|---|
-| data.01 | Flyway `V1__create_tables.sql` on SQLite | the same DDL executed at start with `node:sqlite` | The logical mapping of the parity config is one SQL per table, identical on both sides. |
+| data.01 | Flyway `V1__create_tables.sql` on SQLite | the same DDL executed at start with `node:sqlite` | The logical mapping of the proof config is one SQL per table, identical on both sides. |
 | data.02 | MyBatis mapper XML | the same SQL strings, bound with `?` | Joins, `limit` over joined rows and a missing `order by` are behaviour (see `behaviour-to-keep.md`). |
 | data.03 | MyBatis nested result map (`<collection>`) | `groupArticles`: rows merge by article id, tags collect in row order | One article is several rows; the order of tags is the order of the join. |
 | data.04 | `<foreach>` over an empty list | an `inList` helper that renders nothing, so the SQL is invalid | The original fails with a 500 there; the port fails the same way. |

@@ -634,7 +634,7 @@ Status: experimental. Proven on one sample app (see `proof/README.md`). Not prov
 React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
 
 Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
-Run the parity loop against a throw-away database, not production: it sends writes.
+Run the proof loop against a throw-away database, not production: it sends writes.
 
 ## How to work
 
@@ -705,7 +705,7 @@ Status: experimental. Proven on one sample app (see `proof/README.md`). Not prov
 React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
 
 Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
-Run the parity loop against a throw-away database, not production: it sends writes.
+Run the proof loop against a throw-away database, not production: it sends writes.
 
 ## How to work
 
