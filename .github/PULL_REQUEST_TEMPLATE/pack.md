@@ -7,7 +7,7 @@
 - [ ] Every mapping file has an evidence link in `mappings/README.md` that I opened
 - [ ] The sample licence is permissive and written in `pack.yaml` and the licence file in `examples/`
 - [ ] `status` is `experimental` (verified is earned in CI, never claimed)
-- [ ] I read `SKILL.md`, `AGENTS.md` and every `commands` entry: nothing downloads and runs unknown code, reads secrets, or leaves the project folder
+- [ ] I read `SKILL.md`, the rule files and every `commands` entry: nothing downloads and runs unknown code, reads secrets, or leaves the project folder
 - [ ] No scripts outside `snippets/` and `examples/`, no third-party logos
 - [ ] I am the maintainer and will answer when a new version breaks this pack
 

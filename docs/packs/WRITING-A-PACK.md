@@ -68,7 +68,9 @@ A mapping says: when the source looks like this, write the target like that, and
 - `SKILL.md`: front matter (`name: rewrite-anything-<id>`, a description that says "Use when ..."),
   then guardrails and a numbered method. Copy the gold pack's structure: inventory, build the
   original once, scaffold the new app, port one unit, run the check loop, report.
-- `AGENTS.md`: ten lines people paste into their own agent file.
+- No `AGENTS.md` snippet: `rwa init` writes the kernel into the user's agent file, and `rwa next` brings the
+  pack's rules when a step needs them. Snippets in older packs are deprecated and still accepted until the next
+  release.
 - `checklists/`: pre-port, per-unit, done-when. One tickable line each.
 - `snippets/`: helper code the agent copies (optional, apps only). Scripts may only live here and in
   `examples/`.
@@ -120,7 +122,7 @@ before a merge is in [CONTRIBUTING.md](../../CONTRIBUTING.md#if-you-add-a-pack).
 | Area | Rule | Level |
 | --- | --- | --- |
 | Manifest | Valid against `pack.v0.json`; `id` equals the folder name | error |
-| Files | `SKILL.md` (with front matter), `AGENTS.md`, `mappings/`, `checklists/`, `examples/LICENSE*`, `proof/` | error |
+| Files | `SKILL.md` (with front matter), `mappings/`, `checklists/`, `examples/LICENSE*`, `proof/` | error |
 | Links | Relative links resolve and stay inside the repository; URLs are well-formed | error |
 | Safety | No symbolic links, no scripts outside `snippets/` and `examples/`, no copyleft sample, 5 MB cap | error |
 | Evidence | Every mapping file has an evidence link in `mappings/README.md` | warning (blocks `verified`) |

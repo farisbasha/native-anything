@@ -70,6 +70,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 | Pre-rename environment variables | `RWA_*` (`RWA_OUT_DIR`, `RWA_BUILD_LOCK`, `RWA_NO_PREAPPROVE`; seed scripts get `RWA_UDID`, `RWA_ORIGINAL_DATA`, `RWA_NATIVE_DATA` on iOS and `RWA_SERIAL`, `RWA_ORIGINAL_PKG`, `RWA_NATIVE_PKG` on Android). `REWRITE_ANYTHING_OUT_DIR` keeps working | **Renamed** in 0.3.0-alpha.3. The old prefix is still read, and seed scripts still receive it next to `RWA_*`, until the next MAJOR release |
 | Pre-rename route key and helper names in the packs | `RwaRoute` (iOS launch argument `-RwaRoute <route>`, Android intent extra `RwaRoute`), snippets `RwaRoute.swift` / `RwaRoute.kt`, `RwaConfig` | **Renamed** in 0.3.0-alpha.3. `rwa prove` sends the old key as well, so apps ported earlier keep opening the right screen; new ports read only `RwaRoute` |
 | `status` typed in a `pack.yaml` | status computed from the proof ledger | Done: the field is ignored |
+| The per-pack `AGENTS.md` paste-in snippet (`entry.agents_snippet`) | the kernel that `rwa init` writes, plus the pack rules `rwa next` prints for each step | **Deprecated** after 0.4.0-alpha.1 (harness design 7.4): `rwa new pack` no longer writes it and `rwa pack check` no longer requires it; a pack that has one is still checked. The files and the manifest key are removed in the release after the next one |
 
 Entries that this project has not yet implemented the replacement for are announced here first so nobody is surprised; the
 Status column says what actually works today.

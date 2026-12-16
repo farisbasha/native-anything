@@ -11,7 +11,7 @@ const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 for (const hook of ['preinstall', 'install', 'postinstall'])
   if (pkg.scripts?.[hook]) problems.push(`install script in package.json: ${hook} (the package must not run code on install)`);
 for (const must of [
-  'templates/pack/common/AGENTS.md.tpl',
+  'templates/pack/common/poster.json.tpl',
   'templates/profile/common/README.md.tpl',
   'dist/src/core/schema/pack.v0.json',
   'dist/src/core/schema/proof-report.v0.json',

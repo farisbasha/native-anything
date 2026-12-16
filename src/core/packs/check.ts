@@ -201,12 +201,12 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
 
   // 3. required files and folders ---------------------------------------------------------
   const skillRel = m.entry?.skill ?? 'SKILL.md';
+  // The per-pack AGENTS.md paste-in snippet is deprecated (the kernel that `rwa init` writes replaces it): no longer
+  // required, still checked when a pack has one or declares one. Removed after the next release (versioning.md).
   const agentsRel = m.entry?.agents_snippet ?? 'AGENTS.md';
+  const agentsWanted = !!m.entry?.agents_snippet || fs.existsSync(path.join(dir, agentsRel));
   const entryFiles: string[] = [];
-  for (const [what, r] of [
-    ['skill', skillRel],
-    ['agents snippet', agentsRel],
-  ] as const) {
+  for (const [what, r] of [['skill', skillRel], ...(agentsWanted ? [['agents snippet', agentsRel]] : [])] as const) {
     const sp = safePath(dir, dir, r);
     if (sp.problem) add('error', 'entry-path', `entry ${what}: ${sp.problem}`, 'pack.yaml');
     else if (!fs.existsSync(sp.abs as string)) add('error', 'missing-file', `${r} is missing`, r);
