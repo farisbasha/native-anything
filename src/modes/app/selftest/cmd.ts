@@ -92,7 +92,8 @@ export function selftestCommand(o: SelftestOptions): number {
   if (band > 0) {
     fx.ctx.edgeBandPx = band;
     if (process.env.RWA_SELFTEST_EDGE_SHAPE === 'cross') fx.ctx.edgeBandShape = 'cross';
-    if (process.env.RWA_SELFTEST_EDGE_MATCH) fx.ctx.edgeMatchShare = Number(process.env.RWA_SELFTEST_EDGE_MATCH);
+    if (process.env.RWA_SELFTEST_EDGE_MATCH)
+      fx.ctx.edgeMatchShare = Number(process.env.RWA_SELFTEST_EDGE_MATCH);
   }
   const result = runSelftest(fx, o.toolVersion, loadNoiseFloor(o.fixture));
   const text = `${JSON.stringify(result, null, 2)}\n`;
