@@ -118,7 +118,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const reason = bad || c.reason;
   // The label is consumed by the run its own adding started, before any proof starts: new commits need a new look.
   if (labels.includes(PROOF_LABEL) && process.env.RUN_ACTOR === c.labeller) {
-    gh(['pr', 'edit', String(n), '--repo', repo, '--remove-label', PROOF_LABEL]);
+    gh(['api', '-X', 'DELETE', `repos/${repo}/issues/${n}/labels/${PROOF_LABEL}`, '--silent']);
     if (reason)
       gh([
         'pr',
