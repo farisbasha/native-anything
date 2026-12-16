@@ -200,6 +200,34 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     );
     return 0;
   }
+  if (kind === 'eval-task' && name) {
+    // a user-harness eval task (evals/harness/tasks/<id>/: task.json + scripted.mjs) from templates/eval-task or --from
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(name))
+      throw new Error('usage: rwa new eval-task <id> (lower-case, dashes)');
+    const root = path.resolve(flags.dir ?? '.');
+    const tasks = path.join(root, 'evals', 'harness', 'tasks');
+    const dir = path.join(tasks, name);
+    if (fs.existsSync(dir)) throw new Error(`${path.relative(process.cwd(), dir) || dir} already exists`);
+    const src = flags.from ? path.join(tasks, flags.from) : path.join(templatesDir(), 'eval-task');
+    if (!fs.existsSync(path.join(src, 'task.json'))) throw new Error(`no task to copy at ${src}`);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const f of ['task.json', 'scripted.mjs']) {
+      const text = fs.readFileSync(path.join(src, f), 'utf8');
+      const out = flags.from
+        ? f === 'task.json'
+          ? text.replace(`"id": "${flags.from}"`, `"id": "${name}"`)
+          : text
+        : text.replaceAll('{{ID}}', name);
+      fs.writeFileSync(path.join(dir, f), out);
+    }
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), dir) || dir} (task.json, scripted.mjs)`,
+    );
+    console.log(
+      `\nNext: fill every TODO(eval), then ${c.bold(`rwa eval check harness`)} (good scores 100, cheat fails its cheat_fails). Guide: docs/evals.md`,
+    );
+    return 0;
+  }
   if (kind === 'profile' && name) {
     const r = scaffoldProfile({
       framework: name,
@@ -260,7 +288,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     return 0;
   }
   throw new Error(
-    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink|normaliser|detector <id> [--builtin]',
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new eval-task <id> [--from <task>]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink|normaliser|detector <id> [--builtin]',
   );
 }
 

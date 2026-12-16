@@ -14,47 +14,60 @@ const ev = (p: string) => path.join(repo, 'evals/discover', p);
 const shop = path.join(repo, 'test/fixtures/discover/shop');
 const json = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
-function evalRun(agent: string) {
+// The pipeline through `rwa eval run discover` on the committed fixture, with a scripted agent (no model).
+function evalRun(agent: 'scripted-good' | 'scripted-cheat') {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-de-'));
-  const out = path.join(work, 'result.json');
+  const out = path.join(work, 'rows.jsonl');
   const r = spawnSync(
     process.execPath,
     [
-      path.join(repo, 'scripts/discover-eval.mjs'),
-      '--repos',
-      ev('fixtures.json'),
+      path.join(repo, 'dist/src/cli.js'),
+      'eval',
+      'run',
+      'discover',
+      '--task',
+      'shop',
+      '--arm',
+      'playbook',
       '--agent',
-      `scripted:${ev(agent)}`,
-      '--work',
-      work,
-      '--out',
+      agent,
+      '--jsonl',
       out,
     ],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', env: { ...process.env, RWA_EVAL_WORK: work } },
   );
-  assert.equal(r.status, 0, r.stderr);
-  const res = json(out);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const rows = fs
+    .readFileSync(out, 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l));
   fs.rmSync(work, { recursive: true, force: true });
-  return res;
+  return rows;
 }
 
 describe('discover eval: scoring with scripts only', () => {
   const truth = json(ev('truth/shop.json')) as DiscoverTruth;
 
   it('the good scripted agent scores 100 and is valid', () => {
-    const res = evalRun('scripted-good');
-    assert.equal(res.summary.runs, 1);
-    assert.equal(res.summary.valid, 1);
-    assert.equal(res.summary.stackRecall, 1);
-    assert.equal(res.summary.fieldAccuracy, 1);
-    assert.equal(res.summary.routePrecision, 1);
-    assert.equal(res.summary.routeRecall, 1);
-    assert.equal(res.summary.inventedQuotes, 0);
+    const rows = evalRun('scripted-good');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].score, 100);
+    assert.equal(rows[0].discover.valid, true);
+    assert.deepEqual(rows[0].metrics, {
+      stackRecall: 1,
+      stackPrecision: 1,
+      fieldAccuracy: 1,
+      routePrecision: 1,
+      routeRecall: 1,
+      inventedQuotes: 0,
+    });
   });
 
   it('the bad scripted agent is caught: invented quote, wrong auth, a missed and an extra route', () => {
-    const res = evalRun('scripted-bad');
-    const s = res.rows[0].score;
+    const rows = evalRun('scripted-cheat');
+    assert.ok(rows[0].score < 100);
+    const s = rows[0].discover;
     assert.equal(s.inventedQuotes, 1);
     assert.equal(s.valid, false);
     assert.equal(s.perStack[0].auth, false);

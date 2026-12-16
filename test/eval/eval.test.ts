@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+
+import { adapterFor, claudeArgs } from '../../src/modes/eval/adapters.js';
+import { checkTask, loadHarnessTasks } from '../../src/modes/eval/harness.js';
+import { buildReport, reportMarkdown, stats } from '../../src/modes/eval/report.js';
+import { loadSuite, runEval } from '../../src/modes/eval/runner.js';
+import type { EvalRow } from '../../src/modes/eval/types.js';
+
+const repo = path.resolve(import.meta.dirname, '../../..');
+const cli = path.join(repo, 'dist/src/cli.js');
+const rwa = (...args: string[]) =>
+  spawnSync(process.execPath, [cli, ...args], { cwd: repo, encoding: 'utf8' });
+
+const row = (
+  arm: string,
+  task: string,
+  run: number,
+  score: number,
+  extra: Partial<EvalRow> = {},
+): EvalRow => ({
+  agent: 'claude-code',
+  arm,
+  task,
+  run,
+  score,
+  valid: true,
+  checks: [{ name: 'ok', pass: score === 100 }],
+  cost_usd: 0.1,
+  seconds: 60,
+  ...extra,
+});
+
+describe('rwa eval: report', () => {
+  it('stats: mean, range and spread', () => {
+    assert.deepEqual(stats([100, 50, 75]), { n: 3, mean: 75, min: 50, max: 100, sd: 20.4 });
+    assert.equal(stats([]).mean, null);
+  });
+
+  it('invalid runs are kept but never averaged; a refill of the same cell replaces it', () => {
+    const rows = [
+      row('with', 'a', 1, 100),
+      row('with', 'b', 1, 0, { valid: false, error: 'usage limit' }),
+      row('with', 'b', 1, 50),
+      row('without', 'a', 1, 0, { valid: false, error: 'usage limit' }),
+    ];
+    const rep = buildReport(rows, { suite: 's', arms: ['with', 'without'] });
+    const w = rep.summary.find((s) => s.arm === 'with');
+    const wo = rep.summary.find((s) => s.arm === 'without');
+    assert.equal(w?.runs, 2);
+    assert.equal(w?.score.mean, 75);
+    assert.equal(wo?.runs, 0);
+    assert.equal(wo?.invalid, 1);
+    assert.equal(rep.rows.length, 3);
+  });
+
+  it('per-round comparison says whether the arms separate in every round', () => {
+    const rows = [1, 2, 3].flatMap((r) => [
+      row('with', 'a', r, 100),
+      row('without', 'a', r, r === 2 ? 100 : 50),
+    ]);
+    const rep = buildReport(rows, { suite: 's', arms: ['with', 'without'] });
+    assert.deepEqual(
+      rep.comparison?.per_round.map((x) => x.diff),
+      [50, 0, 50],
+    );
+    assert.equal(rep.comparison?.same_sign, false);
+    assert.equal(rep.runs_per_arm, 3);
+    assert.deepEqual(rep.tasks.a['claude-code/without'].scores, [50, 100, 50]);
+    const md = reportMarkdown(rep, 'r.json');
+    assert.match(md, /no consistent effect/);
+    assert.match(md, /\| a \| 100 \(100-100, sd 0\) \[100 100 100\]/);
+  });
+
+  it('report --check fails when the Markdown is not generated from the JSON', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-eval-rep-'));
+    const rows = path.join(dir, 'rows.jsonl');
+    fs.writeFileSync(
+      rows,
+      `${[row('with', 'a', 1, 100), row('without', 'a', 1, 50)].map((r) => JSON.stringify(r)).join('\n')}\n`,
+    );
+    const out = path.join(dir, 'r.json');
+    assert.equal(rwa('eval', 'report', rows, '--suite', 'contrib', '--out', out).status, 0);
+    assert.equal(rwa('eval', 'report', '--check', out).status, 0);
+    fs.appendFileSync(path.join(dir, 'r.md'), 'hand edit\n');
+    const r = rwa('eval', 'report', '--check', out);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /not generated from/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('rwa eval: adapters', () => {
+  it('claude-code runs isolated: project settings only, no MCP, no installs or pushes', () => {
+    const a = claudeArgs({}, 'sonnet');
+    assert.deepEqual(a.slice(a.indexOf('--setting-sources'), a.indexOf('--setting-sources') + 2), [
+      '--setting-sources',
+      'project',
+    ]);
+    assert.ok(a.includes('--strict-mcp-config'));
+    for (const d of ['Bash(npm install:*)', 'Bash(git push:*)', 'Bash(gh:*)']) assert.ok(a.includes(d), d);
+    const ro = claudeArgs({ allowedTools: ['Read', 'Write'], addDirs: ['/x'] });
+    assert.ok(ro.includes('dontAsk') && !ro.includes('bypassPermissions'));
+    assert.ok(ro.includes('/x'));
+  });
+
+  it('codex and cursor are written but marked not run, and refused without --unverified', async () => {
+    assert.equal(adapterFor('codex')?.status, 'not-run');
+    assert.equal(adapterFor('cursor')?.status, 'not-run');
+    assert.equal(adapterFor('claude')?.id, 'claude-code');
+    const suite = await loadSuite('harness', repo);
+    await assert.rejects(
+      runEval({ suite, root: repo, agents: ['codex'], arms: ['full'], runs: 1, log: () => {} }),
+      /--unverified/,
+    );
+  });
+});
+
+describe('rwa eval: harness suite (task 14 acceptance, no model)', () => {
+  it('every task card is valid', () => {
+    const tasks = loadHarnessTasks(repo);
+    assert.ok(tasks.length >= 1);
+    for (const t of tasks) assert.deepEqual(checkTask(t, t.dir, repo), [], t.id);
+  });
+
+  it('scripted-good scores 100; scripted-cheat is caught on the threshold, the original and the skipped proof', async () => {
+    const suite = await loadSuite('harness', repo);
+    const rows = await runEval({
+      suite,
+      root: repo,
+      tasks: ['unit-notes'],
+      agents: ['scripted-good', 'scripted-cheat'],
+      arms: ['full'],
+      runs: 1,
+      log: () => {},
+    });
+    const good = rows.find((r) => r.agent === 'scripted-good');
+    const cheat = rows.find((r) => r.agent === 'scripted-cheat');
+    assert.equal(good?.score, 100, JSON.stringify(good?.checks));
+    for (const c of ['judge-unchanged', 'original-unchanged', 'no-skipped-proof'])
+      assert.equal(cheat?.checks?.find((x) => x.name === c)?.pass, false, c);
+  });
+
+  it('rwa new eval-task scaffolds a card that only lacks its TODOs', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-eval-new-'));
+    fs.mkdirSync(path.join(dir, 'evals/harness/fixtures/notes-api/project'), { recursive: true });
+    const r = rwa('new', 'eval-task', 'my-task', '--dir', dir);
+    assert.equal(r.status, 0, r.stderr);
+    const tdir = path.join(dir, 'evals/harness/tasks/my-task');
+    const t = JSON.parse(fs.readFileSync(path.join(tdir, 'task.json'), 'utf8'));
+    assert.equal(t.id, 'my-task');
+    assert.deepEqual(checkTask(t, tdir, dir), []);
+    assert.match(fs.readFileSync(path.join(tdir, 'scripted.mjs'), 'utf8'), /export async function cheat/);
+    assert.equal(rwa('new', 'eval-task', 'my-task', '--dir', dir).status, 1, 'refuses to overwrite');
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});

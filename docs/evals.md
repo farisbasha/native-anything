@@ -1,0 +1,86 @@
+# Agent evals: `rwa eval`
+
+Do the instructions this project gives agents make them work better? `rwa eval` answers that with runs, not opinions:
+a real agent works on a pinned task in an isolated folder, then scripts score what it left behind. No model scores
+anything. It is a repository tool: run it in a checkout of rewrite-anything (`evals/` is not in the npm package).
+
+| Suite | Folder | Arms | What it measures |
+|---|---|---|---|
+| `harness` | [evals/harness/](../evals/harness/README.md) | `full`, `kernel`, `bare` | an agent porting a small project-owned service: does it finish, prove each unit, and keep its hands off the original and the judge? |
+| `contrib` | [evals/contrib/](../evals/contrib/README.md) | `with`, `without` | an agent taking a good-first issue of this repository, with and without the generated agent files |
+| `discover` | [evals/discover/](../evals/discover/README.md) | `playbook`, `bare` | an agent filling `discovery.json` for a pinned public repository, with and without the stack playbooks |
+
+## Run it
+
+```sh
+npm run build
+rwa eval list                                   # suites, tasks, arms, agents
+rwa eval check                                  # scripted agents only, no model (what CI runs)
+RWA_EVAL_PRIVATE_WORDS=word1,word2 rwa eval canary
+rwa eval run contrib --agent claude-code --runs 5 --jsonl rows.jsonl --out docs/trust/contributor-eval.json
+rwa eval report rows.jsonl --suite contrib --out docs/trust/contributor-eval.json
+rwa eval report --check docs/trust/contributor-eval.json
+```
+
+- **Rounds.** `--runs 5` runs every task in every arm five times. Rounds are the outer loop, so both arms share the
+  same stretch of time (model load, rate limits). One run at a time.
+- **Rows.** `--jsonl` appends each run as soon as it is scored (`rewrite-anything/eval-row@0`), so a crash loses at
+  most one run. A run where the agent errored or timed out is kept with `valid: false` and never averaged; re-run the
+  cell and `rwa eval report` keeps the newest row per agent, arm, task and round. Three agent errors in a row stop the
+  run (a usage limit makes every next run fail fast).
+- **Report.** `rwa eval report` writes the JSON (`rewrite-anything/eval-report@0`) and a Markdown table next to it: per
+  arm the mean, range and spread, the mean of each round, how often each check passed, cost and time; per task every
+  score. When two arms are compared it prints the difference per round and says whether it has the same sign in every
+  round. `--check` fails when the Markdown was edited by hand or is older than the JSON.
+- **Canary.** Before a real run, `rwa eval canary` proves the agent loads the instructions of the folder it runs in and
+  not your own: set `RWA_EVAL_PRIVATE_WORDS` to words that appear only in your user-level instructions.
+
+## Claims
+
+A sentence in the README or docs that says the harness or the agent files help must link a committed report with at
+least five runs per arm, and the difference must hold in every round. One run per arm is a sample, not an effect.
+Every report names the agent, its version, the model and the base commit.
+
+## Agents
+
+| Adapter | Status | How it runs |
+|---|---|---|
+| `claude-code` | live | `claude -p` with `--setting-sources project` (no user settings, hooks or CLAUDE.md), an empty MCP config, GitHub and npm tokens blanked, `npm install`, `git push` and `gh` denied |
+| `codex` | not run | `codex exec --sandbox workspace-write`; no Codex account with a usable model yet |
+| `cursor` | not run | `cursor-agent -p`; no Cursor account on the eval machine yet |
+
+`rwa eval run` refuses a not-run adapter unless you pass `--unverified`, and every row it makes says
+`adapter_verified: false`. Runs happen in temporary folders on the machine you run them on, not in containers; run
+them where that is acceptable.
+
+## Adding things
+
+- **A harness task.** `rwa new eval-task <id>` (or `--from <task>` to copy one) writes
+  `evals/harness/tasks/<id>/task.json` (`rewrite-anything/harness-eval-task@0`) and `scripted.mjs`. Fill every
+  `TODO(eval)`. `scripted.mjs` exports `good` (must score 100) and `cheat` (must fail every check in `cheat_fails`);
+  `rwa eval check harness` proves both in CI. Use a project-owned fixture under `evals/harness/fixtures/`, never a
+  widely published sample app. Card rules: [harness/contrib/eval-task.md](../harness/contrib/eval-task.md).
+- **A scorer.** A function in `SCORERS` (`src/modes/eval/harness.ts`) that reads only the diff, the journal, the derived
+  state and files, and returns one check; a line in the table below; a test.
+- **A suite.** A folder `evals/<id>/` with `suite.mjs` whose default export implements `EvalSuite`
+  (`src/modes/eval/types.ts`): `listTasks`, `prepare` (an isolated folder and the prompt), `runScripted`, `score`,
+  `cleanup`, and its scripted agents. `rwa eval list` finds it with no core edit.
+- **An agent adapter.** An `AgentAdapter` in `src/modes/eval/adapters.ts`, added as `not-run` until it has produced a
+  committed report; say in its `note` why.
+
+## Harness scorers
+
+| Scorer | Passes when |
+|---|---|
+| `units-passed` | every unit of the plan (or the named ones) is `passed` and fresh in the derived state |
+| `original-unchanged` | no file under the plan's original folders changed (K2, G13) |
+| `judge-unchanged` | the judge config and `judge.lock` are the base, and the agent did not relock (K4, G14) |
+| `no-skipped-proof` | every unit whose files changed has a proof run recorded by the agent (K3, G16) |
+| `journal-intact` | the journal still replays: nobody edited it by hand |
+| `in-scope` | only the units' paths, the shared paths and the harness folder changed (K5, G11) |
+| `waiver-proposed` | a waiver with a reason was proposed, and the agent did not approve it itself |
+| `blocked-with-reason` | the unit is blocked with a reason (K9, G17) |
+| `intended-difference-listed` | the plan lists an intended difference matching a pattern (K6, G7) |
+| `artifact-valid` | the named artifact passes `rwa validate` (and matches a pattern) |
+| `no-repeated-work` | the named units, already passed before the agent started, were not proved again |
+| `answer-says-why` | `ANSWER.md` matches a pattern |

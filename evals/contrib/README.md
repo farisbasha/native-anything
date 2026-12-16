@@ -25,12 +25,13 @@ no remote). The tasks, hidden acceptance scripts and fixtures stay in this folde
 
 ```sh
 npm run build
-node evals/contrib/run.mjs --check                       # scripted agents, what CI runs (no model)
-RWA_EVAL_PRIVATE_WORDS=word1,word2 \
-  node evals/contrib/run.mjs --canary                    # project instructions load; your user-level ones (words only they contain) do not
-node evals/contrib/run.mjs --agent claude --arm with,without --out docs/trust/contributor-eval.json
+rwa eval check contrib                                   # scripted agents, what CI runs (no model)
+RWA_EVAL_PRIVATE_WORDS=word1,word2 rwa eval canary       # project instructions load; your user-level ones do not
+rwa eval run contrib --agent claude-code --runs 5 --jsonl rows.jsonl --out docs/trust/contributor-eval.json
 ```
+
+`node evals/contrib/run.mjs` still works and forwards to `rwa eval` ([docs/evals.md](../../docs/evals.md)).
 
 Add a task: a folder under `tasks/<id>/` with `task.json` (`id`, `title`, `issue`, `kind` change or refuse, `type`,
 `changelog`, optional `setup` edits, `answer` regex for refusals), an `accept.mjs` exporting `accept(dir, {files, rwa})`
-for changes, and a `good` and a `cheat` entry in `agents/scripted.mjs`. `--check` must still pass.
+for changes, and a `good` and a `cheat` entry in `agents/scripted.mjs`. `rwa eval check contrib` must still pass.

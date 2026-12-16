@@ -59,9 +59,9 @@ jobs:
         run: node dist/src/cli.js docs check
       - name: Plugin, marketplace and llms-full.txt are up to date
         run: node dist/src/cli.js agents sync --check
-      - name: Contributor evals, scripted agents (good passes every task, cheat is caught on every task)
+      - name: Agent evals, scripted agents (good passes every task, cheat is caught on every task)
         if: matrix.node == 22
-        run: node evals/contrib/run.mjs --agent scripted-good,scripted-cheat --check
+        run: node dist/src/cli.js eval check contrib harness
       - name: rwa init into a scratch project, twice (second run changes nothing)
         run: |
           mkdir /tmp/init-proj
