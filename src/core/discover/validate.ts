@@ -129,7 +129,10 @@ export function looksSecret(v: string): boolean {
 
 function strings(v: unknown, at: string, fn: (s: string, at: string) => void): void {
   if (typeof v === 'string') fn(v, at);
-  else if (Array.isArray(v)) v.forEach((x, i) => strings(x, `${at}${ptr(i)}`, fn));
+  else if (Array.isArray(v))
+    v.forEach((x, i) => {
+      strings(x, `${at}${ptr(i)}`, fn);
+    });
   else if (v && typeof v === 'object')
     for (const [k, x] of Object.entries(v)) strings(x, `${at}${ptr(k)}`, fn);
 }
