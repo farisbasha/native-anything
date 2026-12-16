@@ -60,11 +60,12 @@ report can still call that pack verified. `scripts/check-proofs.mjs` finds every
 | Where | A disagreement |
 |---|---|
 | a pull request that brought it (it is not on the base commit with the same ledger) | fails `ci-ok` |
-| a pull request that changes the claim (README table, pack files, the report, the poster list) or the code of these checks | fails `ci-ok` |
+| a pull request that changes the claim (README table, pack files, the report, the poster list), or code the checks run (`scripts/`, `src/core/`, `src/commands/`, `src/cli*`, package files) | fails `ci-ok` |
 | any other pull request | a warning that names the pack and the run |
 | CI on main, and `ledger-drift.yml` after every ledger publish and every merge that touches a claim | fails, and one issue (label `ledger-drift`) names the pack and the run; it closes by itself |
 
-When the base cannot be read, the pull request fails. A broken report or a missing board is not a ledger question: that fails everywhere.
+When the base cannot be read, the pull request fails. A broken report or a missing board is not a ledger question: that fails everywhere,
+and so does `pack check --strict` of a pack the ledger counts as verified (its own CI step).
 The way out is a proof that passes again, or a pull request that takes the claim back. Nobody edits the ledger.
 
 ## PR evidence

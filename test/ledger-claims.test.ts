@@ -90,6 +90,7 @@ describe('check-proofs --pr', () => {
     ['an unrelated file', () => put('docs/x.md', 'x')],
     ['README text outside the pack table', () => put('README.md', `# better title\n\n${table(PACK)}\n`)],
     ['another pack', () => put(`packs/${OTHER}/notes.md`, 'x')],
+    ['a mode (src/core never imports src/modes)', () => put('src/modes/web/x.ts', 'x')],
   ];
   for (const [name, change] of passes)
     it(`warns, does not fail: the pull request changes ${name}`, () => {
@@ -125,6 +126,12 @@ describe('check-proofs --pr', () => {
       },
       /FAIL vue-to-react: README/,
     ],
+    [
+      'changes core code the check runs (outside the check scripts)',
+      () => put('src/core/schema/x.ts', 'x'),
+      /FAIL vue-to-react: README/,
+    ],
+    ['changes a CLI command', () => put('src/commands/x.ts', 'x'), /FAIL vue-to-react: README/],
     [
       'changes the code of the check',
       () => fs.appendFileSync(path.join(dir, 'scripts/check-proofs.mjs'), '\n// x\n'),
