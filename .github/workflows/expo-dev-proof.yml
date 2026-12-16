@@ -10,6 +10,10 @@ on:
       sample:
         description: Sample file in the repo (web original, flow, port, android package)
         default: packs/react-web-to-expo/proof/gymlog/ci.json
+      defects:
+        description: Also build and judge every seeded defect of defects.json next to the sample file (about 1.5 min each)
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/expo-dev-proof.yml'
@@ -32,7 +36,7 @@ env:
 jobs:
   proof:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +67,10 @@ jobs:
         run: bash scripts/expo-dev-proof.sh run "$SAMPLE"
       - name: Compare (noise runs included)
         run: bash scripts/expo-dev-proof.sh compare "$SAMPLE"
+      - name: Seeded defects, one by one
+        if: ${{ inputs.defects }}
+        timeout-minutes: 90
+        run: bash scripts/expo-dev-proof.sh defects "$SAMPLE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -75,5 +83,8 @@ jobs:
             ${{ github.workspace }}/expo-dev-proof-out/structural.txt
             ${{ github.workspace }}/expo-dev-proof-out/structural-report.json
             ${{ github.workspace }}/expo-dev-proof-out/metro.log
+            ${{ github.workspace }}/expo-dev-proof-out/defects
+            ${{ github.workspace }}/expo-dev-proof-out/defects.md
+            ${{ github.workspace }}/expo-dev-proof-out/defects.json
           if-no-files-found: warn
           retention-days: 30
