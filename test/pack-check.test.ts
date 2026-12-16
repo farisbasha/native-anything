@@ -107,7 +107,9 @@ describe('pack check: structure', () => {
     const declared = mk((m) => {
       m.entry = { agents_snippet: 'AGENT-NOTES.md' };
     });
-    assert.ok(checkPack(declared).findings.some((f) => f.code === 'missing-file' && f.file === 'AGENT-NOTES.md'));
+    assert.ok(
+      checkPack(declared).findings.some((f) => f.code === 'missing-file' && f.file === 'AGENT-NOTES.md'),
+    );
     const empty = mk();
     fs.writeFileSync(path.join(empty, 'AGENTS.md'), 'x\n');
     assert.ok(has(checkPack(empty), 'agents-empty', 'error'));
