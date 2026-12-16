@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { contribOutputs } from '../../src/agents/contrib.js';
 import { buildOutputs } from '../../src/agents/sync.js';
 import { COMMANDS } from '../../src/commands/index.js';
-import { prReadiness, proofNumbers } from '../../src/core/contrib/ready.js';
+import { proofNumbers, prReadiness } from '../../src/core/contrib/ready.js';
 import { classify, loadTypes, matchGlobs, validateTypes } from '../../src/core/contrib/types.js';
 import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
