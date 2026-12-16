@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-
+import { VERSION } from '../../cli-help.js';
 import { c, info } from '../../core/util/log.js';
 import { PROFILES } from './drivers/web/capture.js';
 import { captureFlow, loadFlow } from './drivers/web/flow.js';
@@ -11,6 +11,7 @@ import { inkRects, sampleStyles } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
 import { loadBudgetOverride, measurePixelNoise, type PixelBudget, resolvePixelBudget } from './web-budget.js';
 import { comparePixelState } from './web-pixel.js';
+import { buildWebParityReport } from './web-report.js';
 
 export const WEB_HELP = `rwa web: capture and compare web apps (headless Chrome, phone viewport)
 
@@ -32,6 +33,10 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
                                           structural parity of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
+
+  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out parity-report.v0.json]
+                                          folds the structural and pixel results of every <out-dir>/<device>/ (written by
+                                          the two compares above) into one parity report v0, the format of the proof ledger
 
 Every state starts from a fresh page load, so states never depend on each other. The clock is frozen,
 Math.random is seeded and animations are off unless --no-deterministic is given.`;
@@ -55,6 +60,10 @@ export async function webCommand(argv: string[]): Promise<number> {
       justification: { type: 'string' },
       config: { type: 'string' },
       tolerant: { type: 'boolean' },
+      title: { type: 'string' },
+      from: { type: 'string' },
+      to: { type: 'string' },
+      tool: { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -86,9 +95,45 @@ export async function webCommand(argv: string[]): Promise<number> {
     return 0;
   }
   if (sub === 'compare') return compareCommand(positionals.slice(1), values);
+  if (sub === 'report') return reportCommand(target, values);
   console.error(`unknown web command "${sub}"\n`);
   console.log(WEB_HELP);
   return 1;
+}
+
+function reportCommand(
+  outDir: string | undefined,
+  v: { flow?: string; title?: string; from?: string; to?: string; tool?: string[]; out?: string },
+): number {
+  if (!outDir || !v.flow || !v.title || !v.from || !v.to) {
+    console.error(
+      'usage: rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out <file>]',
+    );
+    return 1;
+  }
+  const tools = Object.fromEntries(
+    (v.tool ?? []).map((t) => {
+      const i = t.indexOf('=');
+      return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : [t, ''];
+    }),
+  );
+  const report = buildWebParityReport({
+    outDir: path.resolve(outDir),
+    flow: loadFlow(v.flow),
+    title: v.title,
+    from: { framework: v.from },
+    to: { framework: v.to },
+    toolVersion: VERSION,
+    tools,
+  });
+  const text = `${JSON.stringify(report, null, 2)}\n`;
+  if (v.out) fs.writeFileSync(v.out, text);
+  else process.stdout.write(text);
+  const verdict = (report.summary as { verdict: string }).verdict;
+  info(
+    `${verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} parity report: ${JSON.stringify(report.summary)}`,
+  );
+  return 0;
 }
 
 interface CompareFlags {

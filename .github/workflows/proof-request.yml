@@ -1,8 +1,9 @@
 name: Proof request
 
 # How an outside contributor gets a hosted API proof without any right to start workflows: a maintainer reads the
-# pull request, then adds the label `run-proof`. This workflow runs the existing "API proof (hosted)" workflow
-# (a reusable call, so that file is not changed) for every examples/api-*/ folder the pull request touches.
+# pull request, then adds the label `run-proof`. This workflow runs the existing "API proof (hosted)" workflow for every
+# examples/api-*/ folder the pull request touches, and "Web proof (hosted)" for every packs/*/examples/*/ folder with a
+# web-proof.json (reusable calls, so those files are not changed).
 #
 # Safety (REVIEW-FABLE-COMMUNITY 4.16, 5.1):
 # - pull_request_target, but nothing here checks out or runs pull request code: the only checkout is the BASE branch,
@@ -13,7 +14,9 @@ name: Proof request
 # - The judge job of the called workflow has a read-only token and no secrets. When the proof folder already exists on the
 #   base commit, the BASE supplies rwa, config, rig and pins and only the port comes from the pull request. A folder that is new
 #   in the pull request is judged by its own rig (a preview): the maintainer must have read rig/ and port/Dockerfile first.
-# - Nothing here writes the proof ledger: prove-publish.yml only reacts to dispatched and scheduled runs of "API proof (hosted)".
+# - Nothing here writes the proof ledger: prove-publish.yml only reacts to dispatched and scheduled runs of the proof workflows themselves.
+# - Web proofs follow the same rules: the BASE supplies the flow, build scripts and pins when the folder already exists there; the
+#   port is built in a job with no token and loaded in Chrome in a second job with no token, and the judge never runs port code.
 on:
   pull_request_target:
     types: [labeled]
@@ -35,13 +38,22 @@ jobs:
       pull-requests: read
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      web: ${{ steps.web.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         # no `ref:`: for pull_request_target this is the base branch
         with:
           persist-credentials: false
       - id: plan
-        run: echo "matrix=$(node scripts/proof-request.mjs "$NUMBER")" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(node scripts/proof-request.mjs "$NUMBER" api)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - id: web
+        run: echo "matrix=$(node scripts/proof-request.mjs "$NUMBER" web)" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -66,8 +78,25 @@ jobs:
       kind: prove
       pr: ${{ github.event.pull_request.number }}
 
+  proof-web:
+    needs: plan
+    if: needs.plan.outputs.web != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.web) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/web-proof.yml
+    with:
+      pair: ${{ matrix.pair }}
+      judge_ref: ${{ matrix.judge }}
+      port_ref: ${{ matrix.port }}
+      kind: prove
+      pr: ${{ github.event.pull_request.number }}
+
   report:
-    needs: [plan, proof]
+    needs: [plan, proof, proof-web]
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -81,13 +110,18 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           RESULT: ${{ needs.proof.result }}
+          WEB_RESULT: ${{ needs.proof-web.result }}
           MATRIX: ${{ needs.plan.outputs.matrix }}
+          WEB: ${{ needs.plan.outputs.web }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$MATRIX" = "[]" ]; then
-            body="Proof request: this pull request changes no \`examples/api-*/\` folder, so there is nothing to run. Add the proof folder with \`rwa new proof <pack-id>\` (docs/api-proofs.md)."
+          if [ "$MATRIX" = "[]" ] && [ "$WEB" = "[]" ]; then
+            body="Proof request: this pull request changes no \`examples/api-*/\` folder and no web proof folder (\`packs/<pack>/examples/<name>/\` with a \`web-proof.json\`), so there is nothing to run. Add a proof folder with \`rwa new proof <pack-id>\` (docs/api-proofs.md) or \`rwa new web-proof <pack-id> <name>\` (docs/web-proofs.md)."
           else
-            body="Hosted API proof for \`${HEAD_SHA:0:12}\`: **${RESULT}**. Report, board and both sides' logs are the artifacts of [this run](${RUN_URL}). This is a pull request preview: it does not write the proof ledger and does not make the pack verified. After the merge a maintainer runs the proof from main for that."
+            body="Hosted proof for \`${HEAD_SHA:0:12}\`:"
+            [ "$MATRIX" = "[]" ] || body="$body API **${RESULT}**;"
+            [ "$WEB" = "[]" ] || body="$body web **${WEB_RESULT}**;"
+            body="$body the report, the board and the captures are the artifacts of [this run](${RUN_URL}). This is a pull request preview: it does not write the proof ledger and does not make the pack verified. After the merge a maintainer runs the proof from main for that."
           fi
           gh pr comment "$NUMBER" --body "$body"
           gh pr edit "$NUMBER" --remove-label run-proof || true

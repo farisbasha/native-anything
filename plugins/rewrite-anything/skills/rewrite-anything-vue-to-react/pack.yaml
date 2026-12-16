@@ -13,7 +13,6 @@ to:
 profiles: []
 driver: web
 comparator: structural
-status: experimental   # deprecated, ignored: the status is computed from the proof ledger (docs/proof-ledger.md)
 maintainers:
   - farisbasha
 targets_schema:
@@ -34,3 +33,5 @@ commands:
     purpose: Replica check, same browser on both sides - pixel match per state with the budget measured from the original against itself (0 px when clean), diff images for the failures.
   - run: npx rewrite-anything web compare out/desktop/vue out/desktop/react --noise out/desktop/vue,out/desktop/vue-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
+proof:
+  report: proof/results/parity-report.v0.json   # the committed run (Linux box); the ledger entry comes from the hosted web proof

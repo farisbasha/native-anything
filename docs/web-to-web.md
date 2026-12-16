@@ -36,7 +36,7 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 
 | Pack | Status | Proof |
 |---|---|---|
-| [`vue-to-react`](../packs/vue-to-react) | experimental | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
+| [`vue-to-react`](../packs/vue-to-react) | experimental until a ledger entry exists | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
 | [`angular-to-react`](../packs/angular-to-react) | experimental | None. Mappings with evidence, a pinned sample and a list of what a proof needs |
 
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)
@@ -75,19 +75,20 @@ for the same words, see [what the check sees](../packs/vue-to-react/mappings/wha
 
 ## Reproduce in CI
 
-The [web-proof workflow](../.github/workflows/web-proof.yml) builds both apps with the pair's `gate.sh` on a hosted Ubuntu runner,
-using the Chrome on the image, runs both checks, prints a table to the job summary and uploads the captures. It takes the gate
-path as an input, so a new pair needs a `gate.sh` and nothing else:
+The [web-proof workflow](../.github/workflows/web-proof.yml) runs the proof of a pair on a hosted Ubuntu runner with the Chrome on
+the image, in four jobs: it builds the port in a job with no token, loads the built port in Chrome in a second job with no token,
+then judges screenshots and element trees (data) in the judge job from the judge commit, which also builds the original from its
+pinned commit. It prints a table to the job summary, uploads the captures and writes **one parity report v0** (the structural and
+the pixel result folded together). A pair is a folder with a `web-proof.json`, so a new pair needs that and its two build scripts
+and nothing else:
 
 ```bash
-gh workflow run web-proof.yml -f gate=packs/vue-to-react/examples/conduit/gate.sh
+gh workflow run web-proof.yml -f pair=vue-to-react-conduit
 ```
 
-Dispatch it only for refs a maintainer has read: the gate runs the port's own build.
-
-**It does not write the proof ledger yet.** The ledger ([proof-ledger.md](proof-ledger.md)) takes only `parity-report.v0.json` from a
-judge job that is separate from the port build. This workflow builds and judges in one job and emits web report formats, so a
-run is evidence for the pack's README, not a ledger entry; see the web row in [proof-requirements.md](proof-requirements.md).
+A run started by a maintainer writes the proof ledger ([proof-ledger.md](proof-ledger.md)), so a passing strict run makes the pack
+`verified`; the full description (folder contract, jobs, trust split, the `run-proof` label for pull requests, adding a pair) is
+[web-proofs.md](web-proofs.md). Dispatch it only for refs a maintainer has read.
 
 ## Contributing a pair
 
@@ -95,10 +96,12 @@ Any `<framework>-to-react` (or `<framework>-to-<framework>`) pair that runs in a
 
 1. `rwa new pack` and pick the web driver; folder name `<from>-to-<to>`.
 2. Pick an MIT (or other permissive) sample with a real router and a deterministic data source; pin the commit.
-3. Write the flow file and a `gate.sh` modelled on [`conduit/gate.sh`](../packs/vue-to-react/examples/conduit/gate.sh).
+3. `rwa new web-proof <pack-id> <name>` writes the folder ([web-proofs.md](web-proofs.md)); fill the flow file and the two build
+   scripts, modelled on [`conduit`](../packs/vue-to-react/examples/conduit).
 4. Port, capture, compare. Report every state, including the failing ones. Add seeded defects
    ([`mutants.sh`](../packs/vue-to-react/examples/conduit/mutants.sh)).
-5. Dispatch the workflow and link the run in `pack.yaml` (`proof.ci_run`) to move toward `verified`.
+5. Open the pull request and ask a maintainer for the `run-proof` label (a preview), then for a dispatched run from `main` (the ledger
+   entry that makes the pack `verified`).
 
 **Open call: prove `angular-to-react`.** The mappings exist; nobody has ported an Angular app with them. The Angular RealWorld
 app (MIT, pinned in the pack) is the natural first proof, and the data fixtures for it already ship in the Vue example. Svelte to

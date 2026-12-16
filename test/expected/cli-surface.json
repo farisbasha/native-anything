@@ -157,6 +157,7 @@
     "rwa ledger pull|list|show|verify|add",
     "rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]",
     "rwa new proof <pack-id> [--from <examples folder>]",
+    "rwa new web-proof <pack-id> <name>",
     "rwa new profile <framework> [--mode app|api]",
     "rwa new importer|db-adapter|sink <id> [--builtin]",
     "rwa docs check [--dir <repo>] [--json]",

@@ -12,6 +12,7 @@ import {
   renderProfile,
   scaffoldPack,
   scaffoldProfile,
+  scaffoldWebProof,
   titleCase,
 } from '../src/core/packs/scaffold.js';
 
@@ -134,5 +135,42 @@ describe('profile scaffold', () => {
   });
   it('rejects bad framework names', () => {
     assert.throws(() => renderProfile({ framework: 'Foo Bar' }), /framework/);
+  });
+});
+
+describe('rwa new web-proof', () => {
+  const sandbox = () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-newwp-'));
+    fs.mkdirSync(path.join(root, 'packs', 'vue-to-react'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'packs', 'vue-to-react', 'pack.yaml'), 'id: vue-to-react\n');
+    return root;
+  };
+
+  it('writes a folder that web-proof check accepts, scripts executable, every placeholder marked TODO(proof)', () => {
+    const root = sandbox();
+    const r = scaffoldWebProof({ pack: 'vue-to-react', name: 'shop', root });
+    for (const f of [
+      'web-proof.json',
+      'build-original.sh',
+      'build-port.sh',
+      'flow.json',
+      'gate.sh',
+      'README.md',
+    ])
+      assert.ok(r.files.includes(f), f);
+    assert.ok(fs.statSync(path.join(r.dir, 'build-port.sh')).mode & 0o100);
+    const m = JSON.parse(fs.readFileSync(path.join(r.dir, 'web-proof.json'), 'utf8'));
+    assert.equal(m.id, 'vue-to-react-shop');
+    assert.equal(m.failOn, 'none');
+    assert.match(fs.readFileSync(path.join(r.dir, 'README.md'), 'utf8'), /TODO\(proof\)/);
+    assert.match(fs.readFileSync(path.join(r.dir, 'build-original.sh'), 'utf8'), /TODO\(proof\)/);
+  });
+
+  it('refuses a missing pack, a bad name and an existing folder', () => {
+    const root = sandbox();
+    assert.throws(() => scaffoldWebProof({ pack: 'angular-to-react', name: 'a', root }), /not found/);
+    assert.throws(() => scaffoldWebProof({ pack: 'vue-to-react', name: 'Bad Name', root }), /lower-case/);
+    scaffoldWebProof({ pack: 'vue-to-react', name: 'shop', root });
+    assert.throws(() => scaffoldWebProof({ pack: 'vue-to-react', name: 'shop', root }), /already exists/);
   });
 });

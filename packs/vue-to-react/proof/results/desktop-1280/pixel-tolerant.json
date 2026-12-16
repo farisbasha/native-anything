@@ -1,6 +1,9 @@
 {
   "schema": "rwa.web-pixel-report.v0",
   "device": "desktop-1280",
+  "budget": {
+    "source": "default-thresholds"
+  },
   "states": {
     "article": {
       "verdict": "pass",

@@ -302,3 +302,41 @@ export function scaffoldAdapter(
   writeAll(dir, r.files);
   return { dir, files: [...r.files.keys()] };
 }
+
+export interface ScaffoldWebProofOptions {
+  /** Pack id (`<from>-to-<to>`); the pack must exist in packs/. */
+  pack: string;
+  /** Folder name under packs/<id>/examples/ (lower-case, digits, hyphens). */
+  name: string;
+  root?: string;
+  cwd?: string;
+}
+
+/** `rwa new web-proof <pack-id> <name>`: the folder of a web proof (docs/web-proofs.md), every TODO(proof) marked. */
+export function scaffoldWebProof(o: ScaffoldWebProofOptions): ScaffoldResult {
+  const { id, from, to } = parsePackId(o.pack);
+  if (!FRAMEWORK_RE.test(o.name))
+    throw new Error(`proof name "${o.name}" may only use lower-case letters, digits and single hyphens`);
+  const cwd = o.cwd ?? process.cwd();
+  const root = o.root ? path.resolve(cwd, o.root) : (findPacksRoot(cwd) ?? cwd);
+  if (!fs.existsSync(path.join(root, 'packs', id, 'pack.yaml')))
+    throw new Error(
+      `pack ${id} not found in ${path.join(root, 'packs')}: create it first with \`rwa new pack ${id}\``,
+    );
+  const dir = path.join(root, 'packs', id, 'examples', o.name);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists; pick another name or delete it first`);
+  const vars = {
+    id,
+    from,
+    to,
+    fromTitle: titleCase(from),
+    toTitle: titleCase(to),
+    title: `${titleCase(from)} to ${titleCase(to)}`,
+    name: o.name,
+  };
+  const files = renderLayers([path.join(templatesDir(), 'web-proof')], vars);
+  writeAll(dir, files);
+  for (const f of files.keys()) if (f.endsWith('.sh')) fs.chmodSync(path.join(dir, f), 0o755);
+  fs.mkdirSync(path.join(dir, 'port'), { recursive: true });
+  return { dir, files: [...files.keys()] };
+}

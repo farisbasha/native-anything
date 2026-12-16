@@ -1,6 +1,12 @@
 {
   "schema": "rwa.web-pixel-report.v0",
   "device": "desktop-1280",
+  "budget": {
+    "maxDiffPx": 0,
+    "source": "noise-floor",
+    "noisePairs": 11,
+    "noiseWorstPx": 0
+  },
   "states": {
     "article": {
       "verdict": "pass",

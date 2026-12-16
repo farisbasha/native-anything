@@ -1,6 +1,12 @@
 {
   "schema": "rwa.web-pixel-report.v0",
   "device": "galaxy-a22-5g",
+  "budget": {
+    "maxDiffPx": 0,
+    "source": "noise-floor",
+    "noisePairs": 11,
+    "noiseWorstPx": 0
+  },
   "states": {
     "article": {
       "verdict": "pass",

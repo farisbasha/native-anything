@@ -8,7 +8,7 @@ name: Proof ledger (publish)
 # See docs/proof-ledger.md.
 on:
   workflow_run:
-    workflows: ['API proof (hosted)', 'Proof schedule']
+    workflows: ['API proof (hosted)', 'Web proof (hosted)', 'Proof schedule']
     types: [completed]
   # Weekly sweep of the quiet-time markers (unmaintained after 60 days, archived after 180) next to the entries.
   schedule:
@@ -69,7 +69,7 @@ jobs:
         with:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-          pattern: api-proof-*
+          pattern: '*-proof-*'
           path: ${{ runner.temp }}/artifacts
       - name: Validate the reports as data and append ledger entries
         id: add

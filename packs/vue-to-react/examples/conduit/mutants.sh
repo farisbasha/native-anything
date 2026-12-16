@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Seed seven defects, one at a time, into a copy of the React port and check that the pixel and the structural compare
-# each report them. Run after gate.sh has produced <workdir>/out (the Vue captures are the reference).
+# each report them. Run after gate.sh has produced <workdir>/original-captures (the Vue captures are the reference).
 # Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -9,7 +9,8 @@ RWA="${RWA:?set RWA to dist/src/cli.js}"
 PORT=${PORT:-18095}
 export VITE_API_HOST="http://127.0.0.1:$PORT"
 device=desktop-1280
-ref="$work/out/$device/vue-a"
+orig="$work/original-captures/$device"
+ref="$orig/original-a"
 mkdir -p "$work/mutants"
 cat > "$work/mutants/flow.json" <<'JSON'
 { "start": "/#/", "states": [ { "name": "home" }, { "name": "article", "start": "/#/article/sample-article" } ] }
@@ -36,7 +37,7 @@ PY
   local s p
   s=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
   p=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --tolerant --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
-  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --noise "$work/out/$device/vue-a,$work/out/$device/vue-b" --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
+  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --noise "$orig/original-a,$orig/original-b" --json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || true)
   printf '%s\t%s\t%s\t%s\n' "$name" "$s" "$p" "${q##*$'\n'}" | tee -a "$work/mutants/results.tsv"
 }
 : > "$work/mutants/results.tsv"

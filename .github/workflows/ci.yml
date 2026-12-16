@@ -38,6 +38,8 @@ jobs:
         run: npm run smoke:mcp
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
         run: node scripts/api-proof/check.mjs
+      - name: Web proof folders follow the contract (web-proof.json, pinned original, scripts)
+        run: node scripts/web-proof/check.mjs
       - name: Pull the proof ledger (statuses are computed from it, never typed in a pack)
         run: |
           node dist/src/cli.js ledger pull || echo "no ledger yet, every pack counts as experimental"

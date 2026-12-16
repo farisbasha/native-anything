@@ -9,8 +9,8 @@ Experimental. One sample, one machine, measured 16 December 2026.
   (Playwright build 1254, Linux, Roboto-matched system fonts), frozen clock, seeded random, animations off.
 - Viewports: phone 384 x 762 dp at 2.8125x (touch) and desktop 1280 x 900 at 1x.
 - 11 states: home, tag feed, article, profile, profile favourites, login, register, not found, home signed in, settings, editor.
-- Reproduce: [gate.sh](../examples/conduit/gate.sh), or the [web-proof workflow](../../../.github/workflows/web-proof.yml).
-- Raw reports: [results/](results).
+- Reproduce: [gate.sh](../examples/conduit/gate.sh) (build both, capture, judge, report), or the [web-proof workflow](../../../.github/workflows/web-proof.yml).
+- Raw reports: [results/](results): per viewport `structural.json`, `pixel.json` (budget = the noise floor of the original, 0 px), `pixel-tolerant.json` (default thresholds, for comparison) and `pixel-noise-original.json`; `parity-report.v0.json` is the two comparators folded into one report (`rwa web report`, 22 of 22 states pass, noise measured).
 
 ## Result (final run)
 
@@ -56,4 +56,4 @@ This is a limit of the default thresholds, reported as found.
 ## Not measured
 
 Other Vue apps, Nuxt, scrolling below the first viewport, hover and focus, animations, behaviour after load (favourite, follow,
-comments, editing), other browsers or machines. Not in the proof ledger: web reports are not parity reports yet (see docs/proof-requirements.md), so the pack stays `experimental` by computation. Hosted run before the fix: [web-proof run 49664822533](https://github.com/farisbasha/rewrite-anything/actions/runs/49664822533) (ubuntu-latest, the Chrome on the image) reproduced the same table: 22 of 22 states pass structure and replica, `article` differed by 4 px at both sizes in strict mode, everything else 0 px. Fonts and the browser build differ from the Linux box, and the result did not move; the fixed port is reproduced on the hosted runner by the next web-proof run.
+comments, editing), other browsers or machines. The proof reaches the proof ledger through the hosted [web-proof workflow](../../../.github/workflows/web-proof.yml) (the report below is its format, [docs/web-proofs.md](../../../docs/web-proofs.md)); the pack is `verified` only when a maintainer-dispatched run from `main` has written a passing, attested entry, and `rwa pack check` says which. Hosted run before the fix: [web-proof run 49664822533](https://github.com/farisbasha/rewrite-anything/actions/runs/49664822533) (ubuntu-latest, the Chrome on the image) reproduced the same table: 22 of 22 states pass structure and replica, `article` differed by 4 px at both sizes in strict mode, everything else 0 px. Fonts and the browser build differ from the Linux box, and the result did not move; the fixed port is reproduced on the hosted runner by the next web-proof run.

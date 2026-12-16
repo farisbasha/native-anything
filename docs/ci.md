@@ -12,7 +12,8 @@ Three tiers, plus the GitHub Action other projects use to put a parity report on
 
 The hosted reproduction of an API proof (Docker on an ubuntu runner) is `.github/workflows/api-proof.yml`, see
 [API proofs on hosted runners](api-proofs.md). Its results go to the [proof ledger](proof-ledger.md); the weekly and
-monthly re-proofs are `.github/workflows/proof-schedule.yml` ([freshness](proof-freshness.md)).
+monthly re-proofs are `.github/workflows/proof-schedule.yml` ([freshness](proof-freshness.md)). The same for a web-to-web pair
+(Chrome on an ubuntu runner) is `.github/workflows/web-proof.yml`, see [Web proofs on hosted runners](web-proofs.md).
 
 ## PR evidence
 

@@ -91,6 +91,9 @@ ${BENCH_HELP}
   rwa new proof <pack-id> [--from <examples folder>]
                                           scaffold examples/api-<id>/ for an API pack: copies the gold proof folder, rewrites
                                           container prefix, network, image, config name and picks two free host ports
+  rwa new web-proof <pack-id> <name>
+                                          scaffold packs/<pack-id>/examples/<name>/ for a web-to-web pair: manifest, build
+                                          scripts, flow, gate.sh, README (docs/web-proofs.md)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
   rwa new importer|db-adapter|sink <id> [--builtin]
