@@ -380,6 +380,10 @@ function assessBackendOrOther(abs: string, kind: SourceKind, stackKind?: string)
         /\bpath:\s*['"]/g,
       );
     if (kind === 'svelte') units = files.filter((f) => /\+page\.svelte$/.test(f)).length;
+    if (backend || mobile)
+      notes.push(
+        `${backend ? 'Endpoints' : 'Screens'} are not counted for this stack (0 means unknown): ask your agent to list them, or see rwa detect for the route files.`,
+      );
   }
   const isBackend = backend;
   return {
