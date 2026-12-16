@@ -1,0 +1,35 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "laravel-to-express",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-16T13:37:07.152Z",
+  "result": "pass",
+  "run": {
+    "id": "49806347284",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49806347284",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "70f86aa2581e6c608d28a7b35637b6b4cefd3f16"
+  },
+  "port": {
+    "sha": "70f86aa2581e6c608d28a7b35637b6b4cefd3f16",
+    "tree": "e9d7ea232f8364090ded147bc31594a06ba0ecda"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "4434e285aaefcdfde4c23f24d7982c3ed69e765c4599e2bf352def4034914d88",
+    "verdict": "pass",
+    "generated": "2026-12-16T13:36:23.446Z"
+  },
+  "stack": [],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:4434e285aaefcdfde4c23f24d7982c3ed69e765c4599e2bf352def4034914d88"
+  },
+  "waivers": 2
+}
