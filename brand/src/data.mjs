@@ -178,7 +178,7 @@ export function loadData() {
     android: appBoard('examples/streakly-compose/proof'),
     apiExpress: apiPair('examples/api-realworld/results/gin-vs-express', 'Gin to Express'),
     apiFlask: apiPair('examples/api-realworld/results/gin-vs-flask', 'Gin to Flask'),
-    nextExpress: apiPass('examples/nextjs-realworld-express/results/nextjs-vs-express'),
+    nextExpress: apiPass('examples/api-nextjs-api-to-express/results'),
     web: webProof(),
     verified: verifiedPacks(),
     trust: selftest(),

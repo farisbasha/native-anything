@@ -1,9 +1,9 @@
 {
-  "schema": "rewrite-anything/parity-report@0",
-  "generated": "2026-12-15T20:24:56.553Z",
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-16T17:24:18.673Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.2.0-alpha.1"
+    "version": "0.4.0-alpha.2"
   },
   "title": "Next.js app to Express: likui628/next-fullstack-realworld-app",
   "mode": "api",
@@ -843,8 +843,8 @@
   },
   "noiseFloor": {
     "status": "measured",
-    "method": "nextjs was run 3 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
-    "runs": 3,
+    "method": "nextjs was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
     "total": 154,
     "differing": 0,
     "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
@@ -857,7 +857,7 @@
       "allowExtraFields": false,
       "nullEqualsMissing": false,
       "probesPerRequest": 6,
-      "noiseRuns": 2
+      "noiseRuns": 1
     }
   },
   "results": [
@@ -2777,8 +2777,8 @@
   ],
   "environment": {
     "tools": {
-      "node": "v22.12.0",
-      "rewrite-anything": "0.2.0-alpha.1",
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.2",
       "old": "nextjs (http://127.0.0.1:18091)",
       "new": "express (http://127.0.0.1:18092)"
     }

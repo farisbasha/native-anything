@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-15T20:24:56.553Z",
+  "generated": "2026-12-16T17:24:18.673Z",
   "title": "Next.js app to Express: likui628/next-fullstack-realworld-app",
   "verdict": "pass",
   "old": {
@@ -23,7 +23,7 @@
     "waived": 1
   },
   "noiseFloor": {
-    "runs": 2,
+    "runs": 1,
     "total": 154,
     "differing": 0,
     "steps": [],

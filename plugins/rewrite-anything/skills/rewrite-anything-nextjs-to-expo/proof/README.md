@@ -3,7 +3,7 @@
 Experimental. What was measured, once, on one sample. Written 16 December 2026.
 
 - Original: [`likui628/next-fullstack-realworld-app`](https://github.com/likui628/next-fullstack-realworld-app) at `896dad6` (MIT; Next.js 14.0.3,
-  next-auth 4, next-intl 3, Prisma), built and run in the Docker rig of `examples/nextjs-realworld-express`, captured by `rwa web capture` in
+  next-auth 4, next-intl 3, Prisma), built and run in the Docker rig of `examples/api-nextjs-api-to-express`, captured by `rwa web capture` in
   headless Chromium 1254 (mobile emulation 384 x 762 dp at 2.8125x, frozen clock, animations off). The original draws with the phone's own fonts:
   the capture browser is pointed (fontconfig) at the Samsung's `NotoSerif-*.ttf`, `DroidSansMono.ttf` and `Roboto`, so the float is not spent on a font difference.
 - Port: [nextjs-realworld-expo](../../../examples/nextjs-realworld-expo), Expo SDK 58 / Expo Router 58 in Expo Go (development bundle, not a standalone build),

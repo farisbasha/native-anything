@@ -1,0 +1,29 @@
+{
+  "name": "next-realworld-fastify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fastify (TypeScript) backend extracted from likui628/next-fullstack-realworld-app (MIT). Reuses its Prisma schema.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "start": "node dist/src/server.js",
+    "test": "node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "@panva/hkdf": "^1.1.1",
+    "@prisma/client": "^5.6.0",
+    "bcrypt": "^5.1.1",
+    "fastify": "^5.2.0",
+    "jose": "^4.15.9",
+    "slug": "^8.2.3",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/node": "^22.0.0",
+    "@types/slug": "^5.0.9",
+    "prisma": "^5.6.0",
+    "typescript": "^5.6.0"
+  }
+}

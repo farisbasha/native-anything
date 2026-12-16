@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=global|routing|handlers
 level: should
 check: review
-evidence: examples/nextjs-realworld-hono/new/src/routes
+evidence: examples/api-nextjs-api-to-hono/port/src/routes
 ---
 # Routing and handlers
 

@@ -1,0 +1,7 @@
+{
+  "title": "Next.js API to Fastify",
+  "subtitle": "Move the backend out of Next.js. Replay the same requests, diff responses and database.",
+  "from": { "label": "Next.js", "icon": "nextjs" },
+  "to": { "label": "Fastify", "icon": "fastify" },
+  "status": "experimental"
+}

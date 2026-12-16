@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=global|routing|handlers
 level: should
 check: review
-evidence: examples/nextjs-realworld-express/new/src/routes
+evidence: examples/api-nextjs-api-to-express/port/src/routes
 ---
 # Routing and handlers
 

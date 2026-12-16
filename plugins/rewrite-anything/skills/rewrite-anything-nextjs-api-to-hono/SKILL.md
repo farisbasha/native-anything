@@ -9,7 +9,7 @@ You move the server half of a Next.js app into a Hono service. The original keep
 `rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
 in the database and who may call what. An endpoint is done when the report shows no finding for it.
 
-Status: experimental. Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
+Status: shown by `rwa pack check` (computed from the proof ledger, not typed here). Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
 React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
 
 Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.

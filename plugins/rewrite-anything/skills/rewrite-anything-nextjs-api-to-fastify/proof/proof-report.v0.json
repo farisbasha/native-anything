@@ -1,0 +1,2786 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-16T17:35:09.229Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.2"
+  },
+  "title": "Next.js app to Fastify: likui628/next-fullstack-realworld-app",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "nextjs"
+    },
+    "to": {
+      "framework": "fastify"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, allow",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 2 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "48 corpus request(s) and 106 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables users, articles, comments, follows, favorites, tags, article_tags",
+      "Access matrix: 10 endpoint(s) x roles anon, member, as-written"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 171,
+    "items": [
+      {
+        "id": "users/register-alice",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "users/register-bob",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "users/register-duplicate",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "users/register-invalid",
+        "locator": "POST /api/users"
+      },
+      {
+        "id": "auth/session-anonymous",
+        "locator": "GET /api/auth/session"
+      },
+      {
+        "id": "auth/providers",
+        "locator": "GET /api/auth/providers"
+      },
+      {
+        "id": "auth/csrf-alice",
+        "locator": "GET /api/auth/csrf"
+      },
+      {
+        "id": "auth/login-alice",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/csrf-bob",
+        "locator": "GET /api/auth/csrf"
+      },
+      {
+        "id": "auth/login-bob",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/login-wrong-password",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/login-bad-csrf",
+        "locator": "POST /api/auth/callback/credentials"
+      },
+      {
+        "id": "auth/session-alice",
+        "locator": "GET /api/auth/session"
+      },
+      {
+        "id": "users/update-self",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "users/update-other-without-session",
+        "locator": "PUT /api/user"
+      },
+      {
+        "id": "articles/create",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "articles/create-same-title",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "articles/create-same-title-third",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "articles/create-anonymous",
+        "locator": "POST /api/articles"
+      },
+      {
+        "id": "articles/update",
+        "locator": "PUT /api/articles/{{slug1}}"
+      },
+      {
+        "id": "articles/update-without-slug-field",
+        "locator": "PUT /api/articles/{{slug1}}"
+      },
+      {
+        "id": "articles/update-not-author",
+        "locator": "PUT /api/articles/{{slug1}}"
+      },
+      {
+        "id": "articles/favorite",
+        "locator": "POST /api/articles/{{slug1}}/favorite"
+      },
+      {
+        "id": "articles/favorite-again",
+        "locator": "POST /api/articles/{{slug1}}/favorite"
+      },
+      {
+        "id": "articles/favorite-anonymous",
+        "locator": "POST /api/articles/{{slug1}}/favorite"
+      },
+      {
+        "id": "articles/favorite-ghost",
+        "locator": "POST /api/articles/no-such-article/favorite"
+      },
+      {
+        "id": "articles/unfavorite",
+        "locator": "DELETE /api/articles/{{slug1}}/favorite"
+      },
+      {
+        "id": "articles/unfavorite-anonymous",
+        "locator": "DELETE /api/articles/{{slug1}}/favorite"
+      },
+      {
+        "id": "articles/favorite-for-delete-check",
+        "locator": "POST /api/articles/{{slug2}}/favorite"
+      },
+      {
+        "id": "profiles/follow",
+        "locator": "POST /api/profiles/alice{{uid}}/follow"
+      },
+      {
+        "id": "profiles/follow-again",
+        "locator": "POST /api/profiles/alice{{uid}}/follow"
+      },
+      {
+        "id": "profiles/follow-ghost",
+        "locator": "POST /api/profiles/ghost{{uid}}/follow"
+      },
+      {
+        "id": "profiles/follow-anonymous",
+        "locator": "POST /api/profiles/alice{{uid}}/follow"
+      },
+      {
+        "id": "comments/create",
+        "locator": "POST /api/articles/{{slug1}}/comments"
+      },
+      {
+        "id": "comments/create-empty",
+        "locator": "POST /api/articles/{{slug1}}/comments"
+      },
+      {
+        "id": "comments/create-anonymous",
+        "locator": "POST /api/articles/{{slug1}}/comments"
+      },
+      {
+        "id": "comments/list",
+        "locator": "GET /api/articles/{{slug1}}/comments"
+      },
+      {
+        "id": "comments/delete-not-author",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}"
+      },
+      {
+        "id": "comments/delete-anonymous",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}"
+      },
+      {
+        "id": "comments/delete",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}"
+      },
+      {
+        "id": "comments/list-after-delete",
+        "locator": "GET /api/articles/{{slug1}}/comments"
+      },
+      {
+        "id": "profiles/unfollow",
+        "locator": "DELETE /api/profiles/alice{{uid}}/follow"
+      },
+      {
+        "id": "profiles/unfollow-again",
+        "locator": "DELETE /api/profiles/alice{{uid}}/follow"
+      },
+      {
+        "id": "articles/delete-anonymous",
+        "locator": "DELETE /api/articles/{{slug1}}"
+      },
+      {
+        "id": "articles/delete-not-author",
+        "locator": "DELETE /api/articles/{{slug1}}"
+      },
+      {
+        "id": "articles/delete",
+        "locator": "DELETE /api/articles/{{slug1}}"
+      },
+      {
+        "id": "articles/delete-twice",
+        "locator": "DELETE /api/articles/{{slug1}}"
+      },
+      {
+        "id": "auth/signout-alice",
+        "locator": "POST /api/auth/signout"
+      },
+      {
+        "id": "probe/users-register-alice/body-empty-object-body-is",
+        "locator": "POST /api/users",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/users-register-alice/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/users",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/users-register-alice/body-null-body-is-null",
+        "locator": "POST /api/users",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/users-register-alice/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+        "locator": "POST /api/users",
+        "note": "probe (body-wrong-content-type): sent as application/x-www-form-urlencoded"
+      },
+      {
+        "id": "probe/users-register-alice/body-no-content-type-sent-without-content-type",
+        "locator": "POST /api/users",
+        "note": "probe (body-no-content-type): sent without Content-Type"
+      },
+      {
+        "id": "probe/users-register-alice/field-missing-user-username-omitted",
+        "locator": "POST /api/users",
+        "note": "probe (field-missing): user.username omitted"
+      },
+      {
+        "id": "probe/auth-session-anonymous/pagination-limit-0",
+        "locator": "GET /api/auth/session?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/auth-session-anonymous/pagination-limit-1",
+        "locator": "GET /api/auth/session?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/auth-session-anonymous/pagination-limit-abc",
+        "locator": "GET /api/auth/session?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/auth-session-anonymous/pagination-limit-1000000",
+        "locator": "GET /api/auth/session?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/auth-session-anonymous/pagination-offset-1",
+        "locator": "GET /api/auth/session?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/auth-session-anonymous/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/auth/session",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-0",
+        "locator": "GET /api/auth/providers?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-1",
+        "locator": "GET /api/auth/providers?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-abc",
+        "locator": "GET /api/auth/providers?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/auth-providers/pagination-limit-1000000",
+        "locator": "GET /api/auth/providers?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/auth-providers/pagination-offset-1",
+        "locator": "GET /api/auth/providers?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/auth-providers/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/auth/providers",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-csrf-alice/pagination-limit-0",
+        "locator": "GET /api/auth/csrf?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/auth-csrf-alice/pagination-limit-1",
+        "locator": "GET /api/auth/csrf?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/auth-csrf-alice/pagination-limit-abc",
+        "locator": "GET /api/auth/csrf?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/auth-csrf-alice/pagination-limit-1000000",
+        "locator": "GET /api/auth/csrf?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/auth-csrf-alice/pagination-offset-1",
+        "locator": "GET /api/auth/csrf?offset=-1",
+        "note": "probe (pagination): offset=-1"
+      },
+      {
+        "id": "probe/auth-csrf-alice/method-unsupported-delete-on-a-get-route",
+        "locator": "DELETE /api/auth/csrf",
+        "note": "probe (method-unsupported): DELETE on a GET route"
+      },
+      {
+        "id": "probe/auth-login-alice/auth-missing-no-cookie-header",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/auth-login-alice/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/auth-login-alice/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/auth-login-alice/body-empty-object-body-is",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/auth-login-alice/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/auth-login-alice/body-null-body-is-null",
+        "locator": "POST /api/auth/callback/credentials",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/users-update-self/auth-missing-no-cookie-header",
+        "locator": "PUT /api/user",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/users-update-self/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/user",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/users-update-self/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/user",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/users-update-self/body-empty-object-body-is",
+        "locator": "PUT /api/user",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/users-update-self/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/user",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/users-update-self/body-null-body-is-null",
+        "locator": "PUT /api/user",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/articles-create/auth-missing-no-cookie-header",
+        "locator": "POST /api/articles",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-create/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/articles",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/articles",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/articles-create/body-empty-object-body-is",
+        "locator": "POST /api/articles",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/articles-create/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/articles",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/articles-create/body-null-body-is-null",
+        "locator": "POST /api/articles",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/articles-update/auth-missing-no-cookie-header",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-update/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-update/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/articles-update/body-empty-object-body-is",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/articles-update/body-bad-json-body-is-not-valid-json",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/articles-update/body-null-body-is-null",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/articles-favorite/auth-missing-no-cookie-header",
+        "locator": "POST /api/articles/{{slug1}}/favorite",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-favorite/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/articles/{{slug1}}/favorite",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-favorite/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/{{slug1}}/favorite",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/articles-favorite/unknown-id-resource-id-that-does-not-exist",
+        "locator": "POST /api/articles/rwa-does-not-exist-0/favorite",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/articles-favorite/unknown-id-resource-id-is-a-negative-number",
+        "locator": "POST /api/articles/-1/favorite",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/articles-favorite-ghost/auth-missing-no-cookie-header",
+        "locator": "POST /api/articles/no-such-article/favorite",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-favorite-ghost/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/articles/no-such-article/favorite",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-favorite-ghost/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/no-such-article/favorite",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/articles-favorite-ghost/method-unsupported-delete-on-a-post-route",
+        "locator": "DELETE /api/articles/no-such-article/favorite",
+        "note": "probe (method-unsupported): DELETE on a POST route"
+      },
+      {
+        "id": "probe/articles-unfavorite/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/articles/{{slug1}}/favorite",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-unfavorite/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/articles/{{slug1}}/favorite",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-unfavorite/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/articles/{{slug1}}/favorite",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/articles-unfavorite/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /api/articles/rwa-does-not-exist-0/favorite",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/articles-unfavorite/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /api/articles/-1/favorite",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/articles-favorite-for-delete-check/auth-missing-no-cookie-header",
+        "locator": "POST /api/articles/{{slug2}}/favorite",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-favorite-for-delete-check/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/articles/{{slug2}}/favorite",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-favorite-for-delete-check/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/{{slug2}}/favorite",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/profiles-follow/auth-missing-no-cookie-header",
+        "locator": "POST /api/profiles/alice{{uid}}/follow",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/profiles-follow/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/profiles/alice{{uid}}/follow",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/profiles-follow/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/profiles/alice{{uid}}/follow",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/profiles-follow/unknown-id-resource-id-that-does-not-exist",
+        "locator": "POST /api/profiles/alicerwa-does-not-exist-0/follow",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/profiles-follow/unknown-id-resource-id-is-a-negative-number",
+        "locator": "POST /api/profiles/alice-1/follow",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/profiles-follow-ghost/auth-missing-no-cookie-header",
+        "locator": "POST /api/profiles/ghost{{uid}}/follow",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/profiles-follow-ghost/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/profiles/ghost{{uid}}/follow",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/profiles-follow-ghost/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/profiles/ghost{{uid}}/follow",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/profiles-follow-ghost/unknown-id-resource-id-that-does-not-exist",
+        "locator": "POST /api/profiles/ghostrwa-does-not-exist-0/follow",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/profiles-follow-ghost/unknown-id-resource-id-is-a-negative-number",
+        "locator": "POST /api/profiles/ghost-1/follow",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/comments-create/auth-missing-no-cookie-header",
+        "locator": "POST /api/articles/{{slug1}}/comments",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/comments-create/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/articles/{{slug1}}/comments",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/comments-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/{{slug1}}/comments",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/comments-create/body-empty-object-body-is",
+        "locator": "POST /api/articles/{{slug1}}/comments",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/comments-create/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/articles/{{slug1}}/comments",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/comments-create/body-null-body-is-null",
+        "locator": "POST /api/articles/{{slug1}}/comments",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/comments-list/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /api/articles/rwa-does-not-exist-0/comments",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/comments-list/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /api/articles/-1/comments",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/comments-list/pagination-limit-0",
+        "locator": "GET /api/articles/{{slug1}}/comments?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/comments-list/pagination-limit-1",
+        "locator": "GET /api/articles/{{slug1}}/comments?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/comments-list/pagination-limit-abc",
+        "locator": "GET /api/articles/{{slug1}}/comments?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/comments-list/pagination-limit-1000000",
+        "locator": "GET /api/articles/{{slug1}}/comments?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
+      },
+      {
+        "id": "probe/comments-delete-not-author/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/comments-delete-not-author/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/comments-delete-not-author/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/comments-delete-not-author/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /api/articles/rwa-does-not-exist-0/comments/rwa-does-not-exist-0",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/comments-delete-not-author/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /api/articles/-1/comments/-1",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/profiles-unfollow/auth-missing-no-cookie-header",
+        "locator": "DELETE /api/profiles/alice{{uid}}/follow",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/profiles-unfollow/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "DELETE /api/profiles/alice{{uid}}/follow",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/profiles-unfollow/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "DELETE /api/profiles/alice{{uid}}/follow",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/profiles-unfollow/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /api/profiles/alicerwa-does-not-exist-0/follow",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/profiles-unfollow/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /api/profiles/alice-1/follow",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/articles-delete-anonymous/unknown-id-resource-id-that-does-not-exist",
+        "locator": "DELETE /api/articles/rwa-does-not-exist-0",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/articles-delete-anonymous/unknown-id-resource-id-is-a-negative-number",
+        "locator": "DELETE /api/articles/-1",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/auth-signout-alice/auth-missing-no-cookie-header",
+        "locator": "POST /api/auth/signout",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/auth-signout-alice/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/auth/signout",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/auth-signout-alice/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/auth/signout",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/auth-signout-alice/body-empty-object-body-is",
+        "locator": "POST /api/auth/signout",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/auth-signout-alice/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/auth/signout",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/auth-signout-alice/body-null-body-is-null",
+        "locator": "POST /api/auth/signout",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/unknown-route",
+        "locator": "GET /rwa-unknown-route",
+        "note": "probe (unknown-route): route that does not exist"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:articles",
+        "locator": "logical table articles"
+      },
+      {
+        "id": "db:comments",
+        "locator": "logical table comments"
+      },
+      {
+        "id": "db:follows",
+        "locator": "logical table follows"
+      },
+      {
+        "id": "db:favorites",
+        "locator": "logical table favorites"
+      },
+      {
+        "id": "db:tags",
+        "locator": "logical table tags"
+      },
+      {
+        "id": "db:article_tags",
+        "locator": "logical table article_tags"
+      },
+      {
+        "id": "permission:GET /api/auth/session",
+        "locator": "GET /api/auth/session",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:GET /api/auth/providers",
+        "locator": "GET /api/auth/providers",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:GET /api/auth/csrf",
+        "locator": "GET /api/auth/csrf",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:PUT /api/user",
+        "locator": "PUT /api/user",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:PUT /api/articles/{{slug1}}",
+        "locator": "PUT /api/articles/{{slug1}}",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/articles/{{slug1}}/favorite",
+        "locator": "DELETE /api/articles/{{slug1}}/favorite",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:GET /api/articles/{{slug1}}/comments",
+        "locator": "GET /api/articles/{{slug1}}/comments",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/articles/{{slug1}}/comments/{{comment1}}",
+        "locator": "DELETE /api/articles/{{slug1}}/comments/{{comment1}}",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/profiles/alice{{uid}}/follow",
+        "locator": "DELETE /api/profiles/alice{{uid}}/follow",
+        "note": "roles: anon, member, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/articles/{{slug1}}",
+        "locator": "DELETE /api/articles/{{slug1}}",
+        "note": "roles: anon, member, as-written"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "nextjs was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 154,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 6,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "users/register-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/register-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/register-duplicate",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/register-invalid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/session-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/providers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/csrf-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/login-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/csrf-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/login-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/login-wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/login-bad-csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/session-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/update-self",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users/update-other-without-session",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/create-same-title",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/create-same-title-third",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/create-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/update",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/update-without-slug-field",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/update-not-author",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/favorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/favorite-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/favorite-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/favorite-ghost",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/unfavorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/unfavorite-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/favorite-for-delete-check",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "profiles/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "profiles/follow-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "profiles/follow-ghost",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "profiles/follow-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/create-empty",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/create-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/list",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/delete-not-author",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/delete-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "comments/list-after-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "profiles/unfollow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "profiles/unfollow-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/delete-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/delete-not-author",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/delete-twice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "auth/signout-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-register-alice/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-register-alice/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-register-alice/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-register-alice/body-wrong-content-type-sent-as-application-x-www-form-urlencoded",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-register-alice/body-no-content-type-sent-without-content-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-register-alice/field-missing-user-username-omitted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anonymous/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anonymous/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anonymous/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anonymous/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anonymous/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-session-anonymous/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-providers/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf-alice/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf-alice/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf-alice/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf-alice/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf-alice/pagination-offset-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-csrf-alice/method-unsupported-delete-on-a-get-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-login-alice/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-login-alice/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-login-alice/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-login-alice/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-login-alice/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-login-alice/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-update-self/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-update-self/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-update-self/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-update-self/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-update-self/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/users-update-self/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-create/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-create/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-create/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-create/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-create/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-update/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-update/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-update/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-update/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-update/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-update/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-ghost/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-ghost/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-ghost/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-ghost/method-unsupported-delete-on-a-post-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-unfavorite/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-unfavorite/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-unfavorite/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-unfavorite/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-unfavorite/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-for-delete-check/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-for-delete-check/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-favorite-for-delete-check/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow-ghost/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow-ghost/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow-ghost/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow-ghost/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-follow-ghost/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-create/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-create/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-create/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-create/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-create/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-create/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-list/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-list/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-list/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-list/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-list/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-list/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-delete-not-author/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-delete-not-author/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-delete-not-author/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-delete-not-author/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/comments-delete-not-author/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-unfollow/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-unfollow/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-unfollow/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-unfollow/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/profiles-unfollow/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-delete-anonymous/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-delete-anonymous/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signout-alice/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signout-alice/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signout-alice/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signout-alice/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signout-alice/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/auth-signout-alice/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/unknown-route",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 404,
+        "findings": [
+          {
+            "id": "response:probe/unknown-route:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "GET /rwa-unknown-route (route that does not exist) returns 404 on fastify; nextjs returns 200",
+            "waiver": "frontend-routes"
+          }
+        ]
+      },
+      "waivers": [
+        "frontend-routes"
+      ]
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:articles",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:comments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:follows",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 0,
+          "live": 0,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:favorites",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:article_tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/auth/session",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/auth/providers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/auth/csrf",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:PUT /api/articles/{{slug1}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "member": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/articles/{{slug1}}/favorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 500,
+            "new": 500
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/articles/{{slug1}}/comments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/articles/{{slug1}}/comments/{{comment1}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "member": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/profiles/alice{{uid}}/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "member": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/articles/{{slug1}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "member": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 171,
+    "pass": 171,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [
+    {
+      "id": "frontend-routes",
+      "scope": "all",
+      "rule": "{\"area\":\"response\",\"match\":\"rwa-unknown-route\"}",
+      "reason": "A path outside /api is a page route of the Next.js frontend (a catch-all page answering 200). It is not part of the API being extracted; the Express server only owns /api."
+    }
+  ],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.2",
+      "old": "nextjs (http://127.0.0.1:18097)",
+      "new": "fastify (http://127.0.0.1:18098)"
+    }
+  }
+}

@@ -12,7 +12,7 @@ One `stacks[]` entry of `.rewrite-anything/discovery.json` (`discovery@0`) per H
 
 Use `scripts.start`, else the Dockerfile `CMD`; record `build` when it compiles TypeScript. On Node,
 `serve({ fetch: app.fetch, port: 8787 })` gives `ports: [8787]` (3000 when no port); Bun and Workers use `export default app`.
-Do: `"run": {"command": "node dist/src/server.js", "evidence": {"file": "examples/nextjs-realworld-hono/new/package.json", "quote": "\"start\": \"node dist/src/server.js\""}}`.
+Do: `"run": {"command": "node dist/src/server.js", "evidence": {"file": "examples/api-nextjs-api-to-hono/port/package.json", "quote": "\"start\": \"node dist/src/server.js\""}}`.
 Don't: use `"dev": "tsx watch src/index.ts"` (test/fixtures/detect/hono/package.json); it restarts on file changes.
 
 ## routes.01 List every route with its mount prefix
@@ -23,7 +23,7 @@ Find `app.<verb>(`, `app.on(` and `app.all(` on every `new Hono()`. Follow `app.
 join the prefixes; add `basePath('/x')` of each instance. Write paths as `{param}`: `/:slug` becomes `/{slug}`,
 `/:id{[0-9]+}` becomes `/{id}`.
 Do: quote `app.get("/api/articles/:slug", verifyToken, h(articles.singleArticle));` (examples/api-express-to-hono/port/index.js) as `GET /api/articles/{slug}`.
-Don't: drop the prefix of `for (const r of routers) app.route('/', r);` (examples/nextjs-realworld-hono/new/src/app.ts) when it is not `/`.
+Don't: drop the prefix of `for (const r of routers) app.route('/', r);` (examples/api-nextjs-api-to-hono/port/src/app.ts) when it is not `/`.
 
 ## routes.02 Give every path parameter a sample from the seed
 - level: must

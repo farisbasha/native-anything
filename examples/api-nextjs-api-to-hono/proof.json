@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "nextjs-api-to-hono",
+  "title": "Next.js app (route handlers, NextAuth, Prisma) to Hono 4",
+  "pack": "nextjs-api-to-hono",
+  "config": "nextjs-vs-hono.api.json",
+  "newImage": "rwa-nx-hono-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "hono", "version": "4.x", "probe": "node -p \"require('hono/package.json').version\"" },
+    { "id": "prisma-client", "version": "5.x", "probe": "node -p \"require('@prisma/client/package.json').version\"" }
+  ]
+}

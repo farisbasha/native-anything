@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "nextjs-api-to-express",
+  "title": "Next.js app (route handlers, NextAuth, Prisma) to Express 4",
+  "pack": "nextjs-api-to-express",
+  "config": "nextjs-vs-express.api.json",
+  "newImage": "rwa-nx-express-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "express", "version": "4.x", "probe": "node -p \"require('express/package.json').version\"" },
+    { "id": "prisma-client", "version": "5.x", "probe": "node -p \"require('@prisma/client/package.json').version\"" }
+  ]
+}

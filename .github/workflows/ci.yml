@@ -32,8 +32,8 @@ jobs:
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/proof-report.v0.json
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/proof-report.v0.json
-          node dist/src/cli.js report validate examples/nextjs-realworld-express/results/nextjs-vs-express/proof-report.v0.json
-          node dist/src/cli.js report validate examples/nextjs-realworld-hono/results/nextjs-vs-hono/proof-report.v0.json
+          node dist/src/cli.js report validate examples/api-nextjs-api-to-express/results/proof-report.v0.json
+          node dist/src/cli.js report validate examples/api-nextjs-api-to-hono/results/proof-report.v0.json
       - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
         run: npm run smoke:mcp
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
@@ -111,14 +111,14 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        app: [nextjs-realworld-express, nextjs-realworld-hono]
+        app: [api-nextjs-api-to-express, api-nextjs-api-to-hono, api-nextjs-api-to-fastify]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-      - name: Install, build and test examples/${{ matrix.app }}/new
-        working-directory: examples/${{ matrix.app }}/new
+      - name: Install, build and test examples/${{ matrix.app }}/port
+        working-directory: examples/${{ matrix.app }}/port
         run: |
           npm install --no-audit --no-fund
           npm run build

@@ -36,7 +36,7 @@ const INPUTS = [
   'examples/streakly-compose/proof/proof-report.v0.json',
   'examples/streakly-compose/proof/board.json',
   'examples/api-realworld/results/gin-vs-express/proof-report.v0.json',
-  'examples/nextjs-realworld-express/results/nextjs-vs-express/proof-report.v0.json',
+  'examples/api-nextjs-api-to-express/results/proof-report.v0.json',
   'examples/api-laravel-express/results/planted-bugs/findings.json',
   'examples/api-laravel-express/README.md',
   'packs/vue-to-react/proof/results/proof-report.v0.json',
