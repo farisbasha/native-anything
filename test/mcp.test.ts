@@ -152,7 +152,7 @@ describe('mcp server', () => {
     const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-mcp-'));
     const c = connect(empty);
     const list = (await c.request('resources/list')).result.resources.map((r: any) => r.uri);
-    assert.deepEqual(list.sort(), ['rwa://packs', 'rwa://report/latest']);
+    assert.deepEqual(list.sort(), ['rwa://packs', 'rwa://report/latest', 'rwa://state']);
     const none = JSON.parse(
       (await c.request('resources/read', { uri: 'rwa://report/latest' })).result.contents[0].text,
     );
