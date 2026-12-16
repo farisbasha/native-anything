@@ -1,10 +1,10 @@
 name: brand
 on:
   pull_request:
-    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md', '.github/workflows/brand.yml', 'examples/**/trust/recorded/**', 'examples/**/trust/fixture.json', 'packs/**/proof/img/**', 'packs/**/proof/results/parity-report.v0.json', 'examples/api-laravel-express/**']
   push:
     branches: [main]
-    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md', '.github/workflows/brand.yml', 'examples/**/trust/recorded/**', 'examples/**/trust/fixture.json', 'packs/**/proof/img/**', 'packs/**/proof/results/parity-report.v0.json', 'examples/api-laravel-express/**']
 permissions:
   contents: read
 jobs:
@@ -20,3 +20,36 @@ jobs:
         working-directory: brand
       - run: node build.mjs --check
         working-directory: brand
+  # Renders everything in Chrome (logo kit with the 16/32 px pixel check, every poster, launch sizes) and uploads the
+  # result, so a contributor without Chrome can take the regenerated files from the run instead of building locally.
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: brand
+      - run: node build.mjs
+        working-directory: brand
+        env:
+          CHROME: /usr/bin/google-chrome
+      - run: node build.mjs --check
+        working-directory: brand
+      - name: Files the build changed
+        run: git status --short
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brand-outputs
+          path: |
+            brand/logo
+            brand/posters
+            brand/tech/chips
+            brand/tech/logos
+            launch
+            .github/assets
+            site/src/assets
+          retention-days: 7

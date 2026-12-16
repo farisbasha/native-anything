@@ -1,10 +1,10 @@
-// Toolkit for the v3 posters: outlined text in any registered font, embedded screenshots, PNG
-// size, simple shapes. No browser needed to compose.
+// Drawing helpers for the generator: outlined text in any registered font, text wrap, embedded screenshots, PNG size.
+// No browser needed to compose.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, textPath } from '../lib.mjs';
+import { ROOT, textPath } from './lib.mjs';
 
-/** Outlined text. f is a font key from lib.mjs (e.g. 'brico-800'). */
+/** Outlined text. f is a font key from lib.mjs (e.g. 'archivo-900'). */
 export function tx(str, { x = 0, y = 0, size = 16, f, fill = '#000', anchor = 'start', track = 0, op = null } = {}) {
   const t = textPath(String(str), { fontKey: f, size, x, y, anchor, tracking: track });
   return `<path fill="${fill}"${op != null ? ` opacity="${op}"` : ''} d="${t.d}"/>`;
@@ -40,15 +40,9 @@ export function dataUri(rel) {
 }
 
 export const pngSize = (rel) => {
-  const b = fs.readFileSync(path.join(ROOT, rel));
+  const b = fs.readFileSync(path.isAbsolute(rel) ? rel : path.join(ROOT, rel));
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 };
-
-// ---- shapes ----
-export const rect = (x, y, w, h, r, fill, stroke = null, sw = 1, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''}${extra ? ` ${extra}` : ''}/>`;
-export const checkPath = (x, y, s, color, sw) => `<path d="M${x - s * 0.42} ${y + s * 0.02}L${x - s * 0.12} ${y + s * 0.32}L${x + s * 0.44} ${y - s * 0.3}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
-export const crossPath = (x, y, s, color, sw) => `<path d="M${x - s * 0.3} ${y - s * 0.3}L${x + s * 0.3} ${y + s * 0.3}M${x + s * 0.3} ${y - s * 0.3}L${x - s * 0.3} ${y + s * 0.3}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
-export const arrowPath = (x, y, len, color, sw, head = 10) => `<path d="M${x} ${y}H${x + len}M${x + len - head} ${y - head}L${x + len} ${y}L${x + len - head} ${y + head}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 /** A screenshot clipped to a rounded rectangle. Optional crop (in image px, from the top). */
 export function shot(rel, { x, y, w, uid, r = 0, cropH = null }) {

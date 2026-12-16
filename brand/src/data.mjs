@@ -4,6 +4,8 @@ import path from 'node:path';
 import { ROOT, readJson } from './lib.mjs';
 
 const R = (...p) => path.join(ROOT, ...p);
+/** The final recorded run of each Streakly iOS screen (the pairs the 5 of 5 is about). */
+export const REC = 'examples/streakly-swiftui/trust/recorded';
 const rel = (f) => path.relative(ROOT, f);
 
 function appBoard(dir) {
@@ -11,6 +13,7 @@ function appBoard(dir) {
   const board = readJson(R(dir, 'board.json'));
   return {
     title: board.title,
+    flat: (board.flats ?? [])[0] ?? '#FFFFFF',
     thresholds: board.thresholds,
     summary: report.summary,
     device: report.environment.device,
@@ -83,7 +86,11 @@ function apiPass(dir) {
   const ids = r.corpus.items.map((i) => i.id);
   const tables = ids.filter((i) => i.startsWith('db:')).length;
   const access = ids.filter((i) => i.startsWith('permission:')).length;
-  return { from: r.direction.from.framework, to: r.direction.to.framework, ...r.summary, requests: ids.length - tables - access, tables, access, source: rel(f) };
+  // one real request and its answer, the same on both sides: the first passing result whose old status is 200
+  const first = r.results.find((x) => x.status === 'pass' && x.metrics?.oldStatus === 200 && x.metrics?.newStatus === 200);
+  const sample = first ? { request: r.corpus.items.find((i) => i.id === first.id)?.locator, status: first.metrics.oldStatus } : null;
+  if (!sample?.request) throw new Error(`no passing 200 request with a locator in ${rel(f)}`);
+  return { from: r.direction.from.framework, to: r.direction.to.framework, ...r.summary, requests: ids.length - tables - access, tables, access, sample, source: rel(f) };
 }
 
 /** The first-run difference we caught and fixed on the iOS Settings screen, read from the sample's MAPPING.md. */
@@ -98,7 +105,45 @@ function caughtFix() {
   const res = readJson(R(dir, 'result.json'));
   const spot = [...(res.pixel?.clusters ?? [])].sort((a, b) => b.w * b.h - a.w * a.h)[0];
   if (res.iteration !== 1 || !spot) throw new Error(`${dir}/result.json: expected the first run with a diff cluster`);
-  return { what: 'switch', screen: 'settings', dxPt: num(m[1]), dyPt: num(m[2]), fromRun: +m[3], firstInk: +m[4], fixedRun: +m[5], fixedInk: +m[6], firstTry: `${dir}/native.png`, spot: { x: spot.x, y: spot.y, w: spot.w, h: spot.h }, source: rel(f) };
+  return { what: 'switch', screen: 'settings', dxPt: num(m[1]), dyPt: num(m[2]), fromRun: +m[3], firstInk: +m[4], fixedRun: +m[5], fixedInk: +m[6], original: `${REC}/settings/original.png`, firstTry: `${dir}/native.png`, spot: { x: spot.x, y: spot.y, w: spot.w, h: spot.h }, source: rel(f) };
+}
+
+/** Vue to React: pages that pass at desktop size (results with id ending @desktop-1280), the route of each page. */
+function vueReact() {
+  const dir = 'packs/vue-to-react/proof';
+  const f = R(dir, 'results', 'parity-report.v0.json');
+  const r = readJson(f);
+  const desk = r.results.filter((x) => x.id.endsWith('@desktop-1280'));
+  if (!desk.length) throw new Error(`no @desktop-1280 results in ${rel(f)}`);
+  const route = (id) => r.corpus.items.find((i) => i.id === id)?.locator;
+  const img = (state, side) => `${dir}/img/${state}@desktop-1280-${side}.png`;
+  return { from: r.direction.from.framework, to: r.direction.to.framework, pages: desk.length, pass: desk.filter((x) => x.status === 'pass').length, sizes: new Set(r.results.map((x) => x.id.split('@')[1])).size, route, img, shown: 'article', source: rel(f) };
+}
+
+/** Laravel to Express, planted bugs: the email that went to the wrong person (effect-missing + effect-extra of one step). */
+function laravelEmail() {
+  const f = R('examples/api-laravel-express/results/planted-bugs/findings.json');
+  const r = readJson(f);
+  const all = r.findings ?? [];
+  const missing = all.filter((x) => x.category === 'effect-missing' && /email to (\S+)/.test(x.id));
+  for (const m of missing) {
+    const extra = all.find((x) => x.category === 'effect-extra' && x.step === m.step && /email to (\S+)/.test(x.id));
+    if (!extra) continue;
+    const to = (x) => x.id.match(/email to (\S+)$/)[1];
+    const subject = m.evidence?.old?.[0];
+    if (!subject || extra.evidence?.new?.[0] !== subject) continue;
+    const n = (x) => +((x.summary.match(/sends (\d+) email/) ?? [])[1] ?? 0);
+    return { step: m.step, before: { to: to(m), subject, count: n(m) }, after: { to: to(extra), subject, count: n(extra) }, source: rel(f) };
+  }
+  throw new Error(`no email sent to a different person (effect-missing + effect-extra of one step) in ${rel(f)}`);
+}
+
+/** Laravel to Express: mails per side, from the README row "side effects seen". The hero says "emails" only because of this. */
+function laravelMails() {
+  const f = R('examples/api-laravel-express/README.md');
+  const m = fs.readFileSync(f, 'utf8').match(/^\| side effects seen \| (\d+) mails and (\d+) webhook calls on each side, identical \|$/m);
+  if (!m) throw new Error(`could not read the "side effects seen" row of ${rel(f)}: the hero may no longer say "emails"`);
+  return { mails: +m[1], webhooks: +m[2], source: rel(f) };
 }
 
 /** Read lazily: a poster that needs one of these fails alone, `rwa poster` for other packs keeps working. */
@@ -121,6 +166,13 @@ export function loadData() {
     toolVersion: readJson(R('package.json')).version,
   };
   lazy(d, 'caught', caughtFix);
+  lazy(d, 'vue', vueReact);
+  lazy(d, 'email', laravelEmail);
+  lazy(d, 'mails', laravelMails);
+  lazy(d, 'iosBands', () => {
+    const fx = readJson(R(REC, '..', 'fixture.json'));
+    return { top: fx.statusBarPt, bottom: fx.homeIndicatorPt, flat: fx.flats[0] };
+  });
   lazy(d, 'crash', () => apiCrash('examples/api-realworld/results/gin-vs-express'));
   return d;
 }

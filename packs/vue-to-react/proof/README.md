@@ -23,6 +23,23 @@ The `article` state differed by 4 px at both sizes in the first runs. Cause: tex
 
 Noise floor: the Vue original captured twice differs by 0 px in every state at both sizes; the structural noise run covers 22 pairs.
 
+## Screenshots in `img/`
+
+Four desktop captures (1280 x 900) used by the poster and the docs: `home` and `article`, original and port. They are byte
+copies, not re-encoded, of `captures/{original,port}/desktop-1280/{original,port}-a/<state>.png` from the artifact
+`web-proof-vue-to-react-conduit` of the hosted web-proof run
+[49682185037](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) on `main` (16 December 2026,
+22 of 22 states pass, results identical to `results/parity-report.v0.json`). The original and the port are
+byte-identical in both states.
+
+| File | sha256 |
+| --- | --- |
+| `img/home@desktop-1280-original.png`, `img/home@desktop-1280-port.png` | `2e245181520adcedc2a44df93465be12964cd5f408a8fdfe19b5caa6eb95ed50` |
+| `img/article@desktop-1280-original.png`, `img/article@desktop-1280-port.png` | `2819e466efa406c638a362359ce8796bce17d0b75e199c24cac8249bd442d49f` |
+
+To take them again: run the web-proof workflow (or [gate.sh](../examples/conduit/gate.sh) on a Linux box) and copy the
+same four files from the captures folder.
+
 ## How it got there (honest)
 
 Replica failed first. The first port passed the structural check in all 11 states while the pixel check failed 3 desktop states:
