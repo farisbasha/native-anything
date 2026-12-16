@@ -62,6 +62,7 @@
     "frames": "boolean",
     "framework": "string",
     "from": "string",
+    "from-discovery": "string",
     "golden": "string",
     "head": "string",
     "help": "boolean -h",
@@ -173,7 +174,7 @@
     "rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]",
     "rwa web capture <url|dir> --flow <f>",
     "rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]",
-    "rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]",
+    "rwa init --auto [stack-dir] [--to <target>] [--from-discovery <file>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]",
     "rwa agents sync [--check]",
     "rwa mcp",
     "rwa shutdown"
@@ -197,6 +198,7 @@
       "visible"
     ],
     "detect.v0.json": ["detectors", "name", "notes", "schema", "stacks"],
+    "discovery.v0.json": ["schema", "stacks"],
     "pack.v0.json": ["examples", "from", "id", "maintainers", "mode", "schema_version", "title", "to"],
     "parity-report.v0.json": [
       "boundary",
