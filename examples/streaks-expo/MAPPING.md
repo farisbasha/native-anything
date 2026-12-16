@@ -22,7 +22,7 @@ seeded from the clock. Port: Expo SDK 58, expo-router, react-native-svg.
 | `ColorScheme.fromSeed(0xFFF59E0B)` | `src/theme.ts`, tokens computed with material-color-utilities 0.3.0 and checked against capture pixels |
 | `SliverAppBar.large` | `LargeAppBar`: 152 dp plus the top inset, title bottom padding 28 |
 | `NavigationBar` | `NavigationBar`: 68 dp, 64x32 pill indicator, `labelMedium` labels |
-| `FloatingActionButton.extended` | `ExtendedFab`, elevation-6 shadow layers |
+| `FloatingActionButton.extended` | `ExtendedFab`, fitted elevation shadow |
 | `Card` + `ListTile`-like tile | `Card`, `HabitTile` |
 | `CircularProgressIndicator`-style ring, heat map, bars | `charts.tsx` on `react-native-svg` |
 | `Icons.*_rounded` | SVG paths from `@mui/icons-material` |
