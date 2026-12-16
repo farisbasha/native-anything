@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { validateParityReport } from '../schema/validate.js';
 import {
+  APP_SLUG,
   ENTRY_SCHEMA,
   type EntryMeta,
   entryFolder,
@@ -20,6 +21,8 @@ import {
  */
 export interface ProofMeta {
   pack: string;
+  /** The application the proof ran on (slug), when it is not the pack's first reference application. */
+  app?: string;
   kind: ProofKind;
   mode: string;
   judgeSha: string;
@@ -70,6 +73,8 @@ export function addEntry(o: AddOptions): AddResult {
   const pm = JSON.parse(fs.readFileSync(metaFile, 'utf8')) as ProofMeta;
   if (typeof pm.pack !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pm.pack))
     throw new Error('proof-meta.json: pack is missing or malformed');
+  if (pm.app !== undefined && (typeof pm.app !== 'string' || !APP_SLUG.test(pm.app)))
+    throw new Error('proof-meta.json: app must be a lower-case slug');
   if (!['prove', 'repro', 'fresh'].includes(pm.kind)) throw new Error('proof-meta.json: bad kind');
   if (typeof pm.judgeSha !== 'string' || !/^[0-9a-f]{40}$/.test(pm.judgeSha))
     throw new Error('proof-meta.json: judgeSha must be a full commit hash');
@@ -118,6 +123,7 @@ export function addEntry(o: AddOptions): AddResult {
   const meta: EntryMeta = {
     schema: ENTRY_SCHEMA,
     pack: pm.pack,
+    ...(pm.app ? { app: pm.app } : {}),
     kind: pm.kind,
     mode: String(pm.mode ?? 'api'),
     recorded,

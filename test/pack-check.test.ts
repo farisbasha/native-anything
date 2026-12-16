@@ -382,6 +382,83 @@ describe('pack check: status comes from the proof ledger', () => {
     assert.match(old.demotions.join(), /last 180 days/);
   });
 
+  it('a second application: passing on both is "proven on 2 applications"; one failing application is named and demotes', () => {
+    const both = checkPack(mk(), {
+      now,
+      ledger: led('two', [pass, { ...pass, app: 'driftnote', recorded: '2026-12-12T00:00:00.000Z' }]),
+    });
+    assert.equal(both.effective, 'verified');
+    assert.deepEqual(
+      both.proof?.applications.map((a) => [a.app, a.result]),
+      [
+        ['', 'pass'],
+        ['driftnote', 'pass'],
+      ],
+    );
+    const split = checkPack(mk(), {
+      now,
+      ledger: led('two-fail', [
+        pass,
+        { app: 'driftnote', result: 'fail', recorded: '2026-12-12T00:00:00.000Z' },
+      ]),
+    });
+    assert.equal(split.effective, 'experimental');
+    assert.match(split.demotions.join(), /latest proof of application "driftnote" failed/);
+    assert.deepEqual(
+      split.proof?.applications.map((a) => [a.app, a.result]),
+      [
+        ['', 'pass'],
+        ['driftnote', 'fail'],
+      ],
+    );
+  });
+
+  it('a newer pass on another application never restores an application whose latest proof failed', () => {
+    const r = checkPack(mk(), {
+      now,
+      ledger: led('mask', [
+        pass,
+        { recorded: '2026-12-12T00:00:00.000Z', kind: 'repro', result: 'fail' },
+        { app: 'driftnote', recorded: '2026-12-14T00:00:00.000Z' },
+      ]),
+    });
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /latest proof failed/);
+    // the application that fails comes back by passing itself
+    const healed = checkPack(mk(), {
+      now,
+      ledger: led('mask-heal', [
+        pass,
+        { recorded: '2026-12-12T00:00:00.000Z', kind: 'repro', result: 'fail' },
+        { app: 'driftnote', recorded: '2026-12-14T00:00:00.000Z' },
+        { recorded: '2026-12-15T00:00:00.000Z', kind: 'repro' },
+      ]),
+    });
+    assert.equal(healed.effective, 'verified');
+  });
+
+  it('stable counts one application in a row and the oldest application decides the age', () => {
+    const two = (m: Manifest) => {
+      m.maintainers = ['octocat', 'hubot'];
+    };
+    const mixed = [
+      { recorded: '2026-11-01T00:00:00.000Z' },
+      { app: 'driftnote', recorded: '2026-11-15T00:00:00.000Z', kind: 'repro' as const },
+      { app: 'driftnote', recorded: '2026-12-10T00:00:00.000Z', kind: 'repro' as const },
+    ];
+    const r = checkPack(mk(two), { now, ledger: led('mix', mixed) });
+    assert.equal(r.effective, 'verified');
+    assert.match(r.demotions.join(), /passing proofs in a row/);
+    const stale = checkPack(mk(two), {
+      now: new Date('2027-06-01T00:00:00Z'),
+      ledger: led('mix-old', [
+        { recorded: '2026-11-01T00:00:00.000Z' },
+        { app: 'driftnote', recorded: '2027-05-30T00:00:00.000Z' },
+      ]),
+    });
+    assert.match(stale.demotions.join(), /last 180 days/);
+  });
+
   it('--strict fails on a typed status that the ledger does not back, but not on a clean experimental pack', () => {
     const dir = mk((m) => {
       m.status = 'verified';

@@ -38,7 +38,7 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 |---|---|---|
 | [`vue-to-react`](../packs/vue-to-react) | verified (ledger entry from the hosted run 49682185037, 16 Dec 2026) | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
 | [`angular-to-react`](../packs/angular-to-react) | verified (ledger entry from the hosted run 49887974216, 16 Dec 2026) | One sample, the Angular RealWorld (Conduit) app (10 states), two viewports: 20 of 20 states at 0 px, 8 seeded defects measured. Results in [packs/angular-to-react/proof](../packs/angular-to-react/proof/README.md) |
-| [`react-vite-to-nextjs`](../packs/react-vite-to-nextjs) | experimental until the ledger entry of a dispatched run from `main` exists | One sample, the React + Vite RealWorld (Conduit) app (11 states), two viewports, ported to a Next.js 16 static export. A hosted run passes 22 of 22 states at 0 px. Results in [packs/react-vite-to-nextjs/proof](../packs/react-vite-to-nextjs/proof/README.md) |
+| [`react-vite-to-nextjs`](../packs/react-vite-to-nextjs) | verified (ledger entry from the hosted run 49910092674, 16 Dec 2026) | One sample, the React + Vite RealWorld (Conduit) app (11 states), two viewports, ported to a Next.js 16 static export. 22 of 22 states at 0 px, 9 seeded defects measured (2 missed by every check, listed). Results in [packs/react-vite-to-nextjs/proof](../packs/react-vite-to-nextjs/proof/README.md) |
 
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)
 and names the pack that covers the pair, or says there is none. Svelte has no pack yet.

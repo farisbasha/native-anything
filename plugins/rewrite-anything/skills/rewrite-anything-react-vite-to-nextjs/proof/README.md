@@ -1,6 +1,6 @@
 # Proof
 
-One sample, measured 17 December 2026 on a GitHub-hosted runner and again on a Linux box. The pack's status is whatever
+One sample, measured 16 and 17 December 2026 on a GitHub-hosted runner and on a Linux box. The pack's status is whatever
 `rwa ledger show react-vite-to-nextjs` says; this page is the evidence behind it.
 
 - Original: the React RealWorld (Conduit) app of TonyMckes, frontend folder, React 19.2, Vite 7, react-router-dom 7 with a
@@ -26,11 +26,13 @@ One sample, measured 17 December 2026 on a GitHub-hosted runner and again on a L
 | desktop-1280 | 11 PASS | 11 PASS (ink match 100 %) | 11 of 11 at 0 px |
 | galaxy-a22-5g | 11 PASS | 11 PASS | 11 of 11 at 0 px |
 
-Hosted run [49896296213](https://github.com/farisbasha/rewrite-anything/actions/runs/49896296213) (the pull-request branch of this
-pack, judge and port at the same commit; artifact `web-proof-react-vite-to-nextjs-conduit`): 22 of 22 states pass, noise floor
-measured, Chrome 158.0.8127.88, ubuntu26 image 20261129.15.1, `proof-report.v0.json` of the artifact. The screenshots of the
-original and the port are byte-identical (same md5) in all 22 pairs. Linux box run (the report committed in
-[results](results/proof-report.v0.json)): the same 22 of 22 at 0 px, Chrome for Testing 158.0.8127.18, Node 22.21.0.
+Showcase run: [49910092674](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674), dispatched on `main` (judge
+and port at commit `ba70c81`, which wrote the attested ledger entry `react-vite-to-nextjs/2026-12-16-49910092674`). 22 of 22
+states pass, noise floor measured, Google Chrome 159.0.8154.58, Node 22.24.0, ubuntu26 image 20261214.36.1, React 19.3.1,
+Next.js 16.5.2. The report in [results](results/proof-report.v0.json) is that run's report, with its raw results next to it, and
+the screenshots of the original and the port are byte-identical (same md5) in all 22 pairs. Three of them are in [img](img).
+Two earlier runs gave the same: the pull-request branch run [49896296213](https://github.com/farisbasha/rewrite-anything/actions/runs/49896296213)
+(Chrome 158.0.8127.88) and the Linux box (Chrome for Testing 158.0.8127.18, Node 22.21.0), each 22 of 22 at 0 px.
 
 Noise floor: the original captured twice differs by 0 px in every state at both sizes, so the pixel budget is 0 px.
 
@@ -44,7 +46,7 @@ Two things were found before the port could be judged, and neither was a pixel d
 
 ## Seeded defects
 
-Eight defects were planted one at a time in the port (`examples/conduit/mutants.sh`), each rebuilt and compared with the original's
+Nine defects were planted one at a time in the port (`examples/conduit/mutants.sh`), each rebuilt and compared with the original's
 home and article captures on the desktop viewport (Linux box run, Chrome for Testing 158.0.8127.18). `fail` means the check
 flagged it. Raw rows: [results/mutants.tsv](results/mutants.tsv).
 
@@ -54,16 +56,19 @@ flagged it. Raw rows: [results/mutants.tsv](results/mutants.tsv).
 | element-missing ("Read more..." removed) | fail | fail | fail |
 | block-shifted (40 px margin) | fail | fail | fail |
 | colour-slightly-off (brand colour a few steps) | pass | fail | fail |
-| whitespace-lost (a space between a button label and its icon) | pass | pass | pass |
+| whitespace-lost (no space between a link, `or` and a link in the comment form) | pass | pass | fail |
 | text-node-split-counter (`( 3 )` as one text node) | pass | pass | pass |
 | aria-current-dropped (current link loses `aria-current`) | pass | pass | pass |
 | active-class-dropped (current link loses `active`) | pass | pass | fail |
+| hash-redirect-dropped (the redirect of `/#/article/x` removed) | fail | fail | fail |
 
-Three of the eight are caught by the structural check, five by the strict pixel check. **Three are missed by every check on this
-sample**: a lost space next to an icon (the icon fonts are blocked offline, so the glyph is not drawn on the Linux box), a text
-node split, and a dropped `aria-current`. The checks compare what the page shows, not every attribute, so rule check.03 says
-what they do not see and the pack keeps those rules as written down only. A ninth defect (the hash-address redirect removed) and a
-whitespace defect that is visible offline are in `mutants.sh` and were queued for a rerun; their rows are not in this table.
+Four of the nine are caught by the structural check and seven by the strict pixel check. **Two are missed by every check on this
+sample**: a text node split and a dropped `aria-current`. The checks compare what the page shows, not every attribute or how the
+text is divided, so rule check.03 says what they do not see and the pack keeps those rules as written down only. The default
+pixel thresholds, which allow a small difference, miss three defects the strict check flags (a changed word, a lost space,
+a dropped `active` class): that is why the proof runs strict.
+The first run of this table put the whitespace defect next to an icon glyph; the icon fonts are blocked offline on the Linux
+box, so nothing changed on screen and it passed everything. The row above is the visible version, rerun on its own with `ONLY=`.
 
 ## What the pack learned
 

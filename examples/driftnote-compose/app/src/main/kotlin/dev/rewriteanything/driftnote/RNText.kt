@@ -114,6 +114,7 @@ fun RNText(
     val padB = pad.bottom.value * density.density
     val box = remember { LayoutBox() }
     val node = remember { RNNode() }
+    val floatDp = LocalRNLayoutRules.current.floatDp
     val paint = remember(weight, sizePx, color, letterSpacingDp, tabularNums, typeface, fontFamily, rules) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = if (fontFamily != null) {
@@ -170,9 +171,11 @@ fun RNText(
         box.version++
         val w = (layoutWidth + padL + padR).toInt()
         val h = (l.height + padT + padB).toInt()
-        // Yoga sizes a Text as measured lines (px / density, float32) plus its padding in dp
-        node.contentW = layoutWidth / density.density + pad.start.value + pad.end.value
-        node.contentH = l.height / density.density + pad.top.value + pad.bottom.value
+        // Float-dp layout (RNLayoutRules.floatDp): Yoga sizes a Text as measured lines (px / density, float32) plus its padding in dp
+        if (floatDp) {
+            node.contentW = layoutWidth / density.density + pad.start.value + pad.end.value
+            node.contentH = l.height / density.density + pad.top.value + pad.bottom.value
+        }
         layout(w.coerceIn(c.minWidth, c.maxWidth), h.coerceIn(c.minHeight, c.maxHeight)) {}
     }
 }

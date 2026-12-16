@@ -18,6 +18,14 @@ package dev.rewriteanything.driftnote
 // Sources: facebook/yoga PixelGrid.cpp, CalculateLayout.cpp (react-native/ReactCommon/yoga/yoga/algorithm);
 // see mappings/layout-rules.md for the evidence.
 //
+// Layout rules by React Native version. The default (`RNLayoutRules()`) is the arithmetic measured on Streakly (RN 0.88):
+// sizes in px floats, a node's int size is round(float size). `RNLayoutRules(floatDp = true)` is the arithmetic measured on
+// Driftnote (RN 0.81.5): margins, padding, gaps and text sizes stay float32 dp and are scaled to px only when rounding
+// (`dp * density` in double), a text leaf is as large as its measured lines plus padding in dp, and `borderStroke` draws the
+// exact-width border stroke. Provide it once at the root:
+// `CompositionLocalProvider(LocalRNLayoutRules provides RNLayoutRules(floatDp = true, borderStroke = true))`.
+// mappings/layout-rules.md (text.13 to text.15) has the evidence and says when to switch it on.
+//
 // Limits (documented, not hidden): a child's int size is round(float size), not
 // round(absRight) - round(absLeft) as in Yoga, so a background can differ by one pixel from RN's; row
 // `stretch` is treated as `start`; no shrink, no absolute positioning, no min/max except `minWidth`;
@@ -60,25 +68,37 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.floor
 import kotlin.math.max
 
-/** Yoga keeps layout values as float32 dp and scales to pixels only when it rounds: `dp * pointScaleFactor` in double. */
+/** YGRoundValueToPixelGrid for one value: half rounds up, 0.0001 px tolerance (Yoga's inexactEquals). */
+fun rnRound(px: Float): Float = floor(px + 0.5f + 0.0001f)
+
+/** The same for a text node's offset: anything that is not a whole pixel rounds down. */
+fun rnRoundText(px: Float): Float {
+    val whole = rnRound(px)
+    return if (kotlin.math.abs(px - whole) < 0.0001f) whole else floor(px)
+}
+
+/** Float-dp mode: Yoga keeps layout values as float32 dp and scales to pixels only when it rounds (`dp * pointScaleFactor` in double). */
 fun rnPx(dp: Float, sc: Float): Double = dp.toDouble() * sc.toDouble()
 
 /** YGRoundValueToPixelGrid for one value (a dp float): half rounds up, 0.0001 px tolerance (Yoga's inexactEquals). */
-fun rnRound(dp: Float, sc: Float): Float {
+fun rnRound(dp: Float, sc: Float): Float = floor(rnPx(dp, sc) + 0.5 + 0.0001).toFloat()
+
+/** The same for a text node's offset: a value within `tolerance` px of a whole pixel snaps to it, anything else rounds down. */
+fun rnRoundText(dp: Float, sc: Float, tolerance: Float = 0.0001f): Float {
     val v = rnPx(dp, sc)
-    return floor(v + 0.5 + 0.0001).toFloat()
+    val whole = floor(v + 0.5 + tolerance)
+    return if (kotlin.math.abs(v - whole) < tolerance) whole.toFloat() else floor(v).toFloat()
 }
 
-/** The same for a text node's offset: anything that is not a whole pixel rounds down. */
-fun rnRoundText(dp: Float, sc: Float): Float {
-    val v = rnPx(dp, sc)
-    val whole = floor(v + 0.5 + RN_TOL)
-    return if (kotlin.math.abs(v - whole) < RN_TOL) whole.toFloat() else floor(v).toFloat()
-}
+/**
+ * Which React Native arithmetic the port is measured against. The default is what Streakly (RN 0.88) was proven with.
+ * [floatDp] switches to float32 dp layout (Driftnote, RN 0.81.5); [textTolerance] is the px tolerance for a text offset in that mode
+ * (Yoga's `inexactEquals`, 0.0001); [borderStroke] draws a uniform border as an exact-width anti-aliased stroke instead of
+ * `Modifier.border` (needs `LocalRNBorderInset` = true).
+ */
+data class RNLayoutRules(val floatDp: Boolean = false, val textTolerance: Float = 0.0001f, val borderStroke: Boolean = false)
 
-var RN_TOL = 0.0
-
-private fun rnRoundInt(px: Float): Int = floor(px.toDouble() + 0.5 + 0.0001).toInt()
+val LocalRNLayoutRules = compositionLocalOf { RNLayoutRules() }
 
 enum class RNAlign { Stretch, Start, Center, End }
 
@@ -131,7 +151,7 @@ val LocalRNRestretch = compositionLocalOf { false }
  */
 @Composable
 fun Modifier.rnLeaf(flex: Float = 0f, alignSelf: RNAlign? = null, text: Boolean = false, margin: RNPad = RNPad(), shrink: Boolean = false, node: RNNode = remember { RNNode() }): Modifier {
-    node.setMargin(margin)
+    node.setMargin(margin, if (LocalRNLayoutRules.current.floatDp) 1f else LocalDensity.current.density)
     node.leaf = true
     node.text = text
     node.shrink = shrink
@@ -140,12 +160,12 @@ fun Modifier.rnLeaf(flex: Float = 0f, alignSelf: RNAlign? = null, text: Boolean 
     return this.then(RNData(node))
 }
 
-/** Margins stay in dp (float32), as in Yoga. */
-private fun RNNode.setMargin(m: RNPad) {
-    mL = m.start.value
-    mT = m.top.value
-    mR = m.end.value
-    mB = m.bottom.value
+/** `unit` converts dp to the layout unit: the density in the default mode (px), 1 in float-dp mode (dp). */
+private fun RNNode.setMargin(m: RNPad, unit: Float) {
+    mL = m.start.value * unit
+    mT = m.top.value * unit
+    mR = m.end.value * unit
+    mB = m.bottom.value * unit
 }
 
 /** The status bar height in px as a Dp, for `rnPad(top = ...)`: RN's `useSafeAreaInsets().top`. */
@@ -187,21 +207,26 @@ fun RNView(
     val inRN = LocalInRN.current
     val restretch = LocalRNRestretch.current
     val density = LocalDensity.current
+    val rules = LocalRNLayoutRules.current
+    val fd = rules.floatDp
     val sc = density.density
+    // Layout unit: px in the default mode (values are dp * density), dp in float-dp mode. `rsc` scales a layout value back to px.
+    val unit = if (fd) 1f else sc
+    val rsc = if (fd) sc else 1f
     val node = remember { RNNode() }
     node.flex = flex
     node.selfAlign = alignSelf
-    node.setMargin(margin)
-    node.fixedW = if (width == Dp.Unspecified) Float.NaN else width.value
-    node.fixedH = if (height == Dp.Unspecified) Float.NaN else height.value
-    val minW = if (minWidth == Dp.Unspecified) 0f else minWidth.value
+    node.setMargin(margin, unit)
+    node.fixedW = if (width == Dp.Unspecified) Float.NaN else width.value * unit
+    node.fixedH = if (height == Dp.Unspecified) Float.NaN else height.value * unit
+    val minW = if (minWidth == Dp.Unspecified) 0f else minWidth.value * unit
     // RN borders sit inside the box and take layout space: they add to the padding (Yoga: padding + border).
-    val bw = if (border > 0.dp && LocalRNBorderInset.current) border.value else 0f
-    val padL = pad.start.value + bw
-    val padT = pad.top.value + bw
-    val padR = pad.end.value + bw
-    val padB = pad.bottom.value + bw
-    val gapPx = gap.value
+    val bw = if (border > 0.dp && LocalRNBorderInset.current) border.value * unit else 0f
+    val padL = pad.start.value * unit + bw
+    val padT = pad.top.value * unit + bw
+    val padR = pad.end.value * unit + bw
+    val padB = pad.bottom.value * unit + bw
+    val gapPx = gap.value * unit
 
     var scrollPx by remember { mutableIntStateOf(0) }
     var maxScroll = 0
@@ -219,7 +244,7 @@ fun RNView(
     if (shape != null) deco = deco.clip(shape)
     if (background != Color.Unspecified) deco = deco.background(background, shape ?: androidx.compose.ui.graphics.RectangleShape)
     if (border > 0.dp && shape != null) {
-        deco = if (LocalRNBorderInset.current) {
+        deco = if (LocalRNBorderInset.current && rules.borderStroke) {
             // RN draws a uniform border as a stroke of the exact width (2.625 px at 420 dpi) centred in the border band, anti-aliased
             // (CSSBackgroundDrawable `mCenterDrawPath`). Compose's `Modifier.border` rounds the width up to whole pixels (3 px).
             deco.drawBehind {
@@ -244,8 +269,8 @@ fun RNView(
             var fw = if (node.assignW.isNaN()) node.fixedW else node.assignW
             var fh = if (node.assignH.isNaN()) node.fixedH else node.assignH
             if (!inRN) {
-                if (fw.isNaN() && c.hasBoundedWidth) fw = c.maxWidth.toFloat() / sc
-                if (fh.isNaN() && c.hasBoundedHeight) fh = c.maxHeight.toFloat() / sc
+                if (fw.isNaN() && c.hasBoundedWidth) fw = c.maxWidth.toFloat() / rsc
+                if (fh.isNaN() && c.hasBoundedHeight) fh = c.maxHeight.toFloat() / rsc
             }
             val innerW = fw - padL - padR
             val innerH = fh - padT - padB
@@ -257,15 +282,17 @@ fun RNView(
             val fm = FloatArray(n)
             val fc = FloatArray(n)
 
-            fun px(dp: Float): Float = rnPx(dp, sc).toFloat()
+            fun px(v: Float): Float = rnPx(v, rsc).toFloat()
+            // Whole pixels: the default mode keeps the float32 arithmetic it was proven with, float-dp mode rounds in double.
+            fun ri(p: Float): Int = if (fd) floor(p.toDouble() + 0.5 + 0.0001).toInt() else rnRound(p).toInt()
 
             fun constraintsFor(aw: Float, ah: Float, maxMain: Float): Constraints {
                 val maxWf = if (aw.isNaN()) (if (row && !maxMain.isNaN()) maxMain else innerW) else aw
                 val maxHf = if (ah.isNaN()) (if (!row && !maxMain.isNaN()) maxMain else innerH) else ah
                 val unboundedMain = scroll && !row
-                val minWi = if (aw.isNaN()) 0 else rnRoundInt(px(aw))
+                val minWi = if (aw.isNaN()) 0 else ri(px(aw))
                 val maxWi = if (aw.isNaN()) (if (maxWf.isNaN()) Constraints.Infinity else floor(px(maxWf)).toInt().coerceAtLeast(0)) else minWi
-                val minHi = if (ah.isNaN()) 0 else rnRoundInt(px(ah))
+                val minHi = if (ah.isNaN()) 0 else ri(px(ah))
                 val maxHi = if (ah.isNaN()) (if (maxHf.isNaN() || unboundedMain) Constraints.Infinity else floor(px(maxHf)).toInt().coerceAtLeast(0)) else minHi
                 return Constraints(minWi, maxWi.coerceAtLeast(minWi), minHi, maxHi.coerceAtLeast(minHi))
             }
@@ -286,13 +313,13 @@ fun RNView(
                 val p = measurables[i].measure(constraintsFor(aw, ah, maxMain))
                 placeables[i] = p
                 val w = when {
-                    kn == null -> p.width / sc
-                    kn.leaf -> if (kn.assignW.isNaN()) (if (kn.contentW.isNaN()) p.width / sc else kn.contentW) else kn.assignW
+                    kn == null -> p.width / rsc
+                    kn.leaf -> if (kn.assignW.isNaN()) (if (kn.contentW.isNaN()) p.width / rsc else kn.contentW) else kn.assignW
                     else -> kn.fracW
                 }
                 val h = when {
-                    kn == null -> p.height / sc
-                    kn.leaf -> if (kn.assignH.isNaN()) (if (kn.contentH.isNaN()) p.height / sc else kn.contentH) else kn.assignH
+                    kn == null -> p.height / rsc
+                    kn.leaf -> if (kn.assignH.isNaN()) (if (kn.contentH.isNaN()) p.height / rsc else kn.contentH) else kn.assignH
                     else -> kn.fracH
                 }
                 fm[i] = (if (row) w else h) + mMain
@@ -332,7 +359,7 @@ fun RNView(
                 // Yoga: a content-sized column of text children is as wide as its widest child, and all of them stretch to it.
                 // (Intrinsic widths: Compose allows only one measure() per child.)
                 val crossEff = if (restretch && !row && crossFixed.isNaN() && n > 1 && nodes.all { it?.text == true && it.flex <= 0f }) {
-                    (0 until n).maxOf { measurables[it].maxIntrinsicWidth(Int.MAX_VALUE) / sc + ((nodes[it]?.mL ?: 0f) + (nodes[it]?.mR ?: 0f)) }
+                    (0 until n).maxOf { measurables[it].maxIntrinsicWidth(Int.MAX_VALUE) / rsc + ((nodes[it]?.mL ?: 0f) + (nodes[it]?.mR ?: 0f)) }
                 } else crossFixed
                 for (i in 0 until n) {
                     val f = nodes[i]?.flex ?: 0f
@@ -393,22 +420,27 @@ fun RNView(
                 }
                 ownW = if (fw.isNaN()) (if (row) contentMain else contentCross) + padL + padR else fw
                 ownH = if (fh.isNaN()) (if (row) contentCross else contentMain) + padT + padB else fh
-                if (scroll && !row) maxScroll = max(0, rnRoundInt(px(contentMain + padT + padB - ownH)))
+                if (scroll && !row) maxScroll = max(0, ri(px(contentMain + padT + padB - ownH)))
             }
             ownW = max(ownW, minW)
             if (snap) {
-                ownW = rnRound(ownW, sc) / sc
-                ownH = rnRound(ownH, sc) / sc
+                if (fd) {
+                    ownW = rnRound(ownW, sc) / sc
+                    ownH = rnRound(ownH, sc) / sc
+                } else {
+                    ownW = rnRound(ownW)
+                    ownH = rnRound(ownH)
+                }
             }
             node.fracW = ownW
             node.fracH = ownH
-            val w = rnRoundInt(px(ownW)).coerceIn(c.minWidth, c.maxWidth)
-            val h = rnRoundInt(px(ownH)).coerceIn(c.minHeight, c.maxHeight)
+            val w = ri(px(ownW)).coerceIn(c.minWidth, c.maxWidth)
+            val h = ri(px(ownH)).coerceIn(c.minHeight, c.maxHeight)
             layout(w, h) {
                 for (i in 0 until n) {
                     val t = nodes[i]?.text == true
-                    val x = if (t) rnRoundText(offX[i], sc) else rnRound(offX[i], sc)
-                    val y = if (t) rnRoundText(offY[i], sc) else rnRound(offY[i], sc)
+                    val x = if (fd) (if (t) rnRoundText(offX[i], sc, rules.textTolerance) else rnRound(offX[i], sc)) else (if (t) rnRoundText(offX[i]) else rnRound(offX[i]))
+                    val y = if (fd) (if (t) rnRoundText(offY[i], sc, rules.textTolerance) else rnRound(offY[i], sc)) else (if (t) rnRoundText(offY[i]) else rnRound(offY[i]))
                     placeables[i]?.place(x.toInt(), y.toInt() - scrollPx)
                 }
             }

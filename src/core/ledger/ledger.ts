@@ -32,6 +32,12 @@ export interface StackVersion {
 export interface EntryMeta {
   schema: typeof ENTRY_SCHEMA;
   pack: string;
+  /**
+   * The application this proof was run on, as a short slug (`driftnote`). Absent on entries from before the field existed:
+   * those are the pack's first (reference) application. A pack is "proven on N applications" for N distinct values, and
+   * `verified` needs the newest proof of EVERY application to pass (status.ts).
+   */
+  app?: string;
   kind: ProofKind;
   mode: string;
   /** ISO time the entry was written. */
@@ -112,6 +118,10 @@ export const emptyLedger = (): Ledger => makeLedger([]);
 const KINDS = new Set(['prove', 'repro', 'fresh']);
 const RESULTS = new Set(['pass', 'fail', 'error']);
 const PROVENANCE = new Set(['attested', 'migrated']);
+/** The application of an entry without an `app` field: the pack's first reference application. */
+export const PRIMARY_APP = '';
+export const entryApp = (e: LedgerEntry): string => e.meta.app ?? PRIMARY_APP;
+export const APP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -122,6 +132,8 @@ export function validateMeta(m: unknown, pack?: string): string[] {
   if (m.schema !== ENTRY_SCHEMA) p.push(`schema must be ${ENTRY_SCHEMA}`);
   if (!isStr(m.pack) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(m.pack)) p.push('pack is missing or malformed');
   else if (pack && m.pack !== pack) p.push(`pack "${m.pack}" does not match its folder "${pack}"`);
+  if (m.app !== undefined && (!isStr(m.app) || !APP_SLUG.test(m.app as string)))
+    p.push('app must be a lower-case slug such as "driftnote"');
   if (!KINDS.has(m.kind as string)) p.push('kind must be prove, repro or fresh');
   if (!RESULTS.has(m.result as string)) p.push('result must be pass, fail or error');
   if (!PROVENANCE.has(m.provenance as string)) p.push('provenance must be attested or migrated');

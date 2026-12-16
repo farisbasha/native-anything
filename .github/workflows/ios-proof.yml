@@ -89,6 +89,10 @@ env:
   FLOWS: ${{ inputs.flows }}
   MATRIX: ${{ inputs.matrix }}
   LEDGER_PACK_CONFIG: examples/streakly-swiftui/rewrite-anything.config.json
+  # A second application for the same pack (the ledger entry carries `app`): recorded only for its pinned source.
+  LEDGER_DRIFTNOTE_CONFIG: examples/driftnote-swiftui/rewrite-anything.config.json
+  LEDGER_DRIFTNOTE_REPO: https://github.com/kelvinagyareyeboah/Driftnote
+  LEDGER_DRIFTNOTE_SHA: daccc98c084e329bdb5a4d86e68f7bf20590e1f3
   SOURCE_REPO: ${{ inputs.source_repo || 'https://github.com/TanturliMatteo/streakly' }}
   SOURCE_SHA: ${{ inputs.source_sha || '06649b9d8825689981075a2c4b6c1f1d6608a83a' }}
   BUNDLE_ID: ${{ inputs.bundle_id || 'dev.rewriteanything.gate.streakly' }}
@@ -109,6 +113,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
+
+      - name: Which application this run is a ledger proof for (config and pinned source decide; empty = not recorded)
+        run: |
+          echo "LEDGER_APP=" >> "$GITHUB_ENV"
+          echo "LEDGER_PORT_DIR=examples/streakly-swiftui/Sources" >> "$GITHUB_ENV"
+          if [ "$CONFIG" = "$LEDGER_PACK_CONFIG" ]; then
+            echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
+          elif [ "$CONFIG" = "$LEDGER_DRIFTNOTE_CONFIG" ] && [ "$SOURCE_REPO" = "$LEDGER_DRIFTNOTE_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_DRIFTNOTE_SHA" ]; then
+            echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
+            echo "LEDGER_APP=driftnote" >> "$GITHUB_ENV"
+            echo "LEDGER_PORT_DIR=examples/driftnote-swiftui/Sources" >> "$GITHUB_ENV"
+          else
+            echo "LEDGER_RECORD=false" >> "$GITHUB_ENV"
+          fi
 
       - name: Toolchain
         run: |
@@ -233,7 +251,7 @@ jobs:
       - name: Proof metadata for the ledger (data only; the publish workflow recomputes the verdict)
         # Judge = this checkout (rwa built from it); `rwa ledger add` refuses a judge commit that is not on main, so only a run
         # dispatched on main counts. The simulator app runs as the runner's own user, hence isolation shared-user.
-        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.CONFIG == env.LEDGER_PACK_CONFIG && env.FLOWS == '' && env.MATRIX == ''
+        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.LEDGER_RECORD == 'true' && env.FLOWS == '' && env.MATRIX == ''
         env:
           KIND: ${{ inputs.kind || 'prove' }}
           PR: ${{ inputs.pr }}
@@ -242,14 +260,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ledger-out"
           cp "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
           export XCODE="$(xcodebuild -version | head -1)"
-          export PORT_TREE="$(git rev-parse HEAD:examples/streakly-swiftui/Sources)"
-          export RN=$(node -p 'require(process.env.STREAKLY_DIR+"/package.json").dependencies["react-native"]' 2>/dev/null || echo unknown)
-          export EXPO=$(node -p 'require(process.env.STREAKLY_DIR+"/package.json").dependencies.expo' 2>/dev/null || echo unknown)
+          export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
+          export APP_DIR="$(printenv "${PFX}_DIR")"
+          export RN=$(node -p 'require(process.env.APP_DIR+"/package.json").dependencies["react-native"]' 2>/dev/null || echo unknown)
+          export EXPO=$(node -p 'require(process.env.APP_DIR+"/package.json").dependencies.expo' 2>/dev/null || echo unknown)
           node -e '
             const fs = require("node:fs");
             const e = process.env;
             const meta = {
-              pack: "expo-to-swiftui", kind: e.KIND, mode: "app", isolation: "shared-user",
+              pack: "expo-to-swiftui", app: e.LEDGER_APP || undefined, kind: e.KIND, mode: "app", isolation: "shared-user",
               judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [
@@ -261,7 +280,7 @@ jobs:
             fs.writeFileSync(e.RUNNER_TEMP + "/ledger-out/proof-meta.json", JSON.stringify(meta, null, 2) + "\n");
           ' 
       - name: Upload the ledger artifact
-        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.CONFIG == env.LEDGER_PACK_CONFIG && env.FLOWS == '' && env.MATRIX == ''
+        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.LEDGER_RECORD == 'true' && env.FLOWS == '' && env.MATRIX == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ios-proof-ledger

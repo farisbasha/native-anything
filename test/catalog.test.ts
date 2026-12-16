@@ -67,6 +67,38 @@ describe('catalog', () => {
     assert.equal(buildCatalog(migrated)[0].provenance, 'migrated');
   });
 
+  it('says how many applications a pack is proven on, and names one that does not pass', () => {
+    const one = buildCatalog(makeRoot('apps1'))[0];
+    assert.equal(one.applicationsLine, 'proven on 1 application');
+    const root = makeRoot('apps2');
+    writeEntry(path.join(root, 'proofs'), {
+      runId: '123457',
+      app: 'driftnote',
+      recorded: '2026-12-12T00:00:00.000Z',
+    });
+    const two = buildCatalog(root)[0];
+    assert.equal(two.applicationsLine, 'proven on 2 applications');
+    assert.equal(two.status, 'verified');
+    assert.match(renderCatalog(buildCatalog(root)), /proven on 2 applications/);
+    const bad = makeRoot('apps-bad');
+    writeEntry(path.join(bad, 'proofs'), {
+      runId: '123457',
+      app: 'driftnote',
+      result: 'fail',
+      recorded: '2026-12-12T00:00:00.000Z',
+    });
+    const e = buildCatalog(bad)[0];
+    assert.equal(e.applicationsLine, '1 of 2 applications pass (driftnote does not)');
+    assert.equal(e.status, 'experimental');
+    assert.deepEqual(
+      e.applications.map((a) => [a.name, a.result]),
+      [
+        ['first application', 'pass'],
+        ['driftnote', 'fail'],
+      ],
+    );
+  });
+
   it('without a ledger every pack is experimental', () => {
     const root = makeRoot('noledger', null);
     fs.rmSync(path.join(root, 'proofs'), { recursive: true });
