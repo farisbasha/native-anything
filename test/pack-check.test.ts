@@ -27,8 +27,8 @@ describe('pack check: the gold pack', () => {
     );
     assert.equal(r.ok, true);
     assert.equal(r.effective, 'experimental');
-    assert.equal(r.mappings.total, 2);
-    assert.equal(r.mappings.withEvidence, 2);
+    assert.equal(r.mappings.total, 3);
+    assert.equal(r.mappings.withEvidence, 3);
   });
 
   it('the CLI exits 0 on the gold pack and prints JSON', () => {
