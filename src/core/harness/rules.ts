@@ -305,8 +305,11 @@ export function lintRules(files: RuleFile[], opts: LintOptions = {}): LintIssue[
       if (HIDDEN.test(l)) add('style', f, i + 1, 'invisible or direction-changing character');
       if (PIPE_SHELL.test(l) && /curl|wget|fetch/.test(l))
         add('style', f, i + 1, 'a download piped into a shell');
-      if (/\u2014/.test(l)) add('style', f, i + 1, 'an em dash; use a comma, a colon or two sentences');
-      if (LEGACY_NAME_RE.test(l)) add('style', f, i + 1, 'the pre-rename name; the name is rewrite-anything');
+      // voice, not safety: a warning (pack check and the old-name CI guard report these too)
+      if (/\u2014/.test(l))
+        add('style', f, i + 1, 'an em dash; use a comma, a colon or two sentences', undefined, 'warning');
+      if (LEGACY_NAME_RE.test(l))
+        add('style', f, i + 1, 'the pre-rename name; the name is rewrite-anything', undefined, 'warning');
       if (AT_AGENT.test(l)) add('style', f, i + 1, "text aimed at the agent's own instructions");
     });
     if (f.layer !== 'kernel' && f.rules.length === 0 && f.layer !== 'local')
