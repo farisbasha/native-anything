@@ -26,7 +26,7 @@ class PageShell extends StatelessWidget {
         bottom: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Spacing.three, Spacing.two + 0.4, Spacing.three, Spacing.two),
+            padding: const EdgeInsets.fromLTRB(Spacing.three, Spacing.two, Spacing.three, Spacing.two),
             child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               RoundButton('‹', () => Navigator.of(context).maybePop(), description: 'Back', glyphSize: 28),
               const SizedBox(width: Spacing.three),
