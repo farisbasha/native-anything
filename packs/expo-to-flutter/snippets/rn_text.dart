@@ -5,6 +5,10 @@
 // `includePad`, fallback line spacing and `CustomLineHeightSpan` (`textBox` returns its height and baseline in px); the
 // measured width is `ceil(layout width)` (`TextLayoutManager.createLayout`); Yoga then rounds the text node's offset
 // down and its size up (`PixelGrid.cpp`, see rn_view.dart).
+//
+// On iOS (react-native `RCTTextLayoutManager`) the font size is NOT rounded, the box is TextKit's (`NSLayoutManager` with
+// `usesFontLeading = NO`, min = max line height, baseline lifted by (lineHeight - font.lineHeight) / 2) and the same two
+// channels are answered by ios/RwaChannels.swift: `textBox` (height and baseline in px) and `renderText` (TextKit's drawing).
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -44,7 +48,7 @@ class RNMetrics {
 
   static final _rasters = <String, _Raster?>{};
 
-  /// The line as Android draws it (`renderText` in MainActivity.kt), or null until the platform has answered (or when there
+  /// The line as the platform draws it (`renderText` in MainActivity.kt / RwaChannels.swift), or null until the platform has answered (or when there
   /// is no platform: tests).
   static _Raster? raster(String text, int sizePx, int weight, int lineHeightPx, double letterSpacingPx, bool tnum, int color) {
     final k = '$sizePx|$weight|$lineHeightPx|$letterSpacingPx|$tnum|$color|$text';
@@ -67,7 +71,7 @@ class RNMetrics {
         _rasters[k] = _Raster(frame.image);
         version.value++;
       } on MissingPluginException {
-        // not on Android (tests): Flutter draws the text
+        // no platform (tests): Flutter draws the text
       }
     }();
     return null;
@@ -99,7 +103,7 @@ class RNMetrics {
         version.value++;
       }
     } on MissingPluginException {
-      // not on Android (tests): keep Flutter's natural box
+      // no platform (tests): keep Flutter's natural box
     }
   }
 
@@ -171,7 +175,9 @@ class RNText extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final sizePx = (MediaQuery.textScalerOf(context).scale(size) * dpr).ceil();
+    // Android rounds the pixel size up (ReactBaseTextShadowNode); iOS keeps the point size (3x: whole pixels for whole points)
+    final scaled = MediaQuery.textScalerOf(context).scale(size) * dpr;
+    final sizePx = defaultTargetPlatform == TargetPlatform.iOS ? scaled.round() : scaled.ceil();
     // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line (RN does the same): measure the
     // string itself; plain text only depends on size, weight and lineHeight.
     final symbols = text.runes.any((r) => r > 0x2000);
