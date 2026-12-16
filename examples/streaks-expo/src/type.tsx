@@ -95,7 +95,7 @@ export function Txt({ v, color, weight, strike, style, children, ...rest }: TxtP
       {w > 0 && (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, width: w, top: baseline - 0.25 * r.size - thick / 2, height: thick, backgroundColor: strike }}
+          style={{ position: 'absolute', left: 0, width: w, top: baseline - 0.25 * r.size - thick / 2 + 2 / PixelRatio.get(), height: thick, backgroundColor: strike }}
         />
       )}
     </View>

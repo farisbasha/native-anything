@@ -97,7 +97,12 @@ export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: Icon
         backgroundColor: c.primaryContainer,
         flexDirection: 'row',
         alignItems: 'center',
-        elevation: 6,
+        // Flutter's kElevationToShadow[6], layer by layer (offset y, blur, spread, alpha)
+        boxShadow: [
+          { offsetX: 0, offsetY: 3, blurRadius: 5, spreadDistance: -1, color: 'rgba(0,0,0,0.2)' },
+          { offsetX: 0, offsetY: 6, blurRadius: 10, spreadDistance: 0, color: 'rgba(0,0,0,0.14)' },
+          { offsetX: 0, offsetY: 1, blurRadius: 18, spreadDistance: 0, color: 'rgba(0,0,0,0.12)' },
+        ],
       }}
     >
       <Icon name={icon} color={c.onPrimaryContainer} />
