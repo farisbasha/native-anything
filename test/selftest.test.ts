@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { before, describe, it } from 'node:test';
 
+import { VERSION } from '../src/cli-help.js';
 import { DEFAULT_THRESHOLDS } from '../src/core/scoring.js';
 import { createImage, fillRect } from '../src/core/util/png.js';
-import { selftestProblems } from '../src/modes/app/selftest/cmd.js';
+import { loadNoiseFloor, selftestProblems } from '../src/modes/app/selftest/cmd.js';
 import { type Fixture, loadFixture, reproduceRecorded } from '../src/modes/app/selftest/fixture.js';
 import { judgePair } from '../src/modes/app/selftest/judge.js';
 import { MUTATIONS } from '../src/modes/app/selftest/mutations.js';
@@ -27,7 +28,7 @@ describe('selftest: recorded Streakly captures', () => {
   let result: SelftestResult;
   before(() => {
     fx = loadFixture(fixtureDir);
-    result = runSelftest(fx, '0.2.0-alpha.1');
+    result = runSelftest(fx, VERSION, loadNoiseFloor(fixtureDir));
   });
 
   it('re-judging the recorded final pairs reproduces the recorded verdicts and numbers exactly', () => {

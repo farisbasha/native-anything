@@ -1,0 +1,10 @@
+{
+  "name": "fixture",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -o static/app.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

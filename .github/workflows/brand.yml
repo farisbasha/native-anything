@@ -1,10 +1,10 @@
 name: brand
 on:
   pull_request:
-    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
   push:
     branches: [main]
-    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
+    paths: ['brand/**', 'TRADEMARKS.md', 'examples/**/parity-report.v0.json', 'examples/**/board.json', 'examples/**/MAPPING.md', 'examples/**/parity/img/**', 'examples/**/trust/defects/**', 'docs/trust/selftest.json', 'packs/**/pack.yaml', 'packs/react-web-to-expo/proof/README.md']
 permissions:
   contents: read
 jobs:

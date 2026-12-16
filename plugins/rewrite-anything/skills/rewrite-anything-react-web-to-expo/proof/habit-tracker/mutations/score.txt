@@ -1,0 +1,12 @@
+| seeded defect | result | new finding kinds | named + hint |
+|---|---|---|---|
+| missing-text | caught | missing, extra, position | yes |
+| changed-text | caught | text | yes |
+| link-to-text | caught | missing, extra | yes |
+| missing-control | caught | missing, position | yes |
+| shifted-block | caught | missing, position | yes |
+| larger-type | caught | size, position | yes |
+| wrong-background | caught | background | yes |
+| link-as-button | not caught (expected: platform limit) | - | |
+
+caught 7/7

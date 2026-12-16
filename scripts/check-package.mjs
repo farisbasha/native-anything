@@ -1,12 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
-// Asserts what the npm tarball holds: templates, schemas and the pack index in; experimental packs out.
+// Asserts what the npm tarball holds: templates, schemas and the pack index in; experimental packs out; no install scripts.
 const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' });
 const files = JSON.parse(out)[0].files.map((f) => f.path);
 const index = JSON.parse(fs.readFileSync('dist/packs/index.json', 'utf8'));
 const shipped = new Set(index.packs.filter((p) => p.shipped).map((p) => p.id));
 const problems = [];
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+for (const hook of ['preinstall', 'install', 'postinstall'])
+  if (pkg.scripts?.[hook]) problems.push(`install script in package.json: ${hook} (the package must not run code on install)`);
 for (const must of [
   'templates/pack/common/AGENTS.md.tpl',
   'templates/profile/common/README.md.tpl',

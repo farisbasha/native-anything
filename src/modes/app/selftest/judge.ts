@@ -9,7 +9,7 @@ export interface PairContext {
   scale: number;
   statusBarPt: number;
   homeIndicatorPt: number;
-  flats: string[];
+  flats: string[] | 'auto';
   thresholds: Thresholds;
 }
 

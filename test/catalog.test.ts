@@ -6,22 +6,25 @@ import { after, describe, it } from 'node:test';
 import { buildCatalog, renderCatalog, renderIndex, stagePacks } from '../src/core/packs/catalog.js';
 import { packCatalog } from '../src/core/packs/commands.js';
 import { scaffoldPack } from '../src/core/packs/scaffold.js';
-import { CI, type Manifest, makePack, repo, tmpRoot } from './helpers/pack.js';
+import { writeEntry } from './helpers/ledger.js';
+import { makePack, repo, tmpRoot } from './helpers/pack.js';
 
 const tmp = tmpRoot();
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
-const verified = (m: Manifest) => {
-  m.status = 'verified';
-  m.proof = { report: 'proof/parity-report.v0.json', reproduced_in_ci: true, ci_run: CI };
-};
+type Proof = Parameters<typeof writeEntry>[1];
 
-/** A repo-like root with one verified pack (alpha-to-beta) and one experimental scaffold (gamma-to-delta). */
-function makeRoot(name: string, claim: (m: Manifest) => void = verified): string {
+/**
+ * A repo-like root with one pack (alpha-to-beta) whose ledger entries are `proof` (none = no ledger folder content) and
+ * one experimental scaffold (gamma-to-delta). The ledger sits in `<root>/proofs`, where `buildCatalog` finds it.
+ */
+function makeRoot(name: string, proof: Proof | null = {}): string {
   const root = path.join(tmp, name);
   fs.mkdirSync(path.join(root, 'packs'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'proofs'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
-  fs.cpSync(makePack(tmp, claim), path.join(root, 'packs', 'alpha-to-beta'), { recursive: true });
+  fs.cpSync(makePack(tmp), path.join(root, 'packs', 'alpha-to-beta'), { recursive: true });
+  if (proof) writeEntry(path.join(root, 'proofs'), { runId: '123456', ...proof });
   scaffoldPack({ name: 'gamma-to-delta', root });
   return root;
 }
@@ -51,19 +54,26 @@ describe('catalog', () => {
     );
     assert.match(
       md,
-      /\[reproduced in CI\]\(https:\/\/github.com\/farisbasha\/rewrite-anything\/actions\/runs\/123456\)/,
+      /\[attested proof run\]\(https:\/\/github.com\/farisbasha\/rewrite-anything\/actions\/runs\/123456\)/,
     );
     assert.match(md, /\| \[gamma-to-delta\]\(packs\/gamma-to-delta\) \| app \| experimental \|/);
   });
 
-  it('shows a demoted claim as the lower status', () => {
-    const root = makeRoot('demoted', (m) => {
-      verified(m);
-      (m.proof as Manifest).reproduced_in_ci = false;
-    });
-    const md = renderCatalog(buildCatalog(root));
-    assert.match(md, /experimental \(claims verified\)/);
-    assert.match(md, /not reproduced in CI/);
+  it('a failing latest proof shows the pack as experimental, and a migrated entry says it is not attested', () => {
+    const failing = makeRoot('demoted', { result: 'fail' });
+    assert.match(renderCatalog(buildCatalog(failing)), /\| experimental \|/);
+    const migrated = makeRoot('migrated', { provenance: 'migrated' });
+    assert.match(renderCatalog(buildCatalog(migrated)), /reproduced in CI, not yet attested/);
+    assert.equal(buildCatalog(migrated)[0].provenance, 'migrated');
+  });
+
+  it('without a ledger every pack is experimental', () => {
+    const root = makeRoot('noledger', null);
+    fs.rmSync(path.join(root, 'proofs'), { recursive: true });
+    assert.deepEqual(
+      buildCatalog(root).map((e) => e.status),
+      ['experimental', 'experimental'],
+    );
   });
 
   it('throws on an invalid pack instead of listing it', () => {
@@ -114,11 +124,8 @@ describe('packaging', () => {
     );
   });
 
-  it('a pack that claims verified but cannot back it up is not shipped', () => {
-    const root = makeRoot('stage-demoted', (m) => {
-      verified(m);
-      delete (m.proof as Manifest).ci_run;
-    });
+  it('a pack whose latest proof failed is not shipped', () => {
+    const root = makeRoot('stage-demoted', { result: 'fail' });
     assert.deepEqual(stagePacks(root, path.join(tmp, 'stage-out2')).shipped, []);
   });
 

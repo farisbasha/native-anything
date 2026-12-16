@@ -10,7 +10,7 @@ const today = co.items.find((i) => i.id === 'today');
 const pct = (n: number) => `${n.toFixed(2)}%`;
 const tiles = [
   { tone: 'ok', big: `${sw.pass} of ${sw.total}`, label: 'SwiftUI screens pass', note: `Streakly, React Native to SwiftUI, iPhone 16 simulator. First run ${pct(Math.min(...sw.items.map((i) => i.firstInk)))} ink at worst, final ${pct(Math.min(...sw.items.map((i) => i.ink)))} at worst.`, href: `${b}/boards/streakly-swiftui/`, cta: 'Open the board' },
-  { tone: 'bad', big: `${co.pass} of ${co.total}`, label: 'Compose screens pass', note: `Same app on a real Android phone. Today is close (${pct(today.ink)}). Published red on purpose.`, href: `${b}/boards/streakly-compose/`, cta: 'Open the board' },
+  { tone: co.pass === co.total ? 'ok' : 'bad', big: `${co.pass} of ${co.total}`, label: 'Compose screens pass', note: `Same app on a real Android phone. Today ${today.status === 'pass' ? 'passes' : 'is ' + today.status} (${pct(today.ink)} ink).`, href: `${b}/boards/streakly-compose/`, cta: 'Open the board' },
   { tone: 'neutral', big: `${facts.ginExpress.pass} of ${facts.ginExpress.total}`, label: 'requests identical', note: `Two RealWorld backends that claim to be the same API (Gin and Express). Noise floor: ${facts.ginExpress.noise.differing} of ${facts.ginExpress.noise.total} differ between two runs of the original.`, href: `${b}/boards/gin-vs-express/`, cta: 'Open the report' },
   { tone: 'ok', big: `${t.planted.catchRate}%`, label: 'planted defects caught', note: `${t.planted.caught} of ${t.planted.trials} defects we planted on purpose. ${t.benign.falseAlarms} of ${t.benign.trials} benign probes flagged. Misses are listed.`, href: `${b}/trust/`, cta: 'How the judge is tested' },
 ];
@@ -22,9 +22,9 @@ const claim = [
   ['Waivers', 'Every excused difference, listed.', 'concepts/waivers'],
 ];
 const showcase = [
-  { id: 'pack-expo-to-swiftui', alt: 'React Native to SwiftUI poster: 5 of 5 screens pass', href: `${b}/packs/` },
-  { id: 'pack-expo-to-compose', alt: 'React Native to Jetpack Compose poster: 0 of 5 screens pass', href: `${b}/app-mode/android/` },
-  { id: 'showcase-api-matrix', alt: 'Identical backends that are not: 42 and 18 of 385 requests identical', href: `${b}/api-mode/` },
+  { id: 'pack-expo-to-swiftui', alt: 'Expo app and its SwiftUI rewrite side by side: 5 of 5 screens match', href: `${b}/packs/` },
+  { id: 'pack-expo-to-compose', alt: 'Expo app and its Jetpack Compose rewrite side by side on a real Android phone: 5 of 5 screens match', href: `${b}/app-mode/android/` },
+  { id: 'backend-finding', alt: `Same request, different answer: ${facts.ginExpress.pass} of ${facts.ginExpress.total} Gin and Express requests identical, the rest are listed`, href: `${b}/api-mode/` },
   { id: 'trust-card', alt: 'Trust card: 71.3 percent of planted defects caught', href: `${b}/trust/` },
 ];
 ---
@@ -33,10 +33,11 @@ const showcase = [
   <section class="hero">
     <div class="copy">
       <p class="eyebrow"><span class="dot"></span>Pre-release · {facts.version}</p>
-      <p class="h" role="presentation">Rewrite it with any agent.<br /><span class="g">Prove it still works.</span></p>
+      <p class="h" role="presentation">Rewrite any app.<br />Prove nothing changed.</p>
       <p class="lede">
-        rewrite-anything is the open proof layer for rewrites. Your agent writes the port. A script compares the old and
-        the new app or backend and tells the agent what to fix. A model never decides pass or fail.
+        Move an app or backend to a new framework. rewrite-anything runs the old and the new side by side, checks
+        screens, data and emails, and shows exactly what is different. A script decides pass or fail. Open source, runs
+        in CI.
       </p>
       <div class="cta">
         <a class="btn primary" href={`${b}/getting-started/`}>Get started</a>
@@ -46,8 +47,8 @@ const showcase = [
       <pre class="term" aria-label="Quick start command"><code><span class="p">$</span> npx rewrite-anything assess ../my-expo-app</code></pre>
     </div>
     <div class="art">
-      <img class="on-dark" src={`${b}/art/hero-board-dark.svg`} width="1280" height="640" alt="Five screens of a rewritten app turn from red to green as the port converges on the original." />
-      <img class="on-light" src={`${b}/art/hero-board-light.svg`} width="1280" height="640" alt="Five screens of a rewritten app turn from red to green as the port converges on the original." />
+      <img class="on-dark" src={`${b}/art/hero-board-dark.svg`} width="1280" height="640" alt="The Expo app and its SwiftUI rewrite side by side: looks the same, 5 of 5 screens match." />
+      <img class="on-light" src={`${b}/art/hero-board-light.svg`} width="1280" height="640" alt="The Expo app and its SwiftUI rewrite side by side: looks the same, 5 of 5 screens match." />
     </div>
   </section>
 

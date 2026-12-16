@@ -10,7 +10,7 @@ Three questions, three tests:
 |---|---|---|
 | Does it pass a good port? | the 5 recorded Streakly pairs, re-judged on every CI run | 5 of 5 pass, numbers identical to the live run |
 | Does it catch a bad port? | `rwa selftest`: planted defects on recorded captures | numbers below |
-| Is the original stable enough to judge at all? | `rwa parity --noise-floor`: the original compared with itself | **pending a live simulator run** |
+| Is the original stable enough to judge at all? | `rwa parity --noise-floor`: the original compared with itself | measured on a hosted macOS runner, see below |
 
 ## The self-test (`rwa selftest`)
 
@@ -56,7 +56,7 @@ False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
 Earlier real defects of the Streakly port flagged: 6 of 6.
 
-**Noise floor: pending.** The live simulator run that captures each original state several times has not been done yet (`rwa parity --noise-floor`).
+**Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, NA CI iPhone 16, light mode (GitHub Actions run 49636851486 (ios-proof.yml, workflow_dispatch on main)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
 
 Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-red`, `text-colour-subtle`, `opacity-50`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
@@ -139,11 +139,20 @@ rounded up to whole points). An original that scores under 95% ink against itsel
 stay, the screen is listed, and it needs a mask. `rwa parity` applies a measured floor automatically and prints
 every threshold that moved.
 
-**Status: not measured for Streakly.** The recorded run history holds one capture per original state (each
-`original.png` in the run folders is a byte copy of the reference), so there is nothing to compare, and the report
-says `not-measured`. The plumbing is tested on synthetic captures. The live run needs the iOS simulator
-(about 3 captures x 5 screens x ~30 s for the element tree); until it is done, treat every ink threshold as
-unverified against noise.
+**Status: measured live, light mode** on a GitHub-hosted runner (`macos-26`, iOS 26.5, Xcode 26.6, iPhone 16,
+workflow run 49636851486, summary committed in
+[`examples/streakly-swiftui/trust/noise-floor-hosted.json`](../examples/streakly-swiftui/trust/noise-floor-hosted.json),
+full reports in [`examples/streakly-swiftui/parity-hosted/light`](../examples/streakly-swiftui/parity-hosted/light)).
+Each original state was captured 3 times (3 pairs per screen): every pair is **identical** (ink 100%, no diff
+cluster, frame delta 0 pt) on all 5 screens, so no threshold moved. The Release build of the original is
+deterministic at the pixel level on the simulator, so capture-to-capture noise is not what makes a pass fragile.
+
+What the noise floor does **not** say: the same run reproduced 4 of 5 verdicts of the committed local proof, with
+identical ink numbers on 4 screens. **Today** went from pass to `close`: ink 98.96%, but its largest diff cluster
+was 151 px² against the 150 px² limit, a margin of one pixel. The committed local pass (iOS 26.4) therefore sits
+on a threshold that a different iOS runtime (26.5) crosses. That is the real fragility: not run-to-run noise but
+runtime-to-runtime rendering differences near the cluster limit. It is reported as it is; no threshold was
+changed. Both runs are single-runtime, so a pass on one runtime is not a claim about another.
 
 ## Waivers
 
@@ -168,6 +177,6 @@ still there) and carry evidence: the recorded runs before and after, which the a
 
 ## What still needs the simulator
 
-1. The live noise-floor run (`rwa parity --noise-floor --all`), in light mode, then dark mode once dark capture exists.
+1. The live noise-floor run in dark mode (light mode: done, see Noise floor).
 2. Source-level mutants: apply a few of the same defects to the Swift sources, rebuild and capture them.
 3. A second app, so the thresholds are not tested only on the app they were tuned on.

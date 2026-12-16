@@ -10,10 +10,10 @@ App mode compares a rewritten app with its original, screen by screen. The origi
 
 | Platform | Pair proven | Status |
 | --- | --- | --- |
-| [iOS](/rewrite-anything/app-mode/ios/) | React Native / Expo to SwiftUI, simulator | 5 of 5 screens of one sample app pass |
-| [Android](/rewrite-anything/app-mode/android/) | React Native / Expo to Jetpack Compose, real phone over adb | alpha: 0 of 5 pass, one is close |
-| [Web to Expo](/rewrite-anything/app-mode/web/) | React web to Expo, structural check in headless Chrome | experimental: 5 of 5 states, 10 of 10 seeded defects caught, one sample |
+| [iOS](/rewrite-anything/app-mode/ios/) | React Native / Expo to SwiftUI, simulator | 5 of 5 screens of one sample app pass ([report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/parity-report.v0.json)) |
+| [Android](/rewrite-anything/app-mode/android/) | React Native / Expo to Jetpack Compose, real phone over adb | alpha: 5 of 5 screens of one sample app pass, one device ([report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/parity/parity-report.v0.json)) |
+| [Web to Expo](/rewrite-anything/app-mode/web/) | React web to Expo, structural check in headless Chrome | experimental: 10 of 10 seeded defects caught, one sample ([evidence](https://github.com/farisbasha/rewrite-anything/blob/main/docs/web-to-expo.md)) |
 
-The numbers come from committed reports: see the [proof boards](/rewrite-anything/boards/). The loop is the same everywhere: `rwa capture` the original, port one screen, `rwa parity <screen>`, read the findings, fix, repeat until PASS, then `rwa report` for the board.
+The numbers come from the committed reports linked in the table: see also the [proof boards](/rewrite-anything/boards/). The loop is the same everywhere: `rwa capture` the original, port one screen, `rwa parity <screen>`, read the findings, fix, repeat until PASS, then `rwa report` for the board.
 
 All three are experimental packs. Read each page's limits before relying on a green result.

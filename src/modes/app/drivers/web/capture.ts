@@ -25,6 +25,8 @@ export interface DeviceProfile {
 export const PROFILES: Record<string, DeviceProfile> = {
   'galaxy-a22-5g': { width: 384, height: 762, scale: 2.8125, mobile: true },
   'iphone-16': { width: 393, height: 852, scale: 3, mobile: true },
+  /** A laptop window: 1280 x 900 CSS px, 1x, no touch emulation. For web-to-web pairs, where both sides run in this browser. */
+  'desktop-1280': { width: 1280, height: 900, scale: 1, mobile: false },
 };
 
 export interface Determinism {
@@ -95,10 +97,28 @@ export class WebSession {
     readonly opts: WebSessionOptions,
   ) {}
 
+  /**
+   * Starts Chrome and attaches to its page. A cold Chrome on a loaded CI runner can miss the first
+   * `Target.getTargets` (seen as "timed out after 30000 ms"), so the start is tried twice and the first
+   * connect waits longer on CI. On failure the message carries the tail of Chrome's stderr.
+   */
   static async open(opts: WebSessionOptions): Promise<WebSession> {
+    const firstConnectMs = process.env.CI ? 60_000 : 30_000;
+    let last: unknown;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await WebSession.openOnce(opts, firstConnectMs);
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  }
+
+  private static async openOnce(opts: WebSessionOptions, firstConnectMs: number): Promise<WebSession> {
     const dir = opts.userDataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-chrome-'));
     const own = !opts.userDataDir;
-    const { child, cdp } = spawnChrome(opts.chromeBin ?? findChrome(), [
+    const { child, cdp, stderrTail } = spawnChrome(opts.chromeBin ?? findChrome(), [
       '--headless=new',
       `--user-data-dir=${dir}`,
       '--no-first-run',
@@ -135,6 +155,9 @@ export class WebSession {
     try {
       const { targetInfos } = await cdp.send<{ targetInfos: Array<{ type: string; targetId: string }> }>(
         'Target.getTargets',
+        {},
+        undefined,
+        firstConnectMs,
       );
       const page = targetInfos.find((t) => t.type === 'page');
       if (!page) throw new Error('Chrome opened without a page target');
@@ -147,6 +170,8 @@ export class WebSession {
       return s;
     } catch (e) {
       await kill();
+      const err = stderrTail();
+      if (e instanceof Error && err) e.message = `${e.message}\nChrome stderr (tail):\n${err}`;
       throw e;
     }
   }
@@ -185,6 +210,15 @@ export class WebSession {
   }
 
   async goto(url: string): Promise<void> {
+    // A hash-only change (`/#/login` after `/#/`) never fires a load event: set the hash and let the router react.
+    const current = await this.eval<string>('location.href');
+    const [curBase] = current.split('#');
+    const [nextBase, nextHash] = url.split('#');
+    if (current !== 'about:blank' && curBase === nextBase && nextHash !== undefined) {
+      await this.eval(`location.hash = ${JSON.stringify(`#${nextHash}`)}`);
+      await this.settle();
+      return;
+    }
     const loaded = this.cdp.waitFor('Page.loadEventFired', 30_000);
     await this.send('Page.navigate', { url });
     await loaded;

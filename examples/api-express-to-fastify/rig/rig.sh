@@ -2,7 +2,8 @@
 # Rig contract for `rwa` API proofs (see docs/api-proofs.md). Commands:
 #   fetch                 clone the pinned original (and the spec repo) into $RIG_DIR/src, verify the SHAs
 #   build-old             docker build the original
-#   build-new [port-dir]  docker build the port (default: ../port next to this rig)
+#   build-new [port-dir]  docker build the port (default: ../port next to this rig); extra `docker build` flags
+#                         come from $DOCKER_BUILD_FLAGS (the fresh re-proof passes --pull --no-cache --build-arg RWA_FRESH=1)
 #   up                    start both sides (each with its own database)
 #   reset old|new         fresh database, service running and ready
 #   logs <dir>            write side-old.log and side-new.log into <dir>
@@ -15,7 +16,8 @@ RIG_DIR=${RIG_DIR:-$PAIR_DIR/work}
 NET=rwa-ef-net
 OLD_IMAGE=rwa-ef-old
 NEW_IMAGE=rwa-ef-new
-declare -A PORT=([old]=18091 [new]=18092)
+# a function, not `declare -A`: stock macOS bash 3.2 has no associative arrays
+port_of() { case $1 in old) echo 18091 ;; *) echo 18092 ;; esac; }
 
 clone_at() { # repo sha dir
   if [ ! -d "$3/.git" ]; then git clone -q "$1" "$3"; fi
@@ -26,7 +28,7 @@ clone_at() { # repo sha dir
 wait_ready() {
   local side=$1 i
   for i in $(seq 1 90); do
-    if curl -fs -m 2 -o /dev/null "http://127.0.0.1:${PORT[$side]}/api/tags"; then echo "$side ready"; return 0; fi
+    if curl -fs -m 2 -o /dev/null "http://127.0.0.1:$(port_of "$side")/api/tags"; then echo "$side ready"; return 0; fi
     sleep 1
   done
   echo "$side NOT ready" >&2; docker logs --tail 40 "rwa-ef-$side" >&2 || true; return 1
@@ -46,7 +48,7 @@ start_pg() {
 start_app() {
   local side=$1 image=$OLD_IMAGE
   [ "$side" = new ] && image=$NEW_IMAGE
-  docker run -d --name "rwa-ef-$side" --network $NET -p "127.0.0.1:${PORT[$side]}:3001" \
+  docker run -d --name "rwa-ef-$side" --network $NET -p "127.0.0.1:$(port_of "$side"):3001" \
     -e DEV_DB_USERNAME=postgres -e DEV_DB_PASSWORD=rwa-pg-pass -e DEV_DB_NAME=tony -e "DEV_DB_HOSTNAME=rwa-ef-pg-$side" \
     -e DEV_DB_DIALECT=postgres -e JWT_KEY=rwa-jwt-key -e PORT=3001 "$image" >/dev/null
 }
@@ -59,7 +61,7 @@ case "${1:-}" in
     clone_at "$OLD_REPO" "$OLD_SHA" "$RIG_DIR/src/old"
     clone_at "$SPEC_REPO" "$SPEC_SHA" "$RIG_DIR/spec" ;;
   build-old) docker build -q -t $OLD_IMAGE -f "$HERE/Dockerfile.old" "$RIG_DIR/src/old/backend" ;;
-  build-new) docker build -q -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
+  build-new) docker build ${DOCKER_BUILD_FLAGS:-} -q -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" ;;
   up)
     docker network inspect $NET >/dev/null 2>&1 || docker network create $NET >/dev/null
     for s in old new; do stop_side $s; start_pg $s; start_app $s; done

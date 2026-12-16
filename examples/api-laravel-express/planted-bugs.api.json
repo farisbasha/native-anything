@@ -1,0 +1,307 @@
+{
+  "title": "Laravel to Express with four planted defects",
+  "outDir": "results/planted-bugs",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "laravel",
+    "baseUrl": "http://127.0.0.1:18101",
+    "reset": "${RIG_DIR}/rig/rig.sh reset laravel >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "express",
+    "baseUrl": "http://127.0.0.1:18102",
+    "reset": "${RIG_DIR}/rig/rig.sh reset express >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${SPEC_DIR}/specs/api/bruno"
+    },
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "fx-register-carol",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "carol{{uid}}",
+              "email": "carol{{uid}}@fixture.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "fx_carol",
+              "from": "body.user.token"
+            }
+          ]
+        },
+        {
+          "id": "fx-register-dave",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "dave{{uid}}",
+              "email": "dave{{uid}}@fixture.test",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "fx_dave",
+              "from": "body.user.token"
+            }
+          ]
+        },
+        {
+          "id": "fx-dave-follows-carol",
+          "method": "POST",
+          "path": "/api/profiles/carol{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-dave-follows-carol-again",
+          "method": "POST",
+          "path": "/api/profiles/carol{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-carol-publishes",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Fixture article {{uid}}",
+              "description": "side effects",
+              "body": "Mail and webhook fixture.",
+              "tagList": [
+                "fixture",
+                "effects"
+              ]
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{fx_carol}}"
+          }
+        },
+        {
+          "id": "fx-dave-comments",
+          "method": "POST",
+          "path": "/api/articles/fixture-article-{{uid}}/comments",
+          "json": {
+            "comment": {
+              "body": "Nice one."
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          },
+          "captures": [
+            {
+              "var": "fx_comment",
+              "from": "body.comment.id"
+            }
+          ]
+        },
+        {
+          "id": "fx-carol-comments-own",
+          "method": "POST",
+          "path": "/api/articles/fixture-article-{{uid}}/comments",
+          "json": {
+            "comment": {
+              "body": "Thanks."
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{fx_carol}}"
+          }
+        },
+        {
+          "id": "fx-dave-deletes-comment",
+          "method": "DELETE",
+          "path": "/api/articles/fixture-article-{{uid}}/comments/{{fx_comment}}",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-dave-unfollows-carol",
+          "method": "DELETE",
+          "path": "/api/profiles/carol{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-no-accept-header-401",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Accept": ""
+          }
+        },
+        {
+          "id": "fx-no-accept-header-422",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {}
+          },
+          "headers": {
+            "Accept": ""
+          }
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "noiseRuns": 0,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "sinks": {
+    "smtp": {},
+    "http": {},
+    "settleMs": 150
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${RIG_DIR}/rig/sqlq-pg.sh laravel"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(t.name,',' order by t.name) from article_tag at join tags t on t.id=at.tag_id where at.article_id=a.id) as tags, false as deleted from articles a join users u on u.id=a.author_id",
+        "comments": "select a.title as article,u.username as author,c.body,(c.deleted_at is not null) as deleted from comments c join articles a on a.id=c.article_id join users u on u.id=c.author_id",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from author_follower f join users u1 on u1.id=f.author_id join users u2 on u2.id=f.follower_id",
+        "favorites": "select u.username,a.title as article,false as deleted from article_favorite f join users u on u.id=f.user_id join articles a on a.id=f.article_id",
+        "tags": "select name as tag from tags"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${RIG_DIR}/rig/sqlq-pg.sh express"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(t.name,',' order by t.name) from article_tag at join tags t on t.id=at.tag_id where at.article_id=a.id) as tags, false as deleted from articles a join users u on u.id=a.author_id",
+        "comments": "select a.title as article,u.username as author,c.body,(c.deleted_at is not null) as deleted from comments c join articles a on a.id=c.article_id join users u on u.id=c.author_id",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from author_follower f join users u1 on u1.id=f.author_id join users u2 on u2.id=f.follower_id",
+        "favorites": "select u.username,a.title as article,false as deleted from article_favorite f join users u on u.id=f.user_id join articles a on a.id=f.article_id",
+        "tags": "select name as tag from tags"
+      }
+    }
+  },
+  "matrix": {
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ],
+  "waivers": [
+    {
+      "id": "json-only",
+      "area": "response",
+      "step": "fx-no-accept-header-*",
+      "reason": "Laravel negotiates content: without `Accept: application/json` it answers HTML (500 on /api/user because route('login') is not defined) or a 302 redirect on validation errors. The port always answers JSON, as API clients expect. Decision D3 in express/MAPPING.md."
+    }
+  ]
+}

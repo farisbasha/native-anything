@@ -131,7 +131,11 @@ describe('generated agent files in the repo', () => {
 
   it('plugin, marketplace and llms-full.txt are up to date (run `rwa agents sync`)', () => {
     const r = syncAgents(repo, true);
-    assert.deepEqual(r.stale, []);
+    assert.deepEqual(
+      r.stale,
+      [],
+      'generated files are stale: run `node dist/src/cli.js agents sync` (after `npm run build`), commit the files it writes, push again. `rwa pack ready <id>` shows this and every other open item.',
+    );
   });
 
   it('plugin manifest, marketplace and MCP config agree with package.json', () => {
@@ -178,7 +182,7 @@ describe('generated agent files in the repo', () => {
     const mentioned = new Set(
       [
         ...text.matchAll(
-          /\b(assess|inventory|parity_app|parity_api|report_summary|pack_list|pack_show|waivers_audit)\b/g,
+          /\b(detect|plan|init_auto|assess|inventory|parity_app|parity_api|report_summary|pack_list|pack_show|waivers_audit)\b/g,
         ),
       ].map((m) => m[1]),
     );

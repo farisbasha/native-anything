@@ -39,6 +39,10 @@ export function resolve(req: CorpusRequest, vars: Vars, cfg: ApiConfig): Resolve
     const has = Object.keys(headers).some((k) => k.toLowerCase() === 'content-type');
     if (!has && req.contentType !== null) headers['Content-Type'] = req.contentType ?? 'application/json';
   }
+  for (const [k, v] of Object.entries(cfg.headers)) {
+    if (!Object.keys(headers).some((h) => h.toLowerCase() === k.toLowerCase()))
+      headers[k] = take(substitute(v, vars, 'raw')).text;
+  }
   if (cfg.determinism.clockHeader && cfg.determinism.clock)
     headers[cfg.determinism.clockHeader] = cfg.determinism.clock;
   return { method: req.method, path: fixPath(p.text), headers, body, unresolved: [...unresolved] };

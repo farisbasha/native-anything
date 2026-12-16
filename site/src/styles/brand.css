@@ -1,84 +1,81 @@
-/* rewrite-anything brand tokens (brand/final/tokens.json) mapped onto Starlight. */
+/* rewrite-anything brand v3 "Daylight" tokens (brand/tokens.json) mapped onto Starlight. */
 :root {
-  --sl-font: -apple-system, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --sl-font: -apple-system, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --rwa-font-display: 'Bricolage Grotesque', -apple-system, 'Segoe UI', sans-serif;
   --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --rwa-green: #19c37d;
-  --rwa-red: #ff6b70;
-  --rwa-amber: #f2b33d;
-  --rwa-radius: 16px;
+  --rwa-sun: #ffd84a;
+  --rwa-ink: #000000;
+  --rwa-radius: 18px;
   --sl-content-width: 46rem;
-  --sl-text-h1: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+  --sl-text-h1: clamp(2rem, 1.4rem + 2vw, 2.9rem);
 }
 
 :root,
 :root[data-theme='dark'] {
-  --sl-color-white: #f2f4fb;
-  --sl-color-gray-1: #e6eaf7;
-  --sl-color-gray-2: #c3c9e2;
-  --sl-color-gray-3: #8b93b8;
-  --sl-color-gray-4: #5e6690;
-  --sl-color-gray-5: #2a3157;
-  --sl-color-gray-6: #161c38;
-  --sl-color-gray-7: #10152b;
-  --sl-color-black: #0b0f1e;
-  --sl-color-accent-low: #0d3326;
-  --sl-color-accent: #19c37d;
-  --sl-color-accent-high: #2fd68f;
-  --sl-color-bg: #0b0f1e;
-  --sl-color-bg-nav: #0b0f1e;
-  --sl-color-bg-sidebar: #0b0f1e;
-  --sl-color-bg-inline-code: #161c38;
-  --sl-color-hairline: #232a4d;
-  --sl-color-hairline-light: #2a3157;
-  --rwa-panel: #12172e;
-  --rwa-border: #2a3157;
-  --rwa-grid: #161c38;
-  --rwa-ok: #2fd68f;
-  --rwa-bad: #ff6b70;
-  --rwa-warn: #f2b33d;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #f3eedb;
+  --sl-color-gray-2: #d9d1b4;
+  --sl-color-gray-3: #a89f80;
+  --sl-color-gray-4: #6f6850;
+  --sl-color-gray-5: #3a3522;
+  --sl-color-gray-6: #2a2617;
+  --sl-color-gray-7: #1e1b10;
+  --sl-color-black: #16140c;
+  --sl-color-accent-low: #3a3214;
+  --sl-color-accent: #ffd84a;
+  --sl-color-accent-high: #ffe58a;
+  --sl-color-text-accent: #ffd84a;
+  --sl-color-text-invert: #000000;
+  --sl-color-bg: #16140c;
+  --sl-color-bg-nav: #16140c;
+  --sl-color-bg-sidebar: #16140c;
+  --sl-color-bg-inline-code: #2a2617;
+  --sl-color-hairline: #2f2b1b;
+  --sl-color-hairline-light: #3a3522;
+  --rwa-panel: #221f13;
+  --rwa-border: #3a3522;
+  --rwa-green: var(--rwa-sun);
+  --rwa-ok: #3fcb7e;
+  --rwa-bad: #ff6b6b;
+  --rwa-warn: #ffd84a;
 }
 
 :root[data-theme='light'] {
-  --sl-color-white: #141a33;
-  --sl-color-gray-1: #1d2445;
-  --sl-color-gray-2: #3a4266;
-  --sl-color-gray-3: #5b6382;
-  --sl-color-gray-4: #8189a8;
-  --sl-color-gray-5: #c3c9de;
-  --sl-color-gray-6: #e6e9f3;
-  --sl-color-gray-7: #eef0f7;
+  --sl-color-white: #000000;
+  --sl-color-gray-1: #1a170c;
+  --sl-color-gray-2: #3b351f;
+  --sl-color-gray-3: #4a3f14;
+  --sl-color-gray-4: #7a7050;
+  --sl-color-gray-5: #d6cfae;
+  --sl-color-gray-6: #f1ead0;
+  --sl-color-gray-7: #fbf7e8;
   --sl-color-black: #ffffff;
-  --sl-color-accent-low: #d5f5e7;
-  --sl-color-accent: #0b7f4f;
-  --sl-color-accent-high: #0b7f4f;
-  --sl-color-bg: #f6f7fb;
-  --sl-color-bg-nav: #f6f7fb;
-  --sl-color-bg-sidebar: #f6f7fb;
-  --sl-color-bg-inline-code: #e6e9f3;
-  --sl-color-hairline: #dde1ee;
-  --sl-color-hairline-light: #e6e9f3;
+  --sl-color-accent-low: #fff3c4;
+  --sl-color-accent: #000000;
+  --sl-color-accent-high: #000000;
+  --sl-color-text-accent: #000000;
+  --sl-color-text-invert: #ffd84a;
+  --sl-color-bg: #fffdf5;
+  --sl-color-bg-nav: #fffdf5;
+  --sl-color-bg-sidebar: #fffdf5;
+  --sl-color-bg-inline-code: #fff3c4;
+  --sl-color-hairline: #ece4c4;
+  --sl-color-hairline-light: #f1ead0;
   --rwa-panel: #ffffff;
-  --rwa-border: #d9deee;
-  --rwa-grid: #e6e9f3;
-  --rwa-ok: #0b7f4f;
-  --rwa-bad: #c62f35;
-  --rwa-warn: #8a5a00;
+  --rwa-border: #e8dfb8;
+  --rwa-green: var(--rwa-sun);
+  --rwa-ok: #0b8a4a;
+  --rwa-bad: #d9262c;
+  --rwa-warn: #6b5300;
 }
 
 body {
-  background-image: linear-gradient(var(--rwa-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rwa-grid) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-attachment: fixed;
   background-color: var(--sl-color-bg);
-}
-:root[data-theme='dark'] body,
-:root:not([data-theme]) body {
-  background-image: linear-gradient(#10152b 1px, transparent 1px), linear-gradient(90deg, #10152b 1px, transparent 1px);
 }
 .page,
 .sidebar-pane,
 header.header {
-  background-color: color-mix(in srgb, var(--sl-color-bg) 88%, transparent);
+  background-color: color-mix(in srgb, var(--sl-color-bg) 92%, transparent);
 }
 header.header {
   backdrop-filter: blur(10px);
@@ -90,15 +87,16 @@ h3,
 .sl-markdown-content h1,
 .sl-markdown-content h2,
 .sl-markdown-content h3 {
-  letter-spacing: -0.025em;
-  font-weight: 700;
+  font-family: var(--rwa-font-display);
+  letter-spacing: -0.02em;
+  font-weight: 800;
 }
 .sl-markdown-content h2 {
   margin-top: 2.2em;
 }
 .site-title {
-  font-family: var(--sl-font-mono);
-  font-weight: 600;
+  font-family: var(--rwa-font-display);
+  font-weight: 800;
   letter-spacing: -0.02em;
   font-size: 1.05rem;
 }
@@ -144,11 +142,9 @@ a.sl-link-button.primary,
 /* status pills usable in markdown: <span class="pill ok">PASS</span> */
 .pill {
   display: inline-block;
-  font-family: var(--sl-font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--rwa-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
   padding: 0.18rem 0.65rem;
   border-radius: 999px;
   border: 1.5px solid currentColor;

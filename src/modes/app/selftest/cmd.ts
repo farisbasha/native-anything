@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { conformanceRun } from '../../../commands/conformance.js';
 import { c, info } from '../../../core/util/log.js';
 import { loadFixture } from './fixture.js';
 import { applyBlocks, renderMarkdown, renderSvg, runSelftest, type SelftestResult } from './selftest.js';
@@ -57,7 +57,7 @@ export function selftestProblems(
   if (o.check) {
     const f = path.resolve(o.check);
     if (!fs.existsSync(f)) problems.push(`${o.check} does not exist (run rwa selftest --out)`);
-    else if (fs.readFileSync(f, 'utf8') !== text)
+    else if (withoutToolVersion(fs.readFileSync(f, 'utf8')) !== withoutToolVersion(text))
       problems.push(
         `${o.check} is stale: re-run \`rwa selftest --fixture ${o.fixture} --out ${path.dirname(o.check)}\` and commit`,
       );
@@ -65,9 +65,29 @@ export function selftestProblems(
   return problems;
 }
 
+/** Hosted-runner noise floor committed next to the fixture (trust/noise-floor-hosted.json), if present. */
+export function loadNoiseFloor(fixtureDir: string): SelftestResult['noiseFloor'] | undefined {
+  const f = path.join(path.resolve(fixtureDir), 'noise-floor-hosted.json');
+  if (!fs.existsSync(f)) return undefined;
+  const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const n = j.noiseFloor;
+  if (n?.status !== 'measured') return undefined;
+  const env = `${j.runner}, iOS ${j.ios}, ${j.xcode}, ${j.device}, ${j.appearance} mode (${j.source})`;
+  return {
+    status: 'measured',
+    note: `The original was captured ${n.captures} times per screen on ${env} and compared with itself: worst ink match ${n.worstInkMatch}%, largest diff cluster ${n.worstClusterPx} px², worst frame delta ${n.worstFrameDeltaPt} pt. Measured on iOS ${j.ios}; the committed local proof ran on iOS 26.4. Dark mode not measured here.`,
+    environment: env,
+    worstInkMatch: n.worstInkMatch,
+    worstClusterPx: n.worstClusterPx,
+    worstFrameDeltaPt: n.worstFrameDeltaPt,
+    captures: n.captures,
+    screens: n.items.length,
+  };
+}
+
 export function selftestCommand(o: SelftestOptions): number {
   const fx = loadFixture(o.fixture);
-  const result = runSelftest(fx, o.toolVersion);
+  const result = runSelftest(fx, o.toolVersion, loadNoiseFloor(o.fixture));
   const text = `${JSON.stringify(result, null, 2)}\n`;
   if (o.out) {
     fs.mkdirSync(path.resolve(o.out), { recursive: true });
@@ -93,6 +113,21 @@ export function selftestCommand(o: SelftestOptions): number {
         `${f} has stale trust numbers: run \`rwa selftest --out docs/trust --docs ${o.docs}\` and commit`,
       );
   }
+  // The other comparators (accessibility, ...) are measured on the same fixture: their own catch and false-alarm rates.
+  const comparatorStatus =
+    o.json || o.md
+      ? 0
+      : conformanceRun({
+          fixture: o.fixture,
+          outDir: o.out,
+          committedDir: o.check ? path.dirname(path.resolve(o.check)) : undefined,
+          brief: true,
+        });
   for (const p of problems) info(c.red(`selftest: ${p}`));
-  return problems.length ? 2 : 0;
+  return problems.length || comparatorStatus ? 2 : 0;
+}
+
+/** A release bump changes `toolVersion` only; that alone must not make the committed result stale. */
+function withoutToolVersion(json: string): string {
+  return json.replace(/^\s*"toolVersion": "[^"]*",?\n/m, '');
 }

@@ -69,9 +69,17 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO build | tail -n 30
 
   compose-toolchain:
-    name: "Newest AGP, Kotlin and Compose BOM: Compose port compiles"
+    # pinned: newest AGP 8.x, Gradle and Kotlin with the Compose BOM the port pins (a break here is ours to fix).
+    # newest: also the newest Compose BOM and compileSdk. It may need a newer AGP major (a migration, not a regression),
+    # so it is informational: it never opens the issue, the job summary says what the newest Compose needs.
+    name: "Compose port compiles (${{ matrix.leg }} Compose)"
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.leg == 'newest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [pinned, newest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -106,15 +114,17 @@ jobs:
           echo "AGP ${{ steps.v.outputs.agp }} (newest 8.x; newest overall is ${{ steps.v.outputs.agp_latest }}), Gradle ${{ steps.v.outputs.gradle }}, Kotlin ${{ steps.v.outputs.kotlin }}, Compose BOM ${{ steps.v.outputs.bom }}" | tee -a "$GITHUB_STEP_SUMMARY"
           sed -i 's/"com.android.application") version "[^"]*"/"com.android.application") version "${{ steps.v.outputs.agp }}"/; s/"org.jetbrains.kotlin.android") version "[^"]*"/"org.jetbrains.kotlin.android") version "${{ steps.v.outputs.kotlin }}"/; s/"org.jetbrains.kotlin.plugin.compose") version "[^"]*"/"org.jetbrains.kotlin.plugin.compose") version "${{ steps.v.outputs.kotlin }}"/' build.gradle.kts
           sed -i 's#gradle-[0-9.]*-bin.zip#gradle-${{ steps.v.outputs.gradle }}-bin.zip#' gradle/wrapper/gradle-wrapper.properties
-          sed -i 's/compose-bom:[0-9.]*/compose-bom:${{ steps.v.outputs.bom }}/' app/build.gradle.kts
-          # The newest Compose needs the newest compileSdk: install the newest stable platform and use it.
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          PLAT=$("$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+(\.[0-9]+)?[ |]' | grep -oE '[0-9]+(\.[0-9]+)?' | sort -V | tail -1)
-          API=${PLAT%%.*}
-          echo "newest platform $PLAT, compileSdk $API"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$PLAT" > /dev/null || true
-          sed -i "s/compileSdk = [0-9]*/compileSdk = $API/; /buildToolsVersion/d" app/build.gradle.kts
-          echo "android.suppressUnsupportedCompileSdk=$API" >> gradle.properties
+          if [ '${{ matrix.leg }}' = newest ]; then sed -i 's/compose-bom:[0-9.]*/compose-bom:${{ steps.v.outputs.bom }}/' app/build.gradle.kts; fi
+          if [ '${{ matrix.leg }}' = newest ]; then
+            # The newest Compose needs the newest compileSdk: install the newest stable platform and use it.
+            SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            PLAT=$("$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+(\.[0-9]+)?[ |]' | grep -oE '[0-9]+(\.[0-9]+)?' | sort -V | tail -1)
+            API=${PLAT%%.*}
+            echo "newest platform $PLAT, compileSdk $API"
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$PLAT" > /dev/null || true
+            sed -i "s/compileSdk = [0-9]*/compileSdk = $API/; /buildToolsVersion/d" app/build.gradle.kts
+            echo "android.suppressUnsupportedCompileSdk=$API" >> gradle.properties
+          fi
           git diff --stat
           chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace -q
 

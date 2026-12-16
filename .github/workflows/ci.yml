@@ -32,17 +32,27 @@ jobs:
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-hono/results/nextjs-vs-hono/parity-report.v0.json
       - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
         run: npm run smoke:mcp
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
         run: node scripts/api-proof/check.mjs
-      - name: Check every pack in packs/ (warnings are shown, verified and stable packs must pass --strict)
+      - name: Web proof folders follow the contract (web-proof.json, pinned original, scripts)
+        run: node scripts/web-proof/check.mjs
+      - name: Pull the proof ledger (statuses are computed from it, never typed in a pack)
+        run: |
+          node dist/src/cli.js ledger pull || echo "no ledger yet, every pack counts as experimental"
+      - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
         run: |
           node dist/src/cli.js pack check --all
-          for f in packs/*/pack.yaml; do
-            d=$(dirname "$f")
-            if ! grep -Eq '^status: *experimental' "$f"; then node dist/src/cli.js pack check "$d" --strict; fi
+          for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
+            node dist/src/cli.js pack check "$d" --strict
           done
+      - name: Ledger entries are intact and the proofs every pack links validate
+        run: node scripts/check-proofs.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Committed parity badges are current
         run: node scripts/badges.mjs --check
       - name: Docs are true (Markdown links, anchors, repo paths)
@@ -60,6 +70,11 @@ jobs:
         run: node scripts/stage-packs.mjs && node scripts/check-package.mjs
       - name: Assess card on a fixture
         run: node dist/src/cli.js assess test/fixtures/expo-router-app --json > /tmp/assess.json && node dist/src/cli.js assess test/fixtures/expo-router-app --svg /tmp/card.svg > /dev/null
+      - name: "Launch readiness audit (informational, table in the job summary, never fails the build)"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/readiness.mjs --online
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 
@@ -78,6 +93,25 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
+
+  # The two Next.js backend extractions compile and their session code passes its tests (no database needed).
+  nextjs-backends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        app: [nextjs-realworld-express, nextjs-realworld-hono]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Install, build and test examples/${{ matrix.app }}/new
+        working-directory: examples/${{ matrix.app }}/new
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
 
   # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
   action:
@@ -133,6 +167,9 @@ jobs:
 
   macos-inventory:
     # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.
+    # Informational and not part of ci-ok: run it on main only, so pull requests don't queue for the
+    # few hosted macOS slots that the iOS proof workflows need.
+    if: github.event_name == 'push'
     runs-on: macos-26-intel
     timeout-minutes: 20
     continue-on-error: true

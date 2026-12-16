@@ -1,0 +1,49 @@
+{
+  "start": "/",
+  "states": [
+    { "name": "home" },
+    { "name": "home-tag", "actions": [{ "goto": "/?tag=tea" }] },
+    { "name": "article", "actions": [{ "goto": "/article/why-types-help" }] },
+    { "name": "profile", "actions": [{ "goto": "/profile/@alice" }] },
+    { "name": "login", "actions": [{ "goto": "/login" }] },
+    { "name": "register", "actions": [{ "goto": "/register" }] },
+    { "name": "not-found", "actions": [{ "goto": "/no-such-page" }] },
+    { "name": "login-filled", "actions": [
+      { "goto": "/login" },
+      { "type": { "selector": "input[name=email]", "text": "bob@example.com" } },
+      { "type": { "selector": "input[name=password]", "text": "secret123" } }
+    ] },
+    { "name": "home-feed", "actions": [
+      { "goto": "/login" },
+      { "type": { "selector": "input[name=email]", "text": "bob@example.com" } },
+      { "type": { "selector": "input[name=password]", "text": "secret123" } },
+      { "tap": "Sign in", "nth": 1 },
+      { "wait": 2500 },
+      { "goto": "/" }
+    ] },
+    { "name": "article-in", "actions": [
+      { "goto": "/login" },
+      { "type": { "selector": "input[name=email]", "text": "bob@example.com" } },
+      { "type": { "selector": "input[name=password]", "text": "secret123" } },
+      { "tap": "Sign in", "nth": 1 },
+      { "wait": 2500 },
+      { "goto": "/article/a-pot-of-oolong" }
+    ] },
+    { "name": "settings", "actions": [
+      { "goto": "/login" },
+      { "type": { "selector": "input[name=email]", "text": "bob@example.com" } },
+      { "type": { "selector": "input[name=password]", "text": "secret123" } },
+      { "tap": "Sign in", "nth": 1 },
+      { "wait": 2500 },
+      { "goto": "/settings" }
+    ] },
+    { "name": "editor", "actions": [
+      { "goto": "/login" },
+      { "type": { "selector": "input[name=email]", "text": "bob@example.com" } },
+      { "type": { "selector": "input[name=password]", "text": "secret123" } },
+      { "tap": "Sign in", "nth": 1 },
+      { "wait": 2500 },
+      { "goto": "/editor" }
+    ] }
+  ]
+}

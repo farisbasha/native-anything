@@ -7,7 +7,7 @@ import { describe, repro } from './response.js';
 export interface EffectsComparison {
   findings: Finding[];
   /** Totals of captured side effects per side. */
-  totals: { old: { email: number; http: number }; new: { email: number; http: number } };
+  totals: { old: Record<string, number>; new: Record<string, number> };
 }
 
 interface Norm {
@@ -29,6 +29,17 @@ function normEvent(e: SinkEvent, cfg: ApiConfig, c: CapturedValues): Norm {
       label: `email to ${to.join(', ') || '(nobody)'}`,
       subject: normaliseText(ws(e.subject ?? ''), o),
       text: normaliseText(ws(e.text ?? ''), o),
+    };
+  }
+  if (e.kind !== 'http') {
+    // an event of a kind registered by a command sink: compared by kind, label and body
+    const label = normaliseText(e.label ?? (e.to ?? []).join(', '), o);
+    return {
+      key: `${e.kind} ${label}`,
+      label: `${e.kind} ${label}`.trim(),
+      subject: e.subject === undefined ? undefined : normaliseText(ws(e.subject), o),
+      text: e.text === undefined ? undefined : normaliseText(ws(e.text), o),
+      body: e.body !== undefined && typeof e.body === 'object' ? normaliseJson(e.body, o) : e.body,
     };
   }
   const path = normaliseText(e.path ?? '', o);
@@ -177,8 +188,8 @@ function runFindings(
 }
 
 const count = (r: RunResult) => {
-  const t = { email: 0, http: 0 };
-  for (const e of r.exchanges) for (const x of e.effects ?? []) t[x.kind]++;
+  const t: Record<string, number> = { email: 0, http: 0 };
+  for (const e of r.exchanges) for (const x of e.effects ?? []) t[x.kind] = (t[x.kind] ?? 0) + 1;
   return t;
 };
 

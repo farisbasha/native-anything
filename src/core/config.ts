@@ -4,6 +4,22 @@ import { DEFAULT_THRESHOLDS, type Thresholds } from './scoring.js';
 import type { Rect } from './types.js';
 import type { WaiverEntry } from './waivers/types.js';
 
+/** Appearance matrix settings (docs/appearance-matrix.md); expanded into variants by src/modes/app/matrix/variants.ts. */
+export interface MatrixConfig {
+  appearance?: ('light' | 'dark')[];
+  fontScale?: number[];
+  locale?: string[];
+  /**
+   * `one-axis` (default): the base variant plus each other value of each axis once (cheap: 1 + sum of the extras).
+   * `cross`: every combination (can be many; capped by `maxVariants`).
+   */
+  strategy?: 'one-axis' | 'cross';
+  /** An explicit list; overrides the axes and the strategy. */
+  variants?: { appearance?: 'light' | 'dark'; fontScale?: number; locale?: string }[];
+  /** Refuse to expand more variants than this (default 12): each is a full parity pass on a device. */
+  maxVariants?: number;
+}
+
 export interface ScreenConfig {
   /** Short id used for folders and the board (e.g. `today`, `habit`). */
   name: string;
@@ -76,8 +92,15 @@ export interface NativeAnyConfig {
   root: string;
   /** Seconds to wait for a stable frame. */
   settleTimeout: number;
+  /** Appearance matrix (`rwa matrix`): appearance x text size x language, one parity pass per variant. */
+  matrix?: MatrixConfig;
   /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
   waivers?: WaiverEntry[];
+  /**
+   * Web-to-web pairs (`rwa web compare --pixel --config`): an explicit pixel budget replaces the one derived from the
+   * noise floor. A budget looser than the floor needs a `web-pixel-budget` entry in `waivers`.
+   */
+  web?: { pixelBudget?: { maxDiffPx: number } };
   /** Noise floor settings (original captured N times, compared with itself). */
   noiseFloor?: Partial<{ captures: number; unstableInk: number; inkMargin: number; clusterFactor: number }>;
 }
@@ -132,7 +155,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     names.add(s.name);
     if (typeof s.route !== 'string') errors.push(`screen "${s.name}" needs a route`);
   }
-  if (errors.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${errors.join('\n  - ')}`);
+  if (errors.length) throw new Error(`invalid ${CONFIG_FILE_NEW}:\n  - ${errors.join('\n  - ')}`);
   const platform = c.platform === 'android' ? 'android' : 'ios';
   return {
     title: (c.title as string | undefined) || path.basename(root),
@@ -158,7 +181,35 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     root,
     settleTimeout: c.settleTimeout ?? 25,
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
+    ...(c.matrix && typeof c.matrix === 'object' ? { matrix: c.matrix as MatrixConfig } : {}),
     ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),
+    ...(c.web && typeof c.web === 'object' ? { web: c.web as NativeAnyConfig['web'] } : {}),
+  };
+}
+
+/**
+ * A web-to-web pair has no app to launch, so its config is only `web` and `waivers`. This gives the waiver audit
+ * the shape it reads, with every native field at its default.
+ */
+export function parseWebConfig(raw: Record<string, unknown>, root: string): NativeAnyConfig {
+  return {
+    title: (raw.title as string | undefined) || path.basename(root),
+    platform: 'ios',
+    device: '',
+    appearance: 'light',
+    original: { bundleId: '', scheme: '' },
+    native: { bundleId: '', app: '' },
+    screens: [],
+    thresholds: { ...DEFAULT_THRESHOLDS },
+    scale: 1,
+    statusBarPt: 0,
+    homeIndicatorPt: 0,
+    flats: [],
+    outDir: root,
+    root,
+    settleTimeout: 25,
+    ...(Array.isArray(raw.waivers) ? { waivers: raw.waivers as WaiverEntry[] } : {}),
+    ...(raw.web && typeof raw.web === 'object' ? { web: raw.web as NativeAnyConfig['web'] } : {}),
   };
 }
 
@@ -169,6 +220,7 @@ export function loadConfig(file?: string): NativeAnyConfig {
       `no ${CONFIG_FILE_NEW} or ${CONFIG_FILE} found (run \`rwa inventory --init\` or pass --config)`,
     );
   const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (raw && typeof raw === 'object' && raw.web && !raw.original) return parseWebConfig(raw, path.dirname(f));
   return parseConfig(raw, path.dirname(f));
 }
 

@@ -1,3 +1,4 @@
+import { roleModel } from './roles.js';
 import type { ElementTree, ItemRole, Rect, TreeItem } from './types.js';
 
 /**
@@ -60,6 +61,17 @@ export interface Finding {
   tolerance?: number;
 }
 
+/** Information that is not a finding: a check ran at lower precision than the original could support. */
+export interface CompareNote {
+  kind: 'role-precision';
+  severity: 'info';
+  message: string;
+  /** How many matched pairs the note covers. */
+  count: number;
+  /** The role pairs seen (`link/button`), original first. */
+  roles: string[];
+}
+
 export interface ItemRef {
   id: string;
   role: ItemRole;
@@ -98,6 +110,8 @@ export interface CompareResult {
   tolerances: Tolerances;
   pairs: Pair[];
   findings: Finding[];
+  /** Info-level notes (precision limits of a platform tree); never change the verdict. */
+  notes: CompareNote[];
 }
 
 export interface Norm {
@@ -420,6 +434,8 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   const findings: Finding[] = [];
   const pairs: Pair[] = [];
   const worst = { position: 0, textSize: 0, boxSize: 0, color: 0, typeScale: 0 };
+  const roles = roleModel(ref, cand);
+  const limitedRoles = new Map<string, number>();
 
   for (const n of m.missing) {
     const what =
@@ -487,7 +503,10 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
         cand: refOf(c),
       });
     }
-    if (r.item.role !== c.item.role && r.kind === 'control') {
+    if (r.kind === 'control' && roles.limited(r.item.role, c.item.role)) {
+      const k = `${r.item.role}/${c.item.role}`;
+      limitedRoles.set(k, (limitedRoles.get(k) ?? 0) + 1);
+    } else if (roles.family(r.item.role) !== roles.family(c.item.role) && r.kind === 'control') {
       findings.push({
         kind: 'role',
         severity: 'error',
@@ -659,5 +678,16 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     tolerances: tol,
     pairs,
     findings,
+    notes: limitedRoles.size
+      ? [
+          {
+            kind: 'role-precision',
+            severity: 'info',
+            message: `Role precision limited by platform: ${[...limitedRoles.keys()].join(', ')} cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.`,
+            count: [...limitedRoles.values()].reduce((a, b) => a + b, 0),
+            roles: [...limitedRoles.keys()],
+          },
+        ]
+      : [],
   };
 }

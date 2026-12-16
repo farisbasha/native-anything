@@ -13,7 +13,6 @@ to:
 profiles: [rn-expo, swiftui]
 driver: ios
 comparator: replica
-status: experimental   # experimental -> verified -> stable; verified needs a proof reproduced in CI
 maintainers:
   - farisbasha
 targets_schema:
@@ -35,4 +34,3 @@ commands:
 proof:
   report: ../../examples/streakly-swiftui/parity/parity-report.v0.json
   board: ../../examples/streakly-swiftui/parity/index.html
-  reproduced_in_ci: false   # TODO: reproduce on a hosted macOS runner (PLAN task 6)

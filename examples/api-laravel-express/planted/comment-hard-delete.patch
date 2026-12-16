@@ -1,0 +1,13 @@
+diff --git a/src/routes/articles.ts b/src/routes/articles.ts
+index 789317f..8e136f0 100644
+--- a/src/routes/articles.ts
++++ b/src/routes/articles.ts
+@@ -198,7 +198,7 @@ export function articlesRouter(deps: Deps, auth: RequestHandler) {
+     const m = await db<CommentRow>('comments').where({ article_id: a.id, id }).whereNull('deleted_at').first();
+     if (!m) throw notFound();
+     if (m.author_id !== (await me(req)).id) throw forbidden();
+-    await db('comments').where('id', m.id).update({ deleted_at: now(), updated_at: now() });
++    await db('comments').where('id', m.id).delete();
+     res.json({ message: 'Comment deleted.' });
+   });
+ 

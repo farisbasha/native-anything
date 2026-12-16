@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="865" viewBox="0 0 960 865" role="img" aria-labelledby="t d">
 <title id="t">rewrite-anything trust card</title>
-<desc id="d">82 of 115 planted defects caught; 4 false alarms; noise floor not-measured</desc>
+<desc id="d">82 of 115 planted defects caught; 4 false alarms; noise floor measured</desc>
 <rect width="960" height="865" rx="18" fill="#0B0F14"/>
 <rect x="1" y="1" width="958" height="863" rx="17" fill="none" stroke="#1F2937" stroke-width="2"/>
 <text x="44" y="52" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#61DAFB" xml:space="preserve">TRUST CARD  |  rewrite-anything judge, app mode</text>
@@ -16,7 +16,7 @@
 <text x="504" y="188" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#34D399" xml:space="preserve">6/6</text>
 <text x="504" y="214" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" fill="#9CA3AF" xml:space="preserve">real earlier defects flagged</text>
 <rect x="710" y="146" width="206" height="84" rx="12" fill="#111827" stroke="#1F2937"/>
-<text x="726" y="188" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#FBBF24" xml:space="preserve">pending</text>
+<text x="726" y="188" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#34D399" xml:space="preserve">measured</text>
 <text x="726" y="214" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" fill="#9CA3AF" xml:space="preserve">noise floor (live sim run)</text>
 <text x="44" y="260" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" fill="#61DAFB" xml:space="preserve">DEFECT TYPE</text>
 <text x="666" y="260" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" fill="#61DAFB" xml:space="preserve">CAUGHT IN</text>

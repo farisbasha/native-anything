@@ -29,6 +29,10 @@ export const titleCase = (slug: string): string =>
 
 export const pascalCase = (slug: string): string => titleCase(slug).replace(/ /g, '');
 
+/** `Express` -> `an Express`, `Fastify` -> `a Fastify`: the article by sound, good enough for framework names. */
+export const withArticle = (word: string): string =>
+  `${/^(?!uni|use|uv|uu)[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
+
 /** Where the templates live: <package>/templates, both in the repo and in an installed package. */
 export function templatesDir(): string {
   const root = path.resolve(import.meta.dirname, '../../../..');
@@ -98,6 +102,7 @@ export function renderPack(o: ScaffoldPackOptions): { id: string; files: Map<str
     to,
     fromTitle: titleCase(from),
     toTitle: titleCase(to),
+    fromWithArticle: withArticle(titleCase(from)),
     title: `${titleCase(from)} to ${titleCase(to)}`,
     mode,
     maintainer,
@@ -156,4 +161,205 @@ export function scaffoldProfile(o: ScaffoldProfileOptions): ScaffoldResult {
     dir,
     files: [...files.keys()].map((k) => path.relative(root, path.join(dir, k)).split(path.sep).join('/')),
   };
+}
+
+export interface ScaffoldComparatorOptions {
+  id: string;
+  /** Repository root (needs src/modes). Default: the current folder. */
+  root?: string;
+  cwd?: string;
+}
+
+const camelCase = (slug: string) => pascalCase(slug).replace(/^./, (c) => c.toLowerCase());
+
+/** Files a new comparator would get: `src/modes/app/<id>/` plus its test in `test/`. */
+export function renderComparator(o: ScaffoldComparatorOptions): { id: string; files: Map<string, string> } {
+  const id = o.id.trim().toLowerCase();
+  if (!FRAMEWORK_RE.test(id))
+    throw new Error(`comparator id "${o.id}" may only use lower-case letters, digits and single hyphens`);
+  const vars = { id, pascal: pascalCase(id), camel: camelCase(id), title: titleCase(id) };
+  const files = renderLayers([path.join(templatesDir(), 'comparator')], vars);
+  const test = files.get('comparator.test.ts');
+  files.delete('comparator.test.ts');
+  if (test) files.set(`../../../../test/comparator-${id}.test.ts`, test);
+  return { id, files };
+}
+
+export function scaffoldComparator(o: ScaffoldComparatorOptions): ScaffoldResult {
+  const { id, files } = renderComparator(o);
+  const root = path.resolve(o.cwd ?? process.cwd(), o.root ?? '.');
+  if (!fs.existsSync(path.join(root, 'src', 'modes')))
+    throw new Error(
+      `${root} does not look like the rewrite-anything repository (no src/modes): run this from its root`,
+    );
+  const dir = path.join(root, 'src', 'modes', 'app', id);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists`);
+  writeAll(dir, files);
+  return {
+    dir,
+    files: [...files.keys()].map((k) => path.relative(root, path.join(dir, k)).split(path.sep).join('/')),
+  };
+}
+
+export type AdapterScaffoldKind = 'importer' | 'db-adapter' | 'sink' | 'detector';
+export const ADAPTER_SCAFFOLD_KINDS: readonly AdapterScaffoldKind[] = [
+  'importer',
+  'db-adapter',
+  'sink',
+  'detector',
+];
+
+export interface ScaffoldAdapterOptions {
+  kind: AdapterScaffoldKind;
+  id: string;
+  /** In-repository adapter (registry line, TypeScript, test/) instead of an external command adapter. */
+  builtin?: boolean;
+  /** External: the folder the adapter folder `<id>/` is created in. Builtin: the repository root. Default: the current folder. */
+  root?: string;
+  cwd?: string;
+  /** For a reproducible copyright year in tests. */
+  year?: string;
+}
+
+/** Where a built-in adapter of each kind lives in the repository (source folder, test prefix, registry file). */
+const BUILTIN: Record<
+  AdapterScaffoldKind,
+  {
+    dir: string;
+    testPrefix: string;
+    registry: string;
+    line: (v: Record<string, string>) => string;
+    /** Source folder (default src/modes/api/<dir>) and test folder (default test/api). */
+    srcDir?: string;
+    testDir?: string;
+  }
+> = {
+  detector: {
+    dir: 'detect',
+    srcDir: 'src/core/detect/detectors',
+    testDir: 'test/detect',
+    testPrefix: 'detector',
+    registry: 'src/core/detect/registry.ts',
+    line: (v) => `${v.camel},  // in the list, plus: import { ${v.camel} } from './detectors/${v.id}.js';`,
+  },
+  importer: {
+    dir: 'corpus',
+    testPrefix: 'importer',
+    registry: 'src/modes/api/corpus/registry.ts',
+    line: (v) =>
+      `IMPORTERS.register({ id: '${v.id}', describe: 'TODO', parse: (o, at, p) => ..., load: (src, cfg) => import${v.pascal}(...) })  // also add '${v.id}' to CorpusSourceKind/CorpusSource in types.ts`,
+  },
+  'db-adapter': {
+    dir: 'db',
+    testPrefix: 'db-adapter',
+    registry: 'src/modes/api/db/registry.ts',
+    line: (v) =>
+      `DB_ADAPTERS.register(${v.camel}Adapter);  // import { ${v.camel}Adapter } from './${v.id}.js'`,
+  },
+  sink: {
+    dir: 'sinks',
+    testPrefix: 'sink',
+    registry: 'src/modes/api/sinks/registry.ts',
+    line: (v) =>
+      `SINK_TYPES.register(${v.camel}SinkType);  // import { ${v.camel}SinkType } from './${v.id}.js'`,
+  },
+};
+
+/** Files a new adapter would get (relative to the folder it is written in), without writing anything. */
+export function renderAdapter(o: ScaffoldAdapterOptions): {
+  id: string;
+  files: Map<string, string>;
+  registryFile?: string;
+  registryLine?: string;
+} {
+  if (!ADAPTER_SCAFFOLD_KINDS.includes(o.kind))
+    throw new Error(`adapter kind must be one of ${ADAPTER_SCAFFOLD_KINDS.join(', ')} (got "${o.kind}")`);
+  const id = o.id.trim().toLowerCase();
+  if (!FRAMEWORK_RE.test(id))
+    throw new Error(`adapter id "${o.id}" may only use lower-case letters, digits and single hyphens`);
+  const vars = {
+    id,
+    pascal: pascalCase(id),
+    camel: camelCase(id),
+    title: titleCase(id),
+    upper: id.toUpperCase().replace(/-/g, '_'),
+    year: o.year ?? String(new Date().getFullYear()),
+  };
+  const t = path.join(templatesDir(), 'adapter', o.kind, o.builtin ? 'builtin' : 'external');
+  const rendered = renderLayers([t], vars);
+  if (!o.builtin) return { id, files: rendered };
+  const b = BUILTIN[o.kind];
+  const files = new Map<string, string>();
+  for (const [k, v] of rendered) {
+    if (k === 'adapter.ts') files.set(`${b.srcDir ?? `src/modes/api/${b.dir}`}/${id}.ts`, v);
+    else if (k === 'adapter.test.ts')
+      files.set(`${b.testDir ?? 'test/api'}/${b.testPrefix}-${id}.test.ts`, v);
+    else if (k === 'fixture/manifest') files.set(`test/fixtures/detect/${id}/${id}.manifest`, v);
+    else files.set(k, v);
+  }
+  return { id, files, registryFile: b.registry, registryLine: b.line(vars) };
+}
+
+export function scaffoldAdapter(
+  o: ScaffoldAdapterOptions,
+): ScaffoldResult & { registryFile?: string; registryLine?: string } {
+  const r = renderAdapter(o);
+  const root = path.resolve(o.cwd ?? process.cwd(), o.root ?? '.');
+  if (o.builtin) {
+    if (!fs.existsSync(path.join(root, 'src', 'modes')))
+      throw new Error(
+        `${root} does not look like the rewrite-anything repository (no src/modes): run this from its root`,
+      );
+    for (const k of r.files.keys())
+      if (fs.existsSync(path.join(root, k))) throw new Error(`${path.join(root, k)} already exists`);
+    writeAll(root, r.files);
+    return {
+      dir: root,
+      files: [...r.files.keys()],
+      registryFile: r.registryFile,
+      registryLine: r.registryLine,
+    };
+  }
+  const dir = path.join(root, r.id);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists`);
+  writeAll(dir, r.files);
+  return { dir, files: [...r.files.keys()] };
+}
+
+export interface ScaffoldWebProofOptions {
+  /** Pack id (`<from>-to-<to>`); the pack must exist in packs/. */
+  pack: string;
+  /** Folder name under packs/<id>/examples/ (lower-case, digits, hyphens). */
+  name: string;
+  root?: string;
+  cwd?: string;
+}
+
+/** `rwa new web-proof <pack-id> <name>`: the folder of a web proof (docs/web-proofs.md), every TODO(proof) marked. */
+export function scaffoldWebProof(o: ScaffoldWebProofOptions): ScaffoldResult {
+  const { id, from, to } = parsePackId(o.pack);
+  if (!FRAMEWORK_RE.test(o.name))
+    throw new Error(`proof name "${o.name}" may only use lower-case letters, digits and single hyphens`);
+  const cwd = o.cwd ?? process.cwd();
+  const root = o.root ? path.resolve(cwd, o.root) : (findPacksRoot(cwd) ?? cwd);
+  if (!fs.existsSync(path.join(root, 'packs', id, 'pack.yaml')))
+    throw new Error(
+      `pack ${id} not found in ${path.join(root, 'packs')}: create it first with \`rwa new pack ${id}\``,
+    );
+  const dir = path.join(root, 'packs', id, 'examples', o.name);
+  if (fs.existsSync(dir)) throw new Error(`${dir} already exists; pick another name or delete it first`);
+  const vars = {
+    id,
+    from,
+    to,
+    fromTitle: titleCase(from),
+    toTitle: titleCase(to),
+    title: `${titleCase(from)} to ${titleCase(to)}`,
+    name: o.name,
+  };
+  const files = renderLayers([path.join(templatesDir(), 'web-proof')], vars);
+  writeAll(dir, files);
+  for (const f of files.keys()) if (f.endsWith('.sh')) fs.chmodSync(path.join(dir, f), 0o755);
+  fs.mkdirSync(path.join(dir, 'port'), { recursive: true });
+  return { dir, files: [...files.keys()] };
 }

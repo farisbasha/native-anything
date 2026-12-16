@@ -1,11 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { loadLedgerFor } from '../ledger/ledger.js';
 import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
-import { findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
-import { scaffoldPack, scaffoldProfile } from './scaffold.js';
+import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
+import { scaffoldProof } from './proof-scaffold.js';
+import { packReady, staleGenerated } from './ready.js';
+import {
+  scaffoldAdapter,
+  scaffoldComparator,
+  scaffoldPack,
+  scaffoldProfile,
+  scaffoldWebProof,
+} from './scaffold.js';
 
 export interface PackFlags {
   out?: string;
@@ -13,6 +22,8 @@ export interface PackFlags {
   all?: boolean;
   strict?: boolean;
   json?: boolean;
+  /** Proof ledger folder (default: RWA_LEDGER, then ./proofs). */
+  ledger?: string;
 }
 
 /** Folders to check: the given path, or every pack under the repo root (`--all`, or no path outside a pack). */
@@ -38,11 +49,7 @@ export function resolveTargets(arg: string | undefined, flags: PackFlags, cwd = 
 
 export function formatResult(r: PackCheckResult, cwd = process.cwd()): string {
   const name = r.id ?? path.relative(cwd, r.dir) ?? r.dir;
-  const status = r.effective
-    ? r.effective === r.declared
-      ? r.effective
-      : `${r.effective} (declared ${r.declared})`
-    : 'invalid';
+  const status = r.effective ? [r.effective, ...r.flags].join(', ') : 'invalid';
   const errs = r.findings.filter((f) => f.level === 'error').length;
   const warns = r.findings.length - errs;
   const head = `${r.ok ? c.green('ok  ') : c.red('FAIL')} ${c.bold(name)}  ${status}  ${errs} error(s), ${warns} warning(s)`;
@@ -50,14 +57,16 @@ export function formatResult(r: PackCheckResult, cwd = process.cwd()): string {
     (f) =>
       `  ${f.level === 'error' ? c.red('error') : c.yellow('warn ')} ${f.file ? `${f.file}: ` : ''}${f.message}`,
   );
-  return [head, ...lines].join('\n');
+  const notes = (r.freshness?.notes ?? []).map((n) => `  ${c.yellow('flag ')} ${n}`);
+  return [head, ...lines, ...notes].join('\n');
 }
 
 /** `rwa pack check [path|--all]`. Exit 1 on any error; with --strict also on warnings (including demotion). */
 export function packCheck(arg: string | undefined, flags: PackFlags, opts: CheckOptions = {}): number {
   const targets = resolveTargets(arg, flags);
   if (targets.length === 0) throw new Error('no packs found');
-  const results = targets.map((t) => checkPack(t, opts));
+  const ledger = opts.ledger ?? loadLedgerFor(boundaryRoot(targets[0]), flags.ledger);
+  const results = targets.map((t) => checkPack(t, { ...opts, ledger }));
   const failed = results.some((r) => !r.ok || (flags.strict && r.findings.length > 0));
   if (flags.json) {
     const slim = results.map(({ manifest: _m, ...r }) => ({
@@ -67,6 +76,19 @@ export function packCheck(arg: string | undefined, flags: PackFlags, opts: Check
     console.log(JSON.stringify({ ok: !failed, packs: slim }, null, 2));
   } else {
     console.log(results.map((r) => formatResult(r)).join('\n\n'));
+    if (!ledger.root)
+      console.log(
+        c.yellow(
+          '\nno proof ledger was read, so every pack counts as experimental: run `rwa ledger pull` or pass --ledger <dir>',
+        ),
+      );
+    const stale = staleGenerated(boundaryRoot(targets[0]));
+    if (stale?.length)
+      console.log(
+        c.yellow(
+          `\nnote: ${stale.length} generated file(s) are stale (plugin skills, llms-full.txt). CI fails on them: run \`rwa agents sync\` and commit the result. \`rwa pack ready <id>\` lists everything else a pack pull request needs.`,
+        ),
+      );
     console.log(
       `\n${results.length} pack(s) checked: ${failed ? c.red('problems found') : c.green('all good')}`,
     );
@@ -81,9 +103,13 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       return packCheck(args[0], flags);
     case 'catalog':
       return packCatalog(flags);
+    case 'ready': {
+      const ledger = loadLedgerFor(boundaryRoot(path.resolve(args[0] ?? '.')), flags.ledger);
+      return packReady(args[0], { ledger });
+    }
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json]\n       rwa pack catalog [--out <file>] [--check]',
+        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
       );
   }
 }
@@ -92,6 +118,10 @@ export interface NewFlags {
   mode?: string;
   maintainer?: string;
   dir?: string;
+  /** `new proof`: the examples/ folder to copy (default: the gold proof). */
+  from?: string;
+  /** `new importer|db-adapter|sink`: an in-repository adapter with a registry line instead of an external command adapter. */
+  builtin?: boolean;
 }
 
 /** `rwa new pack <from>-to-<to>` and `rwa new profile <framework>`. */
@@ -108,10 +138,48 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
     );
     console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    const id = path.basename(r.dir);
     console.log(
-      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack check packs/${path.basename(r.dir)}`)}.`,
+      `\nNext: fill every TODO(pack), then run ${c.bold(`rwa pack ready ${id}`)} (it lists what CI will check).`,
     );
-    console.log('Guide: docs/packs/WRITING-A-PACK.md');
+    if (flags.mode === 'api')
+      console.log(
+        `Backend pair: ${c.bold(`rwa new proof ${id}`)} then copies the gold proof folder with unique names and ports.`,
+      );
+    console.log(
+      `Gold pack for ${flags.mode === 'api' ? 'backends: packs/express-to-fastify' : 'apps: packs/expo-to-swiftui'}. Guide: docs/packs/WRITING-A-PACK.md`,
+    );
+    return 0;
+  }
+  if (kind === 'proof' && name) {
+    const r = scaffoldProof({ pack: name, gold: flags.from, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      `\ncontainer prefix ${r.prefix}-*, host ports ${r.ports[0]} (original) and ${r.ports[1]} (port)`,
+    );
+    for (const n of r.notes) console.log(`note: ${n}`);
+    console.log(
+      `\nNext: write the port in examples/api-${name}/port/, then \`scripts/api-proof/run.sh examples/api-${name} out\` (Docker, Node 20+, git, curl), then \`rwa pack ready ${name}\`.`,
+    );
+    return 0;
+  }
+  if (kind === 'web-proof' && name) {
+    const proofName = rest[2];
+    if (!proofName)
+      throw new Error(
+        'usage: rwa new web-proof <pack-id> <name>   (the folder packs/<pack-id>/examples/<name>)',
+      );
+    const r = scaffoldWebProof({ pack: name, name: proofName, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      `\nNext: pin the original in build-original.sh, write the port in ${path.relative(process.cwd(), path.join(r.dir, 'port'))}/, fill every TODO(proof), then run gate.sh (docs/web-proofs.md). \`node scripts/web-proof/check.mjs ${path.relative(process.cwd(), r.dir)}\` validates the folder.`,
+    );
     return 0;
   }
   if (kind === 'profile' && name) {
@@ -127,8 +195,45 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log('\nNext: fill every TODO(profile) and read the README in the new folder.');
     return 0;
   }
+  if (kind === 'comparator' && name) {
+    const r = scaffoldComparator({ id: name, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      '\nNext: fill every TODO(comparator), add one line to src/modes/app/comparators/registry.ts, then follow the README in the new folder.',
+    );
+    console.log('Guide: docs/contributing/comparator.md');
+    return 0;
+  }
+  if ((kind === 'importer' || kind === 'db-adapter' || kind === 'sink' || kind === 'detector') && name) {
+    const r = scaffoldAdapter({ kind, id: name, builtin: flags.builtin, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    if (flags.builtin) {
+      console.log(
+        `\nNext: fill every TODO(adapter), then add the registry line to ${r.registryFile}:\n  ${r.registryLine}`,
+      );
+      console.log('Then: npm test (runs the new test and the registry tests).');
+    } else {
+      const sample =
+        kind === 'importer'
+          ? ` --source ${name}/sample.txt --golden ${name}/golden.json`
+          : kind === 'detector'
+            ? ` --source ${name}/sample --golden ${name}/golden.json`
+            : '';
+      console.log(
+        `\nNext: ${c.bold(`rwa conformance ${kind}${sample} -- node ${name}/adapter.mjs`)} (all PASS out of the box), then replace the TODO(adapter) parts and run it again.`,
+      );
+    }
+    console.log(kind === 'detector' ? 'Guide: docs/detect.md' : 'Guide: docs/contributing/adapters.md');
+    return 0;
+  }
   throw new Error(
-    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new profile <framework> [--mode app|api]',
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink|detector <id> [--builtin]',
   );
 }
 
@@ -139,7 +244,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
 export function packCatalog(flags: PackFlags, cwd = process.cwd()): number {
   const root = findPacksRoot(cwd);
   if (!root) throw new Error('no packs/ folder found: run from the repository root');
-  const entries = buildCatalog(root);
+  const entries = buildCatalog(root, { ledger: loadLedgerFor(root, flags.ledger) });
   if (flags.json) {
     process.stdout.write(renderIndex(entries));
     return 0;

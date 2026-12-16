@@ -9,6 +9,17 @@ import { replayAll } from '../../src/modes/api/replay/run.js';
 import type { ApiConfig } from '../../src/modes/api/types.js';
 import { type FixtureApp, startFixtureApp } from './fixture-app.js';
 
+/** The raw config a parsed config came from (only what the tests change). */
+function rawOf(c: ApiConfig) {
+  return {
+    old: { name: c.old.name, baseUrl: c.old.baseUrl, reset: c.old.reset },
+    new: { name: c.new.name, baseUrl: c.new.baseUrl, reset: c.new.reset },
+    corpus: c.corpus,
+    probes: { enabled: false },
+    roles: c.roles,
+  };
+}
+
 describe('access classes', () => {
   it('maps status codes', () => {
     assert.deepEqual([200, 204, 302, 401, 403, 404, 422, 500, 0].map(accessOf), [
@@ -118,6 +129,44 @@ describe('permission matrix against two live fixture apps', () => {
     assert.equal(real[0].id, 'permission:GET /api/admin/users:anon');
     assert.match(real[0].fixHint, /anonymous callers call GET \/api\/admin\/users \(200\).*refuses with 401/);
     assert.ok(r.rows.length === 2 && r.roles.includes('as-written'));
+  });
+
+  it('tries write methods in isolation: one reset per endpoint and role, and finds a write door', async () => {
+    const c2 = await startFixtureApp({ variant: 'new', drift: { strangerDelete: true } });
+    try {
+      const iso = parseApiConfig(
+        {
+          ...rawOf(cfg),
+          new: {
+            name: 'new-app',
+            baseUrl: c2.url,
+            reset: 'curl -sf -X POST "$RWA_BASE_URL/__reset" >/dev/null',
+          },
+          matrix: { isolatedWrites: true },
+          noiseRuns: 0,
+        },
+        os.tmpdir(),
+      );
+      const c = loadCorpus(iso);
+      const [o, n] = await replayAll(iso, c.main, c.probes, c.vars, matrixHooks(iso));
+      const mo = matrixOf(o);
+      const del = mo?.rows.find((r) => r.endpoint.startsWith('DELETE'));
+      assert.equal(del?.cells.anon.access, 'denied');
+      assert.equal(del?.cells.bob.status, 403);
+      assert.equal(del?.cells['as-written'].status, 204);
+      // the isolated trial of the corpus's own item did not delete it before the later endpoints ran
+      assert.ok(mo?.rows.find((r) => r.endpoint === 'POST /api/items')?.cells.bob);
+      const r = compareMatrix(iso, mo, matrixOf(n), []);
+      const real = r.findings.filter(counts);
+      assert.ok(
+        real.some(
+          (f) => f.id === 'permission:DELETE /api/items/{{slug}}:bob' && f.category === 'door-opened',
+        ),
+        JSON.stringify(real.map((f) => f.id)),
+      );
+    } finally {
+      await c2.close();
+    }
   });
 
   it('skips roles whose setup failed and unresolved requests; honours the method filter', async () => {

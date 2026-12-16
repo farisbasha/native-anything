@@ -43,7 +43,7 @@ describe('mcp server', () => {
     else process.env.RWA_MCP_CLI = saved;
   });
 
-  it('initializes, negotiates the protocol version and lists the eight tools', async () => {
+  it('initializes, negotiates the protocol version and lists the eleven tools', async () => {
     const c = connect();
     const init = await c.request('initialize', {
       protocolVersion: '2025-06-18',
@@ -57,11 +57,14 @@ describe('mcp server', () => {
     const tools = (await c.request('tools/list')).result.tools.map((t: any) => t.name).sort();
     assert.deepEqual(tools, [
       'assess',
+      'detect',
+      'init_auto',
       'inventory',
       'pack_list',
       'pack_show',
       'parity_api',
       'parity_app',
+      'plan',
       'report_summary',
       'waivers_audit',
     ]);
@@ -81,6 +84,26 @@ describe('mcp server', () => {
     assert.match(bad.content[0].text, /missing required argument "id"/);
     const wrongType = await c.call('report_summary', { limit: 'ten' });
     assert.match(wrongType.content[0].text, /must be integer/);
+  });
+
+  it('detect, plan and init_auto (dry run) answer on a fixture; init_auto writes nothing in a dry run', async () => {
+    const c = connect();
+    const dir = path.join(repo, 'test/fixtures/detect/monorepo-turbo');
+    const d = payload(await c.call('detect', { dir }));
+    assert.equal(d.schema, 'rewrite-anything/detect@0');
+    assert.deepEqual(
+      d.stacks.map((s: any) => s.dir),
+      ['apps/mobile', 'apps/web', 'apps/api', 'packages/ui'],
+    );
+    const p = payload(await c.call('plan', { dir, to: 'swiftui' }));
+    assert.deepEqual(p.stacks[0].next.slice(0, 2), [`cd ${dir}`, 'rwa init --auto apps/mobile --to swiftui']);
+    const before = fs.readdirSync(dir).sort();
+    const i = payload(await c.call('init_auto', { dir, stack: 'apps/api', to: 'express', dryRun: true }));
+    assert.equal(i.mode, 'api');
+    assert.ok(i.actions.some((a: any) => a.file === 'rewrite-anything.config.json' && a.kind === 'created'));
+    assert.deepEqual(fs.readdirSync(dir).sort(), before);
+    assert.equal((await c.call('detect', { dir: '/nonexistent/xyz' })).isError, true);
+    assert.equal((await c.call('init_auto', { dir, stack: 'nope', dryRun: true })).isError, true);
   });
 
   it('assess and inventory run in process on a fixture', async () => {

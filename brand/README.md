@@ -11,8 +11,11 @@ npm run check            # no Chrome: SVG outputs, allow-list, and "posters matc
 ```
 
 - `src/logo.mjs` mark geometry (one source of truth), `src/kit.mjs` the kit, `src/tech.mjs` allow-list driven tech layer.
-- `src/data.mjs` reads the real numbers; `src/posters*.mjs` draw; `src/scene.mjs` is the toolkit (outlined text, grid, frame).
+- `src/data.mjs` reads the real numbers and findings; `src/posters.mjs` draws; `src/v3/kit.mjs` is the toolkit (outlined text,
+  embedded screenshots, shapes).
 - Rendering uses one headless Chrome over the DevTools protocol (no npm browser dependency).
-- Add a poster: write a function returning a 1280 x 640 composition in `src/posters.mjs`, add it to `POSTERS` in `build.mjs`.
+- Add a poster: write a function returning a 1280 x 640 composition in `src/posters.mjs` (one headline, one real visual,
+  one plain verdict, one plain number; see docs/BRAND.md), add it to `POSTERS` in `build.mjs` and any screenshot it
+  uses to `SHOTS`.
   Launch sizes and docs OG images are derived by `fit()`.
 - Add a technology: see "Adding a technology" in [../TRADEMARKS.md](../TRADEMARKS.md).

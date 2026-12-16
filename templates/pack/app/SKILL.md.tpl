@@ -1,6 +1,6 @@
 ---
 name: rewrite-anything-{{id}}
-description: Port a {{fromTitle}} app to {{toTitle}} one screen at a time and check each screen against the original with rwa. Use when asked to rewrite, migrate or port a {{fromTitle}} app (or some of its screens) to {{toTitle}}.
+description: Port {{fromWithArticle}} app to {{toTitle}} one screen at a time and check each screen against the original with rwa. Use when asked to rewrite, migrate or port {{fromWithArticle}} app (or some of its screens) to {{toTitle}}.
 ---
 
 # {{title}}
@@ -17,7 +17,7 @@ is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list screens, routes and native modules of a {{fromTitle}} app.
+1. **Inventory.** TODO(pack): how to list screens, routes and native modules of {{fromWithArticle}} app.
 2. **Build the original once.** TODO(pack): the exact commands, and the traps you hit.
 3. **Scaffold the {{toTitle}} app.** TODO(pack): what to create, and which `snippets/` to copy.
 4. **Port one screen.** TODO(pack): read the original screen and everything it renders, then use `mappings/`.

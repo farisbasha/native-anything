@@ -1,0 +1,670 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 886.515625
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 0,
+        "w": 360,
+        "h": 70
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "button",
+      "name": "数学练习乐园",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 14,
+        "w": 173.953125,
+        "h": 48
+      },
+      "id": "n2",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#26364f",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "✦",
+      "rect": {
+        "x": 26,
+        "y": 22,
+        "w": 32,
+        "h": 32
+      },
+      "id": "n3",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1e6bb8",
+        "bg": "#dff0ff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span",
+      "hidden": true
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "数学练习乐园",
+      "rect": {
+        "x": 68,
+        "y": 26,
+        "w": 103.953125,
+        "h": 24
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#26364f",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "回首页",
+      "text": "回首页",
+      "rect": {
+        "x": 288.015625,
+        "y": 16,
+        "w": 83.984375,
+        "h": 44
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#315273",
+        "bg": "#ffffff",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 70,
+        "w": 360,
+        "h": 816.515625
+      },
+      "id": "n6",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "button",
+      "name": "选别的题型",
+      "text": "选别的题型",
+      "rect": {
+        "x": 12,
+        "y": 102,
+        "w": 118.625,
+        "h": 44
+      },
+      "id": "n7",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#315273",
+        "bg": "#ffffff",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "专项练习",
+      "rect": {
+        "x": 12,
+        "y": 166,
+        "w": 179.9375,
+        "h": 24
+      },
+      "id": "n8",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#63748a",
+        "bg": "#fbfcff",
+        "fontSize": 17,
+        "fontWeight": 800,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "heading",
+      "name": "20以内加法",
+      "text": "20以内加法",
+      "rect": {
+        "x": 12,
+        "y": 200,
+        "w": 179.9375,
+        "h": 38.078125
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 34,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1 / 10",
+      "rect": {
+        "x": 12,
+        "y": 258.078125,
+        "w": 78.015625,
+        "h": 38
+      },
+      "id": "n10",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#3f5a74",
+        "bg": "#ffffff",
+        "fontSize": 18,
+        "fontWeight": 800,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 320.078125,
+        "w": 360,
+        "h": 510.4375
+      },
+      "id": "n11",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#243042",
+        "bg": "#fbfcff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "section"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "3",
+      "rect": {
+        "x": 33,
+        "y": 340.078125,
+        "w": 23.78125,
+        "h": 53
+      },
+      "id": "n12",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f314a",
+        "bg": "#fbfcff",
+        "fontSize": 38,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "+",
+      "rect": {
+        "x": 69.71875,
+        "y": 340.078125,
+        "w": 24.046875,
+        "h": 53
+      },
+      "id": "n13",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f314a",
+        "bg": "#fbfcff",
+        "fontSize": 38,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "7",
+      "rect": {
+        "x": 106.703125,
+        "y": 340.078125,
+        "w": 21.90625,
+        "h": 53
+      },
+      "id": "n14",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f314a",
+        "bg": "#fbfcff",
+        "fontSize": 38,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "=",
+      "rect": {
+        "x": 141.546875,
+        "y": 340.078125,
+        "w": 24.046875,
+        "h": 53
+      },
+      "id": "n15",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f314a",
+        "bg": "#fbfcff",
+        "fontSize": 38,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "?",
+      "rect": {
+        "x": 178.53125,
+        "y": 340.078125,
+        "w": 21.609375,
+        "h": 53
+      },
+      "id": "n16",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f314a",
+        "bg": "#fbfcff",
+        "fontSize": 38,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "9",
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 417.515625,
+        "w": 318,
+        "h": 86
+      },
+      "id": "n17",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "9",
+      "rect": {
+        "x": 184.3125,
+        "y": 443.46875,
+        "w": 15.375,
+        "h": 33
+      },
+      "id": "n18",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "12",
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 519.515625,
+        "w": 318,
+        "h": 86
+      },
+      "id": "n19",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1",
+      "rect": {
+        "x": 179.15625,
+        "y": 545.46875,
+        "w": 10.65625,
+        "h": 33
+      },
+      "id": "n20",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2",
+      "rect": {
+        "x": 189.8125,
+        "y": 545.46875,
+        "w": 15.03125,
+        "h": 33
+      },
+      "id": "n21",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "10",
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 621.515625,
+        "w": 318,
+        "h": 86
+      },
+      "id": "n22",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1",
+      "rect": {
+        "x": 178.96875,
+        "y": 647.46875,
+        "w": 10.65625,
+        "h": 33
+      },
+      "id": "n23",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "0",
+      "rect": {
+        "x": 189.625,
+        "y": 647.46875,
+        "w": 15.390625,
+        "h": 33
+      },
+      "id": "n24",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "11",
+      "text": "",
+      "rect": {
+        "x": 33,
+        "y": 723.515625,
+        "w": 318,
+        "h": 86
+      },
+      "id": "n25",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1",
+      "rect": {
+        "x": 181.34375,
+        "y": 749.46875,
+        "w": 10.65625,
+        "h": 33
+      },
+      "id": "n26",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1",
+      "rect": {
+        "x": 192,
+        "y": 749.46875,
+        "w": 10.65625,
+        "h": 33
+      },
+      "id": "n27",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#22344d",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 900,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 887
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

@@ -1,0 +1,34 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: angular-to-react
+title: Angular to React
+mode: app
+from:
+  framework: angular
+  tested_versions: ["Angular 21 (read from the sample source; no port was built or measured)"]
+to:
+  framework: react
+  platform: web
+  tested_versions: ["React 19", "react-router 7 (mappings written against the docs; not yet run on an Angular port)"]
+profiles: []
+driver: web
+comparator: structural
+status: experimental   # deprecated, ignored: the status is computed from the proof ledger (docs/proof-ledger.md)
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/gothinkster/angular-realworld-example-app
+commands:
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device desktop-1280 --out out/desktop/angular
+    purpose: Capture the Angular original in headless Chrome at desktop size, one screenshot and one element tree per state.
+  - run: npx rewrite-anything web compare out/desktop/angular out/desktop/react --pixel --device desktop-1280 --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides - pixel match per state.
+  - run: npx rewrite-anything web compare out/desktop/angular out/desktop/react --noise out/desktop/angular,out/desktop/angular-b
+    purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.

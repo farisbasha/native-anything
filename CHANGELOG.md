@@ -2,6 +2,64 @@
 
 ## Unreleased
 
+## 0.3.0-alpha.2 (2026-12-16)
+
+### Breaking
+
+- A pack's status is computed from a proof ledger (the `proofs` branch, written only by the `Proof ledger (publish)` workflow, every report attested with GitHub artifact attestations), never from `status`, `proof.reproduced_in_ci` or `proof.ci_run` in `pack.yaml` (now ignored with a warning; the three verified API packs are migrated). New `rwa ledger pull|list|show|verify`, `rwa pack check|catalog --ledger <dir>`; without a ledger every pack counts as experimental. See docs/proof-ledger.md.
+
+### Added
+
+- `rwa a11y` compares the accessibility trees of original and port (labels, roles, hints, states, tree order, 44 pt / 48 dp hit targets, text contrast) and prints findings with fix hints; `rwa conformance` measures any comparator's catch and false-alarm rate on recorded inputs (committed in `docs/trust/`, re-checked by `rwa selftest`); `rwa new comparator <id>` scaffolds a new one; the parity report gets an optional `a11y` block.
+- API mode: `laravel-to-express` pack (experimental) with a Laravel to Express port, parity report and planted-defect checks (`examples/api-laravel-express`); config `headers` (default request headers); `matrix.isolatedWrites` (write endpoints tried per role after a fresh reset); odd timestamp shapes stay visible in diffs.
+- `rwa matrix`: run the same screens under appearance x text size (x1, x1.3, x2 / Dynamic Type) x language (en and a right-to-left one) variants on an iOS simulator or Android device, one parity pass per variant with its own references, and group the report by variant (optional `variants` block). Config `matrix` (default: base plus one axis at a time), `rwa matrix plan` prints the exact device commands, `matrix` input on the iOS proof workflow, `docs/appearance-matrix.md`.
+- `rwa assess` reads Vue, Angular and Svelte projects: routes (vue-router, Nuxt pages, Angular routes, SvelteKit pages), router mode, component counts, state, UI and form libraries with their React equivalents, a rough effort estimate and a Vue/Angular to React rewrite path that names the pack (or says there is none) and the check command. Nuxt, SvelteKit and `angular.json` projects are detected.
+- `rwa flows`: run the same Maestro flow (tap, type, scroll, navigate) on the original and the port, capture the screen and element tree at every `takeScreenshot` checkpoint, and compare each checkpoint like a screen. The report gets an optional `flows` block with a flow parity number; a step that fails on the port is a finding, one that fails on the original marks the flow invalid. Example Streakly flows, `docs/flows.md`, and a `flows` input on the iOS proof workflow.
+- GitHub Action (`action.yml`, sticky PR comment, board artifact, `fail-on`), `rwa ci check`, `rwa badge`
+    with committed badges, tier 2 proof re-validation, monthly version CI, and a reusable hosted-macOS iOS proof
+    workflow. First hosted result: 4 of 5 Streakly screens reproduce (Today is close by 1 px²). See `docs/ci.md`.
+- `rwa pack ready <pack>` lists everything a pack pull request still needs (checker, stale generated files, the proof folder contract, report, changelog fragment) with the command that fixes each item, and `rwa pack check` now says when `rwa agents sync` is due. `rwa new proof <pack-id>` copies the gold API proof folder to `examples/api-<id>/` and rewrites container prefix, network, image, config name and picks two free host ports. The API pack scaffold now says "an Express", lists the `parity api` command, has no marker in a comment and a `status` in `poster.json`. The Express proof rigs no longer need bash 4.
+- **Streakly noise floor measured live** on a hosted macOS runner (iOS 26.5, light): every original state is identical across 3 captures (ink 100%). `rwa selftest` reads `trust/noise-floor-hosted.json` and the trust docs and card show the measured numbers with the runtime. The same run reproduced 4 of 5 committed verdicts: Today is `close` (cluster 151 px² vs the 150 px² limit), documented in docs/trust.md.
+- Next.js backend to Express and Hono (experimental): `examples/nextjs-realworld-express` and `examples/nextjs-realworld-hono` extract the backend of a Next.js 14 app (route handlers, NextAuth credentials login, Prisma) and are checked with `rwa parity api` against the running original (Docker rig, seeded-defect script, committed reports). New packs `nextjs-api-to-express` and `nextjs-api-to-hono`, guide `docs/nextjs-to-express.md`.
+- New experimental pack `express-to-hono` with a RealWorld proof (436 of 436 items pass on a Docker host); not yet reproduced in hosted CI.
+- `rwa ci evidence` and the `PR evidence` workflow: one sticky pull request comment listing the packs a PR changes with their computed status before and after, waivers added or removed, thresholds loosened, committed verdicts that flipped, and the judge self-test table for judge changes. It reads the PR tree as data and never runs it.
+- Scheduled proofs: a weekly `repro` re-proof (one automatic retry, then the pack is demoted and one issue mentions its maintainers) and a monthly `fresh` run on the newest versions (flags the pack `stale`); `unmaintained` after 60 quiet days, `archived` after 180. `rwa pack catalog` shows a version matrix with proof dates, waiver count and per-item pass rate. See docs/proof-freshness.md.
+- Outside contributors can get a hosted API proof: a maintainer adds the label `run-proof` to the pull request and the new "Proof request" workflow runs the hosted proof for every `examples/api-*/` folder it touches (the port from the pull request, the config and rig from the base commit when the folder already exists), then comments the result. It never writes the proof ledger.
+- **Streakly dark config** (`examples/streakly-swiftui/nativeany.dark.config.json`) for the hosted iOS proof in dark mode, and `MAESTRO_DISABLE_UPDATE_CHECK=true` for every Maestro call so its update banner cannot hide a real error.
+- Two experimental web-to-web packs. `vue-to-react` is proven on one sample: the RealWorld Conduit app (Vue 3, vue-router, Pinia, 11 states) ported to React and measured at phone and desktop size in the same headless Chrome (see `packs/vue-to-react/proof`). `angular-to-react` has well-evidenced mappings and no proof yet; `packs/angular-to-react/proof/README.md` lists what a contributor needs to verify it.
+- `rwa web compare --pixel` checks a web pair in replica mode: both sides were captured by the same browser, so each state's screenshot is compared pixel by pixel with the same verdict rule as the native replica mode (ink match, largest diff cluster, flat-surface colour), with diff images (`--diff-dir`) and a `rwa.web-pixel-report.v0` file (`--out`). New device profile `desktop-1280` for `rwa web capture`, a per-state `start` path in flow files, and hash-only `goto` (`/#/login` after `/#/`) no longer waits for a load event that never comes.
+
+### Fixed
+
+- The hosted API proof workflow no longer fails after the judge ran (the port tree and commit now travel in the matrix instead of an indexed JSON lookup), and its summary no longer prints a pass line for a threshold that is not the gate.
+- `rwa --version` and the help header now read the version from package.json (0.3.0-alpha.1 still printed 0.2.0-alpha.1), and the help tagline lists the current modes.
+- The proof ledger publish workflow now also handles a run that uploaded a single artifact (one proof), not only several.
+- `rwa selftest --compare` ignores the `toolVersion` field, so a release version bump alone no longer marks the committed self-test result stale.
+- Web driver: Chrome start is tried twice, the first DevTools connect waits 60 s on CI, and a failed start prints the tail of Chrome's stderr (the "CDP Target.getTargets timed out" flake on hosted runners).
+
+### Changed
+
+- CI: the hosted iOS proof cancels superseded pull request runs and only runs on pull requests that change Swift sources, the proof config, pack snippets or the iOS driver, so hosted macOS capacity goes to real proof runs.
+- CI: the informational macOS inventory job now runs on pushes to main only, leaving hosted macOS capacity for the iOS proof workflows.
+
+### Docs
+
+- docs/proof-requirements.md lists what each mode needs to reach verified (API done, Android waits for the hosted emulator workflow, iOS reproduces 4 of 5 screens on a hosted runner, web needs the report format folded); iOS ledger entries can carry the shared-user label, shown in the catalog.
+- Contributing: a five-minute "your first pull request" path, `docs/good-first-issues.md` now links the live label queries instead of listing tasks, and `docs/i18n/README.md` has the translation rules.
+- Web to Expo, second sample (`packs/react-web-to-expo/examples/notes-expo`, proof section "Second sample"): a Vite, React 19,
+  react-router and react-bootstrap notes app (MIT, pinned commit) ported with Expo Router, seven states captured on a Galaxy A22 5G
+  with the comparator unchanged. Honest result: 0 of 7 states pass, only `role` findings remain (the Android tree has no link
+  role); geometry, size, colour and noise held. Seeded defects: 10 of 10 caught.
+  New pack mapping `mappings/routing.md` (react-router to Expo Router).
+
+### Internal
+
+- Docs site: css-what pinned to 8.1.0 or newer (Dependabot alerts).
+- Version CI: Compose smoke test split into a pinned leg (our break to fix) and an informational newest leg (newest Compose needs AGP 9).
+- Reusable `web-proof.yml` workflow (dispatch and `workflow_call`): builds both apps of a web pair with a pair's `gate.sh` on a hosted Ubuntu runner with the Chrome on the image, runs the structural and the pixel compare, writes a summary table (`scripts/web-proof-summary.mjs`) and uploads the captures as an artifact.
+
+## 0.3.0-alpha.1 (2026-12-16)
+
 - API mode: `cookie.<name>` captures (a `Set-Cookie` value into a variable, for session-cookie logins such as NextAuth),
   `Set-Cookie` and form-encoded `password`/`token` fields redacted in evidence.
 - **GitHub Action** (`action.yml`): checks a parity report (v0) or runs `rwa parity` (api or app mode) first, posts or
@@ -114,6 +172,50 @@
   `direction.from/to.version`. Real example `examples/upgrade-express`: Express 4.21.2 to 5.1.0 bare bump 43 of 74 items
   pass (20 high, 27 medium), migrated 74 of 74, noise 0 of 74. App-mode upgrades are not implemented
   (the command says so). Docs: `docs/upgrade.md`.
+
+### Added
+
+- **API proofs on hosted runners** (`.github/workflows/api-proof.yml`, `scripts/api-proof/`, `docs/api-proofs.md`): any
+  `examples/*/proof.json` is reproduced on a GitHub-hosted ubuntu runner with Docker. The port is built in an
+  unprivileged job (no token) from `port_ref`; the judge job checks out `judge_ref` only, builds the original from its
+  pinned commit, loads the port image and runs `rwa parity api`; the board, report, exchanges and both sides' logs are
+  uploaded as an artifact. A new proof folder needs no workflow edit; `scripts/api-proof/check.mjs` (tier 1) checks its
+  shape. This is how an API pack reaches `verified`: a green run named in `proof.ci_run`.
+- `rwa assess` understands Next.js and React web apps: route list, pages / API operations / server actions, backend vs front end split, rewrite paths with honest pack status (none proven yet) and separate effort estimates for an API server and for Expo. Routes of react-router apps are now read from the router, not counted by pattern.
+- `expo-to-compose` pack: three Kotlin helpers close the pixel-grid gap: `RNView` (Yoga's float layout and pixel snapping), `RNText` (React Native's `StaticLayout` text path with its paint flags) and `RNTextInput` (platform `EditText`). The Streakly Compose port uses them (no density or padding nudges) and passes 5 of 5 screens on a Samsung Galaxy A22 5G, ink 98.64 to 99.95% (was 84.96 to 97.57%, none passing). One device, light mode, first viewport; the pack stays experimental. Rules and evidence: `packs/expo-to-compose/mappings/layout-rules.md`.
+- **`express-to-fastify` pack (verified)** and its example `examples/api-express-to-fastify`: the RealWorld backend as
+  Express 5 + Sequelize + Postgres and as a Fastify 5 port. 436 of 436 items pass in a hosted CI run (noise floor 0 of
+  419; one visible waiver for 22 requests the original itself cannot serve). The first run scored 357 of 385 with 6 low
+  findings and one cause (Fastify's built-in text/plain parser).
+- **`flask-to-fastapi` pack (verified)** and its example `examples/api-flask-to-fastapi`: the RealWorld backend as Flask 2.0 +
+  SQLAlchemy 1.3 + SQLite and as a FastAPI port that reproduces the original's error pages and quirks. 541 of 541 items
+  pass in a hosted CI run (noise floor 0 of 518; one visible waiver for a collection step the original itself cannot serve).
+- `rwa routes` and a framework adapter interface (`src/core/frameworks/`): static route discovery with file:line evidence and deterministic JSON for Next.js (App Router and Pages Router: pages, route groups, dynamic and catch-all segments, `[locale]`, per-verb route handlers, `pages/api` verbs, server actions, middleware, edge runtime, server vs client components, Prisma/Drizzle/Supabase, Auth.js, caching, env, uploads) and React web (react-router object and JSX routes, wouter, TanStack file routes, heavy packages). `rwa routes --openapi` and `--requests` turn discovered API routes into an OpenAPI skeleton or an API-mode corpus entry. Guide and the "add an adapter" checklist: `docs/assess-frameworks.md`.
+- **`spring-to-nestjs` pack** and its example `examples/api-spring-to-nestjs`: the RealWorld backend as Spring Boot 2.6
+  (MyBatis, SQLite) and as a NestJS 11 port, proven by the hosted API proof workflow. The REST API is in the boundary; the
+  original's GraphQL endpoint is not.
+
+### Fixed
+
+- `rwa docs check` reads only git-tracked Markdown files, so local ignored notes no longer fail it.
+
+### Changed
+
+- New logo (interlocked frames), a generated brand kit and posters under `brand/` (numbers read from the committed reports), a technology allow-list with TRADEMARKS.md (text by default, logos only where the owner allows), and a README hero that animates the parity board.
+- `rwa poster <pack>` now runs the brand renderer (`brand/poster.mjs`, SVG or PNG) so there is one poster pipeline; the old `scripts/posters` is gone. Needs a checkout and `npm ci` in `brand/`. More technology logos are shown where the owner guidelines allow (Django, Rails, Vue, Kotlin, Laravel, TypeScript, Hono, NestJS, FastAPI); the rest stay text.
+
+### Docs
+
+- Docs site (Astro Starlight, deployed to GitHub Pages): getting started, concepts, app and API mode, trust, a pack gallery generated from `packs/*/pack.yaml` and each proof, CLI and schema reference generated from the code, and the real parity boards embedded. `rwa docs check` skips `site/`.
+- README: five-minute quickstart and showcase cards that link the committed reports.
+
+### Internal
+
+- Pin the actions of the API proof workflow to commit SHAs.
+- CI: aggregate `ci-ok` check (the only required one), every action pinned by commit hash (Dependabot keeps them current).
+- `src/cli.ts` is now a small dispatcher over a command table (`src/commands/index.ts`), with help in `src/cli-help.ts` and flags in `src/cli-options.ts`. A new command is a new file plus one line in the table.
+- Changelog fragments in `changes/` (assembled by `scripts/changelog.mjs` at release) and recursive test discovery (`scripts/test.mjs`), so pull requests stop conflicting on CHANGELOG.md and package.json.
+- Core no longer imports from modes: shared result types moved to `src/core/types.ts`, the Expo scanner is injected into `assess`, `npm run lint` enforces the boundary, and `package.json` `exports` limits deep imports to `package.json` and `schema/*`.
 
 ## 0.2.0-alpha.2 (2026-12-16)
 

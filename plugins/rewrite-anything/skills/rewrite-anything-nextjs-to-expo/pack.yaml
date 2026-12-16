@@ -1,0 +1,31 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: nextjs-to-expo
+title: Next.js to Expo
+mode: app
+from:
+  framework: nextjs
+  tested_versions: ["Next.js 14.0.3 (App Router)", "next-auth 4.24", "next-intl 3.4", "headless Chrome (mobile emulation)"]
+to:
+  framework: expo
+  platform: android
+  tested_versions: ["Expo SDK 58", "Expo Router 58", "React Native 0.88", "Expo Go 58 (development bundle)", "Android 13"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/likui628/next-fullstack-realworld-app
+commands:
+  - run: npx rewrite-anything web capture <url> --flow flow.json --out web-ref
+    purpose: Capture the Next.js original at phone size, one screenshot and one element tree per state (a flow can log in and navigate).
+  - run: npx rewrite-anything web compare web-ref native-out
+    purpose: Compare the original with the capture of the port, state by state, and print findings with fix hints.

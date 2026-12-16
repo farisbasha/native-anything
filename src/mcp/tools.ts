@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { initAuto } from '../agents/auto.js';
 import { findConfig, loadConfig } from '../core/config.js';
+import { detectStacks } from '../core/detect/engine.js';
+import { describeFound, pickStack } from '../core/detect/pick.js';
+import { buildPlan } from '../core/detect/plan.js';
 import { assess } from '../modes/app/assess.js';
 import { scanProject } from '../modes/app/profiles/rn-expo/inventory/scan.js';
 import { runCli } from './exec.js';
@@ -53,6 +57,90 @@ const session: { lastFindings?: string } = {};
 export function buildTools(): ToolDef[] {
   return [
     {
+      name: 'detect',
+      title: 'Detect the stack',
+      description:
+        'Every project in a folder (monorepos included): language, framework and version, kind (mobile-app, web-app, backend, library, monorepo-part), build/run/test/reset commands, ports, database + ORM, auth, package manager, confidence 0-1 and file evidence. Reads files only, runs nothing, takes seconds. Start here, then confirm the stack with the user.',
+      inputSchema: {
+        type: 'object',
+        properties: { dir: { type: 'string', description: 'Folder to scan (absolute). Default: cwd.' } },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        const dir = path.resolve(args.dir ?? process.cwd());
+        if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
+        return json(detectStacks(dir) as unknown as Record<string, unknown>);
+      },
+    },
+    {
+      name: 'plan',
+      title: 'Plan the rewrite',
+      description:
+        'For every app or service in a folder: rewrite targets, the packs that cover them with their proof status, the proof mode (app, api, web) and the exact next commands. Read-only. Use after detect; pass `to` to plan for one target.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          dir: { type: 'string', description: 'Folder to scan (absolute). Default: cwd.' },
+          to: {
+            type: 'string',
+            description: 'Target framework id (swiftui, jetpack-compose, expo, react, express, fastify...).',
+          },
+        },
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+      async handler(args) {
+        const dir = path.resolve(args.dir ?? process.cwd());
+        if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
+        return json(
+          buildPlan(detectStacks(dir), { to: args.to, root: dir }) as unknown as Record<string, unknown>,
+        );
+      },
+    },
+    {
+      name: 'init_auto',
+      title: 'Write the starter config',
+      description:
+        'Zero setup after the user confirmed the stack and target: writes rewrite-anything.config.json for the detected stack (api: start/stop/reset, ports, corpus, database skeleton; app: screens; web: flow file) and the agent files, and returns every guess with its confidence plus what is left to fill. Never overwrites a config the user edited; nothing is run. dryRun shows the actions without writing.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          dir: {
+            type: 'string',
+            description: 'Project root where the config is written (absolute). Default: cwd.',
+          },
+          stack: {
+            type: 'string',
+            description:
+              'Folder of the app or service, relative to dir (from detect). Default: the first one with a target.',
+          },
+          to: { type: 'string', description: 'Target framework id from plan.' },
+          agent: {
+            type: 'string',
+            description:
+              'claude, cursor, codex, copilot or all (comma list). Default: the agents already in the project, else AGENTS.md.',
+          },
+          dryRun: { type: 'boolean', description: 'Only report what would be written.' },
+        },
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      async handler(args) {
+        const dir = path.resolve(args.dir ?? process.cwd());
+        if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
+        try {
+          const { report: _r, ...rest } = initAuto({
+            root: dir,
+            stack: args.stack,
+            to: args.to,
+            agent: args.agent,
+            dryRun: !!args.dryRun,
+          });
+          return json(rest as unknown as Record<string, unknown>, !rest.stack);
+        } catch (e) {
+          return text((e as Error).message, undefined, true);
+        }
+      },
+    },
+    {
       name: 'assess',
       title: 'Assess portability',
       description:
@@ -81,7 +169,14 @@ export function buildTools(): ToolDef[] {
       async handler(args) {
         const dir = path.resolve(args.dir ?? process.cwd());
         if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
-        return json(scanProject(dir) as unknown as Record<string, unknown>);
+        const picked = pickStack(dir, (s) => s.frameworkId === 'react-native-expo');
+        if (!picked.dir)
+          return text(
+            `inventory reads React Native / Expo apps; detected here: ${describeFound(picked.found)}. Use the detect tool for the right next step.`,
+            undefined,
+            true,
+          );
+        return json(scanProject(picked.dir) as unknown as Record<string, unknown>);
       },
     },
     {

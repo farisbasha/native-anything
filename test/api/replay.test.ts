@@ -61,6 +61,28 @@ after(async () => {
 });
 
 describe('request resolution', () => {
+  it('adds the default headers unless the request sets them (any case)', () => {
+    const c2 = parseApiConfig(
+      {
+        old: { name: 'o', baseUrl: a.url },
+        new: { name: 'n', baseUrl: b.url },
+        corpus: [{ kind: 'requests', requests: [] }],
+        headers: { Accept: 'application/json', 'X-Tenant': '{{tenant}}' },
+      },
+      os.tmpdir(),
+    );
+    const vars = initialVars(c2, 'old', {});
+    vars.set('tenant', 't1');
+    const plain = resolve({ ...corpus[0], headers: {} }, vars, c2);
+    assert.equal(plain.headers.Accept, 'application/json');
+    assert.equal(plain.headers['X-Tenant'], 't1');
+    const own = resolve({ ...corpus[0], headers: { accept: 'text/plain' } }, vars, c2);
+    assert.equal(own.headers.accept, 'text/plain');
+    assert.equal(own.headers.Accept, undefined);
+    const empty = resolve({ ...corpus[0], headers: { Accept: '' } }, vars, c2);
+    assert.equal(empty.headers.Accept, '');
+  });
+
   it('substitutes variables, adds Content-Type and the clock header, flags unresolved', () => {
     const vars = initialVars(cfg, 'old', { shop: 's' });
     vars.set('tok', 'T');

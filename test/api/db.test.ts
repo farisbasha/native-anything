@@ -64,6 +64,8 @@ describe('db queries', () => {
       { a: '1', b: null },
       { a: 'x\ty', b: 'line\nbreak' },
     ]);
+    // `mysql --batch` writes NULL as the word NULL
+    assert.deepEqual(parseMysqlTsv('a\tb\n1\tNULL\n'), [{ a: '1', b: null }]);
   });
   it('runs a command-kind query and reports a failing command', async () => {
     const rows = await runSql(

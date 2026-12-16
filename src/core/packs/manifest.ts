@@ -23,13 +23,15 @@ export interface PackManifest {
   profiles?: string[];
   driver?: string;
   comparator?: string;
-  status: PackStatus;
+  /** Ignored: status is computed from the proof ledger. Kept so v0 manifests that still carry it load. */
+  status?: PackStatus;
   maintainers: string[];
   targets_schema?: { parity_report?: number };
   entry?: { skill?: string; agents_snippet?: string; poster?: string };
   examples: { licence: string; source: string };
   commands?: { run: string; purpose: string }[];
-  proof: { report?: string; board?: string; reproduced_in_ci: boolean; ci_run?: string };
+  /** `report` and `board` link the committed showcase run. `reproduced_in_ci` and `ci_run` are ignored (the ledger decides). */
+  proof?: { report?: string; board?: string; reproduced_in_ci?: boolean; ci_run?: string };
 }
 
 export const PACK_SCHEMA_ID = 'rewrite-anything/pack@0';

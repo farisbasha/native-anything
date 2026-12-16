@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-
+import { VERSION } from '../../cli-help.js';
 import { c, info } from '../../core/util/log.js';
 import { PROFILES } from './drivers/web/capture.js';
 import { captureFlow, loadFlow } from './drivers/web/flow.js';
@@ -9,6 +9,9 @@ import { type CompareResult, compareTrees, DEFAULT_TOLERANCES } from './structur
 import { deriveTolerances, measureNoise } from './structural/noise.js';
 import { inkRects, sampleStyles } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
+import { loadBudgetOverride, measurePixelNoise, type PixelBudget, resolvePixelBudget } from './web-budget.js';
+import { comparePixelState } from './web-pixel.js';
+import { buildWebParityReport } from './web-report.js';
 
 export const WEB_HELP = `rwa web: capture and compare web apps (headless Chrome, phone viewport)
 
@@ -18,9 +21,22 @@ Usage
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
 Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
 
+  rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--state a,b] [--out <file>] [--diff-dir <dir>]
+                                          replica check for web-to-web pairs captured by the same browser: pixel match of
+                                          <name>.png (ink match, largest diff cluster, flat-surface colour). The number of
+                                          differing pixels allowed is the worst difference between two captures of the
+                                          ORIGINAL (--noise): a clean original means 0 px. Without --noise the default
+                                          thresholds judge and the report says the floor was not measured.
+      [--max-diff-px <n> --justification "<why>"]   explicit budget; looser than the measured floor needs the justification
+      [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
+      [--tolerant]                                  default thresholds only, no budget (the native replica rule)
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
                                           structural parity of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
+
+  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out parity-report.v0.json]
+                                          folds the structural and pixel results of every <out-dir>/<device>/ (written by
+                                          the two compares above) into one parity report v0, the format of the proof ledger
 
 Every state starts from a fresh page load, so states never depend on each other. The clock is frozen,
 Math.random is seeded and animations are off unless --no-deterministic is given.`;
@@ -38,6 +54,16 @@ export async function webCommand(argv: string[]): Promise<number> {
       ignore: { type: 'string', multiple: true },
       noise: { type: 'string', multiple: true },
       json: { type: 'boolean' },
+      pixel: { type: 'boolean' },
+      'diff-dir': { type: 'string' },
+      'max-diff-px': { type: 'string' },
+      justification: { type: 'string' },
+      config: { type: 'string' },
+      tolerant: { type: 'boolean' },
+      title: { type: 'string' },
+      from: { type: 'string' },
+      to: { type: 'string' },
+      tool: { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -69,9 +95,45 @@ export async function webCommand(argv: string[]): Promise<number> {
     return 0;
   }
   if (sub === 'compare') return compareCommand(positionals.slice(1), values);
+  if (sub === 'report') return reportCommand(target, values);
   console.error(`unknown web command "${sub}"\n`);
   console.log(WEB_HELP);
   return 1;
+}
+
+function reportCommand(
+  outDir: string | undefined,
+  v: { flow?: string; title?: string; from?: string; to?: string; tool?: string[]; out?: string },
+): number {
+  if (!outDir || !v.flow || !v.title || !v.from || !v.to) {
+    console.error(
+      'usage: rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out <file>]',
+    );
+    return 1;
+  }
+  const tools = Object.fromEntries(
+    (v.tool ?? []).map((t) => {
+      const i = t.indexOf('=');
+      return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : [t, ''];
+    }),
+  );
+  const report = buildWebParityReport({
+    outDir: path.resolve(outDir),
+    flow: loadFlow(v.flow),
+    title: v.title,
+    from: { framework: v.from },
+    to: { framework: v.to },
+    toolVersion: VERSION,
+    tools,
+  });
+  const text = `${JSON.stringify(report, null, 2)}\n`;
+  if (v.out) fs.writeFileSync(v.out, text);
+  else process.stdout.write(text);
+  const verdict = (report.summary as { verdict: string }).verdict;
+  info(
+    `${verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} parity report: ${JSON.stringify(report.summary)}`,
+  );
+  return 0;
 }
 
 interface CompareFlags {
@@ -80,6 +142,13 @@ interface CompareFlags {
   noise?: string[];
   out?: string;
   json?: boolean;
+  pixel?: boolean;
+  device?: string;
+  'diff-dir'?: string;
+  'max-diff-px'?: string;
+  justification?: string;
+  config?: string;
+  tolerant?: boolean;
 }
 
 function loadState(dir: string, name: string): ElementTree {
@@ -104,6 +173,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     return 1;
   }
   const wanted = flags.state?.split(',');
+  if (flags.pixel) return pixelCommand(refDir, candDir, wanted, flags);
   const names = stateNames(refDir).filter(
     (n) => (wanted ? wanted.includes(n) : true) && fs.existsSync(path.join(candDir, `${n}.tree.json`)),
   );
@@ -136,7 +206,14 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     states: Object.fromEntries(
       Object.entries(results).map(([k, r]) => [
         k,
-        { verdict: r.verdict, coverage: r.coverage, counts: r.counts, worst: r.worst, findings: r.findings },
+        {
+          verdict: r.verdict,
+          coverage: r.coverage,
+          counts: r.counts,
+          worst: r.worst,
+          findings: r.findings,
+          notes: r.notes,
+        },
       ]),
     ),
   };
@@ -148,12 +225,92 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
       info(
         `${r.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  coverage ${Math.round(r.coverage * 100)}%  matched ${r.counts.matched}/${r.counts.ref}  worst: position ${r.worst.position.toFixed(1)} dp, text size ${(r.worst.textSize * 100).toFixed(0)}%, colour dE ${r.worst.color.toFixed(0)}`,
       );
+      for (const nt of r.notes)
+        info(`     note: ${nt.message} (${nt.count} pair${nt.count === 1 ? '' : 's'})`);
       for (const f of r.findings) info(`     ${f.kind}: ${f.message}\n       fix: ${f.hint}`);
     }
     info(
       failed === 0
         ? c.green(`all ${names.length} states pass`)
         : c.red(`${failed} of ${names.length} states fail`),
+    );
+  }
+  return failed === 0 ? 0 : 1;
+}
+
+function pixelCommand(
+  refDir: string,
+  candDir: string,
+  wanted: string[] | undefined,
+  flags: CompareFlags,
+): number {
+  const names = fs
+    .readdirSync(refDir)
+    .filter((f) => f.endsWith('.png'))
+    .map((f) => f.slice(0, -4))
+    .filter((n) => (wanted ? wanted.includes(n) : true) && fs.existsSync(path.join(candDir, `${n}.png`)))
+    .sort();
+  if (names.length === 0) {
+    console.error('no state has a <name>.png in both folders');
+    return 1;
+  }
+  const device = flags.device ?? 'galaxy-a22-5g';
+  let budget: PixelBudget;
+  try {
+    const noiseDiffPx: number[] = [];
+    for (const spec of flags.noise ?? []) {
+      const [a, b] = spec.split(',');
+      if (!a || !b) throw new Error('--noise takes two folders joined by a comma: --noise <dirA>,<dirB>');
+      noiseDiffPx.push(...measurePixelNoise(a, b, device));
+    }
+    const override =
+      flags['max-diff-px'] !== undefined
+        ? { maxDiffPx: Number(flags['max-diff-px']), justification: flags.justification }
+        : flags.config
+          ? loadBudgetOverride(flags.config)
+          : undefined;
+    budget = resolvePixelBudget({ noiseDiffPx, override, tolerant: flags.tolerant });
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : String(e));
+    return 2;
+  }
+  if (budget.source === 'default-thresholds' && !flags.tolerant)
+    info(
+      c.yellow(
+        'noise floor not measured (no --noise pair): the default thresholds judge, which tolerate a few stray pixels. Capture the original twice and pass --noise <a>,<b> for the strict budget.',
+      ),
+    );
+  const states = Object.fromEntries(
+    names.map((n) => [
+      n,
+      comparePixelState(path.join(refDir, `${n}.png`), path.join(candDir, `${n}.png`), {
+        device,
+        maxDiffPx: budget.maxDiffPx,
+        diffOut: flags['diff-dir'] ? path.join(flags['diff-dir'], `${n}.diff.png`) : undefined,
+      }),
+    ]),
+  );
+  const failed = Object.values(states).filter((s) => s.verdict === 'fail').length;
+  const report = { schema: 'rwa.web-pixel-report.v0', device, budget, states };
+  if (flags.out) fs.writeFileSync(flags.out, `${JSON.stringify(report, null, 2)}\n`);
+  if (flags.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    info(
+      budget.maxDiffPx === undefined
+        ? 'pixel budget: none (default thresholds only)'
+        : `pixel budget: ${budget.maxDiffPx} px per state (${budget.source === 'noise-floor' ? `measured noise floor of the original, ${budget.noisePairs} comparison(s)` : `explicit${budget.justification ? `: ${budget.justification}` : ''}`})`,
+    );
+    for (const [k, s] of Object.entries(states)) {
+      info(
+        `${s.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  ink match ${s.pixel.inkMatch}%  diff ${s.pixel.diffPx} px  largest cluster ${s.pixel.largestClusterPx} px2`,
+      );
+      for (const r of s.reasons) info(`     ${r}`);
+    }
+    info(
+      failed === 0
+        ? c.green(`all ${names.length} states pass (pixel)`)
+        : c.red(`${failed} of ${names.length} states fail (pixel)`),
     );
   }
   return failed === 0 ? 0 : 1;

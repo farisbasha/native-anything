@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import type { Freshness } from '../ledger/freshness.js';
+import { type Ledger, loadLedgerFor } from '../ledger/ledger.js';
 import { checkPack, isShipped, type PackCheckResult } from './check.js';
 import { listPackDirs, type PackMode, type PackSide, type PackStatus } from './manifest.js';
 
@@ -11,8 +13,12 @@ export interface CatalogEntry {
   id: string;
   title: string;
   mode: PackMode;
-  declared: PackStatus;
+  /** A status still typed in pack.yaml (ignored). */
+  declared?: PackStatus;
+  /** Computed from the proof ledger. */
   status: PackStatus;
+  /** Orthogonal flags such as `port-changed`. */
+  flags: string[];
   maintainers: string[];
   from: PackSide;
   to: PackSide;
@@ -22,17 +28,30 @@ export interface CatalogEntry {
   proof?: string;
   reproducedInCi: boolean;
   ciRun?: string;
+  /** `attested` (written by the publish workflow) or `migrated` (seeded from the old typed fields), from the ledger entry. */
+  provenance?: string;
+  /** `shared-user` when the proof ran on a hosted macOS simulator as the runner's own user. */
+  isolation?: string;
+  /** Date of the proof the status rests on (YYYY-MM-DD). */
+  provenOn?: string;
+  freshness?: Freshness;
   demotions: string[];
+}
+
+export interface CatalogOptions {
+  now?: Date;
+  /** The proof ledger. Default: `--ledger`-less lookup (`RWA_LEDGER`, then `<root>/proofs`); none found = nothing is verified. */
+  ledger?: Ledger;
 }
 
 const posix = (p: string): string => p.split(path.sep).join('/');
 
 function entryOf(root: string, r: PackCheckResult): CatalogEntry {
   const m = r.manifest;
-  if (!m || !r.effective || !r.declared)
+  if (!m || !r.effective)
     throw new Error(`pack ${path.relative(root, r.dir)} is invalid: run \`rwa pack check\` first`);
   let proof: string | undefined;
-  if (m.proof.report) {
+  if (m.proof?.report) {
     const abs = path.resolve(r.dir, m.proof.report);
     const rel = path.relative(root, abs);
     if (!rel.startsWith('..') && !path.isAbsolute(rel) && fs.existsSync(abs)) proof = posix(rel);
@@ -43,34 +62,84 @@ function entryOf(root: string, r: PackCheckResult): CatalogEntry {
     mode: m.mode,
     declared: r.declared,
     status: r.effective,
+    flags: r.flags,
     maintainers: m.maintainers,
     from: m.from,
     to: m.to,
     path: posix(path.relative(root, r.dir)),
     proof,
-    reproducedInCi: m.proof.reproduced_in_ci,
-    ciRun: m.proof.ci_run,
+    reproducedInCi: !!r.proof,
+    ciRun: r.proof?.run,
+    provenance: r.proof?.provenance,
+    isolation: r.proof?.isolation,
+    provenOn: r.proof?.recorded.slice(0, 10),
+    freshness: r.freshness,
     demotions: r.demotions,
   };
 }
 
 /** Reads every pack under `<root>/packs`, sorted by id. Throws if one is invalid. */
-export function buildCatalog(root: string, now?: Date): CatalogEntry[] {
+export function buildCatalog(root: string, opts: CatalogOptions = {}): CatalogEntry[] {
+  const ledger = opts.ledger ?? loadLedgerFor(root);
   return listPackDirs(root)
-    .map((d) => entryOf(root, checkPack(d, { now })))
+    .map((d) => entryOf(root, checkPack(d, { now: opts.now, ledger })))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
 const cell = (s: string): string => s.replace(/\|/g, '\\|');
 const side = (s: PackSide): string => `${s.framework}: ${s.tested_versions.join(', ')}`;
 
-/** The pack catalog (Markdown). Generated on demand, never committed. Deterministic: no dates, no absolute paths. */
+const rate = (e: CatalogEntry): string => {
+  const f = e.freshness;
+  if (!f?.items) return 'no proof yet';
+  const flaky = f.flaky.length ? `, ${f.flaky.length} flaky item${f.flaky.length === 1 ? '' : 's'}` : '';
+  return `${f.items.passed}/${f.items.total} items pass, last ${f.items.runs} run${f.items.runs === 1 ? '' : 's'}${flaky}`;
+};
+
+/**
+ * Per pack: the stack versions of the latest proof with its date against the newest versions the monthly fresh run saw,
+ * the waiver count and the pass rate. One green badge over an old proof is how the claim would quietly stop being true.
+ */
+export function renderMatrix(entries: CatalogEntry[]): string {
+  const rows: string[] = [];
+  for (const e of entries) {
+    const f = e.freshness;
+    if (!f || f.matrix.length === 0) continue;
+    for (const [i, r] of f.matrix.entries()) {
+      const cur = r.current
+        ? `${r.current} (${r.currentOn}, ${r.currentResult === 'pass' ? 'passes' : 'does not pass'})`
+        : 'not checked yet';
+      rows.push(
+        `| ${i === 0 ? `[${e.id}](${e.path})` : ''} | ${cell(r.id)} | ${cell(r.proven)} | ${r.provenOn} | ${cell(cur)} | ${
+          i === 0 ? `${f.waivers ?? 0} | ${rate(e)} | ${cell(f.notes.join('; ') || 'none')}` : ' |  | '
+        } |`,
+      );
+    }
+  }
+  if (rows.length === 0) return '';
+  return `
+## Version matrix
+
+What each proof ran on, against the newest versions the monthly fresh run found. \`stale\` means the proof is older than
+120 days or the newest versions fail; \`demoted\` means the latest scheduled proof did not pass; \`unmaintained\` means no
+maintainer answered the failure issue for 60 days. Dates come from the [proof ledger](docs/proof-ledger.md).
+
+| Pack | Stack | Proven on | Proof date | Newest seen | Waivers | Pass rate | Flags |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+${rows.join('\n')}
+`;
+}
+
+/** The pack catalog (Markdown). Generated on demand, never committed. Deterministic for a given ledger: dates appear only in the version matrix, never absolute paths. */
 export function renderCatalog(entries: CatalogEntry[]): string {
   const rows = entries.map((e) => {
-    const status = e.status === e.declared ? e.status : `${e.status} (claims ${e.declared})`;
-    const proof = e.proof
-      ? `[report](${e.proof}), ${e.reproducedInCi && e.ciRun ? `[reproduced in CI](${e.ciRun})` : 'not reproduced in CI'}`
-      : 'none yet';
+    const status = [
+      e.isolation === 'shared-user' ? `${e.status} (hosted macOS, shared user)` : e.status,
+      ...e.flags,
+    ].join(', ');
+    const how = e.provenance === 'migrated' ? 'reproduced in CI, not yet attested' : 'attested proof run';
+    const run = e.reproducedInCi && e.ciRun ? `[${how}](${e.ciRun})` : 'no ledger entry';
+    const proof = e.proof ? `[report](${e.proof}), ${run}` : e.reproducedInCi ? run : 'none yet';
     return `| [${e.id}](${e.path}) | ${e.mode} | ${status} | ${e.maintainers
       .map((m) => `[@${m}](https://github.com/${m})`)
       .join(', ')} | ${cell(`${side(e.from)}; ${side(e.to)}`)} | ${proof} |`;
@@ -81,16 +150,16 @@ Generated by \`rwa pack catalog\` from each pack's \`pack.yaml\`. Not committed:
 
 A pack is the unit of contribution: knowledge an agent follows to port one pair, in one fixed shape
 (see [WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md) and [STYLE.md](docs/packs/STYLE.md)). Status is
-computed by \`rwa pack check\`, not taken on trust:
+computed from the proof ledger by \`rwa pack check\`, never typed into a pack (see [proof ledger](docs/proof-ledger.md)):
 
 - **experimental**: structurally valid. Not shipped in the npm package; read it in this repository.
-- **verified**: a valid parity report, reproduced in this project's CI.
-- **stable**: verified, two or more maintainers, and a report from the last 180 days.
+- **verified**: the latest proof, run by this project's own workflow on a registered reference, passed and is in the ledger.
+- **stable**: verified, two or more maintainers, and three passing proofs in a row (at least two scheduled re-proofs) from the last 180 days.
 
 | Pack | Mode | Status | Maintainers | Tested versions | Proof |
 | --- | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
-
+${renderMatrix(entries)}
 Want one that is not here? Ask in [Discussions](${REPO_URL}/discussions/new?category=migration-requests)
 or [write the pack](docs/packs/WRITING-A-PACK.md).
 `;
@@ -103,7 +172,7 @@ export function renderIndex(entries: CatalogEntry[]): string {
     title: e.title,
     mode: e.mode,
     status: e.status,
-    shipped: isShipped(e.status),
+    shipped: isShipped(e.status) && !e.flags.includes('archived'),
     from: e.from,
     to: e.to,
     maintainers: e.maintainers,
@@ -128,15 +197,15 @@ export interface PackIndexEntry {
 export function stagePacks(
   root: string,
   outDir: string,
-  now?: Date,
+  opts: CatalogOptions = {},
 ): { shipped: string[]; skipped: string[] } {
-  const entries = buildCatalog(root, now);
+  const entries = buildCatalog(root, opts);
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   const shipped: string[] = [];
   const skipped: string[] = [];
   for (const e of entries) {
-    if (isShipped(e.status)) {
+    if (isShipped(e.status) && !e.flags.includes('archived')) {
       fs.cpSync(path.join(root, e.path), path.join(outDir, e.id), { recursive: true });
       shipped.push(e.id);
     } else skipped.push(e.id);

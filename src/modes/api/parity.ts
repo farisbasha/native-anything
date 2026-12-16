@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { closePooledSessions } from '../../core/adapters/command.js';
 import { validateParityReport } from '../../core/schema/validate.js';
 import { info } from '../../core/util/log.js';
 import { compareEffects, type EffectsComparison } from './compare/effects.js';
@@ -50,6 +51,7 @@ export function mergeHooks(...hs: RunHooks[]): RunHooks {
     beforeStep: seq(hs.map((h) => h.beforeStep)),
     afterStep: seq(hs.map((h) => h.afterStep)),
     afterRun: seq(hs.map((h) => h.afterRun)),
+    finish: seq(hs.map((h) => h.finish)),
     lifecycleEnv: () => Object.assign({}, ...hs.map((h) => h.lifecycleEnv?.() ?? {})),
   };
 }
@@ -114,6 +116,7 @@ export async function runApiParity(
     runs = await replayAll(cfg, corpus.main, corpus.probes, corpus.vars, hooks);
   } finally {
     await hub.stop();
+    await closePooledSessions();
   }
   const oldRun = runs.find((r) => r.label === 'old') as RunResult;
   const newRun = runs.find((r) => r.label === 'new') as RunResult;

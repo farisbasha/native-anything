@@ -1,0 +1,13 @@
+{
+  "name": "expo-thing",
+  "main": "build/index.js",
+  "devDependencies": {
+    "expo": "~52.0.0",
+    "expo-module-scripts": "^4.0.0"
+  },
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

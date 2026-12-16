@@ -1,0 +1,11 @@
+{
+  "title": "Angular to React",
+  "subtitle": "Same browser on both sides. Needs its first proof.",
+  "from": {
+    "label": "Angular"
+  },
+  "to": {
+    "label": "React"
+  },
+  "example": "Conduit"
+}

@@ -14,6 +14,8 @@ export function globToRegExp(pattern: string): RegExp {
 
 const JWT = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*$/;
 const TS = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+/** An ISO-like timestamp in a shape the standard pattern does not accept (for example `...:40+00.000000Z`). */
+const TS_ODD = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[0-9.+\-:Zz]*$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID_KEY = /^(id|_id|uuid)$|(_id|Id|ID)$/;
 const TOKEN_KEY = /(^|_)(access|refresh|auth|session|csrf|api)?_?(token|jwt)$|(Token|Jwt|JWT)$/;
@@ -79,6 +81,8 @@ export function normaliseJson(value: unknown, ctx: NormaliseContext): unknown {
       if (ctx.opts.tokens && (JWT.test(v) || (TOKEN_KEY.test(key) && v.length >= 8))) return '<jwt>';
       if (ctx.opts.uuids && UUID.test(v)) return '<uuid>';
       if (ctx.opts.timestamps && TS.test(v) && v.length >= 10) return '<ts>';
+      // masked, but the shape stays visible: a client that parses the old format breaks on a different one
+      if (ctx.opts.timestamps && TS_ODD.test(v)) return `<ts:${v.replace(/\d/g, '9')}>`;
       if (ctx.opts.ids && ID_KEY.test(key)) return '<id>';
       return ctx.opts.captured ? maskCaptured(v, ctx.captured) : v;
     }

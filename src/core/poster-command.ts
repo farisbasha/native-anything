@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { loadLedgerFor } from './ledger/ledger.js';
+import { checkPack } from './packs/check.js';
+import { boundaryRoot } from './packs/manifest.js';
+
 export interface PosterFlags {
   theme?: string;
   out?: string;
@@ -37,8 +41,12 @@ export function posterCommand(args: string[], flags: PosterFlags, cwd = process.
   if (flags.theme) a.push('--theme', flags.theme);
   if (flags.out) a.push('--out', flags.out);
   if (flags.size) a.push('--size', flags.size);
-  return (
-    spawnSync(process.execPath, a, { stdio: 'inherit', cwd, env: { ...process.env, RWA_CWD: cwd } }).status ??
-    1
-  );
+  // The status on the poster is the one the proof ledger backs, not a typed field.
+  const packDir = args[0] ? path.resolve(cwd, args[0]) : undefined;
+  const env: NodeJS.ProcessEnv = { ...process.env, RWA_CWD: cwd };
+  if (packDir && fs.existsSync(path.join(packDir, 'pack.yaml'))) {
+    const status = checkPack(packDir, { ledger: loadLedgerFor(boundaryRoot(packDir)) }).effective;
+    if (status) env.RWA_POSTER_STATUS = status;
+  }
+  return spawnSync(process.execPath, a, { stdio: 'inherit', cwd, env }).status ?? 1;
 }

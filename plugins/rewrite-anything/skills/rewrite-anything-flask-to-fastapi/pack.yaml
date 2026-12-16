@@ -1,4 +1,5 @@
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Status is computed from the proof ledger (docs/proof-ledger.md), never typed here.
 # Run `rwa pack check packs/flask-to-fastapi --strict` after every change.
 schema_version: 0
 id: flask-to-fastapi
@@ -11,7 +12,6 @@ to:
   framework: fastapi
   tested_versions: ["FastAPI 0.1xx (latest at run time)", "SQLAlchemy 2", "pydantic 2", "Python 3.12", "SQLite"]
 profiles: []
-status: verified   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -31,5 +31,3 @@ commands:
 proof:
   report: ../../examples/api-flask-to-fastapi/results/parity-report.v0.json
   board: ../../examples/api-flask-to-fastapi/results/report.html
-  reproduced_in_ci: true
-  ci_run: https://github.com/farisbasha/rewrite-anything/actions/runs/49640709534

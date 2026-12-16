@@ -12,6 +12,7 @@ import {
   renderProfile,
   scaffoldPack,
   scaffoldProfile,
+  scaffoldWebProof,
   titleCase,
 } from '../src/core/packs/scaffold.js';
 
@@ -96,13 +97,18 @@ describe('pack scaffold', () => {
     assert.ok(!r.files.some((f) => f.startsWith('snippets/')));
     assert.equal(checkPack(r.dir).ok, true);
   });
-  it('a verified claim on a fresh scaffold is demoted', () => {
+  it('a verified claim on a fresh scaffold is ignored: the ledger decides', () => {
     const r = scaffoldPack({ name: 'eps-to-zeta', root: tmp });
     const y = path.join(r.dir, 'pack.yaml');
-    fs.writeFileSync(y, fs.readFileSync(y, 'utf8').replace('status: experimental', 'status: verified'));
+    fs.writeFileSync(y, fs.readFileSync(y, 'utf8').replace('maintainers:', 'status: verified\nmaintainers:'));
     const c = checkPack(r.dir);
     assert.equal(c.effective, 'experimental');
     assert.equal(c.ok, true);
+    assert.ok(c.findings.some((f) => f.code === 'typed-status'));
+  });
+  it('a fresh scaffold carries no typed status', () => {
+    const r = scaffoldPack({ name: 'eta-to-theta', root: tmp });
+    assert.ok(!/^status:/m.test(fs.readFileSync(path.join(r.dir, 'pack.yaml'), 'utf8')));
   });
   it('refuses to overwrite and rejects an unknown mode', () => {
     assert.throws(() => scaffoldPack({ name: 'alpha-to-beta', root: tmp }), /already exists/);
@@ -129,5 +135,42 @@ describe('profile scaffold', () => {
   });
   it('rejects bad framework names', () => {
     assert.throws(() => renderProfile({ framework: 'Foo Bar' }), /framework/);
+  });
+});
+
+describe('rwa new web-proof', () => {
+  const sandbox = () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-newwp-'));
+    fs.mkdirSync(path.join(root, 'packs', 'vue-to-react'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'packs', 'vue-to-react', 'pack.yaml'), 'id: vue-to-react\n');
+    return root;
+  };
+
+  it('writes a folder that web-proof check accepts, scripts executable, every placeholder marked TODO(proof)', () => {
+    const root = sandbox();
+    const r = scaffoldWebProof({ pack: 'vue-to-react', name: 'shop', root });
+    for (const f of [
+      'web-proof.json',
+      'build-original.sh',
+      'build-port.sh',
+      'flow.json',
+      'gate.sh',
+      'README.md',
+    ])
+      assert.ok(r.files.includes(f), f);
+    assert.ok(fs.statSync(path.join(r.dir, 'build-port.sh')).mode & 0o100);
+    const m = JSON.parse(fs.readFileSync(path.join(r.dir, 'web-proof.json'), 'utf8'));
+    assert.equal(m.id, 'vue-to-react-shop');
+    assert.equal(m.failOn, 'none');
+    assert.match(fs.readFileSync(path.join(r.dir, 'README.md'), 'utf8'), /TODO\(proof\)/);
+    assert.match(fs.readFileSync(path.join(r.dir, 'build-original.sh'), 'utf8'), /TODO\(proof\)/);
+  });
+
+  it('refuses a missing pack, a bad name and an existing folder', () => {
+    const root = sandbox();
+    assert.throws(() => scaffoldWebProof({ pack: 'angular-to-react', name: 'a', root }), /not found/);
+    assert.throws(() => scaffoldWebProof({ pack: 'vue-to-react', name: 'Bad Name', root }), /lower-case/);
+    scaffoldWebProof({ pack: 'vue-to-react', name: 'shop', root });
+    assert.throws(() => scaffoldWebProof({ pack: 'vue-to-react', name: 'shop', root }), /already exists/);
   });
 });

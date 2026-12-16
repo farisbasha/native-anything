@@ -79,7 +79,17 @@ export interface SelftestResult {
     fullyCaught: number;
     missedIds: string[];
   };
-  noiseFloor: { status: 'measured' | 'not-measured'; note: string };
+  noiseFloor: {
+    status: 'measured' | 'not-measured';
+    note: string;
+    /** Where it was measured (runner, iOS runtime), when measured. */
+    environment?: string;
+    worstInkMatch?: number;
+    worstClusterPx?: number;
+    worstFrameDeltaPt?: number;
+    captures?: number;
+    screens?: number;
+  };
   limits: string[];
 }
 
@@ -446,7 +456,7 @@ export function summaryBlock(r: SelftestResult): string {
     .map((m) => m.id);
   const nf =
     r.noiseFloor.status === 'measured'
-      ? 'Noise floor: measured.'
+      ? `**Noise floor: measured** on ${r.noiseFloor.environment ?? 'a live simulator'}: each original state captured ${r.noiseFloor.captures} times (${r.noiseFloor.screens} screens), worst run-to-run ink match ${r.noiseFloor.worstInkMatch}%, largest diff cluster ${r.noiseFloor.worstClusterPx} px², worst frame delta ${r.noiseFloor.worstFrameDeltaPt} pt.`
       : '**Noise floor: pending.** The live simulator run that captures each original state several times has not been done yet (`rwa parity --noise-floor`).';
   return [
     `**${s.planted.caught} of ${s.planted.trials} planted defects caught (${s.planted.catchRate}%)** across ${s.planted.mutations} defect types (${s.fullyCaught} types caught on every screen they apply to).`,

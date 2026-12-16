@@ -1,6 +1,7 @@
+import { info } from '../../../core/util/log.js';
 import type { Finding, Severity } from '../findings.js';
 import type { RunHooks } from '../replay/run.js';
-import type { ApiConfig, CorpusRequest, RunResult } from '../types.js';
+import type { ApiConfig, CorpusRequest, RoleConfig, RunResult } from '../types.js';
 
 export type Access = 'allowed' | 'denied' | 'rejected' | 'error' | 'none';
 
@@ -33,6 +34,9 @@ export interface MatrixData {
   setupFailed: string[];
 }
 
+const WRITE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const isWrite = (m: string) => WRITE.has(m);
+
 export const ANON = 'anon';
 export const AS_WRITTEN = 'as-written';
 const key = (r: CorpusRequest) => `${r.method} ${r.path.split('?')[0]}`;
@@ -44,12 +48,24 @@ const key = (r: CorpusRequest) => `${r.method} ${r.path.split('?')[0]}`;
  */
 export function matrixHooks(
   cfg: ApiConfig,
-): Pick<RunHooks, 'afterReset' | 'beforeStep' | 'afterStep' | 'afterRun'> {
-  const state = new WeakMap<object, MatrixData & { seen: Set<string>; pending?: MatrixRow }>();
+): Pick<RunHooks, 'afterReset' | 'beforeStep' | 'afterStep' | 'afterRun' | 'finish'> {
+  type State = MatrixData & {
+    seen: Set<string>;
+    pending?: MatrixRow;
+    /** Write endpoints left for the isolated trials. */
+    isolated: { row: MatrixRow; req: CorpusRequest; index: number }[];
+  };
+  const state = new WeakMap<object, State>();
   const get = (vars: object) => {
     let s = state.get(vars);
     if (!s) {
-      s = { roles: [ANON, ...cfg.roles.map((r) => r.name)], rows: [], setupFailed: [], seen: new Set() };
+      s = {
+        roles: [ANON, ...cfg.roles.map((r) => r.name)],
+        rows: [],
+        setupFailed: [],
+        seen: new Set(),
+        isolated: [],
+      };
       state.set(vars, s);
     }
     return s;
@@ -57,24 +73,7 @@ export function matrixHooks(
   return {
     async afterReset(ctx) {
       const s = get(ctx.vars);
-      for (const role of cfg.roles) {
-        for (const [i, setup] of (role.setup ?? []).entries()) {
-          const ex = await ctx.exec({
-            id: `matrix-setup/${role.name}/${i + 1}`,
-            area: 'matrix',
-            name: setup.id ?? `${role.name} setup ${i + 1}`,
-            source: 'config',
-            method: setup.method.toUpperCase(),
-            path: setup.path,
-            headers: setup.headers ?? {},
-            body: setup.body ?? (setup.json !== undefined ? JSON.stringify(setup.json) : undefined),
-            captures: setup.captures ?? [],
-          });
-          if (ex.status === 0 || ex.status >= 400) {
-            if (!s.setupFailed.includes(role.name)) s.setupFailed.push(role.name);
-          }
-        }
-      }
+      for (const role of cfg.roles) await setupRole(ctx, role, s);
     },
     async beforeStep(ctx, req) {
       if (!cfg.matrix.enabled || !cfg.matrix.methods.includes(req.method)) return;
@@ -83,12 +82,16 @@ export function matrixHooks(
       if (s.seen.has(k)) return;
       s.seen.add(k);
       const row: MatrixRow = { endpoint: k, step: req.id, cells: {} };
+      if (cfg.matrix.isolatedWrites && isWrite(req.method)) {
+        // tried later, one reset per role; only the corpus's own request is judged here
+        s.isolated.push({ row, req, index: ctx.main.indexOf(req) });
+        s.rows.push(row);
+        s.pending = row;
+        return;
+      }
       for (const role of s.roles) {
         if (s.setupFailed.includes(role)) continue;
-        const headers: Record<string, string> = {};
-        for (const [h, v] of Object.entries(req.headers))
-          if (!cfg.matrix.authHeaders.includes(h.toLowerCase())) headers[h] = v;
-        if (role !== ANON) Object.assign(headers, cfg.roles.find((r) => r.name === role)?.headers ?? {});
+        const headers = roleHeaders(cfg, req, role);
         const ex = await ctx.exec(
           { ...req, id: `matrix/${role}/${req.id}`, headers, captures: [] },
           { capture: false },
@@ -114,7 +117,63 @@ export function matrixHooks(
         setupFailed: s.setupFailed,
       } satisfies MatrixData;
     },
+    async finish(ctx) {
+      const s = get(ctx.vars);
+      const trials =
+        s.isolated.filter((i) => i.index >= 0).length *
+        s.roles.filter((r) => !s.setupFailed.includes(r)).length;
+      if (trials) info(`${ctx.label}: ${trials} isolated write trials (one reset each)`);
+      for (const { row, req, index } of s.isolated) {
+        if (index < 0) continue;
+        for (const role of s.roles) {
+          if (s.setupFailed.includes(role)) continue;
+          await ctx.restart();
+          const cfgRole = cfg.roles.find((r) => r.name === role);
+          if (cfgRole) await setupRole(ctx, cfgRole, s);
+          // the state the corpus had when it reached this request
+          for (const earlier of ctx.main.slice(0, index)) await ctx.exec(earlier, { capture: true });
+          const ex = await ctx.exec(
+            { ...req, id: `matrix/${role}/${req.id}`, headers: roleHeaders(cfg, req, role), captures: [] },
+            { capture: false },
+          );
+          if (ex.unresolved.length === 0)
+            row.cells[role] = { status: ex.status, access: accessOf(ex.status) };
+        }
+      }
+    },
   };
+
+  async function setupRole(
+    ctx: Parameters<NonNullable<RunHooks['afterReset']>>[0],
+    role: RoleConfig,
+    s: State,
+  ) {
+    for (const [i, setup] of (role.setup ?? []).entries()) {
+      const ex = await ctx.exec({
+        id: `matrix-setup/${role.name}/${i + 1}`,
+        area: 'matrix',
+        name: setup.id ?? `${role.name} setup ${i + 1}`,
+        source: 'config',
+        method: setup.method.toUpperCase(),
+        path: setup.path,
+        headers: setup.headers ?? {},
+        body: setup.body ?? (setup.json !== undefined ? JSON.stringify(setup.json) : undefined),
+        captures: setup.captures ?? [],
+      });
+      if (ex.status === 0 || ex.status >= 400) {
+        if (!s.setupFailed.includes(role.name)) s.setupFailed.push(role.name);
+      }
+    }
+  }
+}
+
+/** The request's own headers, minus credentials, plus the role's. */
+function roleHeaders(cfg: ApiConfig, req: CorpusRequest, role: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const [h, v] of Object.entries(req.headers))
+    if (!cfg.matrix.authHeaders.includes(h.toLowerCase())) headers[h] = v;
+  if (role !== ANON) Object.assign(headers, cfg.roles.find((r) => r.name === role)?.headers ?? {});
+  return headers;
 }
 
 export const matrixOf = (r: RunResult): MatrixData | undefined => r.extras.matrix as MatrixData | undefined;

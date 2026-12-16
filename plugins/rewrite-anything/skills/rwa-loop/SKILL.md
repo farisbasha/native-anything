@@ -6,9 +6,20 @@ description: Port a screen or an endpoint, run rewrite-anything parity, read the
 # rwa-loop: port, prove, fix, repeat
 
 rewrite-anything (`rwa`) measures whether a rewrite behaves like the original. You write the port; a script
-decides PASS or FAIL. Use the MCP tools `assess`, `inventory`, `parity_app`, `parity_api`, `report_summary`,
-`pack_list`, `pack_show`, `waivers_audit` when the `rewrite-anything` MCP server is connected, otherwise the CLI
-(`npx rewrite-anything <command>`): same results.
+decides PASS or FAIL. Use the MCP tools `detect`, `plan`, `init_auto`, `assess`, `inventory`, `parity_app`,
+`parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit` when the `rewrite-anything` MCP server is
+connected, otherwise the CLI (`npx rewrite-anything <command>`): same results.
+
+## Start: detect, confirm, init
+
+1. `detect` the repository (CLI `rwa detect`): stacks with language, framework, kind, commands, ports, database, auth
+   and the file evidence for each guess. Monorepos list every app and service with its folder.
+2. Tell the user what was found and **confirm the stack and the target**. Do not guess past a low confidence.
+3. `plan` with `to`: the pack, its status, the mode (app, api, web) and the exact next commands.
+4. `init_auto` (CLI `rwa init --auto <dir> --to <target>`): writes `rewrite-anything.config.json`. Fill every item of
+   its to-do list (the port's start command, natural keys, seed) before the first parity run.
+5. The generated `reset` command erases the database the original's settings point at: confirm with the user that
+   it is a disposable copy before running `parity_api`.
 
 ## Before the first port
 

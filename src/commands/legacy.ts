@@ -1,16 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { agentsCommand, initCommand } from '../agents/cmd.js';
+import { agentsCommand, initAutoCommand, initCommand } from '../agents/cmd.js';
 import { VERSION } from '../cli-help.js';
 import type { Values } from '../cli-options.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from '../core/assess/render.js';
 import { badgeCommand, ciCommand } from '../core/ci/cmd.js';
 import { loadConfig, screenByName } from '../core/config.js';
+import { describeFound, pickStack } from '../core/detect/pick.js';
 import { docsCommand } from '../core/docs/check.js';
 import {
   discoverRoutes,
   discoveryToOpenApi,
   discoveryToRequests,
+  ROUTE_READERS,
   renderDiscovery,
 } from '../core/frameworks/index.js';
 import { newCommand, packCommand } from '../core/packs/commands.js';
@@ -75,9 +77,13 @@ async function cmdRoutes(values: Values, rest: string[]): Promise<number> {
   const dir = path.resolve(rest[0] ?? '.');
   const d = discoverRoutes(dir, values.framework);
   if (!d) {
+    const { stack, found } = pickStack(dir, (s) => !!ROUTE_READERS[s.frameworkId]);
+    const here = found.filter((s) => s.dir === '.');
     console.error(
       c.red(
-        'No supported framework found (Next.js, React web). Point at the project folder, or pass --framework <id>.',
+        stack
+          ? `${here.length ? `No route reader for ${describeFound(here)}.` : 'No app in this folder itself.'} Found a readable app in ${stack.dir}: rwa routes ${path.join(rest[0] ?? '.', stack.dir)}`
+          : `rwa routes reads Next.js and React web routes; detected here: ${describeFound(found)}. For other stacks, see rwa detect (routes.files) or pass --framework <id>.`,
       ),
     );
     return 1;
@@ -113,19 +119,30 @@ async function cmdDoctor(values: Values, _rest: string[]): Promise<number> {
 }
 
 async function cmdInventory(values: Values, rest: string[]): Promise<number> {
-  const dir = path.resolve(rest[0] ?? '.');
-  const flutterDir = findFlutterProject(dir);
+  const asked = path.resolve(rest[0] ?? '.');
+    const flutterDir = findFlutterProject(asked);
   if (flutterDir) {
     inventoryFlutter(flutterDir, { out: values.out, init: values.init, json: values.json });
     return 0;
   }
+  const picked = pickStack(asked, (s) => s.frameworkId === 'react-native-expo');
+  if (!picked.dir) {
+    console.error(
+      c.red(
+        `rwa inventory reads React Native / Expo apps; detected here: ${describeFound(picked.found)}. Run rwa detect ${rest[0] ?? '.'} for the right command.`,
+      ),
+    );
+    return 1;
+  }
+  const dir = picked.dir;
+  if (dir !== asked) info(c.dim(`React Native app found in ${picked.stack?.dir}`));
   const inv = scanProject(dir);
   const out = path.resolve(values.out ?? path.join(dir, '.nativeany'));
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'inventory.json'), `${JSON.stringify(inv, null, 2)}\n`);
   fs.writeFileSync(path.join(out, 'inventory.md'), renderMarkdown(inv));
   if (values.init) {
-    const f = path.join(process.cwd(), 'nativeany.config.json');
+    const f = path.join(process.cwd(), 'rewrite-anything.config.json');
     if (fs.existsSync(f)) info(c.yellow(`kept existing ${f}`));
     else {
       fs.writeFileSync(f, `${JSON.stringify(starterConfig(inv, dir, process.cwd()), null, 2)}\n`);
@@ -348,6 +365,9 @@ async function cmdCi(values: Values, rest: string[]): Promise<number> {
     boardUrl: values['board-url'],
     out: values.out,
     json: values.json,
+    base: values.base,
+    head: values.head,
+    ledger: values.ledger,
   });
 }
 
@@ -355,7 +375,18 @@ async function cmdBadge(values: Values, rest: string[]): Promise<number> {
   return badgeCommand(rest, { out: values.out, name: values.name, label: values.label });
 }
 
-async function cmdInit(values: Values, _rest: string[]): Promise<number> {
+async function cmdInit(values: Values, rest: string[]): Promise<number> {
+  if (values.auto)
+    return initAutoCommand({
+      dir: values.dir,
+      stack: rest[0],
+      to: values.to,
+      agent: values.agent,
+      cli: values.cli,
+      dryRun: values['dry-run'],
+      force: values.force,
+      json: values.json,
+    });
   return initCommand({
     dir: values.dir,
     agent: values.agent,
@@ -378,6 +409,7 @@ async function cmdPack(values: Values, rest: string[]): Promise<number> {
     json: values.json,
     out: values.out,
     check: values.check,
+    ledger: values.ledger,
   });
 }
 
@@ -390,7 +422,13 @@ async function cmdPoster(values: Values, rest: string[]): Promise<number> {
 }
 
 async function cmdNew(values: Values, rest: string[]): Promise<number> {
-  return newCommand(rest, { mode: values.mode, maintainer: values.maintainer, dir: values.dir });
+  return newCommand(rest, {
+    mode: values.mode,
+    maintainer: values.maintainer,
+    dir: values.dir,
+    from: values.from,
+    builtin: values.builtin,
+  });
 }
 
 async function cmdShutdown(values: Values, _rest: string[]): Promise<number> {
