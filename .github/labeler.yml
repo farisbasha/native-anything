@@ -42,6 +42,9 @@
   - src/modes/app/comparators/**
   - src/modes/app/structural/**
   - src/modes/api/compare/**
+  - src/modes/app/web-pixel-kit.ts
+  - src/modes/app/web-pixel-local.ts
+  - src/modes/app/web-pixel.ts
   - src/core/scoring.ts
   - src/core/waivers/**
 "schema-change":
