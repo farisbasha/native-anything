@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 15:36",
+  "generated": "2026-12-16 17:12",
   "tool": {
     "name": "rewrite-anything",
     "version": "0.4.0-alpha.2"
@@ -61,56 +61,8 @@
     ]
   },
   "noiseFloor": {
-    "status": "measured",
-    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
-    "mode": "light",
-    "runs": 3,
-    "captures": 3,
-    "pairs": 3,
-    "worstInkMatch": 97.7,
-    "worstClusterPx": 149,
-    "worstFrameDeltaPt": 0,
-    "unstable": [],
-    "items": [
-      {
-        "id": "settings",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "new",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "edit",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "today",
-        "worstInkMatch": 97.7,
-        "worstClusterPx": 149,
-        "worstFrameDeltaPt": 0
-      },
-      {
-        "id": "habit",
-        "worstInkMatch": 100,
-        "worstClusterPx": 0,
-        "worstFrameDeltaPt": 0
-      }
-    ],
-    "thresholds": {
-      "inkMatch": 97.45,
-      "framePt": 2,
-      "maxClusterPx": 224,
-      "closeInkMatch": 96.5,
-      "closeFrameShare": 0.8
-    },
-    "note": "Thresholds adjusted by the floor: inkMatch 98.5 -> 97.45: the original scores 97.7% against itself (margin 0.25); maxClusterPx 150 -> 224: two captures of the original differ by a 149 px² cluster."
+    "status": "not-measured",
+    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`)."
   },
   "comparator": {
     "id": "replica",
@@ -131,14 +83,14 @@
   "results": [
     {
       "id": "settings",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 91.91,
-        "firstInkMatch": 91.91,
-        "contentMatch": 99.47,
-        "rawMatch": 99.71,
-        "largestClusterPx": 557,
+        "inkMatch": 97.4,
+        "firstInkMatch": 97.4,
+        "contentMatch": 99.83,
+        "rawMatch": 99.85,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 21,
           "nativeElements": 21,
@@ -149,18 +101,18 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T15:35:36.889Z"
+      "at": "2026-12-16T17:11:47.779Z"
     },
     {
       "id": "new",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 96.72,
-        "firstInkMatch": 96.72,
-        "contentMatch": 99.67,
-        "rawMatch": 99.7,
-        "largestClusterPx": 3,
+        "inkMatch": 99.62,
+        "firstInkMatch": 99.62,
+        "contentMatch": 99.96,
+        "rawMatch": 99.9,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 69,
           "nativeElements": 69,
@@ -171,18 +123,18 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T15:35:54.710Z"
+      "at": "2026-12-16T17:12:04.308Z"
     },
     {
       "id": "edit",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 97.01,
-        "firstInkMatch": 97.01,
-        "contentMatch": 99.7,
-        "rawMatch": 99.72,
-        "largestClusterPx": 3,
+        "inkMatch": 99.33,
+        "firstInkMatch": 99.33,
+        "contentMatch": 99.94,
+        "rawMatch": 99.88,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 69,
           "nativeElements": 69,
@@ -193,40 +145,40 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T15:36:12.015Z"
+      "at": "2026-12-16T17:12:20.708Z"
     },
     {
       "id": "today",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 95.7,
-        "firstInkMatch": 95.7,
-        "contentMatch": 99.52,
-        "rawMatch": 99.69,
-        "largestClusterPx": 300,
+        "inkMatch": 99.08,
+        "firstInkMatch": 99.08,
+        "contentMatch": 99.9,
+        "rawMatch": 99.87,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 43,
           "nativeElements": 43,
           "matched": 43,
           "missing": 0,
-          "withinPt": 42,
+          "withinPt": 43,
           "textBox": 0,
-          "worstDeltaPt": 6.800000000000001
+          "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T15:36:28.991Z"
+      "at": "2026-12-16T17:12:36.892Z"
     },
     {
       "id": "habit",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 95.4,
-        "firstInkMatch": 95.4,
-        "contentMatch": 99.02,
-        "rawMatch": 99.35,
-        "largestClusterPx": 64,
+        "inkMatch": 99.17,
+        "firstInkMatch": 99.17,
+        "contentMatch": 99.83,
+        "rawMatch": 99.82,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 72,
           "nativeElements": 72,
@@ -237,15 +189,15 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T15:36:46.758Z"
+      "at": "2026-12-16T17:12:53.779Z"
     }
   ],
   "summary": {
     "total": 5,
-    "pass": 0,
+    "pass": 4,
     "candidate": 0,
-    "close": 2,
-    "fail": 3,
+    "close": 1,
+    "fail": 0,
     "verdict": "fail"
   },
   "waivers": [

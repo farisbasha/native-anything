@@ -69,7 +69,8 @@ env:
   APPEARANCE: ${{ inputs.appearance || 'light' }}
   STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
   FLUTTER_VERSION: '3.50.3'
-  LEDGER_PACK_CONFIG: examples/streakly-compose/rewrite-anything.config.json
+  LEDGER_COMPOSE_CONFIG: examples/streakly-compose/rewrite-anything.config.json
+  LEDGER_FLUTTER_CONFIG: examples/streakly-flutter/rewrite-anything.config.json
   API_LEVEL: '34'
   EMU_TARGET: google_apis
   EMU_PROFILE: pixel_6
@@ -122,6 +123,13 @@ jobs:
           echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
           echo "ANDROID_SERIAL=emulator-5554" >> "$GITHUB_ENV"
 
+      - name: Which pack this run is a ledger proof for (config and target decide; empty = not recorded)
+        run: |
+          case "$CONFIG|${{ inputs.to_framework || 'flutter' }}" in
+            "$LEDGER_COMPOSE_CONFIG|jetpack-compose") echo "LEDGER_PACK=expo-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-compose/app" >> "$GITHUB_ENV" ;;
+            "$LEDGER_FLUTTER_CONFIG|flutter") echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV" ;;
+            *) echo "LEDGER_PACK=" >> "$GITHUB_ENV" ;;
+          esac
       - name: Cache the built original (x86_64 APK)
         id: origcache
         if: ${{ (inputs.original || 'build') == 'build' }}
@@ -213,18 +221,18 @@ jobs:
 
       - name: Proof metadata for the ledger (data only; the publish workflow recomputes the verdict)
         # Judge = this checkout (rwa built from it); `rwa ledger add` refuses a judge commit that is not on main, so only a run
-        # dispatched on main counts. Only the light, all-screens run of the Compose pack config with the original built in this
+        # dispatched on main counts. Only the light, all-screens run of a pack's own config (Compose or Flutter) with the original built in this
         # job is recorded: no screen subset, no structural capture, no other appearance. Emulator captures stay labelled as such.
         if: >-
-          always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' && inputs.to_framework == 'jetpack-compose' &&
-          env.CONFIG == env.LEDGER_PACK_CONFIG && (inputs.original || 'build') == 'build' && inputs.structural == ''
+          always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' &&
+          env.LEDGER_PACK != '' && (inputs.original || 'build') == 'build' && inputs.structural == ''
         env:
           KIND: ${{ inputs.kind || 'prove' }}
           PR: ${{ inputs.pr }}
         run: |
           mkdir -p "$RUNNER_TEMP/ledger-out"
           cp "$RWA_OUT/report/proof-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
-          export PORT_TREE="$(git rev-parse HEAD:examples/streakly-compose/app)"
+          export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
           export UP="https://raw.githubusercontent.com/TanturliMatteo/streakly/$STREAKLY_SHA/package.json"
           curl -fsSL "$UP" -o "$RUNNER_TEMP/streakly-package.json" || echo '{}' > "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
@@ -233,11 +241,12 @@ jobs:
             const e = process.env;
             const dep = JSON.parse(fs.readFileSync(e.PKG_JSON, "utf8")).dependencies ?? {};
             const meta = {
-              pack: "expo-to-compose", kind: e.KIND, mode: "app",
+              pack: e.LEDGER_PACK, kind: e.KIND, mode: "app",
               judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [
                 { id: "expo", version: dep.expo ?? "unknown" }, { id: "react-native", version: dep["react-native"] ?? "unknown" },
+                ...(e.LEDGER_PACK === "expo-to-flutter" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
                 { id: "android", version: "API " + e.API_LEVEL + " " + e.EMU_TARGET + " " + e.EMU_ARCH + " (emulator, " + e.EMU_PROFILE + ")" },
                 { id: "runner", version: (e.ImageOS || "ubuntu") + " " + (e.ImageVersion || "") }
               ]
@@ -246,8 +255,8 @@ jobs:
           '
       - name: Upload the ledger artifact
         if: >-
-          always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' && inputs.to_framework == 'jetpack-compose' &&
-          env.CONFIG == env.LEDGER_PACK_CONFIG && (inputs.original || 'build') == 'build' && inputs.structural == ''
+          always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' &&
+          env.LEDGER_PACK != '' && (inputs.original || 'build') == 'build' && inputs.structural == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-proof-ledger

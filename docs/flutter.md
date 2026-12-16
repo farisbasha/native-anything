@@ -63,17 +63,16 @@ captures: the Compose port's numbers on the Galaxy A22 5G are a different device
 
 | Screen | Verdict | Ink match | Frames matched / missing |
 |---|---|---|---|
-| settings | fail | 81.6 % | 13 / 8 |
-| new | fail | 90.3 % | 42 / 27 |
-| edit | fail | 90.3 % | 42 / 27 |
-| today | fail | 92.1 % | 9 / 34 |
-| habit | fail | 91.8 % | 55 / 17 |
+| settings | close | 97.4 % | 21 / 0 |
+| new | pass | 99.62 % | 69 / 0 |
+| edit | pass | 99.33 % | 69 / 0 |
+| today | pass | 99.08 % | 43 / 0 |
+| habit | pass | 99.17 % | 72 / 0 |
 
-**0 of 5 pass**, so `expo-to-flutter` stays experimental. The remaining differences are 1 to 7 dp layout offsets (header, switch,
-row heights, title text box). On the emulator the original is itself unstable on `today` and `habit` (a list that loads after the first
-paint), which the noise run shows (run 49796411466). The structural comparison of the accessibility trees fails 5 of 5 because Flutter
-and React Native shape their trees differently; it is information, not a gate. Report and details:
-[`packs/expo-to-flutter/proof`](../packs/expo-to-flutter/proof/README.md). `flutter-to-expo` has not been measured at all.
+**4 of 5 pass** (run 49854046830, port on `RNView` / `RNText`); settings is `close` at 97.4 %, the rest is Flutter's text rasteriser
+(see [the proof](../packs/expo-to-flutter/proof/README.md)), so `expo-to-flutter` stays experimental until a ledger run passes. Every
+element frame is within 0.4 dp. The structural comparison of the accessibility trees fails 5 of 5 because Flutter and React Native shape
+their trees differently; it is information, not a gate. `flutter-to-expo` has not been measured at all.
 Reproduce: `gh workflow run android-proof.yml -f noise_floor=true` (see [CI](ci.md)).
 
 

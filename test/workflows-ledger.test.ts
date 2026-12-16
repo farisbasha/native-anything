@@ -16,7 +16,7 @@ test('prove-publish listens to every proof workflow that uploads a ledger artifa
   }
 });
 
-test('the Android ledger artifact only runs for the pack config, light, all screens, off a pull request', () => {
+test('the Android ledger artifact only runs for a pack's own config, light, all screens, off a pull request', () => {
   const text = wf('android-proof.yml');
   const guard = /Proof metadata for the ledger[\s\S]*?run: \|/.exec(text)?.[0] ?? '';
   for (const need of [
@@ -24,9 +24,13 @@ test('the Android ledger artifact only runs for the pack config, light, all scre
     "env.APPEARANCE == 'light'",
     "inputs.screens == ''",
     '!inputs.probe',
-    'env.CONFIG == env.LEDGER_PACK_CONFIG',
+    "env.LEDGER_PACK != ''",
     "inputs.structural == ''",
   ])
     assert.ok(guard.includes(need), `ledger step guard lacks ${need}`);
   assert.match(text, /name: android-proof-ledger/);
+  // the pack is decided from the config and the target, never from an input of its own
+  const which = /Which pack this run is a ledger proof for[\s\S]*?esac/.exec(text)?.[0] ?? '';
+  assert.match(which, /\$LEDGER_COMPOSE_CONFIG\|jetpack-compose/);
+  assert.match(which, /\$LEDGER_FLUTTER_CONFIG\|flutter/);
 });

@@ -1,42 +1,39 @@
 # Proof
 
 [`proof-report.v0.json`](proof-report.v0.json) (schema v0) is the proof report of the Streakly port to Flutter, produced by
-the hosted workflow [`android-proof.yml`](../../../.github/workflows/android-proof.yml) with the noise floor on: GitHub run
-49831479959 (`ubuntu-latest`, Android emulator API 34 `google_apis` x86_64, profile `pixel_6`, default animation scales, light
-mode, Flutter 3.50.3, original = Streakly at commit 06649b9 built for x86_64).
+the hosted workflow [`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49854046830 (`ubuntu-latest`,
+Android emulator API 34 `google_apis` x86_64, profile `pixel_6`, default animation scales, light mode, Flutter 3.50.3, original =
+Streakly at commit 06649b9 built for x86_64), branch `flutter2-rnview`, port built on `RNView` and `RNText`.
 
 **This is an emulator capture, not a phone.** Fonts, the rasteriser and the system bars differ from a physical device, so these
 numbers are never mixed with the Compose numbers measured on the Galaxy A22 5G.
 
 | Screen | Verdict | Ink match | Frames matched / missing | Worst frame offset |
 |---|---|---|---|---|
-| settings | fail | 91.9 % | 21 / 0 | 0.0 dp (21 of 21 within 2 dp) |
-| new | close | 96.7 % | 69 / 0 | 0.0 dp (69 of 69 within 2 dp) |
-| edit | close | 97.0 % | 69 / 0 | 0.0 dp (69 of 69 within 2 dp) |
-| today | fail | 95.7 % | 43 / 0 | 6.8 dp (42 of 43 within 2 dp) |
-| habit | fail | 95.4 % | 72 / 0 | 0.0 dp (72 of 72 within 2 dp) |
+| settings | close | 97.4 % | 21 / 0 | 0.0 dp (21 of 21 within 2 dp) |
+| new | pass | 99.62 % | 69 / 0 | 0.4 dp (69 of 69) |
+| edit | pass | 99.33 % | 69 / 0 | 0.4 dp (69 of 69) |
+| today | pass | 99.08 % | 43 / 0 | 0.0 dp (43 of 43) |
+| habit | pass | 99.17 % | 72 / 0 | 0.4 dp (72 of 72) |
 
-**0 of 5 screens pass (the line is 98.5 % ink); two are `close` (96.7 and 97.0 %).** The pack stays `experimental`. History of
-this port on the emulator: first run 0 of 5 at 81.6 to 92.1 % with 8 to 34 elements missing per screen; now every element of
-the original is found on every screen and 71 of 72 frames sit within 2 dp. What changed, all device-independent:
+**4 of 5 screens pass (the line is 98.5 % ink); settings is `close` at 97.4 %.** The pack stays `experimental` until the ledger
+holds a passing run. History of this port on the emulator, all device-independent changes: first run 0 of 5 at 81.6 to 92.1 %;
+after text boxes from Android and whole-pixel painting 91.9 to 97.0 %; now 97.4 to 99.6 %. What moved the numbers:
 
-- Every `Txt` is its own accessibility element and a labelled Pressable keeps its child texts (RN lists both), so no element is
-  missing any more.
-- Text boxes and baselines come from Android itself (`textBox` channel: `StaticLayout` with RN's settings and
-  `CustomLineHeightSpan`), also for emoji and symbols, whose fallback fonts grow the line; a text that arrived late no longer
-  stays at Flutter's natural box (`Txt` listens for the answer).
-- The calendar day cells, the header title box, row widths, the switch size and the hand-tuned header offset were wrong or
-  device-specific and are fixed or removed.
-- Boxes and text are painted on whole device pixels (`Box`, `Deco`, `Snapped`), as Yoga rounds them.
+- **`RNView`** (`snippets/rn_view.dart`): Yoga's float flexbox with Yoga's pixel rounding (offsets relative to the parent, sizes
+  from unrounded absolute edges, text offsets down), replacing `Column` / `Row` / `Padding`. Every frame of every screen is now
+  within 0.4 dp of the original (before: 1 to 1.6 dp drift down a page, 6.8 dp on the gear). Rules: `mappings/pixel-snapping.md`.
+- **`RNText`** (`snippets/rn_text.dart`): text boxes and baselines from Android's `StaticLayout` (`textBox` channel); lines with
+  emoji or symbols drawn by Android's own renderer (`renderText` channel), which fixed the gear (a colour emoji in Flutter's fallback,
+  29.7 dp wide against 22.9 dp) and the roughly one pixel shift of every colour emoji: new 98.3 to 99.6, edit 98.0 to 99.3, today 96.5 to 99.1.
+- The AppCompat switch is drawn with geometry measured from the original's pixels (14 dp track, 20 dp thumb, 46.5 x 31 dp).
 
-What is left, honestly: 1 px offsets from rounding ties (Flutter lays out in fractional dp, Yoga rounds each box), the gear glyph
-on Today (our fallback font is wider: 29.7 dp against 22.9 dp, which is the one frame over 2 dp), the AppCompat switch drawn by
-hand, and glyph rasterisation differences between Flutter's text renderer and Android's. They are port work, not tool work.
-
-The original's noise floor with the default animation scales is 100 % on settings, new, edit and habit and 97.7 % on today (a
-149 px cluster in the original against itself). With the animation scales at 0 the original was NOT stable: its Reanimated
-staggered cards never finished drawing, three cold starts settled in three different states (the emulator script no longer
-zeroes the scales). The structural comparison (`rwa web compare` on the accessibility trees) is not rerun here.
+What is left, honestly: **Latin text is drawn by Flutter and differs from Android's rasteriser by anti-aliased edge pixels** (same
+glyph shapes and positions, 1.6 % more total ink, no drift along the line). Settings has the fewest ink pixels of the five screens and
+mostly bold one-line text, so its 2.6 % mismatch stays under the line. Switching to the Skia backend (`EnableImpeller=false`) gave
+the identical pixels. Drawing all text through Android's renderer would pass, but it stops being Flutter text (no selection, no
+accessibility scaling), so it was not done. The noise floor was not rerun for this report; the previous run (49831479959) measured the
+original at 100 % on settings, new, edit and habit and 97.7 % on today against itself.
 
 Status moves to `verified` only through the proof ledger (a hosted run that reproduces passing verdicts); see
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
