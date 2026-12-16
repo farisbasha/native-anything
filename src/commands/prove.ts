@@ -15,12 +15,8 @@ import { RUNNERS } from './prove-runners.js';
  * `api`) is the direct comparison, unchanged.
  */
 export async function cmdProve(values: Values, rest: string[]): Promise<number> {
-  // the direct comparison: `parity` until the rename to `prove` lands, `prove` after it
-  const legacy = LEGACY_COMMANDS as Record<
-    string,
-    ((v: Values, r: string[]) => Promise<number> | number) | undefined
-  >;
-  const direct = (legacy.prove ?? legacy.parity) as NonNullable<(typeof legacy)[string]>;
+  // the direct comparison (screens, `api`, `--noise-floor`)
+  const direct = LEGACY_COMMANDS.prove;
   const root = rootOf(values);
   // RWA_PROVE_DIRECT: set by the mode runners, which call the direct comparison from inside a migration
   const plan = hasMigration(root) && !process.env.RWA_PROVE_DIRECT ? loadPlan(root) : undefined;

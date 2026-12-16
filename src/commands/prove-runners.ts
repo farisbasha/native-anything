@@ -98,7 +98,7 @@ export const apiRunner: ModeRunner = async (a) => {
           : 'set noiseRuns of at least 1 in the config so the original is compared with itself',
     },
   };
-  return { items, findings, fresh: true, report: path.join(a.runDir, 'parity-report.v0.json'), rig, heldout };
+  return { items, findings, fresh: true, report: path.join(a.runDir, 'proof-report.v0.json'), rig, heldout };
 };
 
 /** `n` items of `xs` chosen by `seed` (deterministic for one seed, unknowable before it is drawn). */
@@ -132,7 +132,7 @@ export const appRunner: ModeRunner = async (a) => {
   const screens = [...new Set(a.units.flatMap((u) => unitSelector('app', u)))];
   const r = spawnSync(
     process.execPath,
-    [cli, 'parity', ...screens, '--config', a.configFile, '--refresh', '--json'],
+    [cli, 'prove', ...screens, '--config', a.configFile, '--refresh', '--json'],
     {
       cwd: a.root,
       env: DIRECT,
@@ -154,7 +154,7 @@ export const appRunner: ModeRunner = async (a) => {
     const cfg = JSON.parse(fs.readFileSync(a.configFile, 'utf8')) as { seed?: string };
     const nf = spawnSync(
       process.execPath,
-      [cli, 'parity', '--noise-floor', ...screens, '--config', a.configFile],
+      [cli, 'prove', '--noise-floor', ...screens, '--config', a.configFile],
       {
         cwd: a.root,
         env: DIRECT,
