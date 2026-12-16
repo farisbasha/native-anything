@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -157,12 +158,40 @@ class Txt extends StatelessWidget {
       debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
       shift = 0;
     }
-    return _leaf(shown, Transform.translate(offset: Offset(0, shift), child: label(styled)));
+    return _leaf(shown, Transform.translate(offset: Offset(0, shift), child: Snapped(child: label(styled))));
   }
 
   /// One accessibility element per text, framed like the RN Text view (outside the paint shift).
   Widget _leaf(String shown, Widget child) =>
       Semantics(container: true, label: shown, excludeSemantics: true, child: child);
+}
+
+/// Paints its child with its origin moved to a whole device pixel. Yoga rounds every box to the pixel grid; Flutter lays
+/// out in fractional dp, and text drawn at a fractional pixel is rasterised differently from RN's. Layout and semantics
+/// bounds keep their fractional values: only the paint moves (half a pixel at most).
+class Snapped extends SingleChildRenderObjectWidget {
+  const Snapped({super.key, super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderSnapped(MediaQuery.devicePixelRatioOf(context));
+  @override
+  void updateRenderObject(BuildContext context, _RenderSnapped renderObject) =>
+      renderObject.dpr = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderSnapped extends RenderProxyBox {
+  _RenderSnapped(this.dpr);
+  double dpr;
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final c = child;
+    if (c == null) return;
+    // global coordinates are logical px, or device px when the root transform is included: normalise either way
+    final t = getTransformTo(null);
+    final g = MatrixUtils.transformPoint(t, Offset.zero);
+    final px = g * (dpr / t.getMaxScaleOnAxis());
+    final adj = Offset(px.dx.roundToDouble() - px.dx, px.dy.roundToDouble() - px.dy) / dpr;
+    context.paintChild(c, offset + adj);
+  }
 }
 
 /// Spaces [children] like Yoga's `gap`.
