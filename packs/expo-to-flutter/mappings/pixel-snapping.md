@@ -38,6 +38,20 @@ in `MainActivity.kt` draws the same `StaticLayout` as `textBox` on a bitmap and 
 Flutter text. RN's Android `Switch` is an AppCompat `SwitchCompat`: `RNSwitch` in the sample draws it with the geometry
 measured from the original's pixels (track 14 dp, thumb 20 dp, 46.5 x 31 dp view).
 
+**On iOS** the same `RNText` asks `RwaChannels.swift` (`snippets/ios/`, the iOS twin of `MainActivity.kt`) instead of Android. React
+Native's iOS text (`RCTTextLayoutManager`) is TextKit: an `NSLayoutManager` with `usesFontLeading = NO`, line height as min and max
+line height, the baseline lifted by `(lineHeight - font.lineHeight) / 2`, point sizes that are not rounded, and the measured size
+ceiled to the pixel grid. The `textBox` channel builds that and answers the line box and baseline in px; the `renderText` channel
+draws it (PNG, one device pixel per pixel, optionally inside a box with `center` / `right` alignment). Every string that fits on one
+line is painted from that bitmap on iOS (`nativeRaster` defaults to true there), because Flutter's text has neither the system font's
+size-dependent tracking nor CoreText's rasterisation: with Flutter-drawn text the first iOS run was 0 of 5 at 76 to 92 % ink, with the
+TextKit bitmap 3 of 5 before the emoji offset below. The box, the semantics label and the wrapping of longer text stay Flutter's.
+RN's iOS `Switch` is a `UISwitch`, so `RNSwitch` embeds the real one (platform view `rwa/switch`) at the offset measured on the
+original (x +2 pt, y -11/3 pt from the centred box). The accessible card in RN iOS hides its children, so its label also carries the
+check mark of a done habit and the check button is excluded from the semantics tree (`HabitCard`, `CheckButton`). A 22 pt emoji centred
+in a 44 pt circle sits one device pixel further left in React Native than the centring puts it (`iosNudge`, the same finding as
+`rnEmojiOffset` in the SwiftUI pack); measure such offsets on the original, do not assume them.
+
 Limits of `RNView` (also in the file header): no baseline alignment, no `aspectRatio`, no `flexBasis` other than 0 and auto, no
 min / max on a flexing child, a single proportional shrink pass, `flexWrap` only for items that keep their own size. A widget that
 is not an `RNView` / `RNText` / `RNBox` is a leaf measured by its own size; wrap `Opacity`, `Semantics`, `GestureDetector`
