@@ -56,7 +56,7 @@ False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
 Earlier real defects of the Streakly port flagged: 6 of 6.
 
-**Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, NA CI iPhone 16, light mode (GitHub Actions run 49636851486 (ios-proof.yml, workflow_dispatch on main)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
+**Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
 
 Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-red`, `text-colour-subtle`, `opacity-50`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
@@ -140,19 +140,20 @@ stay, the screen is listed, and it needs a mask. `rwa parity` applies a measured
 every threshold that moved.
 
 **Status: measured live, light mode** on a GitHub-hosted runner (`macos-26`, iOS 26.5, Xcode 26.6, iPhone 16,
-workflow run 49636851486, summary committed in
+workflow run 49715778179, summary committed in
 [`examples/streakly-swiftui/trust/noise-floor-hosted.json`](../examples/streakly-swiftui/trust/noise-floor-hosted.json),
 full reports in [`examples/streakly-swiftui/parity-hosted/light`](../examples/streakly-swiftui/parity-hosted/light)).
 Each original state was captured 3 times (3 pairs per screen): every pair is **identical** (ink 100%, no diff
 cluster, frame delta 0 pt) on all 5 screens, so no threshold moved. The Release build of the original is
 deterministic at the pixel level on the simulator, so capture-to-capture noise is not what makes a pass fragile.
 
-What the noise floor does **not** say: the same run reproduced 4 of 5 verdicts of the committed local proof, with
-identical ink numbers on 4 screens. **Today** went from pass to `close`: ink 98.96%, but its largest diff cluster
-was 151 px² against the 150 px² limit, a margin of one pixel. The committed local pass (iOS 26.4) therefore sits
-on a threshold that a different iOS runtime (26.5) crosses. That is the real fragility: not run-to-run noise but
-runtime-to-runtime rendering differences near the cluster limit. It is reported as it is; no threshold was
-changed. Both runs are single-runtime, so a pass on one runtime is not a claim about another.
+What the noise floor does **not** say: the same run reproduced 5 of 5 verdicts of the committed local proof
+([reproduction.md](../examples/streakly-swiftui/parity-hosted/light/reproduction.md)), with ink numbers within 0.05
+of the committed ones. **Today** has the smallest margin: ink 98.89% against the 98.5% limit. An earlier hosted run on
+the same runtime (before the iOS driver and TextKit changes) had Today at `close`, its largest diff cluster 151 px²
+against the 150 px² limit; the committed local pass (iOS 26.4) sits near that limit, so runtime-to-runtime rendering
+differences near the cluster limit, not run-to-run noise, are the fragility to watch. No threshold was changed. Both
+runs are single-runtime, so a pass on one runtime is not a claim about another.
 
 ## Waivers
 

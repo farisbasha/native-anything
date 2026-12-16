@@ -4,7 +4,7 @@ Fixture: Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, 
 
 **Catch rate: 82/115 planted defects caught (71.3%)** across 27 defect types; 15 types caught in every screen. **False alarms: 4/15 benign probes + 0/5 clean pairs.** Real earlier defects caught: 6/6.
 
-Noise floor: measured. The original was captured 3 times per screen on macos-26, iOS 26.5, Xcode 26.6, NA CI iPhone 16, light mode (GitHub Actions run 49636851486 (ios-proof.yml, workflow_dispatch on main)) and compared with itself: worst ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt. Measured on iOS 26.5; the committed local proof ran on iOS 26.4. Dark mode not measured here.
+Noise floor: measured. The original was captured 3 times per screen on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)) and compared with itself: worst ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt. Measured on iOS 26.5; the committed local proof ran on iOS 26.4. Dark mode not measured here.
 
 Thresholds: ink >= 98.5%, no solid diff cluster > 150 px², element frames within 2 pt.
 
