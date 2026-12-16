@@ -12,6 +12,7 @@ import 'ui.dart';
 /// Same routes as the RN app (expo-router): `/`, `/new`, `/settings`, `/habit/<id>`, `/edit/<id>`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (d) => debugPrint('RWA_FLUTTER_ERROR ${d.exceptionAsString()}\n${d.stack}');
   // RN draws edge to edge under transparent system bars; do the same
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(

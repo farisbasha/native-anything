@@ -147,7 +147,12 @@ class Txt extends StatelessWidget {
     final styled = base.copyWith(height: (box / dpr) / fs, leadingDistribution: TextLeadingDistribution.even);
     // Flutter puts the baseline at (box - (a + d)) / 2 + a; RN wants `baseline`: shift the paint, not the layout.
     final flutterBaseline = ((box / dpr) - (a + d)) / 2 + a;
-    final shift = baseline / dpr - flutterBaseline;
+    var shift = baseline / dpr - flutterBaseline;
+    if (!shift.isFinite) {
+      // never feed a NaN into a transform: the layer is rejected and the whole page disappears
+      debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
+      shift = 0;
+    }
     return Transform.translate(offset: Offset(0, shift), child: label(styled));
   }
 }
