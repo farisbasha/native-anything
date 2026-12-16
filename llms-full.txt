@@ -8,17 +8,17 @@
 - [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the agent instructions, the rwa-loop skill and every pack's method in one file
 
 - [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): what it does, install, quick start, honest limits
-- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, parity loop, next)
+- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, prove loop, next)
 - [Layout rules](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
 - [Thresholds](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/thresholds.md): what pass, close and fail mean
-- [Parity loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/parity-loop.md): commands, outputs, timings, common failures
+- [Prove loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/prove-loop.md): commands, outputs, timings, common failures
 - [Fixtures](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/fixtures.md): same data in both apps
 - [Navigation and state](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/navigation-and-state.md)
 - [Gate notes](https://github.com/farisbasha/rewrite-anything/blob/main/docs/GATE-NOTES.md): why the thresholds are what they are
 
 ## Example
 
-- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, parity board and GIF
+- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, proof board and GIF
 - [Mapping file](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/MAPPING.md)
 
 ## Commands
@@ -27,7 +27,7 @@
 - `rwa inventory <app> [--init]`: routes, deep links, native modules with SwiftUI equivalents, port order
 - `rwa capture [--build]`: capture the original screens
 - `rwa prove <screen|--all> [--frames]`: build, capture and diff the native screen
-- `rwa report`: HTML parity board and red-to-green GIF
+- `rwa report`: HTML proof board and red-to-green GIF
 - `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, prove_app, prove_api, report_summary, pack_list, pack_show, waivers_audit)
 - `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project
 
@@ -233,13 +233,13 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
    per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
-6. **Parity loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
+6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
    - Read the cluster lines (where, in dp, and by how much: `dx`, `dy`), fix one cause in the Compose code,
      rerun. `CANDIDATE` = pixels pass, frames not read; `PASS` needs both. Stop after about 20 iterations.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
    earlier screens before you finish (`rwa prove --all`).
-8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. `rwa report convert` writes the
-   parity report (schema v0). Share both. Run `rwa shutdown` to restore the device.
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. `rwa report convert` writes the
+   proof report (schema v0). Share both. Run `rwa shutdown` to restore the device.
 
 ## Rules in this pack
 
@@ -249,7 +249,7 @@ Ids are short; the full id is `expo-to-compose/<id>`. Cite them in your mapping 
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (6) |
-| [checklists/parity-loop.md](checklists/parity-loop.md) | prove, fix | all | `failures.*` (10) |
+| [checklists/prove-loop.md](checklists/prove-loop.md) | prove, fix | all | `failures.*` (10) |
 | [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (7) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (15) |
 | [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
@@ -262,7 +262,7 @@ Ids are short; the full id is `expo-to-compose/<id>`. Cite them in your mapping 
 
 On Android the `pt` in proof lines are dp: `scale` is `wm density / 160` (2.8125 px per dp on a 450 dpi screen); move
 the native element by the opposite of `dx`/`dy` (1 px = 1 / scale dp). Frame rows: `ok` within 2 dp, `box` = RN reports
-the stretched box and Compose the text box (fine). More: `checklists/parity-loop.md`, `checklists/thresholds.md`.
+the stretched box and Compose the text box (fine). More: `checklists/prove-loop.md`, `checklists/thresholds.md`.
 
 ---
 
@@ -303,7 +303,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
    Translate layout with `mappings/layout-rules.md` (it lists the traps that cost the most
    iterations). Port the data logic too (formatters, derived values), not just the look.
-6. **Parity loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
+6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
    - Read the reasons and the cluster lines: each cluster says where (pt) and by how much the
      native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
    - Fix the cause in the SwiftUI code, rerun. One cause per iteration.
@@ -312,7 +312,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
 7. **Next screen.** Repeat 5-6. Shared components fixed on one screen improve the others; rerun
    earlier screens before you finish (`rwa prove --all`).
-8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. Share both.
+8. **Report.** `rwa report` writes the HTML proof board and `proof.gif`. Share both.
 
 ## Rules in this pack
 
@@ -322,7 +322,7 @@ Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping 
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (8) |
-| [checklists/parity-loop.md](checklists/parity-loop.md) | prove, fix | all | `failures.*` (9) |
+| [checklists/prove-loop.md](checklists/prove-loop.md) | prove, fix | all | `failures.*` (9) |
 | [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (11) |
 | [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
@@ -333,7 +333,7 @@ Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping 
 
 Move the native element by the opposite of `dx`/`dy` (1/3 pt is one pixel on 3x). Frame rows: `ok` within 2 pt, `box` = RN
 reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 10 to 20 s without frames; the frame check
-(about 30 s) runs once pixels pass. More: `checklists/parity-loop.md`, `checklists/thresholds.md`.
+(about 30 s) runs once pixels pass. More: `checklists/prove-loop.md`, `checklists/thresholds.md`.
 
 ---
 
@@ -367,7 +367,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 4. **Port the global behaviour next**, before any endpoint: content-type parsers, error handler, not-found handler,
    CORS. These cause most of the differences a first run shows.
 5. **Port one endpoint group** with `handlers.*`, keeping the statement order (`per-unit.02`).
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
    loop and the full run for the proof. Fix one cause per run.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
 
@@ -427,7 +427,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 5. **Port one endpoint.** Move the controller, replacing `(req, res, next)` with `(c)` and `res.json(x)`
    with `return c.json(x)` (or `c.status(n)` first). Keep the statement order: it decides which error message a
    malformed request produces.
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. Each finding names the request, what differs
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Each finding names the request, what differs
    and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
@@ -487,7 +487,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    (`mappings/concepts.md`).
 5. **Port one endpoint.** Read the handler and everything its decorators do, then the body loading and the dump. Keep the
    statement order: it decides which error a bad request produces.
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. One cause per run. `--no-probes --noise-runs 0` for a
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. One cause per run. `--no-probes --noise-runs 0` for a
    fast loop, the full run for the proof. When the original crashes, read its log for the exception and reproduce the
    status, not the stack trace.
 7. **Report.** Keep the report, board and exchanges with the port. Say what the corpus does not reach.
@@ -624,7 +624,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    endpoint and report what is left.
 8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
    them; list the ones it cannot catch.
-9. **Report.** Keep `parity-report.v0.json`, `findings.json` and the list of waivers with the port.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
 
 ## Rules in this pack
 
@@ -695,7 +695,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    endpoint and report what is left.
 8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
    them; list the ones it cannot catch.
-9. **Report.** Keep `parity-report.v0.json`, `findings.json` and the list of waivers with the port.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
 
 ## Rules in this pack
 
@@ -922,7 +922,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 5. **Port one endpoint.** Move the controller method, then the query it calls. Keep the SQL of the mapper as it is:
    joins, missing `order by` and `limit` over joined rows are behaviour. Keep the statement order: it decides which
    error a malformed request produces (body validation runs before the 404 lookup).
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. Each finding names the request, what differs
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Each finding names the request, what differs
    and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
