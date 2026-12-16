@@ -145,7 +145,7 @@ describe('visually hidden labels', () => {
   const port = (names: string[]): ElementTree => {
     const t = clone(rn);
     // the field is a textbox; any other label sits on a view that is not a control (the original's toggle-all checkbox is invisible)
-    names.forEach((n, i) =>
+    for (const [i, n] of names.entries())
       t.items.push(
         item(
           `c${i}`,
@@ -153,8 +153,7 @@ describe('visually hidden labels', () => {
           { x: 0, y: 130 + 23 + i * 70, w: 384, h: 65 },
           i === 0 ? { role: 'textbox', name: n, interactive: true } : { name: n },
         ),
-      ),
-    );
+      );
     return t;
   };
 
