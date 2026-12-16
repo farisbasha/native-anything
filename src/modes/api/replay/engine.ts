@@ -73,7 +73,9 @@ export function resolve(shared: CorpusRequest, vars: Vars, cfg: ApiConfig, side?
     const form: FormSpec = {
       fields: Object.fromEntries(Object.entries(req.form.fields ?? {}).map(([k, v]) => [k, sub(v)])),
       files: (req.form.files ?? []).map((f) => (f.text !== undefined ? { ...f, text: sub(f.text) } : f)),
-      trailingFields: Object.fromEntries(Object.entries(req.form.trailingFields ?? {}).map(([k, v]) => [k, sub(v)])),
+      trailingFields: Object.fromEntries(
+        Object.entries(req.form.trailingFields ?? {}).map(([k, v]) => [k, sub(v)]),
+      ),
     };
     const m = buildMultipart(form, req.id);
     bytes = m.bytes;
