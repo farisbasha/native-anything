@@ -55,7 +55,27 @@ route (`packs/flutter-to-expo/snippets`).
 - **Element frames** come from `uiautomator dump`, which reads Flutter's accessibility (semantics) tree. Keep it on with
   `SemanticsBinding.instance.ensureSemantics()`, and give tappables the labels the other app has.
 - **Pixels** are Flutter's own rasteriser, not the platform's text stack, so text can differ by an anti-aliased pixel even with identical boxes.
-{{RESULT}}
+## What was measured
+
+Streakly, Expo to Flutter, five screens, on a **hosted Android emulator** (API 34, x86_64, Pixel 6 profile, light mode) by
+[`android-proof.yml`](../.github/workflows/android-proof.yml), GitHub run 49796320289. Emulator captures are kept apart from phone
+captures: the Compose port's numbers on the Galaxy A22 5G are a different device and are never mixed with these.
+
+| Screen | Verdict | Ink match | Frames matched / missing |
+|---|---|---|---|
+| settings | fail | 81.6 % | 13 / 8 |
+| new | fail | 90.3 % | 42 / 27 |
+| edit | fail | 90.3 % | 42 / 27 |
+| today | fail | 92.1 % | 9 / 34 |
+| habit | fail | 91.8 % | 55 / 17 |
+
+**0 of 5 pass**, so `expo-to-flutter` stays experimental. The remaining differences are 1 to 7 dp layout offsets (header, switch,
+row heights, title text box). On the emulator the original is itself unstable on `today` and `habit` (a list that loads after the first
+paint), which the noise run shows (run 49796411466). The structural comparison of the accessibility trees fails 5 of 5 because Flutter
+and React Native shape their trees differently; it is information, not a gate. Report and details:
+[`packs/expo-to-flutter/proof`](../packs/expo-to-flutter/proof/README.md). `flutter-to-expo` has not been measured at all.
+Reproduce: `gh workflow run android-proof.yml -f noise_floor=true` (see [CI](ci.md)).
+
 
 ## Adding another framework (use this profile as the example)
 
