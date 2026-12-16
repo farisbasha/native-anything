@@ -93,21 +93,34 @@ function caughtFix() {
   const m = t.match(/^\| `RNSwitch` \(Settings[^|]*\| x (-?[\d/]+), y (-?[\d/]+) pt \| settings #(\d+) ink ([\d.]+)% [^|]*-> #(\d+) ([\d.]+)% \|$/m);
   if (!m) throw new Error(`could not read the RNSwitch row in ${rel(f)}`);
   const num = (v) => v.split('/').map(Number).reduce((a, b) => a / b);
-  return { what: 'switch', screen: 'settings', dxPt: num(m[1]), dyPt: num(m[2]), fromRun: +m[3], firstInk: +m[4], fixedRun: +m[5], fixedInk: +m[6], source: rel(f) };
+  // the clean first-try capture and the changed spot the comparator reported for it
+  const dir = 'examples/streakly-swiftui/trust/defects/settings-0001';
+  const res = readJson(R(dir, 'result.json'));
+  const spot = [...(res.pixel?.clusters ?? [])].sort((a, b) => b.w * b.h - a.w * a.h)[0];
+  if (res.iteration !== 1 || !spot) throw new Error(`${dir}/result.json: expected the first run with a diff cluster`);
+  return { what: 'switch', screen: 'settings', dxPt: num(m[1]), dyPt: num(m[2]), fromRun: +m[3], firstInk: +m[4], fixedRun: +m[5], fixedInk: +m[6], firstTry: `${dir}/native.png`, spot: { x: spot.x, y: spot.y, w: spot.w, h: spot.h }, source: rel(f) };
+}
+
+/** Read lazily: a poster that needs one of these fails alone, `rwa poster` for other packs keeps working. */
+function lazy(o, name, fn) {
+  let v;
+  Object.defineProperty(o, name, { enumerable: true, get: () => (v ??= fn()) });
+  return o;
 }
 
 export function loadData() {
-  return {
+  const d = {
     ios: appBoard('examples/streakly-swiftui/parity'),
     android: appBoard('examples/streakly-compose/parity'),
     apiExpress: apiPair('examples/api-realworld/results/gin-vs-express', 'Gin to Express'),
     apiFlask: apiPair('examples/api-realworld/results/gin-vs-flask', 'Gin to Flask'),
-    crash: apiCrash('examples/api-realworld/results/gin-vs-express'),
     nextExpress: apiPass('examples/nextjs-realworld-express/results/nextjs-vs-express'),
-    caught: caughtFix(),
     web: webProof(),
     trust: selftest(),
     packs: ['expo-to-swiftui', 'expo-to-compose', 'react-web-to-expo'].map(packInfo),
     toolVersion: readJson(R('package.json')).version,
   };
+  lazy(d, 'caught', caughtFix);
+  lazy(d, 'crash', () => apiCrash('examples/api-realworld/results/gin-vs-express'));
+  return d;
 }

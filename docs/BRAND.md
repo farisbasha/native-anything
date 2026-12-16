@@ -17,7 +17,7 @@ about AI, and words like "ink", "frames" or "parity report v0" stay in the docs.
 ## The mark
 
 Two phones and an equals sign: the app before (outlined phone) equals the app after (solid phone). Both phones have
-rounded corners and a notch, so the mark reads as two phones from 32 px up.
+rounded corners and a notch, so the mark reads as two phones from 32 px up (the site header uses it at 32 px).
 
 | File | Use |
 | --- | --- |
@@ -62,7 +62,7 @@ Every poster comes in `-light` (sun) and `-dark` (night).
 ## Rules
 
 - Screenshots on posters are the committed captures of a proof run, never mock-ups. Phones are never covered by text or
-  verdicts; the red ring on "caught a difference" is placed from the committed diff image, not by hand.
+  verdicts; the red ring on "caught a difference" sits on the changed spot the comparator reported for that first-try capture, not drawn by hand.
 - Numbers come only from committed reports (`brand/posters/manifest.json` holds the hash of every input, screenshots
   included; CI fails when an input changes and the posters do not). Never type a claim into a poster.
 - No dashboards, tables, percentages with decimals, monospace labels, glows or gradients on posters.

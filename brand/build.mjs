@@ -17,7 +17,8 @@ const d = loadData();
 
 const SHOTS = [
   ...['today', 'habit', 'settings'].flatMap((s) => ['original', 'native'].map((k) => `examples/streakly-swiftui/parity/img/${s}-${k}.png`)),
-  'examples/streakly-swiftui/parity/img/settings-first-diff.png',
+  'examples/streakly-swiftui/trust/defects/settings-0001/native.png',
+  'examples/streakly-swiftui/trust/defects/settings-0001/result.json',
   ...['original', 'native'].map((k) => `examples/streakly-compose/parity/img/today-${k}.png`),
 ];
 const INPUTS = [

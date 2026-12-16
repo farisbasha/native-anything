@@ -3,7 +3,7 @@
 // (src/data.mjs); nothing is typed by hand. No AI wording on posters.
 import { mark, wordmark } from './logo.mjs';
 import { tokens } from './lib.mjs';
-import { arrowPath, checkPath, crossPath, diffSpot, para, pngSize, rect, shot, tw, tx } from './v3/kit.mjs';
+import { arrowPath, checkPath, crossPath, para, pngSize, rect, shot, tw, tx } from './v3/kit.mjs';
 
 const K = tokens().color;
 export const TM = 'Names are trademarks of their owners. No endorsement implied.';
@@ -48,9 +48,11 @@ const label = (p, t, cx, y, size = 18) => tx(t, { x: cx, y, size, f: L, fill: p.
 const eqSign = (p, cx, cy, w = 30) => `${rect(cx - w / 2, cy - w * 0.36, w, w * 0.24, w * 0.12, p.ink)}${rect(cx - w / 2, cy + w * 0.12, w, w * 0.24, w * 0.12, p.ink)}`;
 
 /** Two phones with labels and an equals sign between them, verdict below. Nothing overlaps a screenshot. */
-function pair(p, { left, right, x, y = 104, w = 226, gap = 64, cropH, uid, ring = null, ringNote = null }) {
-  const a = device(p, left.img, { x, y: y + 26, w, uid: `${uid}a`, cropH });
-  const b = device(p, right.img, { x: x + w + gap, y: y + 26, w, uid: `${uid}b`, cropH });
+function pair(p, { left, right, x, y = 104, w = 226, gap = 64, cropH, uid, ring = null }) {
+  // cropH is in 393-px-wide screenshot units, so 1x and 3x captures crop at the same place
+  const crop = (img) => Math.round((cropH * pngSize(img).w) / 393);
+  const a = device(p, left.img, { x, y: y + 26, w, uid: `${uid}a`, cropH: crop(left.img) });
+  const b = device(p, right.img, { x: x + w + gap, y: y + 26, w, uid: `${uid}b`, cropH: crop(right.img) });
   let s = `${label(p, left.label, x + w / 2, y + 8)}${label(p, right.label, x + w + gap + w / 2, y + 8)}${a.svg}${b.svg}`;
   s += ring ? '' : eqSign(p, x + w + gap / 2, y + 26 + a.h / 2);
   if (ring) {
@@ -136,14 +138,13 @@ export function caught(theme, d) {
   const p = pal(theme);
   const k = d.caught;
   const base = `examples/streakly-swiftui/parity/img/${k.screen}`;
-  const spot = diffSpot(`${base}-first-diff.png`, `${base}-original.png`);
   const low = Math.round(Math.abs(k.dyPt));
   const h = headline(p, ['Caught a', 'difference.'], { y: 196, size: 66 });
-  const t = body(p, `On the first try the on/off ${k.what} sat ${low} pt too low. rewrite-anything marked the exact spot. One fix later, the screens match.`, { y: 352, maxW: 480 });
-  const ph = pair(p, { left: { img: `${base}-original.png`, label: 'Expo (before)' }, right: { img: `${base}-native.png`, label: 'SwiftUI (after the fix)' }, x: 666, cropH: 600, uid: `c${theme[0]}`, ring: spot });
+  const t = body(p, `On the first try the on/off ${k.what} sat ${low} pt too low. rewrite-anything marked the exact spot, so the fix was easy. Now every screen matches.`, { y: 352, maxW: 480 });
+  const ph = pair(p, { left: { img: `${base}-original.png`, label: 'Expo (before)' }, right: { img: k.firstTry, label: 'SwiftUI, first try' }, x: 666, cropH: 600, uid: `c${theme[0]}`, ring: k.spot });
   const nw = tw(`First try: ${low} pt too low`, { size: 20, f: L }) + 36;
   const note = `${rect(64, 478, nw, 44, 22, p.diff)}${tx(`First try: ${low} pt too low`, { x: 82, y: 507, size: 20, f: L, fill: '#fff' })}`;
-  const v = verdict(p, { cx: ph.cx, y: ph.bottom + 22, title: 'Caught and fixed', sub: `${d.ios.summary.pass} of ${d.ios.summary.total} screens match now` });
+  const v = verdict(p, { cx: ph.cx, y: ph.bottom + 22, title: 'Caught, then fixed', sub: `${d.ios.summary.pass} of ${d.ios.summary.total} screens match after the fix` });
   return frame(theme, `${h.svg}${t.svg}${note}${ph.svg}${v.svg}`);
 }
 
