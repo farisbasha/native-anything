@@ -39,6 +39,17 @@ export interface ItemStyle {
   source?: 'css' | 'pixels';
 }
 
+/** One run of a text with its own style: the `<strong>` inside a paragraph, a nested React Native `<Text>`. */
+export interface TextSpan {
+  text: string;
+  /** Declared text colour `#rrggbb` (CSS computed colour, React Native style), not sampled from pixels. */
+  fg?: string;
+  fontWeight?: number;
+  italic?: boolean;
+  /** An inline link inside the text (not a separate control). */
+  link?: boolean;
+}
+
 export interface TreeItem {
   /** Stable id inside one tree (`n0`, `n1`, ...), in reading order. */
   id: string;
@@ -56,6 +67,13 @@ export interface TreeItem {
   /** Inside an aria-hidden subtree: drawn, but not part of the accessibility tree. */
   hidden?: boolean;
   style?: ItemStyle;
+  /**
+   * The styled runs of this text, in order (inline elements on the web, nested `<Text>` in React Native).
+   * Only sources that can express spans fill it (`capabilities.spans`).
+   */
+  spans?: TextSpan[];
+  /** Id of the item whose `spans` already contain this inline element; the comparator drops it when both sides have spans. */
+  spanOf?: string;
   /** Native widget class or DOM tag, for fix hints only. */
   kind?: string;
   /** Accessibility hint (iOS `accessibilityHint`, web `aria-description`). Only the a11y comparator reads it. */
@@ -89,6 +107,11 @@ export interface ElementTree {
      * comparator judges roles at the coarsest precision both sides can express (`roles.ts`).
      */
     roleGroups?: ItemRole[][];
+    /**
+     * false = nested text spans are one node (Android uiautomator). Absent or true = the source reports `spans`
+     * where a text has inline styled parts, and the comparator then compares span styles and folds inline items.
+     */
+    spans?: boolean;
     /** false = `role` is a placeholder (the Maestro iOS hierarchy has no roles or traits). */
     roles?: boolean;
     /** false = `interactive` is unknown (no clickable flag), so hit-target checks are skipped. */

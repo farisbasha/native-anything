@@ -94,6 +94,37 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       source: 'css',
     };
   };
+  // Inline formatting: a text whose inline children (<strong>, <em>, <a>, <span>) carry text is one run of
+  // styled spans. The parent item gets spans; the inline children items get spanOf (the comparator drops
+  // them when the other side can express spans too, as React Native nested <Text> does).
+  const foldedBy = new Map();
+  const inlineSpans = (root, parentId) => {
+    const spans = [];
+    const folded = [];
+    const rec = (e, link) => {
+      const cs = getComputedStyle(e);
+      const fg = hex(cs.color);
+      const style = { fg: fg && fg.a > 0.05 ? toHex(fg) : undefined, fontWeight: parseInt(cs.fontWeight, 10) || 400, italic: cs.fontStyle === 'italic' };
+      for (const k of e.childNodes) {
+        if (k.nodeType === 3) {
+          const t = k.textContent.replace(/\s+/g, ' ');
+          if (t.trim() || t === ' ') spans.push(Object.assign({ text: t }, style, link ? { link: true } : {}));
+        } else if (k.nodeType === 1) {
+          const tag = k.tagName.toUpperCase();
+          if (tag === 'BR') { spans.push(Object.assign({ text: ' ' }, style)); continue; }
+          const kc = getComputedStyle(k);
+          if (kc.display !== 'inline' || kc.visibility === 'hidden' || k.getAttribute('aria-hidden') === 'true') continue;
+          if (tag === 'IMG' || tag === 'SVG' || tag === 'CANVAS' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') continue;
+          folded.push(k);
+          rec(k, link || tag === 'A' || k.getAttribute('role') === 'link');
+        }
+      }
+    };
+    rec(root, false);
+    if (!folded.length) return null;
+    for (const k of folded) foldedBy.set(k, parentId);
+    return spans.map((x) => Object.assign({}, x, { text: x.text }));
+  };
   let n = 0;
   const walk = (el, depth, hiddenAbove) => {
     const cs = getComputedStyle(el);
@@ -128,6 +159,11 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         if (el.disabled) entry.disabled = true;
         entry.style = styleOf(el, cs);
         entry.kind = tag.toLowerCase();
+        if (foldedBy.has(el)) entry.spanOf = foldedBy.get(el);
+        if ((entry.role === 'text' || entry.role === 'heading') && entry.text && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          const sp = inlineSpans(el, entry.id);
+          if (sp) entry.spans = sp;
+        }
         if (hidden) entry.hidden = true;
         items.push(entry);
       }

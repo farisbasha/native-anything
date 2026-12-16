@@ -1,5 +1,5 @@
 import { roleModel } from './roles.js';
-import type { ElementTree, ItemRole, Rect, TreeItem } from './types.js';
+import type { ElementTree, ItemRole, Rect, TextSpan, TreeItem } from './types.js';
 
 /**
  * Structural comparator. Pixels never match across web and native (different text engines,
@@ -45,6 +45,7 @@ export type FindingKind =
   | 'position'
   | 'size'
   | 'type-scale'
+  | 'span'
   | 'color'
   | 'background'
   | 'count';
@@ -207,7 +208,12 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
 }
 
 /** Filters to what is visible in the content area and classifies every item. */
-export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?: number): Norm[] {
+export function normalise(
+  tree: ElementTree,
+  ignoreText: string[] = [],
+  limitY?: number,
+  foldSpans = false,
+): Norm[] {
   const { viewport } = tree;
   const texts: Norm[] = [];
   const controls: Norm[] = [];
@@ -215,6 +221,8 @@ export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?:
   const limit = limitY ?? tree.contentBottom - tree.contentTop;
   const area = viewport.w * limit;
   for (const item of tree.items) {
+    // Inline elements that a parent text already carries as spans are not separate texts when both sides have spans.
+    if (foldSpans && item.spanOf) continue;
     const r = item.rect;
     if (r.w <= 0 || r.h <= 0) continue;
     const cy = r.y + r.h / 2;
@@ -223,7 +231,7 @@ export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?:
     if (cy < tree.contentTop || cx < 0 || cx >= viewport.w) continue;
     // Items that reach past the shared visible height are clipped differently on each side: skip them.
     if (cy - tree.contentTop >= limit || top + r.h >= limit - 1) continue;
-    const text = normText(item.text);
+    const text = normText(foldSpans && item.spans?.length ? item.spans.map((x) => x.text).join('') : item.text);
     const name = normName(item.name);
     if ((text && matchesIgnore(text, ignoreText)) || (name && matchesIgnore(name, ignoreText))) continue;
     const rect = { x: r.x, y: r.y - tree.contentTop, w: r.w, h: r.h };
@@ -253,6 +261,97 @@ export function normalise(tree: ElementTree, ignoreText: string[] = [], limitY?:
   out.forEach((n, i) => {
     n.index = i;
   });
+  return out;
+}
+
+/** Can this tree tell nested text spans apart? Absent = yes (the web driver); uiautomator never can. */
+const spansCapable = (t: ElementTree): boolean =>
+  t.capabilities?.spans !== undefined ? t.capabilities.spans : t.source !== 'android-uiautomator';
+
+const WEIGHT_BOLD = 600;
+interface CharStyle {
+  bold: boolean;
+  italic: boolean;
+  link: boolean;
+  fg?: string;
+}
+
+/** Per-character style of a text item, over its text without whitespace. */
+function charStyles(n: Norm): { chars: string; styles: CharStyle[]; distinct: number } {
+  const item = n.item;
+  const spans: TextSpan[] = item.spans?.length
+    ? item.spans
+    : [{ text: item.text, fontWeight: item.style?.fontWeight }];
+  const chars: string[] = [];
+  const styles: CharStyle[] = [];
+  const keys = new Set<string>();
+  for (const sp of spans) {
+    const st: CharStyle = {
+      bold: (sp.fontWeight ?? 400) >= WEIGHT_BOLD,
+      italic: !!sp.italic,
+      link: !!sp.link,
+      fg: sp.fg,
+    };
+    const t = compact(normText(sp.text));
+    for (const ch of t) {
+      chars.push(ch);
+      styles.push(st);
+    }
+    if (t) keys.add(`${st.bold}${st.italic}${st.link}${st.fg ?? ''}`);
+  }
+  return { chars: chars.join(''), styles, distinct: keys.size };
+}
+
+const describe = (s: CharStyle) =>
+  [s.bold ? 'bold' : 'regular', s.italic ? 'italic' : '', s.link ? 'link' : ''].filter(Boolean).join(' ');
+
+/** Compares the styled runs of two matched texts (both trees can express spans). One finding per differing run. */
+function spanFindings(r: Norm, c: Norm, tol: Tolerances): Finding[] {
+  const a = charStyles(r);
+  const b = charStyles(c);
+  if (a.chars !== b.chars || a.chars.length === 0) return []; // different text: already a `text` finding
+  const colours = a.distinct > 1 || b.distinct > 1;
+  const out: Finding[] = [];
+  let i = 0;
+  while (i < a.chars.length && out.length < 4) {
+    const diff = (k: number) => {
+      const x = a.styles[k];
+      const y = b.styles[k];
+      if (x.bold !== y.bold || x.italic !== y.italic || x.link !== y.link) return 'style';
+      if (colours && x.fg && y.fg && deltaE(x.fg, y.fg) > tol.color) return 'color';
+      return '';
+    };
+    const kind = diff(i);
+    if (!kind) {
+      i++;
+      continue;
+    }
+    let j = i + 1;
+    while (j < a.chars.length && diff(j) === kind) j++;
+    const part = a.chars.slice(i, j);
+    const x = a.styles[i];
+    const y = b.styles[i];
+    const what =
+      kind === 'color'
+        ? `colour ${y.fg} in the port, ${x.fg} in the original`
+        : `${describe(y)} in the port, ${describe(x)} in the original`;
+    out.push({
+      kind: 'span',
+      severity: 'error',
+      message: `${q(part)} inside ${q(r.label)} is ${what}`,
+      hint:
+        kind === 'color'
+          ? `Give that nested <Text> color: '${x.fg}'.`
+          : x.link !== y.link
+            ? x.link
+              ? `Make that part a nested <Text accessibilityRole="link"> (the original is a link).`
+              : `That part is not a link in the original: drop the link role.`
+            : `Wrap exactly that part in a nested <Text> with ${x.bold ? "fontWeight: '700'" : "fontWeight: '400'"}${x.italic ? " and fontStyle: 'italic'" : ''} (the original draws it ${describe(x)}).`,
+      ref: refOf(r),
+      cand: refOf(c),
+    });
+    i = j;
+  }
   return out;
 }
 
@@ -424,8 +523,9 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   const tol: Tolerances = { ...DEFAULT_TOLERANCES, ...opts.tolerances };
   // Compare what both sides show: the shorter of the two visible content heights.
   const limitY = Math.min(ref.contentBottom - ref.contentTop, cand.contentBottom - cand.contentTop);
-  let R = normalise(ref, opts.ignoreText, limitY);
-  let C = normalise(cand, opts.ignoreText, limitY);
+  const foldSpans = spansCapable(ref) && spansCapable(cand);
+  let R = normalise(ref, opts.ignoreText, limitY, foldSpans);
+  let C = normalise(cand, opts.ignoreText, limitY, foldSpans);
   if (ref.capabilities?.boxes === false || cand.capabilities?.boxes === false) {
     R = R.filter((n) => n.kind !== 'box');
     C = C.filter((n) => n.kind !== 'box');
@@ -503,6 +603,8 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
         cand: refOf(c),
       });
     }
+    if (foldSpans && r.kind === 'text' && c.kind === 'text' && p.how === 'exact')
+      findings.push(...spanFindings(r, c, tol));
     if (r.kind === 'control' && roles.limited(r.item.role, c.item.role)) {
       const k = `${r.item.role}/${c.item.role}`;
       limitedRoles.set(k, (limitedRoles.get(k) ?? 0) + 1);
