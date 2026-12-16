@@ -273,7 +273,7 @@
     },
     "flows": {
       "type": "object",
-      "description": "Optional (rwa flows): the same Maestro flow on original and port, compared per checkpoint; summary.flowParity is flows passed over flows run. Readers that do not know it ignore it. Never changes summary.verdict."
+      "description": "Optional (rwa flows): the same Maestro flow on original and port, compared per checkpoint; summary.flowsMatched is flows passed over flows run. Readers that do not know it ignore it. Never changes summary.verdict."
     },
     "variants": {
       "type": "object",

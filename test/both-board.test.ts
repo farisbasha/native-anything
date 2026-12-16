@@ -50,8 +50,8 @@ describe('both-natives board', () => {
       );
       assert.equal(r.screens, 1);
       const html = fs.readFileSync(r.html, 'utf8');
-      assert.match(html, /iOS: 1\/1 at parity/);
-      assert.match(html, /Android: 0\/1 at parity/);
+      assert.match(html, /iOS: 1\/1 match/);
+      assert.match(html, /Android: 0\/1 match/);
       assert.match(html, /<b>99.1%<\/b> ink/);
       assert.match(html, /<b>97.2%<\/b> ink/);
       assert.match(html, /Home &lt;3 habits&gt;/);

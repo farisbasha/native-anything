@@ -108,7 +108,7 @@ async function record(
 describe('flows: run files, compare, report', () => {
   it('a faithful port passes every checkpoint: flow parity 1/1, block valid in a parity report', async () => {
     const b = compareFlowDir(await record('ok'));
-    assert.equal(b.summary.flowParity, '1/1');
+    assert.equal(b.summary.flowsMatched, '1/1');
     assert.equal(b.summary.verdict, 'pass');
     assert.equal(b.results[0].checkpoints.length, 3);
     const report = JSON.parse(

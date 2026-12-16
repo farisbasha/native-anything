@@ -124,13 +124,13 @@ describe('rwa init --auto', () => {
     );
     const plan = spawnSync(
       process.execPath,
-      [cli, 'parity', 'api', '--plan', '--config', 'rewrite-anything.config.json'],
+      [cli, 'prove', 'api', '--plan', '--config', 'rewrite-anything.config.json'],
       {
         cwd: d,
         encoding: 'utf8',
       },
     );
-    assert.equal(plan.status, 0, `rwa parity api --plan on the generated config: ${plan.stderr}`);
+    assert.equal(plan.status, 0, `rwa prove api --plan on the generated config: ${plan.stderr}`);
     assert.deepEqual(Object.keys(cfg.db?.logical ?? {}), ['users']);
     assert.equal(cfg.db?.old.connection.kind, 'mysql');
     const text = fs.readFileSync(path.join(d, 'rewrite-anything.config.json'), 'utf8');
@@ -232,7 +232,7 @@ describe('rwa init --auto', () => {
     assert.equal(await answers(), false, 'the server still runs after stop returned');
   });
 
-  it('Next.js API routes become an OpenAPI corpus that rwa parity api --plan replays', () => {
+  it('Next.js API routes become an OpenAPI corpus that rwa prove api --plan replays', () => {
     const d = copy('nextjs');
     const r = initAuto({ root: d, to: 'express' });
     assert.equal(r.mode, 'api');
@@ -242,7 +242,7 @@ describe('rwa init --auto', () => {
     ]);
     const plan = spawnSync(
       process.execPath,
-      [cli, 'parity', 'api', '--plan', '--json', '--config', 'rewrite-anything.config.json'],
+      [cli, 'prove', 'api', '--plan', '--json', '--config', 'rewrite-anything.config.json'],
       { cwd: d, encoding: 'utf8' },
     );
     assert.equal(plan.status, 0, plan.stderr);

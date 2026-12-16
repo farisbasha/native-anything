@@ -137,7 +137,7 @@ describe('mcp server', () => {
       true,
     );
     const show = payload(await c.call('pack_show', { id: 'expo-to-swiftui' }));
-    assert.match(show.skill, /parity/);
+    assert.match(show.skill, /rwa prove/);
     assert.ok(Object.keys(show.mappings).includes('layout-rules.md'));
     assert.ok(Object.keys(show.checklists).includes('thresholds.md'));
     const narrow = payload(await c.call('pack_show', { id: 'expo-to-swiftui', sections: ['checklists'] }));

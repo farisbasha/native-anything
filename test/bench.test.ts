@@ -146,7 +146,7 @@ describe('bench: leaderboard', () => {
     const a = buildLeaderboard(bench, path.join(bench, 'results'), 'T');
     assert.deepEqual(a, buildLeaderboard(bench, path.join(bench, 'results'), 'T'));
     const page = renderPage(a);
-    assert.ok(page.includes('parity-bench-table'));
+    assert.ok(page.includes('rewrite-bench-table'));
     assert.ok(!page.includes('</script><script>alert'), 'embedded data is escaped');
     const committed = path.join(bench, 'site', 'leaderboard.json');
     if (fs.existsSync(committed)) {

@@ -25,7 +25,7 @@ export interface FlowsBlock {
     invalid: number;
     checkpoints: number;
     checkpointsPass: number;
-    flowParity: string;
+    flowsMatched: string;
     verdict: 'pass' | 'fail';
   };
   results: FlowBlockResult[];
@@ -67,7 +67,7 @@ export function buildFlowsBlock(
       invalid: results.filter((r) => r.verdict === 'invalid').length,
       checkpoints: cps.length,
       checkpointsPass: cps.filter((c) => c.status === 'pass').length,
-      flowParity: `${pass}/${results.length}`,
+      flowsMatched: `${pass}/${results.length}`,
       verdict: results.length > 0 && pass === results.length ? 'pass' : 'fail',
     },
     results,
@@ -89,7 +89,7 @@ export function formatFlows(b: FlowsBlock): string {
   }
   lines.push(
     '',
-    `flow match: ${b.summary.flowParity} flows, ${b.summary.checkpointsPass}/${b.summary.checkpoints} checkpoints${b.summary.invalid ? `, ${b.summary.invalid} invalid` : ''}`,
+    `flow match: ${b.summary.flowsMatched} flows, ${b.summary.checkpointsPass}/${b.summary.checkpoints} checkpoints${b.summary.invalid ? `, ${b.summary.invalid} invalid` : ''}`,
   );
   return lines.join('\n');
 }

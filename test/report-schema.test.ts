@@ -6,7 +6,7 @@ import { type BoardJson, boardToParityReport } from '../src/core/report/parity-r
 import { validateAgainst, validateParityReport } from '../src/core/schema/validate.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
-const example = path.join(repo, 'examples/streakly-swiftui/parity');
+const example = path.join(repo, 'examples/streakly-swiftui/proof');
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 describe('parity report v0', () => {
