@@ -131,7 +131,7 @@ always-loaded text, so it is the only place that uses "never".
 
 | Weak | Why it fails | Rewritten |
 |---|---|---|
-| "Make sure the port matches the original closely and be careful with layout." | No action, no check, no number | "Build every screen from `RNView` and `RNText`. Keep per-screen offsets out. Check: `rwa parity <screen>` prints no cluster over 150 px²." |
+| "Make sure the port matches the original closely and be careful with layout." | No action, no check, no number | "Build every screen from `RNView` and `RNText`. Keep per-screen offsets out. Check: `rwa prove <screen>` prints no cluster over 150 px²." |
 | "Never touch the config." | Too broad: the agent must edit the config in phase 3, and no alternative is given | K4 as written in the kernel |
 | "Fastify is stricter, so adjust accordingly." | The agent must guess what to adjust | "Set `ignoreTrailingSlash: true` and `caseSensitive: false` before porting any route. Why: Express accepts both; clients depend on it." |
 

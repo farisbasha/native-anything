@@ -7,7 +7,7 @@ next, and a deterministic judge that decides when a step is done. Your agent doe
 **Status.** The rule text is in this repository: the kernel and the phase cards in [`harness/`](../harness), the
 format in [the rule style guide](rules/STYLE.md). The state commands below (`rwa start`, `rwa next`, `rwa prove` and
 the rest of the [commands table](#commands)) are being built and are not in a release yet. Until they ship, use the
-commands you have today (`rwa detect`, `rwa parity`, `rwa parity api`, `rwa web compare`) and read the cards yourself.
+comparison commands you have today (see `rwa --help`) and read the cards yourself.
 
 ## Three parts
 
@@ -38,7 +38,7 @@ card in [`harness/phases/`](../harness/phases).
 | 4 | [port](../harness/phases/port.md) | Port code, mapping rows | G11, G12 |
 | 5 | [prove](../harness/phases/prove.md) | Run record | G13, G14, G15 |
 | 6 | [fix](../harness/phases/fix.md) | Port change, optional waiver proposal, optional local rule | G16, G17 |
-| 7 | [sign-off](../harness/phases/signoff.md) | `handover.json`, `HANDOVER.md`, parity report | G18 to G22 |
+| 7 | [sign-off](../harness/phases/signoff.md) | `handover.json`, `HANDOVER.md`, proof report | G18 to G22 |
 
 | Gate | Checks |
 |---|---|
@@ -100,7 +100,7 @@ any tier (see the [threat model](threat-model.md)).
 ## Commands
 
 The harness commands. None of them is in a release yet; the existing commands they call (`detect`, `inventory`,
-`routes`, `parity`, `report`, `waivers audit`) keep working on their own.
+`routes`, the comparison commands, `report`, `waivers audit`) keep working on their own.
 
 | Command | Does |
 |---|---|
@@ -120,7 +120,7 @@ The harness commands. None of them is in a release yet; the existing commands th
 ## Writing rules
 
 - A rule for one framework pair goes in its pack; a rule about one framework goes in its stack playbook. Both need
-  evidence: a parity run, a file in a sample port, or an upstream document.
+  evidence: a proof run, a file in a sample port, or an upstream document.
 - A new `must` rule names the failure it prevents (a finding from a real run, or an eval case).
 - A change to a `must` rule in the kernel, a phase card or a mode card is a harness change: open an issue first, and
   attach the eval results before and after.

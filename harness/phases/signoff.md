@@ -3,7 +3,7 @@ when: phase=signoff
 ---
 # Phase 7: sign-off
 
-Run `rwa signoff`. It writes `.rewrite-anything/handover.json` (schema `handover@0`), `HANDOVER.md` and the parity report. Gates: G18 to G22.
+Run `rwa signoff`. It writes `.rewrite-anything/handover.json` (schema `handover@0`), `HANDOVER.md` and the proof report. Gates: G18 to G22.
 
 ## signoff.01 Pass or list every unit
 - level: must
