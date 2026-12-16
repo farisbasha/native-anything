@@ -32,5 +32,5 @@ commands:
   - run: npx rewrite-anything prove <screen>
     purpose: Build and capture the native screen on the device and diff it against the original.
 proof:
-  report: ../../examples/streakly-compose/proof/proof-report.v0.json
-  board: ../../examples/streakly-compose/proof/index.html
+  report: proof/proof-report.v0.json
+  board: ../../examples/streakly-compose/proof-emulator/index.html
