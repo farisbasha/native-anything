@@ -80,6 +80,8 @@ export interface TreeDump {
   /** Frame of the RwaTreeRoot view, dp relative to the window. */
   root: { x: number; y: number; w: number; h: number };
   nodes: DumpNode[];
+  /** Nodes the walker found but could not frame (diagnostics, never compared). */
+  dropped?: Array<{ type: string; text: string; reason: string }>;
 }
 
 /* ---------------------------------------------------------------- fiber model (structural, no React types) */
@@ -305,7 +307,11 @@ interface Pending {
  * Walks the host tree below `start` (inclusive) in reading order and returns the nodes with frames.
  * Pure: everything host-specific goes through `env.frameOf`, so it runs on a synthetic fiber tree in tests.
  */
-export async function walkHostTree(start: Fiber, env: WalkEnv): Promise<DumpNode[]> {
+export async function walkHostTree(
+  start: Fiber,
+  env: WalkEnv,
+  dropped?: Array<{ type: string; text: string; reason: string }>,
+): Promise<DumpNode[]> {
   const pending: Pending[] = [];
 
   const visit = (f: Fiber, depth: number, hiddenAbove: boolean): void => {
@@ -449,7 +455,14 @@ export async function walkHostTree(start: Fiber, env: WalkEnv): Promise<DumpNode
   const framed = await Promise.all(pending.map(async (p) => ({ p, frame: await env.frameOf(p.fiber) })));
   const nodes: DumpNode[] = [];
   for (const { p, frame } of framed) {
-    if (!frame || !(frame.w > 0) || !(frame.h > 0)) continue;
+    if (!frame || !(frame.w > 0) || !(frame.h > 0)) {
+      dropped?.push({
+        type: String(p.node.type),
+        text: (p.node.text || p.node.name).slice(0, 30),
+        reason: frame ? `empty frame ${JSON.stringify(frame)}` : 'no frame',
+      });
+      continue;
+    }
     nodes.push({ ...p.node, frame });
   }
   return nodes;
@@ -533,7 +546,8 @@ export async function dumpFromFiber(
   rn?: string,
   env: WalkEnv = { frameOf: hostFrameOf },
 ): Promise<TreeDump> {
-  const nodes = await walkHostTree(root, env);
+  const dropped: Array<{ type: string; text: string; reason: string }> = [];
+  const nodes = await walkHostTree(root, env, dropped);
   const rf = await env.frameOf(root);
   return {
     schema: RN_TREE_SCHEMA,
@@ -541,6 +555,7 @@ export async function dumpFromFiber(
     window: win,
     root: rf ?? { x: 0, y: 0, w: win.w, h: win.h },
     nodes,
+    ...(dropped.length ? { dropped } : {}),
   };
 }
 
