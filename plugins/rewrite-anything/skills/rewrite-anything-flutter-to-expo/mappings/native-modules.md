@@ -1,8 +1,6 @@
 # Flutter plugins and platform channels to Expo modules
 
-Evidence: upstream docs (each Expo module's page on https://docs.expo.dev/versions/latest/ and the package on https://pub.dev/), and the module table the scanner uses (`src/modes/app/profiles/flutter/inventory/modules.ts`; this table is generated from it). The Streakly port shows the reverse for the one platform channel it needed ([`snippets/MainActivity.kt`](../../expo-to-flutter/snippets/MainActivity.kt)).
-
-`rwa inventory <flutter-app>` lists each dependency of your app with this mapping and the screens that use it. A package that is not in the table is reported as `unmapped`: read its pub.dev page for an `android/` folder (a platform plugin) before you estimate it.
+Evidence: upstream docs (each Expo module's page on https://docs.expo.dev/versions/latest/ and the package on https://pub.dev/), and the module table the scanner uses (`src/modes/app/profiles/flutter/inventory/modules.ts`; this table is generated from it). The Streakly port shows the reverse for the one platform channel it needed ([`snippets/MainActivity.kt`](../../expo-to-flutter/snippets/MainActivity.kt)). `rwa inventory <flutter-app>` lists each dependency of your app with this mapping and the screens that use it. A package that is not in the table is reported as `unmapped`: read its pub.dev page for an `android/` folder (a platform plugin) before you estimate it.
 
 | pub.dev package | Expo / React Native counterpart | Effort | Notes |
 |---|---|---|---|
@@ -58,5 +56,4 @@ Evidence: upstream docs (each Expo module's page on https://docs.expo.dev/versio
 
 ## A platform channel becomes an Expo module
 
-A Flutter `MethodChannel` handler (Kotlin/Swift) plus its Dart wrapper becomes a local Expo module (`npx create-expo-module --local`): the same native code behind an `AsyncFunction`, typed in TypeScript.
-Keep the channel's method names as the module's function names so the Dart call sites and the TS call sites read the same. `rwa inventory` lists every channel it finds, with the file. Upstream: [platform channels](https://docs.flutter.dev/platform-integration/platform-channels), [Expo modules](https://docs.expo.dev/modules/overview/).
+A Flutter `MethodChannel` handler (Kotlin/Swift) plus its Dart wrapper becomes a local Expo module (`npx create-expo-module --local`): the same native code behind an `AsyncFunction`, typed in TypeScript. Keep the channel's method names as the module's function names so the Dart call sites and the TS call sites read the same. `rwa inventory` lists every channel it finds, with the file. Upstream: [platform channels](https://docs.flutter.dev/platform-integration/platform-channels), [Expo modules](https://docs.expo.dev/modules/overview/).
