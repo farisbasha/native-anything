@@ -1,32 +1,58 @@
-// RN text and Pressable semantics in Flutter (from examples/streakly-flutter/lib/ui.dart).
-// Needs `Ty`/`TypeStyle`/`pal` from your theme file (examples/streakly-flutter/lib/theme.dart) and MainActivity.kt's `textBox` channel.
+// RN `<Text>` in Flutter, as a leaf of an `RNView` (rn_view.dart). Needs MainActivity.kt's `textBox` channel.
+//
+// What RN does (react-native 0.88, `ReactAndroid/.../views/text/`): the font size is rounded UP to a whole pixel
+// (`ReactBaseTextShadowNode`: ceil(toPixelFromSP)); the line box is the one of an `android.text.StaticLayout` with
+// `includePad`, fallback line spacing and `CustomLineHeightSpan` (`textBox` returns its height and baseline in px); the
+// measured width is `ceil(layout width)` (`TextLayoutManager.createLayout`); Yoga then rounds the text node's offset
+// down and its size up (`PixelGrid.cpp`, see rn_view.dart).
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'theme.dart';
+import 'rn_view.dart';
 
 const platform = MethodChannel('dev.rewriteanything/platform');
 
 /// The box React Native gives one line of text, asked from Android itself: `android.text.StaticLayout` with RN's
 /// settings and `CustomLineHeightSpan` (see `textBox` in MainActivity.kt) returns the line height and the baseline in px.
-/// Flutter uses the font's ascent and descent, which differ by a few pixels, and it does not know the fallback fonts of
-/// emoji and symbols. The box of a plain string only depends on the font size, weight and `lineHeight`, so Latin text
-/// asks once per style with a probe string; a string with emoji or symbols asks with itself. Until the answer arrives
-/// (one frame) text uses Flutter's natural box and rebuilds when it does (`version`).
+/// The box of a plain string only depends on the font size, weight and `lineHeight`, so Latin text asks once per style
+/// with a probe string; a string with emoji or symbols asks with itself (their fallback fonts grow the line). Until the
+/// answer arrives (one frame) text uses Flutter's natural box and rebuilds when it does (`version`).
 class RNMetrics {
   static final _cache = <(String, int, int, int), List<int>>{};
   static final _pending = <(String, int, int, int)>{};
   static final version = ValueNotifier<int>(0);
 
   /// [height, baseline] in px, or null while the platform has not answered yet.
-  static List<int>? lookup(String probe, int sizePx, int weight, int lineHeightPx) {
+  static List<int>? lookup(
+    String probe,
+    int sizePx,
+    int weight,
+    int lineHeightPx,
+  ) {
     final k = (probe, sizePx, weight, lineHeightPx);
     final v = _cache[k];
     if (v == null && _pending.add(k)) {
       _fetch(k);
     }
     return v;
+  }
+
+  /// Tests: fix an answer without a platform.
+  static void debugSet(
+    String probe,
+    int sizePx,
+    int weight,
+    int lineHeightPx,
+    int height,
+    int baseline,
+  ) {
+    _cache[(probe, sizePx, weight, lineHeightPx)] = [height, baseline];
+    version.value++;
   }
 
   static Future<void> _fetch((String, int, int, int) k) async {
@@ -46,227 +72,362 @@ class RNMetrics {
     }
   }
 
-  static Future<void> preload(double dpr) async {
+  /// Ask for every (size dp, weight) style before `runApp`, so the first frame already has RN's boxes.
+  static Future<void> preload(
+    double dpr,
+    Iterable<(double, int)> styles,
+  ) async {
     await Future.wait([
-      for (final t in Ty.all) _fetch(('A', (t.size * dpr).ceil(), t.weight, 0)),
+      for (final (size, weight) in styles)
+        _fetch(('A', (size * dpr).ceil(), weight, 0)),
     ]);
   }
 }
 
-final _flutterBox = <(double, int), (double, double)>{};
+/// RN `<Text>`: [size] is the RN `fontSize` (sp), [lineHeight] the RN `lineHeight` (dp) or null for the font's own line.
+class RNText extends StatelessWidget {
+  /// Tests only: a font family for every text (flutter_test draws everything in Ahem unless you load a font).
+  static String? debugFontFamily;
 
-/// Flutter's own ascent and descent (logical px) for a size and weight, measured once.
-(double, double) _natural(double fontSize, int weight) {
-  return _flutterBox.putIfAbsent((fontSize, weight), () {
-    final tp = TextPainter(
-      text: TextSpan(text: 'A', style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.values[(weight ~/ 100) - 1])),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final m = tp.computeLineMetrics().first;
-    tp.dispose();
-    return (m.ascent, m.descent);
-  });
-}
-
-/// Themed text: a type style + a theme colour (or an explicit [color]).
-/// `lineHeight` is RN's exact line box in dp; without it the font's own RN line box is used.
-class Txt extends StatelessWidget {
-  const Txt(
+  const RNText(
     this.text, {
     super.key,
-    this.variant = Ty.body,
-    this.color,
+    required this.size,
+    this.weight = 400,
+    this.color = const Color(0xFF000000),
+    this.letterSpacing = 0,
+    this.tabular = false,
     this.align,
     this.maxLines,
-    this.size,
     this.lineHeight,
-    this.weight,
-    this.upper,
-    this.spacing,
+    this.fontFamilyFallback,
+    this.flex,
+    this.shrink,
+    this.margin,
+    this.alignSelf,
+    this.width,
   });
   final String text;
-  final TypeStyle variant;
-  final Color? color;
+  final double size;
+  final int weight;
+  final Color color;
+  final double letterSpacing;
+  final bool tabular;
   final TextAlign? align;
   final int? maxLines;
-  final double? size, lineHeight, spacing;
-  final int? weight;
-  final bool? upper;
+  final double? lineHeight;
+  final List<String>? fontFamilyFallback;
+  final double? flex, width;
+  final bool? shrink;
+  final EdgeInsets? margin;
+  final RNAlign? alignSelf;
 
-  // A `const Txt` is never rebuilt by its parents: listen for the platform's answers itself.
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<int>(valueListenable: RNMetrics.version, builder: (context, _, _) => _build(context));
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: RNMetrics.version,
+    builder: (context, _, _) => _build(context),
+  );
 
   Widget _build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    final w = weight ?? variant.weight;
-    // RN rounds the font size up to a whole pixel (ReactBaseTextShadowNode: ceil(toPixelFromSP)).
-    final sizePx = (scaler.scale(size ?? variant.size) * dpr).ceil();
-    final fs = sizePx / dpr;
-    final fw = FontWeight.values[(w ~/ 100) - 1];
-    final base = TextStyle(
-      color: color ?? pal(context).text,
-      fontSize: fs,
-      fontWeight: fw,
-      letterSpacing: spacing ?? variant.spacing,
-      fontFeatures: variant.tnum ? const [FontFeature.tabularFigures()] : null,
-      // no Material theme: no underline, no inherited family
-      decoration: TextDecoration.none,
-      // U+2699 has a colour emoji in Android's fallback chain; RN draws the monochrome symbol glyph
-      fontFamilyFallback: text.contains('\u2699') ? const ['Noto Sans Symbols', 'Noto Sans Symbols 2'] : null,
-    );
-    final shown = (upper ?? variant.upper) ? text.toUpperCase() : text;
-    Widget label(TextStyle s) => Text(
-          shown,
-          style: s,
-          textAlign: align,
-          maxLines: maxLines,
-          overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
-          textScaler: TextScaler.noScaling,
-          textHeightBehavior: const TextHeightBehavior(),
-          // a fixed line box, whatever fallback font a glyph comes from (RN's CustomLineHeightSpan does the same)
-          strutStyle: s.height == null
-              ? null
-              : StrutStyle(
-                  fontSize: s.fontSize,
-                  fontWeight: s.fontWeight,
-                  height: s.height,
-                  leadingDistribution: TextLeadingDistribution.even,
-                  forceStrutHeight: true,
-                ),
-        );
+    final sizePx = (MediaQuery.textScalerOf(context).scale(size) * dpr).ceil();
     // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line (RN does the same): measure the
     // string itself; plain text only depends on size, weight and lineHeight.
     final symbols = text.runes.any((r) => r > 0x2000);
     final lineHeightPx = lineHeight == null ? 0 : (lineHeight! * dpr).ceil();
-    final t = RNMetrics.lookup(symbols ? shown : 'A', sizePx, w, lineHeightPx);
-    if (t == null) return _leaf(shown, label(base));
-    final box = t[0]; // px
-    final baseline = t[1]; // px from the top of the line box to the baseline, as RN places it
-    final (a, d) = _natural(fs, w);
-    final styled = base.copyWith(height: (box / dpr) / fs, leadingDistribution: TextLeadingDistribution.even);
-    // Flutter puts the baseline at (box - (a + d)) / 2 + a; RN wants `baseline`: shift the paint, not the layout.
-    final flutterBaseline = ((box / dpr) - (a + d)) / 2 + a;
-    var shift = baseline / dpr - flutterBaseline;
-    if (!shift.isFinite) {
-      // never feed a NaN into a transform: the layer is rejected and the whole page disappears
-      debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
-      shift = 0;
-    }
-    return _leaf(shown, Snapped(child: Transform.translate(offset: Offset(0, shift), child: label(styled))));
-  }
-
-  /// One accessibility element per text, framed like the RN Text view (outside the paint shift).
-  Widget _leaf(String shown, Widget child) =>
-      Semantics(container: true, label: shown, excludeSemantics: true, child: child);
-}
-
-/// Paints its child with its origin moved to a whole device pixel. Yoga rounds every box to the pixel grid; Flutter lays
-/// out in fractional dp, and text drawn at a fractional pixel is rasterised differently from RN's. Layout and semantics
-/// bounds keep their fractional values: only the paint moves (half a pixel at most).
-class Snapped extends SingleChildRenderObjectWidget {
-  const Snapped({super.key, super.child});
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSnapped(MediaQuery.devicePixelRatioOf(context));
-  @override
-  void updateRenderObject(BuildContext context, _RenderSnapped renderObject) =>
-      renderObject.dpr = MediaQuery.devicePixelRatioOf(context);
-}
-
-class _RenderSnapped extends RenderProxyBox {
-  _RenderSnapped(this.dpr);
-  double dpr;
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    final c = child;
-    if (c == null) return;
-    // global coordinates are logical px, or device px when the root transform is included: normalise either way
-    final t = getTransformTo(null);
-    final g = MatrixUtils.transformPoint(t, Offset.zero);
-    final px = g * (dpr / t.getMaxScaleOnAxis());
-    final adj = Offset(px.dx.roundToDouble() - px.dx, px.dy.roundToDouble() - px.dy) / dpr;
-    context.paintChild(c, offset + adj);
+    final t = RNMetrics.lookup(
+      symbols ? text : 'A',
+      sizePx,
+      weight,
+      lineHeightPx,
+    );
+    return _RNTextLeaf(
+      text: text,
+      dpr: dpr,
+      sizePx: sizePx,
+      weight: weight,
+      color: color,
+      letterSpacing: letterSpacing,
+      tabular: tabular,
+      align: align,
+      maxLines: maxLines,
+      boxPx: t?[0],
+      baselinePx: t?[1],
+      fontFamilyFallback: fontFamilyFallback,
+      family: debugFontFamily,
+      style: RNStyle(
+        flex: flex,
+        shrink: shrink,
+        margin: margin,
+        alignSelf: alignSelf,
+        width: width,
+      ),
+    );
   }
 }
 
-/// A `Container` whose background, border and shadow are drawn on whole device pixels like Yoga lays boxes out: each edge
-/// is rounded in device pixels, so the size is `round(right) - round(left)`. Layout is untouched.
-class Box extends StatelessWidget {
-  const Box({super.key, this.width, this.height, this.alignment, this.padding, this.decoration, this.color, this.child});
-  final double? width, height;
-  final AlignmentGeometry? alignment;
-  final EdgeInsetsGeometry? padding;
-  final BoxDecoration? decoration;
-  final Color? color;
-  final Widget? child;
-  @override
-  Widget build(BuildContext context) {
-    final c = Container(width: width, height: height, alignment: alignment, padding: padding, child: child);
-    final d = decoration ?? (color == null ? null : BoxDecoration(color: color));
-    return d == null ? c : Deco(decoration: d, child: c);
-  }
-}
+class _RNTextLeaf extends LeafRenderObjectWidget {
+  const _RNTextLeaf({
+    required this.text,
+    required this.dpr,
+    required this.sizePx,
+    required this.weight,
+    required this.color,
+    required this.letterSpacing,
+    required this.tabular,
+    required this.align,
+    required this.maxLines,
+    required this.boxPx,
+    required this.baselinePx,
+    required this.fontFamilyFallback,
+    required this.family,
+    required this.style,
+  });
+  final String? family;
+  final String text;
+  final double dpr;
+  final int sizePx, weight;
+  final Color color;
+  final double letterSpacing;
+  final bool tabular;
+  final TextAlign? align;
+  final int? maxLines, boxPx, baselinePx;
+  final List<String>? fontFamilyFallback;
+  final RNStyle style;
 
-/// `DecoratedBox` with the same pixel rounding as [Box].
-class Deco extends SingleChildRenderObjectWidget {
-  const Deco({super.key, required this.decoration, super.child});
-  final BoxDecoration decoration;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderDeco(decoration, MediaQuery.devicePixelRatioOf(context));
+      RenderRNText()._apply(this);
   @override
-  void updateRenderObject(BuildContext context, _RenderDeco renderObject) => renderObject
-    ..decoration = decoration
-    ..dpr = MediaQuery.devicePixelRatioOf(context);
+  void updateRenderObject(BuildContext context, RenderRNText renderObject) =>
+      renderObject._apply(this);
 }
 
-class _RenderDeco extends RenderProxyBox {
-  _RenderDeco(this._decoration, this.dpr);
-  BoxDecoration _decoration;
-  double dpr;
-  BoxPainter? _painter;
+class RenderRNText extends RenderBox with RNNode {
+  String _text = '';
+  double _dpr = 1;
+  int _sizePx = 14, _weight = 400;
+  Color _color = const Color(0xFF000000);
+  double _letterSpacing = 0;
+  bool _tabular = false;
+  TextAlign? _align;
+  int? _maxLines, _boxPx, _baselinePx;
+  List<String>? _fallback;
+  String? _family;
+  RNStyle _style = const RNStyle();
+  TextPainter? _measurer, _painter;
+  final _measured = <(double?, double?), Size>{};
 
-  set decoration(BoxDecoration d) {
-    if (d == _decoration) return;
-    _decoration = d;
+  RenderRNText _apply(_RNTextLeaf w) {
+    final layoutChanged =
+        _text != w.text ||
+        _dpr != w.dpr ||
+        _sizePx != w.sizePx ||
+        _weight != w.weight ||
+        _letterSpacing != w.letterSpacing ||
+        _tabular != w.tabular ||
+        _maxLines != w.maxLines ||
+        _boxPx != w.boxPx ||
+        _align != w.align ||
+        _family != w.family ||
+        !listEquals(_fallback, w.fontFamilyFallback);
+    final paintChanged = _color != w.color || _baselinePx != w.baselinePx;
+    final styleChanged = _style != w.style;
+    _text = w.text;
+    _dpr = w.dpr;
+    _sizePx = w.sizePx;
+    _weight = w.weight;
+    _color = w.color;
+    _letterSpacing = w.letterSpacing;
+    _tabular = w.tabular;
+    _align = w.align;
+    _maxLines = w.maxLines;
+    _boxPx = w.boxPx;
+    _baselinePx = w.baselinePx;
+    _fallback = w.fontFamilyFallback;
+    _family = w.family;
+    _style = w.style;
+    if (layoutChanged || paintChanged) _dropPainters();
+    if (layoutChanged || styleChanged) {
+      _measured.clear();
+      if (attached || parent != null) markNeedsLayout();
+    } else if (paintChanged && attached) {
+      markNeedsPaint();
+    }
+    return this;
+  }
+
+  void _dropPainters() {
+    _measurer?.dispose();
     _painter?.dispose();
+    _measurer = null;
     _painter = null;
-    markNeedsPaint();
   }
 
   @override
   void dispose() {
-    _painter?.dispose();
+    _dropPainters();
     super.dispose();
   }
 
   @override
-  void paint(PaintingContext context, Offset offset) {
-    final t = getTransformTo(null);
-    final k = dpr / t.getMaxScaleOnAxis();
-    final tl = MatrixUtils.transformPoint(t, Offset.zero) * k;
-    final br = MatrixUtils.transformPoint(t, size.bottomRight(Offset.zero)) * k;
-    final l = tl.dx.roundToDouble(), tp = tl.dy.roundToDouble();
-    final r = br.dx.roundToDouble(), b = br.dy.roundToDouble();
-    _painter ??= _decoration.createBoxPainter(markNeedsPaint);
-    _painter!.paint(
-      context.canvas,
-      offset + Offset(l - tl.dx, tp - tl.dy) / dpr,
-      ImageConfiguration(size: Size((r - l) / dpr, (b - tp) / dpr)),
+  RNStyle get rnStyle => _style;
+
+  @override
+  bool get rnIsText => true;
+
+  @override
+  bool get isRepaintBoundary => false;
+
+  TextPainter _build() {
+    final fs = _sizePx / _dpr;
+    final box = _boxPx;
+    final height = box == null ? null : (box / _dpr) / fs;
+    final fw = FontWeight.values[(_weight ~/ 100) - 1];
+    return TextPainter(
+      text: TextSpan(
+        text: _text,
+        style: TextStyle(
+          color: _color,
+          fontSize: fs,
+          fontWeight: fw,
+          letterSpacing: _letterSpacing,
+          fontFeatures: _tabular
+              ? const [ui.FontFeature.tabularFigures()]
+              : null,
+          // no Material theme: no underline, no inherited family
+          decoration: TextDecoration.none,
+          fontFamily: _family,
+          fontFamilyFallback: _fallback,
+          height: height,
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textAlign: _align ?? TextAlign.start,
+      maxLines: _maxLines,
+      ellipsis: _maxLines == null ? null : '…',
+      textScaler: TextScaler.noScaling,
+      textHeightBehavior: const TextHeightBehavior(),
+      // a fixed line box, whatever fallback font a glyph comes from (RN's CustomLineHeightSpan does the same)
+      strutStyle: height == null
+          ? null
+          : StrutStyle(
+              fontSize: fs,
+              fontWeight: fw,
+              height: height,
+              leadingDistribution: TextLeadingDistribution.even,
+              forceStrutHeight: true,
+            ),
     );
-    super.paint(context, offset);
+  }
+
+  double _ceil(double v) => (v - 0.001).ceilToDouble();
+
+  @override
+  Size rnMeasure(double? w, double? h, double? availW) {
+    final key = (w, availW);
+    final hit = _measured[key];
+    if (hit != null) return hit;
+    final d = _dpr;
+    final layoutW = w != null
+        ? _ceil(w)
+        : (availW != null ? availW.floorToDouble() : double.infinity);
+    final m = _measurer ??= _build();
+    m.layout(
+      maxWidth: layoutW.isFinite ? math.max(layoutW, 0) / d : double.infinity,
+    );
+    final lines = math.max(1, m.computeLineMetrics().length);
+    var longest = 0.0;
+    for (final l in m.computeLineMetrics()) {
+      longest = math.max(longest, l.width);
+    }
+    final width = w ?? math.min(_ceil(longest * d), layoutW);
+    final box = _boxPx;
+    final height = box != null ? (lines * box).toDouble() : _ceil(m.height * d);
+    final r = Size(width, height);
+    _measured[key] = r;
+    return r;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final r = rnMeasure(
+      null,
+      null,
+      constraints.hasBoundedWidth ? constraints.maxWidth * _dpr : null,
+    );
+    return constraints.constrain(Size(r.width / _dpr, r.height / _dpr));
+  }
+
+  @override
+  void performLayout() {
+    final c = constraints;
+    final d = _dpr;
+    if (c is RNConstraints) {
+      size = Size(
+        c.roundedWidth / d,
+        (c.roundedHeight ?? rnMeasure(c.fracWidth, null, null).height) / d,
+      );
+    } else {
+      final r = rnMeasure(
+        null,
+        null,
+        c.hasBoundedWidth ? c.maxWidth * d : null,
+      );
+      size = c.constrain(
+        Size(
+          rnRound(r.width, ceil: true) / d,
+          rnRound(r.height, ceil: true) / d,
+        ),
+      );
+    }
+    final p = _painter ??= _build();
+    p.layout(minWidth: size.width, maxWidth: size.width);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final p = _painter ??= (_build()
+      ..layout(minWidth: size.width, maxWidth: size.width));
+    final bl = _baselinePx;
+    // Flutter puts the baseline of its forced line box where its font says; RN wants `baseline` px below the top
+    final shift = bl == null
+        ? 0.0
+        : bl / _dpr -
+              p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    p.paint(context.canvas, offset + Offset(0, shift.isFinite ? shift : 0));
+  }
+
+  /// One accessibility element per text, framed like the RN Text view.
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config
+      ..isSemanticBoundary = true
+      ..label = _text
+      ..textDirection = TextDirection.ltr;
   }
 }
 
 /// Tappable without feedback (RN Pressable has none unless styled). `label`: an accessible RN Pressable is exposed as
 /// one element whose label joins its child texts with ", "; do the same.
-Widget tap(Widget child, {VoidCallback? onTap, String? label, bool enabled = true}) {
-  final g = GestureDetector(behavior: HitTestBehavior.opaque, onTap: enabled ? onTap : null, child: child);
+Widget tap(
+  Widget child, {
+  VoidCallback? onTap,
+  String? label,
+  bool enabled = true,
+}) {
+  final g = GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: enabled ? onTap : null,
+    child: child,
+  );
   if (label == null) return g;
-  return Semantics(container: true, button: onTap != null && enabled, label: label, child: g);
+  return Semantics(
+    container: true,
+    button: onTap != null && enabled,
+    label: label,
+    child: g,
+  );
 }
-
-Widget semanticLabel(String label, Widget child) =>
-    Semantics(container: true, label: label, excludeSemantics: true, child: child);

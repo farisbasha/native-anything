@@ -49,10 +49,20 @@ class Store extends ChangeNotifier {
     _save();
   }
 
-  void saveHabit(Habit? existing, String name, String description, String icon, String color, List<int>? days,
-      bool remindersOn, List<(int, int)> times) {
+  void saveHabit(
+    Habit? existing,
+    String name,
+    String description,
+    String icon,
+    String color,
+    List<int>? days,
+    bool remindersOn,
+    List<(int, int)> times,
+  ) {
     final h = Habit(
-      id: existing?.id ?? DateTime.now().millisecondsSinceEpoch.toRadixString(36),
+      id:
+          existing?.id ??
+          DateTime.now().millisecondsSinceEpoch.toRadixString(36),
       name: name,
       description: description,
       icon: icon,
@@ -63,14 +73,18 @@ class Store extends ChangeNotifier {
       createdAt: existing?.createdAt ?? today,
     );
     data = Data(
-      existing == null ? [...data.habits, h] : [for (final x in data.habits) x.id == h.id ? h : x],
+      existing == null
+          ? [...data.habits, h]
+          : [for (final x in data.habits) x.id == h.id ? h : x],
       data.logs,
     );
     _save();
   }
 
   void delete(String id) {
-    data = Data([...data.habits.where((h) => h.id != id)], {...data.logs}..remove(id));
+    data = Data([
+      ...data.habits.where((h) => h.id != id),
+    ], {...data.logs}..remove(id));
     _save();
   }
 
@@ -90,7 +104,9 @@ class Store extends ChangeNotifier {
   }
 
   void _saveSettings() {
-    File('$_dir/settings.json').writeAsStringSync(jsonEncode({'theme': themePref, 'reminders': reminders}));
+    File('$_dir/settings.json').writeAsStringSync(
+      jsonEncode({'theme': themePref, 'reminders': reminders}),
+    );
     notifyListeners();
   }
 }

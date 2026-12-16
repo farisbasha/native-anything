@@ -41,7 +41,16 @@ const darkColors = Palette(
   onAccent: Color(0xFFFFFFFF),
 );
 
-const habitColors = ['#5B5BD6', '#3E9BF7', '#12A594', '#30A46C', '#F5A623', '#F76B15', '#E5484D', '#D6409F'];
+const habitColors = [
+  '#5B5BD6',
+  '#3E9BF7',
+  '#12A594',
+  '#30A46C',
+  '#F5A623',
+  '#F76B15',
+  '#E5484D',
+  '#D6409F',
+];
 const habitIcons = [
   '💧', '🏃', '🧘', '📚', '💪', '🥗', '😴', '✍️', //
   '🎸', '🧠', '🚭', '🦷', '💊', '🌱', '🚶', '☀️',
@@ -49,7 +58,12 @@ const habitIcons = [
 ];
 
 class Spacing {
-  static const one = 4.0, two = 8.0, three = 16.0, four = 24.0, five = 32.0, six = 64.0;
+  static const one = 4.0,
+      two = 8.0,
+      three = 16.0,
+      four = 24.0,
+      five = 32.0,
+      six = 64.0;
 }
 
 const cardRadius = 28.0;
@@ -57,7 +71,8 @@ const cardPadding = Spacing.three + 2;
 const alphaSoft = 0.14;
 const alphaMedium = 0.25;
 
-Color parseColor(String hex) => Color(int.parse('FF${hex.replaceFirst('#', '')}', radix: 16));
+Color parseColor(String hex) =>
+    Color(int.parse('FF${hex.replaceFirst('#', '')}', radix: 16));
 Color withAlpha(Color c, double a) => c.withValues(alpha: a);
 
 /// Motion tokens: one curve, a few durations (src/components/motion.tsx).
@@ -66,7 +81,9 @@ const ease = Cubic(0.2, 0, 0, 1);
 class PaletteScope extends InheritedWidget {
   const PaletteScope({super.key, required this.palette, required super.child});
   final Palette palette;
-  static Palette of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<PaletteScope>()?.palette ?? lightColors;
+  static Palette of(BuildContext c) =>
+      c.dependOnInheritedWidgetOfExactType<PaletteScope>()?.palette ??
+      lightColors;
   @override
   bool updateShouldNotify(PaletteScope old) => old.palette != palette;
 }
@@ -75,7 +92,13 @@ Palette pal(BuildContext c) => PaletteScope.of(c);
 
 /// Text styles of the RN `Type` table.
 class TypeStyle {
-  const TypeStyle(this.size, this.weight, {this.spacing = 0, this.upper = false, this.tnum = false});
+  const TypeStyle(
+    this.size,
+    this.weight, {
+    this.spacing = 0,
+    this.upper = false,
+    this.tnum = false,
+  });
   final double size;
   final int weight;
   final double spacing;
@@ -97,5 +120,19 @@ class Ty {
   static const note = TypeStyle(13, 500);
   static const caption = TypeStyle(12, 600);
   static const micro = TypeStyle(10, 600, tnum: true);
-  static const all = [largeTitle, title, stat, headline, heading, button, body, bodyStrong, label, overline, note, caption, micro];
+  static const all = [
+    largeTitle,
+    title,
+    stat,
+    headline,
+    heading,
+    button,
+    body,
+    bodyStrong,
+    label,
+    overline,
+    note,
+    caption,
+    micro,
+  ];
 }
