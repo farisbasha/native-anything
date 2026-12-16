@@ -9,7 +9,10 @@ IMG="system-images;android-$API;$TARGET;$ARCH"
 yes | sdkmanager --licenses >/dev/null 2>&1 || true
 timeout 600 sdkmanager "platform-tools" "emulator" "$IMG" >/dev/null || { echo "sdkmanager failed or timed out"; exit 1; }
 ls -l /dev/kvm || echo "no /dev/kvm: the runner has no hardware acceleration"
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd -n rwa -k "$IMG" -d "$PROFILE" --force
+avdmanager list avd
+emulator -list-avds
 LOG="${RUNNER_TEMP:-/tmp}/emulator.log"
 adb start-server >/dev/null 2>&1 </dev/null || true
 nohup emulator -avd rwa -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
