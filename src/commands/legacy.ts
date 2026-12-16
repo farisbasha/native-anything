@@ -120,7 +120,7 @@ async function cmdDoctor(values: Values, _rest: string[]): Promise<number> {
 
 async function cmdInventory(values: Values, rest: string[]): Promise<number> {
   const asked = path.resolve(rest[0] ?? '.');
-    const flutterDir = findFlutterProject(asked);
+  const flutterDir = findFlutterProject(asked);
   if (flutterDir) {
     inventoryFlutter(flutterDir, { out: values.out, init: values.init, json: values.json });
     return 0;
