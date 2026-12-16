@@ -89,7 +89,12 @@ env:
   FLOWS: ${{ inputs.flows }}
   MATRIX: ${{ inputs.matrix }}
   LEDGER_PACK_CONFIG: examples/streakly-swiftui/rewrite-anything.config.json
-  STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+  SOURCE_REPO: ${{ inputs.source_repo || 'https://github.com/TanturliMatteo/streakly' }}
+  SOURCE_SHA: ${{ inputs.source_sha || '06649b9d8825689981075a2c4b6c1f1d6608a83a' }}
+  BUNDLE_ID: ${{ inputs.bundle_id || 'dev.rewriteanything.gate.streakly' }}
+  APP_NAME: ${{ inputs.app_name || 'Streakly' }}
+  PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
+  INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
   RWA_DEVICE: 'RWA CI iPhone 16'
 
 jobs:
@@ -129,9 +134,9 @@ jobs:
           git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
           git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
           cd "$RUNNER_TEMP/streakly"
-          node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.rewriteanything.gate.streakly"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
-          echo "STREAKLY_DIR=$PWD" >> "$GITHUB_ENV"
-          echo "STREAKLY_DERIVED_DATA=$RUNNER_TEMP/streakly-dd" >> "$GITHUB_ENV"
+          BUNDLE_ID="$BUNDLE_ID" node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:process.env.BUNDLE_ID};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+          echo "${PFX}_DIR=$PWD" >> "$GITHUB_ENV"
+          echo "${PFX}_DERIVED_DATA=$RUNNER_TEMP/streakly-dd" >> "$GITHUB_ENV"
           echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
 
       - name: Prepare the config (appearance override, written next to the original)
