@@ -1,0 +1,93 @@
+FAIL active  coverage 85%  matched 11/13  worst: position 23.3 dp, text size 9%, colour dE 0
+     missing: text "New Todo Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=129 (check it is not clipped, hidden or split differently).
+     missing: text "Toggle All Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=131 (check it is not clipped, hidden or split differently).
+     position: "todos" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=44 x=0.
+     position: "Buy milk and eggs" is higher by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=196 x=0.
+     position: "Call the dentist to move Friday's app..." is higher by 24.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=256 x=0.
+     position: "Read two chapters" is higher by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=344 x=0.
+     position: "3 items left!" is higher by 22.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=414 x=15.
+     position: "Double-click to edit a todo" is higher by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=539 x=0.
+     position: "New Todo Input" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=130 x=0.
+     position: "Clear completed" is higher by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=414 x=262.
+     position: "All" is higher by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=441 x=98.
+     position: "Active" is higher by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=441 x=136.
+     position: "Completed" is higher by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=441 x=198.
+FAIL completed  coverage 83%  matched 10/12  worst: position 23.5 dp, text size 9%, colour dE 1
+     missing: text "New Todo Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=129 (check it is not clipped, hidden or split differently).
+     missing: text "Toggle All Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=131 (check it is not clipped, hidden or split differently).
+     position: "todos" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=44 x=0.
+     position: "Write the weekly report" is higher by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=196 x=0.
+     position: "Water the plants" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=256 x=0.
+     position: "3 items left!" is higher by 22.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=326 x=15.
+     position: "Double-click to edit a todo" is higher by 23.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=451 x=0.
+     position: "New Todo Input" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=130 x=0.
+     position: "Clear completed" is higher by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=326 x=262.
+     position: "All" is higher by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=352 x=98.
+     position: "Active" is higher by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=352 x=136.
+     position: "Completed" is higher by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=352 x=198.
+FAIL empty  coverage 75%  matched 3/4  worst: position 23.1 dp, text size 0%, colour dE 0
+     missing: text "New Todo Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=129 (check it is not clipped, hidden or split differently).
+     position: "todos" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=44 x=0.
+     position: "Double-click to edit a todo" is higher by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=261 x=0.
+     position: "New Todo Input" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=130 x=0.
+FAIL todos  coverage 87%  matched 13/15  worst: position 23.5 dp, text size 10%, colour dE 0
+     missing: text "New Todo Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=129 (check it is not clipped, hidden or split differently).
+     missing: text "Toggle All Input" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=131 (check it is not clipped, hidden or split differently).
+     position: "todos" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=44 x=0.
+     position: "Buy milk and eggs" is higher by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=196 x=0.
+     position: "Write the weekly report" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=256 x=0.
+     position: "Call the dentist to move Friday's app..." is higher by 24.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=316 x=0.
+     position: "Water the plants" is higher by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=404 x=0.
+     position: "Read two chapters" is higher by 22.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=464 x=0.
+     position: "3 items left!" is higher by 22.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=534 x=15.
+     position: "Double-click to edit a todo" is higher by 23.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=659 x=0.
+     position: "New Todo Input" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=130 x=0.
+     position: "Clear completed" is higher by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=534 x=262.
+     position: "All" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=560 x=98.
+     position: "Active" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=560 x=136.
+     position: "Completed" is higher by 23.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=560 x=198.
+4 of 4 states fail
