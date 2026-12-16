@@ -9,6 +9,7 @@ import {
   PLAYBOOK_FOR,
   playbookFor,
 } from '../../src/core/discover/playbooks.js';
+import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
 // Structure of the stack playbooks (stacks/<id>/DISCOVER.md, LEAVING.md, ARRIVING.md), per docs/rules/STYLE.md, until
 // `rwa rules lint` checks them. A contributor runs: npm run build && node --test dist/test/stacks/playbooks.test.js
@@ -92,7 +93,8 @@ describe('stack playbooks', () => {
         assert.match(fm[1], new RegExp(`^when: ${PHASES[f].replace(/\|/g, '\\|')}$`, 'm'));
         const ev = /^evidence: (\S+)$/m.exec(fm[1])?.[1];
         assert.ok(ev && fs.existsSync(path.join(repo, ev)), `front matter evidence ${ev} does not exist`);
-        assert.doesNotMatch(t, /—|native-anything|nativeany|NativeAny/i, 'style: em dash or old name');
+        assert.doesNotMatch(t, /—/, 'style: em dash');
+        assert.doesNotMatch(t, LEGACY_NAME_RE, 'style: old name');
         assert.doesNotMatch(t, /\p{Extended_Pictographic}/u, 'style: emoji');
         const rs = rules(t);
         assert.ok(rs.length >= 2, 'fewer than two rules');

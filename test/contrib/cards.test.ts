@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { loadTypes } from '../../src/core/contrib/types.js';
+import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
 // The contributor cards (harness/contrib/<type>.md) in the rule format of the harness design: one `##` per rule with
 // id, when, level, check, then Do / Don't / Why. Checked here until `rwa rules lint` covers harness/contrib.
@@ -70,6 +71,6 @@ test('cards use plain words: no hedges, em dashes, emoji or old names', () => {
     const t = read(c.file);
     assert.doesNotMatch(t, /\btry to\b|where possible|\bgenerally\b/i, c.file);
     assert.doesNotMatch(t, /—|\p{Extended_Pictographic}/u, c.file);
-    assert.doesNotMatch(t, /native-?any|nativeany|na-out/i, c.file);
+    assert.doesNotMatch(t, LEGACY_NAME_RE, c.file);
   }
 });
