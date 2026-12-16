@@ -10,7 +10,7 @@ Measured on Vue 3.5 and React 19.1 with Vite, same headless Chrome on both sides
 
 | id | Vue | React | Why |
 |---|---|---|---|
-| styles.01 | Global stylesheet linked from `index.html` (`/main.css`) | The same file, the same link | Copy it byte for byte first. The Conduit port reproduces the original pixel for pixel with the original CSS, so the CSS is not where parity is lost. |
+| styles.01 | Global stylesheet linked from `index.html` (`/main.css`) | The same file, the same link | Copy it byte for byte first. The Conduit port reproduces the original pixel for pixel with the original CSS, so the CSS is not where a difference comes from. |
 | styles.02 | `<style scoped>` | CSS modules: `Foo.module.css`, `import styles from './Foo.module.css'`, `className={styles.row}` | Both limit a rule to one component. Vue adds a `data-v-xxxx` attribute and the rule only hits elements in that SFC's own template, not child components' roots. A CSS module hashes the class name. Convert kebab-case class names to camelCase (`.align-left` to `styles.alignLeft`). |
 | styles.03 | Scoped rule on an element that also has global classes | Keep both: `className={`row ${styles.row}`}` | The sample's `Article.vue` adds `margin-right: 0` to `.row`. |
 | styles.04 | `:deep(.child)` | `:global(.child)` inside the module, or a prop that passes a class down | Reach into child elements deliberately. |

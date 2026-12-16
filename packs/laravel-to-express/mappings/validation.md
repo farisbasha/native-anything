@@ -15,7 +15,7 @@ constraints. The sample port wrote a small validator for this (about 200 lines).
 | validation.01 | `validationData()` returns `Arr::wrap($this->input('user'))` | Validate the wrapped object, then read from it | A missing or scalar `user` is an empty or one-element input, not a 400. |
 | validation.02 | `prepareForValidation()` (slug from title) | Derive the field before validating, drop it when the source is not a string | The rule `required_with:title` depends on it. |
 | validation.03 | `required`, `sometimes`, `nullable` | Implement their exact order: absent keys skip rules unless implicit, `sometimes` skips absent keys, `nullable` skips `null` | `null` on a non-nullable `string` is the error "must be a string". |
-| validation.04 | Several failing rules on one field | Collect every message, but stop after a failed implicit rule | Laravel's `shouldStopValidating`: `required` failing hides the other messages for that field. Found by the parity run. |
+| validation.04 | Several failing rules on one field | Collect every message, but stop after a failed implicit rule | Laravel's `shouldStopValidating`: `required` failing hides the other messages for that field. Found by the proof run. |
 | validation.05 | 422 body | `{"message": "<first> (and N more errors)", "errors": {field: [...]}}` | Singular "error" when N is 1. |
 | validation.06 | Attribute names in messages | `tagList.0` is printed `tag list.0` | Laravel snake-cases the key and replaces `_` with a space. |
 | validation.07 | `Rule::unique('users','email')->ignore($id)` | One query per value, excluding the current row on update | Compare case and collation rules of the old database, see `migrations.md`. |

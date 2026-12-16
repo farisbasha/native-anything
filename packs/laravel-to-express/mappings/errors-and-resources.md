@@ -16,7 +16,7 @@ evidence: examples/api-laravel-express/express/src/app.ts
 | errors.06 | Any other exception, debug off | 500 `{"message": "Server Error"}` | Never print the stack. |
 | errors.07 | `JsonResource` + `$wrap` | A function per resource returning the object; wrap key in the caller | `$wrap = 'article'` means `{"article": {...}}`. |
 | errors.08 | `$this->when($user !== null, ...)` | Add the key only when the caller is signed in | The key is absent, not `false`. |
-| errors.09 | `ResourceCollection::with()` | Add the extra top-level key (`articlesCount` is the size of the page, not the total) | Port the bug as it is; change it after parity. |
+| errors.09 | `ResourceCollection::with()` | Add the extra top-level key (`articlesCount` is the size of the page, not the total) | Port the bug as it is; change it after the port passes. |
 | errors.10 | `Carbon` in `toArray` | A formatter used by every resource | One place to match the format. |
 | errors.11 | Pretty-printed JSON in error bodies | Compact JSON | The comparator parses JSON; whitespace is not behaviour. |
 
