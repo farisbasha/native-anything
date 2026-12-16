@@ -52,7 +52,7 @@ export const adonisjs: Detector = {
     edit(dir, 'packs/express-to-fastify/mappings/concepts.md', (t) =>
       t.replace(
         /(\| `res\.status\(201\)\.json\(x\)` \|[^\n]*\n)/,
-        '$1| `res.sendStatus(204)` | `reply.code(204).send()` | `sendStatus` also writes the status text as the body for codes that allow one ([Express API](https://expressjs.com/en/5x/api.html#res.sendStatus)); for 204 there is no body, so `reply.code(204).send()` matches. |\n',
+        '$1| handlers.08 | `res.sendStatus(204)` | `reply.code(204).send()` | `sendStatus` also writes the status text as the body for codes that allow one ([Express API](https://expressjs.com/en/5x/api.html#res.sendStatus)); for 204 there is no body, so `reply.code(204).send()` matches. |\n',
       ),
     );
     fragment(dir, 'express-to-fastify-send-status', 'express-to-fastify: mapping for `res.sendStatus(code)`.');
