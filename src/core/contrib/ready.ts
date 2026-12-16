@@ -71,6 +71,8 @@ export interface PrReadyOptions {
   fetch?: boolean;
   /** Replace the behind-main count (tests): commits of `base` that the branch does not have. */
   behind?: (root: string, base: string) => number | undefined;
+  /** Replace the remote lookup (tests): the URLs of `origin` and `upstream`, undefined when a remote does not exist. */
+  remotes?: (root: string) => { origin?: string; upstream?: string };
   /** Replace the brand poster check (tests). */
   brandCheck?: (root: string) => BrandCheck;
   types?: ContribTypes;
@@ -86,9 +88,12 @@ const git = (root: string, args: string[]): string | undefined => {
   return r.status === 0 ? r.stdout : undefined;
 };
 
-/** The default base: origin/main, else main. */
+/** The project repository (a fork's `origin` is something else). */
+export const UPSTREAM_URL = 'https://github.com/farisbasha/rewrite-anything';
+
+/** The default base: upstream/main (a fork clone adds it; its own origin/main is only as new as the last sync), origin/main, else main. */
 export function defaultBase(root: string): string {
-  for (const ref of ['origin/main', 'main'])
+  for (const ref of ['upstream/main', 'origin/main', 'main'])
     if (git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== undefined) return ref;
   return 'HEAD';
 }
@@ -113,11 +118,24 @@ export function commitsBehind(root: string, base: string): number | undefined {
   return out === undefined ? undefined : Number(out.trim());
 }
 
-/** Best effort: bring `origin/<branch>` up to date so "behind" is true. Offline or slow: ignore. */
+/** The remote part of a base ref (`upstream/main` -> `upstream`), when it is one of the two remotes a contributor has. */
+export function baseRemote(base: string): string | undefined {
+  return /^(origin|upstream)\//.exec(base)?.[1];
+}
+
+/** Best effort: bring `<remote>/<branch>` up to date so "behind" is true. Offline or slow: ignore. */
 function fetchBase(root: string, base: string): void {
-  const m = /^origin\/(.+)$/.exec(base);
-  if (m)
-    spawnSync('git', ['fetch', '--quiet', 'origin', m[1]], { cwd: root, timeout: 15000, stdio: 'ignore' });
+  const m = /^(origin|upstream)\/(.+)$/.exec(base);
+  if (m) spawnSync('git', ['fetch', '--quiet', m[1], m[2]], { cwd: root, timeout: 15000, stdio: 'ignore' });
+}
+
+function remoteUrl(root: string, name: string): string | undefined {
+  return git(root, ['remote', 'get-url', name])?.trim() || undefined;
+}
+
+/** Whether a remote URL is the project repository (https or ssh, with or without .git). */
+export function isProjectRemote(url: string | undefined): boolean {
+  return !!url && /github\.com[:/]farisbasha\/rewrite-anything(?:\.git)?\/?$/i.test(url.trim());
 }
 
 /** The paths whose change re-runs the brand check in CI (.github/workflows/brand.yml, pull_request.paths). */
@@ -241,6 +259,23 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
   const branch: ReadyLine[] = [];
   if (o.fetch) fetchBase(root, base);
   const behind = (o.behind ?? commitsBehind)(root, base);
+  // A fork's `origin` is the contributor's copy: its main only moves when they sync it, so "behind origin/main" can say
+  // nothing while the project has moved on (and CI checks the change merged with the project's main).
+  const remotes = (
+    o.remotes ?? ((r: string) => ({ origin: remoteUrl(r, 'origin'), upstream: remoteUrl(r, 'upstream') }))
+  )(root);
+  if (
+    baseRemote(base) === 'origin' &&
+    remotes.origin &&
+    !isProjectRemote(remotes.origin) &&
+    !isProjectRemote(remotes.upstream)
+  )
+    branch.push({
+      ok: false,
+      blocking: false,
+      label: `origin is not ${UPSTREAM_URL} (a fork?): ${base} is only as new as your last sync`,
+      fix: `git remote add upstream ${UPSTREAM_URL} && git fetch upstream && git rebase upstream/main   then rwa pr ready --base upstream/main`,
+    });
   if (behind !== undefined)
     branch.push(
       behind > 0
@@ -248,7 +283,7 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
             ok: false,
             blocking: false,
             label: `your branch is ${behind} commit(s) behind ${base}`,
-            fix: `git fetch origin && git rebase ${base}   then run rwa pr ready again (CI checks your change merged with main)`,
+            fix: `git fetch ${baseRemote(base) ?? 'origin'} && git rebase ${base}   then run rwa pr ready again (CI checks your change merged with main)`,
           }
         : { ok: true, blocking: false, label: `your branch has everything on ${base}` },
     );

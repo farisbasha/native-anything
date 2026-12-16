@@ -37,7 +37,10 @@ export function checkPull(pull, headSha, headRepo) {
   if (pull.state !== 'open') return 'the pull request is not open';
   if (!/^[0-9a-f]{40}$/.test(headSha ?? '')) return 'the run has no head commit';
   if (pull.head?.sha !== headSha) return 'the pull request head is not the commit this run was recorded for (newer commits?)';
-  if (!headRepo || pull.head?.repo?.full_name !== headRepo) return 'the pull request head repository does not match the run';
+  // A fork pull request: the head repository is the contributor's fork (null when it was deleted), never this repository.
+  // GitHub names are case-insensitive, so compare them that way.
+  if (!headRepo || pull.head?.repo?.full_name?.toLowerCase() !== headRepo.toLowerCase())
+    return 'the pull request head repository does not match the run';
   if (!/^[0-9a-f]{40}$/.test(pull.base?.sha ?? '')) return 'the pull request has no base commit';
   return '';
 }

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { contribOutputs } from '../../src/agents/contrib.js';
 import { buildOutputs } from '../../src/agents/sync.js';
 import { COMMANDS } from '../../src/commands/index.js';
-import { proofNumbers, prReadiness } from '../../src/core/contrib/ready.js';
+import { defaultBase, isProjectRemote, proofNumbers, prReadiness } from '../../src/core/contrib/ready.js';
 import { classify, loadTypes, matchGlobs, validateTypes } from '../../src/core/contrib/types.js';
 import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
@@ -26,6 +26,7 @@ const ready = (files: string[], extra: Partial<Parameters<typeof prReadiness>[0]
     stale: () => [],
     exec: ok,
     behind: () => 0,
+    remotes: () => ({ origin: 'https://github.com/farisbasha/rewrite-anything.git' }),
     brandCheck: () => ({ state: 'pass' }),
     ...extra,
   });
@@ -218,4 +219,50 @@ test('the poster check runs when a poster input changes, and a stale poster bloc
   });
   assert.equal(nodeps.ready, true);
   assert.ok(nodeps.branch.some((l) => /brand\/node_modules is missing/.test(l.label) && !l.blocking));
+});
+
+test('a fork clone: origin is the contributor copy, so the report says to add upstream and use it as the base', () => {
+  const r = ready(['docs/agents.md'], {
+    remotes: () => ({ origin: 'git@github.com:someone/rewrite-anything.git' }),
+  });
+  const line = r.branch.find((l) => /a fork\?/.test(l.label));
+  assert.ok(line);
+  assert.equal(line.blocking, false);
+  assert.match(line.fix ?? '', /git remote add upstream https:\/\/github\.com\/farisbasha\/rewrite-anything/);
+  assert.equal(r.ready, true, 'the fork hint never blocks');
+  // with an upstream remote, or when origin is the project itself, there is nothing to say
+  const withUp = ready(['docs/agents.md'], {
+    remotes: () => ({
+      origin: 'https://github.com/someone/rewrite-anything',
+      upstream: 'git@github.com:farisbasha/rewrite-anything.git',
+    }),
+  });
+  assert.ok(!withUp.branch.some((l) => /a fork\?/.test(l.label)));
+  assert.ok(
+    !ready(['docs/agents.md'], { base: 'upstream/main' }).branch.some((l) => /a fork\?/.test(l.label)),
+  );
+});
+
+test('a branch behind upstream/main is told to fetch upstream; the default base prefers upstream/main', () => {
+  const r = ready(['docs/agents.md'], { base: 'upstream/main', behind: () => 2 });
+  assert.match(
+    r.branch.find((l) => /behind/.test(l.label))?.fix ?? '',
+    /git fetch upstream && git rebase upstream\/main/,
+  );
+  assert.equal(isProjectRemote('https://github.com/Someone/rewrite-anything'), false);
+  assert.equal(isProjectRemote('https://github.com/farisbasha/rewrite-anything/'), true);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-fork-'));
+  try {
+    const sh = (...a: string[]) => spawnSync('git', a, { cwd: tmp, encoding: 'utf8' });
+    sh('init', '-q', '-b', 'main');
+    sh('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'one');
+    assert.equal(defaultBase(tmp), 'main');
+    sh('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    assert.equal(defaultBase(tmp), 'origin/main');
+    sh('update-ref', 'refs/remotes/upstream/main', 'HEAD');
+    assert.equal(defaultBase(tmp), 'upstream/main');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
