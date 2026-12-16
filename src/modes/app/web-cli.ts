@@ -30,9 +30,9 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
       [--max-diff-px <n> --justification "<why>"]   explicit budget; looser than the measured floor needs the justification
       [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
       [--tolerant]                                  default thresholds only, no budget (the native replica rule)
-  rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--text-box layout|ink] [--out <file>] [--json]
+  rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--text-box lines|ink] [--out <file>] [--json]
                                           structural match of each state (<name>.tree.json + <name>.png in both folders).
-                                          Text frames: layout boxes when both trees declare them (web driver, in-app React
+                                          Text frames: measured line boxes when both trees declare them (web driver, in-app React
                                           Native tree), else the drawn ink read from the screenshots; --text-box forces one.
 Exit code 0 = every state passes, 1 = at least one state fails.
 
@@ -159,11 +159,11 @@ function readTree(dir: string, name: string): ElementTree {
   return JSON.parse(fs.readFileSync(path.join(dir, `${name}.tree.json`), 'utf8')) as ElementTree;
 }
 
-/** Applies the screenshot measurements the pair needs: drawn ink for text unless both sides give layout boxes (`textBoxMode`). */
+/** Applies the screenshot measurements the pair needs: drawn ink for text unless both sides give measured line boxes (`textBoxMode`). */
 function measureState(dir: string, name: string, tree: ElementTree, mode: TextBoxMode): ElementTree {
   const png = path.join(dir, `${name}.png`);
   if (!fs.existsSync(png)) return tree;
-  return mode === 'layout'
+  return mode === 'lines'
     ? sampleStyles(tree, png, tree.viewport.scale, { keepDeclaredText: true })
     : sampleStyles(inkRects(tree, png), png);
 }
@@ -205,8 +205,8 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     return 1;
   }
   const override = flags['text-box'] as TextBoxMode | undefined;
-  if (override && override !== 'layout' && override !== 'ink') {
-    console.error('--text-box takes layout or ink');
+  if (override && override !== 'lines' && override !== 'ink') {
+    console.error('--text-box takes lines or ink');
     return 1;
   }
   const noise = [];
@@ -218,7 +218,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     }
     for (const n of stateNames(a).filter((x) => fs.existsSync(path.join(b, `${x}.tree.json`)))) {
       const p = loadPair(a, b, n, override);
-      noise.push(measureNoise(p.a, p.b, { ignoreText: flags.ignore }));
+      noise.push(measureNoise(p.a, p.b, { ignoreText: flags.ignore, textBox: p.mode }));
     }
   }
   const tolerances = noise.length ? deriveTolerances(noise) : DEFAULT_TOLERANCES;
@@ -227,7 +227,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
   for (const n of names) {
     const p = loadPair(refDir, candDir, n, override);
     modes[n] = p.mode;
-    results[n] = compareTrees(p.a, p.b, { ignoreText: flags.ignore, tolerances });
+    results[n] = compareTrees(p.a, p.b, { ignoreText: flags.ignore, tolerances, textBox: p.mode });
   }
   const failed = Object.values(results).filter((r) => r.verdict === 'fail').length;
   const report = {

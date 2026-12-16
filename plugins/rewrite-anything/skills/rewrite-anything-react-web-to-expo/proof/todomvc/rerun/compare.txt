@@ -1,0 +1,13 @@
+# text frames: measured line boxes (both trees declare them); noise: web twice, android twice
+PASS active  [text frames: lines]  coverage 100%  matched 11/11  worst: position 1.1 dp, text size 3%, colour dE 0
+PASS completed  [text frames: lines]  coverage 100%  matched 10/10  worst: position 1.1 dp, text size 2%, colour dE 0
+PASS empty  [text frames: lines]  coverage 100%  matched 3/3  worst: position 0.4 dp, text size 2%, colour dE 0
+PASS todos  [text frames: lines]  coverage 100%  matched 13/13  worst: position 1.2 dp, text size 3%, colour dE 0
+all 4 states pass
+
+# same captures forced to drawn ink on the screenshots (--text-box ink)
+PASS active  [text frames: ink]  coverage 100%  matched 11/11  worst: position 0.8 dp, text size 10%, colour dE 0
+PASS completed  [text frames: ink]  coverage 100%  matched 10/10  worst: position 0.5 dp, text size 9%, colour dE 1
+PASS empty  [text frames: ink]  coverage 100%  matched 3/3  worst: position 0.7 dp, text size 4%, colour dE 0
+PASS todos  [text frames: ink]  coverage 100%  matched 13/13  worst: position 0.6 dp, text size 12%, colour dE 0
+all 4 states pass

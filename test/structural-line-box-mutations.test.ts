@@ -9,9 +9,9 @@ import { textBoxMode } from '../src/modes/app/structural/sample.js';
 import type { ElementTree, TreeItem } from '../src/modes/app/structural/types.js';
 
 /**
- * The recorded fourth-sample captures after the port fix and the layout-box measurement (Chrome 158 against the SM-A226B,
- * in-app tree source; proof/todomvc/rerun): the faithful port passes in layout mode, the noise runs are clean, and ten planted
- * defects are caught offline on the recorded phone trees (no phone, no screenshot: layout mode reads none).
+ * The recorded fourth-sample captures after the port fix and the line-box measurement (Chrome 158 against the SM-A226B,
+ * in-app tree source; proof/todomvc/rerun): the faithful port passes in line-box mode, the noise runs are clean, and ten planted
+ * defects are caught offline on the recorded phone trees (no phone, no screenshot: line-box mode reads none).
  */
 const dir = path.resolve(import.meta.dirname, '../../packs/react-web-to-expo/proof/todomvc/rerun');
 const load = (side: string, state: string): ElementTree =>
@@ -19,18 +19,23 @@ const load = (side: string, state: string): ElementTree =>
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const STATES = ['empty', 'todos', 'active', 'completed'];
 const kinds = (fs: Finding[]) => [...new Set(fs.map((f) => f.kind))].sort();
+/** Moves or resizes a text: its element box and its line box together, as a real layout change does. */
+const moveText = (i: TreeItem, dy: number) => {
+  i.rect.y += dy;
+  if (i.textRect) i.textRect.y += dy;
+};
 const idx = (t: ElementTree, text: string) => {
   const i = t.items.findIndex((x) => x.text === text || x.name === text);
   assert.ok(i >= 0, `item ${text}`);
   return i;
 };
 
-describe('layout-box check on the recorded todomvc captures', () => {
+describe('line-box check on the recorded todomvc captures', () => {
   for (const s of STATES)
-    it(`${s}: faithful port passes with no findings, layout mode`, () => {
+    it(`${s}: faithful port passes with no findings, line-box mode`, () => {
       const ref = load('web-a', s);
       const cand = load('and-a', s);
-      assert.equal(textBoxMode(ref, cand), 'layout');
+      assert.equal(textBoxMode(ref, cand), 'lines');
       const r = compareTrees(ref, cand);
       assert.equal(r.verdict, 'pass', JSON.stringify(r.findings));
       assert.equal(r.findings.length, 0);
@@ -107,14 +112,16 @@ describe('layout-box check on the recorded todomvc captures', () => {
       apply: (c) => {
         const a = c.items[idx(c, 'Buy milk and eggs')];
         const b = c.items[idx(c, 'Water the plants')];
-        [a.rect.y, b.rect.y] = [b.rect.y, a.rect.y];
+        const dy = b.rect.y - a.rect.y;
+        moveText(a, dy);
+        moveText(b, -dy);
       },
     },
     {
       name: 'shifted block',
       expect: ['position'],
       apply: (c) => {
-        for (const t of ['Buy milk and eggs', 'Write the weekly report']) c.items[idx(c, t)].rect.y += 40;
+        for (const t of ['Buy milk and eggs', 'Write the weekly report']) moveText(c.items[idx(c, t)], 40);
       },
     },
     {
@@ -123,6 +130,10 @@ describe('layout-box check on the recorded todomvc captures', () => {
       apply: (c) => {
         const i = c.items[idx(c, 'Read two chapters')];
         i.rect.h *= 1.35;
+        if (i.textRect) {
+          i.textRect.h *= 1.35;
+          i.textRect.w *= 1.35;
+        }
         if (i.style) i.style.fontSize = 33;
       },
     },

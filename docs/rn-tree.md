@@ -11,7 +11,7 @@ your own port instead and reports, for every Text, control, image and text input
 nested spans and their styles, `accessibilityRole` (link and button stay different), the accessible name, `testID`, colours.
 
 `rwa` turns the dump into the same neutral element tree as every other source, with
-`capabilities: { spans: true, roleGroups: [], headings: true, textStyle: true, boxes: false, textBox: 'layout' }` (text frames are layout boxes; a view that only carries an `accessibilityLabel` is listed as a `label` node). The comparator then
+`capabilities: { spans: true, roleGroups: [], headings: true, textStyle: true, boxes: false, textBox: 'lines' }` (each text carries `textRect`, its laid-out line boxes, see below; a view that only carries an `accessibilityLabel` is listed as a `label` node). The comparator then
 compares span styles (`span` finding), no longer folds a link into a button, and does not need the pixel-ink workaround for
 font sizes. `uiautomator` stays as the fallback: when the app does not answer, the capture keeps the `uiautomator` tree and
 says so (`source: android-uiautomator`).
@@ -32,6 +32,16 @@ says so (`source: android-uiautomator`).
    call `collector.request()` per state, convert with `rnTreeToTree(dump, { scale, screen, statusBarDp, navBarDp, origin })`.
    `calibrateOrigin(dump, uiautomatorTree)` finds where the dump's (0, 0) sits on the screen from texts both sources show.
    A worked script: `packs/react-web-to-expo/examples/habit-tracker-expo/gate/capture-android.mjs` (`RWA_TREE=1`).
+
+## Line boxes (`textRect`)
+
+A Text host frame is its layout box: padding included, stretched to its container. What the user sees is the text lines, so the
+module wraps `react-native`'s `Text` (`installTextLayoutPatch`, called by `RwaTreeRoot` before the app renders) to receive
+`onTextLayout` for every Text, keeps the last lines on the callback and reads them in the dump: `textRect` = frame + border + padding +
+the union of the lines. The app's own `onTextLayout` still runs. If this React Native does not let the export be replaced, the dump
+has no `textRect`s, the adapter does not declare `textBox: 'lines'`, and the comparison falls back to ink on the screenshot. Texts rendered
+through a component that imports `Text` from a deep path (`react-native/Libraries/Text/Text`) are not measured either; the adapter then
+declares nothing, never a half-measured tree.
 
 ## Never shipped
 

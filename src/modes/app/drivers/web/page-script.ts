@@ -140,6 +140,46 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     for (const k of folded) foldedBy.set(k, parentId);
     return spans.map((x) => Object.assign({}, x, { text: x.text }));
   };
+  // Where the text itself is: the line boxes of the element's own text (direct text nodes and the text of inline children,
+  // the same runs inlineSpans folds), not the element's box. A label that wraps an input, a paragraph with padding or a
+  // stretched block all report the lines only. Each client rect (the font's content area) is widened to the CSS line height,
+  // centred, so it is the same thing a native text engine reports as a line box.
+  const TEXT_SKIP = { IMG: 1, SVG: 1, CANVAS: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, SCRIPT: 1, STYLE: 1 };
+  const runNodes = (root) => {
+    const out = [];
+    const rec = (e) => {
+      for (const k of e.childNodes) {
+        if (k.nodeType === 3) { if (k.textContent.trim()) out.push(k); }
+        else if (k.nodeType === 1) {
+          const tag = k.tagName.toUpperCase();
+          if (TEXT_SKIP[tag] || k.getAttribute('aria-hidden') === 'true') continue;
+          const kc = getComputedStyle(k);
+          if (kc.display !== 'inline' || kc.visibility === 'hidden') continue;
+          rec(k);
+        }
+      }
+    };
+    rec(root);
+    return out;
+  };
+  const textBoxOf = (el) => {
+    const range = document.createRange();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const node of runNodes(el)) {
+      const pc = getComputedStyle(node.parentElement);
+      const lhRaw = parseFloat(pc.lineHeight);
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width <= 0 || r.height <= 0) continue;
+        const lh = lhRaw > 0 ? lhRaw : r.height;
+        const cy = r.top + r.height / 2;
+        x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right);
+        y0 = Math.min(y0, cy - lh / 2); y1 = Math.max(y1, cy + lh / 2);
+      }
+    }
+    if (!(x1 > x0 && y1 > y0)) return null;
+    return { x: x0 + sx, y: y0 + sy, w: x1 - x0, h: y1 - y0 };
+  };
   let n = 0;
   const walk = (el, depth, hiddenAbove, vhAbove) => {
     const cs = getComputedStyle(el);
@@ -183,6 +223,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         }
         if (hidden) entry.hidden = true;
         if (vh || hk) entry.visuallyHidden = true;
+        if (entry.text && !entry.interactive && entry.role !== 'textbox' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          entry.textRect = textBoxOf(el) || entry.rect;
+        }
         items.push(entry);
       }
     }

@@ -60,14 +60,15 @@ text, shifted block, smaller control) catches every planted defect in every stat
 
 ### How text frames are measured (since the fourth sample)
 
-The neutral tree declares what a text `rect` is (`capabilities.textBox`). The web driver and the in-app React Native tree
-(`rwa-rn-tree`) both report the layout box of the element that carries the text, padding included, as authored; they declare
-`layout`. When **both** sides declare it, `rwa web compare` compares those boxes as they are and keeps the declared colours (CSS
-colour, React Native style); the screenshot is then only read for painted boxes and controls. When one side cannot say it
-(`uiautomator`: pixel-rounded frames, Text stretched to its container), both sides are measured as drawn ink on the screenshot, as
-before. `--text-box layout|ink` forces one; the report names the mode per state. Why: in the fourth sample the in-app frames were
-compared with ink measured on a screenshot, which reads other pixels inside a padded row (the checkbox circle) and failed 4 of 4
-states on `size` although the layout boxes agree to 0.3 dp.
+The neutral tree can say where a text is (`textRect`, declared by `capabilities.textBox: 'lines'`): the bounding box of its laid-out
+line boxes, measured by each side's own text engine. The web driver takes the client rects of the element's own text (and the text of its
+inline children), widened to the CSS line height; the in-app React Native tree (`rwa-rn-tree`) takes the lines React Native reports through
+`onTextLayout` (a gate-only wrapper around `Text`, see docs/rn-tree.md) plus the padding and border of the Text. Padding, a container
+that stretches a Text to full width, or an input inside a `<label>` therefore do not count: a padded row is 384 x 59 in both
+layout trees but its text is 196 x 29 starting at x=60. When **both** sides declare `lines`, `rwa web compare` compares those boxes and
+keeps the declared colours (CSS colour, React Native style); the screenshot is then only read for painted boxes and controls. When one side
+cannot say it (`uiautomator`: pixel-rounded frames, Text stretched to its container), both sides are measured as drawn ink on the screenshot,
+as before. `--text-box lines|ink` forces one; the report names the mode per state.
 
 Text the page draws for screen readers only (`sr-only`, clipped, 1 px, `font-size: 0`, off screen) is marked `visuallyHidden` by the
 web driver. It is not visible text: the comparator leaves it out of texts and controls and requires its text to exist as an accessible

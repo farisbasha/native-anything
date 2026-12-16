@@ -8,6 +8,7 @@ import {
   type DumpNode,
   dumpFromFiber,
   flattenStyle,
+  textRectOf,
   toHex,
   walkHostTree,
 } from '../packs/react-web-to-expo/snippets/rwa-rn-tree.js';
@@ -167,6 +168,41 @@ describe('walkHostTree', () => {
     assert.equal(dump.schema, 'rwa.rn-tree.v0');
     assert.equal(dump.nodes.length, 1);
     assert.deepEqual(dump.root, fr(0, 0, 384, 700));
+  });
+});
+
+describe('text line boxes (onTextLayout)', () => {
+  it('textRectOf: lines are relative to the content box (padding and border added), box is their union', () => {
+    const r = textRectOf(
+      fr(0, 100, 384, 59),
+      { paddingTop: 15, paddingBottom: 15, paddingLeft: 60, paddingRight: 15 },
+      [{ x: 0, y: 0, width: 246.2, height: 28.8 }],
+    );
+    assert.deepEqual(r, { x: 60, y: 115, w: 246.2, h: 28.8 });
+    const two = textRectOf(fr(10, 10, 300, 80), { padding: 8, borderWidth: 1 }, [
+      { x: 0, y: 0, width: 200, height: 24 },
+      { x: 40, y: 24, width: 120, height: 24 },
+    ]);
+    assert.deepEqual(two, { x: 19, y: 19, w: 200, h: 48 });
+    assert.equal(textRectOf(fr(0, 0, 10, 10), {}, []), undefined);
+    assert.equal(textRectOf(fr(0, 0, 10, 10), {}, undefined), undefined);
+  });
+
+  it('the walker reads the lines the patched Text stored on its onTextLayout callback', async () => {
+    const cb = Object.assign(() => {}, { __rwaLines: [{ x: 0, y: 0, width: 90, height: 20 }] });
+    const tree = host(
+      'RCTView',
+      {},
+      host(
+        'RCTText',
+        { __frame: fr(16, 40, 352, 24), onTextLayout: cb, style: { paddingLeft: 4 } },
+        raw('Hello'),
+      ),
+      host('RCTText', { __frame: fr(16, 80, 352, 24) }, raw('No lines yet')),
+    );
+    const nodes = await walkHostTree(tree as never, env as never);
+    assert.deepEqual(nodes[0].textRect, { x: 20, y: 40, w: 90, h: 20 });
+    assert.equal(nodes[1].textRect, undefined);
   });
 });
 

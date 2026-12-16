@@ -99,7 +99,13 @@
         "radius": 0,
         "source": "css"
       },
-      "kind": "h1"
+      "kind": "h1",
+      "textRect": {
+        "x": 94.140625,
+        "y": 43.29375,
+        "w": 195.703125,
+        "h": 19.599999999999994
+      }
     },
     {
       "role": "textbox",
@@ -146,7 +152,13 @@
         "source": "css"
       },
       "kind": "label",
-      "visuallyHidden": true
+      "visuallyHidden": true,
+      "textRect": {
+        "x": 383,
+        "y": 128.2,
+        "w": 97.03125,
+        "h": 19.600000000000023
+      }
     },
     {
       "role": "landmark",
@@ -193,7 +205,13 @@
         "source": "css"
       },
       "kind": "label",
-      "visuallyHidden": true
+      "visuallyHidden": true,
+      "textRect": {
+        "x": 0,
+        "y": 131,
+        "w": 45,
+        "h": 65
+      }
     },
     {
       "role": "list",
@@ -262,7 +280,13 @@
         "radius": 0,
         "source": "css"
       },
-      "kind": "p"
+      "kind": "p",
+      "textRect": {
+        "x": 60,
+        "y": 210.1,
+        "w": 196.109375,
+        "h": 28.80000000000001
+      }
     },
     {
       "role": "listitem",
@@ -308,7 +332,13 @@
         "radius": 0,
         "source": "css"
       },
-      "kind": "p"
+      "kind": "p",
+      "textRect": {
+        "x": 60,
+        "y": 269.896875,
+        "w": 250.796875,
+        "h": 57.596874999999955
+      }
     },
     {
       "role": "listitem",
@@ -354,7 +384,13 @@
         "radius": 0,
         "source": "css"
       },
-      "kind": "p"
+      "kind": "p",
+      "textRect": {
+        "x": 60,
+        "y": 358.490625,
+        "w": 200.109375,
+        "h": 28.799999999999955
+      }
     },
     {
       "role": "landmark",
@@ -400,7 +436,13 @@
         "radius": 0,
         "source": "css"
       },
-      "kind": "span"
+      "kind": "span",
+      "textRect": {
+        "x": 15,
+        "y": 413.8875,
+        "w": 76.703125,
+        "h": 19.600000000000023
+      }
     },
     {
       "role": "list",
@@ -630,11 +672,17 @@
         "radius": 0,
         "source": "css"
       },
-      "kind": "p"
+      "kind": "p",
+      "textRect": {
+        "x": 128.703125,
+        "y": 538.6875,
+        "w": 126.578125,
+        "h": 11
+      }
     }
   ],
   "capabilities": {
-    "textBox": "layout"
+    "textBox": "lines"
   },
   "meta": {
     "doc": {

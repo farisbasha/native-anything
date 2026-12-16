@@ -1029,7 +1029,7 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 ## What the check can and cannot see
 
 - It reads text, controls (name, role), reading order, frames, and text and background colours.
-  Text frames are layout boxes when both sides can say them (web driver, in-app React Native tree) and the
+  Text frames are the laid-out line boxes when both sides can say them (web driver, in-app React Native tree) and the
   declared colours are used; with `uiautomator` they are the drawn ink read from the screenshots.
 - Text that no user can see (`sr-only`) is not compared as text: it must exist as an `accessibilityLabel`.
 - The Android tree comes from `uiautomator`: it cannot see painted boxes, font sizes or headings.

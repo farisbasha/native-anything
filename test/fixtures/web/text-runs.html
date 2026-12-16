@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>text runs fixture</title>
+<style>
+  body { margin: 0; font: 16px/24px sans-serif; }
+  .pad { padding: 15px 15px 15px 60px; margin: 0; background: #eee; }
+  label { display: grid; gap: 4px; padding: 0 16px; font-size: 14px; line-height: 20px; }
+  input { padding: 7px 9px; border: 1px solid #888; font: inherit; }
+  .center { text-align: center; }
+  h1 { font-size: 32px; margin: 8px 16px; }
+</style>
+</head>
+<body>
+  <h1>Big title</h1>
+  <p class="pad" id="padded">A padded paragraph with a <strong>bold run</strong> inside it</p>
+  <label>Name <input id="n" placeholder="type"></label>
+  <p class="center" id="c">Centred</p>
+</body>
+</html>

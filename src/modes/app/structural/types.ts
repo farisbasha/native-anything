@@ -61,6 +61,8 @@ export interface TreeItem {
   rect: Rect;
   /** Bounding box of the drawn ink (text only), measured from the screenshot. Set by `inkRects`. */
   ink?: Rect;
+  /** Bounding box of the text's line boxes as the layout engine placed them (see `capabilities.textBox`). */
+  textRect?: Rect;
   depth: number;
   interactive: boolean;
   disabled?: boolean;
@@ -125,13 +127,13 @@ export interface ElementTree {
     /** false = the source cannot report hints. */
     hints?: boolean;
     /**
-     * What a text item's `rect` is. `layout` = the layout box of the element that carries the text, padding included, as
-     * authored (the web driver, the in-app React Native tree). Absent = unknown (`uiautomator` frames are pixel-rounded
-     * and a React Native Text is stretched to its container), so the check measures drawn ink on the screenshot.
-     * When BOTH sides declare `layout` the comparison uses the layout boxes and the declared colours; the screenshot
-     * is then only used for painted boxes and controls (`textBoxMode` in sample.ts).
+     * What the source can say about where a text is. `lines` = every text item carries `textRect`, the bounding box of its
+     * laid-out line boxes (web: range rects of its own text, widened to the CSS line height; React Native: `onTextLayout`
+     * lines), so padding, container stretch and child controls do not count. When BOTH sides declare `lines` the comparator
+     * measures texts with `textRect` and declared colours and reads no screenshot for text. Absent (`uiautomator`: pixel-rounded
+     * layout frames): both sides are measured as drawn ink on the screenshot (`textBoxMode` in sample.ts).
      */
-    textBox?: 'layout';
+    textBox?: 'lines';
   };
   meta?: Record<string, unknown>;
 }

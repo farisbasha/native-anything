@@ -1,0 +1,647 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 130,
+        "w": 384,
+        "h": 331.59375
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#f5f5f5",
+        "fontSize": 14,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 130,
+        "w": 384,
+        "h": 255.59375
+      },
+      "id": "n1",
+      "depth": 1,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "section"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 130,
+        "w": 384,
+        "h": 65
+      },
+      "id": "n2",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "heading",
+      "name": "todos",
+      "text": "todos",
+      "rect": {
+        "x": 0,
+        "y": 43.59375,
+        "w": 384,
+        "h": 19.59375
+      },
+      "id": "n3",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#b83f45",
+        "bg": "#ffffff",
+        "fontSize": 80,
+        "fontWeight": 200,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1",
+      "textRect": {
+        "x": 94.140625,
+        "y": 43.29375,
+        "w": 195.703125,
+        "h": 19.599999999999994
+      }
+    },
+    {
+      "role": "textbox",
+      "name": "New Todo Input",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 130,
+        "w": 384,
+        "h": 65
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "New Todo Input",
+      "rect": {
+        "x": 383,
+        "y": 129,
+        "w": 1,
+        "h": 1
+      },
+      "id": "n5",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label",
+      "visuallyHidden": true,
+      "textRect": {
+        "x": 383,
+        "y": 128.2,
+        "w": 97.03125,
+        "h": 19.600000000000023
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 195,
+        "w": 384,
+        "h": 119.59375
+      },
+      "id": "n6",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Toggle All Input",
+      "rect": {
+        "x": 0,
+        "y": 131,
+        "w": 45,
+        "h": 65
+      },
+      "id": "n7",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 0,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label",
+      "visuallyHidden": true,
+      "textRect": {
+        "x": 0,
+        "y": 131,
+        "w": 45,
+        "h": 65
+      }
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 196,
+        "w": 384,
+        "h": 118.59375
+      },
+      "id": "n8",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 196,
+        "w": 384,
+        "h": 59.796875
+      },
+      "id": "n9",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Write the weekly report",
+      "rect": {
+        "x": 0,
+        "y": 196,
+        "w": 384,
+        "h": 58.796875
+      },
+      "id": "n10",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#949494",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 60,
+        "y": 210.1,
+        "w": 244.984375,
+        "h": 28.80000000000001
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 255.796875,
+        "w": 384,
+        "h": 58.796875
+      },
+      "id": "n11",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Water the plants",
+      "rect": {
+        "x": 0,
+        "y": 255.796875,
+        "w": 384,
+        "h": 58.796875
+      },
+      "id": "n12",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#949494",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 60,
+        "y": 269.896875,
+        "w": 173.859375,
+        "h": 28.799999999999955
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 314.59375,
+        "w": 384,
+        "h": 71
+      },
+      "id": "n13",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "footer"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "3 items left!",
+      "rect": {
+        "x": 15,
+        "y": 325.59375,
+        "w": 76.703125,
+        "h": 19.59375
+      },
+      "id": "n14",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 15,
+        "y": 325.29375,
+        "w": 76.703125,
+        "h": 19.600000000000023
+      }
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 356,
+        "w": 384,
+        "h": 19.59375
+      },
+      "id": "n15",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 93.953125,
+        "y": 357,
+        "w": 38.671875,
+        "h": 17
+      },
+      "id": "n16",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "button",
+      "name": "All",
+      "text": "All",
+      "rect": {
+        "x": 96.953125,
+        "y": 353,
+        "w": 32.671875,
+        "h": 25
+      },
+      "id": "n17",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 3,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 132.625,
+        "y": 357,
+        "w": 62.859375,
+        "h": 17
+      },
+      "id": "n18",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "button",
+      "name": "Active",
+      "text": "Active",
+      "rect": {
+        "x": 135.625,
+        "y": 353,
+        "w": 56.859375,
+        "h": 25
+      },
+      "id": "n19",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 3,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 195.484375,
+        "y": 357,
+        "w": 94.546875,
+        "h": 17
+      },
+      "id": "n20",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "button",
+      "name": "Completed",
+      "text": "Completed",
+      "rect": {
+        "x": 198.484375,
+        "y": 353,
+        "w": 88.546875,
+        "h": 25
+      },
+      "id": "n21",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 3,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Clear completed",
+      "text": "Clear completed",
+      "rect": {
+        "x": 259.78125,
+        "y": 325.59375,
+        "w": 109.21875,
+        "h": 19
+      },
+      "id": "n22",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "bg": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 450.59375,
+        "w": 384,
+        "h": 11
+      },
+      "id": "n23",
+      "depth": 1,
+      "interactive": false,
+      "style": {
+        "fg": "#4d4d4d",
+        "bg": "#f5f5f5",
+        "fontSize": 11,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "footer"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Double-click to edit a todo",
+      "rect": {
+        "x": 0,
+        "y": 450.59375,
+        "w": 384,
+        "h": 11
+      },
+      "id": "n24",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#4d4d4d",
+        "bg": "#f5f5f5",
+        "fontSize": 11,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 128.703125,
+        "y": 450.09375,
+        "w": 126.578125,
+        "h": 11
+      }
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines"
+  },
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

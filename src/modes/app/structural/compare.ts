@@ -86,6 +86,11 @@ export interface CompareOptions {
   ignoreText?: string[];
   /** Skip colour checks (trees without pixel-sampled or CSS colours). */
   skipColors?: boolean;
+  /**
+   * How text frames are measured (`textBoxMode` in sample.ts). `lines`: the text's `textRect` (line boxes) is the frame.
+   * `ink`: the screenshot ink the caller put in `item.ink`. Default: `lines` when both trees declare `capabilities.textBox: 'lines'`.
+   */
+  textBox?: 'lines' | 'ink';
 }
 
 export interface Pair {
@@ -213,6 +218,7 @@ export function normalise(
   ignoreText: string[] = [],
   limitY?: number,
   foldSpans = false,
+  useLines = false,
 ): Norm[] {
   const { viewport } = tree;
   const texts: Norm[] = [];
@@ -239,7 +245,8 @@ export function normalise(
     const name = normName(item.name);
     if ((text && matchesIgnore(text, ignoreText)) || (name && matchesIgnore(name, ignoreText))) continue;
     const rect = { x: r.x, y: r.y - tree.contentTop, w: r.w, h: r.h };
-    const ink = item.ink ? { ...item.ink, y: item.ink.y - tree.contentTop } : undefined;
+    const box = useLines ? item.textRect : item.ink;
+    const ink = box ? { ...box, y: box.y - tree.contentTop } : undefined;
     const mk = (kind: Norm['kind'], key: string, label: string): Norm => ({
       item,
       index: 0,
@@ -570,8 +577,12 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
   // Compare what both sides show: the shorter of the two visible content heights.
   const limitY = Math.min(ref.contentBottom - ref.contentTop, cand.contentBottom - cand.contentTop);
   const foldSpans = spansCapable(ref) && spansCapable(cand);
-  let R = normalise(ref, opts.ignoreText, limitY, foldSpans);
-  let C = normalise(cand, opts.ignoreText, limitY, foldSpans);
+  const useLines =
+    (opts.textBox ??
+      (ref.capabilities?.textBox === 'lines' && cand.capabilities?.textBox === 'lines' ? 'lines' : 'ink')) ===
+    'lines';
+  let R = normalise(ref, opts.ignoreText, limitY, foldSpans, useLines);
+  let C = normalise(cand, opts.ignoreText, limitY, foldSpans, useLines);
   if (ref.capabilities?.boxes === false || cand.capabilities?.boxes === false) {
     R = R.filter((n) => n.kind !== 'box');
     C = C.filter((n) => n.kind !== 'box');

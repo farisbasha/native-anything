@@ -58,6 +58,12 @@ export interface DumpNode {
   spans?: DumpSpan[];
   /** Layout frame in dp, relative to the app window. */
   frame: { x: number; y: number; w: number; h: number };
+  /**
+   * Text nodes only: the bounding box of the laid-out text lines in dp, window coordinates (padding and border of the Text
+   * excluded, the container's stretch excluded): what the text engine drew, from `onTextLayout`. Absent when no line
+   * measurement arrived (the Text was not rendered through the patched `Text`, see `installTextLayoutPatch`).
+   */
+  textRect?: { x: number; y: number; w: number; h: number };
   depth: number;
   interactive: boolean;
   disabled?: boolean;
@@ -75,7 +81,7 @@ export interface DumpNode {
 export interface TreeDump {
   schema: typeof RN_TREE_SCHEMA;
   /** Free-form producer info (react-native version when known). */
-  producer: { name: 'rwa-rn-tree'; reactNative?: string };
+  producer: { name: 'rwa-rn-tree'; reactNative?: string; textLayout?: boolean };
   /** The app window in dp and the pixel ratio / font scale it runs at. */
   window: { w: number; h: number; scale: number; fontScale: number };
   /** Frame of the RwaTreeRoot view, dp relative to the window. */
@@ -302,6 +308,42 @@ function descendantText(fiber: Fiber): string {
 interface Pending {
   node: Omit<DumpNode, 'frame'>;
   fiber: Fiber;
+  /** The Text's measured lines (dp, relative to its content box) and its padding and border, for `textRectOf`. */
+  lines?: TextLine[];
+  box?: Props;
+}
+
+/** One line as `onTextLayout` reports it (dp, relative to the Text's content box). */
+export interface TextLine {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+/**
+ * Bounding box of the measured lines in window coordinates: the frame of the Text plus its border and padding (the lines are
+ * relative to the content box) plus each line's own offset (alignment), width and height. Returns undefined without lines.
+ */
+export function textRectOf(frame: Frame, style: Props, lines: TextLine[] | undefined): Frame | undefined {
+  const ls = (lines ?? []).filter((l) => l && num(l.width) !== undefined && num(l.height) !== undefined);
+  if (!ls.length) return undefined;
+  const pick = (...keys: string[]) => {
+    for (const k of keys) {
+      const v = num(style[k]);
+      if (v !== undefined) return v;
+    }
+    return 0;
+  };
+  const left = pick('borderLeftWidth', 'borderStartWidth', 'borderWidth') + pick('paddingLeft', 'paddingStart', 'paddingHorizontal', 'padding');
+  const top = pick('borderTopWidth', 'borderWidth') + pick('paddingTop', 'paddingVertical', 'padding');
+  const x0 = Math.min(...ls.map((l) => l.x ?? 0));
+  const y0 = Math.min(...ls.map((l) => l.y ?? 0));
+  const x1 = Math.max(...ls.map((l) => (l.x ?? 0) + l.width));
+  const y1 = Math.max(...ls.map((l) => (l.y ?? 0) + l.height));
+  return { x: frame.x + left + x0, y: frame.y + top + y0, w: x1 - x0, h: y1 - y0 };
 }
 
 /**
@@ -352,8 +394,11 @@ export async function walkHostTree(
         const actionable = role === 'link' || role === 'button' || (role === undefined && hasPress(p, type));
         const r = role ?? (actionable ? 'button' : 'text');
         if (text || label) {
+          const lines = (p.onTextLayout as { __rwaLines?: TextLine[] } | undefined)?.__rwaLines;
           pending.push({
             fiber: f,
+            lines,
+            box: st,
             node: {
               ...base,
               kind: actionable ? 'control' : 'text',
@@ -470,7 +515,8 @@ export async function walkHostTree(
       });
       continue;
     }
-    nodes.push({ ...p.node, frame });
+    const textRect = p.node.kind === 'text' ? textRectOf(frame, p.box ?? {}, p.lines) : undefined;
+    nodes.push({ ...p.node, frame, ...(textRect ? { textRect } : {}) });
   }
   return nodes;
 }
@@ -606,6 +652,40 @@ export async function dumpFromFiber(
 declare const require: (id: string) => any;
 
 let rootRef: unknown = null;
+let textPatched = false;
+
+/**
+ * Wraps `react-native`'s `Text` so that every Text reports its laid-out lines (`onTextLayout`) to the dump, whatever the app
+ * does with the prop. The callback is kept per instance and carries the last lines as a property, which the walker reads from
+ * the host's props. Gate builds only (it is part of this module, which a production bundle does not contain). Idempotent;
+ * returns false when this React Native does not allow replacing the export (the dump then has no `textRect`s).
+ */
+export function installTextLayoutPatch(): boolean {
+  if (textPatched) return true;
+  try {
+    const React = require('react');
+    const rn = require('react-native');
+    const Orig = rn.Text;
+    if (!Orig) return false;
+    const Wrapped = (props: { onTextLayout?: (e: unknown) => void } & Record<string, unknown>) => {
+      const cb = React.useMemo(() => {
+        const f = ((e: { nativeEvent?: { lines?: TextLine[] } }) => {
+          (f as { __rwaLines?: TextLine[] }).__rwaLines = e?.nativeEvent?.lines;
+          (f as { __user?: (e: unknown) => void }).__user?.(e);
+        }) as unknown as { __rwaLines?: TextLine[]; __user?: (e: unknown) => void };
+        return f;
+      }, []);
+      cb.__user = props.onTextLayout;
+      return React.createElement(Orig, { ...props, onTextLayout: cb });
+    };
+    (Wrapped as { displayName?: string }).displayName = 'RwaText';
+    Object.defineProperty(rn, 'Text', { configurable: true, enumerable: true, get: () => Wrapped });
+    textPatched = true;
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Dump of the app right now. Throws when `RwaTreeRoot` is not mounted. */
 export async function dump(): Promise<TreeDump> {
@@ -620,11 +700,13 @@ export async function dump(): Promise<TreeDump> {
   } catch {
     /* version is informational */
   }
-  return dumpFromFiber(
+  const d = await dumpFromFiber(
     fiber,
     { w: win.width, h: win.height, scale: win.scale, fontScale: win.fontScale },
     version,
   );
+  d.producer.textLayout = textPatched;
+  return d;
 }
 
 /**
@@ -632,6 +714,7 @@ export async function dump(): Promise<TreeDump> {
  * and, in a gate build, starts polling the collector at `endpoint` (default `http://127.0.0.1:8099`).
  */
 export function RwaTreeRoot(props: { children?: unknown; endpoint?: string }): unknown {
+  installTextLayoutPatch(); // before the children render, so every Text of the app is measured
   const React = require('react');
   const { View } = require('react-native');
   React.useEffect(() => {

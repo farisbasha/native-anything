@@ -35,6 +35,12 @@
           "fontWeight": 200
         }
       ],
+      "textRect": {
+        "x": 93.15555572509766,
+        "y": 66.37777709960938,
+        "w": 197.49722290039062,
+        "h": 19.91111183166504
+      },
       "kind": "RCTText"
     },
     {
@@ -83,6 +89,12 @@
           "fontWeight": 300
         }
       ],
+      "textRect": {
+        "x": 129.42222595214844,
+        "y": 283.977783203125,
+        "w": 124.64444732666016,
+        "h": 11.022222518920898
+      },
       "kind": "RCTText"
     }
   ],
@@ -92,12 +104,13 @@
     "textStyle": true,
     "roleGroups": [],
     "spans": true,
-    "textBox": "layout"
+    "textBox": "lines"
   },
   "meta": {
     "producer": {
       "name": "rwa-rn-tree",
-      "reactNative": "0.88.2"
+      "reactNative": "0.88.2",
+      "textLayout": true
     },
     "window": {
       "w": 384,

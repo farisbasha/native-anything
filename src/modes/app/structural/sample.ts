@@ -94,17 +94,17 @@ export function sampleRegion(
 
 /**
  * How text frames are measured for one pair of trees (reference, candidate).
- * - `layout`: both sources declare `capabilities.textBox: 'layout'` (web driver, in-app React Native tree): their text
- *   frames are the layout boxes of the elements that carry the text, so they are compared as they are. No screenshot is
- *   read for text, and text colours stay the declared ones (CSS colour, React Native style), not pixel samples.
- * - `ink`: at least one side cannot say what its text frame is (`uiautomator`): both sides are measured on the
- *   screenshot, as the drawn ink, so that both are read the same way.
- * `override` forces one (`--text-box`), e.g. `ink` to re-measure a layout pair on screenshots.
+ * - `lines`: both sources declare `capabilities.textBox: 'lines'` (web driver, in-app React Native tree): every text carries
+ *   `textRect`, the box of its laid-out lines, measured by the text engine of each side. No screenshot is read for text and
+ *   text colours stay the declared ones (CSS colour, React Native style), not pixel samples.
+ * - `ink`: at least one side cannot say it (`uiautomator`): both sides are measured on the screenshot, as the drawn ink, so
+ *   that both are read the same way.
+ * `override` forces one (`--text-box`), e.g. `ink` to re-measure a `lines` pair on screenshots.
  */
-export type TextBoxMode = 'layout' | 'ink';
+export type TextBoxMode = 'lines' | 'ink';
 export function textBoxMode(a: ElementTree, b: ElementTree, override?: TextBoxMode): TextBoxMode {
   if (override) return override;
-  return a.capabilities?.textBox === 'layout' && b.capabilities?.textBox === 'layout' ? 'layout' : 'ink';
+  return a.capabilities?.textBox === 'lines' && b.capabilities?.textBox === 'lines' ? 'lines' : 'ink';
 }
 
 /**
