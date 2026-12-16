@@ -116,9 +116,10 @@ labelled by hand, scored by scripts only. How to re-run it: [evals/discover/READ
 
 Result ([docs/trust/discover-eval.md](trust/discover-eval.md), 5 runs per repository and arm, Claude Code 2.1.348,
 Sonnet): with the stack playbooks 96.6, without 96.0. The difference changes sign between rounds, so this set shows
-no effect of the playbooks: both arms find every stack and nearly every route, and lose points on the same fields.
-In both arms 57 of 75 discovery files passed validation on the first write. A run is `rwa eval run discover`
-([docs/evals.md](evals.md)).
+no net effect of the playbooks. Both arms find every stack and nearly every route. Per repository the arms differ in
+both directions and the differences cancel: the playbooks score lower on next-real-world and habit-tracker-vite,
+higher on fastify-demo, streakly-expo and nestjs-realworld. In each arm 57 of 75 discovery files passed validation.
+A run is `rwa eval run discover` ([docs/evals.md](evals.md)).
 
 ## Zero setup: `rwa init --auto`
 

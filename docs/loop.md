@@ -123,7 +123,7 @@ effect. CI checks this on every change to this repository (`node scripts/check-p
 migration, a pull request that breaks the port, waives every finding and relocks the judge passes `rwa prove --all`
 on its own head (with approvals `auto` the agent may relock) and fails once the template's step restores the base
 commit's judge; so does one that changes the original and the port the same way. The template calls
-`npx rewrite-anything@latest`: it needs a published version with `rwa prove --all` for a migration (after 0.3.0-alpha.2).
+`npx rewrite-anything@latest`: it needs a published version with `rwa prove --all` for a migration (0.4.0-alpha.3 has it).
 
 ## Rules for each step
 
