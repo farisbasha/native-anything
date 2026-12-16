@@ -41,7 +41,7 @@ but was not enough on its own in the sample; do not calibrate until text boxes a
 
 | React Native | Flutter | Why / trap |
 |---|---|---|
-| `accessibilityLabel` on a `Pressable` | `Semantics(container: true, label: ..., excludeSemantics: true)` around the `GestureDetector` | An RN `Pressable` is one element whose label joins its child texts with ", "; the sample's `tap(label: ...)` does the same. [Flutter accessibility](https://docs.flutter.dev/ui/accessibility-and-localization/accessibility). |
+| `accessibilityLabel` on a `Pressable` | `Semantics(container: true, label: ...)` around the `GestureDetector`, children left alone | An RN `Pressable` is one element whose label joins its child texts with ", ", and its child texts are listed too (each `Txt` is its own semantics leaf); the sample's `tap(label: ...)` does the same. [Flutter accessibility](https://docs.flutter.dev/ui/accessibility-and-localization/accessibility). |
 | Plain `Text` | `Text` | Becomes a semantics node with its string as label. |
 | `TextInput` placeholder | `Semantics(textField: true, label: value or placeholder)` | RN labels the field with its placeholder until it has a value. |
 | (nothing: the tree is always there) | `SemanticsBinding.instance.ensureSemantics()` in `main()` | Flutter builds the tree only when an accessibility client is connected; `uiautomator dump` alone does not always turn it on. |

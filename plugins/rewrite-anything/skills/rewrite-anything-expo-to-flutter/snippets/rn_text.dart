@@ -1,10 +1,9 @@
 // RN text and Pressable semantics in Flutter (from examples/streakly-flutter/lib/ui.dart).
-// Needs `Ty`/`TypeStyle`/`pal` from your theme file (examples/streakly-flutter/lib/theme.dart) and MainActivity.kt's `metrics` channel.
+// Needs `Ty`/`TypeStyle`/`pal` from your theme file (examples/streakly-flutter/lib/theme.dart) and MainActivity.kt's `metrics` and `textBox` channels.
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
-
 
 const platform = MethodChannel('dev.rewriteanything/platform');
 
@@ -31,6 +30,32 @@ class RNMetrics {
       final r = await platform.invokeListMethod<int>('metrics', {'sizePx': k.$1.toDouble(), 'weight': k.$2});
       if (r != null && r.length == 4) {
         _cache[k] = r;
+        version.value++;
+      }
+    } on MissingPluginException {
+      // not on Android (tests): keep Flutter's natural box
+    }
+  }
+
+  // Exact RN box of a string with emoji or symbols (android.text.StaticLayout, fallback fonts grow the line):
+  // [height, baseline] in px.
+  static final _textCache = <(String, int, int), List<int>>{};
+  static final _textPending = <(String, int, int)>{};
+
+  static List<int>? lookupText(String text, int sizePx, int weight) {
+    final k = (text, sizePx, weight);
+    final v = _textCache[k];
+    if (v == null && _textPending.add(k)) {
+      _fetchText(k);
+    }
+    return v;
+  }
+
+  static Future<void> _fetchText((String, int, int) k) async {
+    try {
+      final r = await platform.invokeListMethod<int>('textBox', {'text': k.$1, 'sizePx': k.$2.toDouble(), 'weight': k.$3});
+      if (r != null && r.length == 2) {
+        _textCache[k] = r;
         version.value++;
       }
     } on MissingPluginException {
@@ -85,8 +110,12 @@ class Txt extends StatelessWidget {
   final int? weight;
   final bool? upper;
 
+  // A `const Txt` is never rebuilt by its parents: listen for the platform's answers itself.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<int>(valueListenable: RNMetrics.version, builder: (context, _, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final scaler = MediaQuery.textScalerOf(context);
     final w = weight ?? variant.weight;
@@ -103,6 +132,8 @@ class Txt extends StatelessWidget {
       fontFeatures: variant.tnum ? const [FontFeature.tabularFigures()] : null,
       // no Material theme: no underline, no inherited family
       decoration: TextDecoration.none,
+      // U+2699 has a colour emoji in Android's fallback chain; RN draws the monochrome symbol glyph
+      fontFamilyFallback: text.contains('\u2699') ? const ['Noto Sans Symbols', 'Noto Sans Symbols 2'] : null,
     );
     final shown = (upper ?? variant.upper) ? text.toUpperCase() : text;
     Widget label(TextStyle s) => Text(
@@ -113,8 +144,18 @@ class Txt extends StatelessWidget {
           overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
           textScaler: TextScaler.noScaling,
           textHeightBehavior: const TextHeightBehavior(),
+          // a fixed line box, whatever fallback font a glyph comes from (RN's CustomLineHeightSpan does the same)
+          strutStyle: s.height == null
+              ? null
+              : StrutStyle(
+                  fontSize: s.fontSize,
+                  fontWeight: s.fontWeight,
+                  height: s.height,
+                  leadingDistribution: TextLeadingDistribution.even,
+                  forceStrutHeight: true,
+                ),
         );
-    if (m == null) return label(base);
+    if (m == null) return _leaf(shown, label(base));
     final top = m[0], ascent = m[1], descent = m[2], bottom = m[3];
     // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line (RN does the same):
     // keep the natural line, but never shorter than the font's RN line box.
@@ -134,38 +175,53 @@ class Txt extends StatelessWidget {
       } else {
         baseline = -top + ((box - (bottom - top)) / 2).ceil();
       }
+    } else if (natural) {
+      // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line: ask Android for the real box.
+      final t = RNMetrics.lookupText(text, sizePx, w);
+      if (t == null) return _leaf(shown, ConstrainedBox(constraints: BoxConstraints(minHeight: (bottom - top) / dpr), child: label(base)));
+      box = t[0];
+      baseline = t[1];
     } else {
       box = bottom - top;
       baseline = -top;
     }
-    if (natural) {
-      return ConstrainedBox(constraints: BoxConstraints(minHeight: box / dpr), child: label(base));
+    final (a, d) = natural ? _naturalOf(shown, base) : _natural(fs, w);
+    final styled = natural
+        ? base
+        : base.copyWith(height: (box / dpr) / fs, leadingDistribution: TextLeadingDistribution.even);
+    // Flutter puts the baseline at (box - (a + d)) / 2 + a (own line) or at `a` (natural line); RN wants `baseline`.
+    final flutterBaseline = natural ? a : ((box / dpr) - (a + d)) / 2 + a;
+    var shift = baseline / dpr - flutterBaseline;
+    if (!shift.isFinite) {
+      // never feed a NaN into a transform: the layer is rejected and the whole page disappears
+      debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
+      shift = 0;
     }
-    final (a, d) = _natural(fs, w);
-    final styled = base.copyWith(height: (box / dpr) / fs, leadingDistribution: TextLeadingDistribution.even);
-    // Flutter puts the baseline at (box - (a + d)) / 2 + a; RN wants `baseline`: shift the paint, not the layout.
-    final flutterBaseline = ((box / dpr) - (a + d)) / 2 + a;
-    final shift = baseline / dpr - flutterBaseline;
-    return Transform.translate(offset: Offset(0, shift), child: label(styled));
+    final shifted = Transform.translate(offset: Offset(0, shift), child: label(styled));
+    return _leaf(shown, natural ? SizedBox(height: box / dpr, child: shifted) : shifted);
   }
+
+  /// One accessibility element per text, framed like the RN Text view (outside the paint shift).
+  Widget _leaf(String shown, Widget child) =>
+      Semantics(container: true, label: shown, excludeSemantics: true, child: child);
 }
 
-/// Spaces [children] like Yoga's `gap`.
-List<Widget> gap(List<Widget> children, double g, {Axis axis = Axis.vertical}) => [
-      for (var i = 0; i < children.length; i++) ...[
-        if (i > 0) SizedBox(width: axis == Axis.horizontal ? g : 0, height: axis == Axis.vertical ? g : 0),
-        children[i],
-      ],
-    ];
+/// Flutter's own ascent and descent (logical px) of a given string and style (fallback fonts included).
+(double, double) _naturalOf(String text, TextStyle style) {
+  final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, textScaler: TextScaler.noScaling)
+    ..layout();
+  final m = tp.computeLineMetrics().first;
+  tp.dispose();
+  return (m.ascent, m.descent);
+}
 
 /// Tappable without feedback (RN Pressable has none unless styled). `label`: an accessible RN Pressable is exposed as
 /// one element whose label joins its child texts with ", "; do the same.
 Widget tap(Widget child, {VoidCallback? onTap, String? label, bool enabled = true}) {
   final g = GestureDetector(behavior: HitTestBehavior.opaque, onTap: enabled ? onTap : null, child: child);
   if (label == null) return g;
-  return Semantics(container: true, button: onTap != null && enabled, label: label, excludeSemantics: true, child: g);
+  return Semantics(container: true, button: onTap != null && enabled, label: label, child: g);
 }
 
 Widget semanticLabel(String label, Widget child) =>
     Semantics(container: true, label: label, excludeSemantics: true, child: child);
-
