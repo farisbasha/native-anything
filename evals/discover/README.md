@@ -8,8 +8,9 @@ from the repository's own files. No model scores anything.
 |---|---|
 | `repos.json` | The repositories: `id`, `repo` (git URL), `commit` (full SHA), `licence`, `truth`, `why` (what makes it worth measuring), `overlap` (folders of this repository built from that upstream: a sample port, a pack, a proof rig) |
 | `truth/<id>.json` | Hand-labelled truth (`rewrite-anything/discover-truth@0`): stacks with folder, framework id, kind, accepted run commands, accepted auth kinds, and routes (`routesComplete: true` only when every route is listed, so recall is scored only then) |
-| `fixtures.json`, `scripted-good/`, `scripted-bad/` | The pipeline check on a committed fixture with scripted agents (no model); CI runs it in `test/discover/eval.test.ts` |
-| `results/` | Committed result files: date, agent, model, arm, every row. Never third-party code |
+| `fixtures.json`, `scripted-good/`, `scripted-bad/` | The pipeline check on a committed fixture with scripted agents (no model; `scripted-cheat` uses `scripted-bad/`); CI runs it in `test/discover/eval.test.ts` |
+| `suite.mjs` | Plugs the set into `rwa eval` ([docs/evals.md](../../docs/evals.md)) |
+| `docs/trust/discover-eval.json` | The committed report: agent, version, model, base commit, every row. Never third-party code |
 
 What is scored (`src/core/discover/score.ts`): stacks found (recall, precision by folder); framework, kind, run
 command and auth kind (field accuracy); routes as `METHOD /path` with parameter names ignored (precision; recall
@@ -20,14 +21,14 @@ fact.
 
 ```
 npm run build
-node scripts/discover-eval.mjs --runs 3 --arm playbook --out evals/discover/results/<date>-playbook.json --doc
-node scripts/discover-eval.mjs --runs 3 --arm bare --out evals/discover/results/<date>-bare.json
+rwa eval run discover --arm playbook,bare --runs 5 --jsonl rows.jsonl --out docs/trust/discover-eval.json
+rwa eval run discover --task flask-realworld,hono-cats --runs 1     # a subset
 ```
 
 `--arm bare` gives the same prompt without the playbook, so the difference is what the playbooks add. `--model`
-picks the model; `--only id,id` a subset; `--work <dir>` where clones and outputs go (default: the system temp
-folder). `--doc` rewrites the table in docs/detect.md. Results vary between runs and models: report the run count,
-model and date with every number.
+picks the model. Clones are cached in the system temp folder (`RWA_EVAL_WORK` moves it). Results vary between runs
+and models: report the run count, model and date with every number. `scripts/discover-eval.mjs` forwards to
+`rwa eval run discover`.
 
 **Safety.** Clones are shallow, at the pinned commit, with git hooks off, and are never built, installed or run. The
 agent runs from a folder outside the clone (so the repository's own CLAUDE.md or AGENTS.md is not loaded as
@@ -40,7 +41,7 @@ Pick a public repository with an OSI licence and a clear stack. Pin a full commi
 README, manifests and route files only, before running any agent on it; write `routesComplete: true` only after
 listing every route. A confusable stack (Nuxt next to Vue, NestJS next to Express) is worth more than another easy one.
 
-## For `rwa eval` (lane C) and other runners
+## For other runners
 
 The set is runner-neutral: `repos.json` (what to check out), `truth/<id>.json` (what is right) and one scorer,
 `scoreDiscovery(discovery, truth, validateDiscovery(discovery, clone))` in `src/core/discover/score.ts`. A runner

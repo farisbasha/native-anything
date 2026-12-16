@@ -5,6 +5,7 @@ import { cmdBlock } from './block.js';
 import { cmdClaim, cmdRelease } from './claim.js';
 import { cmdConformance } from './conformance.js';
 import { cmdDetect } from './detect.js';
+import { cmdEval } from './eval.js';
 import { cmdFlows } from './flows.js';
 import { cmdJudge } from './judge.js';
 import { cmdLedger } from './ledger.js';
@@ -51,4 +52,5 @@ export const COMMANDS: Record<string, Handler> = {
   waiver: cmdWaiver,
   signoff: cmdSignoff,
   rules: cmdRules,
+  eval: cmdEval,
 };

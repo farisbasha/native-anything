@@ -1,0 +1,30 @@
+{
+  "schema": "rewrite-anything/discovery@0",
+  "stacks": [
+    {
+      "dir": "old",
+      "status": "confirmed",
+      "language": "JavaScript",
+      "framework": "Node.js",
+      "frameworkId": "node",
+      "kind": "backend",
+      "evidence": [{ "file": "old/server.mjs", "quote": "import http from 'node:http';" }],
+      "run": {
+        "command": "PORT={{OLD_PORT}} node server.mjs",
+        "evidence": { "file": "old/package.json", "quote": "\"start\": \"node server.mjs\"" }
+      },
+      "ports": [{{OLD_PORT}}],
+      "readyPath": "/api/notes",
+      "surface": {
+        "source": "agent",
+        "count": 4,
+        "routes": [
+          { "method": "GET", "path": "/api/notes", "file": "old/server.mjs", "quote": "url.pathname === '/api/notes'" },
+          { "method": "GET", "path": "/api/notes/{id}", "file": "old/server.mjs", "quote": "req.method === 'GET' && one", "params": [{ "name": "id", "in": "path", "sample": "100" }] },
+          { "method": "POST", "path": "/api/notes", "file": "old/server.mjs", "quote": "req.method === 'POST' && url.pathname === '/api/notes'" },
+          { "method": "DELETE", "path": "/api/notes/{id}", "file": "old/server.mjs", "quote": "req.method === 'DELETE' && one", "params": [{ "name": "id", "in": "path", "sample": "100" }] }
+        ]
+      }
+    }
+  ]
+}

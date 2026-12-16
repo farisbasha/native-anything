@@ -2,6 +2,132 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.1 (2026-12-16)
+
+### Breaking
+
+- Removed the command name used before the rename; use `rwa` or `rewrite-anything`. It had no users, so the deprecation overlap is skipped. The npm package under the previous name is deprecated and no longer maintained. Config files with the previous name still load.
+- One name everywhere: rewrite-anything. The config file is `rewrite-anything.config.json` (written by `inventory --init`), the app-mode work folder is `.rewrite-anything/`, environment variables use `RWA_*` (`RWA_OUT_DIR`, `RWA_BUILD_LOCK`, `RWA_NO_PREAPPROVE`; seed scripts get `RWA_UDID`, `RWA_ORIGINAL_DATA`, `RWA_NATIVE_DATA`, `RWA_SERIAL`, `RWA_ORIGINAL_PKG`, `RWA_NATIVE_PKG`), and the route key is `RwaRoute` (snippets `RwaRoute.swift` and `RwaRoute.kt`). Help text and messages changed with it. Pre-rename config files, work folders and variables are still read, and `rwa prove` still sends the pre-rename route key, so existing projects and ports keep working (docs/policies/versioning.md, Deprecations). The example bundle ids and the Compose package moved to `dev.rewriteanything.*`.
+- Plain words: `rwa prove` is the command that compares the port with the original (`rwa prove <screen>`, `rwa prove api`, `rwa prove --noise-floor`). The old command name still runs as a hidden alias, so scripts keep working, but it is no longer listed in help.
+  - Reports are written as `proof-report.v0.json` with schema id `rewrite-anything/proof-report@0`. Reports written by earlier versions (old file name and old schema id) are still read and validated, and committed sample reports are kept byte for byte.
+  - App-mode results moved to a `proof/` folder (for example `examples/streakly-swiftui/proof/`); `rwa waivers` and `rwa pack ready` still find the old folder and file.
+  - MCP tools are `prove_app` and `prove_api`; the old tool names still answer but are not listed.
+  - Badges read `5/5 match ✓` (`docs/badges/match-ios.svg`, `match-android.svg`; `rwa badge` defaults to `match.svg` and `api-match.svg`). The pull request comment heading is "Proof", and the GitHub Action updates comments written by earlier versions instead of posting a second one.
+  - The benchmark is called RewriteBench (`docs/rewrite-bench.md`). Pack manifests use `targets_schema.proof_report`; the old key is read as the new one.
+  - The flows block in a proof report names its count `summary.flowsMatched` (flows passed over flows run).
+
+### Added
+
+- `django-to-express` pack (experimental) and `examples/api-django-express`: Django Ninja to Express port, fixture patch for mail and webhook, proof report (454 of 454 items, no counted findings) and a planted-defect report.
+- Command-adapter protocol v0 (`rwa.adapter/0`): an API-mode corpus importer (`"kind": "command"`), database adapter (`"kind": "adapter"`) or sink (`sinks.commands`) can be any program you name in the config, speaking JSON lines over stdin/stdout. `rwa conformance importer|db-adapter|sink|driver -- <command>` proves an adapter against fixtures; `rwa new importer|db-adapter|sink <id>` scaffolds one (`--builtin` for an in-repo one). Guide: docs/contributing/adapters.md.
+- `rwa pr ready`: one command for any pull request to this repository. It names the contribution type from the changed files (`harness/contrib/types.yaml`), refuses paths outside it and the never-list (for example `out-of-scope: judge path`), checks generated files and the changelog fragment, runs the type's checks and prints the pull request body. The root AGENTS.md, CLAUDE.md, Cursor rule, Copilot instructions and the CONTRIBUTING and pull request template blocks are now generated from the same file by `rwa agents sync`. The npm package no longer ships the repository's AGENTS.md (`rwa init` writes your agent files).
+- `rwa detect [dir] [--json]`: finds every project in a folder (JS/TS, Python, PHP, Ruby, Java/Kotlin, Swift, Dart, Go, C#, Rust; 32 frameworks) with language, framework, version, kind, build/run/test commands, ports, database, auth and file evidence; reads monorepos (workspaces, pnpm, turbo, nx, compose). Reads files only. Extendable without a pull request: `detector` is a new command-adapter kind (`rwa new detector <id>`, `rwa conformance detector`, `rwa detect --detector "<command>"`).
+- MCP tools `detect`, `plan` and `init_auto`; the `rwa-loop` skill and the agent instructions written by `rwa init` now start with "detect, confirm the stack and target with the user, init --auto". `rwa init --auto` keeps the parts of other monorepo stacks in one config, quotes folder names with spaces, warns that the reset command erases the original's database, and no longer passes Laravel's `--force`; the plan's `rwa inventory` step writes into `.rewrite-anything/`. New fixtures for the PHP, Rust and Swift package fallbacks and nested Xcode targets. `rwa detect <dir>` plan commands start with `cd <dir>` when the scanned folder is not the current one; web flow state names are unique.
+- `rwa detect` now ends with a plan: rewrite targets for each app or service, the packs that cover them (status from the proof ledger), the proof mode (app, api, web) and the exact next commands (`--to` picks a target). `rwa init --auto [dir] [--to <target>]` writes a working `rewrite-anything.config.json` for the detected stack (API: start/stop/reset, ports, corpus from OpenAPI or Next.js routes, database mapping skeleton from env names; app: screens; web: flow file) plus the agent files, prints each guess with its confidence, and keeps your edits. `rwa inventory --init` writes `rewrite-anything.config.json`.
+- Discover eval set: `evals/discover/` with 15 public repositories pinned to a commit (Express, Flask, Gin, Spring Boot, Laravel, FastAPI, NestJS, ASP.NET Core, Vue, Next.js, Expo, React, Django Ninja, Fastify, Hono) and hand-labelled truth (`discover-truth@0`: the stacks, framework, kind, run commands, auth and routes of `discovery@0`, without evidence); `scripts/discover-eval.mjs` runs an agent with or without the stack playbooks on read-only clones and scores its `discovery.json` with scripts only (stacks found, framework, kind, run, auth, routes, invented quotes). Lane C's `rwa eval` can reuse the scorer (`src/core/discover/score.ts`).
+- `discovery@0`: the file your agent writes after reading a repository (`.rewrite-anything/discovery.json`): how to run, reset and seed each app or service, its auth, external services and every route with a sample, each claim with a file and a quote. Its checks (quotes really in the file, paths inside the project, no credential values, every path parameter sampled) run first, and stop on any error, when `rwa init --auto --from-discovery <file>` (and the MCP `init_auto` tool's `fromDiscovery`) writes the config from it, with a request corpus built from the real routes instead of one smoke request.
+- `rwa status --md` and `--html` write the migration board to `.rewrite-anything/BOARD.md` and `BOARD.html` (one page,
+  no network requests): phases with their gates, units with state, attempts, last run and claims, waivers with who
+  decided, judge relocks, blocked units and files changed outside a unit. Guide: docs/status.md.
+- `rwa init` writes the kernel (harness/kernel.md) as the agent instructions and the rwa-loop skill; every other rule
+  reaches the agent through `rwa next`. `templates/agents/` and the plugin's rwa-loop skill are generated from the
+  kernel by `rwa agents sync`. `rwa init --agent claude --guard [--original <dir>]` adds Claude Code deny rules for the
+  original, `judge.lock` and the journal.
+- Judge lock and waivers in a migration: `rwa prove` accepts added requests and tightened tolerances on its own (the
+  lock moves, the event is logged) and refuses anything else with `judge-config-changed` until a person runs
+  `rwa judge relock --reason`. `rwa waiver propose|approve|reject|list`: a pending waiver leaves the unit `waiting`,
+  `rwa waivers audit` lists who approved each (or `auto`). A pass after a failure with nothing changed is `flaky`.
+  Guide: docs/loop.md.
+- The migration loop: `rwa start` (and `--check`, gates G2 and G3), `rwa next [--json]` (the one step to do now, as
+  `rewrite-anything/next@0`), `rwa approve plan`, `rwa judge lock` (the rig on both sides, then the judge config lock),
+  `rwa claim`/`release`, `rwa block --reason` and `rwa prove <unit>` (fresh captures of both sides, refuses a changed
+  original or judge config, records the run in the journal). Guide: docs/loop.md.
+- `rwa mcp` mirrors the migration harness: tools `next_step` (the same JSON as `rwa next --json`), `rules_for`,
+  `validate_artifact`, `prove` and `status`; resources `rwa://state`, `rwa://rules/{id}` and `rwa://phase/{id}`; prompts
+  `rwa-start`, `rwa-resume` and `rwa-port-unit`. Guide: docs/agents.md.
+- The rules engine: `rwa next` now prints the rules for its step (phase and mode cards, the stack playbooks of the pair,
+  the pack and local rules, filtered by `when`, within a word budget). `rwa rules --for-step|show|lint|add|export|upgrade`,
+  `rwa new stack`, the rule set pinned at plan approval with its digest in every run record. `rwa rules lint harness
+  stacks packs` runs in the tests. Stack ARRIVING route rules are renamed `serve.NN` (their ids clashed with DISCOVER's).
+- `rwa signoff`: the last phase of a migration. Every unit passed and fresh or an exception, no pending waiver, a
+  coverage statement, a full fresh re-run and, in API mode, held-out probes from a seed drawn at sign-off; then
+  `.rewrite-anything/handover.json` and `HANDOVER.md` with the visible score, the held-out score and the gap. A workflow
+  template (templates/migration/prove.yml) proves a pull request with the judge from its base commit.
+- `rwa status [--verify]`: the state of a migration, derived from a hash-chained journal (`.rewrite-anything/journal.jsonl`)
+  and fingerprints of the original, the judge config and the port. Units turn `stale` when a shared or unit file, the
+  original or the judge config changes, `flaky` when a PASS follows a FAIL with no change, `blocked` after 20 attempts.
+  A hand-edited `state.json` is rebuilt; a removed or edited journal line is reported as `journal-broken`. The phase
+  table is `harness/phases.yaml`. Guide: docs/status.md.
+- `rwa validate <file>`: checks the migration files an agent writes (plan.json, mapping.json, journal.jsonl, state, next
+  step, hand-over) by their `schema` field. Every issue has a code, a JSON pointer and a fix line; the plan is checked
+  for coverage against discovery.json, mapping rows for real files, units and rule ids. New schemas: plan, mapping,
+  state, journal, next and handover (all @0). Guide: docs/validate.md.
+- The hosted iOS proof now hands its report and metadata to the proof ledger (a light, all-screens run dispatched on main writes an attested entry for expo-to-swiftui, labelled hosted macOS, shared user).
+- New experimental pack `nextjs-to-expo` and sample `examples/nextjs-realworld-expo`: the front end of a Next.js 14 App Router app
+  (RealWorld "Conduit", MIT) ported to Expo Router and checked against the original with `rwa web capture` and `rwa web compare`
+  (logged-in states included), against the Express extraction of its back end. Mappings for routes, server components, data fetching,
+  forms, the NextAuth session, markdown, i18n and styling, each marked proven or docs-only. Docs: `docs/nextjs-to-expo.md`.
+  The proof is honest: the comparator and its tolerances are unchanged.
+- API mode: a normaliser registry and a new "normaliser" command-adapter kind (`rwa new normaliser <id>`, `rwa conformance normaliser`), so a value normaliser can be added without editing core.
+- Pack manifest: optional `version` (semver), `rules.files` (default: mappings/ and checklists/) and `evals`.
+  `rwa pack check` now lints a pack's rule files (rule errors, as `rules:<code>`; docs/rules/STYLE.md).
+- The `run-proof` label also runs web proofs: for every `packs/*/examples/*/` folder with a `web-proof.json` that a pull request touches, `proof-request.yml` runs "Web proof (hosted)" as a preview with the same rules as the API proofs (the base supplies the flow, scripts and pins when the folder exists there; no port code runs in a job with a token; nothing writes the ledger; the label is removed afterwards).
+- Stack playbooks (`stacks/<id>/DISCOVER.md`, `LEAVING.md`, `ARRIVING.md`) for 20 frameworks: where each keeps its run command, routes or screens, auth and seed, how to write them into `discovery.json` with a file and a quote, what it does implicitly that a port must keep, and how to build a port in it that the proof can start. Shipped in the npm package. `templates/stack/` starts a new one; `test/stacks/playbooks.test.ts` checks the format, the 60-line cap and that every quoted example is really in the file it names.
+- Web proofs reach the proof ledger. `rwa web report` folds the structural and the pixel result of a web-to-web pair into one proof report v0 (one result per state and viewport, a state passes only when both comparators pass it; new optional `comparators` list in the schema). "Web proof (hosted)" is split like the API proof: the port builds in a job with no token, runs in Chrome in a second job with no token, and the judge job from the judge commit judges the captures as data and writes `proof-report.v0.json` and `proof-meta.json`; `prove-publish.yml` takes its runs, so a dispatched web proof writes an attested ledger entry. A web proof is a folder with a `web-proof.json` (`rwa new web-proof`, `scripts/web-proof/check.mjs`, docs/web-proofs.md).
+- Web proofs join the proof schedule: the weekly repro and monthly fresh runs now re-prove `vue-to-react` like the API packs (one automatic retry before a demotion, one issue per pack, fresh runs ignore the port's lockfile and record the installed stack versions). `web-proof.json` takes an optional `stack`; `build-port.sh` must honour `RWA_FRESH=1`. A manual schedule run routes an id to the workflow that has it.
+
+### Fixed
+
+- Brand: the poster staleness check ignores the `toolVersion` field, so a release version bump no longer marks the posters stale.
+- Compose pack poster and its README and landing text now show the committed result (5 of 5), the light poster variants are generated again (they were stale), and the Compose number is green when every screen passes.
+- Judge lock: only named check lists (API corpus and requests, app screens, web states) and the known tolerances count
+  as allowed changes; any other judge-config change, including probe settings and anything under a normalise or ignore
+  key, needs `rwa judge relock`. `rwa judge lock` and `rwa signoff` refuse judged items no unit owns, and a unit whose
+  pass used a later rejected waiver becomes `stale`.
+- **iOS driver hardening for hosted runners.** `maestro hierarchy` is retried up to 3 times with backoff and the error now carries Maestro's real stderr. Before accepting a capture the driver checks the app's process is alive (`simctl spawn launchctl list`); if it exited or crashed (a stable home screen would otherwise pass as a capture) it relaunches and re-navigates once, then fails with a clear error. Unknown `launchctl` output is treated as running, never as a failure.
+- The Streakly SwiftUI port draws all text and chevrons through TextKit (RNText) like React Native, for dark mode.
+- nextjs-to-expo sample port: the logged-out article keeps the 16 px margin before the footer. Re-captured on the phone: 4 of 12 states pass with the role capability model; the other 8 fail on a footer relation rounding at the tolerance and one bold-run node, documented in the proof.
+- **expo-to-swiftui `RNText` draws through TextKit** (the path React Native iOS uses: `NSTextStorage` + `NSLayoutManager` with `usesFontLeading = false`, `lineFragmentPadding = 0`, drawn with `drawGlyphsForGlyphRange`) instead of `UILabel`, with RN source references in `layout-rules.md`. Aimed at the one-pixel emoji difference that made the hosted Today screen `close` on iOS 26.5.
+- `rwa <unknown>`: suggest the closest command instead of printing the full help text.
+- `vue-to-react`: the 4 px that `article` differed by in strict replica mode are explained and fixed. Vue builds one text node for `({{ count }})` and keeps a link's condensed spaces inside its text; JSX built three nodes and moved the spaces out, so Chrome placed the glyphs after them a fraction of a pixel away. The React port now writes the same text nodes and all 22 states match at 0 px. New row in the pack's "what the check sees" mapping and two seeded defects that reproduce the causes (strict replica catches both, structure and the default replica miss them).
+
+### Changed
+
+- Brand v3 "Daylight": a new mark (two phones and an equals sign), one font (Bricolage Grotesque), and posters that show
+  the real before and after screenshots with one plain verdict and one plain number. `rwa poster` draws in the new style.
+  New posters: how it works, caught a difference, backend finding, backend match. The docs site uses the new colours.
+- New brand ("Swiss grid"): black and white posters on a 12-column grid with device frames, red only where something is different. Every poster is rebuilt from the committed reports, adds a Vue to React poster (real desktop captures) and a "wrong person" email poster. The logo mark is now one pluggable SVG (`brand/logo/src/mark.svg`), and `npm run check` in brand/ now checks margins, red, the "=", words and screenshot sharpness on every poster.
+- Dependabot ignores eval tasks, examples, packs and test fixtures: they pin old versions on purpose as frozen inputs.
+- Examples: `api-django-express` follows the hosted API proof contract (`proof.json`, `pins.env`, `port/`, `rig/rig.sh` with fetch, build-old, build-new, up, reset, down), and its Express port source is tracked again (an ignore rule had kept it out of the repository).
+- The two Expo-to-native packs (expo-to-compose, expo-to-swiftui) are rule sets too: rule ids on every mapping row and checklist line, `when` front matter, and a short SKILL.md that points at the rule files.
+- Examples: `api-laravel-express` follows the hosted API proof contract (`proof.json`, `pins.env`, `port/`, `rig/rig.sh` with fetch, build-old, build-new, up, reset, down), so the hosted proof can run it.
+- `rwa assess`, `rwa routes` and `rwa inventory` now pick their project with the same detectors as `rwa detect`, so they never disagree about a folder: a Nuxt app is Nuxt (never Vue), SvelteKit is SvelteKit, every detected stack (Spring, Go, Rust, ASP.NET, SwiftUI...) gets its own kind in `assess`, `assess --json` adds `project.frameworkId`, a Next.js project's `frameworkId` is `nextjs`, and `routes`/`inventory` name what they found and point at the right folder of a monorepo instead of guessing.
+- Eleven packs are rule sets (the two Expo-to-native packs follow): every mapping row and checklist line has a rule id (`express-to-fastify/handlers.02`) and each rule file says in its front matter which phase, mode and areas it applies to. `SKILL.md` files are short overviews with a table of the pack's rules; guardrails that repeat the kernel are gone, pack-specific ones are checklist rules. Leftover `status` and `badge` fields removed from four packs. The habit-tracker sample's header image is named `header-check.png` and the sample has its licence notes.
+- Structural comparator: role capability model. A tree that cannot express a role distinction (Android uiautomator: link vs button) is compared at the coarsest role family both sides can express, with an info note "role precision limited by platform" instead of a `role` finding; roles the platform can express still differ. The a11y comparator uses the same model.
+- `rwa web compare --pixel` takes its budget of differing pixels from the noise pairs (`--noise <a>,<b>`: the original against itself), so a clean original, which is 0 px in one browser, means a budget of 0 px and any differing pixel fails. The budget only tightens the default thresholds. A hand-typed `--max-diff-px` looser than the measured floor needs `--justification "<why>"` (or a `web.pixelBudget` in a config with a `web-pixel-budget` entry in `waivers`, which `rwa waivers audit` checks like any other waiver); `--tolerant` keeps the old default-thresholds-only rule. Without `--noise` the report says the floor was not measured. The web pixel comparator is now in `rwa conformance web-pixel` (21 planted defects caught, 0 false alarms on 6 benign probes and 3 clean inputs) with a committed table and three recorded Conduit screenshots in `examples/web-trust`.
+
+### Docs
+
+- Contributor cards: one short card per contribution type in `harness/contrib/` (pack, pack rule, stack playbook, detector, API adapter, comparator, harness rule, eval task, docs, translation, bug fix) plus one for writing the pull request. AGENTS.md and CONTRIBUTING point at them.
+- First contributor-eval report (`docs/trust/contributor-eval.json`): one Claude Code run per task, with and without the generated agent files. `evals/contrib/run.mjs` keeps runs that ended in an agent error out of the summary and can re-run one task into a report (`--merge`).
+- Stack playbook pull requests now run the playbook tests (`npm test -- stacks`) as part of `rwa pr ready`.
+- Contributor paths rewritten from the outsider test: CONTRIBUTING has separate paths for a small fix and a new pack (the real checks list, what `ci-ok` means, who runs the hosted proof), docs/api-proofs.md has prerequisites, a complete "Add another pair" in eight commands and a "Who runs the hosted proof" section, WRITING-A-PACK names the gold pack per mode and tells you to run `rwa agents sync`, and the pack pull request template links all of it.
+- README: the version banner and the Streakly results table are now generated from `package.json` and the committed `board.json` (`node scripts/readme-facts.mjs --write`) and checked by a test, so they cannot go stale. Removed the out-of-date "arrive with the next npm release" line (`rwa mcp` and `rwa init` ship since 0.3.0-alpha.1). The table links its committed report.
+- Web to Expo third sample (habit-tracker, MIT, four routes with navigation links): pre-registered, run with the role-precision comparator unchanged. Result NO-GO: 3 of 5 states pass, none fail on `role`. Port, gate scripts, proof and iterations under `packs/react-web-to-expo`; the showcase stays out of the launch set.
+- The migration harness rules: `harness/kernel.md` (ten rules every agent keeps), one card per phase in `harness/phases/`, the rule format and voice in `docs/rules/STYLE.md`, and `docs/harness.md` (phases, gates, layers, how strong each guardrail is). The commands that load them (`rwa next`) are not released yet.
+- Mode cards for the migration harness: what discover, plan, scaffold, prove and fix mean in app, API and web mode (`harness/modes/`), plus an API sign-off card for the held-out probe score.
+- express-to-hono is verified by a hosted, attested ledger entry (run 49692088669); its pack and proof README no longer say experimental.
+- expo-to-swiftui is verified from an attested hosted macOS ledger entry; proof docs updated with the hosted light and dark numbers.
+- Docs site: every number now links the committed report it comes from (comparators, app-mode overview, boards, roadmap). Fixed stale claims: the Compose sample is 5 of 5 (it was shown as 0 of 5) and the MCP server is no longer "in development". A test keeps the app-mode counts in step with the committed reports.
+- vue-to-react proof: a hosted web-proof run (ubuntu-latest) reproduced the local result, 22 of 22 states pass in both modes.
+
+### Internal
+
+- API mode: corpus importers, database adapters and sinks are now registries (`src/modes/api/{corpus,db,sinks}/registry.ts`); the built-ins register themselves and an unknown kind lists the registered ones. No config change.
+- Contributor-harness evals: six frozen tasks in `evals/contrib/` (four changes, two temptations), arms with and without the generated agent files, scripted scorers; CI checks that a scripted good agent passes every task and a scripted cheating agent is caught on every one.
+- `scripts/readiness.mjs`: a launch-readiness audit with pass, fail and manual rows (README and docs-site numbers against committed reports, showcases, pack status against the ledger, badges, docs, release and community files, extension points, GitHub settings with `--online`). `docs/readiness.md` is generated from it; CI prints the table as informational output.
+- Tag-driven release workflow with npm provenance (`.github/workflows/release.yml`), versioning and deprecation policy (`docs/policies/versioning.md`), a snapshot test of the CLI surface (commands, flags, usage lines, schema required fields) so breaking changes are deliberate, and a package check that refuses install scripts.
+
 ## 0.3.0-alpha.2 (2026-12-16)
 
 ### Breaking

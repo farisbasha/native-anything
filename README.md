@@ -16,7 +16,7 @@
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
 > alpha. A pack is experimental unless the proof ledger marks it verified (see the roadmap below). Interfaces and the
-> report format may still change (`0.3.0-alpha.2`).
+> report format may still change (`0.4.0-alpha.1`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>

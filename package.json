@@ -1,6 +1,6 @@
 {
   "name": "rewrite-anything",
-  "version": "0.3.0-alpha.2",
+  "version": "0.4.0-alpha.1",
   "description": "Rewrite any app or backend with any AI agent, then prove it still works the same. Pre-release: app mode (React Native/Expo to SwiftUI on iOS) works today.",
   "type": "module",
   "bin": {

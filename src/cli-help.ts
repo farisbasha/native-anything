@@ -145,6 +145,10 @@ ${BENCH_HELP}
                                           scaffold an adapter (API-mode importer, database, sink or normaliser; or a stack detector): a
                                           command adapter in ./<id>/ (any language, proven by rwa conformance) or, with
                                           --builtin, a registered TypeScript one in the repo
+  rwa eval list|run|check|canary|report   agent evals with scripted scorers (repository checkout only): run a suite of
+                                          evals/ (harness, contrib, discover) N rounds per arm, report mean and spread
+                                          (docs/evals.md)
+  rwa new eval-task <id> [--from <task>]  scaffold a user-harness eval task in evals/harness/tasks/<id>/
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
                                           poster of a pack (.svg or .png), numbers read from its proof report (needs a checkout + npm ci in brand/)

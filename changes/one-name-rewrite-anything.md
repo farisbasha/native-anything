@@ -1,4 +1,0 @@
----
-type: breaking
----
-One name everywhere: rewrite-anything. The config file is `rewrite-anything.config.json` (written by `inventory --init`), the app-mode work folder is `.rewrite-anything/`, environment variables use `RWA_*` (`RWA_OUT_DIR`, `RWA_BUILD_LOCK`, `RWA_NO_PREAPPROVE`; seed scripts get `RWA_UDID`, `RWA_ORIGINAL_DATA`, `RWA_NATIVE_DATA`, `RWA_SERIAL`, `RWA_ORIGINAL_PKG`, `RWA_NATIVE_PKG`), and the route key is `RwaRoute` (snippets `RwaRoute.swift` and `RwaRoute.kt`). Help text and messages changed with it. Pre-rename config files, work folders and variables are still read, and `rwa prove` still sends the pre-rename route key, so existing projects and ports keep working (docs/policies/versioning.md, Deprecations). The example bundle ids and the Compose package moved to `dev.rewriteanything.*`.
