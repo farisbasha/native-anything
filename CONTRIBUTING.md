@@ -58,7 +58,7 @@ What it runs, per type:
 | `translation` | `rwa docs check` |
 | `pack-rule` | `rwa pack check packs/{name} --strict`<br>`rwa agents sync --check`<br>`rwa docs check` |
 | `pack` | `rwa pack ready {name}`<br>`rwa pack check packs/{name} --strict`<br>`rwa agents sync --check`<br>`rwa docs check` |
-| `stack` | `rwa docs check` |
+| `stack` | `rwa docs check`<br>`npm test -- stacks` |
 | `detector` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`UPDATE_DETECT_DOC=1 npm test -- detect` |
 | `adapter` | `rwa conformance <kind> -- <command>`<br>`npm run lint`<br>`npm run typecheck`<br>`npm test` |
 | `harness-rule` | `rwa agents sync`<br>`rwa agents sync --check`<br>`rwa docs check`<br>`npm test -- contrib` |

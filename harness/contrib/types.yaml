@@ -152,6 +152,7 @@ types:
     paths: ["stacks/{name}/**"]
     must_pass:
       - rwa docs check
+      - npm test -- stacks
     pr_template: docs.md
     changelog: optional
     talk_first: false

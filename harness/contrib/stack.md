@@ -48,7 +48,7 @@ Why:   lower layers cannot relax the kernel.
 - level: must
 - check: rwa pr ready
 
-Run `rwa docs check`, then `rwa pr ready`.
+Run `rwa docs check` and `npm test -- stacks` (the playbook tests), then `rwa pr ready`.
 Do:    fix every TODO line it prints.
 Don't: paste a summary instead of its output.
 Why:   reviewers read the output, not a description of it (kernel C11).
