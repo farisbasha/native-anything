@@ -70,7 +70,7 @@ env:
   EXTRA_ARGS: ${{ inputs.extra_args }}
   FLOWS: ${{ inputs.flows }}
   MATRIX: ${{ inputs.matrix }}
-  LEDGER_PACK_CONFIG: examples/streakly-swiftui/nativeany.config.json
+  LEDGER_PACK_CONFIG: examples/streakly-swiftui/rewrite-anything.config.json
   STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
   RWA_DEVICE: 'RWA CI iPhone 16'
 
