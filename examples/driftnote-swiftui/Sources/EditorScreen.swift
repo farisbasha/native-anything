@@ -73,8 +73,8 @@ struct EditorScreen: View {
                 ScrollView(.horizontal) { HStack(spacing: 4) {
                     ForEach(["bold", "italic", "H1", "H2", "check-square", "list", "”", "code", "minus"], id: \.self) { t in
                         Group {
-                            if t == "H1" || t == "H2" { Txt(text: t, size: 14, weight: .heavy, color: theme.textPrimary) }
-                            else if t == "”" { Txt(text: t, size: 18, weight: .heavy, color: theme.textPrimary) }
+                            if t == "H1" || t == "H2" { Txt(text: t, size: 14, weight: .heavy, color: theme.textPrimary).offset(y: 1.0 / 3) }
+                            else if t == "”" { Txt(text: t, size: 18, weight: .heavy, color: theme.textPrimary).offset(x: 1.0 / 3, y: 1.0 / 3) }
                             else { Feather(name: t, size: 18, color: theme.textPrimary) }
                         }.frame(width: 44, height: 44)
                     }

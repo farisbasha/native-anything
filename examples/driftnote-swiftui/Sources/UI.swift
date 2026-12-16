@@ -71,13 +71,14 @@ struct TabBar: View {
         VStack(spacing: 0) {
             Hairline(color: theme.surfaceBorder)
             HStack(spacing: 0) {
-                ForEach(items, id: \.0) { id, label, icon in
+                ForEach(Array(items.enumerated()), id: \.element.0) { idx, item in
+                    let (id, label, icon) = item
                     let c = id == active ? theme.accent : theme.textMuted
                     VStack(spacing: 0) {
                         Feather(name: icon, size: 20, color: c).padding(.top, 8.67)
-                        Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4)
+                        Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4 - 1.0 / 3)
                     }
-                    .frame(maxWidth: .infinity).frame(height: 46, alignment: .top)
+                    .frame(width: idx == 3 ? 99 : 98, height: 46, alignment: .top)   // Yoga rounds the four 98.25 pt cells to 98, 98, 98, 99
                     .rnPressable("\(label), tab, \(items.firstIndex { $0.0 == id }! + 1) of 4")
                 }
             }

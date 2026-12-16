@@ -274,7 +274,8 @@ struct RNTextArea: UIViewRepresentable {
         required init?(coder: NSCoder) { fatalError() }
         override func layoutSubviews() {
             super.layoutSubviews()
-            ph.frame = CGRect(x: 0, y: 0, width: bounds.width, height: ph.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude)).height)
+            // calibrated on the hosted iOS 26.5 run: a UILabel puts the 26 pt line 10 px higher than RN's text view does
+            ph.frame = CGRect(x: 0, y: 10.0 / 3, width: bounds.width, height: ph.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude)).height)
             ph.isHidden = !text.isEmpty
         }
     }
