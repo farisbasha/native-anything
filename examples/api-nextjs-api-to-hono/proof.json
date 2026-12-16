@@ -9,7 +9,7 @@
   "outDir": "results",
   "failOn": "any",
   "stack": [
-    { "id": "hono", "version": "4.x", "probe": "node -p \"require('hono/package.json').version\"" },
+    { "id": "hono", "version": "4.x", "probe": "node -p \"require('./node_modules/hono/package.json').version\"" },
     { "id": "prisma-client", "version": "5.x", "probe": "node -p \"require('@prisma/client/package.json').version\"" }
   ]
 }

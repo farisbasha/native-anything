@@ -156,18 +156,22 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 <!-- readme:packs:start -->
 | Pack | Mode | Status | Proven on | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- |
-| [Django to Express](packs/django-to-express) | api | verified | 2026-12-16 | [report](packs/django-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49806353356) | none |
+| [Django to Express](packs/django-to-express) | api | verified | 2026-12-16 | [report](packs/django-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [React Native / Expo to Jetpack Compose](packs/expo-to-compose) | app | verified | 2026-12-16 | [report](packs/expo-to-compose/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49827054399) | none |
 | [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-16 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49778233481) | hosted macOS simulator, run as the runner user |
-| [Express to Fastify](packs/express-to-fastify) | api | verified | 2026-12-15 | [report](examples/api-express-to-fastify/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49664567912) | none |
-| [Express to Hono](packs/express-to-hono) | api | verified | 2026-12-16 | [report](examples/api-express-to-hono/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49692088669) | none |
-| [Flask to FastAPI](packs/flask-to-fastapi) | api | verified | 2026-12-15 | [report](examples/api-flask-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49657945853) | none |
-| [Laravel to Express](packs/laravel-to-express) | api | verified | 2026-12-16 | [report](packs/laravel-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49806347284) | none |
-| [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-15 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49657945853) | the port folder changed after the proof |
+| [Express to Fastify](packs/express-to-fastify) | api | verified | 2026-12-16 | [report](examples/api-express-to-fastify/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Express to Hono](packs/express-to-hono) | api | verified | 2026-12-16 | [report](examples/api-express-to-hono/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Express to NestJS](packs/express-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-express-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Flask to FastAPI](packs/flask-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-flask-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Laravel to Express](packs/laravel-to-express) | api | verified | 2026-12-16 | [report](packs/laravel-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Next.js API to Express](packs/nextjs-api-to-express) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871251314) | none |
+| [Next.js API to Fastify](packs/nextjs-api-to-fastify) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-fastify/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49877551612) | none |
+| [Next.js API to Hono](packs/nextjs-api-to-hono) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-hono/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871268162) | none |
+| [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) | none |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.3`). Experimental packs (Compose, web to Expo, Next.js and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.3`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ## Proof, by showcase
