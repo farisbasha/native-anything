@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 import { contribOutputs } from '../../src/agents/contrib.js';
 import { buildOutputs } from '../../src/agents/sync.js';
-import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 import { COMMANDS } from '../../src/commands/index.js';
 import { prReadiness } from '../../src/core/contrib/ready.js';
 import { classify, loadTypes, matchGlobs, validateTypes } from '../../src/core/contrib/types.js';
+import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
 // test files run from dist/test/contrib: the repository is three levels up
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
