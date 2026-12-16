@@ -117,7 +117,7 @@ describe('web pixel check: local ink match (default thresholds)', () => {
     assert.equal(r.local?.diffPx, 24);
   });
 
-  it('an explicit budget decides on its own: the local rule belongs to the default thresholds', () => {
+  it('a budget only adds to the local rule: a justified budget above the difference does not forgive a changed label', () => {
     const changed = write(
       dir,
       'label2.png',
@@ -125,8 +125,39 @@ describe('web pixel check: local ink match (default thresholds)', () => {
         for (let y = 14; y < 18; y++) for (let x = 20; x < 26; x++) set(x, y, white);
       }),
     );
-    const r = comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24 });
-    assert.equal(r.verdict, 'pass'); // within the explicit budget: the budget decides, the local rule is the default's
+    const budgeted = comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 400 });
+    assert.equal(budgeted.verdict, 'fail');
+    assert.match(budgeted.reasons[0], /^local ink match/);
+  });
+
+  it('a noisy original lowers the local limit to its own worst region and no further', () => {
+    const changed = write(
+      dir,
+      'label3.png',
+      page(320, 200, (set) => {
+        for (let y = 14; y < 18; y++) for (let x = 20; x < 26; x++) set(x, y, white);
+      }),
+    );
+    const own = comparePixelState(a, changed, { device: 'desktop-1280' }).local?.inkMatch ?? 100;
+    // the original shows this region against itself: the port may differ in it by as much, not by more
+    assert.equal(
+      comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: own }).verdict,
+      'pass',
+    );
+    assert.equal(
+      comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: own - 1 })
+        .verdict,
+      'pass',
+    );
+    assert.equal(
+      comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: own + 1 })
+        .verdict,
+      'fail',
+      'worse than the original shows against itself',
+    );
+    // a limit above the judge default is capped at the default: it is never raised
+    const high = comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: 100 });
+    assert.match(high.reasons[0], /< 98\.5%/);
   });
 
   it('forgives scattered edge pixels: 10 px spread over a 50 px word are 0.9 % of the ink around them', () => {

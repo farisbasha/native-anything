@@ -26,15 +26,15 @@ import { comparePixelPngs } from './web-pixel.js';
 export interface WebPixelInput {
   ref: PNG;
   cand: PNG;
-  /** Differing pixels allowed: 0 for a clean original (the strict default), or the measured noise floor. */
-  budgetPx: number;
+  /** Differing pixels allowed: 0 for a clean original (the strict default), or the measured noise floor. Undefined = no noise floor was measured: the default thresholds judge. */
+  budgetPx?: number;
   device: string;
 }
 
 export const webPixelComparator: Comparator<WebPixelInput> = {
   id: 'web-pixel',
   description:
-    'Same-browser pixel check of a web pair: ink match, solid diff clusters, flat-surface colour and a budget of differing pixels derived from the noise floor of the original (0 px for a clean one).',
+    'Same-browser pixel check of a web pair: ink match (whole screen and, with no budget, each region of differing pixels), solid diff clusters, flat-surface colour and a budget of differing pixels derived from the noise floor of the original (0 px for a clean one).',
   compare(i) {
     const r = comparePixelPngs(i.ref, i.cand, { device: i.device, maxDiffPx: i.budgetPx });
     const findings: ComparatorResult['findings'] =
@@ -56,7 +56,7 @@ export const webPixelComparator: Comparator<WebPixelInput> = {
         diffPx: r.pixel.diffPx,
         inkMatch: r.pixel.inkMatch,
         largestClusterPx: r.pixel.largestClusterPx,
-        budgetPx: i.budgetPx,
+        budgetPx: i.budgetPx ?? -1,
       },
     };
   },
@@ -256,6 +256,59 @@ const planted: Case<WebPixelInput>[] = [
     },
   },
   {
+    id: 'glyph-changed-default',
+    title: 'One character of a line is a different one, no noise floor measured (default thresholds)',
+    magnitude: 'a 10 px wide glyph box of one text line inverted; default thresholds, no budget',
+    apply(i) {
+      const b = pickBand(i.cand);
+      if (!b) return null;
+      i.budgetPx = undefined;
+      const x0 = b.x0 + Math.floor((b.x1 - b.x0) / 3);
+      mapBox(i.cand, { x0, y0: b.y0, x1: Math.min(b.x1, x0 + 10), y1: b.y1 }, (c) => [
+        255 - c[0],
+        255 - c[1],
+        255 - c[2],
+      ]);
+      return `line at y ${b.y0}`;
+    },
+  },
+  {
+    id: 'word-erased-default',
+    title: 'A word of a line is missing, no noise floor measured (default thresholds)',
+    magnitude:
+      'the 40 px stretch of one text line that holds the most ink painted over with the background; default thresholds',
+    apply(i) {
+      const b = pickBand(i.cand);
+      if (!b) return null;
+      i.budgetPx = undefined;
+      // the 40 px stretch of the line with the most ink (a word, not a gap between two)
+      const bg = bgOf(i.cand);
+      let best = { x0: b.x0, n: -1 };
+      for (let x0 = b.x0; x0 + 40 <= b.x1; x0 += 4) {
+        let n = 0;
+        for (let y = b.y0; y < b.y1; y++)
+          for (let x = x0; x < x0 + 40; x++) if (ink(rgbAtPx(i.cand, x, y), bg)) n++;
+        if (n > best.n) best = { x0, n };
+      }
+      if (best.n <= 0) return null;
+      fill(i.cand, { x0: best.x0, y0: b.y0, x1: best.x0 + 40, y1: b.y1 }, bg);
+      return `line at y ${b.y0}`;
+    },
+  },
+  {
+    id: 'space-lost-default',
+    title: 'A space between two words is missing, no noise floor measured (default thresholds)',
+    magnitude: 'the right half of one text line moved 4 px left; default thresholds',
+    apply(i) {
+      const b = pickBand(i.cand);
+      if (!b) return null;
+      i.budgetPx = undefined;
+      const mid = b.x0 + Math.floor((b.x1 - b.x0) / 2);
+      moveBox(i.cand, { x0: mid, y0: b.y0, x1: b.x1, y1: b.y1 }, -4, 0);
+      return `line at y ${b.y0}`;
+    },
+  },
+  {
     id: 'one-level-one-px',
     title: 'A single pixel one colour level off',
     magnitude: 'one pixel, +1 on the green channel',
@@ -283,6 +336,18 @@ const benign: Case<WebPixelInput>[] = [
       const pts = isolated(i.cand, 6);
       if (pts.length < 6) return null;
       i.budgetPx = 6;
+      flip(i.cand, pts);
+      return '6 pixels';
+    },
+  },
+  {
+    id: 'specks-default',
+    title: 'A few stray pixels, no noise floor measured (default thresholds)',
+    magnitude: '6 isolated pixels inverted: fewer than the 8 a region needs to count as a changed element',
+    apply(i) {
+      const pts = isolated(i.cand, 6);
+      if (pts.length < 6) return null;
+      i.budgetPx = undefined;
       flip(i.cand, pts);
       return '6 pixels';
     },

@@ -1,0 +1,1506 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 1280,
+    "h": 900,
+    "scale": 1
+  },
+  "contentTop": 0,
+  "contentBottom": 900,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 1020.375
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 56
+      },
+      "id": "n1",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "global-feed",
+      "text": "conduit",
+      "rect": {
+        "x": 85,
+        "y": 8,
+        "w": 72,
+        "h": 40
+      },
+      "id": "n2",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 24,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "conduit",
+      "kind": "a"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1027.40625,
+        "y": 9.203125,
+        "w": 167.59375,
+        "h": 37.59375
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1027.40625,
+        "y": 9.203125,
+        "w": 40.3125,
+        "h": 37.59375
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Home",
+      "text": "Home",
+      "rect": {
+        "x": 1027.40625,
+        "y": 9.203125,
+        "w": 40.3125,
+        "h": 37.59375
+      },
+      "id": "n5",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Home",
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1083.71875,
+        "y": 9.203125,
+        "w": 45.1875,
+        "h": 37.59375
+      },
+      "id": "n6",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign in",
+      "text": "Sign in",
+      "rect": {
+        "x": 1083.71875,
+        "y": 9.203125,
+        "w": 45.1875,
+        "h": 37.59375
+      },
+      "id": "n7",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Sign in",
+      "kind": "a"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 1144.90625,
+        "y": 9.203125,
+        "w": 50.09375,
+        "h": 37.59375
+      },
+      "id": "n8",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Sign up",
+      "text": "Sign up",
+      "rect": {
+        "x": 1144.90625,
+        "y": 9.203125,
+        "w": 50.09375,
+        "h": 37.59375
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Sign up",
+      "kind": "a"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "w": 1280,
+        "h": 179.265625
+      },
+      "id": "n10",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "b": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "heading",
+      "name": "Article title",
+      "text": "Article title",
+      "rect": {
+        "x": 295,
+        "y": 89,
+        "w": 690,
+        "h": 49.265625
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 44.8,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Article title",
+      "kind": "h1",
+      "textRect": {
+        "x": 295,
+        "y": 88.36,
+        "w": 213.0625,
+        "h": 49.27999999999999
+      }
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "",
+      "rect": {
+        "x": 295,
+        "y": 174.109375,
+        "w": 32,
+        "h": 20
+      },
+      "id": "n12",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "plumrx",
+      "text": "",
+      "rect": {
+        "x": 295,
+        "y": 170.265625,
+        "w": 32,
+        "h": 32
+      },
+      "id": "n13",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "plumrx",
+      "rect": {
+        "x": 335,
+        "y": 170.265625,
+        "w": 52.046875,
+        "h": 16
+      },
+      "id": "n14",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "plumrx",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "11/1/2020",
+      "rect": {
+        "x": 335,
+        "y": 186.265625,
+        "w": 52.046875,
+        "h": 16
+      },
+      "id": "n15",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 335,
+        "y": 186.265625,
+        "w": 52.046875,
+        "h": 16
+      }
+    },
+    {
+      "role": "button",
+      "name": "Unfavorite article",
+      "text": "Unfavorite Article",
+      "rect": {
+        "x": 411.046875,
+        "y": 172.515625,
+        "w": 158.890625,
+        "h": 27.5
+      },
+      "id": "n16",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#33aa44",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css",
+        "borders": {
+          "t": "1px #33aa44",
+          "r": "1px #33aa44",
+          "b": "1px #33aa44",
+          "l": "1px #33aa44"
+        },
+        "opacity": 0.8
+      },
+      "shown": "Unfavorite Article (0)",
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "( 0 )",
+      "rect": {
+        "x": 546.78125,
+        "y": 177.515625,
+        "w": 14.15625,
+        "h": 16
+      },
+      "id": "n17",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#33aa44",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 546.78125,
+        "y": 177.515625,
+        "w": 14.15625,
+        "h": 16
+      }
+    },
+    {
+      "role": "heading",
+      "name": "Article body",
+      "text": "Article body",
+      "rect": {
+        "x": 280,
+        "y": 292.859375,
+        "w": 720,
+        "h": 44
+      },
+      "id": "n18",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 40,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Article body",
+      "kind": "h1",
+      "textRect": {
+        "x": 280,
+        "y": 292.859375,
+        "w": 199.96875,
+        "h": 44
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "This is text",
+      "rect": {
+        "x": 280,
+        "y": 352.859375,
+        "w": 720,
+        "h": 28.796875
+      },
+      "id": "n19",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 19.2,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "spans": [
+        {
+          "text": "This is ",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "Strong",
+          "fg": "#373a3c",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " text",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 280,
+        "y": 351.959375,
+        "w": 145.1875,
+        "h": 28.799999999999955
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Strong",
+      "rect": {
+        "x": 336.515625,
+        "y": 355.859375,
+        "w": 55.09375,
+        "h": 21
+      },
+      "id": "n20",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 19.2,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n19",
+      "textRect": {
+        "x": 336.515625,
+        "y": 351.959375,
+        "w": 55.09375,
+        "h": 28.799999999999955
+      }
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 280,
+        "y": 413.65625,
+        "w": 143.28125,
+        "h": 38.78125
+      },
+      "id": "n21",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "foo",
+      "rect": {
+        "x": 320,
+        "y": 413.65625,
+        "w": 43.484375,
+        "h": 30.78125
+      },
+      "id": "n22",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#aaaaaa",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 100,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 333,
+        "y": 419.45,
+        "w": 17.484375,
+        "h": 17.600000000000023
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "bar",
+      "rect": {
+        "x": 371.484375,
+        "y": 413.65625,
+        "w": 43.796875,
+        "h": 30.78125
+      },
+      "id": "n23",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#aaaaaa",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 100,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 384.484375,
+        "y": 419.45,
+        "w": 17.796875,
+        "h": 17.600000000000023
+      }
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "",
+      "rect": {
+        "x": 498.53125,
+        "y": 513.28125,
+        "w": 32,
+        "h": 20
+      },
+      "id": "n24",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "plumrx",
+      "text": "",
+      "rect": {
+        "x": 498.53125,
+        "y": 509.4375,
+        "w": 32,
+        "h": 32
+      },
+      "id": "n25",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "plumrx",
+      "rect": {
+        "x": 538.53125,
+        "y": 509.4375,
+        "w": 52.046875,
+        "h": 16
+      },
+      "id": "n26",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "plumrx",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "11/1/2020",
+      "rect": {
+        "x": 538.53125,
+        "y": 525.4375,
+        "w": 52.046875,
+        "h": 16
+      },
+      "id": "n27",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 538.53125,
+        "y": 525.4375,
+        "w": 52.046875,
+        "h": 16
+      }
+    },
+    {
+      "role": "button",
+      "name": "Unfavorite article",
+      "text": "Unfavorite Article",
+      "rect": {
+        "x": 614.578125,
+        "y": 511.6875,
+        "w": 158.890625,
+        "h": 27.5
+      },
+      "id": "n28",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#33aa44",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css",
+        "borders": {
+          "t": "1px #33aa44",
+          "r": "1px #33aa44",
+          "b": "1px #33aa44",
+          "l": "1px #33aa44"
+        }
+      },
+      "shown": "Unfavorite Article (0)",
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "( 0 )",
+      "rect": {
+        "x": 750.3125,
+        "y": 516.6875,
+        "w": 14.15625,
+        "h": 16
+      },
+      "id": "n29",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#33aa44",
+        "fontSize": 12.8,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 750.3125,
+        "y": 516.6875,
+        "w": 14.15625,
+        "h": 16
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "or to add comments on this article.",
+      "rect": {
+        "x": 215.828125,
+        "y": 589.4375,
+        "w": 833.328125,
+        "h": 24
+      },
+      "id": "n30",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "spans": [
+        {
+          "text": " Sign in ",
+          "fg": "#33aa44",
+          "fontWeight": 400,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": " or ",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": " sign up ",
+          "fg": "#33aa44",
+          "fontWeight": 400,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": " to add comments on this article. ",
+          "fg": "#373a3c",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 215.828125,
+        "y": 589.4375,
+        "w": 332.203125,
+        "h": 24
+      }
+    },
+    {
+      "role": "link",
+      "name": "login",
+      "text": "Sign in",
+      "rect": {
+        "x": 215.828125,
+        "y": 591.4375,
+        "w": 48.390625,
+        "h": 20
+      },
+      "id": "n31",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Sign in",
+      "kind": "a",
+      "spanOf": "n30"
+    },
+    {
+      "role": "link",
+      "name": "register",
+      "text": "sign up",
+      "rect": {
+        "x": 281.65625,
+        "y": 591.4375,
+        "w": 51.453125,
+        "h": 20
+      },
+      "id": "n32",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "sign up",
+      "kind": "a",
+      "spanOf": "n30"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 215.828125,
+        "y": 629.4375,
+        "w": 833.328125,
+        "h": 136.375
+      },
+      "id": "n33",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "If someone else has started working on an implementation, consider jumping in and helping them! by contacting the author.",
+      "rect": {
+        "x": 236.828125,
+        "y": 650.4375,
+        "w": 791.328125,
+        "h": 48
+      },
+      "id": "n34",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 236.828125,
+        "y": 650.4375,
+        "w": 773.4375,
+        "h": 48
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 216.828125,
+        "y": 718.4375,
+        "w": 831.328125,
+        "h": 46.375
+      },
+      "id": "n35",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "",
+      "rect": {
+        "x": 236.828125,
+        "y": 731.890625,
+        "w": 20,
+        "h": 20.921875
+      },
+      "id": "n36",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "Gerome",
+      "text": "",
+      "rect": {
+        "x": 236.828125,
+        "y": 732.8125,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n37",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "Gerome",
+      "rect": {
+        "x": 264.515625,
+        "y": 732.765625,
+        "w": 41.28125,
+        "h": 19.1875
+      },
+      "id": "n38",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Gerome",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "11/24/2021",
+      "rect": {
+        "x": 310.796875,
+        "y": 732.765625,
+        "w": 58.1875,
+        "h": 19.1875
+      },
+      "id": "n39",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 310.796875,
+        "y": 732.165625,
+        "w": 58.1875,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 215.828125,
+        "y": 777.8125,
+        "w": 833.328125,
+        "h": 112.375
+      },
+      "id": "n40",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee",
+          "r": "1px #eeeeee",
+          "b": "1px #eeeeee",
+          "l": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Before starting a new implementation, please check if there is any work in progress for the stack you want to work on.",
+      "rect": {
+        "x": 236.828125,
+        "y": 798.8125,
+        "w": 791.328125,
+        "h": 24
+      },
+      "id": "n41",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 236.828125,
+        "y": 798.8125,
+        "w": 778.453125,
+        "h": 24
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 216.828125,
+        "y": 842.8125,
+        "w": 831.328125,
+        "h": 46.375
+      },
+      "id": "n42",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee"
+        }
+      },
+      "kind": "div"
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "",
+      "rect": {
+        "x": 236.828125,
+        "y": 856.265625,
+        "w": 20,
+        "h": 20.921875
+      },
+      "id": "n43",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "image",
+      "name": "Gerome",
+      "text": "",
+      "rect": {
+        "x": 236.828125,
+        "y": 857.1875,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n44",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 30,
+        "source": "css"
+      },
+      "kind": "img"
+    },
+    {
+      "role": "link",
+      "name": "profile",
+      "text": "Gerome",
+      "rect": {
+        "x": 264.515625,
+        "y": 857.140625,
+        "w": 41.28125,
+        "h": 19.1875
+      },
+      "id": "n45",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#33aa44",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Gerome",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "11/24/2021",
+      "rect": {
+        "x": 310.796875,
+        "y": 857.140625,
+        "w": 58.1875,
+        "h": 19.1875
+      },
+      "id": "n46",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#f5f5f5",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 310.796875,
+        "y": 856.540625,
+        "w": 58.1875,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 944.1875,
+        "w": 1280,
+        "h": 76.1875
+      },
+      "id": "n47",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#373a3c",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css",
+        "borders": {
+          "t": "1px #eeeeee"
+        }
+      },
+      "kind": "footer"
+    },
+    {
+      "role": "link",
+      "name": "global-feed",
+      "text": "conduit",
+      "rect": {
+        "x": 295,
+        "y": 961.1875,
+        "w": 48,
+        "h": 24
+      },
+      "id": "n48",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "conduit",
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "An interactive learning project from . Code & design licensed under MIT.",
+      "rect": {
+        "x": 353,
+        "y": 963.59375,
+        "w": 412.1875,
+        "h": 19.1875
+      },
+      "id": "n49",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "An interactive learning project from ",
+          "fg": "#bbbbbb",
+          "fontWeight": 300,
+          "italic": false
+        },
+        {
+          "text": "Thinkster",
+          "fg": "#222222",
+          "fontWeight": 300,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": ". Code & design licensed under MIT.",
+          "fg": "#bbbbbb",
+          "fontWeight": 300,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 353,
+        "y": 962.99375,
+        "w": 412.1875,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "link",
+      "name": "Thinkster",
+      "text": "Thinkster",
+      "rect": {
+        "x": 536.59375,
+        "y": 964.59375,
+        "w": 47.65625,
+        "h": 16
+      },
+      "id": "n50",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Thinkster",
+      "kind": "a",
+      "spanOf": "n49"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "implementation using Vue v3 with Typescript and Composition Api",
+      "rect": {
+        "x": 295,
+        "y": 985.1875,
+        "w": 421.671875,
+        "h": 19.1875
+      },
+      "id": "n51",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#bbbbbb",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Real world app",
+          "fg": "#222222",
+          "fontWeight": 300,
+          "italic": false,
+          "link": true
+        },
+        {
+          "text": " implementation using Vue v3 with Typescript and Composition Api",
+          "fg": "#bbbbbb",
+          "fontWeight": 300,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 295,
+        "y": 984.5875,
+        "w": 421.671875,
+        "h": 19.200000000000045
+      }
+    },
+    {
+      "role": "link",
+      "name": "Real world app",
+      "text": "Real world app",
+      "rect": {
+        "x": 295,
+        "y": 986.1875,
+        "w": 77.140625,
+        "h": 16
+      },
+      "id": "n52",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#222222",
+        "bg": "#ffffff",
+        "fontSize": 12.8,
+        "fontWeight": 300,
+        "radius": 0,
+        "source": "css"
+      },
+      "shown": "Real world app",
+      "kind": "a",
+      "spanOf": "n51"
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines",
+    "state": true
+  },
+  "meta": {
+    "doc": {
+      "w": 1280,
+      "h": 1020
+    },
+    "profile": {
+      "width": 1280,
+      "height": 900,
+      "scale": 1,
+      "mobile": false
+    }
+  }
+}

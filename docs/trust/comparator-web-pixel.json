@@ -3,7 +3,7 @@
   "kitVersion": 1,
   "comparator": {
     "id": "web-pixel",
-    "description": "Same-browser pixel check of a web pair: ink match, solid diff clusters, flat-surface colour and a budget of differing pixels derived from the noise floor of the original (0 px for a clean one)."
+    "description": "Same-browser pixel check of a web pair: ink match (whole screen and, with no budget, each region of differing pixels), solid diff clusters, flat-surface colour and a budget of differing pixels derived from the noise floor of the original (0 px for a clean one)."
   },
   "clean": [
     {
@@ -283,6 +283,117 @@
       "verdict": "caught"
     },
     {
+      "id": "glyph-changed-default",
+      "title": "One character of a line is a different one, no noise floor measured (default thresholds)",
+      "magnitude": "a 10 px wide glyph box of one text line inverted; default thresholds, no budget",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "article-galaxy-a22-5g",
+          "detail": "line at y 1192",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "home-galaxy-a22-5g",
+          "detail": "line at y 1127",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "login-galaxy-a22-5g",
+          "detail": "line at y 725",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "word-erased-default",
+      "title": "A word of a line is missing, no noise floor measured (default thresholds)",
+      "magnitude": "the 40 px stretch of one text line that holds the most ink painted over with the background; default thresholds",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "article-galaxy-a22-5g",
+          "detail": "line at y 1192",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "home-galaxy-a22-5g",
+          "detail": "line at y 1127",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "login-galaxy-a22-5g",
+          "detail": "line at y 725",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
+      "id": "space-lost-default",
+      "title": "A space between two words is missing, no noise floor measured (default thresholds)",
+      "magnitude": "the right half of one text line moved 4 px left; default thresholds",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "article-galaxy-a22-5g",
+          "detail": "line at y 1192",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "home-galaxy-a22-5g",
+          "detail": "line at y 1127",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        },
+        {
+          "input": "login-galaxy-a22-5g",
+          "detail": "line at y 725",
+          "verdict": "fail",
+          "fired": [
+            "pixel-diff"
+          ],
+          "outcome": "caught"
+        }
+      ],
+      "verdict": "caught"
+    },
+    {
       "id": "one-level-one-px",
       "title": "A single pixel one colour level off",
       "magnitude": "one pixel, +1 on the green channel",
@@ -348,6 +459,37 @@
       "verdict": "ok"
     },
     {
+      "id": "specks-default",
+      "title": "A few stray pixels, no noise floor measured (default thresholds)",
+      "magnitude": "6 isolated pixels inverted: fewer than the 8 a region needs to count as a changed element",
+      "sensitivity": false,
+      "notApplicable": [],
+      "trials": [
+        {
+          "input": "article-galaxy-a22-5g",
+          "detail": "6 pixels",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "home-galaxy-a22-5g",
+          "detail": "6 pixels",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        },
+        {
+          "input": "login-galaxy-a22-5g",
+          "detail": "6 pixels",
+          "verdict": "pass",
+          "fired": [],
+          "outcome": "ok"
+        }
+      ],
+      "verdict": "ok"
+    },
+    {
       "id": "re-encoded",
       "title": "The same screenshot saved again",
       "magnitude": "every pixel identical (a new file, not a new capture)",
@@ -380,10 +522,10 @@
     }
   ],
   "summary": {
-    "plantedTrials": 21,
-    "caught": 21,
+    "plantedTrials": 30,
+    "caught": 30,
     "catchRate": 100,
-    "benignTrials": 6,
+    "benignTrials": 9,
     "falseAlarms": 0,
     "cleanFalseAlarms": 0,
     "missedIds": []

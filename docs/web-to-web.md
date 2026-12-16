@@ -58,8 +58,11 @@ rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 
   says so (`budget.source: noise-floor`). Better: mask or freeze what moves.
 - **Without `--noise` the floor is not measured**, the default thresholds judge and the report and the console say so. That is not a
   proof; capture the original twice.
-- `--tolerant` is the old rule on purpose (default thresholds only), kept to show what strict adds: on the Conduit sample the default
-  thresholds missed a one-word text change, a lost space and two text-node splits that strict mode caught.
+- `--tolerant` means no budget: the default thresholds only. They are stricter than they were: each region of differing pixels is also
+  held to the 98.5 % ink match locally, and two web trees are compared with a same-browser floor (1 px, 2 %, dE 3) and read the visible
+  text, colour, state and borders of controls. On the seeded defects of both packs the combined default checks now catch 7 of 8
+  (Angular) and 5 of 7 (Vue), up from 6 and 3; the misses are text nodes split into pieces (1 to 6 px of sub-pixel glyph edges), which only the strict budget
+  catches. Before and after, the reasons and what the choice rests on: [docs/trust/web-default-defects.md](trust/web-default-defects.md).
 - **Explicit override.** `--max-diff-px <n>` replaces the derived budget. A number looser than the measured floor (or above 0 when
   nothing was measured) is refused unless it carries `--justification "<why>"`, checked like every other waiver (a placeholder or a
   one-liner fails). In a config file the same override is `{"web": {"pixelBudget": {"maxDiffPx": 5}}}` plus a waiver entry with the id

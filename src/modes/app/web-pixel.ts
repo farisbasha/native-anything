@@ -22,14 +22,15 @@ export interface WebPixelState {
 /**
  * Replica (pixel) check for a web pair: both sides were captured by the same browser at the same viewport, so the
  * screenshots are comparable pixel by pixel. Same verdict rule as the native replica mode (ink match, largest diff
- * cluster, flat-surface colour); nothing is masked because a browser viewport has no status bar. With no budget (the default
- * thresholds judge) each region of differing pixels is also held to the same ink-match limit locally (`web-pixel-local.ts`), so a
- * changed word or a lost underline is not averaged away over a whole page.
+ * cluster, flat-surface colour); nothing is masked because a browser viewport has no status bar. Each region of differing pixels
+ * is also held to the same ink-match limit locally (`web-pixel-local.ts`), so a changed word or a lost underline is not averaged away
+ * over a whole page. A budget (`maxDiffPx`) only adds to this, it never switches it off; a noisy original lowers the local limit to
+ * its own worst region (`localInkMatch`) and no further.
  */
 export function comparePixelState(
   refPng: string,
   candPng: string,
-  opts: { device: string; diffOut?: string; maxDiffPx?: number },
+  opts: { device: string; diffOut?: string; maxDiffPx?: number; localInkMatch?: number },
 ): WebPixelState {
   return comparePixelPngs(readPng(refPng), readPng(candPng), opts);
 }
@@ -38,7 +39,13 @@ export function comparePixelState(
 export function comparePixelPngs(
   a: PNG,
   b: PNG,
-  opts: { device: string; diffOut?: string; maxDiffPx?: number },
+  opts: {
+    device: string;
+    diffOut?: string;
+    maxDiffPx?: number;
+    /** The local ink-match limit; default `LOCAL_INK_MATCH_LIMIT`. Lower only by what the original's own noise measured (`web-budget.ts`). */
+    localInkMatch?: number;
+  },
 ): WebPixelState {
   const profile = PROFILES[opts.device];
   if (!profile)
@@ -77,11 +84,12 @@ export function comparePixelPngs(
     reasons.push(`${result.diffPx} px differ, more than the budget of ${opts.maxDiffPx} px`);
   }
   const local = result.diffPx > 0 ? worstLocalRegion(a, b, diff, result.flats, profile.scale) : null;
-  if (ok && opts.maxDiffPx === undefined && local && local.inkMatch < LOCAL_INK_MATCH_LIMIT) {
+  const limit = Math.min(LOCAL_INK_MATCH_LIMIT, opts.localInkMatch ?? LOCAL_INK_MATCH_LIMIT);
+  if (ok && local && local.inkMatch < limit) {
     ok = false;
     const px = (n: number) => Math.round((n / profile.scale) * 10) / 10;
     reasons.push(
-      `local ink match ${local.inkMatch}% < ${LOCAL_INK_MATCH_LIMIT}% around (${px(local.box.x)}, ${px(local.box.y)}), ${px(local.box.w)} x ${px(local.box.h)} px: ${local.diffPx} px differ of ${local.inkPx} px of ink there (a changed word, a lost space or a missing line, small against the whole screen)`,
+      `local ink match ${local.inkMatch}% < ${limit}% around (${px(local.box.x)}, ${px(local.box.y)}), ${px(local.box.w)} x ${px(local.box.h)} px: ${local.diffPx} px differ of ${local.inkPx} px of ink there (a changed word, a lost space or a missing line, small against the whole screen)`,
     );
   }
   return {

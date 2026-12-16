@@ -1,8 +1,8 @@
 # Comparator conformance: web-pixel
 
-Same-browser pixel check of a web pair: ink match, solid diff clusters, flat-surface colour and a budget of differing pixels derived from the noise floor of the original (0 px for a clean one).
+Same-browser pixel check of a web pair: ink match (whole screen and, with no budget, each region of differing pixels), solid diff clusters, flat-surface colour and a budget of differing pixels derived from the noise floor of the original (0 px for a clean one).
 
-Planted defects caught: **21/21 (100%)**. False alarms: 0/6 benign probes, 0/3 clean inputs.
+Planted defects caught: **30/30 (100%)**. False alarms: 0/9 benign probes, 0/3 clean inputs.
 
 ## Planted defects
 
@@ -15,6 +15,9 @@ Planted defects caught: **21/21 (100%)**. False alarms: 0/6 benign probes, 0/3 c
 | space-lost | A space between two words is missing | the right half of one text line moved 4 px left | caught (3/3) |
 | one-px-shift | A text line starts one pixel off (the antialiasing class: a split text node) | one text line moved 1 px right | caught (3/3) |
 | over-noise-budget | One pixel more than the measured noise floor | budget 6 px (a noisy original); 7 isolated pixels inverted | caught (3/3) |
+| glyph-changed-default | One character of a line is a different one, no noise floor measured (default thresholds) | a 10 px wide glyph box of one text line inverted; default thresholds, no budget | caught (3/3) |
+| word-erased-default | A word of a line is missing, no noise floor measured (default thresholds) | the 40 px stretch of one text line that holds the most ink painted over with the background; default thresholds | caught (3/3) |
+| space-lost-default | A space between two words is missing, no noise floor measured (default thresholds) | the right half of one text line moved 4 px left; default thresholds | caught (3/3) |
 | one-level-one-px (probe) | A single pixel one colour level off | one pixel, +1 on the green channel | missed (0/3) |
 
 ## Benign probes (must not fail)
@@ -22,6 +25,7 @@ Planted defects caught: **21/21 (100%)**. False alarms: 0/6 benign probes, 0/3 c
 | id | what | size | result |
 |---|---|---|---|
 | within-noise-budget | Exactly as many differing pixels as the original has against itself | budget 6 px (a noisy original); 6 isolated pixels inverted | ok (3/3) |
+| specks-default | A few stray pixels, no noise floor measured (default thresholds) | 6 isolated pixels inverted: fewer than the 8 a region needs to count as a changed element | ok (3/3) |
 | re-encoded | The same screenshot saved again | every pixel identical (a new file, not a new capture) | ok (3/3) |
 
 ## Limits

@@ -9,7 +9,13 @@ import { type CompareResult, compareTrees, toleranceFloor } from './structural/c
 import { deriveTolerances, measureNoise } from './structural/noise.js';
 import { inkRects, sampleStyles, type TextBoxMode, textBoxMode } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
-import { loadBudgetOverride, measurePixelNoise, type PixelBudget, resolvePixelBudget } from './web-budget.js';
+import {
+  loadBudgetOverride,
+  measurePixelNoise,
+  measurePixelNoiseLocal,
+  type PixelBudget,
+  resolvePixelBudget,
+} from './web-budget.js';
 import { comparePixelState } from './web-pixel.js';
 import { buildWebParityReport } from './web-report.js';
 
@@ -293,10 +299,12 @@ function pixelCommand(
   let budget: PixelBudget;
   try {
     const noiseDiffPx: number[] = [];
+    const noiseLocalInkMatch: number[] = [];
     for (const spec of flags.noise ?? []) {
       const [a, b] = spec.split(',');
       if (!a || !b) throw new Error('--noise takes two folders joined by a comma: --noise <dirA>,<dirB>');
       noiseDiffPx.push(...measurePixelNoise(a, b, device));
+      noiseLocalInkMatch.push(...measurePixelNoiseLocal(a, b, device));
     }
     const override =
       flags['max-diff-px'] !== undefined
@@ -304,7 +312,7 @@ function pixelCommand(
         : flags.config
           ? loadBudgetOverride(flags.config)
           : undefined;
-    budget = resolvePixelBudget({ noiseDiffPx, override, tolerant: flags.tolerant });
+    budget = resolvePixelBudget({ noiseDiffPx, noiseLocalInkMatch, override, tolerant: flags.tolerant });
   } catch (e) {
     console.error(e instanceof Error ? e.message : String(e));
     return 2;
@@ -321,6 +329,7 @@ function pixelCommand(
       comparePixelState(path.join(refDir, `${n}.png`), path.join(candDir, `${n}.png`), {
         device,
         maxDiffPx: budget.maxDiffPx,
+        localInkMatch: budget.localInkMatch,
         diffOut: flags['diff-dir'] ? path.join(flags['diff-dir'], `${n}.diff.png`) : undefined,
       }),
     ]),
