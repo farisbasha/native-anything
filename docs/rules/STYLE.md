@@ -87,9 +87,10 @@ The table keeps its shape. Add an `id` column first; every row gets a short id.
 | query.04 | `req.query` parsed by `qs` | `querystringParser: (s) => qs.parse(s)` | Nested and repeated keys parse differently. |
 ```
 
-A row is the "Do" (the target column) and the "Why" (the last column). Rows take `level`, `check`, `when` and
-`evidence` from the front matter. A `must` row needs a gate or command in the front matter `check`; write a rule that
-needs its own check as a `##` block instead.
+A row is the "Do" (the target column) and the "Why" (the last column), so rows need no `Do:` or `Don't:` lines. Rows
+take `level`, `check`, `when` and `evidence` from the front matter. A file of `must` rows needs a gate or command in
+the front matter `check`; write a rule that needs its own check as a `##` block instead. Only a table whose first
+header cell is `id` holds rules; other tables (timings, measured numbers) are context and carry no ids.
 
 ## Checklists
 
@@ -99,7 +100,8 @@ Each line starts with its id, then one action that can be ticked.
 - pre-port.03 The config has a `reset` command for each side that gives a fresh database in under a minute.
 ```
 
-Bind each checklist to its phases in the front matter: `pre-port.md` to `phase=plan|scaffold`, `per-unit.md` to
+A checklist line is its own "Do" and needs no `Do:` or `Don't:` line. Bind each checklist to its phases in the front
+matter: `pre-port.md` to `phase=plan|scaffold`, `per-unit.md` to
 `phase=port|fix`, `done-when.md` to `phase=prove|signoff`.
 
 ## The kernel
