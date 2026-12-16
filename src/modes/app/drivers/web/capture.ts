@@ -361,7 +361,8 @@ export function serveStatic(dir: string): Promise<{ url: string; close: () => Pr
       res.writeHead(403).end();
       return;
     }
-    const isFile = (f: string) => f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile();
+    const isFile = (f: string) =>
+      f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile();
     let status = 200;
     if (!isFile(file)) {
       const bare = file.replace(/[\\/]+$/, '');
