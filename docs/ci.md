@@ -180,5 +180,5 @@ uploads the report and a `proof-meta.json` (`isolation: shared-user`) as the `io
 (hosted macOS, shared user). Only a light, all-screens run of the pack config dispatched on main is recorded; pull-request
 runs never write the ledger.
 
-**Dark mode (run 49766685265, same runner): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
+**Dark mode (run 49833826615 on main, same runner; report committed in `examples/streakly-swiftui/proof-hosted/dark/`): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
 habit 99.98) after the port drew every text label through TextKit like React Native. No threshold was changed.
