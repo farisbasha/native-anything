@@ -4,6 +4,8 @@ evidence: examples/nextjs-realworld-expo
 ---
 # Expo and React Native: discover
 
+> Quotes: copy every `quote` from the file you read in the project you are porting, and give its `file` and `line`. The examples here quote other projects' files: they show the shape, never copy them. `rwa validate` opens each cited file at that line; a quote it cannot find is an invented fact.
+
 One `stacks[]` entry of `.rewrite-anything/discovery.json` per app, Expo or bare React Native, kind `mobile-app`.
 
 ## run.01 Take run from package.json and a release build from the native tooling

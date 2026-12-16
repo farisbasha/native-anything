@@ -9,10 +9,10 @@ Produce `.rewrite-anything/discovery.json` (schema `discovery@0`). `rwa start` p
 - level: must
 - check: G1
 
-Set each stack's `status` to `confirmed`, or correct the field. Give every claim an `evidence` object with a `file` and a short `quote` copied from it.
-Do: `"run": {"command": "npm start", "evidence": {"file": "package.json", "quote": "\"start\": \"node server.js\""}}`.
-Don't: keep a guessed run command, or write a quote from memory.
-Why: G1 opens each file and searches for the quote.
+Set each stack's `status` to `confirmed`, or correct the field. Give every claim an `evidence` object with a `file`, a `line` and a short `quote` copied from that line. Read the file first; quote only what you saw.
+Do: `"run": {"command": "npm start", "evidence": {"file": "package.json", "line": 7, "quote": "\"start\": \"node server.js\""}}`.
+Don't: write a quote from memory, copy one from a playbook (they quote other projects), or reword it. Unread fact: put it under `unknowns`.
+Why: G1 finds the quote in the cited file at that line (`quote-not-found`, `quote-wrong-line`).
 
 ## discover.02 Record run, reset, seed, auth and external services
 - level: must

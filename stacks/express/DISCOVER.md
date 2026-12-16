@@ -4,6 +4,8 @@ evidence: examples/api-express-to-fastify
 ---
 # Express: discover (one `stacks[]` entry of `discovery@0` per Express service)
 
+> Quotes: copy every `quote` from the file you read in the project you are porting, and give its `file` and `line`. The examples here quote other projects' files: they show the shape, never copy them. `rwa validate` opens each cited file at that line; a quote it cannot find is an invented fact.
+
 ## run.01 Take run from package.json or the Dockerfile
 - level: must
 - check: G2

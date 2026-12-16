@@ -76,8 +76,38 @@ class Files {
   }
 }
 
-/** Checks a file exists inside the root and, when `quote` is given, that it contains the quote (G1). */
-function cite(files: Files, file: string, quote: string | undefined, at: string, out: Issue[]): void {
+/** Line numbers (1-based) where the quote starts, whitespace runs matching any whitespace; with how many lines it spans. */
+function quoteLines(text: string, quote: string): { start: number; end: number }[] {
+  const q = quote.trim();
+  if (!q) return [];
+  const re = new RegExp(
+    q
+      .split(/\s+/)
+      .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('\\s+'),
+    'g',
+  );
+  const out: { start: number; end: number }[] = [];
+  for (const m of text.matchAll(re)) {
+    const start = text.slice(0, m.index).split('\n').length;
+    out.push({ start, end: start + (m[0].match(/\n/g)?.length ?? 0) });
+    if (out.length >= 50) break;
+  }
+  return out;
+}
+
+/**
+ * Checks a file exists inside the root and, when a quote is given, that it contains it (G1): copied from the file
+ * ("quote-not-found" otherwise, an invented fact). With `line` the quote must sit on that line ("quote-wrong-line");
+ * without it a warning asks for `path:line` so a person can check the claim in one click.
+ */
+function cite(
+  files: Files,
+  ev: { file: string; quote?: string; line?: number },
+  at: string,
+  out: Issue[],
+): void {
+  const { file, quote, line } = ev;
   const bad = pathProblem(file);
   if (bad) {
     out.push(issue(bad.code, `${at}/file`, bad.message, bad.fix));
@@ -101,13 +131,41 @@ function cite(files: Files, file: string, quote: string | undefined, at: string,
     );
     return;
   }
-  if (quote !== undefined && !norm(t).includes(norm(quote)))
+  if (quote === undefined) return;
+  if (!norm(t).includes(norm(quote))) {
     out.push(
       issue(
         'quote-not-found',
         `${at}/quote`,
         `"${quote}" is not in ${file}`,
         'copy a short exact excerpt from the file (whitespace may differ), or correct the claim',
+      ),
+    );
+    return;
+  }
+  const at_ = quoteLines(t, quote);
+  if (!at_.length) return;
+  const where = at_
+    .slice(0, 3)
+    .map((x) => x.start)
+    .join(', ');
+  if (line === undefined)
+    out.push(
+      issue(
+        'quote-no-line',
+        `${at}/line`,
+        `${file}: the quote has no line number`,
+        `add "line": ${at_[0].start} (the quote is on line ${where})`,
+        'warning',
+      ),
+    );
+  else if (!at_.some((x) => x.start <= line && line <= x.end))
+    out.push(
+      issue(
+        'quote-wrong-line',
+        `${at}/line`,
+        `"${quote}" is not on line ${line} of ${file} (it is on line ${where})`,
+        `set "line" to ${at_[0].start}, or quote what is on line ${line}`,
       ),
     );
 }
@@ -140,12 +198,14 @@ function strings(v: unknown, at: string, fn: (s: string, at: string) => void): v
 interface Ev {
   file: string;
   quote: string;
+  line?: number;
 }
 interface DRoute {
   method: string;
   path: string;
   file: string;
   quote: string;
+  line?: number;
   params?: { name: string; in: string; sample: string }[];
   auth?: boolean;
   body?: unknown;
@@ -184,7 +244,7 @@ export interface DiscoveryStack {
     count: number;
     files?: string[];
     routes?: DRoute[];
-    screens?: { name: string; route: string; file: string; quote: string }[];
+    screens?: { name: string; route: string; file: string; quote: string; line?: number }[];
   };
   vars?: Record<string, string>;
   features?: string[];
@@ -229,18 +289,16 @@ export function validateDiscovery(doc: unknown, root: string): Issue[] {
         );
     }
     s.evidence.forEach((e, j) => {
-      cite(files, e.file, e.quote, `${at}/evidence/${j}`, out);
+      cite(files, e, `${at}/evidence/${j}`, out);
     });
     for (const c of COMMANDS) {
       const cmd = s[c];
-      if (cmd) cite(files, cmd.evidence.file, cmd.evidence.quote, `${at}/${c}/evidence`, out);
+      if (cmd) cite(files, cmd.evidence, `${at}/${c}/evidence`, out);
     }
-    if (s.database?.evidence)
-      cite(files, s.database.evidence.file, s.database.evidence.quote, `${at}/database/evidence`, out);
-    if (s.auth?.evidence)
-      cite(files, s.auth.evidence.file, s.auth.evidence.quote, `${at}/auth/evidence`, out);
+    if (s.database?.evidence) cite(files, s.database.evidence, `${at}/database/evidence`, out);
+    if (s.auth?.evidence) cite(files, s.auth.evidence, `${at}/auth/evidence`, out);
     s.externals?.forEach((x, j) => {
-      cite(files, x.evidence.file, x.evidence.quote, `${at}/externals/${j}/evidence`, out);
+      cite(files, x.evidence, `${at}/externals/${j}/evidence`, out);
     });
     s.surface?.files?.forEach((f, j) => {
       const bad = pathProblem(f);
@@ -283,10 +341,10 @@ export function validateDiscovery(doc: unknown, root: string): Issue[] {
               `add { "name": "${m[1]}", "in": "path", "sample": "<a value the seed creates>" }`,
             ),
           );
-      cite(files, r.file, r.quote, ra, out);
+      cite(files, r, ra, out);
     });
     s.surface?.screens?.forEach((x, j) => {
-      cite(files, x.file, x.quote, `${at}/surface/screens/${j}`, out);
+      cite(files, x, `${at}/surface/screens/${j}`, out);
     });
     const vars = new Set([...BUILTIN_VARS, ...Object.keys(s.vars ?? {})]);
     const used: [unknown, string][] = [
