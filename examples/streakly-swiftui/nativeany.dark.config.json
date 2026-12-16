@@ -63,12 +63,12 @@
       "id": "offset-emoji",
       "kind": "offset",
       "scope": "Editor icon grid (22 pt emoji)",
-      "what": "Emoji in the icon grid are drawn x -1/3 pt (one device pixel) from where SwiftUI places them (rnEmojiOffset).",
-      "justification": "Calibrated, not derived from a layout rule: the 22 pt emoji in the icon grid sat about one device pixel off the React Native glyph; shifting by 1/3 pt raised the New screen from 94.9 % to 99.83 % ink and removed the diff clusters.",
+      "what": "Emoji in the icon grid are drawn x -1/3 pt and y -1/3 pt (one device pixel each) from where SwiftUI places them (rnEmojiOffset).",
+      "justification": "Calibrated, not derived from a layout rule: the 22 pt emoji in the icon grid sat about one device pixel off the React Native glyph; shifting by 1/3 pt raised the New screen from 94.9 % to 99.83 % ink and removed the diff clusters. With the TextKit RNText the glyph also sat one pixel low on iOS 26.5 (all 12 grid emoji matched exactly after a 1 px upward shift), hence the y part.",
       "risk": "Hard-coded for 3x screens and the emoji font of the iOS 26.4 simulator; a different iOS release may need it measured again.",
       "source": {
         "file": "Sources/RNLayout.swift",
-        "pattern": "offset(x: -1.0 / 3)"
+        "pattern": "offset(x: -1.0 / 3, y: -1.0 / 3)"
       },
       "evidence": [
         {

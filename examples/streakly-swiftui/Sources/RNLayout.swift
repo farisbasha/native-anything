@@ -115,11 +115,14 @@ struct RNText: UIViewRepresentable {
 }
 
 extension View {
-    /// RN draws a 22 pt emoji centred in a 44 pt circle 1/3 pt (one pixel) further left than
-    /// UIKit / SwiftUI do. Calibrated on iOS 26.4 (icon grid); not needed for the 23 and 42 pt
-    /// bubble emoji. Check with `nativeany parity` before reusing it at other sizes.
+    /// RN draws a 22 pt emoji centred in a 44 pt circle 1/3 pt (one pixel) further left and 1/3 pt higher than
+    /// SwiftUI does, even with `RNText` drawing through the same TextKit path. Calibrated, not derived: on the hosted
+    /// iOS 26.5 runner every one of the 12 emoji in the icon grid matched exactly after shifting the native one
+    /// 1 px up (and the 1 px left found earlier). The likely cause is pixel snapping of the centred frame
+    /// (Yoga rounds the origin, SwiftUI the other way on an exact half pixel). Not needed for the 23 pt bubble emoji.
+    /// Check with `rwa parity` before reusing it at other sizes.
     func rnEmojiOffset() -> some View {
-        offset(x: -1.0 / 3)
+        offset(x: -1.0 / 3, y: -1.0 / 3)
     }
 
     /// RN `alignItems: 'stretch'` (the default): the child takes the full cross-axis width.
