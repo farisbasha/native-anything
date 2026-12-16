@@ -1,6 +1,6 @@
 # Proof
 
-TODO(pack): link the parity report that backs this pack (schema v0, check it with
+TODO(pack): link the proof report that backs this pack (schema v0, check it with
 `rwa report validate <file>`) and say where and when it was produced.
 
 Status: experimental until the report is reproduced in this project's CI. See

@@ -11,4 +11,4 @@ Evidence: upstream docs per row, and the measured reverse in [`expo-to-flutter/m
 | `assets/2.0x/` folders | `@2x` file suffix | Metro picks by density. [Expo assets](https://docs.expo.dev/develop/user-interface/assets/). |
 | `flutter_svg` | `react-native-svg` | |
 | Material `Icons.*` | `@expo/vector-icons/MaterialIcons` | Same names. |
-| `flutter_native_splash`, launcher icons | `app.json` splash and icon | Not compared by parity. |
+| `flutter_native_splash`, launcher icons | `app.json` splash and icon | Not compared by the proof. |

@@ -623,7 +623,7 @@ export function scanFlutter(rootDir: string): FlutterInventory {
 const placeholder = (route: string): string =>
   route.replace(/:(\w+)/g, '<TODO: an id that exists in both apps>');
 
-/** A starter `nativeany.config.json` for a Flutter original on Android (the other side is up to the pack). */
+/** A starter `rewrite-anything.config.json` for a Flutter original on Android (the other side is up to the pack). */
 export function starterConfig(
   inv: FlutterInventory,
   projectDir: string,

@@ -38,7 +38,7 @@ Same as [Android mode](android.md). With a Flutter port as the native side:
 
 ```json
 "native": {
-  "bundleId": "dev.nativeanything.streakly_flutter",
+  "bundleId": "dev.rewriteanything.streakly_flutter",
   "app": "build/app/outputs/flutter-apk/app-release.apk",
   "build": "./build.sh",
   "routeMode": "launch-arg"

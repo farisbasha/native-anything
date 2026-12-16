@@ -10,7 +10,7 @@
     "app": "${STREAKLY_APK}"
   },
   "native": {
-    "bundleId": "dev.nativeanything.streakly_flutter",
+    "bundleId": "dev.rewriteanything.streakly_flutter",
     "app": "build/app/outputs/flutter-apk/app-release.apk",
     "build": "./build.sh",
     "routeMode": "launch-arg"

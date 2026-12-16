@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the same fixture into both Android apps so every screen compares like with like.
-// Called by `rwa` with NATIVEANY_SERIAL, NATIVEANY_ORIGINAL_PKG, NATIVEANY_NATIVE_PKG (and ADB).
+// Called by `rwa` with RWA_SERIAL, RWA_ORIGINAL_PKG, RWA_NATIVE_PKG (and ADB).
 // Needs debuggable builds: app data is written through `adb shell run-as <pkg>`.
 // Dates are relative to today, so the charts and calendar always have history.
 import { execFileSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const adb = process.env.ADB || path.join(process.env.ANDROID_HOME || path.join(os.homedir(), 'Library/Android/sdk'), 'platform-tools/adb');
-const serial = process.env.NATIVEANY_SERIAL;
+const serial = process.env.RWA_SERIAL;
 const A = (...args) => execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8' });
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -66,7 +66,7 @@ function put(pkg, local, rel) {
 }
 
 try {
-  const orig = process.env.NATIVEANY_ORIGINAL_PKG;
+  const orig = process.env.RWA_ORIGINAL_PKG;
   if (orig) {
     // Streakly stores habits in expo-sqlite's kv-store: files/SQLite/ExpoSQLiteStorage, table storage(key, value)
     const db = path.join(tmp, 'ExpoSQLiteStorage');
@@ -79,7 +79,7 @@ try {
     A('shell', `run-as ${orig} sh -c 'rm -f files/SQLite/ExpoSQLiteStorage-wal files/SQLite/ExpoSQLiteStorage-shm'`);
     put(orig, db, 'SQLite/ExpoSQLiteStorage');
   }
-  const nat = process.env.NATIVEANY_NATIVE_PKG;
+  const nat = process.env.RWA_NATIVE_PKG;
   if (nat) {
     fs.writeFileSync(path.join(tmp, 'habits.json'), json);
     fs.writeFileSync(path.join(tmp, 'settings.json'), settings);

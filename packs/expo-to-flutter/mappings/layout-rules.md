@@ -1,7 +1,7 @@
 # Layout rules: React Native (Yoga) to Flutter
 
 Evidence: the Streakly Flutter port ([source](../../../examples/streakly-flutter/lib), [MAPPING.md](../../../examples/streakly-flutter/MAPPING.md)),
-its parity run ([proof](../proof/README.md)), and the upstream docs linked per row.
+its proof run ([proof](../proof/README.md)), and the upstream docs linked per row.
 
 Both are flexbox-like and both lay out in density-independent units, so most of a screen carries over directly. The
 traps are the defaults, and what each engine does with fractions.

@@ -5,7 +5,7 @@ description: Port a React Native / Expo app to Flutter one screen at a time, and
 
 # rewrite-anything pack: React Native to Flutter, one checked screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
 `rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
 masks or flats to make a screen pass.
 
@@ -25,7 +25,7 @@ the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you cont
   is outside the app source: the Release APK must be debuggable so `adb shell run-as` can seed the same fixture
   into both apps (`checklists/fixtures.md`).
 - **Keep a mapping file** (`MAPPING.md` next to the Flutter app): every RN file to Dart file, every layout rule
-  used, every calibrated offset with the parity run that justified it.
+  used, every calibrated offset with the proof run that justified it.
 - **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same fixture into both apps.
 - **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down why. Do not crop,
   mask or re-shoot to hide a difference. Masks are only for content that is different by nature (clock, live date).
@@ -38,7 +38,7 @@ the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you cont
 
 ## Method
 
-1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`: routes, deep-link
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`: routes, deep-link
    scheme, native modules, suggested port order. Set `"platform": "android"`, the package names and the APK paths.
 2. **Build the original once.** Release APK, bundle embedded, no Metro: `npx expo prebuild -p android`, then
    `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` (see the Compose pack's build notes).
@@ -54,11 +54,11 @@ the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you cont
    content is off. Fix one cause per iteration. A Flutter CI build is minutes, not seconds: batch several fixes per
    build, and use the cluster offsets to decide them.
 7. **Next screen.** Shared widgets fixed on one screen improve the others; rerun earlier screens before you finish.
-8. **Report.** `rwa report` writes the board; `rwa report convert` writes the parity report (schema v0). Run `rwa shutdown`.
+8. **Report.** `rwa report` writes the board; `rwa report convert` writes the proof report (schema v0). Run `rwa shutdown`.
 
-## Reading parity output
+## Reading proof output
 
-On Android the `pt` in parity lines are dp (`wm density / 160`). **ink** is the score that counts (mismatched pixels over
+On Android the `pt` in proof lines are dp (`wm density / 160`). **ink** is the score that counts (mismatched pixels over
 pixels that are not a flat surface colour). A **cluster** over 150 px² fails even at high ink. Frame rows: `ok` within 2 dp,
 `box` = RN reports a stretched box and Flutter the text box (fine), `OFF` = misplaced, `MISS` = no element with that label.
 Mirror RN's label with `Semantics(label: ...)` (see `mappings/layout-rules.md`, Accessibility).
@@ -72,5 +72,5 @@ Details: `checklists/parity-loop.md`, thresholds and their evidence: `checklists
 - `mappings/navigation-and-state.md`: expo-router / React Navigation to Navigator, stores to `ChangeNotifier`, deep links.
 - `mappings/native-modules.md`: Expo modules and their Flutter counterparts; platform channels.
 - `mappings/theming-and-assets.md`: tokens, dark mode, fonts, images, icons.
-- `checklists/`: pre-port, per-screen, fixtures, parity loop, thresholds, done-when.
+- `checklists/`: pre-port, per-screen, fixtures, proof loop, thresholds, done-when.
 - `snippets/`: `MainActivity.kt`, `rn_text.dart`, `build.sh`, `flutter-build.yml`.

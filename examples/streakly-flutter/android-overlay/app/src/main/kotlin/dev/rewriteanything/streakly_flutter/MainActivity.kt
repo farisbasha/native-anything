@@ -1,4 +1,4 @@
-package dev.nativeanything.streakly_flutter
+package dev.rewriteanything.streakly_flutter
 
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -11,16 +11,16 @@ import io.flutter.plugin.common.MethodChannel
  * Two small platform channels (the Flutter twin of a React Native native module):
  *  - `metrics`: the line box React Native uses for a text size and weight (fontMetricsInt, in px)
  *  - `filesDir`: where the seed hook writes habits.json (same path as the other ports)
- * The route comes from `am start --es NativeAnyRoute /habit/h1` (the parity harness) or habitsapp://habit/h1.
+ * The route comes from `am start --es RwaRoute /habit/h1` (the proof harness) or habitsapp://habit/h1.
  */
 class MainActivity : FlutterActivity() {
     override fun getInitialRoute(): String? =
-        intent.getStringExtra("NativeAnyRoute")
+        intent.getStringExtra("RwaRoute")
             ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.nativeanything/platform")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.rewriteanything/platform")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "filesDir" -> result.success(filesDir.absolutePath)

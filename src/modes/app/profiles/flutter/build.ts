@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import type { NativeAnyConfig } from '../../../../core/config.js';
+import type { RwaConfig } from '../../../../core/config.js';
 import { resolvePath } from '../../../../core/config.js';
 import { sh } from '../../../../core/util/exec.js';
 import { step } from '../../../../core/util/log.js';
@@ -24,7 +24,7 @@ export interface FlutterBuildResult {
  * they run: a command that builds on another machine and copies the APK back works, and so does a CI artifact.
  */
 export async function buildFlutter(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   side: 'original' | 'native',
 ): Promise<FlutterBuildResult> {
   const o = side === 'original' ? cfg.original : cfg.native;

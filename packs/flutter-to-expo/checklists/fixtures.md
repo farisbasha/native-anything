@@ -1,8 +1,8 @@
 # Same data in both apps
 
 Screens that show user data (and every dynamic route such as `/item/:id`) need the same data in both apps before
-capture. Set `seed` in the config to a command; `rwa` runs it once per session with `NATIVEANY_SERIAL`,
-`NATIVEANY_ORIGINAL_PKG`, `NATIVEANY_NATIVE_PKG` (and `ADB`). Private storage is reachable with `adb shell run-as <pkg>` only
+capture. Set `seed` in the config to a command; `rwa` runs it once per session with `RWA_SERIAL`,
+`RWA_ORIGINAL_PKG`, `RWA_NATIVE_PKG` (and `ADB`). Private storage is reachable with `adb shell run-as <pkg>` only
 if the app is debuggable.
 
 | Flutter storage | Location under the app's data dir | Status |

@@ -25,7 +25,7 @@ Evidence: upstream docs (linked per row) and the Streakly port, which needs no p
 | `react-native-svg` | `flutter_svg` | easy | Static assets only. |
 | `react-native-maps` | `google_maps_flutter` / `flutter_map` | hard | Camera, markers and clustering differ. |
 | `react-native-webview` | `webview_flutter` | medium | `onMessage` becomes a JavaScript channel. |
-| `expo-splash-screen`, `expo-system-ui` | `flutter_native_splash`, `SystemChrome` | easy | Not compared by parity (system bars are masked). |
+| `expo-splash-screen`, `expo-system-ui` | `flutter_native_splash`, `SystemChrome` | easy | Not compared by the proof (system bars are masked). |
 
 ## Writing a native module in Flutter (platform channel)
 

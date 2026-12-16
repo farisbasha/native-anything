@@ -13,4 +13,4 @@ Evidence: the Streakly Flutter port ([`theme.dart`](../../../examples/streakly-f
 | `require('./logo.png')` with `@2x` files | `assets:` in `pubspec.yaml` with `assets/2.0x/` folders | Flutter picks the density folder itself. [Flutter docs](https://docs.flutter.dev/ui/assets/assets-and-images). |
 | `@expo/vector-icons` | `Icon(IconData)` with the font, or `flutter_svg` | The sample uses text glyphs and emoji so no icon font is shipped. |
 | Emoji in `Text` | Same string in `Text` | Both use the device's colour emoji font; line height grows the same way (`text-and-fonts.md`). |
-| App icon, splash (`app.json`) | `flutter_launcher_icons`, `flutter_native_splash` | Not compared by parity. |
+| App icon, splash (`app.json`) | `flutter_launcher_icons`, `flutter_native_splash` | Not compared by the proof. |

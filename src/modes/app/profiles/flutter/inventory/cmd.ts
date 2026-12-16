@@ -18,12 +18,12 @@ export function inventoryFlutter(
   opts: { out?: string; init?: boolean; json?: boolean },
 ): FlutterInventory {
   const inv = scanFlutter(projectDir);
-  const out = path.resolve(opts.out ?? path.join(projectDir, '.nativeany'));
+  const out = path.resolve(opts.out ?? path.join(projectDir, '.rewrite-anything'));
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'inventory.json'), `${JSON.stringify(inv, null, 2)}\n`);
   fs.writeFileSync(path.join(out, 'inventory.md'), renderMarkdown(inv));
   if (opts.init) {
-    const f = path.join(process.cwd(), 'nativeany.config.json');
+    const f = path.join(process.cwd(), 'rewrite-anything.config.json');
     if (fs.existsSync(f)) info(c.yellow(`kept existing ${f}`));
     else {
       fs.writeFileSync(f, `${JSON.stringify(starterConfig(inv, projectDir, process.cwd()), null, 2)}\n`);

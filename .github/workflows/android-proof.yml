@@ -1,6 +1,6 @@
 name: Android proof (hosted emulator)
 
-# Reproducible Android parity in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM (scripts/android-emulator.sh, SDK only, no third-party action)
+# Reproducible Android proof in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM (scripts/android-emulator.sh, SDK only, no third-party action)
 # (fixed device profile, animations off), runs `rwa parity` with the Android driver and uploads the board and reports.
 # Results from this workflow are EMULATOR captures: keep them apart from physical-device captures (the report records the
 # runner, the emulator image and the device profile). Modelled on ios-proof.yml. Not a gate yet: continue-on-error.
@@ -105,7 +105,7 @@ jobs:
           echo "CI_CONFIG=$GITHUB_WORKSPACE/$CFGDIR/ci.config.json" >> "$GITHUB_ENV"
           echo "CI_DIR=$GITHUB_WORKSPACE/$CFGDIR" >> "$GITHUB_ENV"
           echo "RWA_OUT=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
-          echo "NATIVEANY_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
+          echo "RWA_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
           echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
           echo "ANDROID_SERIAL=emulator-5554" >> "$GITHUB_ENV"
 
@@ -165,7 +165,7 @@ jobs:
         timeout-minutes: 25
         run: bash scripts/android-emulator.sh
 
-      - name: Run parity on the emulator
+      - name: Run the proof on the emulator
         env:
           SCREENS: ${{ inputs.screens }}
           NOISE_FLOOR: ${{ inputs.noise_floor && 'true' || 'false' }}

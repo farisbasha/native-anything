@@ -20,7 +20,7 @@ const { uiautomatorToTree } = await import(
 const SERIAL = process.env.ANDROID_SERIAL;
 if (!SERIAL) throw new Error('set ANDROID_SERIAL to the adb serial of the phone (adb devices)');
 const ORIGINAL = process.env.ORIGINAL_PKG ?? 'com.matteo.streakly';
-const FLUTTER = process.env.FLUTTER_PKG ?? 'dev.nativeanything.streakly_flutter';
+const FLUTTER = process.env.FLUTTER_PKG ?? 'dev.rewriteanything.streakly_flutter';
 const adb = (...a) => execFileSync('adb', ['-s', SERIAL, ...a], { maxBuffer: 64 * 1024 * 1024 });
 const adbs = (...a) => adb(...a).toString();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -77,7 +77,7 @@ function open(kind, route) {
   adb('shell', 'am', 'force-stop', FLUTTER);
   if (kind === 'flutter') {
     const comp = adbs('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-c', 'android.intent.category.LAUNCHER', FLUTTER).trim().split('\n').pop();
-    adb('shell', `am start -S -W -n ${comp} --es NativeAnyRoute '${route}'`);
+    adb('shell', `am start -S -W -n ${comp} --es RwaRoute '${route}'`);
   } else {
     const url = `habitsapp://${route.replace(/^\//, '')}`;
     adb('shell', `am start -S -W -a android.intent.action.VIEW -d '${url}' ${ORIGINAL}`);
@@ -104,7 +104,7 @@ async function captureSet(kind, dir) {
 }
 
 execFileSync('node', [path.join(here, '../seed/seed.mjs')], {
-  env: { ...process.env, NATIVEANY_SERIAL: SERIAL, NATIVEANY_ORIGINAL_PKG: ORIGINAL, NATIVEANY_NATIVE_PKG: FLUTTER },
+  env: { ...process.env, RWA_SERIAL: SERIAL, RWA_ORIGINAL_PKG: ORIGINAL, RWA_NATIVE_PKG: FLUTTER },
   stdio: 'inherit',
 });
 if (which !== 'flutter') {

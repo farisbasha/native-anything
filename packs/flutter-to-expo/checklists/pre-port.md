@@ -1,7 +1,7 @@
 # Pre-port checklist
 
 - [ ] `rwa doctor --platform android` shows no FAIL lines.
-- [ ] `rwa assess <flutter-app>` and `rwa inventory <flutter-app> --init` ran; you read `.nativeany/inventory.md`, the unmapped plugins and the platform channels.
+- [ ] `rwa assess <flutter-app>` and `rwa inventory <flutter-app> --init` ran; you read `.rewrite-anything/inventory.md`, the unmapped plugins and the platform channels.
 - [ ] The original builds as a Release APK (`flutter build apk --release --target-platform android-arm64`, in CI: `snippets/flutter-build.yml`) and installs on the device.
 - [ ] The scratch copy of the original has the two allowed edits (`snippets/`) and they are listed in `MAPPING.md`.
 - [ ] The APK is debuggable, so the seed hook can use `run-as` (`fixtures.md`).

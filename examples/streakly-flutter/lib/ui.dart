@@ -8,7 +8,7 @@ import 'theme.dart';
 
 // Port of src/components/ui.tsx, motion.tsx (press feedback is a plain tap) and src/constants/styles.ts.
 
-const platform = MethodChannel('dev.nativeanything/platform');
+const platform = MethodChannel('dev.rewriteanything/platform');
 
 /// Android's own line box for a font size and weight (`Paint.fontMetricsInt`), asked once per style over a platform
 /// channel. React Native lays text out in that box; Flutter uses the font's ascent and descent, which differ by a few

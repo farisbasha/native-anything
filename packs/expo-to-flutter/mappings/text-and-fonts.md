@@ -1,7 +1,7 @@
 # Text and fonts: React Native on Android to Flutter
 
 Evidence: the Streakly Flutter port ([`ui.dart`](../../../examples/streakly-flutter/lib/ui.dart), [`MainActivity.kt`](../snippets/MainActivity.kt)),
-its parity run ([proof](../proof/README.md)), and the upstream docs linked per row. Text is where an RN and a Flutter screen differ most, because
+its proof run ([proof](../proof/README.md)), and the upstream docs linked per row. Text is where an RN and a Flutter screen differ most, because
 React Native asks Android's text stack for the layout and Flutter lays text out itself.
 
 | React Native (Android) | Flutter | Why / trap |
@@ -24,7 +24,7 @@ React Native asks Android's text stack for the layout and Flutter lays text out 
 
 The channel answers asynchronously, text needs the answer synchronously. The sample asks for every `Type` style before `runApp`
 (`RNMetrics.preload`) and falls back to the natural line plus a rebuild when a style it did not preload shows up. A screen
-that appears before the answer is one frame of wrong layout, which a parity capture (three identical frames) never sees.
+that appears before the answer is one frame of wrong layout, which a proof capture (three identical frames) never sees.
 
 ## What this does not fix
 

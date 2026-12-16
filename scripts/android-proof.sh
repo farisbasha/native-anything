@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside the emulator (android-proof.yml): parity (replica), optional noise floor, board, report, optional structural.
+# Runs inside the emulator (android-proof.yml): proof (replica), optional noise floor, board, report, optional structural.
 # Env: CI_CONFIG CI_DIR RWA_OUT SCREENS NOISE_FLOOR CAPTURES EXTRA_ARGS STRUCTURAL FROM TO EMU_ENV
 set -uo pipefail
 cd "$CI_DIR"
