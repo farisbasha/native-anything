@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sqlite Node: a rewrite-anything database adapter (command adapter, protocol rwa.adapter/0). Needs Node 22.5+ for node:sqlite.
+// SQLite Node: a rewrite-anything database adapter (command adapter, protocol rwa.adapter/0). Needs Node 22.5+ for node:sqlite.
 // Reads JSON requests, one per line, on stdin; writes one JSON response per line on stdout; logs go to stderr.
 // Guide: docs/contributing/adapters.md in https://github.com/farisbasha/rewrite-anything. MIT, see LICENSE.
 import readline from 'node:readline';
