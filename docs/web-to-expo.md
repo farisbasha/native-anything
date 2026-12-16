@@ -116,6 +116,21 @@ a block that has no text of its own: they flow and wrap as one line, which is wh
   and `test/fixtures/web/inline-runs.html`. Rules for agents: `mappings/text-structure.md`, `stacking.md`, `forms.md` and
   `checklists/fidelity.md` in the pack.
 
+### Declared look (web original against a native port)
+
+A wrong weight, colour, border or placeholder, a lost `text-transform: uppercase` or a button without its label moves nothing, so
+geometry alone does not see it. Both trees carry what the source asks the platform to draw (`capabilities.look`): the runs of a text
+(size, weight, colour, background, italic, decoration, case, letter spacing), the painted box behind it (background, border, radius),
+alignment, placeholder, the text or symbol on a control, the icon colour and the checked, selected, disabled and expanded states. The
+comparator compares the declared values when one side is a web tree and the other is not. The limits (`src/modes/app/structural/look.ts`)
+only absorb rounding: colour dE 3, font size 0.5 dp or 2 %, letter spacing 0.3 dp, radius 2 dp, border 0.5 dp.
+
+- Adds findings, never removes one. Two web trees are never judged this way, and a recording made before this check has no declared
+  look and is judged as before.
+- The values are declared, not measured: the port reports its own styles. A style that React Native accepts and Android does not draw would pass.
+- Not compared: shadow, ring and outline, gradients and background images, line height of a one-line text, pressed and focused styles,
+  `aria-current` (React Native has no such state), and an ellipsis that hides only a little text.
+
 ### Hosted emulator: no phone needed (`expo-dev-proof.yml`)
 
 `.github/workflows/expo-dev-proof.yml` runs the structural check for an Expo port on a GitHub-hosted runner: the web original at a pinned
