@@ -16,5 +16,5 @@ webhook sinks, an anonymous and a second-user role with isolated write trials.
 - The planted defects are caught: see [the planted-defect board](../../../examples/api-django-express/results/planted-bugs/report.html).
 - One corpus, one pair, JSON only. The limits are written in the example README.
 
-Status: experimental until the report is reproduced in this project's CI. See
+Status comes from the proof ledger, not from this file: the latest entry is the hosted run [49806353356](https://github.com/farisbasha/rewrite-anything/actions/runs/49806353356) (`rwa ledger pull`, then `rwa pack check packs/django-to-express`). See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).

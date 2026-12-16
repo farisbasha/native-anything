@@ -6,6 +6,9 @@
 //  - a pack the ledger counts as verified or stable passes `rwa pack check --strict`
 //  - brand/posters/pack-status.json (the packs a poster may claim a verdict for) equals the packs that have a poster and
 //    that the ledger counts as verified or stable
+//  - the committed showcase report of a pack with ledger entries shows the same result as the pack's latest deciding
+//    entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
+//    `Showcase run: <run id>` in the pack's proof README (and then matches that entry)
 // The ledger is the `proofs` branch (rwa ledger pull). Without it the ledger checks are skipped with a warning.
 // Usage: node scripts/check-proofs.mjs [--attest] [pack-id ...]   (default: every pack)
 import { spawnSync } from 'node:child_process';
@@ -22,7 +25,7 @@ const packs = fs
   .readdirSync(path.join(root, 'packs'))
   .filter((d) => fs.existsSync(path.join(root, 'packs', d, 'pack.yaml')))
   .filter((d) => only.length === 0 || only.includes(d));
-const { loadLedgerFor } = await import(path.join(root, 'dist/src/core/ledger/ledger.js'));
+const { loadLedgerFor, decidingEntries } = await import(path.join(root, 'dist/src/core/ledger/ledger.js'));
 const { checkPack } = await import(path.join(root, 'dist/src/core/packs/check.js'));
 const REPO = 'farisbasha/rewrite-anything';
 let bad = 0;
@@ -31,6 +34,31 @@ const fail = (id, msg) => {
   bad++;
 };
 const rwa = (...a) => spawnSync('node', [cli, ...a], { cwd: root, encoding: 'utf8' });
+const SUMMARY_KEYS = ['total', 'pass', 'candidate', 'close', 'fail', 'verdict'];
+const shown = (summary) => SUMMARY_KEYS.map((k) => `${k} ${summary?.[k]}`).join(', ');
+const sameSummary = (a, b) => SUMMARY_KEYS.every((k) => a?.[k] === b?.[k]);
+/** Why the committed showcase report contradicts the ledger, or '' when it does not (or there is no ledger entry). */
+function showcaseMismatch(packDir, reportPath, entries) {
+  if (entries.length === 0 || !fs.existsSync(reportPath)) return '';
+  let report;
+  try {
+    report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  } catch {
+    return '';
+  }
+  const latest = entries[0];
+  if (sameSummary(report.summary, latest.report?.summary)) return '';
+  const readme = path.join(packDir, 'proof', 'README.md');
+  const named = fs.existsSync(readme) ? /^Showcase run:\s*`?(\d+)`?/m.exec(fs.readFileSync(readme, 'utf8'))?.[1] : undefined;
+  const rel = path.relative(root, reportPath);
+  if (named) {
+    const e = entries.find((x) => x.meta.run.id === named);
+    if (!e) return `${rel} says it shows run ${named}, which is not a deciding ledger entry of this pack`;
+    if (sameSummary(report.summary, e.report?.summary)) return '';
+    return `${rel} (${shown(report.summary)}) does not match ledger run ${named} (${shown(e.report?.summary)})`;
+  }
+  return `${rel} shows ${shown(report.summary)} but the latest ledger entry (run ${latest.meta.run.id}) shows ${shown(latest.report?.summary)}. Replace the report with that run's artifact, or add a line "Showcase run: <run id>" to proof/README.md naming the ledger run it shows`;
+}
 const ledger = loadLedgerFor(root);
 if (!ledger.root) console.warn('no proof ledger (run `rwa ledger pull`): ledger checks skipped, every pack counts as experimental');
 
@@ -42,6 +70,10 @@ for (const id of packs) {
     const r = rwa('report', 'validate', path.resolve(dir, proof.report));
     if (r.status !== 0) fail(id, `showcase report invalid: ${proof.report}\n${r.stdout}${r.stderr}`);
     if (proof.board && !fs.existsSync(path.resolve(dir, proof.board))) fail(id, `showcase board missing: ${proof.board}`);
+  }
+  if (proof.report) {
+    const msg = showcaseMismatch(dir, path.resolve(dir, proof.report), decidingEntries(ledger, id));
+    if (msg) fail(id, msg);
   }
   for (const e of ledger.forPack(id)) {
     if (!e.counts) {
