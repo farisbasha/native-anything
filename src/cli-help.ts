@@ -132,9 +132,10 @@ ${BENCH_HELP}
                                           publish workflow's step
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
                                           scaffold a community pack in packs/
-  rwa new proof <pack-id> [--from <examples folder>]
+  rwa new proof <pack-id> [--from <examples folder>] [--lang ts]
                                           scaffold examples/api-<id>/ for an API pack: copies the gold proof folder, rewrites
-                                          container prefix, network, image, config name and picks two free host ports
+                                          container prefix, network, image, config name and picks two free host ports;
+                                          --lang ts: Dockerfile.new compiles a TypeScript port (tsc) inside the image
   rwa new web-proof <pack-id> <name>
                                           scaffold packs/<pack-id>/examples/<name>/ for a web-to-web pair: manifest, build
                                           scripts, flow, gate.sh, README (docs/web-proofs.md)

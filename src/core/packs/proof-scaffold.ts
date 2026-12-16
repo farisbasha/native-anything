@@ -9,11 +9,16 @@ export const GOLD_PROOF = 'api-express-to-fastify';
 const SKIP = new Set(['port', 'results', 'work', 'node_modules', 'README.md']);
 const PORT_RANGE = [18200, 18990] as const;
 
+/** The port's language: `js` runs `node index.js` as is; `ts` compiles inside the image. */
+export type ProofLang = 'js' | 'ts';
+
 export interface ScaffoldProofOptions {
   /** Pack id (`<from>-to-<to>`); the pack must exist in packs/ and be an API pack. */
   pack: string;
   /** Proof folder (under examples/) to copy. Default: the gold one. */
   gold?: string;
+  /** `ts`: `rig/Dockerfile.new` builds a TypeScript port (`tsc`) inside the image. Default `js`. */
+  lang?: ProofLang;
   /** Repository root. Default: found from `cwd`. */
   root?: string;
   cwd?: string;
@@ -100,6 +105,8 @@ function render(text: string, vars: Record<string, string>): string {
  * unique (container prefix, network, image, host ports, config file, proof id). The port itself is not copied.
  */
 export function scaffoldProof(o: ScaffoldProofOptions): ScaffoldProofResult {
+  const lang: ProofLang = o.lang ?? 'js';
+  if (lang !== 'js' && lang !== 'ts') throw new Error(`--lang must be js or ts (got "${lang}")`);
   const cwd = o.cwd ?? process.cwd();
   const root = o.root ? path.resolve(cwd, o.root) : findPacksRoot(cwd);
   if (!root || !fs.existsSync(path.join(root, 'examples')))
@@ -200,8 +207,18 @@ export function scaffoldProof(o: ScaffoldProofOptions): ScaffoldProofResult {
     portOld: String(ports[0]),
     portNew: String(ports[1]),
     gold: `examples/${goldName}`,
+    portExpects:
+      lang === 'ts'
+        ? 'a `package.json`, a `tsconfig.json` and the TypeScript sources (`src/`); `rig/Dockerfile.new` runs `tsc` in the image and starts `dist/index.js`'
+        : 'a `package.json` and an `index.js`',
+    buildNote:
+      lang === 'ts'
+        ? 'Keep only source in this folder: `tsc` runs inside `rig/Dockerfile.new`, so there is no `dist/` or `node_modules` here. If your entry point is not `dist/index.js` (Nest writes `dist/main.js`), change the `CMD` of that Dockerfile.'
+        : 'A target that needs a build step (TypeScript, Java, Go) builds it inside `rig/Dockerfile.new`; this folder keeps source only. `rwa new proof <pack-id> --lang ts` writes that Dockerfile for TypeScript.',
   };
   files.set('README.md', render(fs.readFileSync(path.join(tplDir, 'README.md.tpl'), 'utf8'), vars));
+  if (lang === 'ts')
+    files.set('rig/Dockerfile.new', fs.readFileSync(path.join(tplDir, 'Dockerfile.new.ts.tpl'), 'utf8'));
   files.set('port/README.md', render(fs.readFileSync(path.join(tplDir, 'port-README.md.tpl'), 'utf8'), vars));
 
   for (const [rel, data] of files) {

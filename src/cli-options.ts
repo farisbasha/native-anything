@@ -45,6 +45,7 @@ export const OPTIONS = {
   html: { type: 'boolean' },
   svg: { type: 'string' },
   maintainer: { type: 'string' },
+  lang: { type: 'string' },
   dir: { type: 'string' },
   theme: { type: 'string' },
   size: { type: 'string' },

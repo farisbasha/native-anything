@@ -11,13 +11,32 @@ containers (the original, the port), their databases, and `rwa prove api`.
 
 | Tool | Why |
 |---|---|
-| Node 20 or newer | builds `rwa`; `scripts/api-proof/run.sh` reads `proof.json` with `node -e` |
+| Node 20 or newer | builds and runs `rwa`; `scripts/api-proof/run.sh` reads `proof.json` with `node -e`. A Docker-only box has none: see the next section |
 | git | the rig clones the original at its pinned commit |
 | curl | the rig waits for each side to answer |
 | Docker (a running daemon) | both sides and their databases run in containers; no Docker, no local run |
 | bash | the proof scripts start with `#!/bin/bash`; the Express proof rigs and everything `rwa new proof` writes work with the stock macOS bash 3.2. The other rigs (`api-flask-to-fastapi`, `api-spring-to-nestjs`, `api-realworld`) still use bash 4 arrays: on a Mac run them on Linux or put a newer bash first in `PATH` and start them with `bash scripts/api-proof/run.sh ...` |
 
 A Linux box with Docker is the easiest place. You do not need a macOS runner, a device or any secret.
+
+### A box with Docker but no Node
+
+Node runs `rwa` (and reads `proof.json`); everything the proof starts is a container. On a Docker-only Linux box install
+Node 22 without root, into your home folder, and check the download against the published hash:
+
+```bash
+V=v22.24.0; A=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')
+curl -fsSLO "https://nodejs.org/dist/$V/node-$V-linux-$A.tar.xz"
+curl -fsSL "https://nodejs.org/dist/$V/SHASUMS256.txt" | grep "node-$V-linux-$A.tar.xz" | sha256sum -c -
+tar -xJf "node-$V-linux-$A.tar.xz" -C "$HOME" && export PATH="$HOME/node-$V-linux-$A/bin:$PATH"
+node -v   # v22.24.0
+```
+
+Add the `export PATH=...` line to your shell profile to keep it. On a Mac use the installer from nodejs.org or `nvm`.
+A first run needs about 4 GB of free disk (two images, the databases and the original's clone). When you are done on a
+shared machine, remove only your own images and containers (`docker rmi <prefix>-old <prefix>-new`, the prefix is in
+`proof.json`); do not run `docker builder prune` or `docker system prune` there. A first run on a cold 4-core box took
+about six minutes (fetch, two image builds, three corpus passes); a warm one takes about two.
 
 ## A proof is a folder
 
@@ -155,11 +174,21 @@ What each step does and what to know:
    ports (a pair that no folder in `examples/` uses and that is free on this machine now). `--from <folder>` copies another
    proof folder instead. Then edit by hand what the generator cannot know: `pins.env` and `rig/Dockerfile.old` (they build
    the original at a pinned commit; the gold folder's original is the RealWorld Express app), the target framework entry in
-   `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not Node. Keep the contract commands of `rig.sh`.
+   `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not plain Node (next paragraph). Keep the contract commands of `rig.sh`.
+
+   **A target with a build step.** `rig/Dockerfile.new` may build the port: a `tsc` run (TypeScript, NestJS), `go build`,
+   `mvn package` all belong in that Dockerfile, not in `port/`. "No build outputs" applies to the repository: `port/` keeps
+   source only (no `dist/`, no `node_modules`), and the image compiles it. For TypeScript, `rwa new proof <pack-id> --lang ts`
+   writes a two-stage `Dockerfile.new` (install, `npx tsc -p tsconfig.json`, copy `dist/` and the production
+   `node_modules`, start `dist/index.js`; change the last line if your entry point is `dist/main.js`). Your `port/` then needs a
+   `package.json`, a `tsconfig.json` and `src/`. In a hosted run for a folder that is already on `main`, the
+   Dockerfile comes from `main` (see "Who runs the hosted proof"); for a new folder the maintainer reads yours first.
+   `port/README.md` is a note the scaffold leaves for you: keep it as the port's README or delete it, nothing checks it.
+
 3. **The port.** Keep what the corpus cannot tell apart (models, helpers) and rewrite the layer the pair is about.
    Source only: no `node_modules`, no build outputs. The original's licence goes next to it as `port/LICENSE-original`.
 4. **The run.** Extra arguments go to `rwa prove api`: `--no-probes --noise-runs 0` is a fast loop while fixing. A first
-   run takes a couple of minutes (fetch, two image builds, three corpus passes). It must reach the `failOn` of `proof.json`.
+   run takes two to six minutes (fetch, two image builds, three corpus passes; the long end is a cold 4-core box). It must reach the `failOn` of `proof.json`.
 5. **The pack.** Every command your skill runs goes under `commands` in `pack.yaml`. After a green run copy
    `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` to `examples/api-<id>/results/` and set
    `proof.report` and `proof.board` in `pack.yaml` (the scaffold has them commented out). Numbers in the READMEs come from
