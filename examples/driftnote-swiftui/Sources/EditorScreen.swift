@@ -60,10 +60,10 @@ struct EditorScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     RNTextInput(text: $title, placeholder: "Title", font: rnFont(26, .heavy), color: UIColor(theme.textPrimary),
-                                placeholderColor: UIColor(theme.textMuted), horizontalPadding: 0, maxLength: 140)
+                                placeholderColor: UIColor(theme.textMuted), horizontalPadding: 0, maxLength: 140, kerning: -0.6)
                         .frame(height: 26 * 1.2 + 16).padding(.bottom, 8)
                     RNTextArea(text: $body_, placeholder: "Write with Markdown...", font: rnFont(16), color: UIColor(theme.textSecondary),
-                               lineHeight: 26, minHeight: 300 - 8).padding(.top, 8)
+                               lineHeight: 26, minHeight: 300 - 8, placeholderColor: UIColor(theme.textMuted)).padding(.top, 8)
                 }
                 .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 40)
             }

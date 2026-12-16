@@ -180,6 +180,7 @@ struct RNTextInput: UIViewRepresentable {
     var placeholderColor: UIColor
     var horizontalPadding: CGFloat
     var maxLength: Int? = nil
+    var kerning: CGFloat = 0
 
     final class Field: UITextField {
         var inset: CGFloat = 0
@@ -214,8 +215,9 @@ struct RNTextInput: UIViewRepresentable {
         f.font = font
         f.textColor = color
         f.inset = horizontalPadding
-        f.attributedPlaceholder = NSAttributedString(
-            string: placeholder, attributes: [.foregroundColor: placeholderColor, .font: font])
+        var pa: [NSAttributedString.Key: Any] = [.foregroundColor: placeholderColor, .font: font]
+        if kerning != 0 { pa[.kern] = kerning; f.defaultTextAttributes = [.font: font, .foregroundColor: color, .kern: kerning] }
+        f.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: pa)
     }
 }
 
@@ -257,15 +259,34 @@ struct RNTextArea: UIViewRepresentable {
     var color: UIColor
     var lineHeight: CGFloat
     var minHeight: CGFloat
+    var placeholderColor: UIColor? = nil
+
+    /// UITextView has no placeholder: RN draws one at the text origin while the field is empty.
+    final class Area: UITextView {
+        let ph = UILabel()
+        override init(frame: CGRect, textContainer: NSTextContainer?) {
+            super.init(frame: frame, textContainer: textContainer)
+            ph.numberOfLines = 0
+            ph.isUserInteractionEnabled = false
+            ph.isAccessibilityElement = false
+            addSubview(ph)
+        }
+        required init?(coder: NSCoder) { fatalError() }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            ph.frame = CGRect(x: 0, y: 0, width: bounds.width, height: ph.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude)).height)
+            ph.isHidden = !text.isEmpty
+        }
+    }
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var parent: RNTextArea
         init(_ p: RNTextArea) { parent = p }
-        func textViewDidChange(_ t: UITextView) { parent.text = t.text }
+        func textViewDidChange(_ t: UITextView) { parent.text = t.text; (t as? Area)?.ph.isHidden = !t.text.isEmpty }
     }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
-    func makeUIView(context: Context) -> UITextView {
-        let t = UITextView()
+    func makeUIView(context: Context) -> Area {
+        let t = Area()
         t.delegate = context.coordinator
         t.backgroundColor = .clear
         t.textContainerInset = .zero
@@ -273,7 +294,7 @@ struct RNTextArea: UIViewRepresentable {
         t.isScrollEnabled = false
         return t
     }
-    func updateUIView(_ t: UITextView, context: Context) {
+    func updateUIView(_ t: Area, context: Context) {
         context.coordinator.parent = self
         let p = NSMutableParagraphStyle()
         p.minimumLineHeight = lineHeight
@@ -284,8 +305,13 @@ struct RNTextArea: UIViewRepresentable {
         ]
         if t.text != text || t.attributedText.length == 0 { t.attributedText = NSAttributedString(string: text, attributes: attrs) }
         t.typingAttributes = attrs
+        if let pc = placeholderColor {
+            var pattrs = attrs; pattrs[.foregroundColor] = pc
+            t.ph.attributedText = NSAttributedString(string: placeholder, attributes: pattrs)
+            t.ph.isHidden = !text.isEmpty
+        }
     }
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Area, context: Context) -> CGSize? {
         let w = proposal.width ?? 300
         let s = uiView.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude))
         return CGSize(width: w, height: max(s.height, minHeight))
