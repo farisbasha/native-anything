@@ -33,4 +33,4 @@ commands:
     purpose: Build and capture the native screen on the device and diff it against the original.
 proof:
   report: proof/proof-report.v0.json
-  board: proof/index.html
+  board: ../../examples/streakly-compose/proof-emulator/index.html

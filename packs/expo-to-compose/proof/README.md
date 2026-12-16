@@ -6,7 +6,7 @@ captures (GitHub-hosted runner, API 34 `google_apis` x86_64, Pixel 6 profile, li
 scales); the physical-device captures further down are a separate result and are not mixed with these.
 
 - Report (schema v0): [`proof/proof-report.v0.json`](proof-report.v0.json)
-- Board (HTML): [`proof/index.html`](index.html)
+- Board (HTML): [`examples/streakly-compose/proof-emulator/index.html`](../../../examples/streakly-compose/proof-emulator/index.html)
 - Reproduce: `gh workflow run android-proof.yml -f config=examples/streakly-compose/rewrite-anything.config.json -f from_framework=react-native-expo -f to_framework=jetpack-compose -f flutter=false`
 
 | Screen | Ink match | Largest cluster | Elements within 2 dp | Status |
