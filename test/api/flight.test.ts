@@ -37,6 +37,10 @@ describe('flight decoder', () => {
     assert.deepEqual(decodeFlight(FIXTURES.idlessHint), { value: { success: true } });
   });
 
+  it('reads a navigation payload (root without a) as null', () => {
+    assert.deepEqual(decodeFlight('0:{"b":"id","i":false,"t":{"s":""}}\n'), { value: null });
+  });
+
   it('keeps {success:false,error}', () => {
     assert.deepEqual(decodeFlight(FIXTURES.failure), { value: { success: false, error: 'File too large' } });
   });

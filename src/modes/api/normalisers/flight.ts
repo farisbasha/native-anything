@@ -105,9 +105,13 @@ export function decodeFlight(body: string): { value: unknown } | undefined {
     return v;
   };
   const head = root.value;
+  // a root without `a` is the page payload of a redirect the action asked for (the target page rendered); the action
+  // returned nothing, and the redirect itself is the x-action-redirect header
   const result =
-    head && typeof head === 'object' && !Array.isArray(head) && 'a' in head
-      ? walk((head as Record<string, unknown>).a)
+    head && typeof head === 'object' && !Array.isArray(head)
+      ? 'a' in head
+        ? walk((head as Record<string, unknown>).a)
+        : OMIT
       : walk(head);
   return { value: result === OMIT ? null : result };
 }
