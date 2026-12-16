@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Seed eight defects, one at a time, into a copy of the React port and check that the structural check, the pixel check with
-# the default thresholds and the strict pixel check (budget = the noise floor of the original) each report them. Run after
-# gate.sh has produced <workdir>/original-captures (the Angular captures are the reference).
+# the default thresholds and the strict pixel check (budget = the noise floor of the original) each report them. The reference is
+# the original captured twice: reuses <workdir>/original-captures when gate.sh made them, captures home and article itself if not.
 # Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir>     Result: <workdir>/mutants/results.tsv
+# Needs node 22, git, npm, Chrome and `rwa` built, like gate.sh. The original is built with WEB_PROOF_API=http://127.0.0.1:$PORT.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(cd "${1:?workdir}" && pwd)"
 RWA="${RWA:?set RWA to dist/src/cli.js}"
 PORT=${PORT:-18095}
+export WEB_PROOF_API="http://127.0.0.1:$PORT"
 export VITE_API_HOST="http://127.0.0.1:$PORT"
 device=desktop-1280
 orig="$work/original-captures/$device"
@@ -16,6 +18,22 @@ mkdir -p "$work/mutants"
 cat > "$work/mutants/flow.json" <<'JSON'
 { "start": "/", "states": [ { "name": "home" }, { "name": "article", "start": "/article/sample-article" } ] }
 JSON
+
+# The reference: the Angular original, captured twice (the second capture is the noise pair). Reuses the captures of gate.sh when
+# they are there, builds and captures the two states itself otherwise.
+if [ ! -d "$orig/original-a" ] || [ ! -d "$orig/original-b" ]; then
+  [ -d "$work/original-dist" ] || "$here/build-original.sh" "$work/original-dist"
+  node "$here/mock-api/server.mjs" "$PORT" & early_mock=$!
+  sleep 1
+  for run in a b; do
+    for attempt in 1 2 3; do
+      rm -rf "$orig/original-$run"
+      node "$RWA" web capture "$work/original-dist" --flow "$work/mutants/flow.json" --device $device --out "$orig/original-$run" >/dev/null && break
+      [ "$attempt" = 3 ] && exit 1
+    done
+  done
+  kill "$early_mock"
+fi
 
 # one install of the port's dependencies, shared by every mutant (a symlink, never copied)
 base="$work/mutants/base"
