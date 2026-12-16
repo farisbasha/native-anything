@@ -29,3 +29,10 @@ frozen `Date`, seeded `Math.random`, and `reseed()` to call at each navigation. 
 
 [`examples/shiyi-expo/src/rwa-defects.ts`](../examples/shiyi-expo/src/rwa-defects.ts) and its uses in
 `HomePage.tsx` show how to plant known defects behind `EXPO_PUBLIC_RWA_DEFECT` to test the check.
+
+## Outline of a web capture (before you write a screen)
+
+`node snippets/web-outline.mjs web-ref/<state>.tree.json` prints every text and control of a state with its frame and the
+structure the port has to keep: `RUN` (one `Text` with nested spans), `TEXT` (a separate `Text`), `fold` (inside a `RUN`),
+`CTRL` (a control with its accessible name), and which neighbours sit in a row or a stack. It reads the tree only; it
+changes nothing. Rules: `mappings/text-structure.md`, `mappings/stacking.md`, `mappings/forms.md`; checklist: `checklists/fidelity.md`.
