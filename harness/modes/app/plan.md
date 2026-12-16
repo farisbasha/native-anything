@@ -7,10 +7,10 @@ when: phase=plan, mode=app
 - level: must
 - check: G4
 
-Make one unit per route and state the user can reach: a list empty and seeded, a form empty and prefilled. Set `kind: screen` and the proof to `rwa parity <screen>`.
+Make one unit per route and state the user can reach: a list empty and seeded, a form empty and prefilled. Set `kind: screen` and `"proof": {"screens": ["<screen>"]}`.
 Do: units `today`, `habit` (route `/habit/h1`), `edit` (route `/edit/h1`).
 Don't: one unit for a whole tab stack.
-Why: `rwa parity` judges one screen per capture.
+Why: `rwa prove` judges one screen per capture.
 
 ## app.plan.02 Port shared parts first
 - level: should

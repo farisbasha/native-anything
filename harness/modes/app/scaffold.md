@@ -31,7 +31,7 @@ Port colours, spacing, radii and the type scale with the original's constant nam
 - level: must
 - check: G5
 
-Run `rwa capture` for every screen, then `rwa parity --noise-floor --all`.
+Run `rwa capture` for every screen, then `rwa prove --noise-floor --all`.
 Do: recapture with `rwa capture --refresh <screen>` when a reference shows a splash screen.
 Don't: keep a reference that is not the screen it is named after.
 Why: a wrong reference fails every port of that screen.

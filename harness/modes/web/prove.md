@@ -3,7 +3,7 @@ when: phase=prove, mode=web
 ---
 # Web mode: prove
 
-`rwa prove <unit>` captures the state on both builds and runs the compare the plan promised. `rwa web report` folds the results into one parity report.
+`rwa prove <unit>` captures the state on both builds and runs the compare the plan promised. `rwa web report` folds the results into one proof report.
 
 ## web.prove.01 Compare captures from the same machine and run
 - level: must

@@ -16,7 +16,7 @@ Why: every state starts from a fresh page load, so states do not depend on each 
 - level: must
 - check: `rwa validate .rewrite-anything/plan.json` exits 0
 
-Set each unit's proof to replica (`rwa web compare --pixel`) or structure (`rwa web compare`). Use replica when both sides run in the same browser. Use structure only for a state where pixels cannot match for a reason you can name, and write the reason in the plan.
+Set each unit's `"proof": {"states": ["<state>"]}`. The default check is replica (`rwa web compare --pixel`). Use structure (`rwa web compare`) only for a state where pixels cannot match for a reason you can name, and list that state under `intended_differences` with the reason.
 Do: replica for every state, structure for one with a third-party widget.
 Don't: pick structure because replica failed once.
 Why: structure tolerates a missing space and a slightly different colour.

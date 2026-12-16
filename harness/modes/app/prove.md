@@ -3,7 +3,7 @@ when: phase=prove, mode=app
 ---
 # App mode: prove
 
-`rwa prove <screen>` runs `rwa parity <screen>`: build, install, seed, capture both apps, pixel diff, then element frames once pixels pass.
+`rwa prove <screen>` builds, installs, seeds, captures both apps, diffs the pixels, then the element frames once pixels pass.
 
 ## app.prove.01 Read the score that counts
 - level: should
@@ -22,7 +22,7 @@ Read `ink` (mismatched pixels among pixels that are not a flat surface colour). 
 - check: G16
 
 `CANDIDATE` means pixels pass and frames were not read. Only `PASS` (pixels and frames) counts.
-Do: run `rwa parity <screen> --frames` when you need the frame rows early.
+Do: run `rwa prove <screen> --frames` when you need the frame rows early.
 Don't: report a CANDIDATE screen as passed.
 Why: frames catch a missing accessibility label (`MISS`) and a misplaced element (`OFF`) that pixels miss.
 

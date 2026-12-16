@@ -3,13 +3,13 @@ when: phase=prove, mode=api
 ---
 # API mode: prove
 
-`rwa prove <unit>` runs `rwa parity api` for the unit: OLD, then NEW, then OLD again for noise, each from its reset. It writes `findings.json`, `report.html` and `exchanges/*.jsonl`.
+`rwa prove <unit>` runs the API comparison (`rwa prove api`) for the unit: OLD, then NEW, then OLD again for noise, each from its reset. It writes `findings.json`, `report.html` and `exchanges/*.jsonl`.
 
 ## api.prove.01 Use the fast loop while fixing, the full run to prove
 - level: must
 - check: G15
 
-While fixing, run `rwa parity api --no-probes --noise-runs 0`. Count only `rwa prove <unit>`, which runs probes and noise.
+While fixing, run `rwa prove api --no-probes --noise-runs 0`. Count only `rwa prove <unit>`, which runs probes and noise.
 Do: fast loop for each fix, `rwa prove articles-read` at the end.
 Don't: report a fast-loop result as the proof.
 Why: probes and noise are part of the verdict.
@@ -32,7 +32,7 @@ Why: rows left over from an earlier run show up as differences the port did not 
 
 ## api.prove.04 Check the access matrix row of the unit
 - level: must
-- check: `rwa parity api` reports no `permission:` finding for the unit's endpoints
+- check: `rwa prove api` reports no `permission:` finding for the unit's endpoints
 
 Read the matrix row of every endpoint in the unit for every role.
 Do: confirm an anonymous DELETE still gets 401 from both sides.

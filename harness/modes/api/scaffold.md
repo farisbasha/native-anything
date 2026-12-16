@@ -31,7 +31,7 @@ Fill `db` with the tables to compare, `sinks` for mail and webhooks, and `roles`
 - level: must
 - check: G5
 
-Run `rwa parity api --config <file>` with `noiseRuns` 1 or more: it replays the corpus on OLD again and marks what differs there as noise.
+Run `rwa prove api --config <file>` with `noiseRuns` 1 or more: it replays the corpus on OLD again and marks what differs there as noise.
 Do: read which fields the noise run marks before you lock.
 Don't: lock with `--noise-runs 0`.
 Why: timestamps and generated ids must show up as noise, not as findings.

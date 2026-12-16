@@ -7,7 +7,7 @@ when: phase=plan, mode=api
 - level: must
 - check: G4
 
-One unit per resource and verb family that share a handler file, such as `articles-read` (GET list and GET by slug). Set `kind: endpoint-group` and the proof `{"command": "parity api", "filter": "<unit>"}`.
+One unit per resource and verb family that share a handler file, such as `articles-read` (GET list and GET by slug). Set `kind: endpoint-group` and `"proof": {"items": ["articles/*"]}` (the corpus items of the unit).
 Do: `articles-read`, `articles-write`, `auth`.
 Don't: one unit per HTTP method across the whole API.
 Why: a failing unit should point at one file.
