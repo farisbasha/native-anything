@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'rn_text.dart';
 import 'screens.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -45,7 +46,10 @@ class StreaklyApp extends StatelessWidget {
   final String? initialRoute;
 
   Route<void> _route(RouteSettings s, {required bool slide}) {
-    final name = s.name ?? '/';
+    final uri = Uri.parse(s.name ?? '/');
+    final tv = int.tryParse(uri.queryParameters['tv'] ?? '');
+    if (tv != null) rnTextVariant = tv;
+    final name = uri.path.isEmpty ? '/' : uri.path;
     final parts = name.split('/').where((e) => e.isNotEmpty).toList();
     Widget page;
     if (parts.isEmpty) {

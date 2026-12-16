@@ -1,0 +1,80 @@
+{
+  "title": "Streakly: React Native to Flutter",
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "com.matteo.streakly",
+    "scheme": "habitsapp",
+    "project": "${STREAKLY_DIR}",
+    "app": "${STREAKLY_APK}"
+  },
+  "native": {
+    "bundleId": "dev.rewriteanything.streakly_flutter",
+    "app": "build/app/outputs/flutter-apk/app-release.apk",
+    "build": "./build.sh",
+    "routeMode": "launch-arg"
+  },
+  "seed": "node seed/seed.mjs",
+  "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+  ],
+  "screens": [
+    {
+      "name": "settings-v1",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=1"
+    },
+    {
+      "name": "settings-v2",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=2"
+    },
+    {
+      "name": "settings-v3",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=3"
+    },
+    {
+      "name": "settings-v4",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=4"
+    },
+    {
+      "name": "settings-v5",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=5"
+    },
+    {
+      "name": "settings-v6",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=6"
+    },
+    {
+      "name": "settings-v7",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=7"
+    },
+    {
+      "name": "settings-v8",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=8"
+    },
+    {
+      "name": "settings-v9",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)",
+      "nativeRoute": "/settings?tv=9"
+    }
+  ]
+}

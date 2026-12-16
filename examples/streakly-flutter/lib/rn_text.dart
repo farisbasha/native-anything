@@ -15,6 +15,9 @@ import 'package:flutter/widgets.dart';
 
 import 'rn_view.dart';
 
+/// EXPERIMENT: text paint variant, set from the route query (?tv=N); 1 = control.
+int rnTextVariant = 1;
+
 const platform = MethodChannel('dev.rewriteanything/platform');
 
 /// The box React Native gives one line of text, asked from Android itself: `android.text.StaticLayout` with RN's
@@ -337,13 +340,26 @@ class RenderRNText extends RenderBox with RNNode {
       text: TextSpan(
         text: _text,
         style: TextStyle(
-          color: _color,
+          color: rnTextVariant == 3 || rnTextVariant == 9 ? null : _color,
+          foreground: rnTextVariant == 3 || rnTextVariant == 9
+              ? (Paint()
+                  ..color = _color
+                  ..isAntiAlias = rnTextVariant == 9)
+              : null,
+          fontVariations: rnTextVariant == 5
+              ? [ui.FontVariation('wght', _weight.toDouble())]
+              : null,
           fontSize: fs,
           fontWeight: fw,
           letterSpacing: _letterSpacing,
-          fontFeatures: _tabular
-              ? const [ui.FontFeature.tabularFigures()]
-              : null,
+          fontFeatures: [
+            if (_tabular) const ui.FontFeature.tabularFigures(),
+            if (rnTextVariant == 4) ...[
+              const ui.FontFeature.disable('kern'),
+              const ui.FontFeature.disable('liga'),
+              const ui.FontFeature.disable('calt'),
+            ],
+          ],
           // no Material theme: no underline, no inherited family
           decoration: TextDecoration.none,
           fontFamily: _family,
@@ -461,7 +477,15 @@ class RenderRNText extends RenderBox with RNNode {
       canvas.restore();
       return;
     }
-    p.paint(context.canvas, offset + Offset(0, shift.isFinite ? shift : 0));
+    var at = offset + Offset(0, shift.isFinite ? shift : 0);
+    final v = rnTextVariant;
+    if (v == 2 || v == 7 || v == 8) {
+      final dx = (v == 8) ? at.dx : (at.dx * _dpr).roundToDouble() / _dpr;
+      final dy = (v == 7) ? at.dy : (at.dy * _dpr).roundToDouble() / _dpr;
+      at = Offset(dx, dy);
+    }
+    p.paint(context.canvas, at);
+    if (v == 6) p.paint(context.canvas, at);
   }
 
   /// One accessibility element per text, framed like the RN Text view.
