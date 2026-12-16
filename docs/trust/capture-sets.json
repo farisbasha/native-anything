@@ -88,9 +88,9 @@
     },
     {
       "id": "driftnote-swiftui-hosted-light",
-      "what": "Driftnote React Native vs SwiftUI port, hosted macOS runner, iOS 26.5, light, ios-proof run 49854344880.",
+      "what": "Driftnote React Native vs SwiftUI port, hosted macOS runner, iOS 26.5, light, ios-proof run 49900240589. All seven screens pass.",
       "report": "examples/driftnote-swiftui/proof-hosted/light/proof-report.v0.json",
-      "judgeVersion": "0.4.0-alpha.1",
+      "judgeVersion": "0.4.0-alpha.3",
       "captures": {
         "original": "examples/driftnote-swiftui/trust/recorded/{screen}/original.png",
         "native": "examples/driftnote-swiftui/trust/recorded/{screen}/native.png"
@@ -100,9 +100,6 @@
         "topPt": 62,
         "bottomPt": 34,
         "source": "recorded in examples/driftnote-swiftui/trust/fixture.json"
-      },
-      "uncovered": {
-        "notes": "the self-test fixture holds 6 of the 7 screens; the notes pair (status close, 99.9 % ink) is only in the artifact of run 49854344880"
       },
       "thumbnails": "examples/driftnote-swiftui/proof-hosted/light/img"
     },
