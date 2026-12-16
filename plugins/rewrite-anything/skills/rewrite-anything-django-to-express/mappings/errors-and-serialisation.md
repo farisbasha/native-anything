@@ -22,7 +22,7 @@ Django's HTML pages. Port both halves.
 
 ## Calibrated
 
-Django 5.2.1, django-ninja 1.4.1. Evidence: [errors.ts](../../../examples/api-django-express/express/src/errors.ts),
-[resources.ts](../../../examples/api-django-express/express/src/resources.ts),
-[app.ts](../../../examples/api-django-express/express/src/app.ts) and the response diff in
+Django 5.2.1, django-ninja 1.4.1. Evidence: [errors.ts](../../../examples/api-django-express/port/src/errors.ts),
+[resources.ts](../../../examples/api-django-express/port/src/resources.ts),
+[app.ts](../../../examples/api-django-express/port/src/app.ts) and the response diff in
 [the report](../../../examples/api-django-express/results/django-vs-express/report.html).

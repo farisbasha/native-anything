@@ -19,5 +19,5 @@ the patched behaviour and the Django features you will meet in other apps.
 ## Calibrated
 
 Django 5.2.1 with the fixture patch, Express 5.1 with nodemailer 7. Evidence:
-[events.ts](../../../examples/api-django-express/express/src/events.ts) and the planted defects the report
+[events.ts](../../../examples/api-django-express/port/src/events.ts) and the planted defects the report
 catches in [results/planted-bugs](../../../examples/api-django-express/results/planted-bugs/report.html).

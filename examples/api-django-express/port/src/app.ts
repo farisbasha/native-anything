@@ -47,6 +47,11 @@ function decodePath(raw: string): string {
 
 function send(res: Response, r: Reply): void {
   for (const [k, v] of Object.entries(r.headers)) res.setHeader(k, v);
+  if (r.status === 204) {
+    // Express strips the content type of a 204; Django keeps `text/html; charset=utf-8`
+    res.writeHead(204, { ...r.headers, 'Content-Type': 'text/html; charset=utf-8' }).end();
+    return;
+  }
   if (r.kind === 'json') res.status(r.status).type('application/json; charset=utf-8').send(JSON.stringify(r.body));
   else res.status(r.status).type('text/html; charset=utf-8').send(r.body as string);
 }
