@@ -37,7 +37,7 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 | Pack | Status | Proof |
 |---|---|---|
 | [`vue-to-react`](../packs/vue-to-react) | verified (ledger entry from the hosted run 49682185037, 16 Dec 2026) | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
-| [`angular-to-react`](../packs/angular-to-react) | experimental | None. Mappings with evidence, a pinned sample and a list of what a proof needs |
+| [`angular-to-react`](../packs/angular-to-react) | experimental until the ledger entry of a dispatched run from `main` exists | One sample, the Angular RealWorld (Conduit) app (10 states), two viewports. A hosted run passes 20 of 20 states at 0 px. Results in [packs/angular-to-react/proof](../packs/angular-to-react/proof/README.md) |
 
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)
 and names the pack that covers the pair, or says there is none. Svelte has no pack yet.
@@ -103,13 +103,13 @@ Any `<framework>-to-react` (or `<framework>-to-<framework>`) pair that runs in a
 5. Open the pull request and ask a maintainer for the `run-proof` label (a preview), then for a dispatched run from `main` (the ledger
    entry that makes the pack `verified`).
 
-**Open call: prove `angular-to-react`.** The mappings exist; nobody has ported an Angular app with them. The Angular RealWorld
-app (MIT, pinned in the pack) is the natural first proof, and the data fixtures for it already ship in the Vue example. Svelte to
-React has no pack: the same shape applies, and `rwa assess` already counts SvelteKit routes, stores and runes.
+**Open call: a second Angular app, and Svelte.** `angular-to-react` was proven on the Angular RealWorld app only; a different app
+(Material, NgRx, forms with validation messages, lazy modules) will find rules the first one did not. Svelte to React has no pack:
+the same shape applies, and `rwa assess` already counts SvelteKit routes, stores and runes.
 
 ## What is not proven
 
-- Any framework pair other than Vue 3 to React on one sample app.
+- Any framework pair other than Vue 3 to React and Angular 21 to React, each on one sample app (the Conduit app in both).
 - Behaviour after the first paint (favourite, follow, comments, editing), scrolling below the first viewport, hover and focus,
   animations (switched off for capture), dark mode.
 - Browsers other than Chrome. Pixel results depend on the browser build and the fonts of the machine: compare captures taken on

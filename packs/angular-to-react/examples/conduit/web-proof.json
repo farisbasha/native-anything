@@ -17,5 +17,5 @@
     { "id": "vite", "version": "6", "package": "vite" },
     { "id": "typescript", "version": "5.8", "package": "typescript" }
   ],
-  "failOn": "none"
+  "failOn": "any"
 }

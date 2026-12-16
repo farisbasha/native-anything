@@ -6,6 +6,9 @@ evidence: https://github.com/gothinkster/angular-realworld-example-app/blob/a7a1
 ---
 # Styles and animations
 
+Checked on the Conduit port ([proof](../proof/README.md)): the sample has no component styles worth porting except one `cursor: pointer`; the shared
+stylesheet and the SVG assets were copied byte for byte (styles.01) and the pixels match.
+
 | id | Angular | React | Why |
 |---|---|---|---|
 | styles.01 | Global `styles` in `angular.json` | The same stylesheet imported once (or linked from `index.html`) | Copy it byte for byte first. The sample takes its theme from a shared stylesheet. |
