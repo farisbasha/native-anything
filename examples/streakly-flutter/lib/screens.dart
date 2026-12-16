@@ -411,13 +411,16 @@ class HabitDetailScreen extends StatelessWidget {
           InfoRow('Frequency', freq),
           InfoRow('Reminders', reminders),
         ]),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: gap([
-            Expanded(child: StatTile('${stats.current}', 'Streak 🔥', accent)),
-            Expanded(child: StatTile('${stats.best}', 'Best', accent)),
-            Expanded(child: StatTile('${(stats.rate * 100).round()}%', 'Success', accent)),
-          ], Spacing.two, axis: Axis.horizontal),
+        // Yoga sizes a row by its tallest child; Flutter's stretch needs a bounded height, so measure it
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: gap([
+              Expanded(child: StatTile('${stats.current}', 'Streak 🔥', accent)),
+              Expanded(child: StatTile('${stats.best}', 'Best', accent)),
+              Expanded(child: StatTile('${(stats.rate * 100).round()}%', 'Success', accent)),
+            ], Spacing.two, axis: Axis.horizontal),
+          ),
         ),
         WeeklyBars(buckets: weeklyRates(h, log, today, 8), color: accent),
         HistoryCalendar(
