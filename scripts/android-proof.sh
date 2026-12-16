@@ -14,7 +14,9 @@ $RWA parity $TARGET --no-build ${EXTRA_ARGS:-} --config "$CI_CONFIG" || echo "pa
 $RWA report --no-gif --config "$CI_CONFIG" || true
 $RWA report convert "$RWA_OUT/report/board.json" --config "$CI_CONFIG" --from "$FROM" --to "$TO" \
   $EMU_ENV --out "$RWA_OUT/report/parity-report.v0.json" || true
-mkdir -p "$RWA_OUT/report"; adb -s "${ANDROID_SERIAL:-emulator-5554}" logcat -d -v time -s flutter:V AndroidRuntime:E DEBUG:F "*:F" > "$RWA_OUT/report/logcat.txt" 2>/dev/null || true
+adb -s "${ANDROID_SERIAL:-emulator-5554}" logcat -d -v time > "$RWA_OUT/report/logcat-full.txt" 2>/dev/null || true
+grep -iE "flutter|exception|FATAL|dart|streakly" "$RWA_OUT/report/logcat-full.txt" | tail -400 > "$RWA_OUT/report/logcat.txt" || true
+rm -f "$RWA_OUT/report/logcat-full.txt"
 if [ -n "${STRUCTURAL:-}" ]; then
   S="$RWA_OUT/structural"; mkdir -p "$S"
   node "$GITHUB_WORKSPACE/$STRUCTURAL" "$S" both || echo "structural capture exit $?"
