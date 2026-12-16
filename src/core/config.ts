@@ -93,6 +93,8 @@ export interface RwaConfig {
   root: string;
   /** Seconds to wait for a stable frame. */
   settleTimeout: number;
+  /** Milliseconds to wait after a launch before the first capture (Android; slow devices render lists late). Default 800. */
+  launchWaitMs?: number;
   /** Appearance matrix (`rwa matrix`): appearance x text size x language, one parity pass per variant. */
   matrix?: MatrixConfig;
   /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
@@ -179,6 +181,7 @@ export function parseConfig(raw: unknown, root: string): RwaConfig {
     ),
     root,
     settleTimeout: c.settleTimeout ?? 25,
+    ...(typeof c.launchWaitMs === 'number' ? { launchWaitMs: c.launchWaitMs } : {}),
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
     ...(c.matrix && typeof c.matrix === 'object' ? { matrix: c.matrix as MatrixConfig } : {}),
     ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),

@@ -101,7 +101,7 @@ jobs:
       - name: Prepare the config (appearance override, device = emulator)
         run: |
           CFGDIR=$(dirname "$CONFIG")
-          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
+          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";j.statusBarPt=48;j.launchWaitMs=6000;fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
           echo "CI_CONFIG=$GITHUB_WORKSPACE/$CFGDIR/ci.config.json" >> "$GITHUB_ENV"
           echo "CI_DIR=$GITHUB_WORKSPACE/$CFGDIR" >> "$GITHUB_ENV"
           echo "RWA_OUT=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"

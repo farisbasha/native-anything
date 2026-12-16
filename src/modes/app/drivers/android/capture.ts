@@ -33,13 +33,14 @@ export async function stableShot(
   timeoutS = 25,
   gapMs = 600,
   needed = 3,
+  launchWaitMs = 800,
 ): Promise<StableShot> {
   const start = Date.now();
   let prev = '';
   let same = 0;
   let n = 0;
   let last: Buffer | null = null;
-  await sleep(800);
+  await sleep(launchWaitMs);
   while (Date.now() - start < timeoutS * 1000) {
     const png = await adb.screenshot();
     last = png;
@@ -93,7 +94,7 @@ export async function captureScreen(
       await adb.launch(cfg.native.bundleId, Object.fromEntries(routeKeys().map((k) => [k, route])));
     }
   }
-  const shot = await stableShot(adb, out, cfg.settleTimeout);
+  const shot = await stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800);
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
   return shot;
