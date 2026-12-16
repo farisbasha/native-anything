@@ -11,6 +11,8 @@ set -euo pipefail
 CMD="${1:?usage: expo-dev-proof.sh web|build|run|compare <ci.json>}"; CFG="${2:?ci.json path}"
 ROOT="${RWA_ROOT:-$PWD}"; OUT="${OUT:-${RUNNER_TEMP:-/tmp}/expo-dev-proof}"; mkdir -p "$OUT"
 RWA="node $ROOT/dist/src/cli.js"
+case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
+[ -f "$CFG" ] || { echo "sample file not found: $CFG"; exit 1; }
 cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v??"")' "$CFG" "$1"; }
 PORT_DIR="$ROOT/$(cfg port)"; FLOW="$ROOT/$(cfg flow)"
 
