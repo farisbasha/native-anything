@@ -18,7 +18,7 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.2`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.3`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
@@ -160,7 +160,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) | none |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.2`). Experimental packs (Compose, web to Expo, Next.js and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.3`). Experimental packs (Compose, web to Expo, Next.js and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ## Proof, by showcase

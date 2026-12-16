@@ -1,4 +1,0 @@
----
-type: fix
----
-Web to Expo check: text frames are compared as measured line boxes when both trees declare them (web driver: range rects of the element's own text widened to the line height; in-app React Native tree: `onTextLayout` lines, gate-only `Text` wrapper; `capabilities.textBox: 'lines'`, item `textRect`) with the declared colours, so padding, stretched containers and inputs inside labels no longer count; `uiautomator` pairs keep the ink measurement. `--text-box lines|ink` forces one. Screen-reader-only text (`sr-only`, clipped, 1 px, `font-size: 0`) is marked `visuallyHidden` by the web driver and checked only against accessibility labels. The in-app tree lists a label-only view as a label node. `rn-tree-prod-check.mjs --control` proves the module is in a dev bundle and not in a production one. The todomvc port pads its root by the top inset.

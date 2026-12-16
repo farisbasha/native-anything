@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.3 (2026-12-16)
+
+### Added
+
+- The hosted Android proof has a noise probe (`probe: true`): it cold-starts the original several times with animations off and on and keeps a per-second screenshot timeline, to explain screens whose original does not look the same twice. The Compose port's calendar days are now exposed as labelled elements like the original's.
+- The hosted Android proof now hands its report and metadata to the proof ledger: a light, all-screens run of the Streakly Compose config dispatched on main writes an attested entry for expo-to-compose, labelled as an emulator capture (API 34, Pixel 6 profile).
+- expo-to-compose is verified: the hosted Android emulator proof (API 34, Pixel 6 profile) passes all five Streakly screens and is in the proof ledger with an attestation. The pack's proof report and board are now the emulator ones; the earlier physical-device result stays documented next to them.
+- New pack `express-to-nestjs` (experimental): Express 5 to NestJS 11, with a RealWorld proof folder whose first local run passed 436 of 436 items.
+- `rwa pr ready` now says how far the branch is behind main, runs the brand poster check when a poster input changed (a stale poster blocks, as in CI), and prints a pull request body for the pack type with the pack id filled in, only your type's checklist, and the numbers of the committed proof report in the hosted-proof line.
+- `rwa new proof <pack-id> --lang ts` writes a `rig/Dockerfile.new` that compiles a TypeScript port inside the image (for NestJS and other TypeScript targets); docs/api-proofs.md says a build step belongs in that Dockerfile, how to install Node on a box that only has Docker, and what to clean up on a shared machine.
+
+### Fixed
+
+- Proof workflows no longer cache npm for jobs that can run a pull request's judge or port (`api-proof`, `web-proof`, `pr-evidence`), and install with `npm ci --ignore-scripts`, so a pull request cannot poison the default branch's Actions cache. A test fails if such a job gains a cache or a script-running install.
+- The Streakly Flutter port now finds every element of the original on the hosted Android emulator (text boxes and baselines come from Android, one accessibility element per text, boxes and text on whole device pixels): ink match 91.9 to 97.0 % against 81.6 to 92.1 % before, none passing yet. The emulator keeps Android's default animation scales, because with them at 0 the original itself did not settle.
+- The React Web to Expo poster no longer says "5/5 screens match, 10/10 planted mistakes caught" (sample 1 only); it shows the experimental pack's NO-GO gate and labels the sample 1 figure. A pack poster can claim a verdict only for a pack the ledger counts as verified, checked by `npm run check` in `brand/` and `scripts/check-proofs.mjs`.
+- Pull request labels, the evidence comment and the `run-proof` label work again (also on fork pull requests): the workflows now use an unprivileged `pull_request` recorder plus a `workflow_run` half that runs default-branch code, instead of `pull_request_target`, which GitHub blocks on public repositories by default. A `run-proof` label counts only when added by someone with write, maintain or admin access.
+- The committed Laravel to Express proof report is now the ledger run's report (455 of 455 pass, was a stale 451 of 455), and `scripts/check-proofs.mjs` fails when a pack's committed report disagrees with its latest proof ledger entry.
+- Structural check: a text with an emoji or another character outside the basic plane no longer crashes the styled-run comparison (it indexed per code point but measured per UTF-16 unit).
+- Web to Expo check: text frames are compared as measured line boxes when both trees declare them (web driver: range rects of the element's own text widened to the line height; in-app React Native tree: `onTextLayout` lines, gate-only `Text` wrapper; `capabilities.textBox: 'lines'`, item `textRect`) with the declared colours, so padding, stretched containers and inputs inside labels no longer count; `uiautomator` pairs keep the ink measurement. `--text-box lines|ink` forces one. Screen-reader-only text (`sr-only`, clipped, 1 px, `font-size: 0`) is marked `visuallyHidden` by the web driver and checked only against accessibility labels. The in-app tree lists a label-only view as a label node. `rn-tree-prod-check.mjs --control` proves the module is in a dev bundle and not in a production one. The todomvc port pads its root by the top inset.
+
+### Changed
+
+- `rwa new pack` writes the rule format of the gold packs: front matter (`when`, `level`, `check`, `evidence`) on every mapping and checklist, rule ids, and a "Rules in this pack" table in SKILL.md. Product names keep their own casing everywhere `rwa new pack` and `rwa new proof` write a title (NestJS, FastAPI, SwiftUI, Next.js, ...); add one line to `PRODUCT_NAMES` for a name that is missing.
+- `npm test` ends with a `FAILED TESTS` list (test name, file and the first lines of its error) instead of only a count. `rwa validate` now records a validated plan when `--dir` is a symlink to the working folder (macOS temp folders), which fixed `rwa approve plan` saying `plan-not-validated`. CONTRIBUTING says a CI round takes about ten minutes.
+
+### Docs
+
+- The contributor router (AGENTS.md) and the pack card now name the backend path: `rwa new pack <id> --mode api`, `rwa new proof <id>`, `scripts/api-proof/run.sh`, `node scripts/api-proof/check.mjs` and the `run-proof` label. New `npm run rwa -- <args>` script; the docs no longer use a `$RWA` variable, which zsh does not split.
+- Contributor-eval report with five runs per task and arm (`docs/trust/contributor-eval.json` and `.md`, Claude Code 2.1.348, Sonnet): 100 with the generated agent files, 72.9 without, the difference in every round; the change itself passed its hidden test in both arms. `rwa eval report` marks a partial round in the table and takes `--note` for run-specific limits; CI checks every committed report's table.
+- The "New pack" issue form and docs/good-first-issues.md send backend pairs to `rwa new pack --mode api` and `rwa new proof` instead of copying a proof folder by hand.
+- The iOS dark-mode result (5 of 5) is now backed by a committed report: a byte copy of the hosted run 49833826615 artifact under `examples/streakly-swiftui/proof-hosted/dark/`.
+- docs/web-to-expo.md lists all four samples, including the NO-GO runs on samples 3 and 4.
+- Web to Expo: pre-registration of the fifth sample (training-gear/gymlog-react, five routes) with the checker frozen at the merge of the line-box change; run not done yet.
+- Web to Expo: fifth sample (gymlog-react, five routes) run once with the frozen line-box checker: 2 of 5 states pass, NO-GO; evidence, causes and the emoji crash found by the run are in the proof folder and docs.
+- Web to Expo: fourth sample (todomvc-react-router-v7), one pre-registered run with the in-app tree source: NO-GO (port without a top inset, two hidden labels listed by the web driver, in-app layout frames against ink-measured web frames). Evidence and findings in `packs/react-web-to-expo/proof/todomvc`.
+- Web to Expo: the gymlog Expo port (five routes), written with the pack before any Android capture, as the pre-registered fifth sample.
+
 ## 0.4.0-alpha.2 (2026-12-16)
 
 ### Added
