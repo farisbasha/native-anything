@@ -1,0 +1,592 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 109
+      },
+      "id": "n0",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 16,
+        "y": 10,
+        "w": 97.4375,
+        "h": 32
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#e3e6ea",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 62,
+        "w": 288.765625,
+        "h": 32
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "Workouts",
+      "text": "Workouts",
+      "rect": {
+        "x": 16,
+        "y": 62,
+        "w": 84.40625,
+        "h": 32
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Records",
+      "text": "Records",
+      "rect": {
+        "x": 112.40625,
+        "y": 62,
+        "w": 72.140625,
+        "h": 32
+      },
+      "id": "n4",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Lessons",
+      "text": "Lessons",
+      "rect": {
+        "x": 196.546875,
+        "y": 62,
+        "w": 71.96875,
+        "h": 32
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "KG",
+      "text": "KG",
+      "rect": {
+        "x": 320.765625,
+        "y": 58,
+        "w": 47.234375,
+        "h": 40
+      },
+      "id": "n6",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 0,
+        "y": 109,
+        "w": 384,
+        "h": 54
+      },
+      "id": "n7",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "bg": "#fff3bf",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 23.90625,
+        "y": 115,
+        "w": 336.171875,
+        "h": 42
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "w": 384,
+        "h": 662.234375
+      },
+      "id": "n8",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "heading",
+      "name": "Gymlog",
+      "text": "Gymlog",
+      "rect": {
+        "x": 16,
+        "y": 187,
+        "w": 352,
+        "h": 48
+      },
+      "id": "n9",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1",
+      "textRect": {
+        "x": 16,
+        "y": 186.5,
+        "w": 122.625,
+        "h": 48
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "A small workout log built to . Log workouts, add exercises, and track your personal records. Then open the code and see how each screen works.",
+      "rect": {
+        "x": 16,
+        "y": 251,
+        "w": 352,
+        "h": 96
+      },
+      "id": "n10",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "spans": [
+        {
+          "text": "A small workout log built to ",
+          "fg": "#1c1f23",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "learn React",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": ". Log workouts, add exercises, and track your personal records. Then open the code and see how each screen works.",
+          "fg": "#1c1f23",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 16,
+        "y": 251,
+        "w": 347.140625,
+        "h": 96
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "learn React",
+      "rect": {
+        "x": 226.671875,
+        "y": 252,
+        "w": 90.796875,
+        "h": 22
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n10",
+      "textRect": {
+        "x": 226.671875,
+        "y": 251,
+        "w": 90.796875,
+        "h": 24
+      }
+    },
+    {
+      "role": "link",
+      "name": "📋 Workouts Lists, forms, fetching data, routing",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 373,
+        "w": 352,
+        "h": 114.078125
+      },
+      "id": "n12",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "📋 Workouts",
+      "text": "📋 Workouts",
+      "rect": {
+        "x": 31,
+        "y": 388,
+        "w": 322,
+        "h": 28.078125
+      },
+      "id": "n13",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 18.72,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3",
+      "textRect": {
+        "x": 31,
+        "y": 387.46,
+        "w": 118.875,
+        "h": 28.08000000000004
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Lists, forms, fetching data, routing",
+      "rect": {
+        "x": 31,
+        "y": 432.078125,
+        "w": 322,
+        "h": 24
+      },
+      "id": "n14",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 31,
+        "y": 432.078125,
+        "w": 258.328125,
+        "h": 24
+      }
+    },
+    {
+      "role": "link",
+      "name": "🏆 Records Derived data, sorting, useMemo",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 517.078125,
+        "w": 352,
+        "h": 114.078125
+      },
+      "id": "n15",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "🏆 Records",
+      "text": "🏆 Records",
+      "rect": {
+        "x": 31,
+        "y": 532.078125,
+        "w": 322,
+        "h": 28.078125
+      },
+      "id": "n16",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 18.72,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3",
+      "textRect": {
+        "x": 31,
+        "y": 531.538125,
+        "w": 102.0625,
+        "h": 28.079999999999927
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Derived data, sorting, useMemo",
+      "rect": {
+        "x": 31,
+        "y": 576.15625,
+        "w": 322,
+        "h": 24
+      },
+      "id": "n17",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 31,
+        "y": 576.15625,
+        "w": 241.40625,
+        "h": 24
+      }
+    },
+    {
+      "role": "link",
+      "name": "🧪 Lessons Interactive demos: state, lifecycle, refs, context, reducers…",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 661.15625,
+        "w": 352,
+        "h": 138.078125
+      },
+      "id": "n18",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "heading",
+      "name": "🧪 Lessons",
+      "text": "🧪 Lessons",
+      "rect": {
+        "x": 31,
+        "y": 676.15625,
+        "w": 322,
+        "h": 28.078125
+      },
+      "id": "n19",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 18.72,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3",
+      "textRect": {
+        "x": 31,
+        "y": 675.61625,
+        "w": 101.59375,
+        "h": 28.079999999999927
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Interactive demos: state, lifecycle, refs, context, reducers…",
+      "rect": {
+        "x": 31,
+        "y": 720.234375,
+        "w": 322,
+        "h": 48
+      },
+      "id": "n20",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 31,
+        "y": 720.234375,
+        "w": 290.234375,
+        "h": 48
+      }
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines"
+  },
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 825
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}
