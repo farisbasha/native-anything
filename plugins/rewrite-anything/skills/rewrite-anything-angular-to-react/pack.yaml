@@ -33,3 +33,5 @@ commands:
     purpose: Replica check, same browser on both sides - pixel match per state with the budget measured from the original against itself (0 px when clean), diff images for the failures.
   - run: npx rewrite-anything web compare out/desktop/angular out/desktop/react --noise out/desktop/angular,out/desktop/angular-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
+proof:
+  report: proof/results/proof-report.v0.json   # the committed run (hosted, main); the ledger entry comes from the same run

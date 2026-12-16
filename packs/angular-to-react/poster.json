@@ -1,6 +1,6 @@
 {
   "title": "Angular to React",
-  "subtitle": "Same browser on both sides. Needs its first proof.",
+  "subtitle": "Same browser on both sides. Compare the pixels, fall back to structure.",
   "from": {
     "label": "Angular"
   },
