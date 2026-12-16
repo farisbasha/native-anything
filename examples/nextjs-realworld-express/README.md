@@ -32,7 +32,7 @@ the article, comment, favorite, follow or database behaviour. The fixes, each fr
 out is an empty 500; an article update demands a `slug` field in the body. The access matrix shows the open door on
 both sides. They are listed with the requests that show them in
 [`packs/nextjs-api-to-express/mappings/old-behaviour-kept.md`](../../packs/nextjs-api-to-express/mappings/old-behaviour-kept.md).
-Parity keeps them; fix them afterwards as a switchable change.
+The port keeps them so it works the same; fix them afterwards as a switchable change.
 
 The unexpected miss: a changed slug scheme for repeated titles (`a-1-2` becomes `a-2`). The slug of the third copy is
 not captured by a later request, slugs are masked by the normaliser as server-made values, and the database key is

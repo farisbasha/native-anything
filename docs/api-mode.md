@@ -7,7 +7,7 @@ replaying the same requests against both and diffing what comes back, **what end
 Diffing responses alone is not new: [Diffy](https://github.com/opendiffy/diffy), Keploy and GoReplay do
 versions of it. What this adds is the combination: a DB-state diff through a logical mapping, side-effect
 capture, an access matrix ("did the rewrite open a door?"), a noise floor, and fix hints per finding in an
-open report format (`rewrite-anything/parity-report@0`, boundary `api`).
+open report format (`rewrite-anything/proof-report@0`, boundary `api`).
 
 Status: alpha. Proven so far on the RealWorld/Conduit backends, see [examples/api-realworld](../examples/api-realworld).
 Read [Limits](#limits-honestly) before you trust a green result.
@@ -26,7 +26,7 @@ Read [Limits](#limits-honestly) before you trust a green result.
 OLD is always the reference. A spec (OpenAPI, the collection's own assertions) only breaks ties: a rewrite
 that matches the spec but not OLD is reported, and you waive it deliberately.
 
-Exit codes: `0` parity, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
+Exit codes: `0` everything matches, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
 (bad config, a backend that never came up).
 
 ```bash

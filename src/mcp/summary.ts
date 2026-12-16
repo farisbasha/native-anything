@@ -110,7 +110,7 @@ export function summarizeParityReport(j: any, source: string, limit: number): Re
     severity: STATUS_SEV[r.status] ?? 'medium',
     area: j.mode ?? 'app',
     summary: `${r.id} is ${String(r.status).toUpperCase()}${r.metrics?.inkMatch !== undefined ? `, ink match ${r.metrics.inkMatch}%` : ''}`,
-    fix: 'Re-run the parity command for this item and read its findings; do not edit thresholds or waivers.',
+    fix: 'Re-run the proof for this item and read its findings; do not edit thresholds or waivers.',
   }));
   all.sort((a, b) => RANK[a.severity] - RANK[b.severity] || a.id.localeCompare(b.id));
   return {
@@ -120,7 +120,7 @@ export function summarizeParityReport(j: any, source: string, limit: number): Re
     totals: { ...(j.summary ?? {}), verdict: undefined } as Record<string, number>,
     findings: all.slice(0, limit),
     omitted: Math.max(0, all.length - limit),
-    next: all.length ? 'Fix the first finding, then re-run parity for it.' : 'Everything passes.',
+    next: all.length ? 'Fix the first finding, then re-run the proof for it.' : 'Everything passes.',
   };
 }
 

@@ -8,8 +8,8 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const cli = path.join(root, 'dist/src/cli.js');
 const BADGES = [
-  ['examples/streakly-swiftui/proof/proof-report.v0.json', 'parity-ios', 'parity iOS'],
-  ['examples/streakly-compose/proof/proof-report.v0.json', 'parity-android', 'parity android'],
+  ['examples/streakly-swiftui/proof/proof-report.v0.json', 'match-ios', 'iOS'],
+  ['examples/streakly-compose/proof/proof-report.v0.json', 'match-android', 'Android'],
   ['examples/api-realworld/results/gin-vs-express/proof-report.v0.json', 'api-gin-vs-express', 'API check'],
   ['examples/api-realworld/results/gin-vs-flask/proof-report.v0.json', 'api-gin-vs-flask', 'API check'],
   ['examples/api-express-to-fastify/results/proof-report.v0.json', 'api-express-to-fastify', 'API check'],

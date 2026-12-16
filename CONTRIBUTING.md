@@ -180,7 +180,7 @@ listed in [PACKS.md](PACKS.md).
 | `src/modes/api/{corpus,db,sinks}/registry.ts` | API-mode registries: one line adds a corpus importer, database adapter or sink. Guide: [docs/contributing/adapters.md](docs/contributing/adapters.md). |
 | `examples/adapters/` | Tiny command adapters (importer, database adapter, sink), MIT, proven by `rwa conformance`. |
 | `PACKS.md` | Short page about packs. The catalog itself is generated (`rwa pack catalog`), never committed. |
-| `examples/streakly-swiftui/` | Sample port with its parity results. |
+| `examples/streakly-swiftui/` | Sample port with its proof results. |
 | `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |
 
 ## Rules per contribution type

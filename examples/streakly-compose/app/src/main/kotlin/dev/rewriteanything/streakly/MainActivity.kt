@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = Store(applicationContext)
-        // `adb shell am start --es RwaRoute /habit/h1` (the parity harness) or habitsapp://habit/h1
+        // `adb shell am start --es RwaRoute /habit/h1` (the proof harness) or habitsapp://habit/h1
         val route = intent.getStringExtra("RwaRoute") ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") }
         setContent {
             val dark = when (store.themePref) {

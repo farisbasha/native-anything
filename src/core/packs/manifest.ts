@@ -51,7 +51,7 @@ export type ManifestResult = { ok: true; manifest: PackManifest } | { ok: false;
 /** Key names used before 0.3.0-alpha.3, read as their new names (packs written earlier keep validating). */
 function renameLegacyKeys(doc: Record<string, unknown>): void {
   const t = doc.targets_schema as Record<string, unknown> | undefined;
-  const old = ['par', 'ity_report'].join('');
+  const old = 'parity_report';
   if (t && typeof t === 'object' && old in t && !('proof_report' in t)) {
     t.proof_report = t[old];
     delete t[old];

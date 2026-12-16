@@ -10,7 +10,7 @@ Reanimated 4, MIT).
 - Release simulator build from source (bundle embedded, no Metro).
 - Deep links to all 5 routes with `simctl openurl` after one accepted "Open in …?" prompt.
 - Screenshots with `simctl io screenshot`, element frames with `maestro hierarchy`.
-- A hand-written SwiftUI port of one screen reached parity in 5 iterations of about 50 s.
+- A hand-written SwiftUI port of one screen matched the original in 5 iterations of about 50 s.
 
 ## Problems found, and what the CLI does about them
 

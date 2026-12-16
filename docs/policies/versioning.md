@@ -12,7 +12,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 |---|---|---|
 | CLI: command names, flags, exit codes, `--json` output of documented commands | [test/expected/cli-surface.json](../../test/expected/cli-surface.json), checked by `test/cli-surface.test.ts` | package version |
 | Config file: `rewrite-anything.config.json` (the pre-rename file name is still read) | the config loader tests (`test/config-compat.test.ts`) | package version |
-| Proof report format | [parity-report schema](../../src/core/schema/proof-report.v0.json), `rwa report validate` | `schema` field, currently `v0` |
+| Proof report format | [proof report schema](../../src/core/schema/proof-report.v0.json), `rwa report validate` | `schema` field, currently `v0` |
 | Pack format (`pack.yaml`, folder layout, SKILL/AGENTS files) | [pack schema](../../src/core/schema/pack.v0.json), `rwa pack check` | `schema` field, currently `v0` |
 | Bench task cards | [bench-task schema](../../src/core/schema/bench-task.v0.json) | `schema` field, currently `v0` |
 | Proof ledger entries (the `proofs` branch) | `rwa ledger verify`, [docs/proof-ledger.md](../proof-ledger.md) | the report schema it carries |

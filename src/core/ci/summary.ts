@@ -7,7 +7,7 @@
 export type FailOn = 'high' | 'medium' | 'any' | 'none';
 export const FAIL_ON: FailOn[] = ['high', 'medium', 'any', 'none'];
 
-export const COMMENT_MARKER = 'rewrite-anything-parity';
+export const COMMENT_MARKER = 'rewrite-anything-proof';
 
 type Json = Record<string, unknown>;
 
@@ -183,7 +183,7 @@ export function renderComment(sum: Summary, o: CommentOptions = {}): string {
   const failed = failsOn(sum, failOn);
   const icon = sum.verdict === 'pass' ? 'PASS' : 'NO MATCH';
   const lines: string[] = [commentMarker(o.tag)];
-  lines.push(`### Parity: ${icon} (${sum.headline})`);
+  lines.push(`### Proof: ${icon} (${sum.headline})`);
   lines.push('');
   lines.push(`**${esc(sum.title)}**${sum.direction ? `, ${sum.direction}` : ''} (${sum.mode} mode)`);
   lines.push('');

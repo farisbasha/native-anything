@@ -126,7 +126,7 @@ export async function benchCommand(rest: string[], a: BenchArgs, toolVersion: st
       fs.mkdirSync(path.join(out, 'port'), { recursive: true });
       const cfg = {
         title: `${t.card.title}: your port vs the reference`,
-        outDir: 'parity-out',
+        outDir: 'proof-out',
         old: {
           name: 'reference',
           baseUrl: 'http://127.0.0.1:18701',

@@ -186,7 +186,7 @@ const cliPage = [
   '',
   '## Exit codes',
   '',
-  '`0` pass or parity, `1` error or failed check, `2` differences found (`rwa prove api`, `rwa selftest`). Pack and docs checks exit `1` on problems.',
+  '`0` pass (everything matches), `1` error or failed check, `2` differences found (`rwa prove api`, `rwa selftest`). Pack and docs checks exit `1` on problems.',
   '',
 ].join('\n');
 write(path.join(synced, 'reference/cli.md'), cliPage);
@@ -252,8 +252,8 @@ write(
 
 /* ---------------- public: boards, reports, posters ---------------- */
 const pub = path.join(site, 'public');
-cp(path.join(root, 'examples/streakly-swiftui/parity'), path.join(pub, 'boards/streakly-swiftui'));
-cp(path.join(root, 'examples/streakly-compose/parity'), path.join(pub, 'boards/streakly-compose'));
+cp(path.join(root, 'examples/streakly-swiftui/proof'), path.join(pub, 'boards/streakly-swiftui'));
+cp(path.join(root, 'examples/streakly-compose/proof'), path.join(pub, 'boards/streakly-compose'));
 cp(path.join(root, 'examples/streakly-both-natives'), path.join(pub, 'boards/streakly-both-natives'));
 for (const n of ['gin-vs-express', 'gin-vs-flask']) cp(path.join(root, `examples/api-realworld/results/${n}/report.html`), path.join(pub, `boards/${n}/index.html`));
 cp(path.join(root, 'examples/streakly-swiftui/proof/proof-report.v0.json'), path.join(pub, 'reports/streakly-swiftui.json'));

@@ -53,7 +53,7 @@ Right-to-left follows the language (`ar`, `he`, `fa`, `ur`, ...): the layout mir
 
 The device commands are covered by unit tests that check the exact commands, not by a device. The first live results come
 from the **iOS proof** workflow (`matrix` input); a run records the simulator runtime and what the commands did. Until a
-report is committed, the README does not claim matrix parity.
+report is committed, the README does not claim a matrix match.
 
 ## Add a variant axis
 

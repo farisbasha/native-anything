@@ -151,8 +151,8 @@ jobs:
           cd "$CI_DIR"
           STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app" node "$GITHUB_WORKSPACE/dist/src/cli.js" capture --config "$CI_CONFIG"
 
-      - name: Noise floor (optional), parity, board, report
-        id: parity
+      - name: Noise floor (optional), prove, board, report
+        id: prove
         run: |
           cd "$CI_DIR"
           RWA="node $GITHUB_WORKSPACE/dist/src/cli.js"
@@ -161,7 +161,7 @@ jobs:
           if [ "$NOISE_FLOOR" = "true" ]; then
             $RWA prove --noise-floor $TARGET --captures "$CAPTURES" --config "$CI_CONFIG" || echo "noise floor exit $?"
           fi
-          $RWA parity $TARGET $EXTRA_ARGS --config "$CI_CONFIG" || echo "parity exit $? (differences are reported below)"
+          $RWA prove $TARGET $EXTRA_ARGS --config "$CI_CONFIG" || echo "prove exit $? (differences are reported below)"
           $RWA report --no-gif --config "$CI_CONFIG"
           $RWA report convert "$REWRITE_ANYTHING_OUT_DIR/report/board.json" --config "$CI_CONFIG" \
             --from react-native-expo --to swiftui --env "runner=${{ inputs.runner || 'macos-26' }}" --env "ios=${{ steps.sim.outputs.ios }}" \

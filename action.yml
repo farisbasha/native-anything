@@ -84,7 +84,7 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    - name: Run parity (modes api and app) and locate the report
+    - name: Run the proof (modes api and app) and locate the report
       id: run
       shell: bash
       working-directory: ${{ inputs.working-directory }}
@@ -172,8 +172,9 @@ runs:
       run: |
         set -uo pipefail
         $CMD ci check "$REPORT" --fail-on "$FAIL_ON" --tag "$TAG" --board-url "$BOARD_URL" --out "$RUNNER_TEMP/rwa-comment.md" > /dev/null 2>&1
-        MARK="<!-- rewrite-anything-parity:${TAG} -->"
-        id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" 2>/dev/null | head -n1)"
+        # The sticky comment starts with <!-- rewrite-anything-<kind>:<tag> -->; any kind matches, so comments
+        # written by earlier versions of this action are updated instead of duplicated.
+        id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"<!-- rewrite-anything-\") and (split(\" -->\")[0] | endswith(\":$TAG\"))) | .id" 2>/dev/null | head -n1)"
         if [ -n "$id" ]; then
           gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/rwa-comment.md" > /dev/null \
             && echo "updated comment $id" || echo "::warning::could not update the pull request comment (read-only token, for example on a fork)"
@@ -206,5 +207,5 @@ runs:
         HEADLINE: ${{ steps.check.outputs.headline }}
         FAIL_ON: ${{ inputs.fail-on }}
       run: |
-        echo "::error::Parity check failed (${HEADLINE}, fail-on ${FAIL_ON}). See the pull request comment or the job summary."
+        echo "::error::Proof check failed (${HEADLINE}, fail-on ${FAIL_ON}). See the pull request comment or the job summary."
         exit 1

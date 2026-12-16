@@ -66,7 +66,7 @@ Usage
                    [--no-build] [--refresh]
   rwa prove api [--config <file>]        API mode (alpha): replay one corpus on OLD and NEW backends, diff
                  [--out <dir>] [--fail-on high|medium|low|none]   responses, DB state, side effects, access
-                 [--no-probes] [--noise-runs <n>] [--plan]        exit 0 parity, 2 differences, 1 error
+                 [--no-probes] [--noise-runs <n>] [--plan]        exit 0 match, 2 differences, 1 error
   rwa prove --noise-floor [screen...|--all]
                 [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
                                               derive per-mode thresholds; --offline uses recorded captures only

@@ -65,7 +65,7 @@ export function renderHtml(report: J, agent: J, findings: Finding[]): string {
     `<div class="tiles">${tile(t.requests, 'requests replayed')}${tile(t.findings.high, 'high findings')}${tile(t.findings.medium, 'medium findings')}${tile(t.findings.low, 'low findings')}${tile(nf.status === 'measured' ? `${nf.differing}/${nf.total}` : 'n/a', 'differ between two runs of the original (noise floor)')}${tile(t.waived, 'waived')}</div>`,
   );
   parts.push(
-    `<h2>Fix these first (${real.length})</h2>${real.length ? real.map(findingCard).join('') : '<p class="sub">Nothing counts against parity.</p>'}`,
+    `<h2>Fix these first (${real.length})</h2>${real.length ? real.map(findingCard).join('') : '<p class="sub">Nothing counts against the match.</p>'}`,
   );
   if (agent.permissionMatrix) {
     const m = agent.permissionMatrix as J;

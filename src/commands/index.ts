@@ -22,13 +22,13 @@ import { cmdWaiver } from './waiver.js';
 
 export type Handler = (values: Values, rest: string[]) => Promise<number> | number;
 
+/** Old command names that still run, never shown in help or suggestions: name -> current command. */
+export const HIDDEN_ALIASES: Record<string, string> = { parity: 'prove' };
+
 /**
  * The command table: `rwa <name> ...` runs the handler. A new command is a new file exporting a Handler plus one line
  * here. Commands that parse their own arguments (web, mcp) are routed first in cli.ts.
  */
-/** Old command names that still run, never shown in help or suggestions: name -> current command. */
-export const HIDDEN_ALIASES: Record<string, string> = { parity: 'prove' };
-
 export const COMMANDS: Record<string, Handler> = {
   ...LEGACY_COMMANDS,
   matrix: cmdMatrix,

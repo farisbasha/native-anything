@@ -232,7 +232,7 @@ export function buildTools(): ToolDef[] {
         let built = false;
         for (const [i, name] of names.entries()) {
           if (ctx.signal.aborted) break;
-          ctx.progress(i, names.length, `parity ${name} (${i + 1}/${names.length})`);
+          ctx.progress(i, names.length, `prove ${name} (${i + 1}/${names.length})`);
           const a = ['prove', name, '--json', ...cfgArgs];
           if (args.noBuild || built) a.push('--no-build');
           if (args.refresh) a.push('--refresh');
@@ -432,7 +432,7 @@ export function buildTools(): ToolDef[] {
           report: {
             type: 'string',
             description:
-              'Proof report to cross-check (default parity/proof-report.v0.json next to the config).',
+              'Proof report to cross-check (default proof/proof-report.v0.json next to the config).',
           },
           strict: { type: 'boolean' },
         },

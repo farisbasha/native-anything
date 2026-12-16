@@ -85,7 +85,7 @@ export function badgeCommand(rest: string[], o: CiOptions): number {
   if (o.label) badge.label = o.label;
   const dir = path.resolve(o.out ?? '.');
   fs.mkdirSync(dir, { recursive: true });
-  const base = o.name ?? (sum.mode === 'api' ? 'api-parity' : 'parity');
+  const base = o.name ?? (sum.mode === 'api' ? 'api-match' : 'match');
   const svg = path.join(dir, `${base}.svg`);
   const json = path.join(dir, `${base}.json`);
   fs.writeFileSync(svg, renderBadgeSvg(badge));

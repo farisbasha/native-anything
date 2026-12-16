@@ -227,7 +227,7 @@ async function cmdSeed(values: Values, _rest: string[]): Promise<number> {
   return 0;
 }
 
-/** `rwa prove`: compare screens (app), endpoints (`prove api`) or measure the noise floor. Lane A's prove.ts wraps it. */
+/** `rwa prove`: compare screens (app), endpoints (`prove api`) or measure the noise floor. */
 export async function cmdProveDirect(values: Values, rest: string[]): Promise<number> {
   if (rest[0] === 'api') return apiParity(values);
   const cfg = loadConfig(values.config);

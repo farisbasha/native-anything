@@ -34,7 +34,7 @@ side-effect sinks, waivers, noise floor) is API mode. Differences:
   the leaderboard can tell an upgrade from a rewrite. The report validates against the same v0 schema.
 - The two builds are the same project at two dependency versions, usually in two folders or two images. Run them
   side by side on two ports, like any API-mode pair.
-- Exit codes: 0 parity, 2 differences at or above `--fail-on`, 1 error. Use it as a CI gate on the upgrade PR.
+- Exit codes: 0 everything matches, 2 differences at or above `--fail-on`, 1 error. Use it as a CI gate on the upgrade PR.
 
 Run the **original twice first**: the report's noise floor (a second run of OLD, on by default) tells you which
 differences are the service's own nondeterminism and not the upgrade.

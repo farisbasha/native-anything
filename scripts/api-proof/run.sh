@@ -23,7 +23,7 @@ set -e
 set +e
 $RWA prove api --config "$PAIR_DIR/$CONFIG" --out "$OUT" "$@" 2>&1 | tee "$OUT/run.log"
 code=${PIPESTATUS[0]}
-echo "rwa prove api exit code: $code (0 parity, 2 differences, 1 could not run)"
+echo "rwa prove api exit code: $code (0 everything matches, 2 differences, 1 could not run)"
 echo "$code" > "$OUT/exit-code"
 # the logs of both sides go with the report: a crash of the port shows up there
 "$RIG" logs "$OUT" || true

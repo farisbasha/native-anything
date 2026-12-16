@@ -7,10 +7,10 @@ with Expo SDK 58, React Native 0.88 and Expo Router (MIT, Copyright (c) 2026 Mat
 The same app has a SwiftUI port: [`examples/streakly-swiftui`](../streakly-swiftui). Both side by side:
 [`examples/streakly-both-natives`](../streakly-both-natives/index.html).
 
-![proof board](parity/proof.gif)
+![proof board](proof/proof.gif)
 
-Board: [parity/index.html](parity/index.html). Mapping, rules used, calibrated values and what is not ported:
-[MAPPING.md](MAPPING.md). Report (schema v0): [parity/proof-report.v0.json](parity/proof-report.v0.json).
+Board: [proof/index.html](proof/index.html). Mapping, rules used, calibrated values and what is not ported:
+[MAPPING.md](MAPPING.md). Report (schema v0): [proof/proof-report.v0.json](proof/proof-report.v0.json).
 
 ## Results (honest)
 

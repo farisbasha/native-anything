@@ -30,4 +30,4 @@ The agent never decides equivalence: see [concepts](/rewrite-anything/concepts/)
 
 ## CI and MCP
 
-A GitHub Action that comments a parity summary on pull requests is documented in the [CI guide](/rewrite-anything/guides/ci/). An MCP server is in development and is not documented here until it is in `main`; this page is replaced by its documentation when it lands.
+A GitHub Action that comments a proof summary on pull requests is documented in the [CI guide](/rewrite-anything/guides/ci/). An MCP server is in development and is not documented here until it is in `main`; this page is replaced by its documentation when it lands.

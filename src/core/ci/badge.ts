@@ -17,8 +17,8 @@ export const COLORS = {
 
 export function badgeFor(sum: Summary): Badge {
   const api = sum.mode === 'api';
-  const label = api ? 'API check' : 'parity';
-  const message = `${sum.pass}/${sum.total}${sum.pass === sum.total && sum.total > 0 ? ' PASS' : ''}`;
+  const label = api ? 'API check' : 'proof';
+  const message = `${sum.pass}/${sum.total} match${sum.pass === sum.total && sum.total > 0 ? ' ✓' : ''}`;
   let color = COLORS.red;
   if (sum.total === 0) color = COLORS.grey;
   else if (sum.pass === sum.total) color = COLORS.green;

@@ -19,8 +19,8 @@
 > report format may still change (`0.3.0-alpha.2`).
 
 <p align="center">
-  <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="parity iOS: 5/5 PASS"></a>
-  <a href="examples/streakly-compose"><img src="docs/badges/match-android.svg" alt="parity android: 5/5 PASS"></a>
+  <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
+  <a href="examples/streakly-compose"><img src="docs/badges/match-android.svg" alt="Android: 5/5 match ✓"></a>
   <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="API check: 42/385"></a>
   <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="API check express to fastify: 436/436"></a>
 </p>
@@ -135,7 +135,7 @@ Your coding agent writes the port; rewrite-anything runs the checks through an M
 npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
 ```
 
-That writes instructions, the `rwa-loop` skill (port a screen, run parity, read the findings, fix, repeat until
+That writes instructions, the `rwa-loop` skill (port a screen, run the proof, read the findings, fix, repeat until
 PASS) and the MCP config into your project, without overwriting your files. Tools: `detect`, `plan`, `init_auto`,
 `assess`, `inventory`, `prove_app`, `prove_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`. Claude Code can also install the
 plugin from this repo's marketplace.
@@ -344,7 +344,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 - iOS only for now (see the roadmap).
 - It compares still frames of the first viewport. Animations, gestures, scrolling content and
   behaviour still need your tests.
-- Parity is measured on the simulator, light mode by default. Thresholds come from light,
+- Matching is measured on the simulator, light mode by default. Thresholds come from light,
   system-font screens; image-heavy or dark screens may need their own `flats`.
 
 ## Docs

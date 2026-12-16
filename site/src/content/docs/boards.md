@@ -1,6 +1,6 @@
 ---
 title: Proof boards
-description: The real parity boards and reports, embedded. Every one is a committed file you can reproduce.
+description: The real proof boards and reports, embedded. Every one is a committed file you can reproduce.
 sidebar:
   order: 2
 ---

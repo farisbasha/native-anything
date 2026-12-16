@@ -85,7 +85,7 @@ export function memoryPair(): { client: Transport; server: Transport } {
 }
 
 /** Tool names used before 0.3.0-alpha.3; still callable, never listed. */
-const LEGACY_TOOL_NAMES: Record<string, string> = { prove_app: 'prove_app', prove_api: 'prove_api' };
+const LEGACY_TOOL_NAMES: Record<string, string> = { parity_app: 'prove_app', parity_api: 'prove_api' };
 
 export const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 

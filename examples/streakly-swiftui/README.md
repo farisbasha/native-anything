@@ -5,9 +5,9 @@ built with Expo SDK 58, React Native 0.88 and Expo Router (MIT, Copyright (c) 20
 Tanturli, see [LICENSE-streakly](LICENSE-streakly)). It was ported screen by screen with the
 rewrite-anything skill, and every screen was checked with `rwa prove`.
 
-![proof board](parity/proof.gif)
+![proof board](proof/proof.gif)
 
-Board: [parity/index.html](parity/index.html) (open it locally). Mapping, rules used and
+Board: [proof/index.html](proof/index.html) (open it locally). Mapping, rules used and
 calibrated offsets: [MAPPING.md](MAPPING.md).
 
 ## Results

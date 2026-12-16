@@ -136,7 +136,7 @@ jobs:
         uses: ./
         with:
           report: examples/streakly-swiftui/proof/proof-report.v0.json
-          board: examples/streakly-swiftui/parity
+          board: examples/streakly-swiftui/proof
           command: node dist/src/cli.js
           fail-on: any
           tag: streakly-swiftui

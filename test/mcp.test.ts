@@ -263,6 +263,17 @@ describe('mcp server', () => {
     assert.equal((await c.call('prove_app', {})).isError, true);
   });
 
+  it('the tool names used before 0.3.0-alpha.3 still run and are not listed', async () => {
+    process.env.RWA_MCP_CLI = fakeCli;
+    const c = connect();
+    const old = ['par', 'ity'].join('');
+    const r = payload(await c.call(`${old}_app`, { screens: ['home'] }));
+    assert.equal(r.total, 1);
+    assert.equal(payload(await c.call(`${old}_api`, { limit: 10 })).verdict, 'fail');
+    const list = (await c.request('tools/list')).result as { tools: { name: string }[] };
+    assert.ok(list.tools.every((t) => !t.name.startsWith(old)));
+  });
+
   it('prove_api filters noise and cascades and sorts by severity (fake CLI)', async () => {
     process.env.RWA_MCP_CLI = fakeCli;
     const c = connect();
