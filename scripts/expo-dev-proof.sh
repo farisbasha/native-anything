@@ -21,15 +21,15 @@ PORT_DIR="$ROOT/$(cfg port)"; FLOW="$ROOT/$(cfg flow)"
 web_fonts() {
   command -v apt-get >/dev/null && sudo apt-get install -y --no-install-recommends fonts-roboto >/dev/null
   mkdir -p "$HOME/.config/fontconfig"
-  cat > "$HOME/.config/fontconfig/fonts.conf" <<'FC'
-<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd">
-<fontconfig>
-  <alias binding="same"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
-  <alias binding="same"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
-  <alias binding="same"><family>Helvetica</family><prefer><family>Roboto</family></prefer></alias>
-  <alias binding="same"><family>Arial</family><prefer><family>Roboto</family></prefer></alias>
-</fontconfig>
-FC
+  # Chrome on Linux resolves system-ui and ui-sans-serif (Tailwind's default stack) through fontconfig's "sans" pattern, not through an
+  # alias of the CSS name: prepend Roboto to every one of the generic names (checked: system-ui 178 -> 165 px wide, same as Roboto).
+  {
+    echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>'
+    for f in sans sans-serif system-ui; do
+      echo "<match target=\"pattern\"><test name=\"family\" qual=\"any\"><string>$f</string></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>Roboto</string></edit></match>"
+    done
+    echo '</fontconfig>'
+  } > "$HOME/.config/fontconfig/fonts.conf"
   fc-cache -f >/dev/null 2>&1 || true
   echo "web font: $(fc-match system-ui)"
 }
