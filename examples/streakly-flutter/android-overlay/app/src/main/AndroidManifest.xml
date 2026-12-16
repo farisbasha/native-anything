@@ -29,5 +29,7 @@
             </intent-filter>
         </activity>
         <meta-data android:name="flutterEmbedding" android:value="2" />
+        <!-- trial: Skia text rendering, closer to the platform views' text than Impeller's -->
+        <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" />
     </application>
 </manifest>
