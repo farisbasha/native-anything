@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Conformance check for API proof folders (docs/api-proofs.md): every examples/*/proof.json is well formed,
-// the files it names exist, pins.env has full 40-hex SHAs, rig.sh implements the contract commands.
+// the files it names exist, pins.env has full 40-hex SHAs, rig.sh implements the contract commands (plus `restart`
+// when the folder has a seeded-defect table, rig/mutants.json).
 // Usage: node scripts/api-proof/check.mjs [examples/<dir> ...]   (default: every proof folder)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,6 +44,8 @@ for (const d of dirs) {
   for (const [, k, v] of shas) if (!/^[0-9a-f]{40}$/.test(v)) fail(d, `${k} must be a full 40-character commit SHA`);
   const rig = fs.existsSync(path.join(d, 'rig/rig.sh')) ? fs.readFileSync(path.join(d, 'rig/rig.sh'), 'utf8') : '';
   for (const c of COMMANDS) if (!new RegExp(`(^|\\s|\\|)${c}\\)`, 'm').test(rig)) fail(d, `rig.sh does not implement "${c}"`);
+  if (fs.existsSync(path.join(d, 'rig/mutants.json')) && !/(^|\s|\|)restart\)/m.test(rig))
+    fail(d, 'rig/mutants.json exists (seeded-defect runner), so rig.sh must implement "restart new"');
   if (fs.existsSync(path.join(d, 'rig/rig.sh')) && !(fs.statSync(path.join(d, 'rig/rig.sh')).mode & 0o100)) fail(d, 'rig.sh is not executable');
   if (p.pack && !fs.existsSync(path.join(root, 'packs', p.pack, 'pack.yaml'))) fail(d, `pack ${p.pack} does not exist in packs/`);
   if (!bad) console.log(`ok   ${p.id}`);

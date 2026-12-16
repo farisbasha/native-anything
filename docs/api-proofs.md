@@ -46,6 +46,7 @@ about six minutes (fetch, two image builds, three corpus passes); a warm one tak
 proof.json          the contract below
 pins.env            repositories and commit SHAs of the original and of the corpus source (never vendored)
 rig/rig.sh          fetch, build-old, build-new, up, reset, logs, down   (and the Dockerfiles it uses)
+rig/mutants.json    optional: the patch table of the seeded-defect check (below); needs `rig.sh restart new`
 <name>.api.json     the proof config: corpus, probes, roles, the logical DB mapping for both sides
 port/               the port's source: code, small, MIT or compatible, no build outputs
 results/            the committed report of a green run: proof-report.v0.json, findings.json, report.html
@@ -75,6 +76,23 @@ README.md           what it is, the numbers, how to reproduce, limits
 `fetch` (clone the pinned original and verify the SHA), `build-old`, `build-new [port-dir]`, `up`, `reset old|new`
 (fresh database, service ready; the config's `reset` commands call it), `logs <dir>`, `down`. It must be
 runnable by anyone with Docker; it must not touch anything outside its own containers and `work/`.
+A folder with a seeded-defect table also implements `restart new` (restart only the port, from the image the last
+`build-new` made; the original and the databases keep running). The Next.js rigs read `RWA_RIG_PREFIX` (container names),
+`RWA_RIG_PORT_OLD` / `RWA_RIG_PORT_NEW` (the config's `baseUrl` reads the same two variables) and
+`RWA_RIG_OLD_IMAGE` / `RWA_RIG_NEW_IMAGE`, so two proofs, or a proof and something else, can share a box.
+
+## Can the proof fail? Seeded defects
+
+`scripts/api-proof/mutants.mjs <proof-dir>` plants one defect at a time in a copy of `port/`, rebuilds the port,
+restarts it, runs `rwa prove api` and records whether a finding (not waived, not noise, not a cascade) shows up. It
+first runs the unmodified port (the baseline must have no finding), and at the end rebuilds the untouched port. The
+defects are `rig/mutants.json` (schema `rewrite-anything/seeded-defect-patches@0`): per defect an `id`, a `file` below
+`port/src/`, the `old` text (must occur exactly once) and the `new` text, a one-line `defect`, and `expectedCaught`
+(`false` needs a `missReason`). The result is `results/mutants.json` (`rewrite-anything/seeded-defects@0`).
+A patch that does not apply or a port that does not build is an error (exit 1), never a miss; a result that differs
+from `expectedCaught` exits 2. `--only id,id` runs some, `--rwa-args "--noise-runs 0"` passes flags on to
+`rwa prove api` (say which you used next to the result), `--list` prints the table. Add a defect for another target by
+translating the same idea into its code; `test/api-mutants-table.test.ts` checks every table applies to its port.
 
 ## Reproduce it yourself
 

@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16T17:24:18.673Z",
+  "generated": "2026-12-16T20:54:34.092Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.2"
+    "version": "0.4.0-alpha.3"
   },
   "title": "Next.js app to Express: likui628/next-fullstack-realworld-app",
   "mode": "api",
@@ -20,9 +20,9 @@
     "covers": [
       "Status code, content type and these headers: content-type, location, allow",
       "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 2 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
-      "48 corpus request(s) and 106 generated edge probe(s), replayed on both sides from a clean reset",
+      "50 corpus request(s) and 118 generated edge probe(s), replayed on both sides from a clean reset",
       "Database state after the run, through the logical mapping: tables users, articles, comments, follows, favorites, tags, article_tags",
-      "Access matrix: 10 endpoint(s) x roles anon, member, as-written"
+      "Access matrix: 11 endpoint(s) x roles anon, member, as-written"
     ],
     "excludes": [
       "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
@@ -37,7 +37,7 @@
   },
   "corpus": {
     "kind": "requests",
-    "count": 171,
+    "count": 186,
     "items": [
       {
         "id": "users/register-alice",
@@ -110,6 +110,14 @@
       {
         "id": "articles/create-same-title-third",
         "locator": "POST /api/articles"
+      },
+      {
+        "id": "articles/third-slug-comment",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments"
+      },
+      {
+        "id": "articles/third-slug-comments-read",
+        "locator": "GET /api/articles/first-post-{{uid}}-1-2/comments"
       },
       {
         "id": "articles/create-anonymous",
@@ -440,6 +448,66 @@
         "id": "probe/articles-create/body-null-body-is-null",
         "locator": "POST /api/articles",
         "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/articles-third-slug-comment/auth-missing-no-cookie-header",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "probe (auth-missing): no Cookie header"
+      },
+      {
+        "id": "probe/articles-third-slug-comment/auth-garbage-cookie-is-a-malformed-token",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "probe (auth-garbage): Cookie is a malformed token"
+      },
+      {
+        "id": "probe/articles-third-slug-comment/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "probe (auth-wrong-scheme): Cookie uses the scheme Bearer"
+      },
+      {
+        "id": "probe/articles-third-slug-comment/body-empty-object-body-is",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "probe (body-empty-object): body is {}"
+      },
+      {
+        "id": "probe/articles-third-slug-comment/body-bad-json-body-is-not-valid-json",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "probe (body-bad-json): body is not valid JSON"
+      },
+      {
+        "id": "probe/articles-third-slug-comment/body-null-body-is-null",
+        "locator": "POST /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "probe (body-null): body is null"
+      },
+      {
+        "id": "probe/articles-third-slug-comments-read/unknown-id-resource-id-that-does-not-exist",
+        "locator": "GET /api/articles/first-post-rwa-does-not-exist-0-1-2/comments",
+        "note": "probe (unknown-id): resource id that does not exist"
+      },
+      {
+        "id": "probe/articles-third-slug-comments-read/unknown-id-resource-id-is-a-negative-number",
+        "locator": "GET /api/articles/first-post--1-1-2/comments",
+        "note": "probe (unknown-id): resource id is a negative number"
+      },
+      {
+        "id": "probe/articles-third-slug-comments-read/pagination-limit-0",
+        "locator": "GET /api/articles/first-post-{{uid}}-1-2/comments?limit=0",
+        "note": "probe (pagination): limit=0"
+      },
+      {
+        "id": "probe/articles-third-slug-comments-read/pagination-limit-1",
+        "locator": "GET /api/articles/first-post-{{uid}}-1-2/comments?limit=-1",
+        "note": "probe (pagination): limit=-1"
+      },
+      {
+        "id": "probe/articles-third-slug-comments-read/pagination-limit-abc",
+        "locator": "GET /api/articles/first-post-{{uid}}-1-2/comments?limit=abc",
+        "note": "probe (pagination): limit=abc"
+      },
+      {
+        "id": "probe/articles-third-slug-comments-read/pagination-limit-1000000",
+        "locator": "GET /api/articles/first-post-{{uid}}-1-2/comments?limit=1000000",
+        "note": "probe (pagination): limit=1000000"
       },
       {
         "id": "probe/articles-update/auth-missing-no-cookie-header",
@@ -810,6 +878,11 @@
         "note": "roles: anon, member, as-written"
       },
       {
+        "id": "permission:GET /api/articles/first-post-{{uid}}-1-2/comments",
+        "locator": "GET /api/articles/first-post-{{uid}}-1-2/comments",
+        "note": "roles: anon, member, as-written"
+      },
+      {
         "id": "permission:PUT /api/articles/{{slug1}}",
         "locator": "PUT /api/articles/{{slug1}}",
         "note": "roles: anon, member, as-written"
@@ -845,7 +918,7 @@
     "status": "measured",
     "method": "nextjs was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
     "runs": 2,
-    "total": 154,
+    "total": 168,
     "differing": 0,
     "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
   },
@@ -1033,6 +1106,26 @@
     },
     {
       "id": "articles/create-same-title-third",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/third-slug-comment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "articles/third-slug-comments-read",
       "status": "pass",
       "iterations": 1,
       "metrics": {
@@ -1762,6 +1855,126 @@
       }
     },
     {
+      "id": "probe/articles-third-slug-comment/auth-missing-no-cookie-header",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comment/auth-garbage-cookie-is-a-malformed-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comment/auth-wrong-scheme-cookie-uses-the-scheme-bearer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comment/body-empty-object-body-is",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comment/body-bad-json-body-is-not-valid-json",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comment/body-null-body-is-null",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comments-read/unknown-id-resource-id-that-does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comments-read/unknown-id-resource-id-is-a-negative-number",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comments-read/pagination-limit-0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comments-read/pagination-limit-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comments-read/pagination-limit-abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "probe/articles-third-slug-comments-read/pagination-limit-1000000",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
       "id": "probe/articles-update/auth-missing-no-cookie-header",
       "status": "pass",
       "iterations": 1,
@@ -2405,6 +2618,13 @@
             "category": "status",
             "summary": "GET /rwa-unknown-route (route that does not exist) returns 404 on express; nextjs returns 200",
             "waiver": "frontend-routes"
+          },
+          {
+            "id": "response:probe/unknown-route:cookie:NEXT_LOCALE",
+            "severity": "high",
+            "category": "cookie",
+            "summary": "GET /rwa-unknown-route (route that does not exist): express does not set cookie NEXT_LOCALE, nextjs sets it [SameSite=strict; Path=/; Max-Age; Expires]",
+            "waiver": "frontend-routes"
           }
         ]
       },
@@ -2454,13 +2674,13 @@
       "iterations": 1,
       "metrics": {
         "old": {
-          "raw": 1,
-          "live": 1,
+          "raw": 3,
+          "live": 3,
           "softDeleted": 0
         },
         "new": {
-          "raw": 1,
-          "live": 1,
+          "raw": 3,
+          "live": 3,
           "softDeleted": 0
         },
         "findings": []
@@ -2627,6 +2847,28 @@
       }
     },
     {
+      "id": "permission:GET /api/articles/first-post-{{uid}}-1-2/comments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "member": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
       "id": "permission:PUT /api/articles/{{slug1}}",
       "status": "pass",
       "iterations": 1,
@@ -2760,8 +3002,8 @@
     }
   ],
   "summary": {
-    "total": 171,
-    "pass": 171,
+    "total": 186,
+    "pass": 186,
     "candidate": 0,
     "close": 0,
     "fail": 0,
@@ -2777,10 +3019,10 @@
   ],
   "environment": {
     "tools": {
-      "node": "v22.24.0",
-      "rewrite-anything": "0.4.0-alpha.2",
-      "old": "nextjs (http://127.0.0.1:18091)",
-      "new": "express (http://127.0.0.1:18092)"
+      "node": "v22.21.0",
+      "rewrite-anything": "0.4.0-alpha.3",
+      "old": "nextjs (http://127.0.0.1:18121)",
+      "new": "express (http://127.0.0.1:18122)"
     }
   }
 }

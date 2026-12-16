@@ -1,6 +1,7 @@
 import type { Finding, Severity } from '../findings.js';
 import { decodeBody } from '../normalisers/registry.js';
 import type { ApiConfig, CorpusRequest, Exchange } from '../types.js';
+import { diffCookies, weakens } from './cookies.js';
 import { diffJson, type JsonDiff, shapeOf, stable } from './json.js';
 import { type CapturedValues, normaliseJson, normaliseText } from './normalise.js';
 
@@ -178,6 +179,29 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
         }),
       );
   }
+
+  // 5b. Set-Cookie: names and attribute sets (opt-in)
+  if (ctx.cfg.normalise.cookies)
+    for (const d of diffCookies(o.setCookies, n.setCookies)) {
+      const fmt = (l: string[]) =>
+        l.length ? l.map((a) => `[${a || 'no attributes'}]`).join(' then ') : 'not set';
+      const what =
+        d.kind === 'missing'
+          ? `${ctx.newName} does not set cookie ${d.name}, ${ctx.oldName} sets it ${fmt(d.old)}`
+          : d.kind === 'extra'
+            ? `${ctx.newName} sets cookie ${d.name} (${fmt(d.new)}), ${ctx.oldName} does not`
+            : `cookie ${d.name} attributes differ: ${ctx.newName} ${fmt(d.new)}, ${ctx.oldName} ${fmt(d.old)}`;
+      out.push(
+        mk({
+          key: d.name,
+          category: 'cookie',
+          severity: weakens(d) || d.kind === 'missing' ? 'high' : 'medium',
+          summary: `${who}: ${what}`,
+          fixHint: `Send the cookie ${d.name} from ${ctx.newName} with the attributes ${ctx.oldName} uses: ${fmt(d.old)}${d.lost.length ? ` (missing: ${d.lost.join(', ')})` : ''}.`,
+          evidence: { old: d.old, new: d.new },
+        }),
+      );
+    }
 
   // 6. body, only when the status is the same (otherwise the status finding already says it)
   if (o.status === n.status && mediaType(o, ctx) === mediaType(n, ctx)) {

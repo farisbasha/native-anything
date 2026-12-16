@@ -5,6 +5,7 @@ import {
   CALLBACK_COOKIE,
   checkCsrf,
   clearSessionCookie,
+  SESSION_COOKIE,
   encodeSession,
   newCsrf,
   readCookie,
@@ -22,14 +23,19 @@ import {
 export const auth = new Hono();
 const BASE = process.env.NEXTAUTH_URL ?? '';
 
-/** NextAuth sets the csrf cookie (and a callback-url cookie) on any auth request that arrives without a valid one. */
+/** NextAuth sets the csrf cookie on any auth request that arrives without a valid one. */
 function ensureCsrf(c: Context): string {
   const existing = checkCsrf(c, undefined).token;
   if (existing) return existing;
   const fresh = newCsrf();
   setCsrfCookie(c, fresh.cookie);
-  setCallbackCookie(c, BASE);
   return fresh.token;
+}
+
+/** NextAuth's init() also sets the callback-url cookie whenever the request does not carry it (or carries another value). */
+function ensureCallback(c: Context, requested?: string): void {
+  const wanted = requested || readCookie(c, CALLBACK_COOKIE) || BASE;
+  if (readCookie(c, CALLBACK_COOKIE) !== wanted) setCallbackCookie(c, wanted);
 }
 
 // c.redirect() builds a Response with a Location header and no body, which is what the original sends.
@@ -44,12 +50,18 @@ const form = async (c: Context): Promise<Record<string, string>> =>
 
 auth.get('/api/auth/csrf', (c) => {
   const token = ensureCsrf(c);
+  ensureCallback(c);
   c.header('Cache-Control', 'no-store, max-age=0');
   return c.json({ csrfToken: token });
 });
 
 auth.get('/api/auth/session', async (c) => {
   const session = await sessionFromContext(c);
+  ensureCsrf(c);
+  ensureCallback(c);
+  // NextAuth renews the session cookie on every read and clears one it cannot decode
+  if (session) setSessionCookie(c, await encodeSession(session));
+  else if (readCookie(c, SESSION_COOKIE)) clearSessionCookie(c);
   c.header('Cache-Control', 'no-store, max-age=0');
   if (!session) return c.json({});
   return c.json({
@@ -77,6 +89,7 @@ auth.post('/api/auth/callback/credentials', async (c) => {
   const callbackUrl = body.callbackUrl || readCookie(c, CALLBACK_COOKIE) || BASE;
   const csrf = checkCsrf(c, body.csrfToken);
   if (!csrf.token) ensureCsrf(c);
+  ensureCallback(c, body.callbackUrl);
   if (!csrf.valid) return urlReply(c, wantsJson, 200, `${BASE}/api/auth/signin?csrf=true`);
 
   // authorize() of the credentials provider in src/libs/auth.ts
@@ -100,7 +113,8 @@ auth.post('/api/auth/signout', async (c) => {
   const wantsJson = body.json === 'true';
   const csrf = checkCsrf(c, body.csrfToken);
   if (!csrf.token) ensureCsrf(c);
+  ensureCallback(c, body.callbackUrl);
   if (!csrf.valid) return urlReply(c, wantsJson, 200, `${BASE}/api/auth/signout?csrf=true`);
-  clearSessionCookie(c);
+  if (readCookie(c, SESSION_COOKIE)) clearSessionCookie(c);
   return urlReply(c, wantsJson, 200, body.callbackUrl || BASE);
 });

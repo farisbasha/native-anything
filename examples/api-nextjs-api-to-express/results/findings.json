@@ -1,18 +1,18 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-16T17:24:18.673Z",
+  "generated": "2026-12-16T20:54:34.092Z",
   "title": "Next.js app to Express: likui628/next-fullstack-realworld-app",
   "verdict": "pass",
   "old": {
     "name": "nextjs",
-    "baseUrl": "http://127.0.0.1:18091"
+    "baseUrl": "http://127.0.0.1:18121"
   },
   "new": {
     "name": "express",
-    "baseUrl": "http://127.0.0.1:18092"
+    "baseUrl": "http://127.0.0.1:18122"
   },
   "totals": {
-    "requests": 154,
+    "requests": 168,
     "findings": {
       "high": 0,
       "medium": 0,
@@ -20,11 +20,11 @@
     },
     "noise": 0,
     "cascade": 0,
-    "waived": 1
+    "waived": 2
   },
   "noiseFloor": {
     "runs": 1,
-    "total": 154,
+    "total": 168,
     "differing": 0,
     "steps": [],
     "ids": []
@@ -32,6 +32,26 @@
   "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
   "nextActions": [],
   "findings": [
+    {
+      "id": "response:probe/unknown-route:cookie:NEXT_LOCALE",
+      "area": "response",
+      "step": "probe/unknown-route",
+      "repro": {
+        "method": "GET",
+        "path": "/rwa-unknown-route"
+      },
+      "category": "cookie",
+      "severity": "high",
+      "summary": "GET /rwa-unknown-route (route that does not exist): express does not set cookie NEXT_LOCALE, nextjs sets it [SameSite=strict; Path=/; Max-Age; Expires]",
+      "fixHint": "Send the cookie NEXT_LOCALE from express with the attributes nextjs uses: [SameSite=strict; Path=/; Max-Age; Expires].",
+      "evidence": {
+        "old": [
+          "SameSite=strict; Path=/; Max-Age; Expires"
+        ],
+        "new": []
+      },
+      "waiver": "frontend-routes"
+    },
     {
       "id": "response:probe/unknown-route:status",
       "area": "response",
@@ -88,13 +108,13 @@
       {
         "table": "comments",
         "old": {
-          "raw": 1,
-          "live": 1,
+          "raw": 3,
+          "live": 3,
           "softDeleted": 0
         },
         "new": {
-          "raw": 1,
-          "live": 1,
+          "raw": 3,
+          "live": 3,
           "softDeleted": 0
         }
       },
@@ -271,6 +291,42 @@
       {
         "endpoint": "PUT /api/user",
         "step": "users/update-self",
+        "cells": {
+          "anon": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "member": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          },
+          "as-written": {
+            "old": {
+              "status": 200,
+              "access": "allowed"
+            },
+            "new": {
+              "status": 200,
+              "access": "allowed"
+            }
+          }
+        }
+      },
+      {
+        "endpoint": "GET /api/articles/first-post-{{uid}}-1-2/comments",
+        "step": "articles/third-slug-comments-read",
         "cells": {
           "anon": {
             "old": {

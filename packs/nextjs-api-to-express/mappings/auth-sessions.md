@@ -20,13 +20,13 @@ Three ways to port it; the pack's example uses the first.
 | id | Behaviour of NextAuth 4.24 | Express | Evidence |
 |---|---|---|---|
 | auth.04 | CSRF double submit: cookie `next-auth.csrf-token` is `token%7Csha256(token+secret)`, the form field `csrfToken` must equal `token` | `lib/session.ts` `newCsrf` / `checkCsrf` | proven |
-| auth.05 | `GET /api/auth/csrf` also sets `next-auth.callback-url` (value = `NEXTAUTH_URL`, URL-encoded) when no valid csrf cookie came in; so does a failed `POST` | `ensureCsrf` in `routes/auth.ts` | proven (first run listed it as a difference) |
+| auth.05 | Every auth request (`csrf`, `session`, `callback/credentials`, `signout`, not `providers`) sets `next-auth.csrf-token` when no valid csrf cookie came in, and `next-auth.callback-url` (value = the `callbackUrl` field, else the cookie, else `NEXTAUTH_URL`, URL-encoded) when the request does not carry it | `ensureCsrf` and `ensureCallback` in `routes/auth.ts` | proven (the cookie comparison found that the first port set it only together with the csrf cookie) |
 | auth.06 | Failed credentials: `json=true` answers **401** `{"url": "<base>/api/auth/error?error=CredentialsSignin&provider=credentials"}`; without `json` a 302 to the same URL. The custom `pages.signIn` is **not** used for this error. | `routes/auth.ts` | proven |
 | auth.07 | Bad CSRF token: `json=true` answers 200 `{"url": "<base>/api/auth/signin?csrf=true"}`, form answers 302 | `routes/auth.ts` | proven |
 | auth.08 | `GET /api/auth/session` returns `{}` when logged out and `{ user: { email, image }, expires }` when in. `name` is **absent** (not null) when the provider's `authorize()` returned a user without `name`. | Build `user` without the key | proven (first run: "adds field `user.name`") |
 | auth.09 | The token holds what `authorize()` returned: here the Prisma user, so `email`, `picture` (from `image`), `sub` (from `id`) | `encodeSession({ email, picture, sub })` | proven |
-| auth.10 | Sign out clears the cookie with `Max-Age=0` and answers `{ url }` | `clearSessionCookie` | proven |
-| auth.11 | Cookie attributes `HttpOnly; SameSite=Lax; Path=/` (`Secure` and the `__Secure-` prefix when `NEXTAUTH_URL` is https) | `lib/session.ts` | **not compared** by `rwa prove api` (headers outside the compared list). The seeded-defect run shows it is missed. Check by hand. |
+| auth.10 | Sign out clears the cookie with `Max-Age=0` only when a session cookie came in, and answers `{ url }`. `GET /api/auth/session` renews a valid session cookie (new `Expires`) and clears one it cannot decode | `clearSessionCookie`, session branch of `routes/auth.ts` | proven |
+| auth.11 | Cookie attributes `HttpOnly; SameSite=Lax; Path=/` (`Secure` and the `__Secure-` prefix when `NEXTAUTH_URL` is https) | `lib/session.ts` | proven with `normalise.cookies: true` (names and attribute sets compared, values and dates masked); the seeded-defect run catches a dropped `HttpOnly` |
 
 ## Reading the session in handlers
 
