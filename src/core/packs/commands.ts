@@ -8,7 +8,13 @@ import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { scaffoldProof } from './proof-scaffold.js';
 import { packReady, staleGenerated } from './ready.js';
-import { scaffoldAdapter, scaffoldComparator, scaffoldPack, scaffoldProfile, scaffoldWebProof } from './scaffold.js';
+import {
+  scaffoldAdapter,
+  scaffoldComparator,
+  scaffoldPack,
+  scaffoldProfile,
+  scaffoldWebProof,
+} from './scaffold.js';
 
 export interface PackFlags {
   out?: string;
@@ -222,7 +228,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     return 0;
   }
   throw new Error(
-import { scaffoldAdapter, scaffoldComparator, scaffoldPack, scaffoldProfile, scaffoldWebProof } from './scaffold.js';
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink <id> [--builtin]',
   );
 }
 
