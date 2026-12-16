@@ -13,7 +13,7 @@ open one screen in each, capture, diff pixels (ink match), compare element frame
 Status: the driver ran on one device (Samsung Galaxy A22 5G, Android 13, One UI): install, seed, capture, frames,
 noise floor, report and restore all ran through the CLI. Emulators are not tested yet. Pack:
 [`packs/expo-to-compose`](https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-compose) (experimental). Sample result: [examples/streakly-compose](https://github.com/farisbasha/rewrite-anything/tree/main/examples/streakly-compose)
-(0 of 5 screens pass, Today close).
+(5 of 5 screens pass, ink 98.6 to 99.9%).
 
 ## Requirements
 
