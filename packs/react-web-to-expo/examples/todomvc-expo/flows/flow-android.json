@@ -1,0 +1,7 @@
+{
+ "states": [
+  { "name": "todos", "actions": [ { "wait": 1500 } ] },
+  { "name": "active", "actions": [ { "wait": 1500 }, { "tap": "Active" }, { "wait": 800 } ] },
+  { "name": "completed", "actions": [ { "wait": 1500 }, { "tap": "Completed" }, { "wait": 800 } ] }
+ ]
+}
