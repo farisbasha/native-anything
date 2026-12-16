@@ -182,8 +182,11 @@ const compact = (s: string) => s.replace(/\s+/g, '');
 function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
   const owned = (t: Norm) =>
     controls.some((c) => {
-      const cx = t.rect.x + t.rect.w / 2;
-      const cy = t.rect.y + t.rect.h / 2;
+      // Where the text is drawn (its line boxes or ink), not its element: a <label> that wraps an input has the input inside
+      // its element box, but its text sits above the input and is not part of the input's name.
+      const at = t.ink ?? t.rect;
+      const cx = at.x + at.w / 2;
+      const cy = at.y + at.h / 2;
       const inside =
         cx >= c.rect.x && cx <= c.rect.x + c.rect.w && cy >= c.rect.y && cy <= c.rect.y + c.rect.h;
       // The control's name is normalised by `normName` (React Native joins child labels with ", "), so the text is
