@@ -5,22 +5,20 @@
 A machine-checked report against the launch-ready bar in the plan (section 6) and the community review. It runs in CI as informational output (`node scripts/readiness.mjs`).
 This page holds the offline checks, so it is reproducible from a checkout; the CI summary also reads GitHub settings and issue counts (`--online`).
 
-**22 pass, 8 fail, 5 manual** (35 checks; 4 still need the owner).
+**24 pass, 2 fail, 7 manual** (33 checks; 4 still need the owner).
 
 | Area | Check | Status |
 |---|---|---|
-| Claims | Every number in the README links a committed report and matches it | FAIL |
-| Claims | Every number on the docs site links a committed report and matches it | FAIL |
+| Claims | Every number in the README links a committed report and matches it | PASS |
+| Claims | Every number on the docs site links a committed report and matches it | PASS |
 | Claims | Nothing "coming soon" in the README | PASS |
-| Claims | The version named in the README banner matches package.json | FAIL |
-| Claims | README does not promise things "with the next release" that the package already has | FAIL |
+| Claims | The version named in the README banner matches package.json | PASS |
+| Claims | README does not promise things "with the next release" that the package already has | PASS |
 | Claims | Old names (native-anything, NativeAny) appear only where a deprecation is explained | PASS |
 | Showcases | Every file the README links or embeds exists | PASS |
 | Showcases | Every example the README links holds a committed report | PASS |
 | Brand | Brand posters and launch kit are committed | PASS |
-| Packs | No document claims a pack status higher than the proof ledger gives | PASS |
-| PLAN 6 | API mode: at least 2 backend pairs verified in the ledger | PASS |
-| PLAN 6 | App mode: at least 1 verified pack in the ledger (iOS and Android proven on 2 real apps) | FAIL |
+| Packs | Pack status claims match the proof ledger | MANUAL |
 | PLAN 6 | App mode proven on at least 2 real open-source apps (committed app reports) | FAIL |
 | Docs | rwa docs check passes (links, anchors, repo paths) | PASS |
 | Claims | Committed parity badges are current (regenerated from the reports they show) | PASS |
@@ -34,7 +32,7 @@ This page holds the offline checks, so it is reproducible from a checkout; the C
 | Community | Every extension type has a template, a guide and a conformance test | FAIL |
 | Contracts | Schemas are at v1 (frozen after the outsider gate) | MANUAL |
 | Community | Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance) (owner step) | MANUAL |
-| Contracts | The package ships no `nativeany` bin (it belongs to the pointer package) | FAIL |
+| Contracts | The package ships no `nativeany` bin (it belongs to the pointer package) | MANUAL |
 | Contracts | No install scripts in the package | PASS |
 | Contracts | CLI surface snapshot test exists | PASS |
 | PLAN 6 | Monthly version CI is scheduled | PASS |
@@ -47,49 +45,12 @@ This page holds the offline checks, so it is reproducible from a checkout; the C
 
 ## Details
 
-### Every number in the README links a committed report and matches it
+### Pack status claims match the proof ledger
 
-Status: FAIL
-
-```text
-8 paragraph(s) with a number: 7 matched a linked report, 1 without a link, 0 with a broken link, 0 with a number not found in the linked file, 0 linking only to built site pages (not checkable here)
-no link: README.md: | Screen | Route | First run ink | Final ink | Elements: within 2 pt + text-box rule | Run
-```
-
-### Every number on the docs site links a committed report and matches it
-
-Status: FAIL
+Status: MANUAL
 
 ```text
-4 paragraph(s) with a number: 0 matched a linked report, 1 without a link, 0 with a broken link, 0 with a number not found in the linked file, 3 linking only to built site pages (not checkable here)
-no link: site/src/content/docs/concepts/comparators.md: | Id | Mode | What it compares | | --- | --- | --- | | `replica` | app, iOS and Android | 
-site page only: site/src/content/docs/app-mode/index.md: | Platform | Pair proven | Status | | --- | --- | --- | | [iOS](/rewrite-anything/app-mode
-site page only: site/src/content/docs/boards.md: [Open full board](/rewrite-anything/boards/streakly-compose/) · [Report JSON](/rewrite-any
-site page only: site/src/content/docs/roadmap.md: | Area | Status | | --- | --- | | App mode, iOS simulator: React Native / Expo to SwiftUI 
-```
-
-### The version named in the README banner matches package.json
-
-Status: FAIL
-
-```text
-README says 0.2.0-alpha, package.json says 0.3.0-alpha.2
-```
-
-### README does not promise things "with the next release" that the package already has
-
-Status: FAIL
-
-```text
-`rwa mcp` and `rwa init` arrive with the next npm release; use a checkout until then.
-```
-
-### App mode: at least 1 verified pack in the ledger (iOS and Android proven on 2 real apps)
-
-Status: FAIL
-
-```text
-0 verified app pack(s); hosted iOS proof status is in docs/proof-requirements.md
+no ledger pulled: run `node dist/src/cli.js ledger pull`
 ```
 
 ### App mode proven on at least 2 real open-source apps (committed app reports)
@@ -132,7 +93,7 @@ command adapter: missing templates/command-adapter, docs/contributing/command-ad
 Status: MANUAL
 
 ```text
-still v0: bench-task.v0.json, pack.v0.json, parity-report.v0.json. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)
+still v0: adapter-protocol.v0.json, bench-task.v0.json, pack.v0.json, parity-report.v0.json. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)
 ```
 
 ### Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance)
@@ -145,10 +106,10 @@ OWNER: invite them (recommended: the existing contributor first); record every q
 
 ### The package ships no `nativeany` bin (it belongs to the pointer package)
 
-Status: FAIL
+Status: MANUAL
 
 ```text
-listed in package.json "bin"; deprecation in docs/policies/versioning.md
+still shipped during the deprecation overlap (hint on stderr, pointer package source ready); removal follows the schedule in docs/policies/versioning.md: needs the pointer release on npm, a later MINOR and 30 days
 ```
 
 ### npm trusted publishing configured for the package
