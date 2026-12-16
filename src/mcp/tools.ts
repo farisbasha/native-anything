@@ -120,6 +120,11 @@ export function buildTools(): ToolDef[] {
               'claude, cursor, codex, copilot or all (comma list). Default: the agents already in the project, else AGENTS.md.',
           },
           dryRun: { type: 'boolean', description: 'Only report what would be written.' },
+          fromDiscovery: {
+            type: 'string',
+            description:
+              'discovery.json you wrote with the stack playbooks (rewrite-anything/discovery@0), relative to dir or absolute: used instead of the detectors; its surface.routes become the request corpus. It must validate first.',
+          },
         },
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
@@ -133,6 +138,7 @@ export function buildTools(): ToolDef[] {
             to: args.to,
             agent: args.agent,
             dryRun: !!args.dryRun,
+            fromDiscovery: args.fromDiscovery ? path.resolve(dir, args.fromDiscovery) : undefined,
           });
           return json(rest as unknown as Record<string, unknown>, !rest.stack);
         } catch (e) {

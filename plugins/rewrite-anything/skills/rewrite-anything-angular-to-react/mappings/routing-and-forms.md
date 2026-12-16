@@ -1,23 +1,29 @@
+---
+when: phase=port|fix, mode=web, area=navigation|routing|forms
+level: should
+check: review
+evidence: https://github.com/gothinkster/angular-realworld-example-app/blob/a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c/src/app/app.routes.ts
+---
 # Routing and forms
 
-| Angular | React | Why |
-|---|---|---|
-| `provideRouter(routes)`; `Routes` array | `createBrowserRouter(routes)` and `<RouterProvider>`, or `<BrowserRouter><Routes>` | Angular defaults to path routing, like `BrowserRouter`. Use `HashRouter` only if the original uses `withHashLocation()`. |
-| `{ path: 'article/:slug', loadComponent: () => import('...') }` | `{ path: 'article/:slug', lazy: () => import('...') }` or `React.lazy` | The sample's default exports make this a one-line change. |
-| `loadChildren` (feature route files) | Nested `children` in the route object | Flatten or keep the nesting; keep the final paths identical. |
-| `path: ''`, `pathMatch: 'full'` | `index: true` | |
-| `path: '**'` | `path: '*'` | |
-| `redirectTo` | `<Navigate to replace />` | |
-| `ActivatedRoute.params` / `paramMap` | `useParams()` | |
-| `ActivatedRoute.queryParams` | `useSearchParams()` | The sample's home page reads `feed` and `page` this way. |
-| `router.navigate(['/login'])` | `useNavigate()` | |
-| `routerLink`, `routerLinkActive` | `<Link>`, `<NavLink>` | Pass `end` for exact matches. |
-| `canActivate: [guard]` (functional guard returning `UrlTree`) | A route `loader` that throws `redirect('/login')`, or a wrapper element returning `<Navigate />` | The sample's `requireAuth` and its inverse for `/login`. |
-| `canDeactivate` | `useBlocker` | |
-| `resolve` | A route `loader` | |
-| `Title` service / route `title` | `document.title` in an effect, or the data router's `handle` | |
-| Reactive forms: `FormBuilder`, `FormGroup`, `Validators` | react-hook-form (with `zod` for schemas) | `formControlName` becomes `register('name')`. |
-| Template-driven forms: `ngModel` | Controlled inputs | |
-| `form.valid`, `form.invalid`, `ngSubmit` | `formState.isValid`, `handleSubmit` | The sample disables the submit button on `invalid`; keep that. |
-| Custom validators, async validators | Functions passed to `register` or a schema refinement | |
-| `ErrorHandler` / the sample's `ListErrorsComponent` | A small component that renders the API's `errors` object | |
+| id | Angular | React | Why |
+|---|---|---|---|
+| routing.01 | `provideRouter(routes)`; `Routes` array | `createBrowserRouter(routes)` and `<RouterProvider>`, or `<BrowserRouter><Routes>` | Angular defaults to path routing, like `BrowserRouter`. Use `HashRouter` only if the original uses `withHashLocation()`. |
+| routing.02 | `{ path: 'article/:slug', loadComponent: () => import('...') }` | `{ path: 'article/:slug', lazy: () => import('...') }` or `React.lazy` | The sample's default exports make this a one-line change. |
+| routing.03 | `loadChildren` (feature route files) | Nested `children` in the route object | Flatten or keep the nesting; keep the final paths identical. |
+| routing.04 | `path: ''`, `pathMatch: 'full'` | `index: true` | |
+| routing.05 | `path: '**'` | `path: '*'` | |
+| routing.06 | `redirectTo` | `<Navigate to replace />` | |
+| routing.07 | `ActivatedRoute.params` / `paramMap` | `useParams()` | |
+| routing.08 | `ActivatedRoute.queryParams` | `useSearchParams()` | The sample's home page reads `feed` and `page` this way. |
+| routing.09 | `router.navigate(['/login'])` | `useNavigate()` | |
+| routing.10 | `routerLink`, `routerLinkActive` | `<Link>`, `<NavLink>` | Pass `end` for exact matches. |
+| routing.11 | `canActivate: [guard]` (functional guard returning `UrlTree`) | A route `loader` that throws `redirect('/login')`, or a wrapper element returning `<Navigate />` | The sample's `requireAuth` and its inverse for `/login`. |
+| routing.12 | `canDeactivate` | `useBlocker` | |
+| routing.13 | `resolve` | A route `loader` | |
+| routing.14 | `Title` service / route `title` | `document.title` in an effect, or the data router's `handle` | |
+| routing.15 | Reactive forms: `FormBuilder`, `FormGroup`, `Validators` | react-hook-form (with `zod` for schemas) | `formControlName` becomes `register('name')`. |
+| routing.16 | Template-driven forms: `ngModel` | Controlled inputs | |
+| routing.17 | `form.valid`, `form.invalid`, `ngSubmit` | `formState.isValid`, `handleSubmit` | The sample disables the submit button on `invalid`; keep that. |
+| routing.18 | Custom validators, async validators | Functions passed to `register` or a schema refinement | |
+| routing.19 | `ErrorHandler` / the sample's `ListErrorsComponent` | A small component that renders the API's `errors` object | |

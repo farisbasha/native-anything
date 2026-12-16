@@ -1,7 +1,7 @@
 # Create a habit, find it on Today, open its detail. UNVERIFIED selectors: the save control sits below the first
 # viewport of the form, so its label is a best guess ("Create habit|Save|Add habit"). The first hosted run decides;
 # fix the regex there and keep this file as the example of a flow that needs scrolling and typing.
-appId: dev.nativeanything.gate.streakly
+appId: dev.rewriteanything.gate.streakly
 name: Create a habit and open it
 ---
 - launchApp

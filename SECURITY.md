@@ -5,7 +5,7 @@
 | Version | Supported |
 | --- | --- |
 | 0.2.x (pre-release, `latest` and `next` on npm) | Yes |
-| 0.1.x (the old `native-anything` package) | No, upgrade to 0.2.x |
+| 0.1.x (the package under its previous name) | No, upgrade to 0.2.x |
 
 ## Reporting a vulnerability
 
@@ -33,7 +33,7 @@ The [threat model](docs/threat-model.md) lists the four surfaces: the CLI, packs
 and the npm package. In short:
 
 - **Config files and packs are code.** The CLI runs the `build`, `seed` and database `command` hooks written in
-  `rewrite-anything.config.json` (or the legacy `nativeany.config.json`). That is by design: read a config before
+  `rewrite-anything.config.json` (or the legacy `rewrite-anything.config.json`). That is by design: read a config before
   you run it, exactly as you would a Makefile. A pack is instructions that your agent will follow with your
   permissions, so read `SKILL.md`, `AGENTS.md` and the `commands` list of any pack before you use it.
 - In scope: a way to make the CLI run something the config did not name; a pack or report that escapes

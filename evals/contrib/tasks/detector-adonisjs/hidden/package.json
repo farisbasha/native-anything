@@ -1,0 +1,7 @@
+{
+  "name": "adonis-api",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node ace serve --hmr", "start": "node bin/server.js" },
+  "dependencies": { "@adonisjs/core": "^6.17.0", "@adonisjs/lucid": "^21.6.0" }
+}

@@ -21,11 +21,11 @@ Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/sc
 | `profiles` | `array` | no | Profiles (per-framework build/run/capture code in the engine) this pack relies on. |
 | `driver` | `string` | no | Driver (per platform) used to run and observe both sides. |
 | `comparator` | `string` | no |  |
-| `status` | `experimental`, `verified`, `stable` | yes | experimental: anyone, not shipped in npm. verified: valid parity report + reproduced in this project's CI. stable: verified + two maintainers + a recent report. |
+| `status` | `experimental`, `verified`, `stable` | no | Ignored. The status is computed from the proof ledger: experimental (no counting ledger entry), verified (the latest attested proof passes), stable (verified, two maintainers, three passing proofs in a row). |
 | `maintainers` | `array` | yes |  |
 | `targets_schema` | `object` | no |  |
 | `entry` | `object` | no |  |
 | `examples` | `object` | yes |  |
 | `commands` | `array` | no | Every shell command the pack asks an agent to run, declared up front so reviewers can read them. |
-| `proof` | `object` | yes |  |
+| `proof` | `object` | no |  |
 

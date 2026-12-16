@@ -10,7 +10,7 @@ import { BUILTIN_WAIVERS } from '../src/core/waivers/builtin.js';
 import { waiversCommand } from '../src/core/waivers/cmd.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
-const example = path.join(repo, 'examples/streakly-swiftui/nativeany.config.json');
+const example = path.join(repo, 'examples/streakly-swiftui/rewrite-anything.config.json');
 
 const base = () => ({
   original: { bundleId: 'o', scheme: 's' },

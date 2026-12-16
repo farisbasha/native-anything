@@ -4,7 +4,8 @@ import path from 'node:path';
 
 import { PNG } from 'pngjs';
 
-import type { NativeAnyConfig, ScreenConfig } from '../../../../core/config.js';
+import type { RwaConfig, ScreenConfig } from '../../../../core/config.js';
+import { routeKeys } from '../../../../core/legacy-names.js';
 import { sleep } from '../../../../core/util/exec.js';
 import { warn } from '../../../../core/util/log.js';
 import { dominantShare, lumaStdDev } from '../../../../core/util/png.js';
@@ -60,14 +61,11 @@ export async function stableShot(
 
 export const routeUrl = (scheme: string, route: string) => `${scheme}://${route.replace(/^\/+/, '')}`;
 
-/** Intent extra the native app reads to open a screen (the Android twin of `-NativeAnyRoute`). */
-export const ROUTE_EXTRA = 'NativeAnyRoute';
-
 export type Side = 'original' | 'native';
 
 /** Force-stops both apps, opens `screen` in one of them (cold), captures a stable frame. */
 export async function captureScreen(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   adb: Adb,
   side: Side,
   screen: ScreenConfig,
@@ -91,7 +89,8 @@ export async function captureScreen(
       if (!cfg.native.scheme) throw new Error('native.routeMode "deeplink" needs native.scheme');
       await adb.openUrl(cfg.native.bundleId, routeUrl(cfg.native.scheme, route));
     } else {
-      await adb.launch(cfg.native.bundleId, { [ROUTE_EXTRA]: route });
+      // Intent extra `RwaRoute` (the Android twin of the iOS `-RwaRoute` launch argument).
+      await adb.launch(cfg.native.bundleId, Object.fromEntries(routeKeys().map((k) => [k, route])));
     }
   }
   const shot = await stableShot(adb, out, cfg.settleTimeout);

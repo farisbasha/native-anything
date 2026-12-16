@@ -3,7 +3,7 @@
 A SwiftUI port of [Streakly](https://github.com/TanturliMatteo/streakly), a habit tracker
 built with Expo SDK 58, React Native 0.88 and Expo Router (MIT, Copyright (c) 2026 Matteo
 Tanturli, see [LICENSE-streakly](LICENSE-streakly)). It was ported screen by screen with the
-native-anything skill, and every screen was checked with `nativeany parity`.
+rewrite-anything skill, and every screen was checked with `rwa parity`.
 
 ![parity board](parity/parity.gif)
 
@@ -38,14 +38,14 @@ theme had been fixed on Settings, and its charts are plain shapes.
 
 ```sh
 git clone https://github.com/TanturliMatteo/streakly && cd streakly
-# add "ios": { "bundleIdentifier": "dev.nativeanything.gate.streakly" } to app.json
+# add "ios": { "bundleIdentifier": "dev.rewriteanything.gate.streakly" } to app.json
 npm ci && npx expo prebuild -p ios && (cd ios && pod install)
 
-cd /path/to/native-anything/examples/streakly-swiftui
-export STREAKLY_DIR=/path/to/streakly NATIVEANY_DEVICE="iPhone 16"
-npx native-anything capture --build     # Release build of the RN app (about 10-20 min cold)
-npx native-anything parity --all
-npx native-anything report
+cd /path/to/rewrite-anything/examples/streakly-swiftui
+export STREAKLY_DIR=/path/to/streakly RWA_DEVICE="iPhone 16"
+npx rewrite-anything capture --build     # Release build of the RN app (about 10-20 min cold)
+npx rewrite-anything parity --all
+npx rewrite-anything report
 ```
 
 After the first build, set `STREAKLY_APP` to the built `Streakly.app` to skip rebuilding.

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { listPackDirs } from '../core/packs/manifest.js';
+import { contribOutputs } from './contrib.js';
 import { packFileSkip, readTemplate, walk } from './files.js';
 
 // Generated agent files that live in the repository: the Claude Code plugin + marketplace and llms-full.txt.
@@ -81,6 +82,8 @@ export function buildOutputs(root: string): Out {
       .replace(/^---\n[\s\S]*?\n---\n/, '')
       .trim()}\n\n---\n\n${packBlocks.join('\n\n---\n\n')}\n${fs.existsSync(docs) ? `\n---\n\n${fs.readFileSync(docs, 'utf8').trim()}\n` : ''}`,
   );
+  // the contributor harness: root AGENTS.md, CLAUDE.md, Cursor and Copilot files, marked blocks (src/agents/contrib.ts)
+  for (const [rel, content] of contribOutputs(root)) out.set(rel, content);
   return out;
 }
 

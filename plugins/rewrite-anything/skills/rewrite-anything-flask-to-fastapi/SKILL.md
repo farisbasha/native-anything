@@ -8,24 +8,18 @@ description: Port a Flask API to FastAPI one endpoint at a time and check every 
 You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa parity api` replays one
 request corpus against both and compares status, headers, body, database rows and the permission matrix. An endpoint
 is done when the same request returns the same response from both services, the rows each side stored are the same, and
-the access matrix shows no new open door. Never edit the original, a tolerance or a waiver to get a pass.
+the access matrix shows no new open door.
 
 The proof here was measured on one pair (the RealWorld backend: 19 endpoints, SQLite through SQLAlchemy). It does not
 cover streaming, uploads, websockets, background jobs, load, or the OpenAPI document FastAPI generates.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it.
-- **Keep the schema.** Same table and column names, same types, same constraints, so the logical DB mapping reads the
-  same on both sides. Port the HTTP layer first; change the data layer in a second port.
-- **Reproduce before you improve.** Flask applications rarely handle errors fully. Werkzeug HTML pages for 404, 405 and
-  500, marshmallow or webargs failures as bare 422 pages, flask-jwt-extended `{"msg": ...}` bodies, an unhandled
-  exception for a missing row: clients may depend on each. Reproduce it, list it in `MAPPING.md`, and change it later as
-  an intended difference. FastAPI's own defaults (JSON `{"detail": ...}`, 422 for body problems, redirect on trailing
-  slash) are all different from the original.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted: a request whose variable could not be
-  captured on either side because the original fails earlier in the flow. Never waive a difference between the sides.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -47,6 +41,18 @@ cover streaming, uploads, websockets, background jobs, load, or the OpenAPI docu
    fast loop, the full run for the proof. When the original crashes, read its log for the exception and reproduce the
    status, not the stack trace.
 7. **Report.** Keep the report, board and exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `flask-to-fastapi/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (20) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, requests, validation, auth, data | `routing.*`, `requests.*`, `auth.*`, `data.*` (22) |
 
 ## Where to run it
 

@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/state@0",
+  "title": "rewrite-anything migration state v0 (a cache rwa rebuilds)",
+  "description": "Where a migration stands: the phase, every unit's state, the pinned rules and the fingerprints. Derived from journal.jsonl and the prove records by rwa; a hand-edited copy is overwritten. Within v0 properties are only added.",
+  "type": "object",
+  "required": ["schema", "phase", "units", "journal_head"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rewrite-anything/state@0" },
+    "phase": {
+      "type": "string",
+      "enum": ["discover", "plan", "scaffold", "port", "prove", "fix", "signoff", "done"]
+    },
+    "approvals": { "type": "string", "enum": ["human", "auto"] },
+    "rules": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "harness": { "type": "string" },
+        "pack": { "type": "string" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "fingerprints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original": { "type": "string" },
+        "judge": { "type": "string" },
+        "shared": { "type": "string" }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "description": "Gate id (G1...) to true when met.",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "units": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Unit" } },
+    "waivers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pending": { "type": "integer", "minimum": 0 },
+        "approved": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "description": "What rwa status --verify found: journal-broken, original-changed, judge-config-changed...",
+      "items": { "type": "string" }
+    },
+    "journal_head": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "Unit": {
+      "type": "object",
+      "required": ["state", "attempts"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["todo", "porting", "proving", "failing", "passed", "stale", "blocked", "waiting", "flaky"]
+        },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "last_run": { "type": ["string", "null"] },
+        "claim": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["owner", "expires"],
+          "properties": { "owner": { "type": "string" }, "expires": { "type": "string" } }
+        },
+        "reason": { "type": "string" },
+        "stale_because": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -172,7 +172,7 @@ const cliPage = [
   '  order: 1',
   '---',
   '',
-  `Generated from \`rwa --help\` of rewrite-anything ${facts.version} when the site is built. The binary is \`rewrite-anything\`; \`rwa\` and the old \`nativeany\` are aliases.`,
+  `Generated from \`rwa --help\` of rewrite-anything ${facts.version} when the site is built. The binary is \`rewrite-anything\`; \`rwa\` is its short alias.`,
   '',
   '```text',
   help,

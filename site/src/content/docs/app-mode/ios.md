@@ -34,7 +34,7 @@ rwa report                            # HTML board + parity.gif
 
 ## Configuration
 
-`rwa inventory --init` writes a starter `nativeany.config.json` (`rewrite-anything.config.json` is also accepted). `seed` writes the same fixture into both apps, `flats` are your surface colour tokens (excluded from the ink score, never text colours) and `masks` hide content that differs by nature, such as a clock. Every mask is shown on the board. See [concepts](/rewrite-anything/concepts/waivers/).
+`rwa inventory --init` writes a starter `rewrite-anything.config.json` (`rewrite-anything.config.json` is also accepted). `seed` writes the same fixture into both apps, `flats` are your surface colour tokens (excluded from the ink score, never text colours) and `masks` hide content that differs by nature, such as a clock. Every mask is shown on the board. See [concepts](/rewrite-anything/concepts/waivers/).
 
 ## Result and limits
 

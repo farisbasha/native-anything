@@ -8,30 +8,19 @@ description: Port a Spring Boot REST backend to NestJS one endpoint at a time an
 You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa parity api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
 An endpoint is done when the same request returns the same response from both services, the rows each side stored
-are the same, and the access matrix shows no new open door. Never edit the original, a tolerance or a waiver to get
-a pass.
+are the same, and the access matrix shows no new open door.
 
 Status: experimental until a hosted CI run of the proof is committed (see `proof/README.md`). The proof here was
 measured on one pair: the RealWorld backend (the REST part, 19 endpoints, SQLite through MyBatis). It does not cover
 GraphQL, streaming, uploads, websockets, scheduled jobs or performance.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it. Its configuration may be set from outside
-  (environment variables such as `SPRING_DATASOURCE_URL`), not in its sources.
-- **Keep the schema.** Run the same DDL (the Flyway migration) in the port and write the same rows. The database then
-  matches by construction and the check spends its effort on the HTTP behaviour. Change the schema in a second,
-  separate port.
-- **Reproduce before you improve.** Spring Security answers before Spring MVC does, Jackson and Bean Validation have
-  their own rules, and Spring Boot renders its own error page. Every place the original is odd (a 500 for a missing
-  list, plaintext passwords, an error JSON for a 404) is behaviour a client may depend on. Reproduce it, write it in
-  `MAPPING.md`, and change it in a later change that the report shows as an intended difference.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted without discussion: a request whose
-  variable could not be captured on either side because the original itself fails earlier in the flow
-  (`mappings/behaviour-to-keep.md`, last row). Never waive a difference between the two sides.
-- **GraphQL is its own proof.** If the service also serves GraphQL (the RealWorld sample does, through DGS), say that
-  it is outside the boundary of this run, and port it separately with its own corpus.
-- Keep a `MAPPING.md` next to the new service: every original class, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -57,6 +46,18 @@ GraphQL, streaming, uploads, websockets, scheduled jobs or performance.
    and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `spring-to-nestjs/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (18) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, auth, requests, validation, errors, data | `routing.*`, `requests.*`, `data.*` (26) |
 
 ## Where to run it
 

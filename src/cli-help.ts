@@ -15,6 +15,14 @@ Usage
                                           library), build/run/test commands, ports, database, auth, with evidence;
                                           monorepos (workspaces, turbo/nx, compose) included; then the plan: targets,
                                           packs and their status, mode (app/api/web), exact next commands. Reads files only
+  rwa validate <file>... [--dir <root>] [--json]
+                                          check a migration file your agent wrote (plan.json, mapping.json,
+                                          discovery.json, journal.jsonl, ...) by its schema field: schema, quotes,
+                                          coverage, mapping rows; every issue has a code, a JSON pointer and a fix
+  rwa status [--verify] [--json] [--dir <root>]
+                                          where the migration stands: phase, gates, every unit's state, waivers,
+                                          problems; derived from the journal (state.json is rebuilt). --verify
+                                          replays the hash chain and checks the prove records
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
@@ -53,7 +61,7 @@ ${BENCH_HELP}
                                           compare accessibility trees of original and port (labels, hints, states, tree
                                           order, hit targets, contrast); findings with fix hints; --report adds the
                                           optional a11y block; exit 2 when a screen has a regression
-  rwa conformance importer|db-adapter|sink|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
+  rwa conformance importer|db-adapter|sink|normaliser|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
                                           run an external command adapter against the fixtures, print a pass/fail table
                                           (exit 2 on a failure); protocol: docs/contributing/adapters.md
   rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
@@ -86,6 +94,10 @@ ${BENCH_HELP}
                                           computed from the proof ledger, never from pack.yaml
   rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
                                           (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog "<reason>"]
+                                          everything a pull request to this repository needs, any contribution type: names
+                                          the type (harness/contrib/types.yaml), checks scope and never-list, generated
+                                          files, changelog, runs its checks, prints the pull request body
   rwa pack catalog [--out <file>] [--check] [--ledger <dir>]
                                           print the pack catalog (Markdown), or write it to --out
   rwa ledger pull|list|show|verify|add    the proof ledger (the proofs branch): fetch it, list entries, read one pack's
@@ -101,8 +113,8 @@ ${BENCH_HELP}
                                           scripts, flow, gate.sh, README (docs/web-proofs.md)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
-  rwa new importer|db-adapter|sink|detector <id> [--builtin]
-                                          scaffold an adapter (API-mode importer, database, sink; or a stack detector): a
+  rwa new importer|db-adapter|sink|normaliser|detector <id> [--builtin]
+                                          scaffold an adapter (API-mode importer, database, sink or normaliser; or a stack detector): a
                                           command adapter in ./<id>/ (any language, proven by rwa conformance) or, with
                                           --builtin, a registered TypeScript one in the repo
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
@@ -112,11 +124,13 @@ ${BENCH_HELP}
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project
                                           (never overwrites your files: marked sections, merged JSON)
-  rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
+  rwa init --auto [stack-dir] [--to <target>] [--from-discovery <file>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
                                           zero setup: detect the stack, write rewrite-anything.config.json for it (api:
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
-                                          the agent files; prints every guess with its confidence; keeps your edits
-  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
+                                          the agent files; prints every guess with its confidence; keeps your edits.
+                                          --from-discovery: use the discovery.json your agent wrote instead (routes become the corpus)
+  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace, llms-full.txt and the contributor
+                                          files (AGENTS.md, CLAUDE.md, Cursor, Copilot, marked blocks) (repo only)
   rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, parity_app,
                                           parity_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)

@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-
 import { detectStacks } from '../core/detect/engine.js';
 import { sh } from '../core/detect/lib.js';
 import { buildPlan, type PlanMode, type PlanTarget } from '../core/detect/plan.js';
 import { schemaFacts } from '../core/detect/tables.js';
 import type { DetectReport, Stack } from '../core/detect/types.js';
+import { type DiscoveryExtras, discoveryCorpus, discoveryReport } from '../core/discover/report.js';
 import { discoverRoutes, discoveryToOpenApi, ROUTE_READERS } from '../core/frameworks/index.js';
 import { packDir } from '../mcp/packs.js';
 import { scanProject, starterConfig } from '../modes/app/profiles/rn-expo/inventory/scan.js';
@@ -39,6 +39,8 @@ export interface AutoOptions {
   cli?: string;
   dryRun?: boolean;
   force?: boolean;
+  /** `discovery.json` the agent wrote (`rewrite-anything/discovery@0`): used instead of the detectors. */
+  fromDiscovery?: string;
 }
 
 export interface AutoResult {
@@ -182,7 +184,9 @@ function apiConfig(
   t: PlanTarget,
   guesses: Guess[],
   hints: string[],
+  dx?: DiscoveryExtras,
 ): Record<string, unknown> {
+  const x = dx?.stack;
   const port = s.ports[0] ?? 8000;
   const newPort = port + 1;
   const old: Record<string, unknown> = { name: s.frameworkId, baseUrl: `http://127.0.0.1:${port}` };
@@ -190,39 +194,58 @@ function apiConfig(
     what: 'OLD base URL',
     value: String(old.baseUrl),
     confidence: s.ports.length ? 0.6 : 0.4,
-    from: s.ports.length ? 'port found in the project, or the framework default' : 'no port found: 8000',
+    from: x
+      ? 'discovery.json (agent)'
+      : s.ports.length
+        ? 'port found in the project, or the framework default'
+        : 'no port found: 8000',
   });
   if (s.commands.run) {
     Object.assign(old, background(s, s.commands.run, 'old'));
     guesses.push({
       what: 'OLD start',
       value: s.commands.run,
-      confidence: 0.6,
-      from: 'package scripts / framework default (runs in the background)',
+      confidence: x ? 0.9 : 0.6,
+      from: x
+        ? 'discovery.json (agent; runs in the background)'
+        : 'package scripts / framework default (runs in the background)',
     });
   } else
     hints.push(
       'No run command was found: set api.old.start (it must return; start the server in the background).',
     );
   const facts = schemaFacts(root, s);
-  const reset = s.commands.reset ?? facts.seed;
+  const reset = s.commands.reset ?? x?.seed?.command ?? facts.seed;
   if (reset) {
     old.reset = inDir(s, reset);
     guesses.push({
       what: 'OLD reset',
       value: reset,
       confidence: 0.6,
-      from: s.commands.reset ? 'framework reset command' : 'seeder found',
+      from: x ? 'discovery.json (agent)' : s.commands.reset ? 'framework reset command' : 'seeder found',
     });
     hints.push(
       `api.old.reset (${reset}) ERASES the database the project's own settings point at: run parity only against a disposable copy.`,
     );
   } else hints.push('No reset command found: set api.old.reset so every run starts from the same data.');
-  old.ready = { path: '/', timeoutMs: 120000 };
+  const ready = x?.readyPath ?? '/';
+  old.ready = { path: ready, timeoutMs: 120000 };
   const corpus: Record<string, unknown>[] = [];
   const oa = s.routes.source === 'openapi' ? s.routes.files[0] : undefined;
   let routesFile: { rel: string; body: Record<string, unknown> } | undefined;
-  if (oa) {
+  let vars: Record<string, string> | undefined;
+  if (x?.surface?.routes?.length) {
+    const c = discoveryCorpus(x);
+    corpus.push({ kind: 'requests', requests: c.requests });
+    vars = c.vars;
+    guesses.push({
+      what: 'corpus',
+      value: `${c.requests.length} request(s) from ${x.surface.routes.length} discovered route(s)${Object.keys(c.vars).length ? `, ${Object.keys(c.vars).length} sample variable(s) in chain.vars` : ''}`,
+      confidence: 0.85,
+      from: 'discovery.json surface.routes (agent, quotes checked)',
+    });
+    for (const k of c.skipped) hints.push(`corpus: ${k}`);
+  } else if (oa) {
     corpus.push({ kind: 'openapi', path: rel(s, oa) });
     guesses.push({ what: 'corpus', value: rel(s, oa), confidence: 0.9, from: 'OpenAPI file in the project' });
   } else if (s.frameworkId === 'nextjs') {
@@ -251,9 +274,19 @@ function apiConfig(
     title: `${s.framework} to ${t.label}`,
     outDir: `${OUT_DIR}/api`,
     old,
-    new: { name: t.to, baseUrl: `http://127.0.0.1:${newPort}`, ready: { path: '/', timeoutMs: 120000 } },
+    new: { name: t.to, baseUrl: `http://127.0.0.1:${newPort}`, ready: { path: ready, timeoutMs: 120000 } },
     corpus,
+    ...(vars && Object.keys(vars).length ? { chain: { vars } } : {}),
   };
+  if (x?.env?.length)
+    hints.push(
+      `The original needs these environment variables to start: ${x.env.join(', ')} (set them; never in the config).`,
+    );
+  if (x?.auth?.login)
+    hints.push(
+      `Auth (${x.auth.kind}${x.auth.library ? `, ${x.auth.library}` : ''}): the corpus signs in first with ${x.auth.login.method} ${x.auth.login.path} and captures {{token}}${x.auth.login.tokenFrom ? ` from ${x.auth.login.tokenFrom}` : ''}; put demo credentials from the seed in chain.vars.`,
+    );
+  for (const u of dx?.unknowns ?? []) hints.push(`unknown (from the agent): ${u}`);
   hints.push(
     `Set api.new.start/stop/reset for the ${t.label} port (it listens on ${newPort} in this config).`,
   );
@@ -318,7 +351,8 @@ function webFlow(root: string, s: Stack, guesses: Guess[]): Record<string, unkno
 export function initAuto(o: AutoOptions): AutoResult {
   const root = path.resolve(o.root);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new Error(`not a folder: ${root}`);
-  const report = detectStacks(root);
+  const agent = o.fromDiscovery ? discoveryReport(root, path.resolve(o.fromDiscovery)) : undefined;
+  const report = agent?.report ?? detectStacks(root);
   const plan = buildPlan(report, { to: o.to });
   const want = o.stack ? path.posix.normalize(o.stack.replace(/\\/g, '/').replace(/\/+$/, '')) : undefined;
   const idx = want
@@ -363,7 +397,7 @@ export function initAuto(o: AutoOptions): AutoResult {
     });
     let body: Record<string, unknown> | undefined;
     if (t.mode === 'api') {
-      const api = apiConfig(root, s, t, guesses, hints);
+      const api = apiConfig(root, s, t, guesses, hints, agent?.extras.get(s.dir));
       const routesFile = (api as { _routesFile?: { rel: string; body: Record<string, unknown> } })
         ._routesFile;
       delete (api as { _routesFile?: unknown })._routesFile;

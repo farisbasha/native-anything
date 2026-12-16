@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/discovery@0",
+  "title": "rewrite-anything discovery v0 (phase 1 artifact, written by the agent)",
+  "description": "What the agent found after reading a repository with the stack playbooks (stacks/<id>/DISCOVER.md), starting from `rwa detect --json`: for every app or service, how to run, reset and seed it, its auth, its external services and its surface (routes or screens), each claim with the file and a short quote that proves it. The validator checks the schema, that every quote is in its file (G1), that paths stay inside the repository, that no credential value is written, and that every path parameter has a sample. Within v0 properties are only added.",
+  "type": "object",
+  "required": ["schema", "stacks"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rewrite-anything/discovery@0" },
+    "name": { "type": "string", "description": "Repository name (no path)." },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "model": { "type": "string" },
+        "playbooks": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "stacks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Stack" } },
+    "unknowns": { "type": "array", "items": { "$ref": "#/$defs/Unknown" } }
+  },
+  "$defs": {
+    "Evidence": {
+      "type": "object",
+      "required": ["file", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Posix path relative to the repository root."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "A short exact excerpt of the file (one line is best). Whitespace runs may differ."
+        },
+        "line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "Command": {
+      "type": "object",
+      "required": ["command", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shell line, run from the stack folder."
+        },
+        "evidence": { "$ref": "#/$defs/Evidence" },
+        "note": { "type": "string" }
+      }
+    },
+    "Unknown": {
+      "type": "object",
+      "required": ["question"],
+      "additionalProperties": false,
+      "properties": {
+        "question": { "type": "string", "minLength": 1 },
+        "blocks": { "type": "string", "enum": ["plan", "scaffold", "prove", "none"] },
+        "stack": { "type": "string" }
+      }
+    },
+    "Param": {
+      "type": "object",
+      "required": ["name", "in", "sample"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+        "in": { "type": "string", "enum": ["path", "query"] },
+        "sample": {
+          "type": "string",
+          "description": "A value that exists after the seed (an id, a slug), so the request finds something."
+        }
+      }
+    },
+    "Route": {
+      "type": "object",
+      "required": ["method", "path", "file", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] },
+        "path": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Full path as a client calls it (mount prefixes applied); parameters as {name}."
+        },
+        "file": { "type": "string", "minLength": 1 },
+        "quote": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "line": { "type": "integer", "minimum": 1 },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/Param" } },
+        "auth": { "type": "boolean", "description": "True when the route needs a signed-in caller." },
+        "body": { "description": "A sample JSON body for POST, PUT and PATCH (variables as {{name}})." }
+      }
+    },
+    "Screen": {
+      "type": "object",
+      "required": ["name", "route", "file", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "route": { "type": "string", "minLength": 1, "description": "URL path, deep link or route name." },
+        "file": { "type": "string", "minLength": 1 },
+        "quote": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/Param" } }
+      }
+    },
+    "Stack": {
+      "type": "object",
+      "required": ["dir", "frameworkId", "kind", "status", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Folder relative to the repository root; `.` for the root."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "corrected", "added"],
+          "description": "confirmed: rwa detect was right; corrected: you changed a field; added: detect missed this stack."
+        },
+        "language": { "type": "string" },
+        "framework": { "type": "string" },
+        "frameworkId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Vocabulary id from rwa detect: express, django, react-native-expo, spring..."
+        },
+        "version": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["mobile-app", "web-app", "backend", "library", "monorepo-part"]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Evidence" },
+          "description": "What proves the framework (the manifest line)."
+        },
+        "install": { "$ref": "#/$defs/Command" },
+        "build": { "$ref": "#/$defs/Command" },
+        "run": { "$ref": "#/$defs/Command" },
+        "test": { "$ref": "#/$defs/Command" },
+        "migrate": { "$ref": "#/$defs/Command" },
+        "seed": { "$ref": "#/$defs/Command" },
+        "reset": {
+          "$ref": "#/$defs/Command",
+          "description": "Puts the data back to a known state. ERASES data: only ever against a disposable copy."
+        },
+        "ports": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 65535 } },
+        "readyPath": { "type": "string", "pattern": "^/" },
+        "env": {
+          "type": "array",
+          "description": "Environment variable NAMES needed to start (never values).",
+          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+        },
+        "database": {
+          "type": "object",
+          "required": ["engines"],
+          "additionalProperties": false,
+          "properties": {
+            "engines": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "orm": { "type": "string" },
+            "urlEnv": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" },
+            "evidence": { "$ref": "#/$defs/Evidence" }
+          }
+        },
+        "auth": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["none", "session-cookie", "jwt-bearer", "token", "basic", "api-key", "oauth", "other"]
+            },
+            "library": { "type": "string" },
+            "header": { "type": "string" },
+            "login": {
+              "type": "object",
+              "required": ["method", "path"],
+              "additionalProperties": false,
+              "properties": {
+                "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH"] },
+                "path": { "type": "string", "pattern": "^/" },
+                "body": { "description": "Sign-in body with {{variables}} (sample credentials go in vars)." },
+                "tokenFrom": {
+                  "type": "string",
+                  "description": "body.token, header.authorization, cookie.<name>..."
+                }
+              }
+            },
+            "evidence": { "$ref": "#/$defs/Evidence" }
+          }
+        },
+        "externals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "evidence"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "description": "smtp, s3, stripe, redis, queue, http-api..." },
+              "evidence": { "$ref": "#/$defs/Evidence" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "surface": {
+          "type": "object",
+          "required": ["source", "count"],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": ["rwa-routes", "rwa-inventory", "openapi", "agent"],
+              "description": "Who listed the routes or screens: an rwa reader, an OpenAPI file, or you (agent)."
+            },
+            "count": { "type": "integer", "minimum": 0 },
+            "files": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "routes": { "type": "array", "items": { "$ref": "#/$defs/Route" } },
+            "screens": { "type": "array", "items": { "$ref": "#/$defs/Screen" } }
+          }
+        },
+        "vars": {
+          "type": "object",
+          "description": "Sample values (seed ids, demo login) referenced as {{name}} in route bodies and the login.",
+          "additionalProperties": { "type": "string" }
+        },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

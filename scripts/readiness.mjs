@@ -12,6 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { scanOldName } from './old-name-scan.mjs';
 
 const REPO = 'farisbasha/rewrite-anything';
 const defaultRoot = path.resolve(import.meta.dirname, '..');
@@ -144,12 +145,16 @@ export function claimRows(root, area, id, title, files) {
 
 // ---------------------------------------------------------------- offline checks
 
-/** The old `nativeany` bin is gone (removed in 0.3.0-alpha.3): pass when absent, fail if it comes back. */
-export function binNativeany(root, bins) {
-  const id = 'bin-nativeany';
-  const title = 'The package ships no `nativeany` bin';
-  if (!('nativeany' in bins)) return row(id, 'Contracts', title, 'pass');
-  return row(id, 'Contracts', title, 'fail', 'remove "nativeany" from package.json "bin" (removed in 0.3.0-alpha.3)');
+/** The pre-rename name appears in no tracked file (scripts/old-name-scan.mjs; the CI test fails on any hit). */
+export function oldName(root) {
+  const title = 'The pre-rename name appears in no tracked file (paths and contents)';
+  let hits;
+  try {
+    hits = scanOldName(root);
+  } catch {
+    return row('old-name', 'Claims', title, 'manual', 'not a git checkout');
+  }
+  return row('old-name', 'Claims', title, hits.length ? 'fail' : 'pass', hits.slice(0, 12).map((h) => `${h.file}:${h.line}`).join('\n'));
 }
 
 function claims(root) {
@@ -183,16 +188,6 @@ function readmeBasics(root) {
   const stale = readme.split('\n').filter((l) => /arrive with the next npm release/i.test(l));
   rows.push(
     row('readme-release-notes', 'Claims', 'README does not promise things "with the next release" that the package already has', stale.length ? 'fail' : 'pass', stale.join('\n')),
-  );
-  const nativeHits = readme.split('\n').filter((l) => /native-anything|NativeAny/.test(l));
-  rows.push(
-    row(
-      'stale-names',
-      'Claims',
-      'Old names (native-anything, NativeAny) appear only where a deprecation is explained',
-      nativeHits.length > 4 ? 'fail' : 'pass',
-      `${nativeHits.length} line(s) in the README`,
-    ),
   );
   return rows;
 }
@@ -311,8 +306,7 @@ function community(root) {
   const v0 = schemas.filter((s) => /\.v0\.json$/.test(s));
   rows.push(row('schemas-v1', 'Contracts', 'Schemas are at v1 (frozen after the outsider gate)', v0.length ? 'manual' : 'pass', v0.length ? `still v0: ${v0.join(', ')}. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)` : ''));
   rows.push(row('outsider-gate', 'Community', 'Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance)', 'manual', 'OWNER: invite them (recommended: the existing contributor first); record every question as a docs fix', true));
-  const pkg2 = pkg.bin ?? {};
-  rows.push(binNativeany(root, pkg2));
+  rows.push(oldName(root));
   const scripts = pkg.scripts ?? {};
   const hooks = ['preinstall', 'install', 'postinstall'].filter((h) => scripts[h]);
   rows.push(row('no-install-scripts', 'Contracts', 'No install scripts in the package', hooks.length ? 'fail' : 'pass', hooks.join(', ')));

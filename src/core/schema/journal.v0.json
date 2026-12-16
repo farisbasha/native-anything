@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/journal@0",
+  "title": "rewrite-anything journal event v0 (one line of .rewrite-anything/journal.jsonl)",
+  "description": "The source of truth of a migration: one JSON object per line, appended only by rwa commands. `prev` is the hash of the line before (null for the first), `hash` is sha256 over the canonical JSON of the event without `hash`. `rwa status --verify` replays the chain. Within v0 event types and properties are only added.",
+  "type": "object",
+  "required": ["seq", "at", "type", "data", "prev", "hash"],
+  "additionalProperties": false,
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1 },
+    "at": { "type": "string", "minLength": 1 },
+    "type": {
+      "type": "string",
+      "enum": [
+        "migration-started",
+        "phase-entered",
+        "artifact-accepted",
+        "gate-passed",
+        "plan-approved",
+        "unit-claimed",
+        "unit-released",
+        "run-recorded",
+        "judge-locked",
+        "judge-relocked",
+        "waiver-proposed",
+        "waiver-approved",
+        "waiver-rejected",
+        "unit-blocked",
+        "unit-unblocked",
+        "rules-pinned",
+        "rules-upgraded",
+        "signed-off"
+      ]
+    },
+    "by": {
+      "type": "string",
+      "description": "Who ran the command: a person's name, an agent label, or auto."
+    },
+    "data": { "type": "object" },
+    "prev": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+    "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

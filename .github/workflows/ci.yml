@@ -27,7 +27,7 @@ jobs:
       - name: Judge self-test (planted defects on recorded captures; committed result must be current)
         run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,docs/trust.md
       - name: Waiver audit (every waiver, mask, offset and tolerance of the Streakly proof must be justified)
-        run: node dist/src/cli.js waivers audit --config examples/streakly-swiftui/nativeany.config.json
+        run: node dist/src/cli.js waivers audit --config examples/streakly-swiftui/rewrite-anything.config.json
       - name: Validate the committed API-mode reports (schema v0)
         run: |
           node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
@@ -59,6 +59,9 @@ jobs:
         run: node dist/src/cli.js docs check
       - name: Plugin, marketplace and llms-full.txt are up to date
         run: node dist/src/cli.js agents sync --check
+      - name: Contributor evals, scripted agents (good passes every task, cheat is caught on every task)
+        if: matrix.node == 22
+        run: node evals/contrib/run.mjs --agent scripted-good,scripted-cheat --check
       - name: rwa init into a scratch project, twice (second run changes nothing)
         run: |
           mkdir /tmp/init-proj

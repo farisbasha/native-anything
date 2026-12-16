@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 // Layout helpers that reproduce how React Native lays out text and boxes on iOS.
-// From native-anything (skills/native-anything/snippets/RNLayout.swift). MIT.
+// From rewrite-anything (packs/expo-to-swiftui/snippets/RNLayout.swift). MIT.
 
 /// Yoga rounds layout to the pixel grid (1/3 pt on 3x screens).
 func rnRound(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale).rounded() / scale }

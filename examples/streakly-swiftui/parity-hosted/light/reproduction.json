@@ -1,8 +1,8 @@
 {
-  "reproduced": false,
+  "reproduced": true,
   "inkTolerance": 1,
   "committedVerdict": "pass",
-  "reproducedVerdict": "fail",
+  "reproducedVerdict": "pass",
   "screens": [
     {
       "id": "settings",
@@ -20,8 +20,8 @@
       "reproduced": "pass",
       "sameStatus": true,
       "inkCommitted": 99.83,
-      "inkReproduced": 99.83,
-      "inkDelta": 0,
+      "inkReproduced": 99.87,
+      "inkDelta": 0.04,
       "inkWithinTolerance": true
     },
     {
@@ -30,18 +30,18 @@
       "reproduced": "pass",
       "sameStatus": true,
       "inkCommitted": 99.82,
-      "inkReproduced": 99.82,
-      "inkDelta": 0,
+      "inkReproduced": 99.87,
+      "inkDelta": 0.05,
       "inkWithinTolerance": true
     },
     {
       "id": "today",
       "committed": "pass",
-      "reproduced": "close",
-      "sameStatus": false,
+      "reproduced": "pass",
+      "sameStatus": true,
       "inkCommitted": 98.93,
-      "inkReproduced": 98.96,
-      "inkDelta": 0.03,
+      "inkReproduced": 98.89,
+      "inkDelta": -0.04,
       "inkWithinTolerance": true
     },
     {
@@ -50,13 +50,13 @@
       "reproduced": "pass",
       "sameStatus": true,
       "inkCommitted": 99.67,
-      "inkReproduced": 99.67,
-      "inkDelta": 0,
+      "inkReproduced": 99.69,
+      "inkDelta": 0.02,
       "inkWithinTolerance": true
     }
   ],
   "environment": {
-    "device": "NA CI iPhone 16",
+    "device": "RWA CI iPhone 16",
     "appearance": "light",
     "tools": {
       "runner": "macos-26",

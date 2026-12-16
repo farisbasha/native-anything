@@ -1,0 +1,36 @@
+{
+  "captured": { "slug": "how-to-train-12", "user": "alice99" },
+  "json": [
+    {
+      "id": 41,
+      "uuid": "123e4567-e89b-12d3-a456-426614174000",
+      "token": "abcdefgh12345678",
+      "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV",
+      "createdAt": "2026-12-01T10:20:30.123Z",
+      "date": "2026-12-01",
+      "weird": "2026-12-01T10:20:30+00.000000Z",
+      "updated_at": 1790000000,
+      "slug": "how-to-train-12",
+      "title": "How to train 12 dragons, said alice99",
+      "author": { "username": "alice99", "userId": "u-77", "bio": null },
+      "tags": ["b", "a", "c"],
+      "items": [{ "name": "z", "n": 1.0001 }, { "name": "a", "n": 2 }],
+      "count": 3,
+      "flag": true
+    },
+    "plain string alice99 with 2026-12-01T10:20:30Z and 123e4567-e89b-12d3-a456-426614174000",
+    [1, "x", null],
+    7
+  ],
+  "text": [
+    "Hello alice99, your token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV was issued 2026-12-01T10:20:30.5+05:30 for 123e4567-e89b-12d3-a456-426614174000 (how-to-train-12)",
+    "nothing to mask here"
+  ],
+  "optionSets": {
+    "defaults": {},
+    "nothing": { "ids": false, "timestamps": false, "tokens": false, "uuids": false, "captured": false },
+    "only-ids": { "timestamps": false, "tokens": false, "uuids": false, "captured": false },
+    "only-captured": { "ids": false, "timestamps": false, "tokens": false, "uuids": false },
+    "rules": { "mask": ["author.username", "tags[]"], "ignore": ["count", "items[].n"], "sortArrays": [{ "path": "tags", "by": [] }, { "path": "items", "by": ["name"] }] }
+  }
+}

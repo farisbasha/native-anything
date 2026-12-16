@@ -154,7 +154,7 @@ await check('pack_show', async () => {
   return `${Object.keys(r.json.checklists).length} checklists`;
 });
 await check('waivers_audit', async () => {
-  const r = await call('waivers_audit', { cwd: streakly, config: 'nativeany.config.json' });
+  const r = await call('waivers_audit', { cwd: streakly, config: 'rewrite-anything.config.json' });
   expect(r.json?.pass === true, 'audit did not pass');
   return `${r.json.rows.length} rows`;
 });

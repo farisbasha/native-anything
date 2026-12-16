@@ -80,8 +80,10 @@ export function initAutoCommand(o: {
   dryRun?: boolean;
   force?: boolean;
   json?: boolean;
+  fromDiscovery?: string;
 }): number {
   const r = initAuto({
+    fromDiscovery: o.fromDiscovery,
     root: o.dir ?? process.cwd(),
     stack: o.stack,
     to: o.to,
@@ -124,7 +126,9 @@ export function agentsCommand(rest: string[], o: { check?: boolean }): number {
       );
       return 1;
     }
-    info(`${c.green('ok')} plugin, marketplace and llms-full.txt are up to date`);
+    info(
+      `${c.green('ok')} plugin, marketplace, llms-full.txt and the contributor files (AGENTS.md, CLAUDE.md, Cursor, Copilot, marked blocks) are up to date`,
+    );
     return 0;
   }
   for (const f of r.written) info(`${c.green('wrote')} ${f}`);

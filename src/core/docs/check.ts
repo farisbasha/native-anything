@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { LEGACY_NAME_RE } from '../legacy-names.js';
 import { headings, isUrl, links, proseLines } from '../packs/markdown.js';
 
 export interface DocsIssue {
@@ -40,12 +40,11 @@ const PATH_PREFIXES = [
   '.github/',
   'changes/',
 ];
-/** Old names that must not appear outside the files that legitimately record history. */
+/** Old names that must not appear in the docs (test/old-name-guard.test.ts checks every tracked file as well). */
 const STALE: { re: RegExp; hint: string }[] = [
-  { re: /farisbasha\/native-anything/, hint: 'old repository name; use rewrite-anything' },
-  { re: /\bnativeany doctor\b/, hint: 'use `rwa doctor`' },
+  { re: LEGACY_NAME_RE, hint: 'pre-rename name; use rewrite-anything (`rwa`)' },
 ];
-const STALE_ALLOWED = new Set(['CHANGELOG.md']);
+const STALE_ALLOWED = new Set<string>();
 
 /** Tracked Markdown files (`git ls-files`), so git-ignored local notes are never checked. Falls back to a walk outside git. */
 export function listMarkdown(root: string): string[] {

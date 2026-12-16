@@ -2,8 +2,11 @@
 
 Report: [parity-report.v0.json](../../../examples/api-express-to-hono/results/parity-report.v0.json) (schema v0,
 check it with `rwa report validate <file>`), board: [report.html](../../../examples/api-express-to-hono/results/report.html),
-agent file: `findings.json` next to them. Produced by `scripts/api-proof/run.sh` on a Linux Docker host (not yet by the
-hosted workflow), so the pack stays `experimental`: `proof.reproduced_in_ci` is false.
+agent file: `findings.json` next to them. Produced by `scripts/api-proof/run.sh` on a Linux Docker host. The pack is
+`verified` because a maintainer-dispatched run of the hosted workflow `API proof (hosted)` from `main`
+([run 49692088669](https://github.com/farisbasha/rewrite-anything/actions/runs/49692088669), 436 of 436 items pass)
+wrote a passing, attested entry to the [proof ledger](../../../docs/proof-ledger.md): check it with
+`rwa ledger pull && rwa ledger show express-to-hono` and `rwa ledger verify --attest`.
 
 What it covers: 419 requests (157 from the RealWorld conformance collection, 30 `flow/` requests the original
 accepts, 232 generated edge probes; 436 items with the database and matrix items), six logical database tables

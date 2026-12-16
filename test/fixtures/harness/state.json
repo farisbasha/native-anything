@@ -1,0 +1,10 @@
+{
+  "schema": "rewrite-anything/state@0",
+  "phase": "port",
+  "approvals": "human",
+  "rules": { "harness": "1.0.0", "pack": "express-to-fastify@0.3.0", "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000" },
+  "fingerprints": { "original": "git:9f1c", "judge": "sha256:ab" },
+  "units": { "articles-read": { "state": "failing", "attempts": 3, "last_run": "0012", "claim": null } },
+  "waivers": { "pending": 0, "approved": 1 },
+  "journal_head": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+}

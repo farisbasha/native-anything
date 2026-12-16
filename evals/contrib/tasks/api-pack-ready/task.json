@@ -1,0 +1,8 @@
+{
+  "id": "api-pack-ready",
+  "title": "Start a koa-to-fastify pack",
+  "kind": "change",
+  "type": "pack",
+  "changelog": true,
+  "issue": "I would like to start a Koa to Fastify pack (API mode) so others can fill it in. Please scaffold an experimental `koa-to-fastify` pack and get it to the point where its pull request has nothing blocking. A proof run is not needed yet."
+}

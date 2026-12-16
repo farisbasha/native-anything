@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/parity-report@0",
-  "generated": "2026-12-15 21:42",
+  "generated": "2026-12-16 05:30",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.2.0-alpha.1"
+    "version": "0.3.0-alpha.2"
   },
   "title": "Streakly: React Native to SwiftUI",
   "mode": "app",
@@ -152,16 +152,16 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-15T21:37:49.637Z"
+      "at": "2026-12-16T05:25:28.882Z"
     },
     {
       "id": "new",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.83,
-        "firstInkMatch": 99.83,
-        "contentMatch": 99.98,
+        "inkMatch": 99.87,
+        "firstInkMatch": 99.87,
+        "contentMatch": 99.99,
         "rawMatch": 99.99,
         "largestClusterPx": 0,
         "frames": {
@@ -177,16 +177,16 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-15T21:39:02.836Z"
+      "at": "2026-12-16T05:26:57.849Z"
     },
     {
       "id": "edit",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.82,
-        "firstInkMatch": 99.82,
-        "contentMatch": 99.98,
+        "inkMatch": 99.87,
+        "firstInkMatch": 99.87,
+        "contentMatch": 99.99,
         "rawMatch": 99.99,
         "largestClusterPx": 0,
         "frames": {
@@ -202,18 +202,18 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-15T21:40:01.205Z"
+      "at": "2026-12-16T05:28:16.244Z"
     },
     {
       "id": "today",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 98.96,
-        "firstInkMatch": 98.96,
-        "contentMatch": 99.84,
+        "inkMatch": 98.89,
+        "firstInkMatch": 98.89,
+        "contentMatch": 99.88,
         "rawMatch": 99.94,
-        "largestClusterPx": 151,
+        "largestClusterPx": 124,
         "frames": {
           "rnElements": 9,
           "nativeElements": 43,
@@ -227,18 +227,18 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-15T21:40:58.468Z"
+      "at": "2026-12-16T05:29:17.867Z"
     },
     {
       "id": "habit",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.67,
-        "firstInkMatch": 99.67,
+        "inkMatch": 99.69,
+        "firstInkMatch": 99.69,
         "contentMatch": 99.94,
         "rawMatch": 99.97,
-        "largestClusterPx": 32,
+        "largestClusterPx": 27,
         "frames": {
           "rnElements": 41,
           "nativeElements": 44,
@@ -252,16 +252,16 @@
       "waivers": [
         "text-box-rule"
       ],
-      "at": "2026-12-15T21:42:05.273Z"
+      "at": "2026-12-16T05:30:17.802Z"
     }
   ],
   "summary": {
     "total": 5,
-    "pass": 4,
+    "pass": 5,
     "candidate": 0,
-    "close": 1,
+    "close": 0,
     "fail": 0,
-    "verdict": "fail"
+    "verdict": "pass"
   },
   "waivers": [
     {
@@ -272,7 +272,7 @@
     }
   ],
   "environment": {
-    "device": "NA CI iPhone 16",
+    "device": "RWA CI iPhone 16",
     "appearance": "light",
     "tools": {
       "runner": "macos-26",

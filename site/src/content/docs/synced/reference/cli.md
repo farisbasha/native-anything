@@ -6,13 +6,18 @@ sidebar:
   order: 1
 ---
 
-Generated from `rwa --help` of rewrite-anything 0.2.0-alpha.2 when the site is built. The binary is `rewrite-anything`; `rwa` and the old `nativeany` are aliases.
+Generated from `rwa --help` of rewrite-anything 0.3.0-alpha.2 when the site is built. The binary is `rewrite-anything`; `rwa` is its short alias.
 
 ```text
-rewrite-anything 0.2.0-alpha.1 (alias: rwa, nativeany): rewrite an app with any agent, then prove it still works the same.
-App mode today: React Native / Expo to SwiftUI, one verified screen at a time (pre-release).
+rewrite-anything 0.3.0-alpha.2 (alias: rwa): rewrite an app with any agent, then prove it still works the same.
+App mode (iOS, Android, web), API mode, upgrade checks and ParityBench (pre-release).
 
 Usage
+  rwa detect [dir] [--json] [--to <target>] [--detector <command>]
+                                          every project in a folder: language, framework, kind (mobile/web/backend/
+                                          library), build/run/test commands, ports, database, auth, with evidence;
+                                          monorepos (workspaces, turbo/nx, compose) included; then the plan: targets,
+                                          packs and their status, mode (app/api/web), exact next commands. Reads files only
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
@@ -21,7 +26,7 @@ Usage
   rwa doctor [--device <name|udid>]       check Xcode, simulator, Maestro, ffmpeg
              [--platform android]               Android: adb and a connected device
   rwa inventory [dir] [--out <dir>]       routes, deep links, native modules, port order
-                      [--init]                  also write a starter nativeany.config.json
+                      [--init]                  also write a starter rewrite-anything.config.json
   rwa capture [screen...] [--build]       capture the original app's screens (references)
                     [--refresh]                 recapture even if today's reference exists
   rwa parity <screen...|--all>            build + capture the native screen, diff it
@@ -46,6 +51,28 @@ Usage
   rwa selftest [--fixture <dir>] [--out <dir>] [--json|--md] [--svg f] [--min-catch <%>] [--compare <selftest.json>] [--docs a.md,b.md]
                                           plant ~27 defects in recorded captures, report the judge's catch rate
                                           (default fixture: examples/streakly-swiftui/trust); exit 2 on regressions
+  rwa flows check <flow.yaml...>          parse Maestro flows, list their checkpoints ("- takeScreenshot: <name>")
+  rwa flows run <flow.yaml...> [--config f] [--out dir] [--no-build] [--only original|native]
+                                          run each flow on the original and the port, capture screen + element tree
+                                          at every checkpoint, compare per checkpoint ("flow parity")
+  rwa flows compare <dir> [--report <parity-report>] [--json]
+                                          compare captures of an earlier run; --report adds the optional flows block;
+                                          exit 2 on a difference, 1 when a flow does not run on the original
+  rwa a11y [dir] [--config f] [--report <parity-report>] [--out <dir>] [--json]
+                                          compare accessibility trees of original and port (labels, hints, states, tree
+                                          order, hit targets, contrast); findings with fix hints; --report adds the
+                                          optional a11y block; exit 2 when a screen has a regression
+  rwa conformance importer|db-adapter|sink|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
+                                          run an external command adapter against the fixtures, print a pass/fail table
+                                          (exit 2 on a failure); protocol: docs/contributing/adapters.md
+  rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
+                                          plant defects in recorded inputs of each comparator (a11y, ...), report its
+                                          catch and false-alarm rate; --compare checks the committed tables; exit 2 on drift
+  rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <parity-report>] [--out dir]
+                                          appearance matrix: the same screens in light/dark, text sizes (x1.0, x1.3,
+                                          x2.0) and languages (en, ar, right-to-left); config "matrix"; plan prints the
+                                          variants and device commands, run does one parity pass per variant, the
+                                          report groups results by variant (optional variants block)
   rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]
                                           list every waiver, mask, offset and tolerance the proof relies on;
                                           exit 1 when one has no (or a placeholder) justification
@@ -58,15 +85,35 @@ Usage
   rwa ci check <report> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]
                                           validate + summarise a report, write the PR comment body;
                                           exit 2 when it fails the threshold (used by the GitHub Action)
+  rwa ci evidence --base <dir> --head <dir> [--out comment.md] [--ledger <dir>] [--json]
+                                          what a pull request changes about the proof: packs and their status, waivers,
+                                          thresholds, committed verdicts, the judge self-test (reads both trees as data)
   rwa badge <report> [--out <dir>] [--name <base>] [--label <text>]
                                           write a parity badge (SVG + shields.io endpoint JSON)
-  rwa pack check [path|--all] [--strict]  check a community pack: schema, files, links, style, status
-  rwa pack catalog [--out <file>] [--check]
+  rwa pack check [path|--all] [--strict] [--ledger <dir>]
+                                          check a community pack: schema, files, links, style; its status is
+                                          computed from the proof ledger, never from pack.yaml
+  rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
+                                          (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pack catalog [--out <file>] [--check] [--ledger <dir>]
                                           print the pack catalog (Markdown), or write it to --out
+  rwa ledger pull|list|show|verify|add    the proof ledger (the proofs branch): fetch it, list entries, read one pack's
+                                          history, verify hashes (--attest: and GitHub attestations); add is the
+                                          publish workflow's step
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
                                           scaffold a community pack in packs/
+  rwa new proof <pack-id> [--from <examples folder>]
+                                          scaffold examples/api-<id>/ for an API pack: copies the gold proof folder, rewrites
+                                          container prefix, network, image, config name and picks two free host ports
+  rwa new web-proof <pack-id> <name>
+                                          scaffold packs/<pack-id>/examples/<name>/ for a web-to-web pair: manifest, build
+                                          scripts, flow, gate.sh, README (docs/web-proofs.md)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
+  rwa new importer|db-adapter|sink|detector <id> [--builtin]
+                                          scaffold an adapter (API-mode importer, database, sink; or a stack detector): a
+                                          command adapter in ./<id>/ (any language, proven by rwa conformance) or, with
+                                          --builtin, a registered TypeScript one in the repo
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
                                           poster of a pack (.svg or .png), numbers read from its proof report (needs a checkout + npm ci in brand/)
@@ -74,13 +121,17 @@ Usage
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project
                                           (never overwrites your files: marked sections, merged JSON)
+  rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
+                                          zero setup: detect the stack, write rewrite-anything.config.json for it (api:
+                                          start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
+                                          the agent files; prints every guess with its confidence; keeps your edits
   rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
-  rwa mcp                                 MCP server on stdio: assess, inventory, parity_app, parity_api, report_summary,
-                                          pack_list, pack_show, waivers_audit (docs/agents.md)
+  rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, parity_app,
+                                          parity_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
 Options
-  --config <file>   path to nativeany.config.json (default: search upwards)
+  --config <file>   path to rewrite-anything.config.json (default: search upwards)
   --json            machine-readable output where supported
   -q, --quiet       less progress output
   -h, --help        this help
@@ -100,9 +151,22 @@ Usage
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
 Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
 
+  rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--state a,b] [--out <file>] [--diff-dir <dir>]
+                                          replica check for web-to-web pairs captured by the same browser: pixel match of
+                                          <name>.png (ink match, largest diff cluster, flat-surface colour). The number of
+                                          differing pixels allowed is the worst difference between two captures of the
+                                          ORIGINAL (--noise): a clean original means 0 px. Without --noise the default
+                                          thresholds judge and the report says the floor was not measured.
+      [--max-diff-px <n> --justification "<why>"]   explicit budget; looser than the measured floor needs the justification
+      [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
+      [--tolerant]                                  default thresholds only, no budget (the native replica rule)
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
                                           structural parity of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
+
+  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out parity-report.v0.json]
+                                          folds the structural and pixel results of every <out-dir>/<device>/ (written by
+                                          the two compares above) into one parity report v0, the format of the proof ledger
 
 Every state starts from a fresh page load, so states never depend on each other. The clock is frozen,
 Math.random is seeded and animations are off unless --no-deterministic is given.

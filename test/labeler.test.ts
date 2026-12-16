@@ -15,6 +15,8 @@ const map = mod.parseLabeler(fs.readFileSync(path.join(root, '.github', 'labeler
 test('a pack pull request gets area:packs and pack:<id>', () => {
   assert.deepEqual(mod.labelsFor(['packs/vue-to-react/pack.yaml', 'packs/vue-to-react/SKILL.md'], map), [
     'area:packs',
+    'contrib:pack',
+    'contrib:pack-rule',
     'pack:vue-to-react',
   ]);
 });
@@ -25,7 +27,7 @@ test('comparator changes are judge changes', () => {
 });
 
 test('a root markdown file is docs; ** crosses folders but * does not', () => {
-  assert.deepEqual(mod.labelsFor(['README.md'], map), ['area:docs']);
+  assert.deepEqual(mod.labelsFor(['README.md'], map), ['area:docs', 'contrib:docs']);
   assert.deepEqual(mod.labelsFor(['sub/README.md'], map), []);
 });
 

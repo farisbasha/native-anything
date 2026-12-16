@@ -1,0 +1,14 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "express",
+      "kind": "backend",
+      "run": ["npm start", "node src/server.js"],
+      "auth": "jwt-bearer",
+      "routes": ["GET /health", "POST /auth/login", "GET /api/products", "GET /api/products/{id}", "POST /api/products"],
+      "routesComplete": true
+    }
+  ]
+}

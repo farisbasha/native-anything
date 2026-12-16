@@ -4,18 +4,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = path.resolve(import.meta.dirname, '../..');
-const want = process.argv[2] || 'all';
-const out = [];
-for (const d of fs.readdirSync(path.join(root, 'examples')).sort()) {
-  const f = path.join(root, 'examples', d, 'proof.json');
-  if (!fs.existsSync(f)) continue;
-  const p = JSON.parse(fs.readFileSync(f, 'utf8'));
-  if (want !== 'all' && p.id !== want && d !== want) continue;
-  out.push({ id: p.id, dir: `examples/${d}`, newImage: p.newImage, portDir: p.portDir, failOn: p.failOn });
+export function listProofs(root) {
+  const out = [];
+  const ex = path.join(root, 'examples');
+  for (const d of fs.existsSync(ex) ? fs.readdirSync(ex).sort() : []) {
+    const f = path.join(ex, d, 'proof.json');
+    if (!fs.existsSync(f)) continue;
+    const p = JSON.parse(fs.readFileSync(f, 'utf8'));
+    out.push({ id: p.id, folder: d, dir: `examples/${d}`, newImage: p.newImage, portDir: p.portDir, failOn: p.failOn });
+  }
+  return out;
 }
-if (out.length === 0) {
-  console.error(`no proof matches "${want}"`);
-  process.exit(1);
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const want = process.argv[2] || 'all';
+  const out = listProofs(path.resolve(import.meta.dirname, '../..'))
+    .filter((p) => want === 'all' || p.id === want || p.folder === want)
+    .map(({ folder, ...rest }) => rest);
+  if (out.length === 0) {
+    console.error(`no proof matches "${want}"`);
+    process.exit(1);
+  }
+  console.log(JSON.stringify(out));
 }
-console.log(JSON.stringify(out));

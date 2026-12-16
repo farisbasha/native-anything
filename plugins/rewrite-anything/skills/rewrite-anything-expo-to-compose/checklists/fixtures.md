@@ -4,9 +4,9 @@ Screens that show user data (and every dynamic route such as `/item/[id]`) need 
 in both apps before capture. Set `seed` in the config to a command; `rwa` runs it once per
 session, after both apps are installed and force-stopped, with:
 
-- `NATIVEANY_SERIAL`: the adb serial of the device
-- `NATIVEANY_ORIGINAL_PKG`: the original app's package
-- `NATIVEANY_NATIVE_PKG`: the native app's package
+- `RWA_SERIAL`: the adb serial of the device
+- `RWA_ORIGINAL_PKG`: the original app's package
+- `RWA_NATIVE_PKG`: the native app's package
 - `ADB`: path to adb, when set in your environment
 
 An app's private storage is reachable with `adb shell run-as <pkg>` only if the app is

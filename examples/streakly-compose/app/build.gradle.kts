@@ -9,12 +9,12 @@ kotlin {
 }
 
 android {
-    namespace = "dev.nativeanything.streakly"
+    namespace = "dev.rewriteanything.streakly"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "dev.nativeanything.streakly.compose"
+        applicationId = "dev.rewriteanything.streakly.compose"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

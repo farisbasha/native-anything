@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig } from '../../../../core/config.js';
+import type { RwaConfig } from '../../../../core/config.js';
 import { resolvePath } from '../../../../core/config.js';
 import { sh } from '../../../../core/util/exec.js';
 import { step } from '../../../../core/util/log.js';
@@ -20,7 +20,7 @@ export interface AndroidBuildResult {
  * otherwise `expo prebuild -p android` and `./gradlew assembleRelease` in `original.project`,
  * arm64 only. Never `expo run:android` (starts Metro and a dev client).
  */
-export async function buildOriginalAndroid(cfg: NativeAnyConfig): Promise<AndroidBuildResult> {
+export async function buildOriginalAndroid(cfg: RwaConfig): Promise<AndroidBuildResult> {
   const o = cfg.original;
   const apkRel = o.app || 'android/app/build/outputs/apk/release/app-release.apk';
   if (o.build) {

@@ -22,11 +22,11 @@ enum Route: Hashable {
 final class Router {
     var path: [Route] = []
 
-    init(initial: String? = UserDefaults.standard.string(forKey: "NativeAnyRoute")) {
+    init(initial: String? = UserDefaults.standard.string(forKey: "RwaRoute")) {
         if let initial { open(initial) }
     }
 
-    /// `-NativeAnyRoute /habit/h1` (used by `nativeany parity`) or a `streaklynative://` link.
+    /// `-RwaRoute /habit/h1` (used by `rwa parity`) or a `streaklynative://` link.
     func open(_ raw: String) {
         let trimmed = raw.replacingOccurrences(of: "streaklynative://", with: "")
         path = Route(path: trimmed).map { [$0] } ?? []

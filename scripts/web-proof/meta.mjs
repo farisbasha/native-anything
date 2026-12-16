@@ -2,6 +2,11 @@
 // Metadata of a web proof run, for the proof ledger (docs/proof-ledger.md). Same file the API proofs write.
 //   meta.mjs trees <port-checkout> '<matrix json>'
 //       prints the matrix with portSha and portTree added to each item; runs git only, never port code
+//   meta.mjs probe --proof <pair-dir> --port <port-source-dir> --out <file>
+//       writes { "<npm package>": "<installed version>" } for every `stack[].package` of web-proof.json, read from the port's
+//       node_modules after its build (build job; reads package.json files only, runs nothing)
+//   meta.mjs stack --proof <pair-dir> --probe <file> --out <file> [--tool id=version ...]
+//       the ledger `stack` array: the proof's own stack entries (version from the probe when there is one), then the tools
 //   meta.mjs write --proof <pair-dir> --out <dir> --kind prove|repro|fresh --judge-sha <sha> [--port-sha <sha>] [--port-tree <hash>] [--pr <n>] [--stack-file <json>]
 //       writes <out>/proof-meta.json next to parity-report.v0.json. The publish workflow treats it as data and recomputes the verdict.
 // Stack versions: <stack-file> is a JSON array [{ id, version }] written by the judge job from the tools it ran (Chrome, node,
@@ -34,14 +39,67 @@ export function buildMeta(proof, f, stack) {
 
 function flags(args) {
   const o = {};
-  for (let i = 0; i < args.length; i += 2) o[args[i].replace(/^--/, '')] = args[i + 1];
+  const tools = [];
+  for (let i = 0; i < args.length; i += 2) {
+    const k = args[i].replace(/^--/, '');
+    if (k === 'tool') tools.push(args[i + 1]);
+    else o[k] = args[i + 1];
+  }
+  if (tools.length) o.tools = tools;
   return o;
+}
+
+const VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}$/;
+
+/** Installed version of each package the proof lists, read from the port's node_modules (package.json files only). */
+export function probeStack(proof, portDir) {
+  const out = {};
+  for (const s of proof.stack ?? []) {
+    if (typeof s.package !== 'string') continue;
+    try {
+      const v = JSON.parse(fs.readFileSync(path.join(portDir, 'node_modules', ...s.package.split('/'), 'package.json'), 'utf8')).version;
+      if (typeof v === 'string' && VERSION_RE.test(v)) out[s.package] = v;
+    } catch {
+      /* not installed: the entry keeps its declared version */
+    }
+  }
+  return out;
+}
+
+/** Ledger `stack`: the proof's entries (probed version when one was read and is well formed) followed by the tools the judge ran. */
+export function stackOf(proof, probed, tools) {
+  const own = (proof.stack ?? []).map((s) => ({
+    id: s.id,
+    version: (typeof s.package === 'string' && VERSION_RE.test(probed?.[s.package] ?? '') ? probed[s.package] : s.version) ?? 'unknown',
+  }));
+  const extra = (tools ?? []).map((t) => {
+    const i = t.indexOf('=');
+    return { id: t.slice(0, i), version: t.slice(i + 1) };
+  });
+  return [...own, ...extra].filter((s) => s.id && s.version);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === 'trees') {
     console.log(JSON.stringify(trees(rest[0], rest[1])));
+  } else if (cmd === 'probe') {
+    const f = flags(rest);
+    for (const k of ['proof', 'port', 'out']) if (!f[k]) throw new Error(`--${k} is required`);
+    const proof = JSON.parse(fs.readFileSync(path.join(f.proof, 'web-proof.json'), 'utf8'));
+    fs.mkdirSync(path.dirname(f.out), { recursive: true });
+    fs.writeFileSync(f.out, `${JSON.stringify(probeStack(proof, f.port))}\n`);
+  } else if (cmd === 'stack') {
+    const f = flags(rest);
+    for (const k of ['proof', 'out']) if (!f[k]) throw new Error(`--${k} is required`);
+    const proof = JSON.parse(fs.readFileSync(path.join(f.proof, 'web-proof.json'), 'utf8'));
+    let probed = {};
+    try {
+      probed = JSON.parse(fs.readFileSync(f.probe, 'utf8'));
+    } catch {
+      /* no probe: declared versions */
+    }
+    fs.writeFileSync(f.out, `${JSON.stringify(stackOf(proof, probed && typeof probed === 'object' ? probed : {}, f.tools))}\n`);
   } else if (cmd === 'write') {
     const f = flags(rest);
     for (const k of ['proof', 'out', 'kind', 'judge-sha']) if (!f[k]) throw new Error(`--${k} is required`);
@@ -51,7 +109,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     fs.writeFileSync(path.join(f.out, 'proof-meta.json'), `${JSON.stringify(buildMeta(proof, f, stack), null, 2)}\n`);
     console.log(`wrote ${path.join(f.out, 'proof-meta.json')}`);
   } else {
-    console.error('usage: meta.mjs trees <port-checkout> <matrix-json> | write --proof <dir> --out <dir> --kind <k> --judge-sha <sha> ...');
+    console.error('usage: meta.mjs trees <port-checkout> <matrix-json> | probe | stack | write --proof <dir> --out <dir> --kind <k> --judge-sha <sha> ...');
     process.exit(1);
   }
 }

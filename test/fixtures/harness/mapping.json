@@ -1,0 +1,12 @@
+{
+  "schema": "rewrite-anything/mapping@0",
+  "rows": [
+    {
+      "unit": "articles-read",
+      "source": "old/routes/articles.js",
+      "target": "new/src/routes/articles.ts",
+      "rules": ["express-to-fastify/routing.01"]
+    }
+  ],
+  "local_rules": []
+}

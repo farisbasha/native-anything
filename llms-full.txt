@@ -1,6 +1,6 @@
 # rewrite-anything
 
-> Pre-release. Rewrite any app or backend with any AI agent, then prove it still works the same. Today: app mode, an agent skill pack + CLI (`rwa`, alias `rewrite-anything`, `nativeany`) that ports a React Native / Expo app to SwiftUI one screen at a time. Each screen is checked against the original on the iOS simulator: pixel "ink" match, solid diff clusters, and element frames from the accessibility tree. Requires macOS, Xcode, an iOS simulator and Maestro.
+> Pre-release. Rewrite any app or backend with any AI agent, then prove it still works the same. Today: app mode, an agent skill pack + CLI (`rwa`, alias `rewrite-anything`) that ports a React Native / Expo app to SwiftUI one screen at a time. Each screen is checked against the original on the iOS simulator: pixel "ink" match, solid diff clusters, and element frames from the accessibility tree. Requires macOS, Xcode, an iOS simulator and Maestro.
 
 ## Docs
 
@@ -146,18 +146,13 @@ The first person to do so turns this pack into a verified one: see `proof/README
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
 
-## Guardrails
+## How to work
 
-Same as the Vue pack: do not edit the Angular app, copy its global styles and assets unchanged, pin the data (a mock API),
-report failing states honestly, never widen tolerances.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Angular app beyond the one recorded API-host line, a tolerance or an ignore rule to get a pass (K2, K4).
 
-Angular specifics:
-
-- **A hard-coded API host** is common (`apiInterceptor` in the sample prefixes every URL). Reaching a mock needs a build-time
-  substitution; say which file you changed and keep the change to that one line.
-- **Zone.js and change detection are not part of the page.** The captured DOM after the first settle is what counts.
-- **Component styles are emulated encapsulation.** Rules apply only to the component's own template; keep that with CSS modules.
-- **SSR** (`@angular/ssr`) is out of scope: capture the client build.
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -169,6 +164,20 @@ Angular specifics:
 5. Port route by route with `mappings/`. Port services to hooks or plain modules, then components.
 6. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
 7. Seed defects once and confirm each check fails them. Write down what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `angular-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (10) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/components-and-templates.md](mappings/components-and-templates.md) | port, fix | all | `components.*` (23) |
+| [mappings/routing-and-forms.md](mappings/routing-and-forms.md) | port, fix | navigation, routing, forms | `routing.*` (19) |
+| [mappings/state-and-rxjs.md](mappings/state-and-rxjs.md) | port, fix | state, data | `state.*` (17) |
+| [mappings/styles-and-animations.md](mappings/styles-and-animations.md) | scaffold, port, fix | all | `styles.*` (10) |
 
 ## What the check cannot see
 
@@ -183,7 +192,7 @@ Pitfalls and rules with their evidence are in `mappings/`.
 
 # rewrite-anything pack: React Native to Jetpack Compose, one verified screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
 `rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
 and never edit thresholds, masks or flats to make a screen pass.
 
@@ -214,7 +223,7 @@ the Android SDK for the builds (they can run on another machine: see step 2). Ru
 
 ## Method
 
-1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`:
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`:
    routes, deep-link scheme, native modules, suggested port order. `--init` writes a starter
    config; set `"platform": "android"`, the Android package names and the APK paths.
 2. **Build the original once.** A Release APK, bundle embedded, no Metro, no dev client:
@@ -223,7 +232,7 @@ the Android SDK for the builds (they can run on another machine: see step 2). Ru
    on a Linux box if your laptop is small, and copy the APK back. Never `expo run:android`.
 3. **Scaffold the Compose app** next to the RN app: a one-module Gradle project, the theme
    tokens first (same names and hex values as the RN constants), then the route hook from
-   `snippets/NativeAnyRoute.kt` so `--es NativeAnyRoute <route>` opens any screen, and `snippets/build.sh`.
+   `snippets/RwaRoute.kt` so `--es RwaRoute <route>` opens any screen, and `snippets/build.sh`.
    Copy the three layout helpers before the first screen: `snippets/RNLayout.kt` (`RNView`: Yoga's float layout and
    pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
    `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:
@@ -284,7 +293,7 @@ More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checkl
 
 # rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything; `nativeany` also works) checks them. A screen is done only when
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
 `rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
 and never edit thresholds, masks or flats to make a screen pass.
 
@@ -310,16 +319,16 @@ Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
 
 ## Method
 
-1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.nativeany/inventory.md`:
+1. **Inventory.** `npx rewrite-anything inventory <rn-app> --init`. Read `.rewrite-anything/inventory.md`:
    routes, deep-link scheme, native modules with SwiftUI equivalents, suggested port order.
-   `--init` writes a starter `nativeany.config.json`; fill in the TODOs (built `.app` path,
+   `--init` writes a starter `rewrite-anything.config.json`; fill in the TODOs (built `.app` path,
    fixture ids, screen names).
 2. **Build the original once.** Release build for the simulator (bundle embedded, no Metro):
    `npx expo prebuild -p ios`, `pod install`, then `rwa capture --build` (retries the
    known Expo module-scan timeout once). Never `expo run:ios` (opens Simulator.app + Metro).
 3. **Scaffold the SwiftUI app** next to the RN app: `Sources/`, `Info.plist`, `build.sh` from
    `snippets/` (swiftc fast path, a few seconds per build), `Router` from
-   `snippets/NativeAnyRoute.swift` so `-NativeAnyRoute <route>` opens any screen, and
+   `snippets/RwaRoute.swift` so `-RwaRoute <route>` opens any screen, and
    `RNLayout.swift`. Port the theme tokens first (colours, spacing, radii, type scale) with the
    same names as the RN constants.
 4. **Capture references.** `rwa capture` deep-links every route in the original app and
@@ -376,52 +385,49 @@ More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checkl
 
 You port a running Express service to Fastify. The original keeps running as the reference; `rwa parity api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission
-matrix. An endpoint is done when the same request returns the same response from both services, the rows each
-side stored are the same, and the access matrix shows no new open door. Never edit the original, a tolerance or a
-waiver to get a pass.
+matrix. An endpoint group is done when the same requests return the same responses from both services, the rows each
+side stored are the same, and the access matrix shows no new open door.
 
 Status: experimental until a hosted CI run of the proof is committed (see `proof/README.md`). The proof here was
 measured on one pair (the RealWorld backend, 19 endpoints, Postgres through Sequelize). It does not cover
 streaming, uploads, websockets, background jobs or performance.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it.
-- **Keep the data layer first.** If the original uses an ORM or a query layer that works outside Express (Sequelize,
-  Prisma, Knex, TypeORM), keep it and port only the HTTP layer. The database rows then match by construction and the
-  check can spend its effort on the HTTP behaviour. Change the data layer in a second, separate port.
-- **Reproduce before you improve.** Fastify validates, parses and rejects more strictly than Express. Every place the
-  original is lax (accepts any content type, answers 500 with the error message, returns its own 404 page) is
-  behaviour clients may depend on. Reproduce it, list it in `MAPPING.md`, and fix it in a later change that the report
-  will show as an intended difference.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted without discussion: a request whose
-  variable could not be captured on either side because the original itself fails earlier in the flow
-  (`mappings/behaviour-to-keep.md`, last row). Never waive a difference between the two sides.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
 
-## Method
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 1. **Inventory.** List the routes (`app.use`, routers, `app.get/post/...`), the middleware order, the models and the
-   places that read `req.body`, `req.query`, `req.params`, `req.headers`. Note the global behaviour: CORS, body size
-   limit, JSON strictness, case sensitivity, trailing slashes, the 404 page, the error handler.
-2. **Run the original once.** Build it from its pinned commit in a container with its own database, call it with the
-   corpus, and read the exchanges (`exchanges/old.jsonl` of a run). Do this before you write a line of the port.
-3. **Scaffold the Fastify service.** Same port, same environment variables, same database config. Register routes with
-   the same paths and methods. Set `caseSensitive: false`, `ignoreTrailingSlash: true`, a body limit equal to the
-   original's, and the same query parser (`mappings/concepts.md`).
+   places that read `req.body`, `req.query`, `req.params`, `req.headers`. Note the global behaviour (`pre-port.04`).
+2. **Run the original once** from its pinned commit in a container with its own database, call it with the corpus,
+   and read `exchanges/old.jsonl` of the run before you write a line of the port.
+3. **Scaffold the Fastify service** with the same port, environment variables and database config, and the server
+   options of `routing.*` (case, trailing slash, body limit, query parser).
 4. **Port the global behaviour next**, before any endpoint: content-type parsers, error handler, not-found handler,
    CORS. These cause most of the differences a first run shows.
-5. **Port one endpoint.** Move the controller, replacing `(req, res, next)` with `(request, reply)` and `res.json(x)`
-   with `return x` (or `reply.code(n); return x`). Keep the statement order: it decides which error message a
-   malformed request produces.
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. Each finding names the request, what differs
-   and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
-   proof.
+5. **Port one endpoint group** with `handlers.*`, keeping the statement order (`per-unit.02`).
+6. **Compare.** `npx rewrite-anything parity api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
+   loop and the full run for the proof. Fix one cause per run.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `express-to-fastify/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (6) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, query, handlers, errors, auth | `routing.*`, `handlers.*` (15) |
 
 ## Where to run it
 
-Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
 deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
 
 ---
@@ -433,27 +439,19 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 You port a running Express service to Hono. The original keeps running as the reference; `rwa parity api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission
 matrix. An endpoint is done when the same request returns the same response from both services, the rows each
-side stored are the same, and the access matrix shows no new open door. Never edit the original, a tolerance or a
-waiver to get a pass.
+side stored are the same, and the access matrix shows no new open door.
 
 Status: experimental until a maintainer runs the hosted proof on this branch and commits the run (see `proof/README.md`). The proof here was
 measured on one pair (the RealWorld backend, 19 endpoints, Postgres through Sequelize). It does not cover
 streaming, uploads, websockets, background jobs or performance.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it.
-- **Keep the data layer first.** If the original uses an ORM or a query layer that works outside Express (Sequelize,
-  Prisma, Knex, TypeORM), keep it and port only the HTTP layer. The database rows then match by construction and the
-  check can spend its effort on the HTTP behaviour. Change the data layer in a second, separate port.
-- **Reproduce before you improve.** Hono is built on the Fetch API (`Request`/`Response`), has no body-parser stage and is case-sensitive. Every place the
-  original is lax (accepts any content type, answers 500 with the error message, returns its own 404 page) is
-  behaviour clients may depend on. Reproduce it, list it in `MAPPING.md`, and fix it in a later change that the report
-  will show as an intended difference.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted without discussion: a request whose
-  variable could not be captured on either side because the original itself fails earlier in the flow
-  (`mappings/behaviour-to-keep.md`, last row). Never waive a difference between the two sides.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -476,6 +474,18 @@ streaming, uploads, websockets, background jobs or performance.
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
 
+## Rules in this pack
+
+Ids are short; the full id is `express-to-hono/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (7) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, query, handlers, errors, auth | `routing.*`, `handlers.*` (20) |
+
 ## Where to run it
 
 Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
@@ -490,24 +500,18 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa parity api` replays one
 request corpus against both and compares status, headers, body, database rows and the permission matrix. An endpoint
 is done when the same request returns the same response from both services, the rows each side stored are the same, and
-the access matrix shows no new open door. Never edit the original, a tolerance or a waiver to get a pass.
+the access matrix shows no new open door.
 
 The proof here was measured on one pair (the RealWorld backend: 19 endpoints, SQLite through SQLAlchemy). It does not
 cover streaming, uploads, websockets, background jobs, load, or the OpenAPI document FastAPI generates.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it.
-- **Keep the schema.** Same table and column names, same types, same constraints, so the logical DB mapping reads the
-  same on both sides. Port the HTTP layer first; change the data layer in a second port.
-- **Reproduce before you improve.** Flask applications rarely handle errors fully. Werkzeug HTML pages for 404, 405 and
-  500, marshmallow or webargs failures as bare 422 pages, flask-jwt-extended `{"msg": ...}` bodies, an unhandled
-  exception for a missing row: clients may depend on each. Reproduce it, list it in `MAPPING.md`, and change it later as
-  an intended difference. FastAPI's own defaults (JSON `{"detail": ...}`, 422 for body problems, redirect on trailing
-  slash) are all different from the original.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted: a request whose variable could not be
-  captured on either side because the original fails earlier in the flow. Never waive a difference between the sides.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -530,6 +534,18 @@ cover streaming, uploads, websockets, background jobs, load, or the OpenAPI docu
    status, not the stack trace.
 7. **Report.** Keep the report, board and exchanges with the port. Say what the corpus does not reach.
 
+## Rules in this pack
+
+Ids are short; the full id is `flask-to-fastapi/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (20) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, requests, validation, auth, data | `routing.*`, `requests.*`, `auth.*`, `data.*` (22) |
+
 ## Where to run it
 
 In containers on a CI runner or a throw-away host, never against production: the corpus writes and deletes.
@@ -546,16 +562,13 @@ endpoints you run `rwa parity api`: the same requests go to both services and th
 the database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report
 shows no counted finding for it, or every remaining difference is a waiver with a written reason.
 
-## Guardrails
+## How to work
 
-- Do not change the original. It is the reference. The only exception is a documented fixture patch that adds
-  a side effect to a sample that had none (see `examples/README.md`).
-- Port behaviour, then style. Copy quirks first (message wording, status codes, ordering, no transaction);
-  improve after the report is green and say so in `MAPPING.md`.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every decision (D1, D2 ...).
-- Same database schema first. It makes the database diff exact and lets the new service adopt the old data.
-- Never point the replay at production. It sends writes and, with the access matrix, requests that delete.
-- A passing report only covers what the corpus reaches. Write what it does not cover (jobs, uploads, streaming).
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4). The one documented exception is the fixture patch in `examples/README.md` that adds a side effect to a sample that had none.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -590,6 +603,23 @@ shows no counted finding for it, or every remaining difference is a waiver with 
 
 See `checklists/` for the tickable lists and `mappings/README.md` for the rules and their evidence.
 
+## Rules in this pack
+
+Ids are short; the full id is `laravel-to-express/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (8) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (12) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (7) |
+| [mappings/eloquent-to-knex.md](mappings/eloquent-to-knex.md) | port, fix | data | `data.*` (12) |
+| [mappings/errors-and-resources.md](mappings/errors-and-resources.md) | port, fix | global, errors, resources | `errors.*` (11) |
+| [mappings/migrations.md](mappings/migrations.md) | scaffold, port, fix | data, schema | `schema.*` (6) |
+| [mappings/routing-and-middleware.md](mappings/routing-and-middleware.md) | port, fix | global, routing | `routing.*` (10) |
+| [mappings/side-effects.md](mappings/side-effects.md) | port, fix | effects, mail, jobs | `effects.*` (7) |
+| [mappings/validation.md](mappings/validation.md) | port, fix | validation, forms | `validation.*` (10) |
+
 ---
 
 ## Pack skill: rewrite-anything-nextjs-api-to-express
@@ -604,20 +634,15 @@ Status: experimental. Proven on one sample app (see `proof/README.md`). Not prov
 React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
 
 Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
-Never run the parity loop against production: it sends writes.
+Run the proof loop against a throw-away database, not production: it sends writes.
 
-## Guardrails
+## How to work
 
-- **Do not change the Next.js app.** It is the reference. Read it; run it unchanged.
-- **Keep the database schema.** Reuse the original ORM schema (Prisma, Drizzle) and the same tables. A migration
-  of the data model is a second project; do it after parity.
-- **Preserve behaviour first, fix it later.** A handler that looks wrong (no auth check, a validation that
-  demands a field the client never sends) is reported to the owner and kept as is, with a comment `sic`. Add an
-  opt-in switch for the fix, never a silent change. `parity` calls a changed status or body a finding.
-- **The same secrets and cookie format.** If sessions are Auth.js JWTs, read and write the same cookie with the
-  same secret, so a user logged in on the old app is logged in on the new one (`mappings/auth-sessions.md`).
-- **Honest results.** A waiver needs a written reason (for example "page route of the frontend, not the API").
-  Never waive a difference in a status code, a body or a database column to get a pass.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -643,6 +668,21 @@ Never run the parity loop against production: it sends writes.
    them; list the ones it cannot catch.
 9. **Report.** Keep `parity-report.v0.json`, `findings.json` and the list of waivers with the port.
 
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-api-to-express/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/auth-sessions.md](mappings/auth-sessions.md) | port, fix | auth | `auth.*` (13) |
+| [mappings/data-and-prisma.md](mappings/data-and-prisma.md) | port, fix | data | `data.*` (8) |
+| [mappings/old-behaviour-kept.md](mappings/old-behaviour-kept.md) | port, fix | all | `keep.*` (9) |
+| [mappings/routing-and-handlers.md](mappings/routing-and-handlers.md) | port, fix | global, routing, handlers | `routing.*` (12) |
+| [mappings/runtime-and-env.md](mappings/runtime-and-env.md) | scaffold, port, fix | all | `runtime.*` (7) |
+
 ## What the check can and cannot see
 
 - It sees status, content type, `location`/`allow`, JSON bodies, end-state database rows through your SQL,
@@ -665,20 +705,15 @@ Status: experimental. Proven on one sample app (see `proof/README.md`). Not prov
 React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
 
 Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
-Never run the parity loop against production: it sends writes.
+Run the proof loop against a throw-away database, not production: it sends writes.
 
-## Guardrails
+## How to work
 
-- **Do not change the Next.js app.** It is the reference. Read it; run it unchanged.
-- **Keep the database schema.** Reuse the original ORM schema (Prisma, Drizzle) and the same tables. A migration
-  of the data model is a second project; do it after parity.
-- **Preserve behaviour first, fix it later.** A handler that looks wrong (no auth check, a validation that
-  demands a field the client never sends) is reported to the owner and kept as is, with a comment `sic`. Add an
-  opt-in switch for the fix, never a silent change. `parity` calls a changed status or body a finding.
-- **The same secrets and cookie format.** If sessions are Auth.js JWTs, read and write the same cookie with the
-  same secret, so a user logged in on the old app is logged in on the new one (`mappings/auth-sessions.md`).
-- **Honest results.** A waiver needs a written reason (for example "page route of the frontend, not the API").
-  Never waive a difference in a status code, a body or a database column to get a pass.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -704,6 +739,21 @@ Never run the parity loop against production: it sends writes.
    them; list the ones it cannot catch.
 9. **Report.** Keep `parity-report.v0.json`, `findings.json` and the list of waivers with the port.
 
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-api-to-hono/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/auth-sessions.md](mappings/auth-sessions.md) | port, fix | auth | `auth.*` (13) |
+| [mappings/data-and-prisma.md](mappings/data-and-prisma.md) | port, fix | data | `data.*` (8) |
+| [mappings/old-behaviour-kept.md](mappings/old-behaviour-kept.md) | port, fix | all | `keep.*` (9) |
+| [mappings/routing-and-handlers.md](mappings/routing-and-handlers.md) | port, fix | global, routing, handlers | `routing.*` (11) |
+| [mappings/runtime-and-env.md](mappings/runtime-and-env.md) | scaffold, port, fix | all | `runtime.*` (7) |
+
 ## What the check can and cannot see
 
 - It sees status, content type, `location`/`allow`, JSON bodies, end-state database rows through your SQL,
@@ -721,7 +771,7 @@ Never run the parity loop against production: it sends writes.
 You port pages. The `rwa` CLI checks them. A Next.js page and an Expo screen never match pixel for pixel (different
 text engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a user sees:
 which texts and controls exist, in what order, where, how big, and in which colours. A state is done only when
-`rwa web compare` prints **PASS** for it. Never edit tolerances to make a state pass.
+`rwa web compare` prints **PASS** for it.
 
 Status: experimental. Measured on one sample (a RealWorld blog, 12 states) with headless Chrome against an Expo app in
 Expo Go on one Android phone. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, SSR and
@@ -740,17 +790,14 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
 2. **Sessions.** A NextAuth cookie is an httpOnly header a phone does not manage for you (`mappings/forms-and-auth.md`).
 3. **Styling.** A Tailwind or global stylesheet does not exist in React Native. Check what the original really draws
    before you copy any CSS (`mappings/styling.md`).
-4. **Routing.** App Router folders map to Expo Router files; the locale segment is dropped (`mappings/routing.md`).
 
-## Guardrails
+## How to work
 
-- **Do not change the Next.js app.** It is the reference. Read it; never edit it.
-- **Same data on both sides.** Reset and seed both databases from the same rows before every capture. Never compare
-  a seeded page with an empty one. Freeze the clock (the web driver does; `examples/nextjs-realworld-expo/src/determinism.ts` does it in the port).
-- **Honest results.** If a state cannot pass, leave it failing and write down why. Do not hide an element, shrink a
-  viewport or add an ignore rule to get a pass. An ignore rule is only for system UI and needs a reason in your report.
-- **Keep a mapping file** (`MAPPING.md` next to the port): web file to native file, what you dropped and why, and every
-  rule you learnt, with the compare run that showed it. Mark each row proven or docs-only.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -765,10 +812,22 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
    contexts first: auth, locale.
 5. **Port one state at a time** with the mappings. Give every control the accessible name the web page has.
 6. **Capture the port** on the phone with the same flow, against the API with the same seed (`examples/nextjs-realworld-expo/gate`).
-7. **Compare**: `npx rewrite-anything web compare web-ref native-out`. Fix one cause per iteration, rerun, repeat. Stop
-   after about 15 iterations on one state and report what is left.
+7. **Compare**: `npx rewrite-anything web compare web-ref native-out`. Fix one cause per iteration; stop after about 15 on one state and report what is left.
 8. **Noise floor** before you claim a pass: capture each side twice and pass `--noise web-ref,web-ref2 --noise native-out,native-out2`.
-9. **Write down what the check does not cover** (below) and test those another way.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/data-and-rendering.md](mappings/data-and-rendering.md) | port, fix | data, lists | `data.*` (11) |
+| [mappings/forms-and-auth.md](mappings/forms-and-auth.md) | port, fix | forms, auth | `forms.*` (13) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (13) |
+| [mappings/styling.md](mappings/styling.md) | scaffold, port, fix | all | `styles.*` (9) |
 
 ## What the check can and cannot see
 
@@ -792,8 +851,7 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
 You port pages. The `rwa` CLI checks them. Web and native never match pixel for pixel (different text
 engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a
 user sees: which texts and controls exist, in what order, where, how big, and in which colours.
-A state is done only when `rwa web compare` prints **PASS** for it. Never edit tolerances to make a
-state pass.
+A state is done only when `rwa web compare` prints **PASS** for it.
 
 Status: experimental. Measured on two samples (a five-state single-page app and a five-route router app) with
 headless Chrome against an Expo app on one Android phone. On the router sample every state first failed on `role`:
@@ -805,16 +863,13 @@ viewport, dark mode, animations, behaviour. Say so in your report.
 Requirements: Node 20+, Chrome or Chromium, an Android phone or emulator with `adb`, and Expo Go (or a
 build of your port). Run `npx rewrite-anything doctor` first.
 
-## Guardrails
+## How to work
 
-- **Do not change the web app.** It is the reference. Read it; never edit it.
-- **Same data on both sides.** Use the deterministic mode of the web driver and the same seed, clock
-  and storage state in the port (`mappings/determinism.md`). Never compare a seeded page with an empty one.
-- **Honest results.** If a state cannot pass, leave it failing and write down why. Do not hide an
-  element, shrink a viewport or add an ignore rule to get a pass. An ignore rule is only for system UI
-  (a dev banner) and needs a reason in your report.
-- **Keep a mapping file** (`MAPPING.md` next to the port): web file to native file, and every rule you
-  had to learn, with the compare run that showed it.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the web app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -840,6 +895,21 @@ build of your port). Run `npx rewrite-anything doctor` first.
 8. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
    test those another way.
 
+## Rules in this pack
+
+Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (5) |
+| [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
+| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (5) |
+| [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (9) |
+
 ## What the check can and cannot see
 
 - It reads text, controls (name, role), reading order, frames, and text and background colours
@@ -851,8 +921,6 @@ build of your port). Run `npx rewrite-anything doctor` first.
 - React Native `Modal` is a separate window: `uiautomator` shows only the dialog. Draw dialogs you want compared as an overlay.
 - Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
 
-Pitfalls and rules with their evidence are in `mappings/`.
-
 ---
 
 ## Pack skill: rewrite-anything-spring-to-nestjs
@@ -862,30 +930,19 @@ Pitfalls and rules with their evidence are in `mappings/`.
 You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa parity api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
 An endpoint is done when the same request returns the same response from both services, the rows each side stored
-are the same, and the access matrix shows no new open door. Never edit the original, a tolerance or a waiver to get
-a pass.
+are the same, and the access matrix shows no new open door.
 
 Status: experimental until a hosted CI run of the proof is committed (see `proof/README.md`). The proof here was
 measured on one pair: the RealWorld backend (the REST part, 19 endpoints, SQLite through MyBatis). It does not cover
 GraphQL, streaming, uploads, websockets, scheduled jobs or performance.
 
-## Guardrails
+## How to work
 
-- **Do not change the original service.** Read it, run it, never edit it. Its configuration may be set from outside
-  (environment variables such as `SPRING_DATASOURCE_URL`), not in its sources.
-- **Keep the schema.** Run the same DDL (the Flyway migration) in the port and write the same rows. The database then
-  matches by construction and the check spends its effort on the HTTP behaviour. Change the schema in a second,
-  separate port.
-- **Reproduce before you improve.** Spring Security answers before Spring MVC does, Jackson and Bean Validation have
-  their own rules, and Spring Boot renders its own error page. Every place the original is odd (a 500 for a missing
-  list, plaintext passwords, an error JSON for a 404) is behaviour a client may depend on. Reproduce it, write it in
-  `MAPPING.md`, and change it in a later change that the report shows as an intended difference.
-- **A waiver needs a reason a reader can verify.** One waiver is accepted without discussion: a request whose
-  variable could not be captured on either side because the original itself fails earlier in the flow
-  (`mappings/behaviour-to-keep.md`, last row). Never waive a difference between the two sides.
-- **GraphQL is its own proof.** If the service also serves GraphQL (the RealWorld sample does, through DGS), say that
-  it is outside the boundary of this run, and port it separately with its own corpus.
-- Keep a `MAPPING.md` next to the new service: every original class, the new file, every rule used.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -912,6 +969,18 @@ GraphQL, streaming, uploads, websockets, scheduled jobs or performance.
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.
 
+## Rules in this pack
+
+Ids are short; the full id is `spring-to-nestjs/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (18) |
+| [mappings/concepts.md](mappings/concepts.md) | port, fix | global, routing, auth, requests, validation, errors, data | `routing.*`, `requests.*`, `data.*` (26) |
+
 ## Where to run it
 
 Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
@@ -933,25 +1002,21 @@ so two checks are possible:
   order, positions, sizes, colours. It survives small layout differences a different text engine would cause.
 
 Try replica first. Fall back to structure for a state only when pixels cannot match for a reason you can name, and say so.
-A state is done when the check you promised prints **PASS**. Never edit tolerances to make a state pass.
+A state is done when the check you promised prints **PASS**.
 
 Status: experimental. Measured on one sample (the Conduit app, 11 routes and states) at two viewports. Not measured: other
 Vue apps, Nuxt server rendering, scrolling beyond the first viewport, hover and focus, animations, behaviour after the first
 load, other browsers. Say so in your report.
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), pnpm or npm for the two builds. Run `npx rewrite-anything doctor` first.
-Run Chrome on a CI runner or a spare machine if your own is busy.
 
-## Guardrails
+## How to work
 
-- **Do not change the Vue app.** It is the reference. Read it; never edit it. Build-time environment variables (an API host)
-  are allowed, source edits are not.
-- **Same data on both sides.** Point both builds at one deterministic data source (a mock API, fixtures, seeded storage). The
-  web driver freezes the clock and seeds `Math.random`; do not add your own randomness.
-- **Copy the stylesheet and `public/` unchanged.** CSS is not where parity is lost.
-- **Honest results.** A state that fails stays failing with the reason written down. Do not hide an element, shrink a viewport
-  or add an ignore rule to get a pass. An ignore rule is only for third-party widgets and needs a reason in your report.
-- **Keep a `MAPPING.md`** next to the port: Vue file to React file, and each rule you had to learn, with the run that showed it.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Vue app's sources, a tolerance or an ignore rule to get a pass (K2, K4). Build-time environment variables (an API host) are allowed.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -975,6 +1040,21 @@ Run Chrome on a CI runner or a spare machine if your own is busy.
 9. **Write down what the check does not cover** (behaviour, scroll, hover, animation, other browsers) and test it another way:
    the app's own tests ported, or a scripted click-through.
 
+## Rules in this pack
+
+Ids are short; the full id is `vue-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/components-and-templates.md](mappings/components-and-templates.md) | port, fix | all | `components.*`, `templates.*`, `slots.*`, `plugins.*` (30) |
+| [mappings/reactivity.md](mappings/reactivity.md) | port, fix | state, data | `reactivity.*` (15) |
+| [mappings/state-and-routing.md](mappings/state-and-routing.md) | port, fix | state, navigation, routing | `state.*`, `routing.*` (21) |
+| [mappings/styles-and-transitions.md](mappings/styles-and-transitions.md) | scaffold, port, fix | all | `styles.*` (14) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
+
 ## What the two checks can and cannot see
 
 - Replica sees everything that is painted in the first viewport, including a one-space gap and a 4 px shift. It is blind to
@@ -985,8 +1065,6 @@ Run Chrome on a CI runner or a spare machine if your own is busy.
 - Neither runs your event handlers. Favourite, follow, comment and editor behaviour need their own tests.
 - Accessible names are part of the tree. A wrapper in the Vue app can give every link a name by accident; see
   `mappings/what-the-check-sees.md`.
-
-Pitfalls and rules with their evidence are in `mappings/`.
 
 ---
 

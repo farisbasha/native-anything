@@ -15,25 +15,21 @@ so two checks are possible:
   order, positions, sizes, colours. It survives small layout differences a different text engine would cause.
 
 Try replica first. Fall back to structure for a state only when pixels cannot match for a reason you can name, and say so.
-A state is done when the check you promised prints **PASS**. Never edit tolerances to make a state pass.
+A state is done when the check you promised prints **PASS**.
 
 Status: experimental. Measured on one sample (the Conduit app, 11 routes and states) at two viewports. Not measured: other
 Vue apps, Nuxt server rendering, scrolling beyond the first viewport, hover and focus, animations, behaviour after the first
 load, other browsers. Say so in your report.
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), pnpm or npm for the two builds. Run `npx rewrite-anything doctor` first.
-Run Chrome on a CI runner or a spare machine if your own is busy.
 
-## Guardrails
+## How to work
 
-- **Do not change the Vue app.** It is the reference. Read it; never edit it. Build-time environment variables (an API host)
-  are allowed, source edits are not.
-- **Same data on both sides.** Point both builds at one deterministic data source (a mock API, fixtures, seeded storage). The
-  web driver freezes the clock and seeds `Math.random`; do not add your own randomness.
-- **Copy the stylesheet and `public/` unchanged.** CSS is not where parity is lost.
-- **Honest results.** A state that fails stays failing with the reason written down. Do not hide an element, shrink a viewport
-  or add an ignore rule to get a pass. An ignore rule is only for third-party widgets and needs a reason in your report.
-- **Keep a `MAPPING.md`** next to the port: Vue file to React file, and each rule you had to learn, with the run that showed it.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Vue app's sources, a tolerance or an ignore rule to get a pass (K2, K4). Build-time environment variables (an API host) are allowed.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -57,6 +53,21 @@ Run Chrome on a CI runner or a spare machine if your own is busy.
 9. **Write down what the check does not cover** (behaviour, scroll, hover, animation, other browsers) and test it another way:
    the app's own tests ported, or a scripted click-through.
 
+## Rules in this pack
+
+Ids are short; the full id is `vue-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/components-and-templates.md](mappings/components-and-templates.md) | port, fix | all | `components.*`, `templates.*`, `slots.*`, `plugins.*` (30) |
+| [mappings/reactivity.md](mappings/reactivity.md) | port, fix | state, data | `reactivity.*` (15) |
+| [mappings/state-and-routing.md](mappings/state-and-routing.md) | port, fix | state, navigation, routing | `state.*`, `routing.*` (21) |
+| [mappings/styles-and-transitions.md](mappings/styles-and-transitions.md) | scaffold, port, fix | all | `styles.*` (14) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
+
 ## What the two checks can and cannot see
 
 - Replica sees everything that is painted in the first viewport, including a one-space gap and a 4 px shift. It is blind to
@@ -67,5 +78,3 @@ Run Chrome on a CI runner or a spare machine if your own is busy.
 - Neither runs your event handlers. Favourite, follow, comment and editor behaviour need their own tests.
 - Accessible names are part of the tree. A wrapper in the Vue app can give every link a name by accident; see
   `mappings/what-the-check-sees.md`.
-
-Pitfalls and rules with their evidence are in `mappings/`.

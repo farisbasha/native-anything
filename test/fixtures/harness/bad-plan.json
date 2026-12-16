@@ -1,0 +1,15 @@
+{
+  "schema": "rewrite-anything/plan@0",
+  "mode": "api",
+  "port": { "dir": "new" },
+  "units": [
+    {
+      "id": "articles-read",
+      "kind": "endpoint-group",
+      "covers": ["GET /api/articles", "GET /api/articles/:slug"],
+      "depends_on": ["auth"],
+      "proof": { "items": ["articles/*"] },
+      "port_paths": ["src/routes/articles.ts"]
+    }
+  ]
+}

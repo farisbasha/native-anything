@@ -60,7 +60,7 @@ jobs:
           cd "$RUNNER_TEMP"
           npx --yes create-expo-app@latest probe --template default --no-install --yes
           cd probe && (npm install --no-audit --no-fund || { echo "::warning::npm install of the newest Expo template failed upstream (see log); retrying once"; sleep 60; npm install --no-audit --no-fund; })
-          node -e 'const f="app.json",j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.nativeanything.versionci.probe"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+          node -e 'const f="app.json",j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.rewriteanything.versionci.probe"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
           npx expo prebuild -p ios --no-install
           (cd ios && pod install)
           W=$(ls -d ios/*.xcworkspace | head -1); S=$(basename "$W" .xcworkspace)

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { type NativeAnyConfig, screenByName } from '../../core/config.js';
+import { type RwaConfig, screenByName } from '../../core/config.js';
 import { c, info, step } from '../../core/util/log.js';
 import { captureScreen } from './drivers/ios/capture.js';
 import { hierarchy } from './drivers/ios/maestro.js';
@@ -33,7 +33,7 @@ export function formatNoise(n: NoiseFloorResult): string {
 
 /** `rwa parity --noise-floor`: capture the original N times per screen (or read recorded captures) and derive thresholds. */
 export async function noiseFloorCommand(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   names: string[],
   opts: NoiseCommandOptions = {},
 ): Promise<number> {

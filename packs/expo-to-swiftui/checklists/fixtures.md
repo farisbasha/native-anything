@@ -1,12 +1,12 @@
 # Same data in both apps
 
 Screens that show user data (and every dynamic route such as `/item/[id]`) need the same data
-in both apps before capture. Set `seed` in `nativeany.config.json` to a command; `nativeany`
+in both apps before capture. Set `seed` in `rewrite-anything.config.json` to a command; `rwa`
 runs it once per session, after both apps are installed and terminated, with:
 
-- `NATIVEANY_UDID`: the simulator
-- `NATIVEANY_ORIGINAL_DATA`: the original app's data container (`simctl get_app_container … data`)
-- `NATIVEANY_NATIVE_DATA`: the native app's data container
+- `RWA_UDID`: the simulator
+- `RWA_ORIGINAL_DATA`: the original app's data container (`simctl get_app_container … data`)
+- `RWA_NATIVE_DATA`: the native app's data container
 
 Write the original app's storage directly (fast, deterministic, fixed ids) rather than driving
 the UI:

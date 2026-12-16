@@ -25,7 +25,7 @@
 - `rwa ci evidence` and the `PR evidence` workflow: one sticky pull request comment listing the packs a PR changes with their computed status before and after, waivers added or removed, thresholds loosened, committed verdicts that flipped, and the judge self-test table for judge changes. It reads the PR tree as data and never runs it.
 - Scheduled proofs: a weekly `repro` re-proof (one automatic retry, then the pack is demoted and one issue mentions its maintainers) and a monthly `fresh` run on the newest versions (flags the pack `stale`); `unmaintained` after 60 quiet days, `archived` after 180. `rwa pack catalog` shows a version matrix with proof dates, waiver count and per-item pass rate. See docs/proof-freshness.md.
 - Outside contributors can get a hosted API proof: a maintainer adds the label `run-proof` to the pull request and the new "Proof request" workflow runs the hosted proof for every `examples/api-*/` folder it touches (the port from the pull request, the config and rig from the base commit when the folder already exists), then comments the result. It never writes the proof ledger.
-- **Streakly dark config** (`examples/streakly-swiftui/nativeany.dark.config.json`) for the hosted iOS proof in dark mode, and `MAESTRO_DISABLE_UPDATE_CHECK=true` for every Maestro call so its update banner cannot hide a real error.
+- **Streakly dark config** (`examples/streakly-swiftui/rewrite-anything.dark.config.json`, file renamed later) for the hosted iOS proof in dark mode, and `MAESTRO_DISABLE_UPDATE_CHECK=true` for every Maestro call so its update banner cannot hide a real error.
 - Two experimental web-to-web packs. `vue-to-react` is proven on one sample: the RealWorld Conduit app (Vue 3, vue-router, Pinia, 11 states) ported to React and measured at phone and desktop size in the same headless Chrome (see `packs/vue-to-react/proof`). `angular-to-react` has well-evidenced mappings and no proof yet; `packs/angular-to-react/proof/README.md` lists what a contributor needs to verify it.
 - `rwa web compare --pixel` checks a web pair in replica mode: both sides were captured by the same browser, so each state's screenshot is compared pixel by pixel with the same verdict rule as the native replica mode (ink match, largest diff cluster, flat-surface colour), with diff images (`--diff-dir`) and a `rwa.web-pixel-report.v0` file (`--out`). New device profile `desktop-1280` for `rwa web capture`, a per-state `start` path in flow files, and hash-only `goto` (`/#/login` after `/#/`) no longer waits for a load event that never comes.
 
@@ -242,15 +242,15 @@
 
 ## 0.2.0-alpha.1 (pre-release)
 
-Renamed from native-anything to **rewrite-anything** (commands `rewrite-anything`, `rwa`; `nativeany` still works).
+Renamed to **rewrite-anything** (commands `rewrite-anything`, `rwa`; the previous command name still worked).
 
 - Repo restructured: `src/core` (config, scoring, run records, report, schema), `src/modes/app`
   (iOS driver, RN/Expo and SwiftUI profiles, comparators). Behaviour unchanged.
-- `rewrite-anything.config.json` is accepted next to the legacy `nativeany.config.json`.
+- `rewrite-anything.config.json` is accepted next to the config file name used before the rename.
 - Parity report schema v0 (`src/core/schema/parity-report.v0.json`), `rwa report validate <file>`,
   `rwa report convert <board.json>`; the Streakly example ships a v0 report, validated in CI.
 - The agent skill is now the pack `packs/expo-to-swiftui` (pack.yaml, mappings, checklists, snippets).
-- npm: `native-anything` 0.1.1 forwards `nativeany` to this package.
+- npm: the package under its previous name (0.1.1) forwards the previous command to this package.
 
 ## 0.1.0 (unreleased)
 
@@ -261,7 +261,7 @@ First release.
 - `rwa inventory`: scans an Expo Router or React Navigation app: routes (groups, dynamic
   and catch-all segments), deep-link schemes, native modules with SwiftUI / iOS equivalents
   (about 80 packages), per-screen difficulty and a suggested port order. JSON + Markdown.
-  `--init` writes a starter `nativeany.config.json`.
+  `--init` writes a starter config file.
 - `rwa capture`: Release simulator build of the original (`--build`, retries the Expo
   module-scan timeout once), deep link to every route, stable screenshots (rejects black and
   splash frames), status bar fixed at 9:41, element hierarchy, cached per day. The deep-link

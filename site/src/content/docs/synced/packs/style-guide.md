@@ -74,9 +74,8 @@ A mapping says: when the source looks like this, write the target like that, and
 | Status | What it takes |
 | --- | --- |
 | `experimental` | Anyone can submit it. It passes the structural checks. It is not shipped in the npm package. |
-| `verified` | A valid parity report (schema v0, verdict pass), `proof.reproduced_in_ci: true` with the `proof.ci_run` link, evidence for every mapping, no `TODO(pack)` left. |
-| `stable` | Verified, two or more maintainers, and a proof report generated in the last 180 days. |
+| `verified` | The newest proof in the [proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md) passed (run by this project's workflow, attested), evidence for every mapping, no `TODO(pack)` left. |
+| `stable` | Verified, two or more maintainers, three passing proofs in a row (two of them scheduled re-proofs), the newest from the last 180 days. |
 
-`rwa pack check` computes the status the pack can back up today. If `pack.yaml` claims more, the
-pack is counted at the lower status and the check says why (it still exits 0, unless you pass
-`--strict`). Fix the gap or lower the claim.
+`rwa pack check` computes the status from the proof ledger; `pack.yaml` has no status field. A `status` or CI
+field left over in a manifest is ignored and reported (exit 0, unless you pass `--strict`). Delete it.

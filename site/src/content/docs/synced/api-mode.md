@@ -92,11 +92,18 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
   missing or extra effects (high), changed subject or recipient, changed payload or body.
 - **Access matrix**: before each endpoint's first request, the same request is sent anonymously and as each
   configured role. Allowed (2xx/3xx), denied (401/403), rejected (other 4xx), error (5xx) are compared:
-  `door-opened` (NEW allows what OLD denied) is high.
+  `door-opened` (NEW allows what OLD denied) is high. Write methods are safe with `matrix.isolatedWrites`
+  (below): each endpoint and role gets its own reset, and the corpus is replayed up to that request first.
 - **Noise floor**: OLD is run `noiseRuns` more times (default 1). Anything that differs there is not
   attributable to the rewrite and is listed under "Not counted".
 - **Waivers**: a finding is excused only by a listed waiver (area, step glob, category, text). Waivers are
   in the report, and waivers that match nothing are reported as stale.
+
+## Adding an importer, database adapter or sink
+
+Importers, database adapters and sinks are extension points: a `command` corpus source, a `"kind": "adapter"` database
+connection and `sinks.commands` run a program you name in the config, in any language, over a small JSON-lines protocol.
+Built-ins sit in registries. See [contributing/adapters.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/contributing/adapters.md).
 
 ## Config reference (`rewrite-anything.api.json`, or an `api` section in `rewrite-anything.config.json`)
 
@@ -106,6 +113,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
 {
   "title": "Conduit: gin to express",
   "outDir": ".rewrite-anything/api",
+  "headers": { "Accept": "application/json" },     // added to every request that does not set it (any case); "" sends an empty value
   "old": {
     "name": "gin",
     "baseUrl": "http://127.0.0.1:18081",
@@ -120,6 +128,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     { "kind": "bruno", "path": "spec/specs/api/bruno" },
     { "kind": "openapi", "path": "openapi.yml" },
     { "kind": "postman", "path": "collection.json", "environment": "env.json" },
+    { "kind": "command", "command": "node ./importers/har.mjs", "source": "traffic.har" },
     { "kind": "requests", "requests": [
       { "id": "health", "method": "GET", "path": "/health", "expectStatus": 200 },
       { "method": "POST", "path": "/api/users", "json": { "user": { "email": "{{uid}}@x.com" } },
@@ -161,14 +170,15 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     },
     "checks": { "orphan_tags": { "description": "tags on no live article" } }
   },
-  "sinks": { "smtp": {}, "http": {}, "settleMs": 50 },
+  "sinks": { "smtp": {}, "http": {}, "commands": [{ "id": "outbox", "command": "node ./sinks/outbox.mjs" }], "settleMs": 50 },
   "roles": [
     { "name": "bob",
       "setup": [{ "method": "POST", "path": "/api/users", "json": { "user": { "username": "bob{{uid}}", "email": "bob{{uid}}@x.com", "password": "pw" } },
                   "captures": [{ "var": "tok_bob", "from": "body.user.token" }] }],
       "headers": { "Authorization": "Token {{tok_bob}}" } }
   ],
-  "matrix": { "enabled": true, "authHeaders": ["authorization", "cookie", "x-api-key"], "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+  "matrix": { "enabled": true, "authHeaders": ["authorization", "cookie", "x-api-key"], "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+             "isolatedWrites": true },               // POST/PUT/PATCH/DELETE: one reset per endpoint and role, see below
   "waivers": [
     { "id": "login-422", "area": "response", "step": "auth/*", "category": "status", "match": "login", "reason": "ADR 7: login failures return 422" }
   ],
@@ -207,9 +217,12 @@ The agent loop: run, read `findings.json`, fix NEW (never OLD), restart NEW, run
   but they are generic.
 - OLD must be runnable, with a reset that really gives a fresh database. That environment is often the
   hardest part.
-- Writes by the access matrix and by probes change state. A non-owner that is wrongly allowed to delete an
-  item deletes it for the requests after it. Restrict `matrix.methods` (for example to `GET` and `DELETE`) when
-  your corpus depends on resources that role requests could create or remove.
+- Writes by probes change state. Writes by the access matrix do too, unless `matrix.isolatedWrites` is on: then
+  every write endpoint is tried per role in its own trial (reset, role setup, the corpus replayed up to that
+  request, then the role's request), so a non-owner that is wrongly allowed to delete an item deletes it only in
+  its own trial. The cost is one reset per write endpoint and role on each of the OLD, NEW and noise runs.
+  Without it, restrict `matrix.methods` (for example to `GET`) when your corpus depends on resources that role
+  requests could create or remove.
 - The DB mapping is hand-written SQL per side (an agent can propose it; you confirm it against the report).
   Unmapped tables are not compared.
 - Normalisation is policy. A value masked by the captured-value rule or `mask` cannot differ. The noise floor

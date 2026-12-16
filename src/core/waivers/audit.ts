@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig } from '../config.js';
+import type { RwaConfig } from '../config.js';
 import { DEFAULT_THRESHOLDS, type Thresholds } from '../scoring.js';
 import { BUILTIN_WAIVERS } from './builtin.js';
 import type { WaiverEntry } from './types.js';
@@ -53,9 +53,7 @@ export function justificationProblem(text: string | undefined): string | null {
 }
 
 /** Everything the config uses that needs a ledger entry, with the id the entry must carry. */
-export function declaredByConfig(
-  cfg: NativeAnyConfig,
-): { id: string; kind: WaiverEntry['kind']; what: string }[] {
+export function declaredByConfig(cfg: RwaConfig): { id: string; kind: WaiverEntry['kind']; what: string }[] {
   const out: { id: string; kind: WaiverEntry['kind']; what: string }[] = [];
   if (Array.isArray(cfg.flats) && cfg.flats.length)
     out.push({
@@ -145,7 +143,7 @@ function checkOffset(w: WaiverEntry, root: string): string[] {
  * config declares (flat colours, masks, ignored labels, threshold overrides) and the project's own
  * ledger (calibrated offsets and other deliberate deviations). Fails on anything undocumented.
  */
-export function auditWaivers(cfg: NativeAnyConfig, configFile: string, o: AuditOptions = {}): AuditResult {
+export function auditWaivers(cfg: RwaConfig, configFile: string, o: AuditOptions = {}): AuditResult {
   const rows: AuditRow[] = [];
   const ledger = new Map<string, WaiverEntry>();
   const dupes: string[] = [];

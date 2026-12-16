@@ -11,6 +11,7 @@ import { dbHook, snapshotOf } from './db/hook.js';
 import { applyWaivers, counts, type Finding, SEVERITY_RANK, type Severity } from './findings.js';
 import { renderHtml } from './html.js';
 import { compareMatrix, type MatrixComparison, matrixHooks, matrixOf } from './matrix/matrix.js';
+import { applyCommandNormalisers } from './normalisers/command.js';
 import { type RunHooks, replayAll } from './replay/run.js';
 import { buildReports } from './report.js';
 import { SinkHub } from './sinks/hub.js';
@@ -118,9 +119,11 @@ export async function runApiParity(
     await hub.stop();
     await closePooledSessions();
   }
-  const oldRun = runs.find((r) => r.label === 'old') as RunResult;
-  const newRun = runs.find((r) => r.label === 'new') as RunResult;
-  const noiseRuns = runs.filter((r) => r.label.startsWith('old-noise-'));
+  // Normalisers in other languages rewrite bodies on COPIES: the exchanges written to disk keep the raw ones.
+  const { runs: compared, applied: normalisers } = await applyCommandNormalisers(cfg, runs);
+  const oldRun = compared.find((r) => r.label === 'old') as RunResult;
+  const newRun = compared.find((r) => r.label === 'new') as RunResult;
+  const noiseRuns = compared.filter((r) => r.label.startsWith('old-noise-'));
   const response = compareResponses(cfg, corpus.requests, oldRun, newRun, noiseRuns);
   const findings: Finding[] = [...response.findings];
   const warnings: string[] = [];
@@ -159,7 +162,19 @@ export async function runApiParity(
   }
   const { unused } = applyWaivers(findings, cfg.waivers);
   const { report, agent } = buildReports(
-    { cfg, corpus, runs, response, effects, db, matrix, findings, unusedWaivers: unused, warnings },
+    {
+      cfg,
+      corpus,
+      runs,
+      response,
+      effects,
+      db,
+      matrix,
+      findings,
+      unusedWaivers: unused,
+      warnings,
+      normalisers,
+    },
     opts.toolVersion,
     new Date(),
     opts.direction,

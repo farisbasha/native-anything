@@ -1,14 +1,20 @@
+---
+when: phase=scaffold|port|fix, mode=api
+level: should
+check: review
+evidence: examples/nextjs-realworld-express/rig/rig.sh
+---
 # Runtime, environment, middleware, uploads
 
-| Next.js | Hono | Why | Evidence |
-|---|---|---|---|
-| `.env`, `.env.local` loaded automatically | Pass the same variables to the process (Docker `-e`, `node --env-file`) | Next.js reads `.env*` for you; Hono does not. Fail at start when a required variable is missing (`server.ts` does). | proven |
-| `NEXT_PUBLIC_*` variables | Frontend build setting only | They are inlined into client bundles at build time. The API never needs them. | proven (sample uses `NEXT_PUBLIC_API_URL` for the frontend only) |
-| `middleware.ts` with `matcher` | Hono middleware, but only for what touches `/api` | The sample's matcher excludes `api`, so its three middlewares (locale routing, feed redirect, auth redirect) only affect pages. They move to the frontend, not to Hono. Read the matcher before porting. | proven |
-| next-intl / locale segment `[locale]` | None in the API | Page-level concern. | proven |
-| `request.formData()` file uploads | `multer` (multipart) with the same field names, same size limit, same storage target | Not in the sample. Compare the stored file bytes with a hash through a `command` DB or file check, since the response alone does not show them. | upstream docs only; API mode does not cover uploads yet |
-| `export const maxDuration`, route segment config | Server timeouts | Platform feature of the host (Vercel). | not in the sample |
-| Same public URL on both sides (`NEXTAUTH_URL`) | Set it equal in the rig | Redirect `Location` headers and callback URLs contain it. With different ports they differ for no real reason. | proven (rig uses `http://app.rwa.test` on both) |
+| id | Next.js | Hono | Why | Evidence |
+|---|---|---|---|---|
+| runtime.01 | `.env`, `.env.local` loaded automatically | Pass the same variables to the process (Docker `-e`, `node --env-file`) | Next.js reads `.env*` for you; Hono does not. Fail at start when a required variable is missing (`server.ts` does). | proven |
+| runtime.02 | `NEXT_PUBLIC_*` variables | Frontend build setting only | They are inlined into client bundles at build time. The API never needs them. | proven (sample uses `NEXT_PUBLIC_API_URL` for the frontend only) |
+| runtime.03 | `middleware.ts` with `matcher` | Hono middleware, but only for what touches `/api` | The sample's matcher excludes `api`, so its three middlewares (locale routing, feed redirect, auth redirect) only affect pages. They move to the frontend, not to Hono. Read the matcher before porting. | proven |
+| runtime.04 | next-intl / locale segment `[locale]` | None in the API | Page-level concern. | proven |
+| runtime.05 | `request.formData()` file uploads | `multer` (multipart) with the same field names, same size limit, same storage target | Not in the sample. Compare the stored file bytes with a hash through a `command` DB or file check, since the response alone does not show them. | upstream docs only; API mode does not cover uploads yet |
+| runtime.06 | `export const maxDuration`, route segment config | Server timeouts | Platform feature of the host (Vercel). | not in the sample |
+| runtime.07 | Same public URL on both sides (`NEXTAUTH_URL`) | Set it equal in the rig | Redirect `Location` headers and callback URLs contain it. With different ports they differ for no real reason. | proven (rig uses `http://app.rwa.test` on both) |
 
 ## Frontend routes are not API routes
 

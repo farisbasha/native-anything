@@ -38,9 +38,9 @@ export interface ConformanceOptions {
   cwd: string;
   /** Per-call timeout in ms (default 20 000: a conformance call is tiny). */
   timeoutMs?: number;
-  /** importer: a file or folder in the adapter's own format; detector: a sample project folder. Without it only the input-error checks run. */
+  /** importer: a file or folder in the adapter's own format; detector: a sample project folder; normaliser: a JSON file with a list of items `{kind, value}` to normalise. Without it only the input-error checks run. */
   source?: string;
-  /** importer: the expected `requests` array; the output must equal it. detector: the expected `[{dir, frameworkId}]`. */
+  /** importer: the expected `requests` array; the output must equal it. detector: the expected `[{dir, frameworkId}]`. normaliser: the expected `value` of every source item, in order. */
   golden?: unknown;
   /** Free-form adapter settings (`params.options`): connection settings of a db-adapter, importer options... */
   options?: Record<string, unknown>;
@@ -126,9 +126,13 @@ export async function runAdapterConformance(o: ConformanceOptions): Promise<Conf
     'rejects a request with missing parameters as an error response, not a crash',
     async () => {
       const op = (
-        { importer: 'import', 'db-adapter': 'query', driver: 'open', detector: 'detect' } as Partial<
-          Record<AdapterKind, string>
-        >
+        {
+          importer: 'import',
+          'db-adapter': 'query',
+          normaliser: 'normalise',
+          driver: 'open',
+          detector: 'detect',
+        } as Partial<Record<AdapterKind, string>>
       )[o.kind];
       if (!op) skip('sink operations take no required input');
       const x = needSession();
@@ -150,6 +154,7 @@ export async function runAdapterConformance(o: ConformanceOptions): Promise<Conf
   else if (o.kind === 'db-adapter') await dbChecks(o, run, needSession);
   else if (o.kind === 'sink') await sinkChecks(o, run, needSession);
   else if (o.kind === 'detector') await detectorChecks(o, run, needSession);
+  else if (o.kind === 'normaliser') await normaliserChecks(o, run, needSession);
   else if (o.kind === 'driver') await driverChecks(run, needSession);
   else checks.push({ id: 'kind', title: `no checks for kind ${o.kind as string}`, status: 'fail' });
 
@@ -441,6 +446,115 @@ async function detectorChecks(o: ConformanceOptions, run: Run, sess: () => Adapt
       (a, b) => a.dir.localeCompare(b.dir) || a.frameworkId.localeCompare(b.frameworkId),
     );
     must(same(got, want), `got ${JSON.stringify(got)}`);
+  });
+}
+
+interface NormItem {
+  kind: 'json' | 'text';
+  value: unknown;
+}
+
+/** Plainly different bodies: no sane normaliser may make these equal (a rule that masks everything hides every bug). */
+const DIFFERENT: [NormItem, NormItem][] = [
+  [
+    { kind: 'json', value: { name: 'alice', role: 'admin', tags: ['a', 'b'] } },
+    { kind: 'json', value: { name: 'bob', role: 'viewer', tags: ['c'] } },
+  ],
+  [
+    { kind: 'text', value: 'status: ready' },
+    { kind: 'text', value: 'status: broken' },
+  ],
+];
+
+const SAMPLES: NormItem[] = [
+  {
+    kind: 'json',
+    value: { name: 'alice', count: 3, ok: true, none: null, list: [1, 2, 3], nested: { a: 'b' } },
+  },
+  { kind: 'json', value: [] },
+  { kind: 'json', value: 'a bare string' },
+  { kind: 'text', value: 'plain text body' },
+  { kind: 'text', value: '' },
+];
+
+async function normaliserChecks(o: ConformanceOptions, run: Run, sess: () => AdapterSession): Promise<void> {
+  const call = async (items: NormItem[]): Promise<unknown[]> => {
+    const r = await sess().call('normalise', { items, options: o.options ?? {} });
+    const errs = validateDef(r, 'NormaliserNormaliseResult');
+    must(errs.length === 0, `invalid result: ${errs[0]}`);
+    const out = (r as { items: { value: unknown }[] }).items;
+    must(
+      out.length === items.length,
+      `sent ${items.length} item(s), got ${out.length} back: answer every item, in the same order`,
+    );
+    for (const [i, it] of items.entries())
+      if (it.kind === 'text')
+        must(
+          typeof out[i].value === 'string',
+          `items[${i}] was text and came back as ${typeof out[i].value}`,
+        );
+    return out.map((x) => x.value);
+  };
+  const again = (items: NormItem[], values: unknown[]): NormItem[] =>
+    items.map((it, i) => ({ kind: it.kind, value: values[i] }));
+
+  await run('empty-batch', 'an empty list of items is answered with an empty list', async () => {
+    must((await call([])).length === 0, 'expected no items back');
+  });
+  await run(
+    'answers-in-order',
+    'one answer per item, in the same order; text stays a string; null, [] and a bare string are accepted',
+    async () => {
+      await call(SAMPLES);
+    },
+  );
+  await run('deterministic', 'the same input gives the same output (twice)', async () => {
+    must(
+      same(await call(SAMPLES), await call(SAMPLES)),
+      'two calls with the same items answered differently',
+    );
+  });
+  await run(
+    'idempotent',
+    'normalising an already normalised value changes nothing (the report may normalise twice)',
+    async () => {
+      const once = await call(SAMPLES);
+      must(same(await call(again(SAMPLES, once)), once), 'normalising the output again changed it');
+    },
+  );
+  await run(
+    'still-differs',
+    'two plainly different bodies are still different afterwards (a rule that hides everything proves nothing)',
+    async () => {
+      for (const [a, b] of DIFFERENT) {
+        const [na, nb] = await call([a, b]);
+        must(!same(na, nb), `${JSON.stringify(a.value)} and ${JSON.stringify(b.value)} became identical`);
+      }
+    },
+  );
+  let source: NormItem[] | undefined;
+  await run('source-valid', '--source is a list of { kind, value } items', async () => {
+    if (!o.source) skip('no --source given: pass a JSON file with a list of items to normalise');
+    try {
+      source = JSON.parse(fs.readFileSync(o.source as string, 'utf8')) as NormItem[];
+    } catch (e) {
+      throw new Error(`cannot read --source: ${(e as Error).message}`);
+    }
+    must(Array.isArray(source) && source.length > 0, '--source must be a non-empty JSON array');
+    for (const [i, it] of (source as NormItem[]).entries())
+      must(
+        validateDef(it, 'NormaliserItem').length === 0,
+        `--source[${i}] is not a valid item: ${validateDef(it, 'NormaliserItem')[0]}`,
+      );
+  });
+  await run('golden', 'the values of --golden are exactly what each --source item becomes', async () => {
+    if (!source || !Array.isArray(o.golden)) skip('needs --source and --golden (a list of expected values)');
+    const got = await call(source as NormItem[]);
+    must(same(got, o.golden), 'the normalised values differ from the golden file');
+    must(
+      same(await call(again(source as NormItem[], got)), got),
+      'the golden values are not stable: normalising them again changes them',
+    );
   });
 }
 

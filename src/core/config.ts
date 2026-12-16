@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { defaultWorkDir, envVar, legacyConfigIn } from './legacy-names.js';
 import { DEFAULT_THRESHOLDS, type Thresholds } from './scoring.js';
 import type { Rect } from './types.js';
 import type { WaiverEntry } from './waivers/types.js';
@@ -41,7 +42,7 @@ export interface OriginalApp {
   app?: string;
   /** URL scheme used for deep links (from app.json `scheme`). */
   scheme: string;
-  /** RN project root (for `nativeany capture --build`). */
+  /** RN project root (for `rwa capture --build`). */
   project?: string;
   workspace?: string;
   xcodeScheme?: string;
@@ -58,13 +59,13 @@ export interface NativeApp {
   build?: string;
   /**
    * How the native app is sent to a screen: `launch-arg` launches it with
-   * `-NativeAnyRoute <route>` (no system prompt), `deeplink` opens `<scheme>://<route>`.
+   * `-RwaRoute <route>` (no system prompt), `deeplink` opens `<scheme>://<route>`.
    */
   routeMode?: 'launch-arg' | 'deeplink';
   scheme?: string;
 }
 
-export interface NativeAnyConfig {
+export interface RwaConfig {
   /** Board title, e.g. "Streakly: React Native to SwiftUI". */
   title: string;
   /** `ios` (default, simulator) or `android` (a device over adb). */
@@ -105,11 +106,8 @@ export interface NativeAnyConfig {
   noiseFloor?: Partial<{ captures: number; unstableInk: number; inkMargin: number; clusterFactor: number }>;
 }
 
-/** Legacy name, still written by `inventory --init` and always accepted. */
-export const CONFIG_FILE = 'nativeany.config.json';
-/** New name. Both files use the same format; if both exist in a folder, this one wins. */
-export const CONFIG_FILE_NEW = 'rewrite-anything.config.json';
-export const CONFIG_FILES = [CONFIG_FILE_NEW, CONFIG_FILE] as const;
+/** The config file name, written by `inventory --init` and found by searching upwards. */
+export const CONFIG_FILE = 'rewrite-anything.config.json';
 
 /** Replaces `${VAR}` with environment variables (empty if unset). */
 export function expandEnv(value: string, env: NodeJS.ProcessEnv = process.env): string {
@@ -128,18 +126,18 @@ function expandAll<T>(v: T): T {
 export function findConfig(start = process.cwd()): string | null {
   let dir = path.resolve(start);
   for (;;) {
-    for (const name of CONFIG_FILES) {
-      const f = path.join(dir, name);
-      if (fs.existsSync(f)) return f;
-    }
+    const f = path.join(dir, CONFIG_FILE);
+    if (fs.existsSync(f)) return f;
+    const legacy = legacyConfigIn(dir);
+    if (legacy) return legacy;
     const up = path.dirname(dir);
     if (up === dir) return null;
     dir = up;
   }
 }
 
-export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
-  const c = expandAll(raw) as Partial<NativeAnyConfig> & Record<string, unknown>;
+export function parseConfig(raw: unknown, root: string): RwaConfig {
+  const c = expandAll(raw) as Partial<RwaConfig> & Record<string, unknown>;
   const errors: string[] = [];
   if (!c.original?.bundleId) errors.push('original.bundleId is required');
   if (!c.original?.scheme) errors.push('original.scheme is required (the deep-link scheme)');
@@ -155,7 +153,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     names.add(s.name);
     if (typeof s.route !== 'string') errors.push(`screen "${s.name}" needs a route`);
   }
-  if (errors.length) throw new Error(`invalid ${CONFIG_FILE_NEW}:\n  - ${errors.join('\n  - ')}`);
+  if (errors.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${errors.join('\n  - ')}`);
   const platform = c.platform === 'android' ? 'android' : 'ios';
   return {
     title: (c.title as string | undefined) || path.basename(root),
@@ -173,17 +171,18 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     flats: c.flats ?? 'auto',
     outDir: path.resolve(
       root,
-      process.env.REWRITE_ANYTHING_OUT_DIR ||
-        process.env.NATIVEANY_OUT_DIR ||
+      process.env.RWA_OUT_DIR ||
+        process.env.REWRITE_ANYTHING_OUT_DIR ||
+        envVar('OUT_DIR') ||
         (c.outDir as string | undefined) ||
-        '.nativeany',
+        defaultWorkDir(root),
     ),
     root,
     settleTimeout: c.settleTimeout ?? 25,
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
     ...(c.matrix && typeof c.matrix === 'object' ? { matrix: c.matrix as MatrixConfig } : {}),
     ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),
-    ...(c.web && typeof c.web === 'object' ? { web: c.web as NativeAnyConfig['web'] } : {}),
+    ...(c.web && typeof c.web === 'object' ? { web: c.web as RwaConfig['web'] } : {}),
   };
 }
 
@@ -191,7 +190,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
  * A web-to-web pair has no app to launch, so its config is only `web` and `waivers`. This gives the waiver audit
  * the shape it reads, with every native field at its default.
  */
-export function parseWebConfig(raw: Record<string, unknown>, root: string): NativeAnyConfig {
+export function parseWebConfig(raw: Record<string, unknown>, root: string): RwaConfig {
   return {
     title: (raw.title as string | undefined) || path.basename(root),
     platform: 'ios',
@@ -209,26 +208,23 @@ export function parseWebConfig(raw: Record<string, unknown>, root: string): Nati
     root,
     settleTimeout: 25,
     ...(Array.isArray(raw.waivers) ? { waivers: raw.waivers as WaiverEntry[] } : {}),
-    ...(raw.web && typeof raw.web === 'object' ? { web: raw.web as NativeAnyConfig['web'] } : {}),
+    ...(raw.web && typeof raw.web === 'object' ? { web: raw.web as RwaConfig['web'] } : {}),
   };
 }
 
-export function loadConfig(file?: string): NativeAnyConfig {
+export function loadConfig(file?: string): RwaConfig {
   const f = file ? path.resolve(file) : findConfig();
-  if (!f)
-    throw new Error(
-      `no ${CONFIG_FILE_NEW} or ${CONFIG_FILE} found (run \`rwa inventory --init\` or pass --config)`,
-    );
+  if (!f) throw new Error(`no ${CONFIG_FILE} found (run \`rwa inventory --init\` or pass --config)`);
   const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
   if (raw && typeof raw === 'object' && raw.web && !raw.original) return parseWebConfig(raw, path.dirname(f));
   return parseConfig(raw, path.dirname(f));
 }
 
-export function resolvePath(cfg: NativeAnyConfig, p: string): string {
+export function resolvePath(cfg: RwaConfig, p: string): string {
   return path.resolve(cfg.root, p);
 }
 
-export function screenByName(cfg: NativeAnyConfig, name: string): ScreenConfig {
+export function screenByName(cfg: RwaConfig, name: string): ScreenConfig {
   const s = cfg.screens.find((x) => x.name === name || x.route === name);
   if (!s) throw new Error(`unknown screen "${name}" (known: ${cfg.screens.map((x) => x.name).join(', ')})`);
   return s;

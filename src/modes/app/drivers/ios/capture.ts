@@ -4,8 +4,9 @@ import path from 'node:path';
 
 import { PNG } from 'pngjs';
 
-import type { NativeAnyConfig, ScreenConfig } from '../../../../core/config.js';
+import type { RwaConfig, ScreenConfig } from '../../../../core/config.js';
 import { resolvePath } from '../../../../core/config.js';
+import { routeKeys } from '../../../../core/legacy-names.js';
 import { sleep } from '../../../../core/util/exec.js';
 import { step, warn } from '../../../../core/util/log.js';
 import { dominantShare, lumaStdDev } from '../../../../core/util/png.js';
@@ -71,7 +72,7 @@ export type Side = 'original' | 'native';
 
 /** Terminates both apps (no "◀ App" breadcrumb), opens `screen` in one of them, captures a stable frame. */
 export async function captureScreen(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   d: Device,
   side: Side,
   screen: ScreenConfig,
@@ -96,7 +97,11 @@ export async function captureScreen(
         await ensureSchemeApproved(d, cfg.native.scheme, cfg.native.bundleId);
         await openUrl(d.udid, routeUrl(cfg.native.scheme, route));
       } else {
-        await launch(d.udid, cfg.native.bundleId, ['-NativeAnyRoute', route]);
+        await launch(
+          d.udid,
+          cfg.native.bundleId,
+          routeKeys().flatMap((k) => [`-${k}`, route]),
+        );
       }
     }
   };
@@ -119,6 +124,6 @@ export async function captureScreen(
   return shot;
 }
 
-export function nativeAppPath(cfg: NativeAnyConfig): string {
+export function nativeAppPath(cfg: RwaConfig): string {
   return resolvePath(cfg, cfg.native.app);
 }

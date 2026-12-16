@@ -29,7 +29,7 @@ export function Header() {
         <Link href="/" asChild>
           <Pressable accessibilityRole="link" accessibilityLabel="✅">
             {/* the glyph is text inside the labelled link on the web, not a separate node: hidden from the tree, drawn as an image (the phone's emoji font draws a different check box) */}
-            <Image accessible={false} importantForAccessibility="no" source={require('./assets/logo.png')} style={{ width: 24, height: 28 }} />
+            <Image accessible={false} importantForAccessibility="no" source={require('./assets/header-check.png')} style={{ width: 24, height: 28 }} />
           </Pressable>
         </Link>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

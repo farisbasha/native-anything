@@ -120,7 +120,7 @@ export interface NewFlags {
   dir?: string;
   /** `new proof`: the examples/ folder to copy (default: the gold proof). */
   from?: string;
-  /** `new importer|db-adapter|sink`: an in-repository adapter with a registry line instead of an external command adapter. */
+  /** `new importer|db-adapter|sink|normaliser`: an in-repository adapter with a registry line instead of an external command adapter. */
   builtin?: boolean;
 }
 
@@ -207,7 +207,14 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log('Guide: docs/contributing/comparator.md');
     return 0;
   }
-  if ((kind === 'importer' || kind === 'db-adapter' || kind === 'sink' || kind === 'detector') && name) {
+  if (
+    (kind === 'importer' ||
+      kind === 'db-adapter' ||
+      kind === 'sink' ||
+      kind === 'normaliser' ||
+      kind === 'detector') &&
+    name
+  ) {
     const r = scaffoldAdapter({ kind, id: name, builtin: flags.builtin, root: flags.dir });
     console.log(
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
@@ -222,9 +229,11 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       const sample =
         kind === 'importer'
           ? ` --source ${name}/sample.txt --golden ${name}/golden.json`
-          : kind === 'detector'
-            ? ` --source ${name}/sample --golden ${name}/golden.json`
-            : '';
+          : kind === 'normaliser'
+            ? ` --source ${name}/sample.json --golden ${name}/golden.json`
+            : kind === 'detector'
+              ? ` --source ${name}/sample --golden ${name}/golden.json`
+              : '';
       console.log(
         `\nNext: ${c.bold(`rwa conformance ${kind}${sample} -- node ${name}/adapter.mjs`)} (all PASS out of the box), then replace the TODO(adapter) parts and run it again.`,
       );
@@ -233,7 +242,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     return 0;
   }
   throw new Error(
-    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink|detector <id> [--builtin]',
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink|normaliser|detector <id> [--builtin]',
   );
 }
 

@@ -1,0 +1,7 @@
+{
+  "schema": "rewrite-anything/mapping@0",
+  "rows": [
+    { "unit": "articles-read", "source": "old/routes/missing.js", "target": "new/src/routes/articles.ts" },
+    { "unit": "comments", "source": "old/routes/users.js", "target": "new/src/routes/nope.ts", "rules": ["fix.01"] }
+  ]
+}

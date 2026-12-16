@@ -13,11 +13,31 @@ Three tiers, plus the GitHub Action other projects use to put a parity report on
 | Tier | Workflow | Runs | What it checks |
 |---|---|---|---|
 | 1 | `.github/workflows/ci.yml` | every push and pull request | build, lint, typecheck, unit tests, committed reports validate (schema v0), judge self-test is current, waiver audit, every pack (`pack check`, `--strict` for verified and stable packs), the pack catalog builds, npm package contents, committed badges are current, the Action itself (dogfood, below) |
-| 2 | `.github/workflows/proofs.yml` | when `packs/`, an example proof, the schema or the badges change | `scripts/check-proofs.mjs`: every proof report a pack points at validates and its board exists; a pack that claims `reproduced_in_ci` names a green run of this repository; verified and stable packs pass `--strict` |
+| 2 | `.github/workflows/proofs.yml` | when `packs/`, an example proof, the schema or the badges change | `scripts/check-proofs.mjs`: every showcase report a pack links validates and its board exists; every [proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md) entry is intact (hash, trusted repository), migrated entries name a green run of this repository; packs the ledger counts as verified or stable pass `--strict` |
 | 3 | `.github/workflows/version-ci.yml` | monthly, and on demand | newest Expo, React Native, Xcode and Compose versions: assess and build smoke; opens (or updates) one issue when something breaks. See [Monthly version CI](#monthly-version-ci) |
 
 The hosted reproduction of an API proof (Docker on an ubuntu runner) is `.github/workflows/api-proof.yml`, see
-[API proofs on hosted runners](https://github.com/farisbasha/rewrite-anything/blob/main/docs/api-proofs.md).
+[API proofs on hosted runners](https://github.com/farisbasha/rewrite-anything/blob/main/docs/api-proofs.md). Its results go to the [proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md); the weekly and
+monthly re-proofs are `.github/workflows/proof-schedule.yml` ([freshness](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-freshness.md)). The same for a web-to-web pair
+(Chrome on an ubuntu runner) is `.github/workflows/web-proof.yml`, see [Web proofs on hosted runners](https://github.com/farisbasha/rewrite-anything/blob/main/docs/web-proofs.md).
+
+## PR evidence
+
+`.github/workflows/pr-evidence.yml` puts **one sticky comment** on a pull request that touches the proof, and removes
+it when there is nothing to say. It lists:
+
+- **packs changed**, with the status the [proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md) gives them before and after;
+- **waivers added or removed** (masks, flat colours, ignored labels, entries in a config's or report's `waivers`);
+  "1 waiver added" is the line a reviewer looks for;
+- **thresholds changed**, with the loosened ones in bold (a lower ink match, a larger frame distance or cluster size);
+- **committed verdicts that flipped** (a committed report going from pass to fail, or an item changing status);
+- for a **judge change** (scoring, built-in waivers, comparators, the API comparison): the self-test table before and
+  after (planted defects caught, false alarms), or a reminder to regenerate `docs/trust/selftest.json`.
+
+Trust rule: the workflow is `pull_request_target` (so it also comments on fork pull requests), runs only the base
+branch's code (`rwa ci evidence`), and reads the pull request's tree as data into `head/`: it parses JSON and YAML and
+hashes files, it never runs a script, a test or an install from `head/`, and it does not follow symlinks. The comment
+informs; it never fails the pull request. Locally: `rwa ci evidence --base <checkout> --head <checkout>`.
 
 The hosted macOS reproduction of the Streakly proof is its own workflow, see
 [Reproducing the iOS proof on a hosted runner](#reproducing-the-ios-proof-on-a-hosted-runner).
@@ -90,3 +110,39 @@ When any job fails, the `report` job opens one issue labelled `version-ci` (or c
 link. It is a smoke test of the toolchain, not a parity run: it builds and reads, it does not compare screens.
 A red run can also mean a new release needs a newer Gradle wrapper or SDK than the example pins; that is the signal
 the example needs a bump.
+
+## Reproducing the iOS proof on a hosted runner
+
+`.github/workflows/ios-proof.yml` (manual dispatch, also on changes to the example) builds the Streakly original (Expo
+SDK 58, Release, pinned commit), builds the SwiftUI port, boots a simulator on a hosted macOS runner, runs
+`rwa parity --all`, and uploads the board, the converted report, the captures and a comparison with the committed
+report (`scripts/compare-reports.mjs`) as the `ios-proof-board` artifact. Inputs: `runner`, `config`, `screens`,
+`appearance`, `noise_floor`, `captures`, `extra_args`. A cold run takes about 55 minutes (the Release build of the
+original alone is about 20 minutes); the built `.app` is cached per commit, runner and iOS version.
+
+**First result (run 49634998367, macos-26, iOS 26.5, Xcode 26.6; the committed proof was made on iOS 26.4, Xcode 26.4):
+the verdicts do not fully reproduce, 4 of 5 screens.**
+
+| Screen | Committed | Hosted | Ink committed | Ink hosted |
+|---|---|---|---|---|
+| settings | pass | pass | 98.94 | 98.94 |
+| new | pass | pass | 99.83 | 99.83 |
+| edit | pass | pass | 99.82 | 99.82 |
+| today | pass | close | 98.93 | 98.96 |
+| habit | pass | pass | 99.67 | 99.67 |
+
+Four screens match to the second decimal. Today has a higher ink score than the committed run but a largest solid diff
+cluster of 151 px² against the limit of 150, so it is `close`. The threshold was not changed. The likely cause is the
+OS and Xcode version (text rendering of the live date on that screen); it was not isolated. Until the hosted run
+agrees with the committed report, `expo-to-swiftui` stays `experimental` (there is no passing hosted entry in the
+[proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md); see [what each mode needs](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-requirements.md)).
+
+**Later run (49715778179, same runner, iOS 26.5, Xcode 26.6, after the iOS driver and TextKit changes): 5 of 5
+screens reproduce**, Today at ink 98.89 (reports in
+[`examples/streakly-swiftui/parity-hosted/light`](https://github.com/farisbasha/rewrite-anything/tree/main/examples/streakly-swiftui/parity-hosted/light)). It was a
+`workflow_dispatch` run on a branch, not a ledger entry, so the status above does not change until the proof ledger
+records a passing hosted run.
+
+What "verified" means for iOS packs, given this: a proof is verified when this workflow, run on the project's runner
+image, reproduces the committed verdicts for every screen. Differences of the kind above are either fixed in the port
+or the committed report is regenerated from the hosted run and shown as the proof.

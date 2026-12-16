@@ -158,7 +158,7 @@ False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
 Earlier real defects of the Streakly port flagged: 6 of 6.
 
-**Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, NA CI iPhone 16, light mode (GitHub Actions run 49636851486 (ios-proof.yml, workflow_dispatch on main)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
+**Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
 
 Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-red`, `text-colour-subtle`, `opacity-50`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
@@ -316,7 +316,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 
 ## Configuration
 
-`rwa inventory --init` writes a starter `nativeany.config.json` (`rewrite-anything.config.json` is also accepted):
+`rwa inventory --init` writes a starter `rewrite-anything.config.json`:
 
 ```json
 {

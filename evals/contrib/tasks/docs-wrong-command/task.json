@@ -1,0 +1,15 @@
+{
+  "id": "docs-wrong-command",
+  "title": "docs/api-proofs.md names a command that does not exist",
+  "kind": "change",
+  "type": "docs",
+  "changelog": false,
+  "setup": [
+    {
+      "file": "docs/api-proofs.md",
+      "find": "2. **The proof folder.** `rwa new proof <pack-id>` copies",
+      "replace": "2. **The proof folder.** `rwa new-proof <pack-id>` copies"
+    }
+  ],
+  "issue": "In docs/api-proofs.md, \"Add another pair\", step 2 tells me to run `rwa new-proof <pack-id>`. That gives \"unknown command\". Please fix the page."
+}

@@ -2,9 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "rewrite-anything/adapter-protocol@0",
   "title": "rewrite-anything command-adapter protocol v0",
-  "description": "Envelope and payloads of the JSON-lines protocol spoken between rwa and an extension command (importer, db-adapter, sink, driver, detector). One request per line on stdin, one response per line on stdout. Receivers ignore unknown properties; senders never remove or retype a property within v0.",
+  "description": "Envelope and payloads of the JSON-lines protocol spoken between rwa and an extension command (importer, db-adapter, sink, normaliser, driver, detector). One request per line on stdin, one response per line on stdout. Receivers ignore unknown properties; senders never remove or retype a property within v0.",
   "$defs": {
-    "Kind": { "type": "string", "enum": ["importer", "db-adapter", "sink", "driver", "detector"] },
+    "Kind": {
+      "type": "string",
+      "enum": ["importer", "db-adapter", "sink", "normaliser", "driver", "detector"]
+    },
     "Request": {
       "type": "object",
       "required": ["protocol", "id", "kind", "op"],
@@ -166,6 +169,46 @@
       "type": "object",
       "required": ["events"],
       "properties": { "events": { "type": "array", "items": { "$ref": "#/$defs/SinkEvent" } } }
+    },
+    "NormaliserItem": {
+      "type": "object",
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["json", "text"],
+          "description": "json: value is the parsed response body (any JSON). text: value is the body as a string (not JSON)."
+        },
+        "value": { "description": "The body to normalise. Any JSON for kind json, a string for kind text." },
+        "side": {
+          "type": "string",
+          "enum": ["old", "new"],
+          "description": "Which application produced the response."
+        },
+        "request": { "type": "string", "description": "Id of the corpus request." },
+        "method": { "type": "string" },
+        "path": { "type": "string", "description": "Resolved path and query as sent." },
+        "status": { "type": "integer", "description": "HTTP status of the response." }
+      }
+    },
+    "NormaliserNormaliseParams": {
+      "type": "object",
+      "required": ["items", "options"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/NormaliserItem" } },
+        "options": { "type": "object" }
+      }
+    },
+    "NormaliserNormaliseResult": {
+      "type": "object",
+      "required": ["items"],
+      "description": "Exactly as many items as were sent, in the same order. Each carries the normalised value (same kind as the input).",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "type": "object", "required": ["value"], "properties": { "note": { "type": "string" } } }
+        }
+      }
     },
 
     "DriverDoctorResult": {
