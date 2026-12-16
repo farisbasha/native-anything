@@ -98,8 +98,10 @@ fun TabBar(active: TabId) {
             for ((id, label, icon) in items) {
                 val c = if (id == active) p.accent else p.textMuted
                 RNView(flex = 1f, align = RNAlign.Center) {
-                    Feather(icon, 20f, c)
-                    Txt(label, 12f, c, weight = 600)
+                    // calibrated on the A22: the original's tab item sits 8 dp lower and the label 3.5 dp below the icon
+                    // (bottom-tabs item centring), measured from run 4 (cluster rows at y 2262)
+                    Feather(icon, 20f, c, margin = RNPad(top = 8.dp))
+                    Txt(label, 12f, c, weight = 600, margin = RNPad(top = 3.5.dp))
                 }
             }
         }

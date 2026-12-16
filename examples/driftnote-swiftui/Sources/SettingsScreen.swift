@@ -31,6 +31,7 @@ struct SettingsRow: View {
                     .fixedSize()
                 }
             RNSwitchTrack(isOn: $isOn, on: UIColor(theme.accent), off: UIColor(theme.surfaceBorder))
+                .offset(x: -4, y: -8)   // calibrated on the iOS 26.4 hosted run: the UISwitch sat 4 pt right, 8 pt low of RN's
         }
         .frame(minHeight: 44)
     }

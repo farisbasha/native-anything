@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                     if (tab == TabId.NOTES) {
                         // FAB: position absolute, right 20, bottom max(insets.bottom + 20, 24) above the 60 dp tab bar
                         Box(
-                            Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 60.dp + 24.dp + 23.dp).size(56.dp)
+                            Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 60.dp + maxOf(rnNavBarBottom() + 20.dp, 24.dp)).size(56.dp)
                                 .shadow(6.dp, CircleShape).background(p.accent, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) { RNView(align = RNAlign.Center) { Feather("plus", 24f, Color.White) } }

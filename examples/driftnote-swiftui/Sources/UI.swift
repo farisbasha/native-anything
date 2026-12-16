@@ -74,8 +74,8 @@ struct TabBar: View {
                 ForEach(items, id: \.0) { id, label, icon in
                     let c = id == active ? theme.accent : theme.textMuted
                     VStack(spacing: 0) {
-                        Feather(name: icon, size: 20, color: c).padding(.top, 10)
-                        Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 5)
+                        Feather(name: icon, size: 20, color: c).padding(.top, 14.67)
+                        Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4)
                     }
                     .frame(maxWidth: .infinity)
                 }

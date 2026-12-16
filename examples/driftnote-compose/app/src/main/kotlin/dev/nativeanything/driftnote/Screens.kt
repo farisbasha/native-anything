@@ -478,8 +478,10 @@ fun EditorScreen(store: Store, id: String?) {
         }
         RNView(flex = 1f, scroll = true) {
             RNView(pad = RNPad(20.dp, 16.dp, 20.dp, 40.dp)) {
-                Txt(note?.title ?: "", 26f, p.textPrimary, weight = 800, kerning = -0.6f, pad = rnPad(v = 8.dp), margin = RNPad(bottom = 8.dp))
-                RNView(height = 300.dp, pad = RNPad(top = 8.dp)) { Txt(body, 16f, p.textSecondary, lineHeight = 26f) }
+                Txt(note?.title?.ifEmpty { null } ?: "Title", 26f, if (note?.title.isNullOrEmpty()) p.textMuted else p.textPrimary, weight = 800, kerning = -0.6f, pad = rnPad(v = 8.dp), margin = RNPad(bottom = 8.dp))
+                RNView(height = 300.dp, pad = RNPad(top = 8.dp)) {
+                    if (body.isEmpty()) Txt("Write with Markdown...", 16f, p.textMuted, lineHeight = 26f) else Txt(body, 16f, p.textSecondary, lineHeight = 26f)
+                }
             }
         }
         RNView(height = 48.dp, background = p.surface) {

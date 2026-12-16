@@ -86,7 +86,9 @@ struct NotesScreen: View {
                             ForEach(pinned) { n in Button { router.open("/editor?id=\(n.id)") } label: { NoteCard(note: n) }.buttonStyle(.plain) }
                             if !rest.isEmpty {
                                 Txt(text: "NOTES", size: 13, weight: .bold, color: theme.textMuted, kerning: 0.3)
-                                    .padding(.top, 16).padding(.bottom, 8)
+                                    .padding(.top, 16).padding(.bottom, 8 + 8)   // + sectionsWrapper marginBottom 8
+                            } else {
+                                Color.clear.frame(height: 8)
                             }
                         }
                         ForEach(rest) { n in Button { router.open("/editor?id=\(n.id)") } label: { NoteCard(note: n) }.buttonStyle(.plain) }
