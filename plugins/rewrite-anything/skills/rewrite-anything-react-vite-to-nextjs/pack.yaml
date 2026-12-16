@@ -34,4 +34,4 @@ commands:
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
 proof:
-  report: proof/results/proof-report.v0.json   # the committed run (Linux box); the ledger entry comes from the hosted web proof
+  report: proof/results/proof-report.v0.json   # the committed run (hosted, main); the ledger entry comes from the same run

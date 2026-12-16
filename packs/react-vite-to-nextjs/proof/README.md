@@ -1,6 +1,6 @@
 # Proof
 
-One sample, measured 17 December 2026 on a GitHub-hosted runner and again on a Linux box. The pack's status is whatever
+One sample, measured 16 and 17 December 2026 on a GitHub-hosted runner and on a Linux box. The pack's status is whatever
 `rwa ledger show react-vite-to-nextjs` says; this page is the evidence behind it.
 
 - Original: the React RealWorld (Conduit) app of TonyMckes, frontend folder, React 19.2, Vite 7, react-router-dom 7 with a
@@ -26,11 +26,13 @@ One sample, measured 17 December 2026 on a GitHub-hosted runner and again on a L
 | desktop-1280 | 11 PASS | 11 PASS (ink match 100 %) | 11 of 11 at 0 px |
 | galaxy-a22-5g | 11 PASS | 11 PASS | 11 of 11 at 0 px |
 
-Hosted run [49896296213](https://github.com/farisbasha/rewrite-anything/actions/runs/49896296213) (the pull-request branch of this
-pack, judge and port at the same commit; artifact `web-proof-react-vite-to-nextjs-conduit`): 22 of 22 states pass, noise floor
-measured, Chrome 158.0.8127.88, ubuntu26 image 20261129.15.1, `proof-report.v0.json` of the artifact. The screenshots of the
-original and the port are byte-identical (same md5) in all 22 pairs. Linux box run (the report committed in
-[results](results/proof-report.v0.json)): the same 22 of 22 at 0 px, Chrome for Testing 158.0.8127.18, Node 22.21.0.
+Showcase run: [49910092674](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674), dispatched on `main` (judge
+and port at commit `ba70c81`, which wrote the attested ledger entry `react-vite-to-nextjs/2026-12-16-49910092674`). 22 of 22
+states pass, noise floor measured, Google Chrome 159.0.8154.58, Node 22.24.0, ubuntu26 image 20261214.36.1, React 19.3.1,
+Next.js 16.5.2. The report in [results](results/proof-report.v0.json) is that run's report, with its raw results next to it, and
+the screenshots of the original and the port are byte-identical (same md5) in all 22 pairs. Three of them are in [img](img).
+Two earlier runs gave the same: the pull-request branch run [49896296213](https://github.com/farisbasha/rewrite-anything/actions/runs/49896296213)
+(Chrome 158.0.8127.88) and the Linux box (Chrome for Testing 158.0.8127.18, Node 22.21.0), each 22 of 22 at 0 px.
 
 Noise floor: the original captured twice differs by 0 px in every state at both sizes, so the pixel budget is 0 px.
 
