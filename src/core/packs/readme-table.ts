@@ -31,7 +31,10 @@ export function verifiedPackTable(entries: CatalogEntry[]): string {
 }
 
 /** Pack ids the README table lists that the ledger does not back (an overclaim), and ones it leaves out. */
-export function compareListed(readmeTable: string, entries: CatalogEntry[]): { over: string[]; missing: string[] } {
+export function compareListed(
+  readmeTable: string,
+  entries: CatalogEntry[],
+): { over: string[]; missing: string[] } {
   const listed = new Set([...readmeTable.matchAll(/\]\((?:packs\/)([a-z0-9-]+)\)/g)].map((m) => m[1]));
   const backed = new Set(entries.filter(isListed).map((e) => e.path.replace(/^packs\//, '')));
   return {

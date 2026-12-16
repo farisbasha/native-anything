@@ -49,7 +49,9 @@ export function fillBlock(text: string, file: string, body: string): string {
   const a = text.indexOf(START);
   const b = text.indexOf(END);
   if (a < 0 || b < a)
-    throw new Error(`${file} has no "${START}" ... "${END}" markers: put them back where the loop description goes`);
+    throw new Error(
+      `${file} has no "${START}" ... "${END}" markers: put them back where the loop description goes`,
+    );
   return `${text.slice(0, a + START.length)}\n${NOTE}\n\n${body}\n\n${text.slice(b)}`;
 }
 

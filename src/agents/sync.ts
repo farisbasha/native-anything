@@ -81,7 +81,8 @@ export function buildOutputs(root: string): Out {
   const blocks = docsBlockOutputs(root);
   for (const [rel, content] of blocks) out.set(rel, content);
   const current = (rel: string): string | undefined =>
-    blocks.get(rel) ?? (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : undefined);
+    blocks.get(rel) ??
+    (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : undefined);
   const intro = (current('llms.txt') ?? '').replace(/<!--[\s\S]*?-->\n*/g, '').trim();
   const agentsDoc = current('docs/agents.md');
   out.set(
