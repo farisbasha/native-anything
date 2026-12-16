@@ -63,7 +63,7 @@ private struct SettingsRow: View {
         Button(action: action) {
             HStack {
                 Txt(label).frame(maxWidth: .infinity, alignment: .leading)
-                Text("›").font(.system(size: 22)).foregroundStyle(theme.textSecondary)
+                RNText(text: "›", font: .systemFont(ofSize: 22), color: UIColor(theme.textSecondary)).fixedSize()
                     .frame(height: 24)
                     .rotationEffect(.degrees(open ? 90 : 0))
             }
