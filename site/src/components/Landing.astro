@@ -22,9 +22,9 @@ const claim = [
   ['Waivers', 'Every excused difference, listed.', 'concepts/waivers'],
 ];
 const showcase = [
-  { id: 'pack-expo-to-swiftui', alt: 'React Native to SwiftUI poster: 5 of 5 screens pass', href: `${b}/packs/` },
-  { id: 'pack-expo-to-compose', alt: 'React Native to Jetpack Compose poster: 5 of 5 screens pass', href: `${b}/app-mode/android/` },
-  { id: 'showcase-api-matrix', alt: 'Identical backends that are not: 42 and 18 of 385 requests identical', href: `${b}/api-mode/` },
+  { id: 'pack-expo-to-swiftui', alt: 'Expo app and its SwiftUI rewrite side by side: 5 of 5 screens match', href: `${b}/packs/` },
+  { id: 'pack-expo-to-compose', alt: 'Expo app and its Jetpack Compose rewrite side by side on a real Android phone: 5 of 5 screens match', href: `${b}/app-mode/android/` },
+  { id: 'backend-finding', alt: `Same request, different answer: ${facts.ginExpress.pass} of ${facts.ginExpress.total} Gin and Express requests identical, the rest are listed`, href: `${b}/api-mode/` },
   { id: 'trust-card', alt: 'Trust card: 71.3 percent of planted defects caught', href: `${b}/trust/` },
 ];
 ---
@@ -46,8 +46,8 @@ const showcase = [
       <pre class="term" aria-label="Quick start command"><code><span class="p">$</span> npx rewrite-anything assess ../my-expo-app</code></pre>
     </div>
     <div class="art">
-      <img class="on-dark" src={`${b}/art/hero-board-dark.svg`} width="1280" height="640" alt="Five screens of a rewritten app turn from red to green as the port converges on the original." />
-      <img class="on-light" src={`${b}/art/hero-board-light.svg`} width="1280" height="640" alt="Five screens of a rewritten app turn from red to green as the port converges on the original." />
+      <img class="on-dark" src={`${b}/art/hero-board-dark.svg`} width="1280" height="640" alt="The Expo app and its SwiftUI rewrite side by side: looks the same, 5 of 5 screens match." />
+      <img class="on-light" src={`${b}/art/hero-board-light.svg`} width="1280" height="640" alt="The Expo app and its SwiftUI rewrite side by side: looks the same, 5 of 5 screens match." />
     </div>
   </section>
 

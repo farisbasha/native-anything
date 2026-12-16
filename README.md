@@ -5,12 +5,12 @@
   </picture>
 </p>
 
-<p align="center"><b>Rewrite any app or backend with any AI agent, then prove it still works the same.</b></p>
+<p align="center"><b>Rewrite any app or backend in a new framework. Prove it still looks and works the same, or see exactly what is different.</b></p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-board-dark.svg">
-    <img src=".github/assets/hero-board-light.svg" alt="Parity board for the Streakly sample: four screens flip from FAIL to PASS as the SwiftUI port converges, 5 of 5 at parity" width="100%">
+    <img src=".github/assets/hero-board-light.svg" alt="The Streakly Expo app and its SwiftUI rewrite side by side: looks the same, 5 of 5 screens match" width="100%">
   </picture>
 </p>
 
@@ -64,12 +64,16 @@ Every card links to the committed report it is drawn from. Numbers are read from
 
 <table>
 <tr>
-<td width="50%"><a href="examples/streakly-swiftui/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="React Native to SwiftUI: 5 of 5 screens pass on the Streakly sample"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/parity/parity-report.v0.json">report</a></sub></td>
-<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="React Native to Jetpack Compose: 5 of 5 screens pass on a real phone"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 5 of 5 pass on a real phone (Galaxy A22). <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-swiftui/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="Expo app and its SwiftUI rewrite side by side: 5 of 5 screens match"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/parity/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="Expo app and its Jetpack Compose rewrite on a real Android phone: 5 of 5 screens match"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 5 of 5 pass on a real phone (Galaxy A22). <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/showcase-api-matrix-dark.png"><img src="brand/posters/showcase/showcase-api-matrix-light.png" alt="Identical backends that are not: Gin against Express and Flask"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/parity-report.v0.json">report</a></sub></td>
-<td width="50%"><a href="docs/trust.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/trust-card-dark.png"><img src="brand/posters/showcase/trust-card-light.png" alt="Trust card: planted defects the judge catches"></picture></a><br><sub><b>Trust card.</b> How many planted defects the judge catches, with the misses listed. <a href="docs/trust/selftest.json">result</a></sub></td>
+<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-finding-dark.png"><img src="brand/posters/showcase/backend-finding-light.png" alt="Same request, different answer: the Gin server says 200 OK, the Express server fails with a 500"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="docs/trust.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/trust-card-dark.png"><img src="brand/posters/showcase/trust-card-light.png" alt="We test the checker too: real and planted mistakes caught, false alarms counted"></picture></a><br><sub><b>Trust card.</b> How many planted defects the judge catches, with the misses listed. <a href="docs/trust/selftest.json">result</a></sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="examples/streakly-swiftui/MAPPING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/caught-difference-dark.png"><img src="brand/posters/showcase/caught-difference-light.png" alt="Caught a difference: on the first try a switch sat 3 pt too low; caught and fixed"></picture></a><br><sub><b>Caught a difference.</b> A first-try mistake, the exact spot, fixed on the next run. <a href="examples/streakly-swiftui/MAPPING.md">mapping notes</a></sub></td>
+<td width="50%"><a href="examples/nextjs-realworld-express"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-match-dark.png"><img src="brand/posters/showcase/backend-match-light.png" alt="Backend rewritten, nothing changed: Next.js API to Express, 171 of 171 checks match"></picture></a><br><sub><b>Backend rewritten, nothing changed.</b> Next.js API to Express, 171 of 171 checks match. <a href="examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json">report</a></sub></td>
 </tr>
 </table>
 

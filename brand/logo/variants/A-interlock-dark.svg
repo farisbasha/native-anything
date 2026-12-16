@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>
-<clipPath id="madw1"><circle cx="43" cy="21" r="8"/></clipPath>
-<clipPath id="madw2"><circle cx="21" cy="43" r="8"/></clipPath>
-<mask id="mada" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="72"><rect x="-4" y="-4" width="72" height="72" fill="#fff"/><g clip-path="url(#madw1)"><path d="M32.7 21H47.3C54.32 21 59 25.68 59 32.7V47.3C59 54.32 54.32 59 47.3 59H32.7C25.68 59 21 54.32 21 47.3V32.7C21 25.68 25.68 21 32.7 21Z" fill="none" stroke="#000" stroke-width="8.9"/></g></mask>
-<mask id="madb" maskUnits="userSpaceOnUse" x="-4" y="-4" width="72" height="72"><rect x="-4" y="-4" width="72" height="72" fill="#fff"/><g clip-path="url(#madw2)"><path d="M16.700000000000003 5H31.299999999999997C38.32 5 43 9.68 43 16.700000000000003V31.299999999999997C43 38.32 38.32 43 31.299999999999997 43H16.700000000000003C9.68 43 5 38.32 5 31.299999999999997V16.700000000000003C5 9.68 9.68 5 16.700000000000003 5Z" fill="none" stroke="#000" stroke-width="8.9"/></g></mask>
-</defs>
-<path d="M16.700000000000003 5H31.299999999999997C38.32 5 43 9.68 43 16.700000000000003V31.299999999999997C43 38.32 38.32 43 31.299999999999997 43H16.700000000000003C9.68 43 5 38.32 5 31.299999999999997V16.700000000000003C5 9.68 9.68 5 16.700000000000003 5Z" fill="none" stroke="#E6EAF7" stroke-width="4.5" mask="url(#mada)"/>
-<path d="M32.7 21H47.3C54.32 21 59 25.68 59 32.7V47.3C59 54.32 54.32 59 47.3 59H32.7C25.68 59 21 54.32 21 47.3V32.7C21 25.68 25.68 21 32.7 21Z" fill="none" stroke="#19C37D" stroke-width="4.5" mask="url(#madb)"/>
-<path d="M26.5 32.5 30.8 36.8 38.2 27.4" fill="none" stroke="#2FD68F" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -12,7 +12,7 @@ What is under which licence, and what is not. Plain statements, not legal advice
 | Recorded captures of a sample | Derivatives of that sample | They carry the sample's notice. |
 | Parity reports and findings committed here | MIT | |
 | Benchmark results (when published) | CC BY 4.0 | So others can cite them. |
-| Fonts, images, brand terms | Read separately | The wordmark uses JetBrains Mono (SIL OFL 1.1), outlined. |
+| Fonts, images, brand terms | Read separately | The wordmark and posters use Bricolage Grotesque (SIL OFL 1.1), outlined. |
 | Name, mark, badges | Not MIT | See [TRADEMARK.md](../../TRADEMARK.md). |
 
 ## Rules for what may enter the repository

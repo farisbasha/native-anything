@@ -21,15 +21,12 @@ export const write = (file, data) => {
 export const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 export const tokens = () => readJson(out('tokens.json'));
 
-// ---- fonts (SIL OFL, from npm devDependency packages) ----
+// ---- fonts (SIL OFL, from npm packages): Bricolage Grotesque is the one brand family ----
 const fontFile = (pkg, name) => path.join(BRAND, 'node_modules', '@fontsource', pkg, 'files', name);
 const FONT_FILES = {
-  'mono-500': fontFile('jetbrains-mono', 'jetbrains-mono-latin-500-normal.woff'),
-  'mono-600': fontFile('jetbrains-mono', 'jetbrains-mono-latin-600-normal.woff'),
-  'mono-700': fontFile('jetbrains-mono', 'jetbrains-mono-latin-700-normal.woff'),
-  'sans-500': fontFile('space-grotesk', 'space-grotesk-latin-500-normal.woff'),
-  'sans-600': fontFile('space-grotesk', 'space-grotesk-latin-600-normal.woff'),
-  'sans-700': fontFile('space-grotesk', 'space-grotesk-latin-700-normal.woff'),
+  'brico-500': fontFile('bricolage-grotesque', 'bricolage-grotesque-latin-500-normal.woff'),
+  'brico-700': fontFile('bricolage-grotesque', 'bricolage-grotesque-latin-700-normal.woff'),
+  'brico-800': fontFile('bricolage-grotesque', 'bricolage-grotesque-latin-800-normal.woff'),
 };
 export const fontPath = (k) => FONT_FILES[k];
 const cache = {};
@@ -83,7 +80,7 @@ export function chromeBin() {
   for (const b of c) if (fs.existsSync(b)) return b;
   throw new Error('No Chrome found: set CHROME=/path/to/chrome');
 }
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-brand-tmp-'));
+const TMP = fs.mkdtempSync(path.join(process.env.RWA_BRAND_TMP ?? os.tmpdir(), 'rwa-brand-tmp-'));
 let browser = null;
 async function launch() {
   if (browser) return browser;
@@ -127,10 +124,11 @@ async function launch() {
 export async function closeBrowser() {
   if (!browser) return;
   browser.ws.close();
+  const exited = new Promise((r) => browser.proc.once('exit', r));
   browser.proc.kill();
   browser = null;
-  await new Promise((r) => setTimeout(r, 300));
-  fs.rmSync(TMP, { recursive: true, force: true });
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+  fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 let n = 0;
 /** Render an HTML document (string) to PNG at w x h CSS px, deviceScaleFactor = scale. */

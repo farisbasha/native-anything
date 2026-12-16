@@ -64,7 +64,7 @@ export function chip(id, { theme = 'light', h = 44, size = 15 } = {}) {
   if (!e) throw new Error(`unknown tech id ${id}`);
   const dark = theme === 'dark';
   const slot = h;
-  const name = textPath(e.name, { fontKey: 'mono-500', size, x: slot + 4, y: h / 2 + size * 0.36 });
+  const name = textPath(e.name, { fontKey: 'brico-500', size, x: slot + 4, y: h / 2 + size * 0.36 });
   const w = Math.round(slot + 4 + name.width + 16);
   const fill = dark ? T['panel-dark'] : T['panel-light'];
   const border = dark ? T['panel-border-dark'] : T['panel-border-light'];
@@ -90,7 +90,7 @@ export function tile(id, { theme = 'dark', size = 120, label = id } = {}) {
   const txt = dark ? T['ink-on-dark'] : T.ink;
   if (size < 64) return `<g><rect x=".5" y=".5" width="${size - 1}" height="${size - 1}" rx="${(size * 0.24).toFixed(1)}" fill="${fill}" stroke="${border}"/>${glyph(e.category, { size: size * 0.52, x: size * 0.24, y: size * 0.24, stroke: txt })}</g>`;
   const fs = Math.max(9, e.name.length > 10 ? size * 0.12 : size * 0.15);
-  const nm = textPath(e.name, { fontKey: 'mono-600', size: fs, x: size / 2, y: size * 0.84, anchor: 'middle' });
+  const nm = textPath(e.name, { fontKey: 'brico-700', size: fs, x: size / 2, y: size * 0.84, anchor: 'middle' });
   return `<g><rect x=".5" y=".5" width="${size - 1}" height="${size - 1}" rx="${(size * 0.22).toFixed(1)}" fill="${fill}" stroke="${border}"/>${glyph(e.category, { size: size * 0.36, x: size * 0.32, y: size * 0.2, stroke: mute })}<path fill="${txt}" d="${nm.d}"/></g>`;
 }
 

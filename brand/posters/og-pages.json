@@ -1,92 +1,110 @@
 [
   {
     "name": "default",
-    "eyebrow": "rewrite-anything",
+    "file": "home",
     "head": [
-      "Rewrite it with any agent.",
-      "Prove it still works."
+      "Rewrite any app.",
+      "Prove nothing changed."
     ],
-    "sub": "The open proof layer for app and backend rewrites. A script decides pass or fail, never the model."
+    "sub": "Move an app or backend to a new framework and check that it still looks and works the same."
   },
   {
     "name": "getting-started",
-    "eyebrow": "Getting started",
+    "file": "getting-started",
     "head": [
-      "Your first result",
+      "Your first check",
       "in five minutes."
     ],
-    "sub": "npx rewrite-anything assess, then your first parity run."
+    "sub": "Point it at your app, rewrite one screen, see what matches."
   },
   {
     "name": "concepts",
-    "eyebrow": "Concepts",
+    "file": "concepts",
     "head": [
-      "What a claim",
+      "What a check",
       "is made of."
     ],
-    "sub": "Boundary, corpus, noise floor, comparators and waivers."
+    "sub": "What is compared, what is left out, and why every result is repeatable."
   },
   {
     "name": "app-mode",
-    "eyebrow": "App mode",
+    "file": "android",
     "head": [
       "Screens that",
-      "match, proven."
+      "look the same."
     ],
-    "sub": "iOS simulator, Android device, web in headless Chrome."
+    "sub": "iPhone, Android and web screens compared with the original."
   },
   {
     "name": "api-mode",
-    "eyebrow": "API mode",
+    "file": "api-mode",
     "head": [
       "Backends that",
-      "behave the same."
+      "answer the same."
     ],
-    "sub": "Replay one corpus on old and new: responses, database state, side effects, access."
+    "sub": "Same requests on the old and the new server: answers, database rows, emails, access."
   },
   {
     "name": "trust",
-    "eyebrow": "Trust",
+    "file": "trust",
     "head": [
-      "The judge is",
-      "tested too."
+      "We test the",
+      "checker too."
     ],
-    "sub": "Planted defects, noise floor and a waiver audit, with the misses listed."
+    "sub": "Bugs planted on purpose, what it catches, and every miss listed."
   },
   {
     "name": "packs",
-    "eyebrow": "Packs",
+    "file": "packs",
     "head": [
-      "Migrations anyone",
-      "can add."
+      "One folder per",
+      "migration."
     ],
-    "sub": "One folder, one fixed shape, one proof report."
+    "sub": "Expo to SwiftUI, Vue to React, Gin to Express. Anyone can add one."
+  },
+  {
+    "name": "web-to-expo",
+    "file": "web-to-expo",
+    "head": [
+      "Web app to",
+      "phone app."
+    ],
+    "sub": "A React web app rewritten in Expo, checked on a real phone."
   },
   {
     "name": "reference",
-    "eyebrow": "Reference",
+    "file": "reference",
     "head": [
       "Every command,",
       "every field."
     ],
-    "sub": "CLI help and the parity report schema, generated from the code."
+    "sub": "Command help and the report format, generated from the code."
   },
   {
     "name": "agents",
-    "eyebrow": "Agents",
+    "file": "agents",
     "head": [
-      "Any agent writes.",
-      "The script judges."
+      "Rewrite with any tool.",
+      "The check stays the same."
     ],
-    "sub": "Skills, AGENTS.md and the loop your agent follows."
+    "sub": "Use whatever writes your code. The pass or fail comes from a script."
+  },
+  {
+    "name": "contributing",
+    "file": "contributing",
+    "head": [
+      "Add a migration",
+      "without touching the core."
+    ],
+    "sub": "A template, a checklist and a test you can run in one command."
   },
   {
     "name": "roadmap",
-    "eyebrow": "Roadmap",
+    "file": "roadmap",
     "head": [
-      "What exists,",
-      "what does not."
+      "What works today,",
+      "what does not yet."
     ],
-    "sub": "Nothing is claimed until a report in this repository shows it."
+    "sub": "Nothing is claimed until a report in the repository shows it."
   }
 ]

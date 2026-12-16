@@ -4,13 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { closeBrowser, svgToPng, ROOT } from './src/lib.mjs';
 import { loadData } from './src/data.mjs';
-import { genericPackCard, packCard } from './src/posters.mjs';
-import { doc, fit } from './src/scene.mjs';
+import { doc, fit, genericPackCard, packCard } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 const target = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
-const theme = opt('--theme', 'dark');
+const theme = opt('--theme', 'light');
 if (!target || !['dark', 'light'].includes(theme)) {
   console.error('usage: rwa poster <pack-id|pack-dir> [--theme dark|light] [--out file.svg|file.png] [--size 1280x640]');
   process.exit(1);
@@ -37,7 +36,7 @@ else {
 }
 const out = path.resolve(cwd, opt('--out', `${id}-poster-${theme}.svg`));
 fs.mkdirSync(path.dirname(out), { recursive: true });
-const svg = doc(w, h, fit(theme, inner, w, h, { uid: 'p' }));
+const svg = doc(w, h, fit(theme, inner, w, h));
 if (out.endsWith('.png')) await svgToPng(svg, out, w, h, { scale: 2 });
 else fs.writeFileSync(out, svg);
 await closeBrowser();

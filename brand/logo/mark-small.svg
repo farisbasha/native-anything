@@ -1,5 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<g>
-<path d="M17.5 5H28.5C36 5 41 10 41 17.5V28.5C41 36 36 41 28.5 41H17.5C10 41 5 36 5 28.5V17.5C5 10 10 5 17.5 5Z" fill="none" stroke="#141A33" stroke-width="8"/>
-<path d="M32.75 19H47.25C55.5 19 61 24.5 61 32.75V47.25C61 55.5 55.5 61 47.25 61H32.75C24.5 61 19 55.5 19 47.25V32.75C19 24.5 24.5 19 32.75 19Z" fill="#19C37D"/></g>
-<path d="M28 40.5 36 48.5 52 30.5" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><mask id="rws" maskUnits="userSpaceOnUse" x="-2" y="-2" width="68" height="68"><rect x="-2" y="-2" width="68" height="68" fill="#fff"/><path d="M27.5 8H36.5Q39 8 39 10.5V10.5Q39 13 36.5 13H27.5Q25 13 25 10.5V10.5Q25 8 27.5 8ZM23.5 25H40.5Q44 25 44 28.5V28.5Q44 32 40.5 32H23.5Q20 32 20 28.5V28.5Q20 25 23.5 25ZM23.5 37H40.5Q44 37 44 40.5V40.5Q44 44 40.5 44H23.5Q20 44 20 40.5V40.5Q20 37 23.5 37Z" fill="#000"/></mask></defs>
+<path d="M22 1H42Q52 1 52 11V53Q52 63 42 63H22Q12 63 12 53V11Q12 1 22 1Z" fill="#000000" mask="url(#rws)"/></svg>

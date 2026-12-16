@@ -46,7 +46,10 @@ function webProof() {
   const seeded = [...t.matchAll(/^\| ([^|]+) \| (yes|no) \| ([^|]+) \|$/gm)].filter((m) => m[1].trim() !== 'Defect').map((m) => ({ name: m[1].trim(), caught: m[2] === 'yes' }));
   const posTol = +(t.match(/position (\d+) dp by edge/) ?? [])[1];
   if (!states.length || !seeded.length || !posTol) throw new Error(`could not parse ${rel(f)} (states ${states.length}, seeded ${seeded.length})`);
-  return { states, seeded, posTol, source: rel(f) };
+  const head = t.split(/^## Second sample/m)[0];
+  const first = states.filter((s) => head.includes(`| ${s.id} | ${s.verdict}`));
+  const sample = (head.match(/^- Original: `([^`]+)`/m) ?? [])[1] ?? 'sample';
+  return { states, first, sample, seeded, posTol, source: rel(f) };
 }
 
 function selftest() {
@@ -62,12 +65,46 @@ function packInfo(id) {
   return { id, title: g(/^title: (.+)$/m), status: g(/^status: (\w+)/m) ?? 'experimental', fromFw: g(/^from:\n\s+framework: (.+)$/m), toFw: g(/^to:\n\s+framework: (.+)$/m), mode: g(/^mode: (.+)$/m) };
 }
 
+/** One plain backend finding: requests where the old server answers 2xx and the new one crashes (5xx). */
+function apiCrash(dir) {
+  const f = R(dir, 'parity-report.v0.json');
+  const r = readJson(f);
+  const hits = r.results.filter((x) => x.metrics?.oldStatus >= 200 && x.metrics?.oldStatus < 300 && x.metrics?.newStatus >= 500);
+  if (!hits.length) throw new Error(`no 2xx-vs-5xx finding in ${rel(f)}`);
+  const sum = (hits[0].metrics.findings ?? []).find((fi) => fi.category === 'status')?.summary ?? '';
+  const m = sum.match(/^(GET|POST|PUT|PATCH|DELETE) (\S+)/);
+  if (!m) throw new Error(`cannot read the request line from ${hits[0].id} in ${rel(f)}`);
+  const same = hits.filter((x) => (x.metrics.findings ?? []).some((fi) => fi.summary?.startsWith(`${m[1]} ${m[2]} `)));
+  return { from: r.direction.from.framework, to: r.direction.to.framework, method: m[1], path: m[2], oldStatus: hits[0].metrics.oldStatus, newStatus: hits[0].metrics.newStatus, sameRequest: same.length, crashes: hits.length, total: r.summary.total, source: rel(f) };
+}
+function apiPass(dir) {
+  const f = R(dir, 'parity-report.v0.json');
+  const r = readJson(f);
+  const ids = r.corpus.items.map((i) => i.id);
+  const tables = ids.filter((i) => i.startsWith('db:')).length;
+  const access = ids.filter((i) => i.startsWith('permission:')).length;
+  return { from: r.direction.from.framework, to: r.direction.to.framework, ...r.summary, requests: ids.length - tables - access, tables, access, source: rel(f) };
+}
+
+/** The first-run difference we caught and fixed on the iOS Settings screen, read from the sample's MAPPING.md. */
+function caughtFix() {
+  const f = R('examples/streakly-swiftui/MAPPING.md');
+  const t = fs.readFileSync(f, 'utf8');
+  const m = t.match(/^\| `RNSwitch` \(Settings[^|]*\| x (-?[\d/]+), y (-?[\d/]+) pt \| settings #(\d+) ink ([\d.]+)% [^|]*-> #(\d+) ([\d.]+)% \|$/m);
+  if (!m) throw new Error(`could not read the RNSwitch row in ${rel(f)}`);
+  const num = (v) => v.split('/').map(Number).reduce((a, b) => a / b);
+  return { what: 'switch', screen: 'settings', dxPt: num(m[1]), dyPt: num(m[2]), fromRun: +m[3], firstInk: +m[4], fixedRun: +m[5], fixedInk: +m[6], source: rel(f) };
+}
+
 export function loadData() {
   return {
     ios: appBoard('examples/streakly-swiftui/parity'),
     android: appBoard('examples/streakly-compose/parity'),
     apiExpress: apiPair('examples/api-realworld/results/gin-vs-express', 'Gin to Express'),
     apiFlask: apiPair('examples/api-realworld/results/gin-vs-flask', 'Gin to Flask'),
+    crash: apiCrash('examples/api-realworld/results/gin-vs-express'),
+    nextExpress: apiPass('examples/nextjs-realworld-express/results/nextjs-vs-express'),
+    caught: caughtFix(),
     web: webProof(),
     trust: selftest(),
     packs: ['expo-to-swiftui', 'expo-to-compose', 'react-web-to-expo'].map(packInfo),
