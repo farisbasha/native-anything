@@ -2,6 +2,7 @@ import { McpServer, stdioTransport, type Transport } from './protocol.js';
 import { buildResources, buildTools } from './tools.js';
 
 export const INSTRUCTIONS = `rewrite-anything proves a rewrite still behaves like the original. A script decides PASS or FAIL, never you.
+Start: detect (what is this repo?) -> confirm the stack and target with the user -> plan -> init_auto (writes the config and agent files).
 Loop: assess -> pack_show (method) -> inventory (port order) -> port ONE screen/endpoint -> parity_app / parity_api -> report_summary -> fix the first finding -> repeat until PASS.
 Never edit thresholds, masks, flats or waivers to make something pass; run waivers_audit before claiming done. Never edit the original app or the OLD backend.`;
 

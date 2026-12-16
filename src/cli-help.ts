@@ -117,8 +117,8 @@ ${BENCH_HELP}
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
                                           the agent files; prints every guess with its confidence; keeps your edits
   rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
-  rwa mcp                                 MCP server on stdio: assess, inventory, parity_app, parity_api, report_summary,
-                                          pack_list, pack_show, waivers_audit (docs/agents.md)
+  rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, parity_app,
+                                          parity_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
 
 Options

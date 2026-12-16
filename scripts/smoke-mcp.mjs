@@ -102,9 +102,31 @@ await check('initialize', async () => {
 });
 await check('tools/list', async () => {
   const names = (await request('tools/list', {})).result.tools.map((t) => t.name).sort();
-  const want = ['assess', 'inventory', 'pack_list', 'pack_show', 'parity_api', 'parity_app', 'report_summary', 'waivers_audit'];
+  const want = [
+    'assess',
+    'detect',
+    'init_auto',
+    'inventory',
+    'pack_list',
+    'pack_show',
+    'parity_api',
+    'parity_app',
+    'plan',
+    'report_summary',
+    'waivers_audit',
+  ];
   expect(JSON.stringify(names) === JSON.stringify(want), `got ${names.join(',')}`);
   return `${names.length} tools`;
+});
+await check('detect', async () => {
+  const r = await call('detect', { dir: sample });
+  expect(!r.isError && r.json.stacks[0]?.frameworkId === 'react-native-expo', 'expected an Expo app');
+  return `${r.json.stacks[0].framework}, ${Math.round(r.json.stacks[0].confidence * 100)}% sure`;
+});
+await check('plan', async () => {
+  const r = await call('plan', { dir: sample, to: 'swiftui' });
+  expect(!r.isError && r.json.stacks[0]?.next[0]?.startsWith('rwa init --auto'), 'no next command');
+  return r.json.stacks[0].next[0];
 });
 await check('assess', async () => {
   const r = await call('assess', { dir: sample });

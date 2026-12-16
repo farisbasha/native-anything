@@ -3,9 +3,18 @@
 This project uses [rewrite-anything](https://github.com/farisbasha/rewrite-anything) (`rwa`) to prove that a rewrite
 or port behaves like the original. **A script decides PASS or FAIL, never you.**
 
-Two equivalent ways to call it: the MCP server `rewrite-anything` (tools `assess`, `inventory`, `parity_app`,
-`parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`) or the CLI (`npx rewrite-anything <command>`).
-Prefer the MCP tools when they are connected: their output is compact and sorted for you.
+Two equivalent ways to call it: the MCP server `rewrite-anything` (tools `detect`, `plan`, `init_auto`, `assess`,
+`inventory`, `parity_app`, `parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`) or the CLI
+(`npx rewrite-anything <command>`). Prefer the MCP tools when they are connected: their output is compact and sorted for you.
+
+### Setup (zero manual steps)
+
+1. `detect` the repository (CLI: `rwa detect`): every app and service, its language, framework, commands, ports,
+   database and the evidence. Tell the user what you found and **confirm the stack and the target** before writing anything.
+2. `plan` (with `to` once chosen): the packs for the pair, the proof mode (app, api, web) and the exact next commands.
+3. `init_auto` (CLI: `rwa init --auto <dir> --to <target>`): writes `rewrite-anything.config.json` and lists what is
+   left to fill (the port's start command, natural keys of tables...). Fill those; never invent values you could not check.
+   Its `reset` command erases the database the original points at: confirm it is a disposable copy before a parity run.
 
 ### The loop (one screen or one endpoint at a time)
 

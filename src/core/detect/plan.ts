@@ -1,4 +1,5 @@
 import { loadPackIndex, type PackIndexEntry } from '../packs/catalog.js';
+import { sh } from './lib.js';
 import type { DetectReport, Stack } from './types.js';
 
 /**
@@ -146,7 +147,7 @@ function targetsFor(s: Stack, packs: PackIndexEntry[]): PlanTarget[] {
   return out;
 }
 
-const at = (dir: string) => (dir === '.' ? '' : ` ${dir}`);
+const at = (dir: string) => (dir === '.' ? '' : ` ${sh(dir)}`);
 
 /** The exact commands for one stack and target, in order. */
 export function nextCommands(s: Stack, t: PlanTarget | undefined): string[] {
@@ -158,7 +159,8 @@ export function nextCommands(s: Stack, t: PlanTarget | undefined): string[] {
     );
   if (t.mode === 'app') {
     cmds.push('rwa doctor');
-    if (s.frameworkId === 'react-native-expo') cmds.push(`rwa inventory${at(s.dir) || ' .'}`);
+    if (s.frameworkId === 'react-native-expo')
+      cmds.push(`rwa inventory${at(s.dir) || ' .'} --out .rewrite-anything`);
     cmds.push('rwa parity <screen>   (one screen at a time; rwa parity --all when every screen is ported)');
   } else if (t.mode === 'api') {
     cmds.push('rwa parity api --plan', 'rwa parity api');

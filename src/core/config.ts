@@ -155,7 +155,7 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     names.add(s.name);
     if (typeof s.route !== 'string') errors.push(`screen "${s.name}" needs a route`);
   }
-  if (errors.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${errors.join('\n  - ')}`);
+  if (errors.length) throw new Error(`invalid ${CONFIG_FILE_NEW}:\n  - ${errors.join('\n  - ')}`);
   const platform = c.platform === 'android' ? 'android' : 'ios';
   return {
     title: (c.title as string | undefined) || path.basename(root),

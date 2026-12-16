@@ -1,4 +1,4 @@
-import { ev } from '../lib.js';
+import { ev, sh } from '../lib.js';
 import type { DetectorMatch } from '../types.js';
 import type { DirView } from '../view.js';
 
@@ -19,7 +19,7 @@ export function appleMatch(v: DirView, ui: 'swiftui' | 'uikit', entry: string): 
   const target = /IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+);/.exec(pbx)?.[1];
   const scheme = proj?.replace(/\.xcodeproj$/, '') ?? 'App';
   const ws = v.list().find((e) => e.dir && /\.xcworkspace$/.test(e.name))?.name;
-  const projArg = ws ? `-workspace ${ws}` : proj ? `-project ${proj}` : '';
+  const projArg = ws ? `-workspace ${sh(ws)}` : proj ? `-project ${sh(proj)}` : '';
   const all = swiftFiles(v)
     .map((f) => v.text(f) ?? '')
     .join('\n');
@@ -48,11 +48,11 @@ export function appleMatch(v: DirView, ui: 'swiftui' | 'uikit', entry: string): 
     routes: { source: 'none', files: [] },
     commands: {
       build:
-        `xcodebuild ${projArg} -scheme ${scheme} -destination 'generic/platform=iOS Simulator' build`.replace(
+        `xcodebuild ${projArg} -scheme ${sh(scheme)} -destination 'generic/platform=iOS Simulator' build`.replace(
           /\s+/g,
           ' ',
         ),
-      test: `xcodebuild ${projArg} -scheme ${scheme} -destination 'platform=iOS Simulator,name=iPhone 16' test`.replace(
+      test: `xcodebuild ${projArg} -scheme ${sh(scheme)} -destination 'platform=iOS Simulator,name=iPhone 16' test`.replace(
         /\s+/g,
         ' ',
       ),
@@ -67,6 +67,11 @@ export function appleMatch(v: DirView, ui: 'swiftui' | 'uikit', entry: string): 
         : undefined,
     features: nav ? ['navigation'] : [],
     confidence: proj ? 0.95 : 0.8,
+    // The app owns its sub-folders (target folders hold an Info.plist and Swift files of the same app).
+    owns: v
+      .list()
+      .filter((e) => e.dir && !/\.(xcodeproj|xcworkspace)$/.test(e.name))
+      .map((e) => e.name),
     evidence: [
       ...(proj ? [ev(`${proj}/project.pbxproj`, 'Xcode project')] : []),
       ...(!proj && v.first('project.yml', 'Project.swift', 'Package.swift', 'Info.plist')

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { detectStacks } from '../core/detect/engine.js';
+import { sh } from '../core/detect/lib.js';
 import { buildPlan, type PlanMode, type PlanTarget } from '../core/detect/plan.js';
 import { schemaFacts } from '../core/detect/tables.js';
 import type { DetectReport, Stack } from '../core/detect/types.js';
@@ -53,24 +54,69 @@ export interface AutoResult {
 
 const hashOf = (o: unknown) => createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16);
 
+/** Which stack and mode a part of the generated config is for (a monorepo can hold an app part and an api part). */
+export interface ConfigPart {
+  stack: string;
+  mode: PlanMode;
+}
+
+/** Folds a new part into an existing generated config: the api part lives under `api`, the app part at the top. */
+function mergePart(have: Record<string, unknown>, body: Record<string, unknown>, mode: PlanMode) {
+  if (mode === 'api')
+    return { ...have, title: have.title ?? body.title, outDir: have.outDir ?? body.outDir, api: body.api };
+  if (mode === 'app') return { ...have, ...body, ...(have.api ? { api: have.api } : {}) };
+  return { ...body, ...have };
+}
+
 /**
  * Writes a JSON file that `rwa init --auto` owns until the user edits it: the content carries a hash of itself under
- * `_generated`; a later run refreshes the file only while the hash still matches (or with --force).
+ * `_generated`; a later run refreshes the file only while the hash still matches (or with --force). With `part`, the
+ * parts written for other stacks of a monorepo are kept; two stacks of the same mode in one file are refused.
  */
 export function writeGenerated(
   root: string,
   rel: string,
   body: Record<string, unknown>,
   o: { dryRun?: boolean; force?: boolean },
+  part?: ConfigPart,
 ): Action {
   const file = path.join(root, rel);
+  let content = body;
+  let parts: ConfigPart[] = part ? [part] : [];
+  let mine = false;
+  const exists = fs.existsSync(file);
+  if (exists) {
+    try {
+      const j = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+      const { [GENERATED]: g, ...rest } = j;
+      const gen = (g ?? {}) as { hash?: string; parts?: ConfigPart[] };
+      mine = !!g && typeof g === 'object' && gen.hash === hashOf(rest);
+      if (mine && part) {
+        const others = (gen.parts ?? []).filter((x) => x.stack !== part.stack);
+        const clash = others.find((x) => x.mode === part.mode);
+        if (clash && !o.force)
+          return {
+            file: rel,
+            kind: 'skipped',
+            note: `already set up for ${clash.stack} (${clash.mode}): use --dir <another folder> or --force`,
+          };
+        if (!clash) {
+          content = mergePart(rest, body, part.mode);
+          parts = [...others, part];
+        }
+      }
+    } catch {
+      /* not JSON: not ours */
+    }
+  }
   const stamped = {
     [GENERATED]: {
       by: 'rwa init --auto',
-      hash: hashOf(body),
+      hash: hashOf(content),
+      ...(parts.length ? { parts: [...parts].sort((a, b) => a.stack.localeCompare(b.stack)) } : {}),
       note: 'Refreshed by rwa init --auto while this hash matches the content. Edit freely: once edited, it is kept.',
     },
-    ...body,
+    ...content,
   };
   const text = `${JSON.stringify(stamped, null, 2)}\n`;
   const write = () => {
@@ -79,20 +125,11 @@ export function writeGenerated(
       fs.writeFileSync(file, text);
     }
   };
-  if (!fs.existsSync(file)) {
+  if (!exists) {
     write();
     return { file: rel, kind: 'created' };
   }
-  const have = fs.readFileSync(file, 'utf8');
-  if (have === text) return { file: rel, kind: 'unchanged' };
-  let mine = false;
-  try {
-    const j = JSON.parse(have) as Record<string, unknown>;
-    const { [GENERATED]: g, ...rest } = j;
-    mine = !!g && typeof g === 'object' && (g as { hash?: string }).hash === hashOf(rest);
-  } catch {
-    /* not JSON: not ours */
-  }
+  if (fs.readFileSync(file, 'utf8') === text) return { file: rel, kind: 'unchanged' };
   if (mine || o.force) {
     write();
     return { file: rel, kind: 'updated' };
@@ -112,7 +149,7 @@ export function detectAgents(root: string): Agent[] {
 }
 
 const rel = (s: Stack, f: string) => path.posix.join(s.dir, f);
-const inDir = (s: Stack, cmd: string) => (s.dir === '.' ? cmd : `cd ${s.dir} && ${cmd}`);
+const inDir = (s: Stack, cmd: string) => (s.dir === '.' ? cmd : `cd ${sh(s.dir)} && ${cmd}`);
 
 /** A start command that returns: the server runs in the background, its pid and log go to .rewrite-anything/. */
 function background(s: Stack, run: string, side: 'old' | 'new'): { start: string; stop: string } {
@@ -177,6 +214,9 @@ function apiConfig(
       confidence: 0.6,
       from: s.commands.reset ? 'framework reset command' : 'seeder found',
     });
+    hints.push(
+      `api.old.reset (${reset}) ERASES the database the project's own settings point at: run parity only against a disposable copy.`,
+    );
   } else hints.push('No reset command found: set api.old.reset so every run starts from the same data.');
   old.ready = { path: '/', timeoutMs: 120000 };
   const corpus: Record<string, unknown>[] = [];
@@ -353,7 +393,7 @@ export function initAuto(o: AutoOptions): AutoResult {
         `Serve the original (${s.commands.run ?? 'its dev server'}) and the port, then run the web capture commands below.`,
       );
     } else hints.push(...(p?.notes ?? []));
-    if (body) actions.unshift(writeGenerated(root, AUTO_CONFIG, body, o));
+    if (body) actions.unshift(writeGenerated(root, AUTO_CONFIG, body, o, { stack: s.dir, mode: t.mode }));
   }
 
   const explicit = o.agent ? parseAgents(o.agent) : undefined;

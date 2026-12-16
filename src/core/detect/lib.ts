@@ -5,6 +5,9 @@ import type { DirView } from './view.js';
 
 export const ev = (file: string, reason: string): Evidence => ({ file, reason });
 
+/** Quotes a word for a POSIX shell line when it needs it (folder and project names with spaces). */
+export const sh = (w: string): string => (/^[\w@%+=:,./-]+$/.test(w) ? w : `'${w.replace(/'/g, `'\\''`)}'`);
+
 const uniq = <T>(xs: T[]): T[] => [...new Set(xs)];
 
 // ---- JavaScript / TypeScript ----

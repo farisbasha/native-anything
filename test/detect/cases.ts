@@ -56,6 +56,11 @@ export const CASES: DetectCase[] = [
   },
   { fixture: 'swiftui', about: 'SwiftUI app (@main App)', expect: ['. swiftui mobile-app'] },
   { fixture: 'uikit', about: 'UIKit app (AppDelegate)', expect: ['. uikit mobile-app'] },
+  {
+    fixture: 'swiftui-xcode-nested',
+    about: 'SwiftUI, target folder with its own Info.plist, spaces in names',
+    expect: ['. swiftui mobile-app'],
+  },
   { fixture: 'flutter', about: 'Flutter + go_router + Riverpod', expect: ['. flutter mobile-app'] },
   // Go, .NET, Rust
   { fixture: 'gin', about: 'Gin + GORM', expect: ['. gin backend'] },
@@ -96,6 +101,9 @@ export const CASES: DetectCase[] = [
     expect: ['. python library'],
   },
   { fixture: 'go-library', about: 'Go module without a web framework', expect: ['. go library'] },
+  { fixture: 'php-library', about: 'Composer package without a framework', expect: ['. php library'] },
+  { fixture: 'rust-crate', about: 'Rust library crate', expect: ['. rust library'] },
+  { fixture: 'swift-package', about: 'Swift package without an app', expect: ['. swift library'] },
   { fixture: 'empty', about: 'README only', expect: [] },
   // monorepos
   {

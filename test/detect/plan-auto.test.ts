@@ -106,7 +106,20 @@ describe('rwa init --auto', () => {
     const cfg = parseApiConfig(raw.api, d, {});
     assert.equal(cfg.old.baseUrl, 'http://127.0.0.1:8000');
     assert.equal(cfg.new.baseUrl, 'http://127.0.0.1:8001');
-    assert.equal(cfg.old.reset, 'php artisan migrate:fresh --seed --force');
+    assert.equal(cfg.old.reset, 'php artisan migrate:fresh --seed');
+    assert.ok(
+      r.hints.some((h) => /ERASES the database/.test(h)),
+      'the reset warning is shown',
+    );
+    const plan = spawnSync(
+      process.execPath,
+      [cli, 'parity', 'api', '--plan', '--config', 'rewrite-anything.config.json'],
+      {
+        cwd: d,
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(plan.status, 0, `rwa parity api --plan on the generated config: ${plan.stderr}`);
     assert.deepEqual(Object.keys(cfg.db?.logical ?? {}), ['users']);
     assert.equal(cfg.db?.old.connection.kind, 'mysql');
     const text = fs.readFileSync(path.join(d, 'rewrite-anything.config.json'), 'utf8');
@@ -206,6 +219,29 @@ describe('rwa init --auto', () => {
         c.on('error', () => res(false));
       });
     assert.equal(await answers(), false, 'the server still runs after stop returned');
+  });
+
+  it('monorepo: an api part and an app part share one config; a second api stack is refused', () => {
+    const d = copy('monorepo-turbo');
+    initAuto({ root: d, stack: 'apps/api', to: 'express' });
+    const r = initAuto({ root: d, stack: 'apps/mobile', to: 'swiftui' });
+    assert.equal(r.actions[0].kind, 'updated');
+    const raw = readJson(path.join(d, 'rewrite-anything.config.json'));
+    assert.deepEqual(
+      raw._generated.parts.map((x: { stack: string; mode: string }) => `${x.stack}:${x.mode}`),
+      ['apps/api:api', 'apps/mobile:app'],
+    );
+    assert.equal(parseApiConfig(raw.api, d, {}).old.name, 'nestjs');
+    assert.ok(parseConfig(raw, d).screens.length >= 1);
+    assert.equal(initAuto({ root: d, stack: 'apps/api', to: 'express' }).actions[0].kind, 'unchanged');
+    fs.mkdirSync(path.join(d, 'apps/worker'));
+    fs.writeFileSync(
+      path.join(d, 'apps/worker/package.json'),
+      JSON.stringify({ dependencies: { fastify: '5.0.0' } }),
+    );
+    const clash = initAuto({ root: d, stack: 'apps/worker', to: 'express' });
+    assert.equal(clash.actions[0].kind, 'skipped');
+    assert.match(clash.actions[0].note ?? '', /already set up for apps\/api/);
   });
 
   it('CLI: --json, and exit 1 with only agent files when nothing is found', () => {

@@ -41,7 +41,7 @@ export const laravel: Detector = {
         install: 'composer install',
         run: 'php artisan serve --host=127.0.0.1 --port=8000',
         test: 'php artisan test',
-        reset: 'php artisan migrate:fresh --seed --force',
+        reset: 'php artisan migrate:fresh --seed',
       },
       ports: [8000],
       database: mergeDb({ engines: conn ? [ENGINES[conn] ?? conn] : [], orm: 'Eloquent' }, facts.database),

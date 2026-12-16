@@ -46,6 +46,9 @@ The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill pe
 
 | Tool | What it does | Long run |
 |---|---|---|
+| `detect` | every app and service in the folder: language, framework, kind, commands, ports, database, auth, evidence (docs/detect.md) | no |
+| `plan` | targets per app/service, packs and their status, proof mode, exact next commands (`to` for one target) | no |
+| `init_auto` | writes `rewrite-anything.config.json` + agent files for the confirmed stack and target; `dryRun` to preview; keeps user edits | no |
 | `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
 | `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
 | `parity_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |

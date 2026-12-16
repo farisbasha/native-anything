@@ -182,7 +182,7 @@ describe('generated agent files in the repo', () => {
     const mentioned = new Set(
       [
         ...text.matchAll(
-          /\b(assess|inventory|parity_app|parity_api|report_summary|pack_list|pack_show|waivers_audit)\b/g,
+          /\b(detect|plan|init_auto|assess|inventory|parity_app|parity_api|report_summary|pack_list|pack_show|waivers_audit)\b/g,
         ),
       ].map((m) => m[1]),
     );

@@ -1,4 +1,4 @@
-import { depFacts, ev, filesMatching, openApiFiles, portsIn } from '../lib.js';
+import { depFacts, ev, filesMatching, openApiFiles, portsIn, sh } from '../lib.js';
 import type { Detector } from '../types.js';
 
 export const aspnetCore: Detector = {
@@ -33,7 +33,7 @@ export const aspnetCore: Detector = {
       commands: {
         install: 'dotnet restore',
         build: 'dotnet build',
-        run: `dotnet run --project ${proj}`,
+        run: `dotnet run --project ${sh(proj)}`,
         test: 'dotnet test',
       },
       ports: ports.length ? ports.slice(0, 2) : [5000],

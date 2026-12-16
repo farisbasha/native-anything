@@ -77,7 +77,7 @@ describe('detect: details', () => {
     assert.ok(n.features.includes('api-routes'));
     assert.equal(n.routes.command, 'rwa routes .');
     const l = one('laravel');
-    assert.equal(l.commands.reset, 'php artisan migrate:fresh --seed --force');
+    assert.equal(l.commands.reset, 'php artisan migrate:fresh --seed');
     assert.deepEqual(l.database?.engines, ['mysql']);
     assert.deepEqual(l.also, ['vue']);
     const s = one('spring-boot-maven');
@@ -93,6 +93,12 @@ describe('detect: details', () => {
     assert.deepEqual(one('aspnet-core').ports, [5080]);
     assert.deepEqual(one('rails').auth, ['devise']);
     assert.deepEqual(one('flask').ports, [5050]);
+    assert.equal(
+      one('swiftui-xcode-nested').commands.build?.startsWith(
+        "xcodebuild -project 'Notes App.xcodeproj' -scheme 'Notes App'",
+      ),
+      true,
+    );
   });
 
   it('never reads .env (only .env.example) and never reports a secret value', () => {
@@ -155,8 +161,7 @@ describe('detect: details', () => {
     const covered = new Set(CASES.flatMap((c) => detectStacks(fx(c.fixture)).stacks.map((s) => s.detector)));
     for (const d of DETECTORS.list()) {
       assert.ok(d.manifests.length > 0, `${d.id} has no manifests`);
-      if (d.id !== 'swift-package' && d.id !== 'php' && d.id !== 'rust')
-        assert.ok(covered.has(d.id), `detector ${d.id} has no fixture in test/detect/cases.ts`);
+      assert.ok(covered.has(d.id), `detector ${d.id} has no fixture in test/detect/cases.ts`);
     }
   });
 
