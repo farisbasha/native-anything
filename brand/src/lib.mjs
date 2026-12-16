@@ -139,7 +139,12 @@ export async function closeBrowser() {
   browser.proc.kill();
   browser = null;
   await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
-  fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // Chrome can still be writing its profile for a moment after it exits: cleanup is best effort, never a build failure
+  try {
+    fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  } catch (e) {
+    console.warn(`could not remove ${TMP}: ${e.code}`);
+  }
 }
 let n = 0;
 /** Render an HTML document (string) to PNG at w x h CSS px, deviceScaleFactor = scale. */
