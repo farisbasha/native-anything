@@ -30,9 +30,12 @@ What Yoga does (facebook/yoga, `yoga/algorithm/PixelGrid.cpp`, `roundLayoutResul
 Text (`RNText`, evidence in [text-and-fonts.md](text-and-fonts.md)): the box and baseline come from Android's `StaticLayout`
 through the `textBox` channel, the font size is `ceil(sp * density)` px, a text's width is `ceil` of the laid-out width.
 
-Controls the engine draws differently: the gear on Today (U+2699) is a colour emoji in Flutter's font fallback and a monochrome
-symbol in Android's; `RNText(platformGlyph: true)` draws Android's own outline (the `glyph` channel in `MainActivity.kt`,
-`Paint.getTextPath`). RN's Android `Switch` is an AppCompat `SwitchCompat`: `RNSwitch` in the sample draws it with the geometry
+Strings with emoji or symbols (the gear, the flame, every habit icon): Flutter resolves their fallback fonts differently
+(the gear is a colour emoji in Flutter and a monochrome symbol in Android: 29.7 dp wide against 22.9 dp) and rasterises and positions
+colour glyphs about one pixel differently. `RNText` draws such a line with Android's own text renderer: the `renderText` channel
+in `MainActivity.kt` draws the same `StaticLayout` as `textBox` on a bitmap and Flutter paints it pixel for pixel
+(`androidRaster`, on by default for strings with symbols; off in tests, where Flutter draws the text). Plain Latin text stays
+Flutter text. RN's Android `Switch` is an AppCompat `SwitchCompat`: `RNSwitch` in the sample draws it with the geometry
 measured from the original's pixels (track 14 dp, thumb 20 dp, 46.5 x 31 dp view).
 
 Limits of `RNView` (also in the file header): no baseline alignment, no `aspectRatio`, no `flexBasis` other than 0 and auto, no

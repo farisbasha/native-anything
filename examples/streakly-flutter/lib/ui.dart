@@ -33,9 +33,7 @@ class Txt extends StatelessWidget {
     this.margin,
     this.alignSelf,
     this.width,
-    this.platformGlyph = false,
   });
-  final bool platformGlyph;
   final String text;
   final TypeStyle variant;
   final Color? color;
@@ -58,8 +56,6 @@ class Txt extends StatelessWidget {
     align: align,
     maxLines: maxLines,
     lineHeight: lineHeight,
-    // U+2699 has a colour emoji in Flutter's fallback chain; RN draws Android's monochrome symbol glyph
-    platformGlyph: platformGlyph,
     flex: flex,
     shrink: shrink,
     margin: margin,
@@ -248,9 +244,7 @@ class RoundButton extends StatelessWidget {
     this.background,
     this.disabled = false,
     this.plain = false,
-    this.platformGlyph = false,
   });
-  final bool platformGlyph;
   final String glyph;
   final VoidCallback onPress;
   final String? description;
@@ -271,7 +265,6 @@ class RoundButton extends StatelessWidget {
             glyph,
             size: gs,
             lineHeight: gs + 2,
-            platformGlyph: platformGlyph,
           ),
         ),
         onTap: onPress,

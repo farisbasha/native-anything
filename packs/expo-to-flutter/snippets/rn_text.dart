@@ -42,34 +42,32 @@ class RNMetrics {
     return v;
   }
 
-  static final _glyphs = <(String, int, int), _Glyph?>{};
+  static final _rasters = <String, _Raster?>{};
 
-  /// The outline Android draws for [text] (see `glyph` in MainActivity.kt), or null until the platform has answered.
-  static _Glyph? glyph(String text, int sizePx, int weight) {
-    final k = (text, sizePx, weight);
-    if (_glyphs.containsKey(k)) return _glyphs[k];
-    _glyphs[k] = null;
+  /// The line as Android draws it (`renderText` in MainActivity.kt), or null until the platform has answered (or when there
+  /// is no platform: tests).
+  static _Raster? raster(String text, int sizePx, int weight, int lineHeightPx, double letterSpacingPx, bool tnum, int color) {
+    final k = '$sizePx|$weight|$lineHeightPx|$letterSpacingPx|$tnum|$color|$text';
+    if (_rasters.containsKey(k)) return _rasters[k];
+    _rasters[k] = null;
     () async {
       try {
-        final r = await platform.invokeMapMethod<String, dynamic>('glyph', {
+        final png = await platform.invokeMethod<Uint8List>('renderText', {
           'text': text,
           'sizePx': sizePx.toDouble(),
           'weight': weight,
+          'lineHeightPx': lineHeightPx.toDouble(),
+          'letterSpacingPx': letterSpacingPx,
+          'tnum': tnum,
+          'color': color,
         });
-        if (r == null) return;
-        final path = ui.Path();
-        for (final c in (r['contours'] as List)) {
-          final pts = (c as List).cast<double>();
-          path.moveTo(pts[0], pts[1]);
-          for (var i = 2; i + 1 < pts.length; i += 2) {
-            path.lineTo(pts[i], pts[i + 1]);
-          }
-          path.close();
-        }
-        _glyphs[k] = _Glyph((r['width'] as num).toDouble(), path);
+        if (png == null) return;
+        final codec = await ui.instantiateImageCodec(png);
+        final frame = await codec.getNextFrame();
+        _rasters[k] = _Raster(frame.image);
         version.value++;
       } on MissingPluginException {
-        // not on Android (tests)
+        // not on Android (tests): Flutter draws the text
       }
     }();
     return null;
@@ -117,10 +115,9 @@ class RNMetrics {
   }
 }
 
-class _Glyph {
-  const _Glyph(this.width, this.path);
-  final double width;
-  final ui.Path path;
+class _Raster {
+  const _Raster(this.image);
+  final ui.Image image;
 }
 
 /// RN `<Text>`: [size] is the RN `fontSize` (sp), [lineHeight] the RN `lineHeight` (dp) or null for the font's own line.
@@ -140,7 +137,7 @@ class RNText extends StatelessWidget {
     this.maxLines,
     this.lineHeight,
     this.fontFamilyFallback,
-    this.platformGlyph = false,
+    this.androidRaster,
     this.flex,
     this.shrink,
     this.margin,
@@ -158,9 +155,9 @@ class RNText extends StatelessWidget {
   final double? lineHeight;
   final List<String>? fontFamilyFallback;
 
-  /// Draw the string from Android's own outline (`glyph` channel) instead of Flutter's font fallback: for a symbol the
-  /// two stacks resolve to different fonts (a colour emoji against a monochrome symbol).
-  final bool platformGlyph;
+  /// Draw the line with Android's own text renderer (a bitmap from the `renderText` channel) instead of Flutter's: the default
+  /// for strings with emoji or symbols, whose fallback fonts the two stacks resolve and rasterise differently.
+  final bool? androidRaster;
   final double? flex, width;
   final bool? shrink;
   final EdgeInsets? margin;
@@ -199,7 +196,9 @@ class RNText extends StatelessWidget {
       baselinePx: t?[1],
       fontFamilyFallback: fontFamilyFallback,
       family: debugFontFamily,
-      glyph: platformGlyph ? RNMetrics.glyph(text, sizePx, weight) : null,
+      raster: (androidRaster ?? symbols)
+          ? RNMetrics.raster(text, sizePx, weight, lineHeightPx, letterSpacing * dpr, tabular, color.toARGB32())
+          : null,
       style: RNStyle(
         flex: flex,
         shrink: shrink,
@@ -226,10 +225,10 @@ class _RNTextLeaf extends LeafRenderObjectWidget {
     required this.baselinePx,
     required this.fontFamilyFallback,
     required this.family,
-    required this.glyph,
+    required this.raster,
     required this.style,
   });
-  final _Glyph? glyph;
+  final _Raster? raster;
   final String? family;
   final String text;
   final double dpr;
@@ -261,7 +260,7 @@ class RenderRNText extends RenderBox with RNNode {
   int? _maxLines, _boxPx, _baselinePx;
   List<String>? _fallback;
   String? _family;
-  _Glyph? _glyph;
+  _Raster? _raster;
   RNStyle _style = const RNStyle();
   TextPainter? _measurer, _painter;
   final _measured = <(double?, double?), Size>{};
@@ -278,7 +277,7 @@ class RenderRNText extends RenderBox with RNNode {
         _boxPx != w.boxPx ||
         _align != w.align ||
         _family != w.family ||
-        _glyph != w.glyph ||
+        _raster != w.raster ||
         !listEquals(_fallback, w.fontFamilyFallback);
     final paintChanged = _color != w.color || _baselinePx != w.baselinePx;
     final styleChanged = _style != w.style;
@@ -295,7 +294,7 @@ class RenderRNText extends RenderBox with RNNode {
     _baselinePx = w.baselinePx;
     _fallback = w.fontFamilyFallback;
     _family = w.family;
-    _glyph = w.glyph;
+    _raster = w.raster;
     _style = w.style;
     if (layoutChanged || paintChanged) _dropPainters();
     if (layoutChanged || styleChanged) {
@@ -392,10 +391,12 @@ class RenderRNText extends RenderBox with RNNode {
     for (final l in m.computeLineMetrics()) {
       longest = math.max(longest, l.width);
     }
-    final g = _glyph;
+    final g = _raster;
     final width =
         w ??
-        (g != null ? _ceil(g.width) : math.min(_ceil(longest * d), layoutW));
+        (g != null
+            ? g.image.width.toDouble()
+            : math.min(_ceil(longest * d), layoutW));
     final box = _boxPx;
     final height = box != null ? (lines * box).toDouble() : _ceil(m.height * d);
     final r = Size(width, height);
@@ -449,24 +450,14 @@ class RenderRNText extends RenderBox with RNNode {
         ? 0.0
         : bl / _dpr -
               p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-    final g = _glyph;
-    if (g != null && bl != null) {
-      // Android's outline, in px with the baseline at y = 0: scale to dp, put the baseline where RN's line has it
+    final g = _raster;
+    if (g != null && size.width * _dpr >= g.image.width - 0.5) {
+      // Android's own drawing of the line: one image pixel per device pixel, at the text view's origin (a whole pixel)
       final canvas = context.canvas;
       canvas.save();
-      canvas.translate(offset.dx, offset.dy + bl / _dpr);
+      canvas.translate(offset.dx, offset.dy);
       canvas.scale(1 / _dpr);
-      final textW = size.width * _dpr;
-      canvas.translate(
-        math.max(0, (textW - g.width) / 2),
-        0,
-      ); // a centred or start-aligned single glyph
-      canvas.drawPath(
-        g.path,
-        Paint()
-          ..color = _color
-          ..isAntiAlias = true,
-      );
+      canvas.drawImage(g.image, Offset.zero, Paint()..filterQuality = FilterQuality.none);
       canvas.restore();
       return;
     }
