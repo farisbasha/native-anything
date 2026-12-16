@@ -1,0 +1,158 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "rn-tree",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "heading",
+      "name": "",
+      "text": "Histórico",
+      "rect": {
+        "x": 117.68888854980469,
+        "y": 40.177764892578125,
+        "w": 148.62220764160156,
+        "h": 40.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Histórico",
+          "fg": "#ffffff",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 117.68888854980469,
+        "y": 40.177764892578125,
+        "w": 148.34304809570312,
+        "h": 40.17777633666992
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "",
+      "text": "Nenhum registro encontrado!",
+      "rect": {
+        "x": 16,
+        "y": 112.35556030273438,
+        "w": 352,
+        "h": 24.17779541015625
+      },
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Nenhum registro encontrado!",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 16,
+        "y": 112.35556030273438,
+        "w": 208.09445190429688,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Voltar ao início",
+      "text": "",
+      "rect": {
+        "x": 123.02222442626953,
+        "y": 136.53335571289062,
+        "w": 138.31112670898438,
+        "h": 48.35552978515625
+      },
+      "depth": 7,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "",
+      "text": "Voltar ao início",
+      "rect": {
+        "x": 139.022216796875,
+        "y": 148.26663208007812,
+        "w": 106.31111145019531,
+        "h": 24.17779541015625
+      },
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Voltar ao início",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 139.022216796875,
+        "y": 148.26663208007812,
+        "w": 106.30694580078125,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": true,
+    "textStyle": true,
+    "roleGroups": [],
+    "spans": true,
+    "textBox": "lines"
+  },
+  "meta": {
+    "producer": {
+      "name": "rwa-rn-tree",
+      "reactNative": "0.88.2",
+      "textLayout": true
+    },
+    "window": {
+      "w": 384,
+      "h": 856.1777777777778,
+      "scale": 2.8125,
+      "fontScale": 1
+    },
+    "origin": {
+      "x": 0,
+      "y": 0,
+      "samples": 3
+    },
+    "device": "emulator-5554",
+    "variant": "a",
+    "flowState": "history",
+    "originSamples": 3
+  }
+}

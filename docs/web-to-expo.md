@@ -69,6 +69,16 @@ text, shifted block, smaller control) catches every planted defect in every stat
 
 [training-gear/gymlog-react](https://github.com/training-gear/gymlog-react) (MIT, pinned at `b729f3364bbb9dd747f444395d0470811fa3ecca`, mock mode, five routes), ported with the pack ([gymlog-expo](../packs/react-web-to-expo/examples/gymlog-expo)), pre-registered before the port and any Android capture ([PREREG](../packs/react-web-to-expo/proof/gymlog/PREREG.md)), run once with the line-box checker of the fourth-sample fix, web twice and Android twice. Result: **2 of 5 states pass** (home, records); workouts, workout-detail and lessons fail, read from the trees as port fidelity (title and description joined in one text, name and muscle side by side instead of stacked) plus one possible checker design gap (inline siblings versus nested text). The first compare crashed on an emoji in a styled run and was fixed with tests (#236) before the same captures were judged. The criterion (every state) is not met: **NO-GO**, no claim, the pack stays experimental. [proof](../packs/react-web-to-expo/proof/gymlog/README.md).
 
+### Sixth sample: guarita-log (GO, 3 of 3 states)
+
+[joaoaquino-dev/guarita-log](https://github.com/joaoaquino-dev/guarita-log) (MIT, pinned at `95ae2cdb36581f5d9dec592198331c8f79436f62`,
+React 19, Tailwind 4, three routes), pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/guarita-log/PREREG.md)) before the port
+existed, ported by a fresh agent that followed only the pack, run **once** on the hosted emulator with the checker and workflow frozen at
+`74e763b`: home, new-shift and history all PASS, 100 % coverage, 0 findings, worst position 2.0 dp, worst text size 1 %, colour dE 0
+([the run](../packs/react-web-to-expo/proof/guarita-log/run/README.md)). Limits: one small app, static first-viewport states, an emulator, Chrome
+against Android. The pre-check of this sample found two faults in the checker's environment that were fixed before the freeze (colours in
+oklch(), which Tailwind 4 uses and the web driver could not read: PR #256; `system-ui` drawn in a wider Linux font: PR #264).
+
 ### How text frames are measured (since the fourth sample)
 
 The neutral tree can say where a text is (`textRect`, declared by `capabilities.textBox: 'lines'`): the bounding box of its laid-out
