@@ -1,0 +1,329 @@
+{
+  "schema": "rwa.seeded-defects.v0",
+  "sample": "guarita-log",
+  "note": "Realistic porting mistakes, one per entry, written before any of them was captured or judged. Each replaces the FIRST occurrence of `find` in `file` of the port. Caught = the judge reports a finding that the clean port does not have, of one of the kinds in `expect`, that names the element (`element`, a regular expression on the labels and the message).",
+  "defects": [
+    {
+      "id": "button-label-not-bold",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": " bg={C.blue600} px={16} bold style",
+      "replace": " bg={C.blue600} px={16} style",
+      "mistake": "font-bold of the primary button forgotten",
+      "expect": [
+        "style",
+        "span",
+        "type-scale"
+      ],
+      "element": "Confirmar"
+    },
+    {
+      "id": "heading-not-bold",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "fontSize: 24, lineHeight: 32, fontWeight: '700'",
+      "replace": "fontSize: 24, lineHeight: 32",
+      "mistake": "h2 bold forgotten: React Native headings have no default weight",
+      "expect": [
+        "style",
+        "span",
+        "type-scale"
+      ],
+      "element": "Último vigilante"
+    },
+    {
+      "id": "heading-one-size-down",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "fontSize: 24, lineHeight: 32",
+      "replace": "fontSize: 20, lineHeight: 28",
+      "mistake": "text-2xl read as text-xl",
+      "expect": [
+        "type-scale",
+        "size",
+        "style"
+      ],
+      "element": "Último vigilante"
+    },
+    {
+      "id": "button-wrong-blue",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "label=\"Confirmar\" bg={C.blue600}",
+      "replace": "label=\"Confirmar\" bg={C.blue500}",
+      "mistake": "blue-500 used for blue-600",
+      "expect": [
+        "background",
+        "color",
+        "style"
+      ],
+      "element": "Confirmar"
+    },
+    {
+      "id": "card-background-missing",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "backgroundColor: C.gray800, padding: 16, borderRadius: 8, marginBottom: 16",
+      "replace": "padding: 16, borderRadius: 8, marginBottom: 16",
+      "mistake": "bg-gray-800 of the card forgotten",
+      "expect": [
+        "background",
+        "style",
+        "missing"
+      ],
+      "element": "Último vigilante|Nenhum registro|card|surface|box"
+    },
+    {
+      "id": "subtitle-colour-forgotten",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": " textTransform: 'uppercase', color: C.blue500,",
+      "replace": " textTransform: 'uppercase',",
+      "mistake": "text-blue-500 forgotten: the subtitle stays white",
+      "expect": [
+        "color",
+        "style",
+        "span"
+      ],
+      "element": "Passagem de Plant"
+    },
+    {
+      "id": "uppercase-dropped",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": " textTransform: 'uppercase',",
+      "replace": "",
+      "mistake": "uppercase class forgotten",
+      "expect": [
+        "text",
+        "style"
+      ],
+      "element": "Passagem de Plant"
+    },
+    {
+      "id": "letter-spacing-dropped",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": " letterSpacing: 1.2,",
+      "replace": "",
+      "mistake": "tracking-widest forgotten",
+      "expect": [
+        "size",
+        "style",
+        "position"
+      ],
+      "element": "Passagem de Plant"
+    },
+    {
+      "id": "card-padding-halved",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "backgroundColor: C.gray800, padding: 16",
+      "replace": "backgroundColor: C.gray800, padding: 8",
+      "mistake": "p-4 read as 8",
+      "expect": [
+        "position",
+        "size",
+        "style"
+      ],
+      "element": "Último vigilante|Nenhum registro|card|surface|box"
+    },
+    {
+      "id": "header-margin-halved",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "alignItems: 'center', marginBottom: 32",
+      "replace": "alignItems: 'center', marginBottom: 16",
+      "mistake": "mb-8 read as 16",
+      "expect": [
+        "position"
+      ],
+      "element": "Último vigilante|Nenhum registro|Nova Ocorr|Hist"
+    },
+    {
+      "id": "buttons-gap-missing",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "marginTop: 8, rowGap: 12",
+      "replace": "marginTop: 8",
+      "mistake": "gap-3 between the two buttons forgotten",
+      "expect": [
+        "position",
+        "relation"
+      ],
+      "element": "Hist"
+    },
+    {
+      "id": "list-item-cut",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "<T>{item.name}</T>",
+      "replace": "<T numberOfLines={1} style={{ maxWidth: 150 }}>{item.name}</T>",
+      "mistake": "a width limit with one line cuts the longer names",
+      "expect": [
+        "text",
+        "size",
+        "style"
+      ],
+      "element": "Placas bal|Livro de|Celular|Revólveres"
+    },
+    {
+      "id": "list-items-swapped",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "  { id: 'plates', name: 'Placas balísticas (3 pares)' },\n  { id: 'tonfa', name: 'Tonfas (3)' },",
+      "replace": "  { id: 'tonfa', name: 'Tonfas (3)' },\n  { id: 'plates', name: 'Placas balísticas (3 pares)' },",
+      "mistake": "two rows in the wrong order",
+      "expect": [
+        "order",
+        "position",
+        "relation",
+        "text"
+      ],
+      "element": "Tonfas|Placas"
+    },
+    {
+      "id": "empty-text-missing",
+      "state": "home",
+      "file": "app/index.tsx",
+      "find": "        <T>Nenhum registro encontrado</T>\n",
+      "replace": "",
+      "mistake": "the empty state line of the card is not ported",
+      "expect": [
+        "missing"
+      ],
+      "element": "Nenhum registro"
+    },
+    {
+      "id": "accent-lost",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "Munições (32)",
+      "replace": "Municoes (32)",
+      "mistake": "typo: accents lost",
+      "expect": [
+        "text",
+        "missing"
+      ],
+      "element": "Muni"
+    },
+    {
+      "id": "field-text-left",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": " paddingVertical: 0, textAlign: 'center', textAlignVertical: 'center'",
+      "replace": " paddingVertical: 0, textAlignVertical: 'center'",
+      "mistake": "text-center of the field forgotten",
+      "expect": [
+        "position",
+        "style"
+      ],
+      "element": "Seu nome"
+    },
+    {
+      "id": "placeholder-missing",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "          placeholder=\"Seu nome\"\n",
+      "replace": "",
+      "mistake": "placeholder of the name field forgotten",
+      "expect": [
+        "text",
+        "missing",
+        "style",
+        "state"
+      ],
+      "element": "Seu nome"
+    },
+    {
+      "id": "placeholder-colour-default",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "          placeholderTextColor={C.gray400}\n          multiline",
+      "replace": "          multiline",
+      "mistake": "placeholder colour not set: the platform grey is drawn",
+      "expect": [
+        "color",
+        "style"
+      ],
+      "element": "Ocorrências/Observações"
+    },
+    {
+      "id": "checkbox-label-missing",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "              accessibilityLabel=\"on\"\n",
+      "replace": "",
+      "mistake": "accessible name of the checkbox forgotten",
+      "expect": [
+        "missing",
+        "text",
+        "state"
+      ],
+      "element": "on|checkbox"
+    },
+    {
+      "id": "checkbox-pre-ticked",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "!!checked[item.id] }}",
+      "replace": "true }}",
+      "mistake": "the boxes say they are checked",
+      "expect": [
+        "state"
+      ],
+      "element": "on|checkbox"
+    },
+    {
+      "id": "page-not-centred",
+      "state": "history",
+      "file": "src/ui.tsx",
+      "find": "flex: 1, alignItems: 'center', padding: 16",
+      "replace": "flex: 1, padding: 16",
+      "mistake": "items-center of the page forgotten",
+      "expect": [
+        "position",
+        "size"
+      ],
+      "element": "Histórico|Voltar"
+    },
+    {
+      "id": "no-top-inset",
+      "state": "history",
+      "file": "app/_layout.tsx",
+      "find": " paddingTop: insets.top,",
+      "replace": "",
+      "mistake": "safe area forgotten: everything 24 dp too high",
+      "expect": [
+        "position"
+      ],
+      "element": "Histórico|Nenhum registro|Voltar"
+    },
+    {
+      "id": "button-corners-square",
+      "state": "history",
+      "file": "src/ui.tsx",
+      "find": " borderRadius: 6,",
+      "replace": "",
+      "mistake": "rounded-md of the buttons forgotten",
+      "expect": [
+        "style"
+      ],
+      "element": "Voltar ao"
+    },
+    {
+      "id": "buttons-stacked",
+      "state": "new-shift",
+      "file": "app/new-shift.tsx",
+      "find": "flexDirection: 'row', columnGap: 8, alignSelf: 'stretch'",
+      "replace": "rowGap: 8, alignSelf: 'stretch'",
+      "mistake": "flex-row forgotten: React Native stacks by default",
+      "expect": [
+        "position",
+        "size",
+        "relation"
+      ],
+      "element": "Voltar|Confirmar"
+    }
+  ]
+}
