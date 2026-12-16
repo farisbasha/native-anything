@@ -118,6 +118,7 @@ jobs:
     permissions: {}
     strategy:
       fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
@@ -153,6 +154,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:

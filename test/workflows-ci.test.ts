@@ -144,6 +144,13 @@ test('ledger, label and evidence runs never share one queue (a dropped run loses
     }
 });
 
+test('a matrix whose size is computed at run time is capped, so one run cannot take every runner', () => {
+  for (const f of workflows)
+    for (const [n, j] of Object.entries<{ strategy?: Record<string, unknown> }>(wf(f).jobs))
+      if (JSON.stringify(j.strategy?.matrix ?? '').includes('fromJSON'))
+        assert.ok(Number(j.strategy?.['max-parallel']) <= 3, `${f} ${n}: add max-parallel: 3`);
+});
+
 test('a folded step runs even when an earlier one failed, and only the changelog step may fail quietly', () => {
   const steps: Record<string, unknown>[] = ci.jobs['small-checks'].steps.filter(
     (s: Record<string, unknown>) => s.run,

@@ -43,6 +43,8 @@ Rules, pinned by `test/workflows-ci.test.ts`:
   the newest waiting one and marks those between as cancelled. The newest commit is always tested, and it contains theirs. When
   it is red, look at every merge since the last green run.
 - **Proof, ledger, label and evidence workflows never share such a queue**: a dropped run there loses a proof or a comment.
+- **A proof matrix runs at most 3 jobs at once** (`max-parallel: 3`), so one run with many pairs leaves runners for CI. Nothing is
+  dropped, the rest waits its turn.
 
 To stop a whole CI run by hand, a normal cancel is not enough while runners are busy: `ci-ok` waits for a runner to say that the run
 failed. Use `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/force-cancel`.
