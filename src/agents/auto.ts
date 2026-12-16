@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-
-import { type DiscoveryExtras, discoveryCorpus, discoveryReport } from '../core/discover/report.js';
 import { detectStacks } from '../core/detect/engine.js';
 import { sh } from '../core/detect/lib.js';
 import { buildPlan, type PlanMode, type PlanTarget } from '../core/detect/plan.js';
 import { schemaFacts } from '../core/detect/tables.js';
 import type { DetectReport, Stack } from '../core/detect/types.js';
+import { type DiscoveryExtras, discoveryCorpus, discoveryReport } from '../core/discover/report.js';
 import { discoverRoutes, discoveryToOpenApi, ROUTE_READERS } from '../core/frameworks/index.js';
 import { packDir } from '../mcp/packs.js';
 import { scanProject, starterConfig } from '../modes/app/profiles/rn-expo/inventory/scan.js';
