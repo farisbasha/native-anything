@@ -127,9 +127,7 @@ the verdicts do not fully reproduce, 4 of 5 screens.**
 
 Four screens match to the second decimal. Today has a higher ink score than the committed run but a largest solid diff
 cluster of 151 px² against the limit of 150, so it is `close`. The threshold was not changed. The likely cause is the
-OS and Xcode version (text rendering of the live date on that screen); it was not isolated. Until the hosted run
-agrees with the committed report, `expo-to-swiftui` stays `experimental` (there is no passing hosted entry in the
-[proof ledger](proof-ledger.md); see [what each mode needs](proof-requirements.md)).
+OS and Xcode version (text rendering of the live date on that screen); it was not isolated. That first run is kept for history; see the later runs below.
 
 **Later run (49715778179, same runner, iOS 26.5, Xcode 26.6, after the iOS driver and TextKit changes): 5 of 5
 screens reproduce**, Today at ink 98.89 (reports in
@@ -140,3 +138,13 @@ records a passing hosted run.
 What "verified" means for iOS packs, given this: a proof is verified when this workflow, run on the project's runner
 image, reproduces the committed verdicts for every screen. Differences of the kind above are either fixed in the port
 or the committed report is regenerated from the hosted run and shown as the proof.
+
+**Ledger run (49778233481, dispatched on main, macos-26, iOS 26.5, Xcode 26.6): 5 of 5 screens pass in light mode**
+(ink: settings 99.43, new 99.96, edit 99.95, today 98.99, habit 99.77; largest diff cluster at most 124 px²). The workflow
+uploads the report and a `proof-meta.json` (`isolation: shared-user`) as the `ios-proof-ledger` artifact and
+`prove-publish.yml` writes an attested entry to the [proof ledger](proof-ledger.md), so `expo-to-swiftui` is `verified`
+(hosted macOS, shared user). Only a light, all-screens run of the pack config dispatched on main is recorded; pull-request
+runs never write the ledger.
+
+**Dark mode (run 49766685265, same runner): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
+habit 99.98) after the port drew every text label through TextKit like React Native. No threshold was changed.

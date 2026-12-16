@@ -16,7 +16,7 @@ A direction becomes "supported" only with a published parity report reproduced i
 | Report format v0 and validator | Alpha: may change before 0.2.0 final. |
 | Noise floor and the judge's self-test | Self-test done on recorded Streakly captures. The live iOS noise floor has not been measured yet. |
 | Packs (contributed migrations) | The kit works (scaffolder, checker, catalog). Four packs: express-to-fastify is verified (its API proof is reproduced on hosted runners), the three app packs are experimental. See the [pack gallery](/rewrite-anything/packs/). |
-| GitHub Action and CI tiers | In the repository, see the [CI guide](/rewrite-anything/guides/ci/). Hosted macOS reproduction of the iOS proof is not merged yet. |
+| GitHub Action and CI tiers | In the repository, see the [CI guide](/rewrite-anything/guides/ci/). The hosted macOS iOS proof is in the proof ledger (expo-to-swiftui is verified, hosted macOS, shared user). |
 | MCP server | Alpha: `rwa mcp` and `rwa init` ship in the npm package since 0.3.0-alpha.1; `npm run smoke:mcp` runs in CI. Live run only for Claude Code (see [agents](https://github.com/farisbasha/rewrite-anything/blob/main/docs/agents.md)). |
 
 ## Not built, not promised
