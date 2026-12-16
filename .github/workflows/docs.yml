@@ -68,6 +68,10 @@ jobs:
       - name: Internal links resolve
         run: node scripts/check-links.mjs
         working-directory: site
+      - name: Lighthouse scores (performance, accessibility, SEO, best practices; reported, not yet a gate)
+        continue-on-error: true
+        run: node scripts/lighthouse.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: site
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: site/dist
