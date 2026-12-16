@@ -15,7 +15,9 @@ const REPO = 'https://github.com/farisbasha/rewrite-anything';
 const dist = path.join(root, 'dist/src');
 if (!fs.existsSync(path.join(dist, 'cli.js'))) throw new Error('run `npm run build` in the repository root first');
 
-const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
+import { loadModel } from './lib/model.mjs';
+import { evidencePage, matrixRows, packPage } from './lib/render.mjs';
+import { startPages } from './lib/start.mjs';
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 
 const rm = (p) => fs.rmSync(p, { recursive: true, force: true });
@@ -92,7 +94,7 @@ for (const [repoPath, meta] of Object.entries(PAGES)) {
 
 if (!fs.existsSync(path.join(root, 'docs/agents.md'))) cp(path.join(site, 'src/agents-fallback.md'), path.join(synced, 'agents.md'));
 
-/* ---------------- packs, facts (all read from committed files) ---------------- */
+/* ---------------- packs, facts (all read from committed files and the proof ledger) ---------------- */
 const LABELS = { settings: 'Settings', new: 'New habit', edit: 'Edit habit', today: 'Today', habit: 'Habit detail' };
 function reportFacts(rel) {
   const r = readJson(rel);
@@ -111,40 +113,14 @@ function reportFacts(rel) {
     items: r.results.map((x) => ({ id: x.id, label: LABELS[x.id] ?? x.id, status: x.status, ink: x.metrics?.inkMatch, firstInk: x.metrics?.firstInkMatch })),
   };
 }
-function webFacts() {
-  const rel = 'packs/react-web-to-expo/proof/README.md';
-  const md = fs.readFileSync(path.join(root, rel), 'utf8');
-  const rows = [];
-  const states = [...md.matchAll(/^\| [a-z-]+ \| (PASS|FAIL)\b/gm)];
-  if (states.length) rows.push({ label: 'States that pass', value: `${states.filter((m) => m[1] === 'PASS').length} of ${states.length}` });
-  const seeded = [...md.matchAll(/^\| [^|]+ \| (yes|no) \| [^|]+ \|$/gm)];
-  if (seeded.length) rows.push({ label: 'Seeded defects caught', value: `${seeded.filter((m) => m[1] === 'yes').length} of ${seeded.length}` });
-  return { kind: 'prose', rows, source: rel };
-}
-const packFacts = {
-  'expo-to-swiftui': () => reportFacts('examples/streakly-swiftui/proof/proof-report.v0.json'),
-  'expo-to-compose': () => reportFacts('examples/streakly-compose/proof/proof-report.v0.json'),
-  'react-web-to-expo': webFacts,
-};
-const catalog = buildCatalog(root);
-const packs = catalog.map((e) => {
-  const sub = {
-    'expo-to-swiftui': 'Port one screen at a time. Prove each one matches the original.',
-    'expo-to-compose': 'Same loop on a real Android phone. Honest numbers, screens still red.',
-    'react-web-to-expo': 'Port the web app to phones. Compare structure, not pixels.',
-  }[e.id];
-  return {
-    ...e,
-    subtitle: sub ?? '',
-    posterDark: `${BASE}/posters/pack-${e.id}-dark.png`,
-    posterLight: `${BASE}/posters/pack-${e.id}-light.png`,
-    hasPoster: fs.existsSync(path.join(root, `brand/posters/packs/pack-${e.id}-dark.png`)),
-    proofHref: e.proof ? `${REPO}/blob/main/${e.proof}` : undefined,
-    repoHref: `${REPO}/tree/main/${e.path}`,
-    facts: packFacts[e.id]?.() ?? null,
-  };
-});
-write(path.join(gen, 'packs.json'), JSON.stringify(packs, null, 2));
+// One data layer (lib/model.mjs) feeds every generated page. A deploy build must have read the ledger, or the site
+// would quietly show every pack as experimental.
+const model = await loadModel({ root, dist, base: BASE, repo: REPO, requireLedger: process.env.RWA_SITE_REQUIRE_LEDGER === '1' });
+write(path.join(gen, 'packs.json'), JSON.stringify(model.packs.map((p) => ({ id: p.id, title: p.title, status: p.status, mode: p.mode })), null, 2));
+write(path.join(gen, 'matrix.json'), JSON.stringify(matrixRows(model), null, 2));
+for (const p of model.packs) write(path.join(synced, `migrations/${p.id}.md`), packPage(p, model));
+write(path.join(synced, 'evidence.md'), evidencePage(model));
+for (const [out, text] of Object.entries(startPages(root, rewriteLinks, BASE))) write(path.join(synced, out), text);
 
 const st = readJson('docs/trust/selftest.json');
 const facts = {
@@ -296,10 +272,11 @@ cp(path.join(root, 'examples/streakly-swiftui/proof/proof-report.v0.json'), path
 cp(path.join(root, 'examples/streakly-compose/proof/proof-report.v0.json'), path.join(pub, 'reports/streakly-compose.json'));
 for (const n of ['gin-vs-express', 'gin-vs-flask']) cp(path.join(root, `examples/api-realworld/results/${n}/proof-report.v0.json`), path.join(pub, `reports/${n}.json`));
 cp(path.join(root, 'docs/trust/selftest.json'), path.join(pub, 'reports/selftest.json'));
+for (const f of ['llms.txt', 'llms-full.txt']) cp(path.join(root, f), path.join(pub, f));
 const bp = path.join(root, 'brand/posters');
 for (const d of ['packs', 'showcase']) for (const f of fs.readdirSync(path.join(bp, d))) cp(path.join(bp, d, f), path.join(pub, 'posters', f));
 for (const f of ['hero-board-dark.svg', 'hero-board-light.svg']) cp(path.join(bp, 'hero', f), path.join(pub, 'art', f));
 // social cards: brand/posters/og (brand lane); sections without one fall back to the default card
 const ogMap = { default: 'home', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing' };
 for (const [section, file] of Object.entries(ogMap)) cp(path.join(root, `brand/posters/og/${file}.png`), path.join(pub, `og/${section}.png`));
-console.log(`site content ready: ${Object.keys(PAGES).filter((p) => fs.existsSync(path.join(root, p))).length} synced docs, ${packs.length} packs`);
+console.log(`site content ready: ${Object.keys(PAGES).filter((p) => fs.existsSync(path.join(root, p))).length} synced docs, ${model.packs.length} packs`);

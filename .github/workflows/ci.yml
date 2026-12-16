@@ -62,6 +62,9 @@ jobs:
         run: node scripts/badges.mjs --check
       - name: Docs are true (Markdown links, anchors, repo paths)
         run: node dist/src/cli.js docs check
+      - name: Generated site pages (one per pack, the matrix, evidence) rebuild from the packs, reports and ledger
+        if: matrix.node == 22
+        run: node site/scripts/check-generated.mjs
       - name: Plugin, marketplace and llms-full.txt are up to date
         run: node dist/src/cli.js agents sync --check
       - name: Agent evals, scripted agents (good passes every task, cheat is caught on every task)

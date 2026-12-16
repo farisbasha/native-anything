@@ -21,3 +21,4 @@ site/public/reports/
 site/public/og/
 proofs/
 .contrib-eval-logs/
+site/public/llms*.txt
