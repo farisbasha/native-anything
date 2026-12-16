@@ -5,7 +5,7 @@
 | Version | Supported |
 | --- | --- |
 | 0.2.x (pre-release, `latest` and `next` on npm) | Yes |
-| 0.1.x (the old `native-anything` package) | No, upgrade to 0.2.x |
+| 0.1.x (the package under its previous name) | No, upgrade to 0.2.x |
 
 ## Reporting a vulnerability
 

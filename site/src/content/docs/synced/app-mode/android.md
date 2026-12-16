@@ -43,9 +43,9 @@ noise floor, report and restore all ran through the CLI. Emulators are not teste
 `bundleId` is the Android package. `scale`, `statusBarPt` and `homeIndicatorPt` default to values read
 from the device (px per dp from `wm density`, bar heights from `dumpsys window`); all lengths in the
 report are dp. `native.routeMode: "launch-arg"` starts the native app with
-`am start -n <package>/<launcher> --es NativeAnyRoute <route>`; `"deeplink"` uses
+`am start -n <package>/<launcher> --es RwaRoute <route>`; `"deeplink"` uses
 `am start -a VIEW -d <scheme>://<route> <package>`. The original app always opens through its deep link.
-`seed` runs once per session with `NATIVEANY_SERIAL`, `NATIVEANY_ORIGINAL_PKG` and `NATIVEANY_NATIVE_PKG`;
+`seed` runs once per session with `RWA_SERIAL`, `RWA_ORIGINAL_PKG` and `RWA_NATIVE_PKG`;
 app data is reachable through `adb shell run-as` only if the APKs are debuggable.
 
 ## What the driver does
@@ -56,7 +56,7 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
 | capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
-| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
+| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.rewrite-anything/device-state.json` and put back by `rwa shutdown` |
 
 ## Frames
 
@@ -65,6 +65,14 @@ joins its child texts with ", "; give the Compose clickable the same `contentDes
 under a transparent-modal page is dropped when an earlier (front-most) full-screen sibling covers it
 (heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
 from `dumpsys window`.
+
+## Porting tip: layout and text helpers
+
+A Compose port built from `Column`, `Row`, `padding` and `Text` stays at 85 to 97% ink on a phone whose density gives
+half pixels (2.8125 px per dp): Compose rounds every size on its own, Yoga keeps floats and snaps once, and RN draws text
+through `StaticLayout` with two paint flags Compose does not set. The pack ships the helpers that remove the
+gap (`RNView`, `RNText`, `RNTextInput`); see the pack's `mappings/layout-rules.md` for the Yoga and React Native
+sources and the before/after numbers. The driver does not depend on them.
 
 ## Known limits
 

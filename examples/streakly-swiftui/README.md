@@ -3,7 +3,7 @@
 A SwiftUI port of [Streakly](https://github.com/TanturliMatteo/streakly), a habit tracker
 built with Expo SDK 58, React Native 0.88 and Expo Router (MIT, Copyright (c) 2026 Matteo
 Tanturli, see [LICENSE-streakly](LICENSE-streakly)). It was ported screen by screen with the
-native-anything skill, and every screen was checked with `rwa parity`.
+rewrite-anything skill, and every screen was checked with `rwa parity`.
 
 ![parity board](parity/parity.gif)
 

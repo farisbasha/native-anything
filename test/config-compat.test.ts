@@ -5,11 +5,11 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { CONFIG_FILE, findConfig, loadConfig, parseConfig } from '../src/core/config.js';
 import {
+  defaultWorkDir,
+  envVar,
   LEGACY_CONFIG_FILE,
   LEGACY_ROUTE_KEY,
   LEGACY_WORK_DIR,
-  defaultWorkDir,
-  envVar,
   routeKeys,
   withLegacyEnv,
 } from '../src/core/legacy-names.js';
@@ -42,7 +42,8 @@ function withEnv(vars: Record<string, string | undefined>, fn: () => void): void
   }
 }
 
-const legacyEnv = (name: string) => Object.keys(withLegacyEnv({ [`RWA_${name}`]: 'x' })).find((k) => !k.startsWith('RWA_')) as string;
+const legacyEnv = (name: string) =>
+  Object.keys(withLegacyEnv({ [`RWA_${name}`]: 'x' })).find((k) => !k.startsWith('RWA_')) as string;
 
 describe('config and pre-rename compatibility', () => {
   it('loads the committed Streakly config', () => {
@@ -78,16 +79,19 @@ describe('config and pre-rename compatibility', () => {
   });
 
   it('the work folder is .rewrite-anything, or the pre-rename folder when only it holds app-mode results', () => {
-    withEnv({ RWA_OUT_DIR: undefined, REWRITE_ANYTHING_OUT_DIR: undefined, [legacyEnv('OUT_DIR')]: undefined }, () => {
-      assert.equal(parseConfig(raw, '/x').outDir, path.resolve('/x', '.rewrite-anything'));
-      const d = tmp();
-      fs.mkdirSync(path.join(d, '.rewrite-anything', 'packs'), { recursive: true });
-      assert.equal(defaultWorkDir(d), path.join(d, '.rewrite-anything'));
-      fs.mkdirSync(path.join(d, LEGACY_WORK_DIR, 'runs'), { recursive: true });
-      assert.equal(defaultWorkDir(d), path.join(d, LEGACY_WORK_DIR));
-      fs.mkdirSync(path.join(d, '.rewrite-anything', 'ref'), { recursive: true });
-      assert.equal(defaultWorkDir(d), path.join(d, '.rewrite-anything'));
-    });
+    withEnv(
+      { RWA_OUT_DIR: undefined, REWRITE_ANYTHING_OUT_DIR: undefined, [legacyEnv('OUT_DIR')]: undefined },
+      () => {
+        assert.equal(parseConfig(raw, '/x').outDir, path.resolve('/x', '.rewrite-anything'));
+        const d = tmp();
+        fs.mkdirSync(path.join(d, '.rewrite-anything', 'packs'), { recursive: true });
+        assert.equal(defaultWorkDir(d), path.join(d, '.rewrite-anything'));
+        fs.mkdirSync(path.join(d, LEGACY_WORK_DIR, 'runs'), { recursive: true });
+        assert.equal(defaultWorkDir(d), path.join(d, LEGACY_WORK_DIR));
+        fs.mkdirSync(path.join(d, '.rewrite-anything', 'ref'), { recursive: true });
+        assert.equal(defaultWorkDir(d), path.join(d, '.rewrite-anything'));
+      },
+    );
   });
 
   it('out dir: RWA_OUT_DIR, then REWRITE_ANYTHING_OUT_DIR, then the pre-rename variable', () => {

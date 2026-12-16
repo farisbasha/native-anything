@@ -21,11 +21,15 @@ Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/sc
 | `boundary` | `object` | yes | The line the claim holds inside. Anything not in `covers` is NOT claimed. |
 | `corpus` | `object` | yes | The inputs the comparison ran on. |
 | `noiseFloor` | `object` | yes | How different the ORIGINAL is from itself between two captures. Thresholds below this are meaningless. |
+| `comparators` | `array` | no | Optional: the comparators that together produced each result, when more than one decides (web to web: structure and replica pixel). `comparator` stays the combined comparator older readers know; readers that do not know `comparators` ignore it. Never changes summary.verdict. |
 | `comparator` | `object` | yes |  |
 | `results` | `array` | yes |  |
 | `summary` | `object` | yes |  |
 | `waivers` | `array` | yes | Rules that excuse a difference. Every waiver is listed here so a reader can audit it. |
 | `environment` | `object` | yes |  |
+| `flows` | `object` | no | Optional (rwa flows): the same Maestro flow on original and port, compared per checkpoint; summary.flowParity is flows passed over flows run. Readers that do not know it ignore it. Never changes summary.verdict. |
+| `variants` | `object` | no | Optional (rwa matrix): the same screens grouped by appearance, text size and language variant. Readers that do not know it ignore it. Never changes summary.verdict. |
+| `a11y` | `object` | no | Optional (rwa a11y): accessibility comparison of original and port, one result per screen with findings and fix hints. Readers that do not know it ignore it. Never changes summary.verdict. |
 
 ## A real report, shortened
 

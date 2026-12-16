@@ -5,8 +5,8 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 
 import type { RwaConfig, ScreenConfig } from '../../../../core/config.js';
-import { sleep } from '../../../../core/util/exec.js';
 import { routeKeys } from '../../../../core/legacy-names.js';
+import { sleep } from '../../../../core/util/exec.js';
 import { warn } from '../../../../core/util/log.js';
 import { dominantShare, lumaStdDev } from '../../../../core/util/png.js';
 import type { Adb } from './adb.js';

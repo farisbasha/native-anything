@@ -5,7 +5,7 @@
 A machine-checked report against the launch-ready bar in the plan (section 6) and the community review. It runs in CI as informational output (`node scripts/readiness.mjs`).
 This page holds the offline checks, so it is reproducible from a checkout; the CI summary also reads GitHub settings and issue counts (`--online`).
 
-**24 pass, 2 fail, 7 manual** (33 checks; 4 still need the owner).
+**23 pass, 3 fail, 6 manual** (32 checks; 4 still need the owner).
 
 | Area | Check | Status |
 |---|---|---|
@@ -14,7 +14,6 @@ This page holds the offline checks, so it is reproducible from a checkout; the C
 | Claims | Nothing "coming soon" in the README | PASS |
 | Claims | The version named in the README banner matches package.json | PASS |
 | Claims | README does not promise things "with the next release" that the package already has | PASS |
-| Claims | Old names (native-anything, NativeAny) appear only where a deprecation is explained | PASS |
 | Showcases | Every file the README links or embeds exists | PASS |
 | Showcases | Every example the README links holds a committed report | PASS |
 | Brand | Brand posters and launch kit are committed | PASS |
@@ -32,7 +31,7 @@ This page holds the offline checks, so it is reproducible from a checkout; the C
 | Community | Every extension type has a template, a guide and a conformance test | FAIL |
 | Contracts | Schemas are at v1 (frozen after the outsider gate) | MANUAL |
 | Community | Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance) (owner step) | MANUAL |
-| Contracts | The package ships no `nativeany` bin (it belongs to the pointer package) | MANUAL |
+| Claims | The pre-rename name appears in no tracked file (paths and contents) | FAIL |
 | Contracts | No install scripts in the package | PASS |
 | Contracts | CLI surface snapshot test exists | PASS |
 | PLAN 6 | Monthly version CI is scheduled | PASS |
@@ -104,12 +103,20 @@ Status: MANUAL
 OWNER: invite them (recommended: the existing contributor first); record every question as a docs fix
 ```
 
-### The package ships no `nativeany` bin (it belongs to the pointer package)
+### The pre-rename name appears in no tracked file (paths and contents)
 
-Status: MANUAL
+Status: FAIL
 
 ```text
-still shipped during the deprecation overlap (hint on stderr, pointer package source ready); removal follows the schedule in docs/policies/versioning.md: needs the pointer release on npm, a later MINOR and 30 days
+README.md:139
+docs/trust.md:59
+docs/trust/selftest.json:2346
+docs/trust/selftest.json:2347
+docs/trust/selftest.md:7
+examples/streakly-swiftui/parity-hosted/light/parity-report.v0.json:275
+examples/streakly-swiftui/parity-hosted/light/reproduction.json:59
+examples/streakly-swiftui/trust/noise-floor-hosted.json:7
+site/src/content/docs/synced/trust.md:65
 ```
 
 ### npm trusted publishing configured for the package

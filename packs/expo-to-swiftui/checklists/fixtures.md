@@ -1,7 +1,7 @@
 # Same data in both apps
 
 Screens that show user data (and every dynamic route such as `/item/[id]`) need the same data
-in both apps before capture. Set `seed` in `rewrite-anything.config.json` to a command; `nativeany`
+in both apps before capture. Set `seed` in `rewrite-anything.config.json` to a command; `rwa`
 runs it once per session, after both apps are installed and terminated, with:
 
 - `RWA_UDID`: the simulator

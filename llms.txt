@@ -1,6 +1,6 @@
 # rewrite-anything
 
-> Pre-release. Rewrite any app or backend with any AI agent, then prove it still works the same. Today: app mode, an agent skill pack + CLI (`rwa`, alias `rewrite-anything`, `nativeany`) that ports a React Native / Expo app to SwiftUI one screen at a time. Each screen is checked against the original on the iOS simulator: pixel "ink" match, solid diff clusters, and element frames from the accessibility tree. Requires macOS, Xcode, an iOS simulator and Maestro.
+> Pre-release. Rewrite any app or backend with any AI agent, then prove it still works the same. Today: app mode, an agent skill pack + CLI (`rwa`, alias `rewrite-anything`) that ports a React Native / Expo app to SwiftUI one screen at a time. Each screen is checked against the original on the iOS simulator: pixel "ink" match, solid diff clusters, and element frames from the accessibility tree. Requires macOS, Xcode, an iOS simulator and Maestro.
 
 ## Docs
 

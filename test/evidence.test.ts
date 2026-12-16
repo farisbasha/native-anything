@@ -76,7 +76,7 @@ describe('PR evidence', () => {
     );
     const md = renderEvidence(computeEvidence(base, head));
     assert.match(md, /Waivers: 1 added, 0 removed/);
-    assert.match(md, /added `mask:home` in `examples\/app\/nativeany\.config\.json`/);
+    assert.match(md, /added `mask:home` in `examples\/app\/rewrite-anything\.config\.json`/);
     assert.ok(md.startsWith(EVIDENCE_MARK));
   });
 

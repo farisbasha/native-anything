@@ -21,6 +21,8 @@ export const LEGACY_CONFIG_FILE = `${OLD.join('')}.config.json`;
 export const LEGACY_WORK_DIR = `.${OLD.join('')}`;
 /** Old route key (iOS launch argument, Android intent extra). */
 export const LEGACY_ROUTE_KEY = `${OLD.map((w) => w[0].toUpperCase() + w.slice(1)).join('')}Route`;
+/** Matches the old name in any spelling (docs check). */
+export const LEGACY_NAME_RE = new RegExp(`${OLD[0]}.?${OLD[1]}`, 'i');
 const LEGACY_ENV_PREFIX = `${OLD.join('').toUpperCase()}_`;
 
 let noted = false;

@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { defaultWorkDir, envVar, legacyConfigIn } from './legacy-names.js';
 import { DEFAULT_THRESHOLDS, type Thresholds } from './scoring.js';
 import type { Rect } from './types.js';
-import { defaultWorkDir, envVar, legacyConfigIn } from './legacy-names.js';
 import type { WaiverEntry } from './waivers/types.js';
 
 /** Appearance matrix settings (docs/appearance-matrix.md); expanded into variants by src/modes/app/matrix/variants.ts. */
@@ -214,10 +214,7 @@ export function parseWebConfig(raw: Record<string, unknown>, root: string): RwaC
 
 export function loadConfig(file?: string): RwaConfig {
   const f = file ? path.resolve(file) : findConfig();
-  if (!f)
-    throw new Error(
-      `no ${CONFIG_FILE} found (run \`rwa inventory --init\` or pass --config)`,
-    );
+  if (!f) throw new Error(`no ${CONFIG_FILE} found (run \`rwa inventory --init\` or pass --config)`);
   const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
   if (raw && typeof raw === 'object' && raw.web && !raw.original) return parseWebConfig(raw, path.dirname(f));
   return parseConfig(raw, path.dirname(f));

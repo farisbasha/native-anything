@@ -117,7 +117,7 @@ describe('mcp server', () => {
     assert.ok(Array.isArray(inv.portOrder));
     assert.equal((await c.call('assess', { dir: '/nonexistent/xyz' })).isError, true);
     assert.equal(
-      fs.existsSync(path.join(dir, '.nativeany')),
+      fs.existsSync(path.join(dir, '.rewrite-anything')),
       false,
       'inventory must not write into the project',
     );

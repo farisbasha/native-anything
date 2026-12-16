@@ -53,9 +53,7 @@ export function justificationProblem(text: string | undefined): string | null {
 }
 
 /** Everything the config uses that needs a ledger entry, with the id the entry must carry. */
-export function declaredByConfig(
-  cfg: RwaConfig,
-): { id: string; kind: WaiverEntry['kind']; what: string }[] {
+export function declaredByConfig(cfg: RwaConfig): { id: string; kind: WaiverEntry['kind']; what: string }[] {
   const out: { id: string; kind: WaiverEntry['kind']; what: string }[] = [];
   if (Array.isArray(cfg.flats) && cfg.flats.length)
     out.push({

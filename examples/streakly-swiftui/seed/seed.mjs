@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the same fixture into both apps so every screen compares like with like.
-// Called by `nativeany` with RWA_ORIGINAL_DATA / RWA_NATIVE_DATA (app data containers).
+// Called by `rwa` with RWA_ORIGINAL_DATA / RWA_NATIVE_DATA (app data containers).
 // Dates are relative to today, so the charts and calendar always have history.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

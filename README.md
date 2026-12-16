@@ -316,7 +316,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 
 ## Configuration
 
-`rwa inventory --init` writes a starter `nativeany.config.json` (`rewrite-anything.config.json` is also accepted):
+`rwa inventory --init` writes a starter `rewrite-anything.config.json`:
 
 ```json
 {
