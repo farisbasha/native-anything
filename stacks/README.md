@@ -1,7 +1,7 @@
 # Stack playbooks
 
 One folder per framework. Each holds three short rule files the agent reads at the right moment
-(the rule format of `docs/rules/STYLE.md`; layer L3 of the harness):
+([docs/rules/STYLE.md](../docs/rules/STYLE.md) is the format; layer L3 of the harness):
 
 | File | Read in | Says |
 |---|---|---|
