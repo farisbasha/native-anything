@@ -10,12 +10,15 @@ export interface Stats {
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
-export function stats(xs: number[]): Stats {
+/** `digits` 1 for scores (0-100), 3 for ratios (0-1) so 0.95 does not print as 1. */
+export function stats(xs: number[], digits: 1 | 3 = 1): Stats {
+  const r = digits === 3 ? r3 : r1;
   if (!xs.length) return { n: 0, mean: null, min: null, max: null, sd: null };
   const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
   const sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / xs.length);
-  return { n: xs.length, mean: r1(mean), min: r1(Math.min(...xs)), max: r1(Math.max(...xs)), sd: r1(sd) };
+  return { n: xs.length, mean: r(mean), min: r(Math.min(...xs)), max: r(Math.max(...xs)), sd: r(sd) };
 }
 
 export interface ArmSummary {
@@ -93,7 +96,10 @@ export function buildReport(
     const metricNames = [...new Set(ok.flatMap((r) => Object.keys(r.metrics ?? {})))].sort();
     const metrics: ArmSummary['metrics'] = {};
     for (const m of metricNames)
-      metrics[m] = stats(ok.map((r) => r.metrics?.[m]).filter((x): x is number => typeof x === 'number'));
+      metrics[m] = stats(
+        ok.map((r) => r.metrics?.[m]).filter((x): x is number => typeof x === 'number'),
+        3,
+      );
     const rounds = [...new Set(ok.map((r) => r.run ?? 1))]
       .sort((a, b) => a - b)
       .map((run) => {
