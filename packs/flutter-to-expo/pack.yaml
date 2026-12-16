@@ -14,7 +14,6 @@ to:
 driver: android
 comparator: replica
 profiles: [flutter, rn-expo]
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -37,4 +36,3 @@ commands:
     purpose: Build the Expo screen, capture it on the device and diff it against the Flutter original.
 proof:
   # no report yet: the first Flutter original port records one in proof/
-  reproduced_in_ci: false
