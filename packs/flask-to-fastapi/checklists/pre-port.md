@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=api
 level: should
 check: review
-evidence: examples/api-flask-to-fastapi/results/parity-report.v0.json
+evidence: examples/api-flask-to-fastapi/results/proof-report.v0.json
 ---
 # Before the port
 

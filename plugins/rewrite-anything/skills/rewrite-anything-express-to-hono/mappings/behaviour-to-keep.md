@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api
 level: should
 check: review
-evidence: examples/api-express-to-hono/results/parity-report.v0.json
+evidence: examples/api-express-to-hono/results/proof-report.v0.json
 ---
 # Behaviour to keep (quirks of the original the port reproduces)
 

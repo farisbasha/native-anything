@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=api
 level: should
 check: review
-evidence: packs/nextjs-api-to-express/proof/parity-report.v0.json
+evidence: packs/nextjs-api-to-express/proof/proof-report.v0.json
 ---
 # Before the port
 

@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=web
 level: should
 check: review
-evidence: packs/vue-to-react/proof/results/parity-report.v0.json
+evidence: packs/vue-to-react/proof/results/proof-report.v0.json
 ---
 # Per unit (route or component)
 

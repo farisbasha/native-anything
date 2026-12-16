@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=api
 level: should
 check: review
-evidence: examples/api-spring-to-nestjs/results/parity-report.v0.json
+evidence: examples/api-spring-to-nestjs/results/proof-report.v0.json
 ---
 # Before the port
 

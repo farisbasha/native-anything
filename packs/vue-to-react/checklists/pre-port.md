@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=web
 level: should
 check: review
-evidence: packs/vue-to-react/proof/results/parity-report.v0.json
+evidence: packs/vue-to-react/proof/results/proof-report.v0.json
 ---
 # Before the port
 

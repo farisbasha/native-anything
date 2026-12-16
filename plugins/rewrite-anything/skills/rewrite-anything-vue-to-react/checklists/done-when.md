@@ -2,7 +2,7 @@
 when: phase=prove|signoff, mode=web
 level: must
 check: G18
-evidence: packs/vue-to-react/proof/results/parity-report.v0.json
+evidence: packs/vue-to-react/proof/results/proof-report.v0.json
 ---
 # Done when
 

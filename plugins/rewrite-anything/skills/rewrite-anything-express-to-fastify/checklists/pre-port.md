@@ -2,7 +2,7 @@
 when: phase=plan|scaffold, mode=api
 level: should
 check: review
-evidence: examples/api-express-to-fastify/results/parity-report.v0.json
+evidence: examples/api-express-to-fastify/results/proof-report.v0.json
 ---
 # Before the port
 
