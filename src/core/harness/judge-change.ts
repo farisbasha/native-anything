@@ -54,8 +54,7 @@ function diff(a: unknown, b: unknown, at: string, key: string, out: JudgeChange[
       else added++;
     }
     const missing = [...left.values()].reduce((s, n) => s + n, 0);
-    if (missing === 0 && added > 0 && CHECKS.test(key))
-      return void out.push({ path: at, kind: 'added' });
+    if (missing === 0 && added > 0 && CHECKS.test(key)) return void out.push({ path: at, kind: 'added' });
     if (missing === 0 && added === 0) return; // reordered only
     // same length, items edited in place: recurse by index for a finer answer
     if (a.length === b.length) {

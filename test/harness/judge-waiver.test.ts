@@ -59,7 +59,11 @@ describe('judge config changes (design 1.4)', () => {
     const probes = { probes: { enabled: true, maxPerRequest: 12 } };
     assert.ok(needsRelock(diffJudge(probes, { probes: { enabled: true, maxPerRequest: 2 } })));
     assert.ok(needsRelock(diffJudge(probes, { probes: { ...probes.probes, kinds: ['auth-missing'] } })));
-    assert.ok(needsRelock(diffJudge({ ...base, corpus: [{ id: 'a' }] }, { ...base, corpus: [{ id: 'a', status: 200 }] })));
+    assert.ok(
+      needsRelock(
+        diffJudge({ ...base, corpus: [{ id: 'a' }] }, { ...base, corpus: [{ id: 'a', status: 200 }] }),
+      ),
+    );
     assert.equal(needsRelock(diffJudge(base, { ...base, corpus: [{ id: 'a' }, { id: 'b' }] })), false);
     assert.equal(needsRelock(diffJudge(base, { ...base, corpus: [] })), true);
   });
