@@ -1,4 +1,4 @@
-import { type ElementTree, type ItemRole, TREE_SCHEMA, type TextSpan, type TreeItem } from '../types.js';
+import { type ElementTree, type ItemRole, type TextSpan, TREE_SCHEMA, type TreeItem } from '../types.js';
 
 /**
  * Converts the dump of the in-app React Native tree source (`rwa-rn-tree`, format `rwa.rn-tree.v0`,
