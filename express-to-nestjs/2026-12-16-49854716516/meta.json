@@ -1,0 +1,48 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "express-to-nestjs",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-16T17:10:39.336Z",
+  "result": "pass",
+  "run": {
+    "id": "49854716516",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49854716516",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "5963dc85db726af1ae1189195b3b9454a23afb4c"
+  },
+  "port": {
+    "sha": "5963dc85db726af1ae1189195b3b9454a23afb4c",
+    "tree": "4c42f55c0cdd7217ed35959f4edc528dd6008db9"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "006d60b9e8cd09de343d299e371da7589c36a4bbf8d5453a6d0ceb99f30cbdae",
+    "verdict": "pass",
+    "generated": "2026-12-16T17:10:02.306Z"
+  },
+  "stack": [
+    {
+      "id": "node",
+      "version": "22.24.0"
+    },
+    {
+      "id": "nestjs",
+      "version": "11.2.14"
+    },
+    {
+      "id": "sequelize",
+      "version": "6.37.8"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:006d60b9e8cd09de343d299e371da7589c36a4bbf8d5453a6d0ceb99f30cbdae"
+  },
+  "waivers": 1
+}
