@@ -27,4 +27,4 @@ and any difference is a behaviour difference, not a naming difference.
 
 Evidence: [migration](../../../examples/api-laravel-express/port/migrations/20260101000000_create_tables.ts),
 [queries](../../../examples/api-laravel-express/port/src/routes/articles.ts),
-[logical table mapping in the parity config](../../../examples/api-laravel-express/laravel-vs-express.api.json).
+[logical table mapping in the proof config](../../../examples/api-laravel-express/laravel-vs-express.api.json).

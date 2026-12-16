@@ -15,6 +15,7 @@ Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/sc
 | `schema_version` | `0` | yes | Version of this pack schema the pack targets. |
 | `id` | `string` | yes | <from>-to-<to>, lower case. Must equal the pack's folder name. |
 | `title` | `string` | yes |  |
+| `version` | `string` | no | The pack's own version (semver). A migration pins it with the rules (rwa rules upgrade moves the pin). |
 | `mode` | `app`, `api`, `lib` | yes |  |
 | `from` | `side` | yes |  |
 | `to` | `side` | yes |  |
@@ -28,4 +29,6 @@ Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/sc
 | `examples` | `object` | yes |  |
 | `commands` | `array` | no | Every shell command the pack asks an agent to run, declared up front so reviewers can read them. |
 | `proof` | `object` | no |  |
+| `rules` | `object` | no | Where the pack's rules are (docs/rules/STYLE.md). Default: every file in mappings/ and checklists/. |
+| `evals` | `array` | no | Harness eval tasks (evals/) that measure this pack's rules. |
 
