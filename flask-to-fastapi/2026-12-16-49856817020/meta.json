@@ -1,0 +1,48 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "flask-to-fastapi",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-16T17:35:25.335Z",
+  "result": "pass",
+  "run": {
+    "id": "49856817020",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "cd773d90c8da92efe86f1ae26e3123b77b75d8ed"
+  },
+  "port": {
+    "sha": "cd773d90c8da92efe86f1ae26e3123b77b75d8ed",
+    "tree": "e0b05d528b24bd20b9ac0260da3fd3e7de26883a"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "bc6bf6196dce851c8e471200ee4028fee2bbb9cd9e111ca0b2082dcf4c544c69",
+    "verdict": "pass",
+    "generated": "2026-12-16T17:19:22.942Z"
+  },
+  "stack": [
+    {
+      "id": "python",
+      "version": "3.12.16"
+    },
+    {
+      "id": "fastapi",
+      "version": "0.168.1"
+    },
+    {
+      "id": "sqlalchemy",
+      "version": "2.1.10"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:bc6bf6196dce851c8e471200ee4028fee2bbb9cd9e111ca0b2082dcf4c544c69"
+  },
+  "waivers": 1
+}
