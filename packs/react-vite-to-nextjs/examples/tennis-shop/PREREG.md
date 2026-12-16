@@ -14,7 +14,10 @@ export. This one tests the parts of the pack its own proof page lists as "not ex
 - **No source edit.** The API address is the application's own `VITE_BACKEND_URL`; [build-original.sh](build-original.sh) sets it to the
   offline mock and checks that the checkout is untouched.
 - Found with a code search for `createBrowserRouter` and `loader` in permissively licensed repositories. Not chosen: `alan2207/bulletproof-react`,
-  whose repository already contains Next.js versions, so a port would not be a test of this pack. Nothing else was tried and dropped.
+  whose repository already contains Next.js versions, so a port would not be a test of this pack.
+  The source of three more was read and passed over because they use fewer of the untested features: `forge34/blog-frontend`,
+  `JuliaShlykova/project-tracker-frontend` and `beefporky/GetAPet`. None of these was built, captured or ported; this is the first and only
+  application tried.
 - The repository's product photos and carousel pictures are not copied into this repository: the mock draws its own product pictures, and
   both builds take the carousel and icons from the pinned checkout.
 
