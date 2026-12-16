@@ -42,9 +42,28 @@ Two things were found before the port could be judged, and neither was a pixel d
 - The flow cannot tap the user menu (a `div` with a click handler), so the settings state sets the original's hash address after
   signing in; the port follows it with a `hashchange` listener.
 
-## Seeded defects (home and article, desktop)
+## Seeded defects
 
-@@MUT@@
+Eight defects were planted one at a time in the port (`examples/conduit/mutants.sh`), each rebuilt and compared with the original's
+home and article captures on the desktop viewport (Linux box run, Chrome for Testing 158.0.8127.18). `fail` means the check
+flagged it. Raw rows: [results/mutants.tsv](results/mutants.tsv).
+
+| Seeded defect | Structure | Replica, default thresholds | Replica, strict |
+|---|---|---|---|
+| text-changed ("Global Feed" to "Global Feeds") | fail | pass | fail |
+| element-missing ("Read more..." removed) | fail | fail | fail |
+| block-shifted (40 px margin) | fail | fail | fail |
+| colour-slightly-off (brand colour a few steps) | pass | fail | fail |
+| whitespace-lost (a space between a button label and its icon) | pass | pass | pass |
+| text-node-split-counter (`( 3 )` as one text node) | pass | pass | pass |
+| aria-current-dropped (current link loses `aria-current`) | pass | pass | pass |
+| active-class-dropped (current link loses `active`) | pass | pass | fail |
+
+Three of the eight are caught by the structural check, five by the strict pixel check. **Three are missed by every check on this
+sample**: a lost space next to an icon (the icon fonts are blocked offline, so the glyph is not drawn on the Linux box), a text
+node split, and a dropped `aria-current`. The checks compare what the page shows, not every attribute, so rule check.03 says
+what they do not see and the pack keeps those rules as written down only. A ninth defect (the hash-address redirect removed) and a
+whitespace defect that is visible offline are in `mutants.sh` and were queued for a rerun; their rows are not in this table.
 
 ## What the pack learned
 
