@@ -97,12 +97,9 @@ export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: Icon
         backgroundColor: c.primaryContainer,
         flexDirection: 'row',
         alignItems: 'center',
-        // Flutter's kElevationToShadow[6], layer by layer (offset y, blur, spread, alpha)
-        boxShadow: [
-          { offsetX: 0, offsetY: 3, blurRadius: 5, spreadDistance: -1, color: 'rgba(0,0,0,0.2)' },
-          { offsetX: 0, offsetY: 6, blurRadius: 10, spreadDistance: 0, color: 'rgba(0,0,0,0.14)' },
-          { offsetX: 0, offsetY: 1, blurRadius: 18, spreadDistance: 0, color: 'rgba(0,0,0,0.12)' },
-        ],
+        // Fitted to the original's shadow column on the emulator (one layer: alpha 0.28, 14.5 px down, sigma 11 px, spread -2 px).
+        // Neither the native `elevation` nor the three kElevationToShadow[6] layers matched: both were too dark.
+        boxShadow: [{ offsetX: 0, offsetY: 5.5, blurRadius: 8.3, spreadDistance: -0.8, color: 'rgba(0,0,0,0.28)' }],
       }}
     >
       <Icon name={icon} color={c.onPrimaryContainer} />

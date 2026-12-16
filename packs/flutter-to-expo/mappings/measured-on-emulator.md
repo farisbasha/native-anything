@@ -51,10 +51,12 @@ Flutter merges the text of a widget's descendants with "\n" into one label (`Dri
 `Today\nTab 1 of 2`). The driver matches elements by exact label, so mirror that: `accessible` plus an
 `accessibilityLabel` with the same joined string on the container.
 
-## 7. Elevation
+## 7. Elevation shadows
 
-Use the native `elevation` for Material elevation (the FAB uses 6). A hand-built `boxShadow` was darker than
-Flutter's shadow and produced a flat-surface-colour cluster under the button.
+Neither the native `elevation` nor the three `kElevationToShadow[6]` layers (as `boxShadow`) matched the FAB's shadow on
+the emulator: both were darker than the original at every sampled row (a 284 px² and a 2061 px² flat-surface cluster).
+Sample a column through the original's shadow, fit one gaussian layer (alpha, y offset, sigma, spread) and use that as a
+`boxShadow` (FAB, 56 dp: alpha 0.28, y 5.5 dp, blur 8.3 dp, spread -0.8 dp). Re-fit for other elevations.
 
 ## 8. ListTile leading
 

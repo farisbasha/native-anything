@@ -150,6 +150,7 @@ gh run download <run-id> -n android-proof -D out/        # board, proof-report.v
 | `from_framework`, `to_framework` | Recorded in the report |
 | `original` | `build` (the pinned Streakly commit, built for x86_64, debuggable) or `run:<run-id>:<artifact>` (an APK from another run) |
 | `flutter` | Install the Flutter SDK (default on) |
+| `original_build` | Command that builds any original instead of the Streakly one. It runs with `ORIG_OUT`, `SOURCE_REPO`, `SOURCE_SHA` set and must leave `$ORIG_OUT/original.apk` (example: `examples/streaks-expo/original/build-original.sh`). Use with `source_repo`, `source_sha`, `env_prefix` |
 | `native_build` | Command that builds the port for x86_64; empty uses the config's `native.build` (Flutter builds read `FLUTTER_TARGET_PLATFORM=android-x64`) |
 | `structural` | A script that writes `original/`, `original-b/`, `flutter/`, `flutter-b/` element trees; the job then runs `rwa web compare` with the noise runs |
 | `extra_args` | Appended to `rwa prove` (default `--frames`) |
