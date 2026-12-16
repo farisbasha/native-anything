@@ -29,3 +29,15 @@ this pack needed (line boxes, font-padding switches, emoji exceptions).
 | text.07 | `textTransform: 'uppercase'`, `letterSpacing: 0.5` | `text.uppercase()`; `paint.letterSpacing = px / fontSize` | `TextAttributeProps.effectiveLetterSpacing` |
 | text.08 | `fontVariant: ['tabular-nums']` | `fontFeatureSettings = "tnum"` | `ReactTypefaceUtils.parseFontVariant` |
 | text.09 | accessibility | `semantics { text = ... }`: a canvas-drawn text is invisible to uiautomator otherwise | |
+
+### Text rules depend on the React Native version
+
+Rules text.02, text.05 and text.06 above were read from React Native 0.88 (Streakly). Driftnote is React Native 0.81.5 and differs; the port selects the rules per app (`LocalRNTextRules`, `fontFamily`).
+
+| id | React Native 0.81.5 | What `RNText` does | Evidence |
+|---|---|---|---|
+| text.10 | the text paint | `isSubpixelText = true`, `isLinearText = false` (`RNTextRules(linearText = false)`) | 0.81.5 `CustomStyleSpan` sets only the subpixel flag and draws through `ReactTextView` (`enablePreparedTextLayout` is off). With linear text on, Driftnote Notes scored 91.8% ink on the hosted emulator, with it off 99.3% (same screen, same code otherwise). Streakly (0.88) keeps the default `true` |
+| text.11 | `fontFamily: 'sans-serif-medium'`, `fontWeight: '700'` | `Typeface.create(family, if (weight >= 700) BOLD else NORMAL)` (`RNText(fontFamily = ...)`): the numeric weight is never applied | 0.81.5 `ReactFontManager.getTypeface` builds a named family with the nearest of NORMAL and BOLD. Weights below 700 draw at the family base (500), 700 and up at base + 300 (800). Using weight 600 or 700 numerically made every title one weight too light or heavy: Trash 89.1% -> 96.2% with this rule |
+| text.12 | cards stacked in a list, each with a fractional height | do not `snap` the card heights (`RNView(snap = false)`) | Yoga accumulates the float tops (868, 1151.75, 1432.5, 1716.25, 2000 px on Driftnote Search); rounding each card height before stacking drifted a pixel per card. Search 94.8% -> 99.4% |
+| text.13 | layout values | keep margins, padding, gaps and text sizes as float dp and scale to pixels only when rounding (`rnPx`, `dp.toDouble() * density`); a text offset floors with no tolerance, a box rounds half up with 0.0001 | Yoga stores float32 dp. Matches the Trash title/body offset (77 px in React Native, 78 before) |
+| text.14 | `borderWidth: 1` | a stroke of the exact width (1 dp = 2.625 px, anti-aliased), not `Modifier.border` | `Modifier.border` draws `ceil(width)` = 3 px |
