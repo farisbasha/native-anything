@@ -125,6 +125,40 @@ export interface ResourceDef {
   read(): Promise<string> | string;
 }
 
+/** A family of resources addressed by an RFC 6570 level-1 template, e.g. `rwa://rules/{id}`. */
+export interface ResourceTemplateDef {
+  uriTemplate: string;
+  name: string;
+  description: string;
+  mimeType: string;
+  /** Reads one resource; `vars` holds the template variables. Throw for an unknown one. */
+  read(vars: Record<string, string>): Promise<string> | string;
+}
+
+/** A prompt the client can offer the user (`prompts/list`, `prompts/get`). */
+export interface PromptDef {
+  name: string;
+  title?: string;
+  description: string;
+  arguments?: { name: string; description: string; required?: boolean }[];
+  /** The first user message. */
+  text(args: Record<string, string>): string;
+}
+
+/** Matches a level-1 URI template; returns its variables or undefined. */
+export function matchTemplate(template: string, uri: string): Record<string, string> | undefined {
+  const names: string[] = [];
+  const re = new RegExp(
+    `^${template.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, (_m, n: string) => {
+      names.push(n);
+      // ids may hold a slash (express/run.01): a variable takes the rest it can
+      return '(.+?)';
+    })}$`,
+  );
+  const m = re.exec(uri);
+  return m ? Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(m[i + 1])])) : undefined;
+}
+
 export class RpcError extends Error {
   constructor(
     public code: number,
@@ -170,6 +204,8 @@ export interface ServerOptions {
   instructions?: string;
   tools: ToolDef[];
   resources: ResourceDef[];
+  resourceTemplates?: ResourceTemplateDef[];
+  prompts?: PromptDef[];
 }
 
 export class McpServer {
@@ -206,6 +242,7 @@ export class McpServer {
             capabilities: {
               tools: { listChanged: false },
               resources: { listChanged: false, subscribe: false },
+              ...(this.o.prompts?.length ? { prompts: { listChanged: false } } : {}),
             },
             serverInfo: { name: this.o.name, version: this.o.version },
             instructions: this.o.instructions,
@@ -242,11 +279,57 @@ export class McpServer {
             })),
           });
         case 'resources/templates/list':
-          return this.reply(id, { resourceTemplates: [] });
+          return this.reply(id, {
+            resourceTemplates: (this.o.resourceTemplates ?? []).map(
+              ({ uriTemplate, name, description, mimeType }) => ({
+                uriTemplate,
+                name,
+                description,
+                mimeType,
+              }),
+            ),
+          });
         case 'resources/read': {
-          const r = this.o.resources.find((x) => x.uri === params?.uri);
-          if (!r) throw new RpcError(-32002, `Resource not found: ${params?.uri}`);
-          return this.reply(id, { contents: [{ uri: r.uri, mimeType: r.mimeType, text: await r.read() }] });
+          const uri = params?.uri as string;
+          const r = this.o.resources.find((x) => x.uri === uri);
+          if (r)
+            return this.reply(id, { contents: [{ uri: r.uri, mimeType: r.mimeType, text: await r.read() }] });
+          for (const t of this.o.resourceTemplates ?? []) {
+            const vars = matchTemplate(t.uriTemplate, uri ?? '');
+            if (!vars) continue;
+            let body: string;
+            try {
+              body = await t.read(vars);
+            } catch (e) {
+              throw new RpcError(
+                -32002,
+                `Resource not found: ${uri} (${e instanceof Error ? e.message : e})`,
+              );
+            }
+            return this.reply(id, { contents: [{ uri, mimeType: t.mimeType, text: body }] });
+          }
+          throw new RpcError(-32002, `Resource not found: ${uri}`);
+        }
+        case 'prompts/list':
+          return this.reply(id, {
+            prompts: (this.o.prompts ?? []).map(({ name, title, description, arguments: a }) => ({
+              name,
+              title,
+              description,
+              arguments: a ?? [],
+            })),
+          });
+        case 'prompts/get': {
+          const p = (this.o.prompts ?? []).find((x) => x.name === params?.name);
+          if (!p) throw new RpcError(-32602, `Unknown prompt: ${params?.name}`);
+          const args = (params?.arguments ?? {}) as Record<string, string>;
+          for (const a of p.arguments ?? [])
+            if (a.required && !args[a.name])
+              throw new RpcError(-32602, `missing required argument "${a.name}"`);
+          return this.reply(id, {
+            description: p.description,
+            messages: [{ role: 'user', content: { type: 'text', text: p.text(args) } }],
+          });
         }
         default:
           if (id === undefined) return; // unknown notification

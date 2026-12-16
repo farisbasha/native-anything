@@ -57,7 +57,21 @@ The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill pe
 | `pack_list` / `pack_show` | the migration packs; one pack's method, mappings, checklists | no |
 | `waivers_audit` | every waiver, mask and offset the proof leans on, flagged when unjustified | no |
 
-Resources: `rwa://report/latest` (compact findings of the newest run) and `rwa://packs` (the catalog).
+In a migration (docs/loop.md) the same server mirrors the harness:
+
+| Tool | What it does | Long run |
+|---|---|---|
+| `next_step` | the step to do now, its rules, the file to produce and the check; the same JSON as `rwa next --json` | no |
+| `rules_for` | the rule bundle for the step, or one rule by `id` | no |
+| `validate_artifact` | `rwa validate <file>`: schema, quotes, coverage; recorded on success | no |
+| `prove` | `rwa prove <unit>...`: fresh captures of both sides, recorded; returns the next step | yes |
+| `status` | the migration state (`rewrite-anything/state@0`), `verify` replays the journal | no |
+
+Prompts: `rwa-start`, `rwa-resume`, `rwa-port-unit` (a first message that says "call next_step"; some clients do not
+show prompts).
+
+Resources: `rwa://report/latest` (compact findings of the newest run), `rwa://packs` (the catalog), `rwa://state`
+(the migration state), and the templates `rwa://rules/{id}` and `rwa://phase/{id}`.
 Long runs go through the CLI as a child process, so the server and the command line cannot disagree; cancelling
 (`notifications/cancelled`) stops the child. Tools take `cwd` (project folder) and `config`.
 
@@ -78,7 +92,7 @@ node scripts/live-agent-check.mjs codex
 ```
 
 `smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
-`inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, `report_summary` on a committed
+`inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, the harness tools, prompts and resource templates on a started migration (`next_step` must equal `rwa next --json`), `report_summary` on a committed
 findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
 loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
 protocol messages reaches stdout. `live-agent-check` makes a real agent call `pack_list` through the server and

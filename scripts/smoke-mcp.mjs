@@ -1,7 +1,7 @@
 // Scripted smoke test of `rwa mcp`: spawns the real server over stdio, performs the MCP handshake and calls
 // every tool on committed fixtures (no simulator needed). `npm run smoke:mcp` (needs `npm run build`).
 // parity_api runs for real against two loopback fixture backends (one with planted drifts).
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -107,12 +107,17 @@ await check('tools/list', async () => {
     'detect',
     'init_auto',
     'inventory',
+    'next_step',
     'pack_list',
     'pack_show',
     'parity_api',
     'parity_app',
     'plan',
+    'prove',
     'report_summary',
+    'rules_for',
+    'status',
+    'validate_artifact',
     'waivers_audit',
   ];
   expect(JSON.stringify(names) === JSON.stringify(want), `got ${names.join(',')}`);
@@ -190,9 +195,59 @@ await check('parity_app (error path, no simulator)', async () => {
   expect(!r.isError && r.json.results[0].status === 'error' && r.json.verdict === 'fail', r.text.slice(0, 200));
   return 'reports a clean error';
 });
+// the migration harness: a started migration in a subfolder
+const mig = path.join(work, 'mig');
+fs.mkdirSync(mig);
+fs.writeFileSync(path.join(mig, 'package.json'), JSON.stringify({ name: 'm', dependencies: { express: '4' } }));
+const cliRun = (...a) => spawnSync(process.execPath, [path.join(root, 'dist/src/cli.js'), ...a], { cwd: mig, encoding: 'utf8' });
+cliRun('start');
+await check('next_step (equals rwa next --json)', async () => {
+  const r = await call('next_step', { cwd: mig });
+  const cli = JSON.parse(cliRun('next', '--json').stdout);
+  expect(r.json.schema === 'rewrite-anything/next@0' && r.json.phase === 'discover', r.text.slice(0, 200));
+  expect(JSON.stringify(r.json) === JSON.stringify(cli), 'differs from rwa next --json');
+  return `phase ${r.json.phase}, ${r.json.rules.length} rules`;
+});
+await check('rules_for', async () => {
+  const one = await call('rules_for', { id: 'K4' });
+  const step = await call('rules_for', { cwd: mig });
+  expect(one.json.id === 'K4' && Array.isArray(step.json.rules), one.text.slice(0, 120));
+  return `${step.json.rules.length} rules for the step`;
+});
+await check('validate_artifact', async () => {
+  fs.writeFileSync(path.join(mig, 'bad.json'), JSON.stringify({ schema: 'rewrite-anything/plan@0' }));
+  const r = await call('validate_artifact', { cwd: mig, file: 'bad.json' });
+  expect(r.isError && r.json.issues.length > 0, r.text.slice(0, 160));
+  return `${r.json.issues.length} issue(s) with codes`;
+});
+await check('status', async () => {
+  const r = await call('status', { cwd: mig, verify: true });
+  expect(r.json.schema === 'rewrite-anything/state@0' && r.json.verify.length === 0, r.text.slice(0, 160));
+  return `phase ${r.json.phase}`;
+});
+await check('prove (refuses before setup)', async () => {
+  const r = await call('prove', { cwd: mig, all: true });
+  expect(r.json && r.json.next.schema === 'rewrite-anything/next@0', r.text.slice(0, 160));
+  return `exit ${r.json.exit}`;
+});
+await check('prompts', async () => {
+  const list = (await request('prompts/list', {})).result.prompts.map((p) => p.name).sort();
+  expect(JSON.stringify(list) === JSON.stringify(['rwa-port-unit', 'rwa-resume', 'rwa-start']), list.join(','));
+  const g = await request('prompts/get', { name: 'rwa-port-unit', arguments: { unit: 'auth' } });
+  expect(/next_step/.test(g.result.messages[0].content.text), 'prompt does not say next_step');
+  return list.join(', ');
+});
+await check('resource templates', async () => {
+  const t = (await request('resources/templates/list', {})).result.resourceTemplates.map((x) => x.uriTemplate);
+  const rule = await request('resources/read', { uri: 'rwa://rules/express/run.01' });
+  const ph = await request('resources/read', { uri: 'rwa://phase/discover' });
+  expect(JSON.parse(rule.result.contents[0].text).id === 'express/run.01', 'rule');
+  expect(JSON.parse(ph.result.contents[0].text).id === 'discover', 'phase');
+  return t.join(', ');
+});
 await check('resources', async () => {
   const list = (await request('resources/list', {})).result.resources.map((r) => r.uri).sort();
-  expect(JSON.stringify(list) === JSON.stringify(['rwa://packs', 'rwa://report/latest']), list.join(','));
+  expect(JSON.stringify(list) === JSON.stringify(['rwa://packs', 'rwa://report/latest', 'rwa://state']), list.join(','));
   const packs = await request('resources/read', { uri: 'rwa://packs' });
   expect(JSON.parse(packs.result.contents[0].text).packs.length > 0, 'empty catalog');
   return list.join(', ');
