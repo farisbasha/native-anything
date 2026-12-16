@@ -1,0 +1,31 @@
+# PORT-LOG (sixth sample, guarita-log-expo)
+
+Not tidied. Dates 17 December 2026. Agent: one porting session. Everything ran on fb (Linux) except reading the screenshots, which I copied to the Mac to look at.
+
+## What I read
+- `packs/react-web-to-expo/SKILL.md`, AGENTS.md, all four checklists, all seven mapping files plus the mappings index, `snippets/README.md`, `docs/web-to-expo.md`, `docs/rn-tree.md`.
+- Examples: `examples/gymlog-expo` (package.json, app.json, tsconfig, MAPPING.md, `_layout.tsx`, `index.tsx`, `src/ui.tsx`, `src/header.tsx`, `gate/metro.sh`, flow.json, parts of `src/rwa-rn-tree.ts`). Nothing else of the examples.
+- `proof/guarita-log/PREREG.md` and `flow.json` (only these under proof/).
+- Web original `src/` (all nine files), the three web trees (`web-outline.mjs` output and the raw JSON of new-shift and the rects of home and history) and the `new-shift` and `home` PNGs. I did not open `history.png` (three items, nothing new).
+- Not read: web-gate, GATE.md, PLAN.md, other proof folders.
+
+## What I ran (on fb, under `flock ~/rwa-locks/heavy-0.lock`)
+- `npm install --ignore-scripts` and `npx tsc --noEmit` in the port folder: tsc clean (exit 0). That is all. No Metro, no emulator, no phone, no `rwa web capture`, no `rwa web compare`, no noise floor, no seeded defects (done-when.02, .04 not done: the task forbids native capture and the compare needs it). `package-lock.json` and `node_modules` now exist in the port folder (gymlog-expo has neither committed).
+
+## Where I was unsure, or the pack was silent, unclear or wrong
+1. **Tailwind.** The pack's CSS mappings are Bootstrap- or hand-CSS-based (`bootstrap-pages.md`). There is no rule that says how to read Tailwind utilities (spacing steps, `text-4xl` = 36/40, `rounded-md` = 6, `w-full` inside a shrink-wrapped parent). I derived numbers from the classes and checked them against the tree rects. No rule.
+2. **Id collision.** SKILL.md lists `layout.*` twice (layout-and-text.md `layout.01-10`, bootstrap-pages.md `layout.11-17`, said to be 7 rules; they are numbered 11-17 so no clash, but the table says `layout.*` for both). Harmless; I cited ids as written in the files.
+3. **Checkbox.** No rule for `<input type="checkbox">`. The web tree gives role `checkbox`, name "on", text "on", 13 x 13. I wrote a `Pressable` with `accessibilityRole="checkbox"` and `accessibilityLabel="on"`, drawn as a 13 dp box. I cited a11y.01 and form.04 by analogy. Unsure: whether the in-app tree reports the same text/name; the name "on" looks like a driver artefact (a browser would not call an unlabelled checkbox "on") but it is what the reference says, so I copied it (fidelity.05).
+4. **text-transform / letter-spacing.** No rule. The Home `p` is `uppercase tracking-widest`; the web tree text is the source string "Passagem de Plantão" and the screenshot shows capitals. I kept the source string and used `textTransform: 'uppercase'`, `letterSpacing` 1.2 (0.1 em of 12). Unsure whether the in-app tree reports the transformed or the source string. text.06 says "one string in the port" and fidelity.01 "same string", which I read as the source string. Same for the h1 tracking-tight (-0.9).
+5. **Inline-block gap under the textarea.** The textarea's wrapper div is 103 dp, not 96, so the buttons are 7 dp lower than a naive port. No rule; stack.05 (copy distances from the tree's rects) is the closest. I fixed the wrapper height at 103 (it is a hack that copies the web's baseline gap, not a layout I can derive in RN).
+6. **Shrink-wrapped parents.** `div.mt-2 > input.w-full` is 244 dp wide because the input has an intrinsic width (size=20). RN has no intrinsic input width; I copied 244 from the rect (stack.05). layout.14/stack rules do not cover shrink-to-fit boxes in a column with `items-center`; I relied on the parent's `alignItems: 'center'` for the card, list, button box and header (they shrink to content) and on explicit `alignSelf: 'stretch'` for `w-full`. No rule says this.
+7. **Placeholder and checkbox colours** are not in the tree (the pack says placeholders are not compared). I used Tailwind's gray-400 `#99a1af` and a `#767676` border for the checkbox from my knowledge of the defaults, not from the capture. No rule.
+8. **View vs ScrollView.** gymlog's `Page` is a `ScrollView`; the web pages here are `min-h-screen` and do not scroll in the states. I used a plain `View` (flex 1). No rule says which; scrolling is unmeasured anyway.
+9. **Forward navigation.** routing.07 covers replace and back after save only. I used `router.push` for forward buttons and `router.navigate` for back, which is a guess (behaviour is not measured).
+10. **Determinism.** pre-port.06 says the port "has the same seed, clock and storage reset". No Date, random or storage is visible in these states, so I did not add `installDeterminism()`; the gymlog example (the pack's structure example) has none either, and `shiyi-expo/src/determinism.ts` was not in my reading list. I decided it was not needed; if the checker needs it, that is a pack gap, not a port feature.
+11. **Landmarks, lists.** The web tree has `landmark` (`<header>`) and `list`/`listitem` roles. No rule on them; I wrote plain `View`s. Unknown whether the compare checks them (SKILL.md says it reads text, controls, order, frames, colours: so probably not).
+12. **includeFontPadding / Android Text metrics.** No rule. Left default; every `Text` has an explicit lineHeight like gymlog. The risk is a vertical offset of the ink in 36 px headings that I cannot see without a capture.
+13. **Font weight 600.** layout.04 mentions 800 and 900 only. I kept `'600'` for the Home subtitle; Android may render it as bold or medium. Same for 800.
+14. **fidelity.06** ("first and last item within 8 dp") needs a capture; I could only do it by arithmetic from Tailwind classes plus the tree (done, see MAPPING.md). Steps 6 to 8 of the method (capture, compare, noise floor) were skipped by instruction.
+15. **SKILL.md "Requirements"** says an Android phone is needed; this run could not have one. Fine, not a pack fault.
+16. The `gate/` folder is copied from gymlog-expo (`capture-android.mjs` unchanged, `metro.sh` with the name sed-replaced); I did not read or edit `capture-android.mjs`. `src/rwa-rn-tree.ts` is a byte copy of `snippets/rwa-rn-tree.ts`.
