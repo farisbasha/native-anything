@@ -1,7 +1,7 @@
 name: Android proof (hosted emulator)
 
 # Reproducible Android proof in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM (scripts/android-emulator.sh, SDK only, no third-party action)
-# (fixed device profile, animations off), runs `rwa prove` with the Android driver and uploads the board and reports.
+# (fixed device profile), runs `rwa prove` with the Android driver and uploads the board and reports.
 # Results from this workflow are EMULATOR captures: keep them apart from physical-device captures (the report records the
 # runner, the emulator image and the device profile). Modelled on ios-proof.yml. Not a gate yet: continue-on-error.
 on:
@@ -174,7 +174,7 @@ jobs:
           [ -n "$CMD" ] || CMD=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.CI_CONFIG)).native.build||"")')
           if [ -n "$CMD" ]; then sh -c "$CMD"; fi
 
-      - name: Boot the emulator (API ${{ env.API_LEVEL }}, ${{ env.EMU_PROFILE }}, ${{ env.EMU_ARCH }}, animations off)
+      - name: Boot the emulator (API ${{ env.API_LEVEL }}, ${{ env.EMU_PROFILE }}, ${{ env.EMU_ARCH }})
         timeout-minutes: 25
         run: bash scripts/android-emulator.sh
 
