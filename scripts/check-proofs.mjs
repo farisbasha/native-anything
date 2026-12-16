@@ -7,7 +7,7 @@
 //  - brand/posters/pack-status.json (the packs a poster may claim a verdict for) equals the packs that have a poster and
 //    that the ledger counts as verified or stable
 //  - the committed showcase report of a pack with ledger entries shows the same result as the pack's latest deciding
-//    entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
+//    entry of its first application (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
 //    `Showcase run: <run id>` in the pack's proof README (and then matches that entry)
 // The ledger is the `proofs` branch (rwa ledger pull). Without it the ledger checks are skipped with a warning.
 // Usage: node scripts/check-proofs.mjs [--attest] [pack-id ...]   (default: every pack)
@@ -46,7 +46,8 @@ function showcaseMismatch(packDir, reportPath, entries) {
   } catch {
     return '';
   }
-  const latest = entries[0];
+  // The showcase report is the first application's: an entry of another application (`app`) is not compared with it.
+  const latest = entries.find((e) => !e.meta.app) ?? entries[0];
   if (sameSummary(report.summary, latest.report?.summary)) return '';
   const readme = path.join(packDir, 'proof', 'README.md');
   const named = fs.existsSync(readme) ? /^Showcase run:\s*`?(\d+)`?/m.exec(fs.readFileSync(readme, 'utf8'))?.[1] : undefined;
