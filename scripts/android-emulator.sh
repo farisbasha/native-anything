@@ -7,16 +7,26 @@ SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
 IMG="system-images;android-$API;$TARGET;$ARCH"
 yes | sdkmanager --licenses >/dev/null 2>&1 || true
-sdkmanager "platform-tools" "emulator" "$IMG" >/dev/null
+timeout 600 sdkmanager "platform-tools" "emulator" "$IMG" >/dev/null || { echo "sdkmanager failed or timed out"; exit 1; }
+ls -l /dev/kvm || echo "no /dev/kvm: the runner has no hardware acceleration"
 echo no | avdmanager create avd -n rwa -k "$IMG" -d "$PROFILE" --force
+LOG="${RUNNER_TEMP:-/tmp}/emulator.log"
+adb start-server >/dev/null 2>&1 </dev/null || true
 nohup emulator -avd rwa -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
-  -camera-back none -camera-front none -accel on > "${RUNNER_TEMP:-/tmp}/emulator.log" 2>&1 &
-adb wait-for-device
+  -camera-back none -camera-front none -accel on > "$LOG" 2>&1 < /dev/null &
+EMU_PID=$!
+fail() { echo "$1"; echo "--- emulator log"; tail -60 "$LOG" || true; echo "--- adb devices"; adb devices || true; exit 1; }
+for i in $(seq 1 60); do
+  kill -0 "$EMU_PID" 2>/dev/null || fail "the emulator process exited"
+  adb devices | grep -q 'emulator-.*device$' && break
+  sleep 5
+done
+adb devices | grep -q 'emulator-.*device$' || fail "no emulator attached to adb after 5 minutes"
 for i in $(seq 1 120); do
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
   sleep 5
 done
-[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "emulator did not boot"; tail -30 "${RUNNER_TEMP:-/tmp}/emulator.log"; exit 1; }
+[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { fail "emulator did not boot"; }
 adb shell input keyevent 82 || true
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 adb shell settings put secure show_ime_with_hard_keyboard 0 || true
