@@ -181,7 +181,6 @@ const SAME_FRAME_DP = 1.5;
  * text is a different, padded frame, and measuring against it moved the whole tree by that padding. A text that repeats a
  * different number of times on the two sides is left out, because which one pairs with which is a guess.
  */
-
 export function calibrateOrigin(
   dump: RnDump,
   uia: ElementTree,
