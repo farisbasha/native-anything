@@ -4,7 +4,8 @@ rewrite-anything is a migration harness for coding agents: rules for every phase
 next, and a deterministic judge that decides when a step is done. Your agent does the understanding and the porting.
 `rwa` picks the next step, checks the shape of what the agent wrote, and judges the result.
 
-**Status.** The rule text is in this repository: the kernel and the phase cards in [`harness/`](../harness), the
+**Status.** The rule text is in this repository: the kernel, the phase cards and the mode cards (app, api, web) in
+[`harness/`](../harness), the
 format in [the rule style guide](rules/STYLE.md). The state commands below (`rwa start`, `rwa next`, `rwa prove` and
 the rest of the [commands table](#commands)) are being built and are not in a release yet. Until they ship, use the
 comparison commands you have today (see `rwa --help`) and read the cards yourself.
@@ -75,7 +76,7 @@ a file of the unit or a shared file changed), `blocked` (with a reason), `waitin
 |---|---|---|
 | L0 kernel | `harness/kernel.md` | Always |
 | L1 phase cards | `harness/phases/<phase>.md` | When the phase is active |
-| L2 mode cards | `harness/modes/<mode>/<phase>.md` | When the phase and the mode (app, api, web) match |
+| L2 mode cards | [`harness/modes/<mode>/<phase>.md`](../harness/modes) | When the phase and the mode (app, api, web) match |
 | L3 stack playbooks | `stacks/<id>/` | DISCOVER in phase 1; LEAVING and ARRIVING in phases 3 to 6 |
 | L4 packs | `packs/<from>-to-<to>/` | Phases 2 to 7, only the areas the unit touches |
 | L5 local rules | `.rewrite-anything/rules/` in your project | Always, once they exist |
