@@ -97,7 +97,7 @@ fun RNText(
     val box = remember { LayoutBox() }
     val paint = remember(weight, sizePx, color, letterSpacingDp, tabularNums, typeface) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.typeface = (typeface ?: Typeface.DEFAULT).let { if (Build.VERSION.SDK_INT >= 28) { if (weight >= 700) Typeface.create(it, Typeface.BOLD) else Typeface.create(it, weight, false) } else it }
+            this.typeface = (typeface ?: Typeface.DEFAULT).let { if (Build.VERSION.SDK_INT >= 28) Typeface.create(it, weight, false) else it }
             textSize = sizePx
             isSubpixelText = true // CustomStyleSpan sets both: unhinted, unrounded advances
             isLinearText = true
