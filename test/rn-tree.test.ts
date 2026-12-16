@@ -128,11 +128,21 @@ describe('walkHostTree', () => {
   });
 
   it('resolves asynchronous frames (measureInWindow) and builds the dump', async () => {
-    const tree = host('RCTView', { __frame: fr(0, 0, 384, 700) }, host('RCTText', { __frame: fr(8, 8, 100, 20) }, raw('Hi')));
+    const tree = host(
+      'RCTView',
+      { __frame: fr(0, 0, 384, 700) },
+      host('RCTText', { __frame: fr(8, 8, 100, 20) }, raw('Hi')),
+    );
     const asyncEnv = {
-      frameOf: async (f: { stateNode?: unknown }) => (f.stateNode as { frame?: DumpNode['frame'] })?.frame ?? null,
+      frameOf: async (f: { stateNode?: unknown }) =>
+        (f.stateNode as { frame?: DumpNode['frame'] })?.frame ?? null,
     };
-    const dump = await dumpFromFiber(tree as never, { w: 384, h: 800, scale: 2.8, fontScale: 1 }, '0.88.2', asyncEnv as never);
+    const dump = await dumpFromFiber(
+      tree as never,
+      { w: 384, h: 800, scale: 2.8, fontScale: 1 },
+      '0.88.2',
+      asyncEnv as never,
+    );
     assert.equal(dump.schema, 'rwa.rn-tree.v0');
     assert.equal(dump.nodes.length, 1);
     assert.deepEqual(dump.root, fr(0, 0, 384, 700));
@@ -229,11 +239,51 @@ describe('rnTreeToTree', () => {
     assert.equal(t.capabilities?.spans, true);
     assert.equal(t.capabilities?.boxes, false);
     assert.equal(t.items[0].rect.y, 64);
-    assert.equal(rnTreeToTree(dumpOf([node({ frame: fr(0, 10, 5, 5) })]), { ...opts, origin: { x: 1, y: 30 } }).items[0].rect.y, 40);
+    assert.equal(
+      rnTreeToTree(dumpOf([node({ frame: fr(0, 10, 5, 5) })]), { ...opts, origin: { x: 1, y: 30 } }).items[0]
+        .rect.y,
+      40,
+    );
+  });
+
+  it('drops an unnamed image that has exactly the frame of a named control (its own logo)', () => {
+    const node = (o: Partial<DumpNode>): DumpNode => ({
+      kind: 'control',
+      role: 'link',
+      name: 'Home',
+      text: '',
+      frame: fr(16, 16, 24, 28),
+      depth: 1,
+      interactive: true,
+      type: 'RCTView',
+      ...o,
+    });
+    const tree = rnTreeToTree(
+      dumpOf([
+        node({}),
+        node({ kind: 'image', role: 'image', name: '', interactive: false, type: 'RCTImageView' }),
+        node({
+          kind: 'image',
+          role: 'image',
+          name: '',
+          interactive: false,
+          type: 'RCTImageView',
+          frame: fr(20, 20, 10, 10),
+        }),
+      ]),
+      opts,
+    );
+    assert.deepEqual(
+      tree.items.map((i) => i.role),
+      ['link', 'image'],
+    );
   });
 
   it('rejects another schema', () => {
-    assert.throws(() => rnTreeToTree({ ...dumpOf([]), schema: 'nope' }, opts), /not an rwa\.rn-tree\.v0 dump/);
+    assert.throws(
+      () => rnTreeToTree({ ...dumpOf([]), schema: 'nope' }, opts),
+      /not an rwa\.rn-tree\.v0 dump/,
+    );
   });
 
   it('calibrates the origin from texts shared with a uiautomator tree', () => {
@@ -324,7 +374,10 @@ describe('comparator with the in-app tree', () => {
     assert.equal(r.verdict, 'fail');
     const f = r.findings.find((x) => x.kind === 'span');
     assert.ok(f, 'span finding');
-    assert.match(f.message, /"11days" inside "Best streak: 11 days" is regular in the port, bold in the original/);
+    assert.match(
+      f.message,
+      /"11days" inside "Best streak: 11 days" is regular in the port, bold in the original/,
+    );
     assert.match(f.hint, /nested <Text>/);
   });
 
@@ -332,11 +385,20 @@ describe('comparator with the in-app tree', () => {
     const uia: ElementTree = {
       ...webTree([]),
       source: 'android-uiautomator',
-      capabilities: { boxes: false, headings: false, textStyle: false, roleGroups: [['button', 'link']], spans: false },
+      capabilities: {
+        boxes: false,
+        headings: false,
+        textStyle: false,
+        roleGroups: [['button', 'link']],
+        spans: false,
+      },
       items: [webText('u0', 'Best streak: 11 days', 100)],
     };
     const r = compareTrees(webTree(webPara()), uia);
-    assert.equal(r.findings.some((f) => f.kind === 'span'), false);
+    assert.equal(
+      r.findings.some((f) => f.kind === 'span'),
+      false,
+    );
   });
 
   it('tells a link from a button, which uiautomator cannot', () => {
@@ -366,6 +428,8 @@ describe('comparator with the in-app tree', () => {
     assert.equal(ok.notes.length, 0, 'no role-precision note: this source can express links');
     const bad = compareTrees(web, rnTreeToTree(dumpOf([ctl('button')]), opts));
     assert.equal(bad.verdict, 'fail');
-    assert.ok(bad.findings.some((f) => f.kind === 'role' && /link in the original and a button/.test(f.message)));
+    assert.ok(
+      bad.findings.some((f) => f.kind === 'role' && /link in the original and a button/.test(f.message)),
+    );
   });
 });

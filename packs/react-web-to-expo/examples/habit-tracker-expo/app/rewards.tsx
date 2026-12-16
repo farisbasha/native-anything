@@ -38,12 +38,18 @@ export default function Rewards() {
             <Text style={[ts.sm, { color: c.gray500 }]}>Your tier</Text>
             <Badge bgColor={tierStyle[tier.tier][0]} fgColor={tierStyle[tier.tier][1]}>{tier.tier}</Badge>
           </View>
-          <Text style={[ts.sm, { color: c.gray500 }]}>{`Best streak: ${streak} days`}</Text>
+          <Text style={[ts.sm, { color: c.gray500 }]}>
+            {'Best streak: '}
+            <Text style={{ fontWeight: '700', color: c.gray800 }}>{`${streak} days`}</Text>
+          </Text>
         </View>
         {upcoming ? (
           <View style={{ marginTop: 12 }}>
             <ProgressBar value={pct} />
-            <Text style={[ts.xs, { color: c.gray500, marginTop: 8 }]}>{`${to - streak} more day${to - streak === 1 ? '' : 's'} of streak to reach ${upcoming.tier}`}</Text>
+            <Text style={[ts.xs, { color: c.gray500, marginTop: 8 }]}>
+              {`${to - streak} more day${to - streak === 1 ? '' : 's'} of streak to reach `}
+              <Text style={{ fontWeight: '700', color: c.gray700 }}>{upcoming.tier}</Text>
+            </Text>
           </View>
         ) : null}
         <View style={{ marginTop: 16, flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 }}>

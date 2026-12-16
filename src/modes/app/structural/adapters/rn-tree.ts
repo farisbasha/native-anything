@@ -92,6 +92,22 @@ export function rnTreeToTree(dump: RnDump, o: RnTreeOptions): ElementTree {
     const rect = { x: n.frame.x + ox, y: n.frame.y + oy, w: n.frame.w, h: n.frame.h };
     if (rect.w <= 0 || rect.h <= 0) continue;
     const role = asRole(n.role);
+    // An unnamed image with exactly the frame of a control is that control's own icon or logo: no other source
+    // (uiautomator, the web tree) lists it as a separate element, so it is not one here either.
+    if (
+      n.kind === 'image' &&
+      !collapse(n.name) &&
+      items.some(
+        (p) =>
+          p.interactive &&
+          p.name &&
+          Math.abs(p.rect.x - rect.x) < 0.5 &&
+          Math.abs(p.rect.y - rect.y) < 0.5 &&
+          Math.abs(p.rect.w - rect.w) < 0.5 &&
+          Math.abs(p.rect.h - rect.h) < 0.5,
+      )
+    )
+      continue;
     const spans: TextSpan[] | undefined = n.spans
       ?.filter((s) => s.text)
       .map((s) => ({

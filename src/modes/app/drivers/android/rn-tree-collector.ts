@@ -43,7 +43,10 @@ export async function startCollector(port = 8099): Promise<TreeCollector> {
         try {
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
           if (isRnDump(body)) w.resolve(body);
-          else w.reject(new Error(`the app answered with an error: ${(body as { error?: string }).error ?? 'unknown'}`));
+          else
+            w.reject(
+              new Error(`the app answered with an error: ${(body as { error?: string }).error ?? 'unknown'}`),
+            );
         } catch (e) {
           w.reject(e instanceof Error ? e : new Error(String(e)));
         }
@@ -67,7 +70,11 @@ export async function startCollector(port = 8099): Promise<TreeCollector> {
         announced = false;
         const timer = setTimeout(() => {
           waiting = null;
-          reject(new Error(`no tree from the app within ${timeoutMs} ms (is RwaTreeRoot mounted and EXPO_PUBLIC_RWA_TREE=1 set?)`));
+          reject(
+            new Error(
+              `no tree from the app within ${timeoutMs} ms (is RwaTreeRoot mounted and EXPO_PUBLIC_RWA_TREE=1 set?)`,
+            ),
+          );
         }, timeoutMs);
         waiting = {
           id,

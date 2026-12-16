@@ -16,7 +16,12 @@ async function fakeApp(port: number, body: unknown, stopAfter = 40) {
   }
 }
 
-const dump = { schema: 'rwa.rn-tree.v0', window: { w: 1, h: 1, scale: 1, fontScale: 1 }, root: { x: 0, y: 0, w: 1, h: 1 }, nodes: [] };
+const dump = {
+  schema: 'rwa.rn-tree.v0',
+  window: { w: 1, h: 1, scale: 1, fontScale: 1 },
+  root: { x: 0, y: 0, w: 1, h: 1 },
+  nodes: [],
+};
 
 describe('rn-tree collector', () => {
   it('hands a request to the polling app and returns its dump', async () => {

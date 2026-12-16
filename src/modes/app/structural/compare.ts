@@ -231,7 +231,9 @@ export function normalise(
     if (cy < tree.contentTop || cx < 0 || cx >= viewport.w) continue;
     // Items that reach past the shared visible height are clipped differently on each side: skip them.
     if (cy - tree.contentTop >= limit || top + r.h >= limit - 1) continue;
-    const text = normText(foldSpans && item.spans?.length ? item.spans.map((x) => x.text).join('') : item.text);
+    const text = normText(
+      foldSpans && item.spans?.length ? item.spans.map((x) => x.text).join('') : item.text,
+    );
     const name = normName(item.name);
     if ((text && matchesIgnore(text, ignoreText)) || (name && matchesIgnore(name, ignoreText))) continue;
     const rect = { x: r.x, y: r.y - tree.contentTop, w: r.w, h: r.h };
