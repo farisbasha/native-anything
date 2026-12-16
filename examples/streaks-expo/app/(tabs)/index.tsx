@@ -71,7 +71,7 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
   return (
     <Card c={c} color={c.primaryContainer} label={`${Math.round(progress * 100)}%\n${done} of ${total} done\n${message}`} style={{ padding: 20, flexDirection: 'row', alignItems: 'center' }}>
       <ProgressRing progress={progress} color={c.primary} track={c.surfaceContainerHighest} size={92}>
-        <Txt v="titleMedium" color={c.onPrimaryContainer} weight="800">
+        <Txt v="titleMedium" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateX: -NUDGE }, { translateY: -2 * NUDGE }] }}>
           {`${Math.round(progress * 100)}%`}
         </Txt>
       </ProgressRing>
@@ -115,7 +115,7 @@ function WeekStrip({ c, selected, onSelect }: { c: Colors; selected: Date; onSel
                 {weekdayLetter(d)}
               </Txt>
               <View style={{ height: 4 }} />
-              <Txt v="titleSmall" weight="800" color={isSelected ? c.onPrimary : future ? c.outline : c.onSurface}>
+              <Txt v="titleSmall" weight="800" color={isSelected ? c.onPrimary : future ? c.outline : c.onSurface} style={{ transform: [{ translateY: NUDGE }] }}>
                 {`${d.getDate()}`}
               </Txt>
               <View style={{ height: 6 }} />
@@ -161,9 +161,11 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
           </Txt>
           <View style={{ height: 2 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Icon name="local_fire_department_rounded" size={16} color={streak > 0 ? c.primary : c.outline} />
+            <View style={{ transform: [{ translateY: 2 * NUDGE }] }}>
+              <Icon name="local_fire_department_rounded" size={16} color={streak > 0 ? c.primary : c.outline} />
+            </View>
             <View style={{ width: 4 }} />
-            <Txt v="bodySmall" color={c.onSurfaceVariant}>
+            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: -NUDGE }, { translateY: NUDGE }] }}>
               {streakText}
             </Txt>
           </View>

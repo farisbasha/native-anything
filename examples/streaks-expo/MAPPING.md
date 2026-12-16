@@ -32,7 +32,7 @@ General rules found here are in [`measured-on-emulator.md`](../../packs/flutter-
 
 ## Measured nudges (rule 9 there)
 
-Sub-dp `translate` corrections on the Today screen: tile content (-1 px, -1 px), summary title (-2, -2 px), summary
+Sub-dp `translate` corrections on the Today screen (all in `app/(tabs)/index.tsx` and `LargeAppBar`; px at 2.625 px/dp): ring percentage (-1, -2 px), streak line text (-1, +1) and fire icon (0, +2), day numbers (0, +1), tile content (-1 px, -1 px), summary title (-2, -2 px), summary
 message (-2, +1 px), large title (-1, +2 px), strike line (+2 px). The cause of the 1 to 2 px offsets was not found.
 
 ## Screens and what is not covered
