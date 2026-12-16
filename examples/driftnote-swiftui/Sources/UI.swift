@@ -57,6 +57,17 @@ struct CardBox<Content: View>: View {
     }
 }
 
+/// SwiftUI centres a text view at a fractional x (cell + (cell width - text width) / 2) and does not snap it, so
+/// the TextKit bitmap is resampled and glyph edges differ from RN's by a fraction of a pixel. Yoga rounds the
+/// absolute origin to the pixel grid. Returns the offset that moves the centred view onto that grid point
+/// (`extra` is a calibrated whole-pixel correction, see the tab bar).
+func rnCentredShift(_ text: String, font: UIFont, cell: Int, of count: Int, extra: CGFloat = 0) -> CGFloat {
+    let cellW = UIScreen.main.bounds.width / CGFloat(count)
+    let w = rnCeil(NSAttributedString(string: text, attributes: [.font: font]).size().width)
+    let unrounded = CGFloat(cell) * cellW + (cellW - w) / 2
+    return rnRound(unrounded) - unrounded + extra
+}
+
 enum TabId: String, CaseIterable { case notes, search, sync, settings }
 
 /// `(tabs)/_layout.tsx`: bottom tabs, height 60, paddingTop 6, paddingBottom 8, 12 pt semibold labels.
@@ -78,7 +89,7 @@ struct TabBar: View {
                         Feather(name: icon, size: 20, color: c).padding(.top, 8.67)
                             .offset(x: idx == 3 ? -1.0 / 3 : 0)
                         Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4 - 1.0 / 3)
-                            .offset(x: idx == 0 || idx == 3 ? -1.0 / 3 : 0)   // calibrated on the hosted run: Yoga's rounded cell centres
+                            .offset(x: rnCentredShift(label, font: rnFont(12, .semibold), cell: idx, of: items.count, extra: idx == 0 || idx == 3 ? -1.0 / 3 : 0))
                     }
                     .frame(maxWidth: .infinity).frame(height: 46, alignment: .top)
                     .rnPressable("\(label), tab, \(items.firstIndex { $0.0 == id }! + 1) of 4")
