@@ -34,5 +34,4 @@ commands:
     purpose: List routes, plugins, platform channels and the port order of the Flutter app.
   - run: npx rewrite-anything prove <screen>
     purpose: Build the Expo screen, capture it on the device and diff it against the Flutter original.
-proof:
-  # no report yet: the first Flutter original port records one in proof/
+# no proof yet: the first Flutter original port records a report in proof/
