@@ -41,6 +41,53 @@
     "facts": null
   },
   {
+    "id": "django-to-express",
+    "title": "Django to Express",
+    "mode": "api",
+    "declared": "experimental",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "django",
+      "tested_versions": [
+        "Django 5.2.1 with django-ninja 1.4.1 and jwtninja 1.1.0 (c4ffein/realworld-django-ninja 33b88f1)",
+        "Python 3.12",
+        "PostgreSQL 17"
+      ]
+    },
+    "to": {
+      "framework": "express",
+      "tested_versions": [
+        "Express 5.1",
+        "Node 22",
+        "Knex 3.1",
+        "TypeScript 5.7"
+      ]
+    },
+    "path": "packs/django-to-express",
+    "proof": "packs/django-to-express/proof/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-django-to-express-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-django-to-express-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/django-to-express/proof/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/django-to-express",
+    "facts": null
+  },
+  {
     "id": "expo-to-compose",
     "title": "React Native / Expo to Jetpack Compose",
     "mode": "app",
