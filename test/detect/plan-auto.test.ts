@@ -13,6 +13,7 @@ import { buildPlan, packSources } from '../../src/core/detect/plan.js';
 import { DETECTORS } from '../../src/core/detect/registry.js';
 import { schemaFacts } from '../../src/core/detect/tables.js';
 import type { Stack } from '../../src/core/detect/types.js';
+import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 import { loadPackIndex } from '../../src/core/packs/catalog.js';
 import { parseApiConfig } from '../../src/modes/api/config.js';
 import { start, stop, waitReady } from '../../src/modes/api/replay/lifecycle.js';
@@ -138,8 +139,8 @@ describe('rwa init --auto', () => {
     assert.deepEqual(r.agents, ['codex']);
     assert.ok(fs.existsSync(path.join(d, 'AGENTS.md')));
     const names = fs.readdirSync(d, { recursive: true }) as string[];
-    assert.ok(!names.some((f) => /nativeany/i.test(f)), 'the old name is never written');
-    assert.doesNotMatch(fs.readFileSync(path.join(d, 'AGENTS.md'), 'utf8'), /nativeany/i);
+    assert.ok(!names.some((f) => LEGACY_NAME_RE.test(f)), 'the old name is never written');
+    assert.doesNotMatch(fs.readFileSync(path.join(d, 'AGENTS.md'), 'utf8'), LEGACY_NAME_RE);
   });
 
   it('is idempotent, keeps a config the user edited, replaces it with --force; --dry-run writes nothing', () => {

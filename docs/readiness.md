@@ -92,7 +92,7 @@ command adapter: missing templates/command-adapter, docs/contributing/command-ad
 Status: MANUAL
 
 ```text
-still v0: adapter-protocol.v0.json, bench-task.v0.json, pack.v0.json, parity-report.v0.json. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)
+still v0: adapter-protocol.v0.json, bench-task.v0.json, detect.v0.json, pack.v0.json, parity-report.v0.json. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)
 ```
 
 ### Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance)

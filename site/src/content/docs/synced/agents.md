@@ -52,6 +52,9 @@ The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill pe
 
 | Tool | What it does | Long run |
 |---|---|---|
+| `detect` | every app and service in the folder: language, framework, kind, commands, ports, database, auth, evidence (docs/detect.md) | no |
+| `plan` | targets per app/service, packs and their status, proof mode, exact next commands (`to` for one target) | no |
+| `init_auto` | writes `rewrite-anything.config.json` + agent files for the confirmed stack and target; `dryRun` to preview; keeps user edits | no |
 | `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
 | `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
 | `parity_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
@@ -80,7 +83,7 @@ node scripts/live-agent-check.mjs claude   # live, needs the agent installed and
 node scripts/live-agent-check.mjs codex
 ```
 
-`smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `assess` and
+`smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
 `inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, `report_summary` on a committed
 findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
 loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
