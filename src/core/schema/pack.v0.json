@@ -69,7 +69,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "parity_report": {
+        "proof_report": {
           "type": "integer",
           "minimum": 0
         }
