@@ -121,8 +121,12 @@ function background(s: Stack, run: string, side: 'old' | 'new'): { start: string
   return {
     // `;` not `&&`: only the server goes to the background, with every stream redirected, so the line returns.
     start: `mkdir -p ${OUT_DIR}; (${inDir(s, run)}) < /dev/null > ${log} 2>&1 & echo $! > ${pid}`,
-    // Kills the whole tree under the saved pid (npm -> node, artisan -> php...), then forgets it.
-    stop: `test -f ${pid} && { kt() { for c in $(pgrep -P "$1"); do kt "$c"; done; kill "$1" 2>/dev/null; }; kt "$(cat ${pid})"; rm -f ${pid}; } || true`,
+    // Kills the whole tree under the saved pid (npm -> node, artisan -> php...), then forgets it;
+    // then waits up to 5 s for each to be gone, so the port is free when stop returns.
+    stop:
+      `test -f ${pid} && { kt() { for c in $(pgrep -P "$1"); do kt "$c"; done; echo "$1"; kill "$1" 2>/dev/null; }; ` +
+      `for p in $(kt "$(cat ${pid})"); do i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done; done; ` +
+      `rm -f ${pid}; } || true`,
   };
 }
 

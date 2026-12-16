@@ -190,18 +190,22 @@ describe('rwa init --auto', () => {
     const cfg = parseApiConfig(readJson(path.join(d, 'rewrite-anything.config.json')).api, d, {});
     assert.equal(cfg.old.baseUrl, `http://127.0.0.1:${port}`);
     cfg.old.ready = { path: '/', timeoutMs: 20_000 };
-    await start(cfg, 'old');
-    await waitReady(cfg.old, 'OLD');
-    await stop(cfg, 'old');
-    const open = await new Promise<boolean>((res) => {
-      const c = net.connect(port, '127.0.0.1');
-      c.on('connect', () => {
-        c.destroy();
-        res(true);
+    try {
+      await start(cfg, 'old');
+      await waitReady(cfg.old, 'OLD');
+    } finally {
+      await stop(cfg, 'old');
+    }
+    const answers = () =>
+      new Promise<boolean>((res) => {
+        const c = net.connect(port, '127.0.0.1');
+        c.on('connect', () => {
+          c.destroy();
+          res(true);
+        });
+        c.on('error', () => res(false));
       });
-      c.on('error', () => res(false));
-    });
-    assert.equal(open, false, 'the server still runs after stop');
+    assert.equal(await answers(), false, 'the server still runs after stop returned');
   });
 
   it('CLI: --json, and exit 1 with only agent files when nothing is found', () => {
