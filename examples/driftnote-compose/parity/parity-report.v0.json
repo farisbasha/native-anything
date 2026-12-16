@@ -1,0 +1,273 @@
+{
+  "schema": "rewrite-anything/parity-report@0",
+  "generated": "2026-12-16 12:48",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.3.0-alpha.2"
+  },
+  "title": "Driftnote: React Native to Jetpack Compose",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "react-native-expo"
+    },
+    "to": {
+      "framework": "jetpack-compose"
+    }
+  },
+  "boundary": {
+    "unit": "screen, first viewport, still frame",
+    "covers": [
+      "Pixel \"ink\" match: pixels that are not a flat surface colour, status bar and navigation bar masked",
+      "Solid diff clusters (missing or moved elements)",
+      "Labelled element frames (x, y, height) from the accessibility tree"
+    ],
+    "excludes": [
+      "Anything below the first viewport (scrolling content)",
+      "Dark mode, Dynamic Type, RTL, other locales and other device sizes",
+      "Animations, gestures and any behaviour (still frames only)",
+      "Network, storage and side effects"
+    ]
+  },
+  "corpus": {
+    "kind": "routes",
+    "count": 7,
+    "items": [
+      {
+        "id": "notes",
+        "locator": "/(tabs)",
+        "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
+      },
+      {
+        "id": "search",
+        "locator": "/search",
+        "note": "Search tab, empty query, two recent searches"
+      },
+      {
+        "id": "sync",
+        "locator": "/sync",
+        "note": "Sync tab with 2 pending notes"
+      },
+      {
+        "id": "settings",
+        "locator": "/settings",
+        "note": "Settings tab (first viewport)"
+      },
+      {
+        "id": "editor",
+        "locator": "/editor?id=n1",
+        "note": "Editor with the pinned seeded note"
+      },
+      {
+        "id": "history",
+        "locator": "/history?id=n1",
+        "note": "Version history, 3 snapshots"
+      },
+      {
+        "id": "trash",
+        "locator": "/trash",
+        "note": "Trash with 2 notes"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "not-measured",
+    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa parity --noise-floor`)."
+  },
+  "comparator": {
+    "id": "replica",
+    "description": "Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.",
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ]
+  },
+  "results": [
+    {
+      "id": "notes",
+      "status": "fail",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 94.77,
+        "firstInkMatch": 92.76,
+        "contentMatch": 96.32,
+        "rawMatch": 99.63,
+        "largestClusterPx": 29,
+        "frames": {
+          "rnElements": 37,
+          "nativeElements": 37,
+          "matched": 37,
+          "missing": 0,
+          "withinPt": 37,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:46:33.429Z"
+    },
+    {
+      "id": "search",
+      "status": "fail",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 86.21,
+        "firstInkMatch": 86.21,
+        "contentMatch": 89.61,
+        "rawMatch": 99.08,
+        "largestClusterPx": 31,
+        "frames": {
+          "rnElements": 35,
+          "nativeElements": 36,
+          "matched": 35,
+          "missing": 0,
+          "withinPt": 35,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:46:48.930Z"
+    },
+    {
+      "id": "sync",
+      "status": "pass",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 99.41,
+        "firstInkMatch": 99.41,
+        "contentMatch": 99.43,
+        "rawMatch": 99.88,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 18,
+          "nativeElements": 18,
+          "matched": 18,
+          "missing": 0,
+          "withinPt": 18,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:47:02.085Z"
+    },
+    {
+      "id": "settings",
+      "status": "pass",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 99.02,
+        "firstInkMatch": 99.08,
+        "contentMatch": 99.32,
+        "rawMatch": 99.95,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 24,
+          "nativeElements": 24,
+          "matched": 24,
+          "missing": 0,
+          "withinPt": 24,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:47:18.744Z"
+    },
+    {
+      "id": "editor",
+      "status": "pass",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 98.58,
+        "firstInkMatch": 98.58,
+        "contentMatch": 98.65,
+        "rawMatch": 99.96,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 28,
+          "nativeElements": 30,
+          "matched": 28,
+          "missing": 0,
+          "withinPt": 28,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:47:30.935Z"
+    },
+    {
+      "id": "history",
+      "status": "close",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 97.92,
+        "firstInkMatch": 97.08,
+        "contentMatch": 98.1,
+        "rawMatch": 99.66,
+        "largestClusterPx": 62,
+        "frames": {
+          "rnElements": 36,
+          "nativeElements": 36,
+          "matched": 36,
+          "missing": 0,
+          "withinPt": 36,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:47:45.158Z"
+    },
+    {
+      "id": "trash",
+      "status": "fail",
+      "iterations": 5,
+      "metrics": {
+        "inkMatch": 91.88,
+        "firstInkMatch": 91.88,
+        "contentMatch": 93.96,
+        "rawMatch": 99.73,
+        "largestClusterPx": 17,
+        "frames": {
+          "rnElements": 23,
+          "nativeElements": 23,
+          "matched": 23,
+          "missing": 0,
+          "withinPt": 23,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T12:47:57.015Z"
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "pass": 3,
+    "candidate": 0,
+    "close": 1,
+    "fail": 3,
+    "verdict": "fail"
+  },
+  "waivers": [
+    {
+      "id": "text-box-rule",
+      "scope": "all",
+      "rule": "An element passes when its origin (or centre or trailing edge) and height match.",
+      "reason": "React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox."
+    }
+  ],
+  "environment": {
+    "device": "R9WR60EPVAJ",
+    "appearance": "light",
+    "tools": {
+      "device": "Samsung Galaxy A22 (Android)",
+      "appearance": "light"
+    }
+  }
+}

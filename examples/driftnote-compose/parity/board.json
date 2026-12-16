@@ -1,0 +1,179 @@
+{
+  "title": "Driftnote: React Native to Jetpack Compose",
+  "thresholds": {
+    "inkMatch": 98.5,
+    "framePt": 2,
+    "maxClusterPx": 150,
+    "closeInkMatch": 96.5,
+    "closeFrameShare": 0.8
+  },
+  "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+  ],
+  "generated": "2026-12-16 12:48",
+  "screens": [
+    {
+      "screen": "notes",
+      "route": "/(tabs)",
+      "status": "fail",
+      "iterations": 5,
+      "firstInk": 92.76,
+      "ink": 94.77,
+      "content": 96.32,
+      "raw": 99.63,
+      "largestClusterPx": 29,
+      "frames": {
+        "rnElements": 37,
+        "nativeElements": 37,
+        "matched": 37,
+        "missing": 0,
+        "withinPt": 37,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:46:33.429Z",
+      "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
+    },
+    {
+      "screen": "search",
+      "route": "/search",
+      "status": "fail",
+      "iterations": 5,
+      "firstInk": 86.21,
+      "ink": 86.21,
+      "content": 89.61,
+      "raw": 99.08,
+      "largestClusterPx": 31,
+      "frames": {
+        "rnElements": 35,
+        "nativeElements": 36,
+        "matched": 35,
+        "missing": 0,
+        "withinPt": 35,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:46:48.930Z",
+      "note": "Search tab, empty query, two recent searches"
+    },
+    {
+      "screen": "sync",
+      "route": "/sync",
+      "status": "pass",
+      "iterations": 5,
+      "firstInk": 99.41,
+      "ink": 99.41,
+      "content": 99.43,
+      "raw": 99.88,
+      "largestClusterPx": 0,
+      "frames": {
+        "rnElements": 18,
+        "nativeElements": 18,
+        "matched": 18,
+        "missing": 0,
+        "withinPt": 18,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:47:02.085Z",
+      "note": "Sync tab with 2 pending notes"
+    },
+    {
+      "screen": "settings",
+      "route": "/settings",
+      "status": "pass",
+      "iterations": 5,
+      "firstInk": 99.08,
+      "ink": 99.02,
+      "content": 99.32,
+      "raw": 99.95,
+      "largestClusterPx": 0,
+      "frames": {
+        "rnElements": 24,
+        "nativeElements": 24,
+        "matched": 24,
+        "missing": 0,
+        "withinPt": 24,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:47:18.744Z",
+      "note": "Settings tab (first viewport)"
+    },
+    {
+      "screen": "editor",
+      "route": "/editor?id=n1",
+      "status": "pass",
+      "iterations": 5,
+      "firstInk": 98.58,
+      "ink": 98.58,
+      "content": 98.65,
+      "raw": 99.96,
+      "largestClusterPx": 0,
+      "frames": {
+        "rnElements": 28,
+        "nativeElements": 30,
+        "matched": 28,
+        "missing": 0,
+        "withinPt": 28,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:47:30.935Z",
+      "note": "Editor with the pinned seeded note"
+    },
+    {
+      "screen": "history",
+      "route": "/history?id=n1",
+      "status": "close",
+      "iterations": 5,
+      "firstInk": 97.08,
+      "ink": 97.92,
+      "content": 98.1,
+      "raw": 99.66,
+      "largestClusterPx": 62,
+      "frames": {
+        "rnElements": 36,
+        "nativeElements": 36,
+        "matched": 36,
+        "missing": 0,
+        "withinPt": 36,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:47:45.158Z",
+      "note": "Version history, 3 snapshots"
+    },
+    {
+      "screen": "trash",
+      "route": "/trash",
+      "status": "fail",
+      "iterations": 5,
+      "firstInk": 91.88,
+      "ink": 91.88,
+      "content": 93.96,
+      "raw": 99.73,
+      "largestClusterPx": 17,
+      "frames": {
+        "rnElements": 23,
+        "nativeElements": 23,
+        "matched": 23,
+        "missing": 0,
+        "withinPt": 23,
+        "textBox": 0,
+        "worstDeltaPt": 0
+      },
+      "referenceDay": "2026-12-16",
+      "at": "2026-12-16T12:47:57.015Z",
+      "note": "Trash with 2 notes"
+    }
+  ]
+}

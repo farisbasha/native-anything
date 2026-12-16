@@ -76,9 +76,11 @@ struct TabBar: View {
                     let c = id == active ? theme.accent : theme.textMuted
                     VStack(spacing: 0) {
                         Feather(name: icon, size: 20, color: c).padding(.top, 8.67)
+                            .offset(x: idx == 3 ? -1.0 / 3 : 0)
                         Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4 - 1.0 / 3)
+                            .offset(x: idx == 0 || idx == 3 ? -1.0 / 3 : 0)   // calibrated on the hosted run: Yoga's rounded cell centres
                     }
-                    .frame(width: idx == 3 ? 99 : 98, height: 46, alignment: .top)   // Yoga rounds the four 98.25 pt cells to 98, 98, 98, 99
+                    .frame(maxWidth: .infinity).frame(height: 46, alignment: .top)
                     .rnPressable("\(label), tab, \(items.firstIndex { $0.0 == id }! + 1) of 4")
                 }
             }
