@@ -112,10 +112,18 @@ class Card extends StatelessWidget {
     align: cross,
     justify: justify,
     flex: flex,
-    decoration: BoxDecoration(
-      color: background ?? pal(context).backgroundElement,
-      borderRadius: BorderRadius.circular(cardRadius),
-    ),
+    // iOS: the original's cards use `borderCurve: 'continuous'` (the iOS corner curve), not a circular arc
+    decoration: defaultTargetPlatform == TargetPlatform.iOS
+        ? ShapeDecoration(
+            color: background ?? pal(context).backgroundElement,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(cardRadius),
+            ),
+          )
+        : BoxDecoration(
+            color: background ?? pal(context).backgroundElement,
+            borderRadius: BorderRadius.circular(cardRadius),
+          ),
     children: children,
   );
 }
