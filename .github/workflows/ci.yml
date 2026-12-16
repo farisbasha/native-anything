@@ -146,7 +146,7 @@ jobs:
       - name: "examples/api-nextjs-api-to-hono/port: install, build and test"
         if: ${{ !cancelled() }}
         working-directory: examples/api-nextjs-api-to-hono/port
-        run: npm install --no-audit --no-fund && npm run build && npm test
+        run: npm install --no-audit --no-fund && npm run build && npm test && echo "broken on purpose" && false
       - name: "examples/api-nextjs-api-to-fastify/port: install, build and test"
         if: ${{ !cancelled() }}
         working-directory: examples/api-nextjs-api-to-fastify/port
