@@ -5,29 +5,19 @@ description: Port a React Native / Expo app to SwiftUI one screen at a time, pro
 
 # rewrite-anything pack: React Native to SwiftUI, one verified screen at a time
 
-You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done only when
-`rwa parity <screen>` prints **PASS**. Never mark a screen done on your own judgement,
-and never edit thresholds, masks or flats to make a screen pass.
+You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done when
+`rwa parity <screen>` prints **PASS**.
 
 Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
 `npx rewrite-anything doctor` first and fix every FAIL line.
 
-## Guardrails
+## How to work
 
-- **Do not change the React Native app.** It is the reference. Read it; never edit it (the only
-  exception is adding `ios.bundleIdentifier` to `app.json` when `expo prebuild` needs one, and
-  say so).
-- **Keep a mapping file** (`MAPPING.md` next to the native app, template in
-  `mappings/mapping-file-template.md`): every RN file -> Swift file, every layout rule used, every
-  calibrated offset with the parity run that justified it.
-- **Same data on both sides.** Dynamic routes (`/item/[id]`) need a seed hook that writes the same
-  fixture into both apps (`checklists/fixtures.md`). Never compare a seeded screen with an empty one.
-- **Honest results.** If a screen cannot reach the threshold, leave it as `close` and write down
-  why. Do not crop, mask or re-shoot to hide a difference. Masks are only for content that is
-  different by nature (clock, live date) and must be listed in the config with a reason.
-- **Real SwiftUI.** Port to idiomatic SwiftUI (`@Observable` stores, `NavigationStack`, value
-  types). Use the UIKit-backed helpers in `snippets/RNLayout.swift` only where RN's layout
-  model differs (text wrapping, line height, text inputs, switches) and note each use.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the React Native app, a threshold, a mask or a flat to get a pass (K2, K4). The one exception is `ios.bundleIdentifier` in `app.json` when `expo prebuild` needs one (`pre-port.11`).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -51,9 +41,7 @@ Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
 6. **Parity loop.** `rwa parity <screen>`. It builds, installs, captures and diffs.
    - Read the reasons and the cluster lines: each cluster says where (pt) and by how much the
      native content is off (`dx`, `dy`), or that no shift helps (wrong glyph, colour, size).
-   - Fix the cause in the SwiftUI code, rerun. One cause per iteration. About 10-20 seconds
-     per iteration without frames; the element-frame check (about 30 s) runs automatically
-     once pixels pass.
+   - Fix the cause in the SwiftUI code, rerun. One cause per iteration.
    - `CANDIDATE` = pixels pass, frames not read yet. `PASS` needs both. `MISS` rows mean an
      accessibility label is missing or different: mirror RN's label (see layout rules).
    - Stop after about 20 iterations on one screen; mark it `close`, record what is left.
@@ -61,30 +49,23 @@ Requirements: macOS, Xcode with an iOS simulator runtime, Maestro, Node 20+. Run
    earlier screens before you finish (`rwa parity --all`).
 8. **Report.** `rwa report` writes the HTML parity board and `parity.gif`. Share both.
 
-## Reading parity output
+## Rules in this pack
 
-```
-FAIL today #4  ink 97.2%  content 99.3%  raw 99.8%  largest cluster 121 px²
-  - ink match 97.19% < 98.5%
-  cluster 121 px² at [150,87 6x9] pt: native is off by dx=-2.33 dy=0.00 pt (aligning fixes 29%)
-```
+Ids are short; the full id is `expo-to-swiftui/<id>`. Cite them in your mapping rows.
 
-- **ink** (the score that counts): mismatched pixels / pixels that are not a flat surface colour.
-  **raw** is shown only for reference; a white background inflates it.
-- **cluster**: a solid blob of diff pixels; one over 150 px² fails even at high ink.
-- **dx / dy**: move the native element by the opposite amount (1/3 pt = one pixel on 3x).
-- Frame rows: `ok` within 2 pt, `box` = RN reports the stretched box and SwiftUI the glyph box
-  (fine), `OFF` = misplaced, `MISS` = no native element with that label.
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/fixtures.md](checklists/fixtures.md) | scaffold | all | `fixtures.*` (8) |
+| [checklists/parity-loop.md](checklists/parity-loop.md) | prove, fix | all | `failures.*` (9) |
+| [checklists/per-screen.md](checklists/per-screen.md) | port, fix | all | `per-screen.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (11) |
+| [mappings/controls-and-screens.md](mappings/controls-and-screens.md) | port, fix | all | `controls.*` (5) |
+| [mappings/layout-rules.md](mappings/layout-rules.md) | port, fix | all | `box.*`, `text.*` (21) |
+| [mappings/navigation-and-state.md](mappings/navigation-and-state.md) | port, fix | navigation, state | `navigation.*`, `state.*` (15) |
 
-More detail: `checklists/parity-loop.md`. Thresholds and their evidence: `checklists/thresholds.md`.
+## Reading the proof output
 
-## References
-
-- `mappings/layout-rules.md`: RN -> SwiftUI layout and typography rules with evidence.
-- `mappings/navigation-and-state.md`: expo-router / React Navigation -> NavigationStack,
-  stores -> `@Observable`, deep links, the route hook.
-- `checklists/fixtures.md`: seeding the same data into both apps.
-- `checklists/parity-loop.md`: commands, outputs, timings, common failures.
-- `checklists/thresholds.md`: what pass / close / fail mean and where the numbers come from.
-- `mappings/mapping-file-template.md`: the mapping file template.
-- Native modules -> iOS frameworks: run `rwa inventory`; the table is in its output.
+Move the native element by the opposite of `dx`/`dy` (1/3 pt is one pixel on 3x). Frame rows: `ok` within 2 pt, `box` = RN
+reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 10 to 20 s without frames; the frame check
+(about 30 s) runs once pixels pass. More: `checklists/parity-loop.md`, `checklists/thresholds.md`.

@@ -1,3 +1,9 @@
+---
+when: phase=prove|fix, mode=app
+level: should
+check: review
+evidence: examples/streakly-swiftui/parity/parity-report.v0.json
+---
 # The parity loop
 
 ```
@@ -25,14 +31,14 @@ were read. Look at the diff image when the numbers are not enough.
 
 ## Common failures and fixes
 
-| Symptom | Likely cause |
-|---|---|
-| Whole screen red, ink near 0 | The reference is a splash or a different screen. `rwa capture --refresh <screen>`. |
-| Text block red with `dx` of a few pt | Different line wrapping: use `RNText`. |
-| Glyph red, `dy` 1-2 pt | RN `lineHeight` placement: `RNText(..., lineHeight:)`. |
-| Every emoji outlined, `dx 0.33` | RN emoji placement: `.rnEmojiOffset()` (check per size). |
-| Ring around dots in a dimmed card | Group opacity: `.compositingGroup()`. |
-| `MISS` on a card | RN Pressable joins child texts into one label: mirror it. |
-| `OFF d=36` on a text field | Use `RNTextInput` so the padded box is the field. |
-| Toggle off by `dx 2 dy 3.33` | Use `RNSwitch`. |
-| "screen did not settle" | Looping animation on screen: mask it, or turn it off under a launch argument in both apps. |
+| id | Symptom | Likely cause |
+|---|---|---|
+| failures.01 | Whole screen red, ink near 0 | The reference is a splash or a different screen. `rwa capture --refresh <screen>`. |
+| failures.02 | Text block red with `dx` of a few pt | Different line wrapping: use `RNText`. |
+| failures.03 | Glyph red, `dy` 1-2 pt | RN `lineHeight` placement: `RNText(..., lineHeight:)`. |
+| failures.04 | Every emoji outlined, `dx 0.33` | RN emoji placement: `.rnEmojiOffset()` (check per size). |
+| failures.05 | Ring around dots in a dimmed card | Group opacity: `.compositingGroup()`. |
+| failures.06 | `MISS` on a card | RN Pressable joins child texts into one label: mirror it. |
+| failures.07 | `OFF d=36` on a text field | Use `RNTextInput` so the padded box is the field. |
+| failures.08 | Toggle off by `dx 2 dy 3.33` | Use `RNSwitch`. |
+| failures.09 | "screen did not settle" | Looping animation on screen: mask it, or turn it off under a launch argument in both apps. |
