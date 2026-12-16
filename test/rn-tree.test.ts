@@ -368,6 +368,80 @@ describe('rnTreeToTree', () => {
     assert.deepEqual(calibrateOrigin(d, uia), { x: 0, y: 24, samples: 3 });
     assert.equal(calibrateOrigin(dumpOf([node({ text: 'zzz' })]), uia), undefined);
   });
+
+  /** A uiautomator tree holding exactly these items. */
+  const uiaOf = (items: Partial<TreeItem>[]): ElementTree => ({
+    schema: 'rwa.element-tree.v0',
+    source: 'android-uiautomator',
+    viewport: { w: 384, h: 856, scale: 2.8125 },
+    contentTop: 24,
+    contentBottom: 832,
+    items: items.map((i, n) => ({
+      id: `n${n}`,
+      role: 'text',
+      name: '',
+      text: '',
+      rect: fr(0, 0, 1, 1),
+      depth: 0,
+      interactive: false,
+      ...i,
+    })),
+  });
+  const pill = (label: string, x: number) => ({
+    // what uiautomator shows for a pill button: the padded control named after its text, then the text inside it
+    control: { role: 'button' as const, name: label, rect: fr(x, 100, 80, 36), interactive: true },
+    text: { text: label, rect: fr(x + 16, 108, 48, 20) },
+    dump: node({ text: label, frame: fr(x + 16, 108, 48, 20) }),
+  });
+
+  it('never measures a text against the padded control that carries its name', () => {
+    const p = ['One', 'Two', 'Three'].map((l, i) => pill(l, 16 + i * 90));
+    const uia = uiaOf(p.flatMap((x) => [x.control, x.text]));
+    assert.deepEqual(calibrateOrigin(dumpOf(p.map((x) => x.dump)), uia), { x: 0, y: 0, samples: 3 });
+  });
+
+  it('has no samples when only the controls are in the uiautomator tree', () => {
+    const p = ['One', 'Two', 'Three'].map((l, i) => pill(l, 16 + i * 90));
+    assert.equal(calibrateOrigin(dumpOf(p.map((x) => x.dump)), uiaOf(p.map((x) => x.control))), undefined);
+  });
+
+  it('ignores a text whose frame has another size on the other side (clipped, padded or another element)', () => {
+    const d = dumpOf([
+      node({ text: 'A', frame: fr(16, 10, 50, 20) }),
+      node({ text: 'B', frame: fr(16, 50, 50, 20) }),
+      node({ text: 'C', frame: fr(16, 90, 50, 20) }),
+    ]);
+    const uia = uiaOf([
+      { text: 'A', rect: fr(16, 34, 50.3, 19.9) },
+      { text: 'B', rect: fr(16, 74, 50, 20) },
+      { text: 'C', rect: fr(0, 90, 82, 52) },
+    ]);
+    assert.deepEqual(calibrateOrigin(d, uia), { x: 0, y: 24, samples: 2 });
+  });
+
+  it('ignores a text that repeats a different number of times, because the pairing is a guess', () => {
+    const row = (y: number) => node({ text: 'Edit', frame: fr(300, y, 40, 20) });
+    const d = dumpOf([
+      row(10),
+      row(60),
+      row(110),
+      node({ text: 'A', frame: fr(16, 10, 50, 20) }),
+      node({ text: 'B', frame: fr(16, 60, 50, 20) }),
+    ]);
+    const uia = uiaOf([
+      { text: 'Edit', rect: fr(300, 84, 40, 20) },
+      { text: 'Edit', rect: fr(300, 134, 40, 20) },
+      { text: 'A', rect: fr(16, 34, 50, 20) },
+      { text: 'B', rect: fr(16, 84, 50, 20) },
+    ]);
+    assert.deepEqual(calibrateOrigin(d, uia), { x: 0, y: 24, samples: 2 });
+  });
+
+  it('does not use a text field, whose frame includes its padding', () => {
+    const d = dumpOf([node({ text: 'Ann', frame: fr(16, 10, 50, 20) })]);
+    const uia = uiaOf([{ role: 'textbox', text: 'Ann', rect: fr(16, 34, 50, 20), interactive: true }]);
+    assert.equal(calibrateOrigin(d, uia, 1), undefined);
+  });
 });
 
 /** A web tree and an RN tree of the same screen, built by hand. */
