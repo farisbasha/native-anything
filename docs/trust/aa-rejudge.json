@@ -6,135 +6,29 @@
   ],
   "rows": [
     {
-      "set": "swiftui-local-ios26.4",
+      "set": "streakly-swiftui-local",
       "screen": "settings",
       "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 98.94, got 93.88"
-      },
+      "recordedInk": 98.94,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 93.88,
-          "diffPx": 511,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "1": {
-          "ink": 98.34,
-          "diffPx": 139,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "2": {
-          "ink": 99.56,
-          "diffPx": 37,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "swiftui-local-ios26.4",
-      "screen": "new",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 99.83, got 99.36"
-      },
-      "per": {
-        "0": {
-          "ink": 99.36,
-          "diffPx": 92,
+          "ink": 98.94,
+          "diffPx": 835,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 99.78,
-          "diffPx": 31,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.97,
-          "diffPx": 5,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "swiftui-local-ios26.4",
-      "screen": "edit",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 99.82, got 99.36"
-      },
-      "per": {
-        "0": {
-          "ink": 99.36,
-          "diffPx": 92,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.78,
-          "diffPx": 31,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.97,
-          "diffPx": 5,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "swiftui-local-ios26.4",
-      "screen": "today",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 98.93, got 98.5"
-      },
-      "per": {
-        "0": {
-          "ink": 98.5,
-          "diffPx": 272,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.81,
-          "diffPx": 35,
+          "ink": 99.63,
+          "diffPx": 288,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
           "ink": 99.98,
-          "diffPx": 3,
+          "diffPx": 14,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -142,33 +36,29 @@
       }
     },
     {
-      "set": "swiftui-local-ios26.4",
-      "screen": "habit",
+      "set": "streakly-swiftui-local",
+      "screen": "new",
       "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 99.67, got 99.1"
-      },
+      "recordedInk": 99.83,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 99.1,
-          "diffPx": 248,
-          "cluster": 1,
+          "ink": 99.83,
+          "diffPx": 331,
+          "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 99.7,
-          "diffPx": 82,
+          "ink": 99.99,
+          "diffPx": 10,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.89,
-          "diffPx": 30,
+          "ink": 100,
+          "diffPx": 2,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -176,336 +66,141 @@
       }
     },
     {
-      "set": "swiftui-hosted-dark-ios26.5",
-      "screen": "settings",
+      "set": "streakly-swiftui-local",
+      "screen": "edit",
       "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 99.85, got 99.87"
-      },
+      "recordedInk": 99.82,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 99.87,
-          "diffPx": 296,
+          "ink": 99.82,
+          "diffPx": 345,
           "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.99,
+          "diffPx": 10,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 2,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-swiftui-local",
+      "screen": "today",
+      "recorded": "pass",
+      "recordedInk": 98.93,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 98.93,
+          "diffPx": 1987,
+          "cluster": 57,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 2,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-swiftui-local",
+      "screen": "habit",
+      "recorded": "pass",
+      "recordedInk": 99.67,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.67,
+          "diffPx": 956,
+          "cluster": 32,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
           "ink": 99.95,
-          "diffPx": 104,
-          "cluster": 0,
+          "diffPx": 138,
+          "cluster": 32,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.99,
-          "diffPx": 23,
-          "cluster": 0,
+          "ink": 99.95,
+          "diffPx": 131,
+          "cluster": 32,
           "surface": 0,
           "pixelPass": true
         }
       }
     },
     {
-      "set": "swiftui-hosted-dark-ios26.5",
-      "screen": "new",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "reproduces recorded ink"
-      },
-      "per": {
-        "0": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "swiftui-hosted-dark-ios26.5",
-      "screen": "edit",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "reproduces recorded ink"
-      },
-      "per": {
-        "0": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "swiftui-hosted-dark-ios26.5",
-      "screen": "today",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "recorded 99.93, got 99.9"
-      },
-      "per": {
-        "0": {
-          "ink": 99.9,
-          "diffPx": 213,
-          "cluster": 4,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.97,
-          "diffPx": 61,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.99,
-          "diffPx": 22,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "swiftui-hosted-dark-ios26.5",
-      "screen": "habit",
-      "recorded": "pass",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "reproduces recorded ink"
-      },
-      "per": {
-        "0": {
-          "ink": 99.98,
-          "diffPx": 55,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.99,
-          "diffPx": 17,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 1,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-a22",
+      "set": "streakly-swiftui-hosted-dark",
       "screen": "settings",
       "recorded": "pass",
-      "ctx": {
-        "d": 0.38000000000000966,
-        "scale": 3,
-        "top": 24,
-        "bottom": 0,
-        "calibrated": "recorded 99.49, got 99.87"
-      },
-      "per": {
-        "0": {
-          "ink": 99.87,
-          "diffPx": 13,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-a22",
-      "screen": "new",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.38000000000000966,
-        "scale": 3,
-        "top": 24,
-        "bottom": 0,
-        "calibrated": "recorded 98.64, got 99.58"
-      },
-      "per": {
-        "0": {
-          "ink": 99.58,
-          "diffPx": 114,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.99,
-          "diffPx": 4,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-a22",
-      "screen": "edit",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.38000000000000966,
-        "scale": 3,
-        "top": 24,
-        "bottom": 0,
-        "calibrated": "recorded 98.87, got 97.72"
-      },
-      "per": {
-        "0": {
-          "ink": 97.72,
-          "diffPx": 612,
-          "cluster": 3,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "1": {
-          "ink": 99.03,
-          "diffPx": 260,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.75,
-          "diffPx": 67,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-a22",
-      "screen": "today",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.38000000000000966,
-        "scale": 3,
-        "top": 24,
-        "bottom": 0,
-        "calibrated": "recorded 99.95, got 99.96"
-      },
-      "per": {
-        "0": {
-          "ink": 99.96,
-          "diffPx": 9,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-a22",
-      "screen": "habit",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.38000000000000966,
-        "scale": 3,
-        "top": 24,
-        "bottom": 0,
-        "calibrated": "recorded 99.8, got 99.85"
-      },
+      "recordedInk": 99.85,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 99.85,
-          "diffPx": 59,
+          "diffPx": 3924,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 99.97,
+          "ink": 99.93,
+          "diffPx": 1749,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 15,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-swiftui-hosted-dark",
+      "screen": "new",
+      "recorded": "pass",
+      "recordedInk": 100,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 100,
+          "diffPx": 85,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
           "diffPx": 10,
           "cluster": 0,
           "surface": 0,
@@ -513,7 +208,7 @@
         },
         "2": {
           "ink": 100,
-          "diffPx": 1,
+          "diffPx": 2,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -521,34 +216,29 @@
       }
     },
     {
-      "set": "compose-emulator",
-      "screen": "settings",
+      "set": "streakly-swiftui-hosted-dark",
+      "screen": "edit",
       "recorded": "pass",
-      "ctx": {
-        "d": 0.3500000000000085,
-        "scale": 3,
-        "top": 28,
-        "bottom": 16,
-        "calibrated": "recorded 99.46, got 99.81"
-      },
+      "recordedInk": 100,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 99.81,
-          "diffPx": 17,
+          "ink": 100,
+          "diffPx": 99,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 99.89,
+          "ink": 100,
           "diffPx": 10,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.92,
-          "diffPx": 7,
+          "ink": 100,
+          "diffPx": 2,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -556,484 +246,149 @@
       }
     },
     {
-      "set": "compose-emulator",
-      "screen": "new",
+      "set": "streakly-swiftui-hosted-dark",
+      "screen": "today",
       "recorded": "pass",
-      "ctx": {
-        "d": 0.3500000000000085,
-        "scale": 3,
-        "top": 28,
-        "bottom": 16,
-        "calibrated": "recorded 99.96, got 99.98"
-      },
+      "recordedInk": 99.93,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.93,
+          "diffPx": 1922,
+          "cluster": 120,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-swiftui-hosted-dark",
+      "screen": "habit",
+      "recorded": "pass",
+      "recordedInk": 99.98,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 99.98,
-          "diffPx": 4,
-          "cluster": 0,
+          "diffPx": 658,
+          "cluster": 25,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
           "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
+          "diffPx": 130,
+          "cluster": 25,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
           "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
+          "diffPx": 126,
+          "cluster": 25,
           "surface": 0,
           "pixelPass": true
         }
       }
     },
     {
-      "set": "compose-emulator",
-      "screen": "edit",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.3500000000000085,
-        "scale": 3,
-        "top": 28,
-        "bottom": 16,
-        "calibrated": "recorded 99.93, got 99.15"
-      },
-      "per": {
-        "0": {
-          "ink": 99.15,
-          "diffPx": 200,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.64,
-          "diffPx": 84,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.91,
-          "diffPx": 22,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-emulator",
-      "screen": "today",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.3500000000000085,
-        "scale": 3,
-        "top": 28,
-        "bottom": 16,
-        "calibrated": "recorded 99.78, got 100"
-      },
-      "per": {
-        "0": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "compose-emulator",
-      "screen": "habit",
-      "recorded": "pass",
-      "ctx": {
-        "d": 0.3500000000000085,
-        "scale": 3,
-        "top": 28,
-        "bottom": 16,
-        "calibrated": "recorded 99.81, got 100"
-      },
-      "per": {
-        "0": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 100,
-          "diffPx": 0,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-android",
+      "set": "streakly-compose-a22",
       "screen": "settings",
-      "recorded": "",
-      "ctx": {
-        "d": 0,
-        "scale": 3,
-        "top": 0,
-        "bottom": 0,
-        "calibrated": "unverified (no recorded number)"
-      },
+      "recorded": "pass",
+      "recordedInk": 99.49,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 97.15,
-          "diffPx": 316,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": false
+          "ink": 99.49,
+          "diffPx": 327,
+          "cluster": 3,
+          "surface": 0,
+          "pixelPass": true
         },
         "1": {
-          "ink": 97.27,
-          "diffPx": 303,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": false
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
         },
         "2": {
-          "ink": 97.27,
-          "diffPx": 303,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": false
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
         }
       }
     },
     {
-      "set": "both-natives-android",
+      "set": "streakly-compose-a22",
       "screen": "new",
-      "recorded": "",
-      "ctx": {
-        "d": 0,
-        "scale": 3,
-        "top": 0,
-        "bottom": 0,
-        "calibrated": "unverified (no recorded number)"
-      },
+      "recorded": "pass",
+      "recordedInk": 98.64,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 98.52,
-          "diffPx": 418,
-          "cluster": 33,
-          "surface": 1,
+          "ink": 98.64,
+          "diffPx": 2560,
+          "cluster": 0,
+          "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 98.91,
-          "diffPx": 308,
-          "cluster": 33,
-          "surface": 1,
+          "ink": 99.31,
+          "diffPx": 1290,
+          "cluster": 0,
+          "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 98.92,
-          "diffPx": 304,
-          "cluster": 33,
-          "surface": 1,
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
           "pixelPass": true
         }
       }
     },
     {
-      "set": "both-natives-android",
+      "set": "streakly-compose-a22",
       "screen": "edit",
-      "recorded": "",
-      "ctx": {
-        "d": 0,
-        "scale": 3,
-        "top": 0,
-        "bottom": 0,
-        "calibrated": "unverified (no recorded number)"
-      },
+      "recorded": "pass",
+      "recordedInk": 98.87,
+      "reproduces": true,
       "per": {
         "0": {
-          "ink": 96.75,
-          "diffPx": 910,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": false
-        },
-        "1": {
-          "ink": 98.01,
-          "diffPx": 558,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": false
-        },
-        "2": {
-          "ink": 98.7,
-          "diffPx": 365,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-android",
-      "screen": "today",
-      "recorded": "",
-      "ctx": {
-        "d": 0,
-        "scale": 3,
-        "top": 0,
-        "bottom": 0,
-        "calibrated": "unverified (no recorded number)"
-      },
-      "per": {
-        "0": {
-          "ink": 98.63,
-          "diffPx": 307,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 98.67,
-          "diffPx": 298,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 98.67,
-          "diffPx": 298,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-android",
-      "screen": "habit",
-      "recorded": "",
-      "ctx": {
-        "d": 0,
-        "scale": 3,
-        "top": 0,
-        "bottom": 0,
-        "calibrated": "unverified (no recorded number)"
-      },
-      "per": {
-        "0": {
-          "ink": 99.16,
-          "diffPx": 353,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.28,
-          "diffPx": 304,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.3,
-          "diffPx": 295,
-          "cluster": 33,
-          "surface": 1,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-ios",
-      "screen": "settings",
-      "recorded": "",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "given"
-      },
-      "per": {
-        "0": {
-          "ink": 93.88,
-          "diffPx": 511,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "1": {
-          "ink": 98.34,
-          "diffPx": 139,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "2": {
-          "ink": 99.56,
-          "diffPx": 37,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-ios",
-      "screen": "new",
-      "recorded": "",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "given"
-      },
-      "per": {
-        "0": {
-          "ink": 99.36,
-          "diffPx": 92,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.78,
-          "diffPx": 31,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.97,
-          "diffPx": 5,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-ios",
-      "screen": "edit",
-      "recorded": "",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "given"
-      },
-      "per": {
-        "0": {
-          "ink": 99.36,
-          "diffPx": 92,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.78,
-          "diffPx": 31,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.97,
-          "diffPx": 5,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-ios",
-      "screen": "today",
-      "recorded": "",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "given"
-      },
-      "per": {
-        "0": {
-          "ink": 98.5,
-          "diffPx": 272,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "1": {
-          "ink": 99.81,
-          "diffPx": 35,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        },
-        "2": {
-          "ink": 99.98,
-          "diffPx": 3,
-          "cluster": 0,
-          "surface": 0,
-          "pixelPass": true
-        }
-      }
-    },
-    {
-      "set": "both-natives-ios",
-      "screen": "habit",
-      "recorded": "",
-      "ctx": {
-        "scale": 3,
-        "top": 62,
-        "bottom": 34,
-        "calibrated": "given"
-      },
-      "per": {
-        "0": {
-          "ink": 99.1,
-          "diffPx": 248,
+          "ink": 98.87,
+          "diffPx": 2102,
           "cluster": 1,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 99.7,
-          "diffPx": 82,
+          "ink": 98.96,
+          "diffPx": 1939,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.89,
-          "diffPx": 30,
+          "ink": 100,
+          "diffPx": 0,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -1041,15 +396,221 @@
       }
     },
     {
-      "set": "flutter-emulator-49854046830",
+      "set": "streakly-compose-a22",
+      "screen": "today",
+      "recorded": "pass",
+      "recordedInk": 99.95,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.95,
+          "diffPx": 72,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-compose-a22",
+      "screen": "habit",
+      "recorded": "pass",
+      "recordedInk": 99.8,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.8,
+          "diffPx": 487,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-compose-emulator",
       "screen": "settings",
-      "recorded": "",
-      "ctx": {
-        "scale": 2.625,
-        "top": 32,
-        "bottom": 0,
-        "calibrated": "given"
-      },
+      "recorded": "pass",
+      "recordedInk": 99.46,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.46,
+          "diffPx": 333,
+          "cluster": 6,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-compose-emulator",
+      "screen": "new",
+      "recorded": "pass",
+      "recordedInk": 99.96,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.96,
+          "diffPx": 65,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-compose-emulator",
+      "screen": "edit",
+      "recorded": "pass",
+      "recordedInk": 99.93,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.93,
+          "diffPx": 113,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-compose-emulator",
+      "screen": "today",
+      "recorded": "pass",
+      "recordedInk": 99.78,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.78,
+          "diffPx": 298,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 1,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-compose-emulator",
+      "screen": "habit",
+      "recorded": "pass",
+      "recordedInk": 99.81,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.81,
+          "diffPx": 581,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 4,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "streakly-flutter-emulator",
+      "screen": "settings",
+      "recorded": "close",
+      "recordedInk": 97.4,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 97.4,
@@ -1075,15 +636,11 @@
       }
     },
     {
-      "set": "flutter-emulator-49854046830",
+      "set": "streakly-flutter-emulator",
       "screen": "new",
-      "recorded": "",
-      "ctx": {
-        "scale": 2.625,
-        "top": 32,
-        "bottom": 0,
-        "calibrated": "given"
-      },
+      "recorded": "pass",
+      "recordedInk": 99.62,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 99.62,
@@ -1109,15 +666,11 @@
       }
     },
     {
-      "set": "flutter-emulator-49854046830",
+      "set": "streakly-flutter-emulator",
       "screen": "edit",
-      "recorded": "",
-      "ctx": {
-        "scale": 2.625,
-        "top": 32,
-        "bottom": 0,
-        "calibrated": "given"
-      },
+      "recorded": "pass",
+      "recordedInk": 99.33,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 99.33,
@@ -1143,15 +696,11 @@
       }
     },
     {
-      "set": "flutter-emulator-49854046830",
+      "set": "streakly-flutter-emulator",
       "screen": "today",
-      "recorded": "",
-      "ctx": {
-        "scale": 2.625,
-        "top": 32,
-        "bottom": 0,
-        "calibrated": "given"
-      },
+      "recorded": "pass",
+      "recordedInk": 99.08,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 99.08,
@@ -1177,15 +726,11 @@
       }
     },
     {
-      "set": "flutter-emulator-49854046830",
+      "set": "streakly-flutter-emulator",
       "screen": "habit",
-      "recorded": "",
-      "ctx": {
-        "scale": 2.625,
-        "top": 32,
-        "bottom": 0,
-        "calibrated": "given"
-      },
+      "recorded": "pass",
+      "recordedInk": 99.17,
+      "reproduces": true,
       "per": {
         "0": {
           "ink": 99.17,
@@ -1207,6 +752,396 @@
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
+      "screen": "search",
+      "recorded": "pass",
+      "recordedInk": 99.79,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.79,
+          "diffPx": 330,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
+      "screen": "sync",
+      "recorded": "pass",
+      "recordedInk": 99.96,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.96,
+          "diffPx": 197,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
+      "screen": "settings",
+      "recorded": "pass",
+      "recordedInk": 99.98,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.98,
+          "diffPx": 20,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
+      "screen": "editor",
+      "recorded": "pass",
+      "recordedInk": 99.18,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.18,
+          "diffPx": 392,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.22,
+          "diffPx": 372,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
+      "screen": "history",
+      "recorded": "pass",
+      "recordedInk": 99.08,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.08,
+          "diffPx": 3983,
+          "cluster": 90,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.17,
+          "diffPx": 3585,
+          "cluster": 90,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.5,
+          "diffPx": 2151,
+          "cluster": 58,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
+      "screen": "trash",
+      "recorded": "pass",
+      "recordedInk": 99.44,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.44,
+          "diffPx": 301,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "notes",
+      "recorded": "fail",
+      "recordedInk": 91.76,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 91.76,
+          "diffPx": 16693,
+          "cluster": 35,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 92.56,
+          "diffPx": 15066,
+          "cluster": 34,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 98,
+          "diffPx": 4053,
+          "cluster": 17,
+          "surface": 0,
+          "pixelPass": false
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "search",
+      "recorded": "fail",
+      "recordedInk": 87.91,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 87.91,
+          "diffPx": 22057,
+          "cluster": 26,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 89.79,
+          "diffPx": 18622,
+          "cluster": 26,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 97.93,
+          "diffPx": 3780,
+          "cluster": 26,
+          "surface": 0,
+          "pixelPass": false
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "sync",
+      "recorded": "pass",
+      "recordedInk": 98.83,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 98.83,
+          "diffPx": 5445,
+          "cluster": 29,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.36,
+          "diffPx": 2989,
+          "cluster": 29,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.77,
+          "diffPx": 1079,
+          "cluster": 26,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "settings",
+      "recorded": "close",
+      "recordedInk": 97.4,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 97.4,
+          "diffPx": 2854,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.81,
+          "diffPx": 1301,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.87,
+          "diffPx": 147,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "editor",
+      "recorded": "close",
+      "recordedInk": 97.92,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 97.92,
+          "diffPx": 1007,
+          "cluster": 2,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.53,
+          "diffPx": 712,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.89,
+          "diffPx": 53,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "history",
+      "recorded": "close",
+      "recordedInk": 97.56,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 97.56,
+          "diffPx": 9745,
+          "cluster": 23,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.11,
+          "diffPx": 7561,
+          "cluster": 23,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 99.18,
+          "diffPx": 3264,
+          "cluster": 23,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-compose-emulator",
+      "screen": "trash",
+      "recorded": "fail",
+      "recordedInk": 89.13,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 89.13,
+          "diffPx": 7009,
+          "cluster": 25,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 91.32,
+          "diffPx": 5598,
+          "cluster": 25,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 98.26,
+          "diffPx": 1125,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
         }
       }
     }

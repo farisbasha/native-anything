@@ -114,60 +114,73 @@ rasteriser placed it or a 1 pt-too-low label did.
 
 ## Re-judge of every committed capture pair
 
-[`scripts/trust/aa-rejudge.mjs`](../../scripts/trust/aa-rejudge.mjs) re-judges each committed original and native
-capture with the band at 0, 1 and 2 (pixel checks only: ink, cluster, surface; frames are not recomputed here).
-Output: [`aa-rejudge.json`](aa-rejudge.json). The geometry of older captures is not stored, so the script searches for
-the one that reproduces the recorded ink; where none does, the pair is informational and is marked.
+[`scripts/trust/aa-rejudge.mjs`](../../scripts/trust/aa-rejudge.mjs) re-judges each committed full-resolution original and
+native capture with the band at 0, 1 and 2 (pixel checks only: ink, cluster, surface; frames are not recomputed here).
+Output: [`aa-rejudge.json`](aa-rejudge.json). The capture sets, their geometry and the recorded report of each are listed in
+[`capture-sets.json`](capture-sets.json), and [`check-captures.mjs`](../../scripts/trust/check-captures.mjs) proves in CI that
+every set reproduces its recorded ink, content and raw match (within 0.01) and its largest cluster (exactly) before any
+number here is used: all 38 screens do, so every "Band 0" value below equals the recorded value
+([how that is kept true](reproducing-captures.md)).
 
-How well each set reproduces its recorded numbers: the selftest recorded pairs (5) and hosted dark new, edit and habit
-reproduce exactly; hosted dark settings and today, and the emulator Compose set, are close but not exact (within 0.05
-to 0.9 points: the committed images are not always the final iteration); `swiftui-local` and `compose-a22` do not
-reproduce (their stored geometry is unknown). Verdict flips by band:
+**Correction (17 Dec).** An earlier version of this section re-judged the 393 px board thumbnails (`img/` of each board,
+made by `rwa report`) as if they were captures, with a geometry searched for. That is why `swiftui-local` and `compose-a22`
+"did not reproduce" and why hosted dark and the emulator Compose set were "close": thumbnails cannot reproduce numbers measured
+on the full-size pair (the status-bar and home-indicator masks and every edge pixel differ). The flips that table listed for
+`swiftui-local`, `compose-a22` and `both-natives` came from that error and are withdrawn. The captures themselves were
+right all along: the local SwiftUI pairs were already committed in `examples/streakly-swiftui/trust/recorded`, the A22 pairs
+are now committed next to their board, and the hosted sets were recovered from their workflow artifacts. `both-natives` is
+a derived board with no captures of its own (its images are the thumbnails of the two sets above); it is no longer a row.
 
-- **No verdict changes at any band** in the selftest recorded pairs, the hosted dark set and the emulator Compose set.
-- Flips exist only where the pair does not reproduce its record, plus Flutter: `swiftui-local settings` (fail, fail,
-  pass at band 2), `compose-a22 edit` (fail at band 0, pass at band 1), `both-natives-android edit` (pass at band 2),
-  `both-natives-ios settings` (pass at band 2) and the Flutter settings (fail at band 0, pass at band 1 and 2).
-- None can be declared "only anti-aliasing": the table cannot show that, which is itself the finding. Under the
+Verdict flips by band, on captures that reproduce their record (4 of 38 screens):
+
+- **No verdict changes at any band** in the three iOS sets, the local A22 set, the Compose emulator set and the Flutter
+  screens other than Settings (34 of 38 screens).
+- **Four flips, all Android-emulator pairs with a different text rasteriser**: Flutter Settings (fail at band 0, pass at
+  band 1 and 2), the screen this research started from, and Driftnote Compose Settings and Editor (fail, pass, pass) and
+  History (fail, fail, pass). The remaining Driftnote Compose screens stay failing at every band.
+- None of the flips can be declared "only anti-aliasing": the table cannot show that, which is itself the finding. Under the
   adoption rule, fail-to-pass flips need that proof, so they count against the band.
 
-| Set | Screen | Recorded | Context | Band 0 ink / verdict | Band 1 | Band 2 |
-|---|---|---|---|---|---|---|
-| swiftui-local-ios26.4 | settings | pass | recorded 98.94, got 93.88 | 93.88 / fail | 98.34 / fail | 99.56 / pass |
-| swiftui-local-ios26.4 | new | pass | recorded 99.83, got 99.36 | 99.36 / pass | 99.78 / pass | 99.97 / pass |
-| swiftui-local-ios26.4 | edit | pass | recorded 99.82, got 99.36 | 99.36 / pass | 99.78 / pass | 99.97 / pass |
-| swiftui-local-ios26.4 | today | pass | recorded 98.93, got 98.5 | 98.5 / pass | 99.81 / pass | 99.98 / pass |
-| swiftui-local-ios26.4 | habit | pass | recorded 99.67, got 99.1 | 99.1 / pass | 99.7 / pass | 99.89 / pass |
-| swiftui-hosted-dark-ios26.5 | settings | pass | recorded 99.85, got 99.87 | 99.87 / pass | 99.95 / pass | 99.99 / pass |
-| swiftui-hosted-dark-ios26.5 | new | pass | reproduces recorded ink | 100 / pass | 100 / pass | 100 / pass |
-| swiftui-hosted-dark-ios26.5 | edit | pass | reproduces recorded ink | 100 / pass | 100 / pass | 100 / pass |
-| swiftui-hosted-dark-ios26.5 | today | pass | recorded 99.93, got 99.9 | 99.9 / pass | 99.97 / pass | 99.99 / pass |
-| swiftui-hosted-dark-ios26.5 | habit | pass | reproduces recorded ink | 99.98 / pass | 99.99 / pass | 100 / pass |
-| compose-a22 | settings | pass | recorded 99.49, got 99.87 | 99.87 / pass | 100 / pass | 100 / pass |
-| compose-a22 | new | pass | recorded 98.64, got 99.58 | 99.58 / pass | 99.99 / pass | 100 / pass |
-| compose-a22 | edit | pass | recorded 98.87, got 97.72 | 97.72 / fail | 99.03 / pass | 99.75 / pass |
-| compose-a22 | today | pass | recorded 99.95, got 99.96 | 99.96 / pass | 100 / pass | 100 / pass |
-| compose-a22 | habit | pass | recorded 99.8, got 99.85 | 99.85 / pass | 99.97 / pass | 100 / pass |
-| compose-emulator | settings | pass | recorded 99.46, got 99.81 | 99.81 / pass | 99.89 / pass | 99.92 / pass |
-| compose-emulator | new | pass | recorded 99.96, got 99.98 | 99.98 / pass | 100 / pass | 100 / pass |
-| compose-emulator | edit | pass | recorded 99.93, got 99.15 | 99.15 / pass | 99.64 / pass | 99.91 / pass |
-| compose-emulator | today | pass | recorded 99.78, got 100 | 100 / pass | 100 / pass | 100 / pass |
-| compose-emulator | habit | pass | recorded 99.81, got 100 | 100 / pass | 100 / pass | 100 / pass |
-| both-natives-android | settings | - | unverified (no recorded number) | 97.15 / fail | 97.27 / fail | 97.27 / fail |
-| both-natives-android | new | - | unverified (no recorded number) | 98.52 / pass | 98.91 / pass | 98.92 / pass |
-| both-natives-android | edit | - | unverified (no recorded number) | 96.75 / fail | 98.01 / fail | 98.7 / pass |
-| both-natives-android | today | - | unverified (no recorded number) | 98.63 / pass | 98.67 / pass | 98.67 / pass |
-| both-natives-android | habit | - | unverified (no recorded number) | 99.16 / pass | 99.28 / pass | 99.3 / pass |
-| both-natives-ios | settings | - | given | 93.88 / fail | 98.34 / fail | 99.56 / pass |
-| both-natives-ios | new | - | given | 99.36 / pass | 99.78 / pass | 99.97 / pass |
-| both-natives-ios | edit | - | given | 99.36 / pass | 99.78 / pass | 99.97 / pass |
-| both-natives-ios | today | - | given | 98.5 / pass | 99.81 / pass | 99.98 / pass |
-| both-natives-ios | habit | - | given | 99.1 / pass | 99.7 / pass | 99.89 / pass |
-| flutter-emulator-49854046830 | settings | - | given | 97.4 / fail | 98.79 / pass | 99.89 / pass |
-| flutter-emulator-49854046830 | new | - | given | 99.62 / pass | 99.96 / pass | 100 / pass |
-| flutter-emulator-49854046830 | edit | - | given | 99.33 / pass | 99.75 / pass | 99.98 / pass |
-| flutter-emulator-49854046830 | today | - | given | 99.08 / pass | 99.6 / pass | 99.99 / pass |
-| flutter-emulator-49854046830 | habit | - | given | 99.17 / pass | 99.74 / pass | 99.99 / pass |
+| Set | Screen | Recorded | Recorded ink | Band 0 ink / verdict | Band 1 | Band 2 |
+|---|---|---|---:|---|---|---|
+| streakly-swiftui-local | settings | pass | 98.94 | 98.94 / pass | 99.63 / pass | 99.98 / pass |
+| streakly-swiftui-local | new | pass | 99.83 | 99.83 / pass | 99.99 / pass | 100 / pass |
+| streakly-swiftui-local | edit | pass | 99.82 | 99.82 / pass | 99.99 / pass | 100 / pass |
+| streakly-swiftui-local | today | pass | 98.93 | 98.93 / pass | 100 / pass | 100 / pass |
+| streakly-swiftui-local | habit | pass | 99.67 | 99.67 / pass | 99.95 / pass | 99.95 / pass |
+| streakly-swiftui-hosted-dark | settings | pass | 99.85 | 99.85 / pass | 99.93 / pass | 100 / pass |
+| streakly-swiftui-hosted-dark | new | pass | 100 | 100 / pass | 100 / pass | 100 / pass |
+| streakly-swiftui-hosted-dark | edit | pass | 100 | 100 / pass | 100 / pass | 100 / pass |
+| streakly-swiftui-hosted-dark | today | pass | 99.93 | 99.93 / pass | 100 / pass | 100 / pass |
+| streakly-swiftui-hosted-dark | habit | pass | 99.98 | 99.98 / pass | 100 / pass | 100 / pass |
+| streakly-compose-a22 | settings | pass | 99.49 | 99.49 / pass | 100 / pass | 100 / pass |
+| streakly-compose-a22 | new | pass | 98.64 | 98.64 / pass | 99.31 / pass | 100 / pass |
+| streakly-compose-a22 | edit | pass | 98.87 | 98.87 / pass | 98.96 / pass | 100 / pass |
+| streakly-compose-a22 | today | pass | 99.95 | 99.95 / pass | 100 / pass | 100 / pass |
+| streakly-compose-a22 | habit | pass | 99.8 | 99.8 / pass | 100 / pass | 100 / pass |
+| streakly-compose-emulator | settings | pass | 99.46 | 99.46 / pass | 100 / pass | 100 / pass |
+| streakly-compose-emulator | new | pass | 99.96 | 99.96 / pass | 100 / pass | 100 / pass |
+| streakly-compose-emulator | edit | pass | 99.93 | 99.93 / pass | 100 / pass | 100 / pass |
+| streakly-compose-emulator | today | pass | 99.78 | 99.78 / pass | 100 / pass | 100 / pass |
+| streakly-compose-emulator | habit | pass | 99.81 | 99.81 / pass | 100 / pass | 100 / pass |
+| streakly-flutter-emulator | settings | close | 97.4 | 97.4 / fail | 98.79 / pass | 99.89 / pass |
+| streakly-flutter-emulator | new | pass | 99.62 | 99.62 / pass | 99.96 / pass | 100 / pass |
+| streakly-flutter-emulator | edit | pass | 99.33 | 99.33 / pass | 99.75 / pass | 99.98 / pass |
+| streakly-flutter-emulator | today | pass | 99.08 | 99.08 / pass | 99.6 / pass | 99.99 / pass |
+| streakly-flutter-emulator | habit | pass | 99.17 | 99.17 / pass | 99.74 / pass | 99.99 / pass |
+| driftnote-swiftui-hosted-light | search | pass | 99.79 | 99.79 / pass | 100 / pass | 100 / pass |
+| driftnote-swiftui-hosted-light | sync | pass | 99.96 | 99.96 / pass | 100 / pass | 100 / pass |
+| driftnote-swiftui-hosted-light | settings | pass | 99.98 | 99.98 / pass | 100 / pass | 100 / pass |
+| driftnote-swiftui-hosted-light | editor | pass | 99.18 | 99.18 / pass | 99.22 / pass | 100 / pass |
+| driftnote-swiftui-hosted-light | history | pass | 99.08 | 99.08 / pass | 99.17 / pass | 99.5 / pass |
+| driftnote-swiftui-hosted-light | trash | pass | 99.44 | 99.44 / pass | 100 / pass | 100 / pass |
+| driftnote-compose-emulator | notes | fail | 91.76 | 91.76 / fail | 92.56 / fail | 98 / fail |
+| driftnote-compose-emulator | search | fail | 87.91 | 87.91 / fail | 89.79 / fail | 97.93 / fail |
+| driftnote-compose-emulator | sync | pass | 98.83 | 98.83 / pass | 99.36 / pass | 99.77 / pass |
+| driftnote-compose-emulator | settings | close | 97.4 | 97.4 / fail | 98.81 / pass | 99.87 / pass |
+| driftnote-compose-emulator | editor | close | 97.92 | 97.92 / fail | 98.53 / pass | 99.89 / pass |
+| driftnote-compose-emulator | history | close | 97.56 | 97.56 / fail | 98.11 / fail | 99.18 / pass |
+| driftnote-compose-emulator | trash | fail | 89.13 | 89.13 / fail | 91.32 / fail | 98.26 / fail |
 
 ## Decision and what would change it
 
