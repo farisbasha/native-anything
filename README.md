@@ -90,8 +90,9 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
 - **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
   size in headless Chrome (frozen clock, seeded random) and reads its element tree; `rwa web compare` judges a
   port by what a user sees (texts, controls, order, frames, colours), not by pixels. Measured once: 5 states of
-  one sample app, Chrome against an Expo app on one Android phone, 10 of 10 seeded defects caught. iOS and Mobile
-  Safari are not measured. See [docs/web-to-expo.md](docs/web-to-expo.md).
+  one sample app, Chrome against an Expo app on one Android phone, 10 of 10 seeded defects caught. Two later apps
+  did not pass (links read as buttons, then two failures on a third app run with the comparator unchanged), so it is
+  not part of the launch claims. iOS and Mobile Safari are not measured. See [docs/web-to-expo.md](docs/web-to-expo.md).
 - **A portability card, no build needed**: `npx rewrite-anything assess [dir]` detects the framework,
   counts screens or routes, lists risky native modules with their SwiftUI equivalents, gives a rough effort
   range per target and the packs that exist. `--json`, `--md` and `--svg card.svg` for sharing. Rough
@@ -191,7 +192,7 @@ FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how
 | Parity report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor measured live on a hosted macOS runner (light mode, see [docs/trust.md](docs/trust.md)) |
 | Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, 5 of 5 screens at parity; emulator and CI not done |
-| Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
+| Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android, a third app run with the comparator unchanged did not pass (3 of 5 states); iOS planned |
 | API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker; Express to Fastify reproduced in hosted CI (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
 | MCP server, GitHub Action with PR report | in review (open pull requests), not released |

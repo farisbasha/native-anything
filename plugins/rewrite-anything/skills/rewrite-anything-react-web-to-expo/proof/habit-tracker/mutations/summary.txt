@@ -1,0 +1,180 @@
+== missing-text
+FAIL dashboard  coverage 97%  matched 29/30  worst: position 15.1 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     missing: text "8 habit s · 401 check-ins all time" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=117 (check it is not clipped, hidden or split differently).
+     extra: text "Check in with family members" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "Today" is higher by 14.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=37.
+     position: "5 of 8 done" is higher by 14.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=277.
+     position: "15 minutes of Spanish practice on Duo..." is higher by 14 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=514 x=40.
+     position: "Learning 3×/week 🔥 1 week" is higher by 14.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=550 x=40.
+     position: "1 / 3 this week" is higher by 14.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=588 x=40.
+     position: "All" is higher by 15.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=16.
+     position: "Health" is higher by 15.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=64.
+     position: "Fitness" is higher by 15.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=137.
+     position: "Productivity" is higher by 15.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=215.
+     position: "Learning" is higher by 14.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=16.
+     position: "Mindfulness" is higher by 14.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=103.
+     position: "Social" is higher by 14.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=212.
+     position: "Other" is higher by 14.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=283.
+     position: "Search habits..." is higher by 14.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=341 x=16.
+     position: "" is higher by 14.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=387 x=16.
+     position: "Practice Spanish" is higher by 14.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=468 x=40.
+     position: "Mark today incomplete" is higher by 14.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=468 x=307.
+     position: "Call Family" is higher by 14.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=696 x=40.
+     position: "Mark today complete" is higher by 14.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=696 x=307.
+     position: "image" is higher by 14.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=706 x=317.
+     position: "image" is higher by 14.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=478 x=317.
+1 of 1 states fail
+== changed-text
+FAIL dashboard  coverage 100%  matched 30/30  worst: position 3.4 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     text: text differs: original "+ New habit", port "+ Add habit"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+1 of 1 states fail
+== link-to-text
+FAIL dashboard  coverage 97%  matched 29/30  worst: position 3.4 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (3 pairs)
+     missing: link "Stats" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Stats" at about y=12.
+     extra: text "Stats" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+1 of 1 states fail
+== missing-control
+FAIL dashboard  coverage 97%  matched 29/30  worst: position 81.4 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (3 pairs)
+     missing: link "Rewards" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Rewards" at about y=12.
+     position: "Dashboard" is right by 80.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=12 x=96.
+     position: "Stats" is right by 81.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=12 x=191.
+1 of 1 states fail
+== shifted-block
+FAIL dashboard  coverage 90%  matched 27/30  worst: position 41.6 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     missing: button "Call Family" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Call Family" at about y=696.
+     missing: button "Mark today complete" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Mark today complete" at about y=696.
+     missing: image is in the original but not in the port
+       fix: Add the image near (317, 706).
+     position: "Today" is lower by 41.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=37.
+     position: "5 of 8 done" is lower by 41.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=277.
+     position: "15 minutes of Spanish practice on Duo..." is lower by 41.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=514 x=40.
+     position: "Learning 3×/week 🔥 1 week" is lower by 41.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=550 x=40.
+     position: "1 / 3 this week" is lower by 41.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=588 x=40.
+     position: "All" is lower by 41 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=16.
+     position: "Health" is lower by 41 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=64.
+     position: "Fitness" is lower by 41 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=137.
+     position: "Productivity" is lower by 41 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=215.
+     position: "Learning" is lower by 41.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=16.
+     position: "Mindfulness" is lower by 41.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=103.
+     position: "Social" is lower by 41.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=212.
+     position: "Other" is lower by 41.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=283.
+     position: "Search habits..." is lower by 41.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=341 x=16.
+     position: "" is lower by 41.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=387 x=16.
+     position: "Practice Spanish" is lower by 41.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=468 x=40.
+     position: "Mark today incomplete" is lower by 41.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=468 x=307.
+     position: "image" is lower by 41.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=478 x=317.
+1 of 1 states fail
+== larger-type
+FAIL dashboard  coverage 100%  matched 30/30  worst: position 10.0 dp, text size 34%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     size: "Dashboard" is 151x25 dp, original 113x18 dp (+34% wide, +33% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 24px: use fontSize: 24.
+     position: "8 habit s · 401 check-ins all time" is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=117 x=16.
+     position: "Today" is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=37.
+     position: "5 of 8 done" is lower by 9.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=277.
+     position: "15 minutes of Spanish practice on Duo..." is lower by 10.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=514 x=40.
+     position: "Learning 3×/week 🔥 1 week" is lower by 9.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=550 x=40.
+     position: "1 / 3 this week" is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=588 x=40.
+     position: "All" is lower by 9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=16.
+     position: "Health" is lower by 9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=64.
+     position: "Fitness" is lower by 9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=137.
+     position: "Productivity" is lower by 9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=265 x=215.
+     position: "Learning" is lower by 9.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=16.
+     position: "Mindfulness" is lower by 9.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=103.
+     position: "Social" is lower by 9.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=212.
+     position: "Other" is lower by 9.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=301 x=283.
+     position: "Search habits..." is lower by 9.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=341 x=16.
+     position: "" is lower by 9.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=387 x=16.
+     position: "Practice Spanish" is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=468 x=40.
+     position: "Mark today incomplete" is lower by 9.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=468 x=307.
+     position: "Call Family" is lower by 9.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=696 x=40.
+     position: "Mark today complete" is lower by 9.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=696 x=307.
+     position: "image" is lower by 9.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=478 x=317.
+     position: "image" is lower by 9.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=706 x=317.
+1 of 1 states fail
+== wrong-background
+FAIL dashboard  coverage 100%  matched 30/30  worst: position 3.4 dp, text size 3%, colour dE 157
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+     background: control "+ New habit" background #16a34a vs #4f46e5 in the original (dE 157)
+       fix: Use backgroundColor: '#4f46e5'.
+1 of 1 states fail
+== link-as-button
+PASS dashboard  coverage 100%  matched 30/30  worst: position 3.4 dp, text size 3%, colour dE 1
+     note: Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here. (4 pairs)
+all 1 states pass

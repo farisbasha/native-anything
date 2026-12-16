@@ -1,0 +1,479 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "✅",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 39.111111111111114,
+        "w": 24.177777777777777,
+        "h": 28.08888888888889
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "button",
+      "name": "Dashboard",
+      "text": "",
+      "rect": {
+        "x": 92.44444444444444,
+        "y": 35.2,
+        "w": 93.15555555555555,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "Dashboard",
+      "text": "Dashboard",
+      "rect": {
+        "x": 104.17777777777778,
+        "y": 43.022222222222226,
+        "w": 68.97777777777777,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n3",
+      "role": "button",
+      "name": "Stats",
+      "text": "",
+      "rect": {
+        "x": 189.51111111111112,
+        "y": 35.2,
+        "w": 57.24444444444445,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n4",
+      "role": "text",
+      "name": "Stats",
+      "text": "Stats",
+      "rect": {
+        "x": 201.24444444444444,
+        "y": 43.022222222222226,
+        "w": 33.422222222222224,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n5",
+      "role": "button",
+      "name": "Rewards",
+      "text": "",
+      "rect": {
+        "x": 251.0222222222222,
+        "y": 35.2,
+        "w": 78.93333333333334,
+        "h": 36.266666666666666
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n6",
+      "role": "text",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 262.75555555555553,
+        "y": 43.022222222222226,
+        "w": 55.111111111111114,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n7",
+      "role": "button",
+      "name": "Switch to dark mode",
+      "text": "",
+      "rect": {
+        "x": 333.8666666666667,
+        "y": 36.266666666666666,
+        "w": 34.13333333333333,
+        "h": 34.13333333333333
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n8",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 342.0444444444444,
+        "y": 44.44444444444444,
+        "w": 18.133333333333333,
+        "h": 18.133333333333333
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 16,
+        "y": 108.44444444444444,
+        "w": 352,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "Earn Consistency Coins from check-ins. Higher streaks unlock better brand coupons.",
+      "text": "Earn Consistency Coins from check-ins. Higher streaks unlock better brand coupons.",
+      "rect": {
+        "x": 16,
+        "y": 140.44444444444446,
+        "w": 352,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "Balance",
+      "text": "Balance",
+      "rect": {
+        "x": 54.044444444444444,
+        "y": 205.86666666666667,
+        "w": 43.37777777777778,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "3,613",
+      "text": "3,613",
+      "rect": {
+        "x": 33.06666666666667,
+        "y": 222.22222222222223,
+        "w": 65.06666666666666,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n13",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 33.06666666666667,
+        "y": 225.42222222222222,
+        "w": 17.77777777777778,
+        "h": 17.77777777777778
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n14",
+      "role": "text",
+      "name": "Demo feature — brands and codes are fictional. Real partner coupons need a backend and brand deals.",
+      "text": "Demo feature — brands and codes are fictional. Real partner coupons need a backend and brand deals.",
+      "rect": {
+        "x": 16,
+        "y": 285.8666666666667,
+        "w": 352,
+        "h": 50.48888888888889
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "Your tier",
+      "text": "Your tier",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 380.8,
+        "w": 53.333333333333336,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "Silver",
+      "text": "Silver",
+      "rect": {
+        "x": 98.13333333333334,
+        "y": 380.8,
+        "w": 50.48888888888889,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "Best streak: 11 days",
+      "text": "Best streak: 11 days",
+      "rect": {
+        "x": 218.66666666666666,
+        "y": 380.8,
+        "w": 128,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "10 more days of streak to reach Gold",
+      "text": "10 more days of streak to reach Gold",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 430.93333333333334,
+        "w": 310.0444444444444,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "Bronze · 0d",
+      "text": "Bronze · 0d",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 462.93333333333334,
+        "w": 60.08888888888889,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "Silver · 7d",
+      "text": "Silver · 7d",
+      "rect": {
+        "x": 113.06666666666666,
+        "y": 462.93333333333334,
+        "w": 51.55555555555556,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "Gold · 21d",
+      "text": "Gold · 21d",
+      "rect": {
+        "x": 180.62222222222223,
+        "y": 462.93333333333334,
+        "w": 53.68888888888889,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "Platinum · 50d",
+      "text": "Platinum · 50d",
+      "rect": {
+        "x": 250.3111111111111,
+        "y": 462.93333333333334,
+        "w": 77.15555555555555,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n23",
+      "role": "text",
+      "name": "Coins earned",
+      "text": "Coins earned",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 545.0666666666667,
+        "w": 310.0444444444444,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n24",
+      "role": "text",
+      "name": "3,613",
+      "text": "3,613",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 569.2444444444444,
+        "w": 310.0444444444444,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n25",
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 575.2888888888889,
+        "w": 19.91111111111111,
+        "h": 19.91111111111111
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "ImageView"
+    },
+    {
+      "id": "n26",
+      "role": "text",
+      "name": "+5 per check-in, plus streak & milestone bonuses",
+      "text": "+5 per check-in, plus streak & milestone bonuses",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 605.1555555555556,
+        "w": 310.0444444444444,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n27",
+      "role": "text",
+      "name": "Coins spent",
+      "text": "Coins spent",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 679.4666666666667,
+        "w": 310.0444444444444,
+        "h": 20.266666666666666
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n28",
+      "role": "text",
+      "name": "0",
+      "text": "0",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 703.6444444444444,
+        "w": 310.0444444444444,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n29",
+      "role": "text",
+      "name": "0 coupons claimed",
+      "text": "0 coupons claimed",
+      "rect": {
+        "x": 36.977777777777774,
+        "y": 739.5555555555555,
+        "w": 310.0444444444444,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ]
+  },
+  "meta": {
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "rewards"
+  }
+}

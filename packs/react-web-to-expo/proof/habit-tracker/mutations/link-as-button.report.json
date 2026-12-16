@@ -1,0 +1,44 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 30,
+        "cand": 30,
+        "matched": 30,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.400825988567182,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 0.66733391754945,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

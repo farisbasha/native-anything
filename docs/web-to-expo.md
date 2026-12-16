@@ -23,7 +23,7 @@ Colours and text frames are read from the screenshots, the same way on both side
 
 ## What is proven
 
-Two samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and numbers:
+Three samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and numbers:
 [packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
 
 - **Sample 1**, [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT, one page, no router), Expo SDK 58.
@@ -53,6 +53,10 @@ any more. Re-judged with the same captures (no new capture): sample 1 5 of 5 pas
 fail on footer `relation` findings and the article page, see its proof). A planted-defect table on the recorded Android trees of all
 three samples (`test/role-families.test.ts`: actionable to static text, actionable to text box, missing control, changed text, extra
 text, shifted block, smaller control) catches every planted defect in every state. The independent test is a third app, below.
+
+### Third sample: habit-tracker (NO-GO)
+
+[thetanishquejain/habit-tracker](https://github.com/thetanishquejain/habit-tracker) (MIT, Vite 7, React 19, react-router 7, Tailwind, recharts, four routes with real navigation links, no backend), pinned, ported with the pack to Expo, **pre-registered before the first Android capture** ([PREREG](../packs/react-web-to-expo/proof/habit-tracker/PREREG.md)), run with the comparator, driver, adapter and tolerances of the role-precision change **unchanged**. Result: **3 of 5 states pass** (dashboard, habit-detail, stats), **2 fail** (new-habit: a text hidden behind the dialog is measured from pixels of the dialog; rewards: two inline `<strong>` spans are one node in React Native, plus a run-merge distance at exactly one line height). No state fails on `role`; the role note is recorded in every state. Android noise needed the text-size tolerance widened to 58 %. Seeded defects: 7 of 7 caught, the eighth (a link exposed as a button) is the documented undetectable case. The pre-registered criterion (all states pass with no comparator change) is not met, so the verdict is **NO-GO: the web to Expo showcase stays out of the launch set**. Numbers, causes, iterations and limits: [proof](../packs/react-web-to-expo/proof/habit-tracker/README.md).
 
 ## The pack
 

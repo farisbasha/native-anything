@@ -25,6 +25,7 @@ examples:
   licence: MIT
   source: https://github.com/jackli01030/shiyi-math-practice
   # second sample: https://github.com/sherksiva/reacttsnotpad (examples/notes-expo)
+  # third sample (pre-registered, comparator unchanged, NO-GO, 3 of 5 states): https://github.com/thetanishquejain/habit-tracker (examples/habit-tracker-expo)
 commands:
   - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --out web-ref
     purpose: Capture the web original at phone size, one screenshot and one element tree per state.

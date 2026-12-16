@@ -1,0 +1,1 @@
+{ "states": [ { "name": "dashboard", "actions": [ { "wait": 1500 } ] } ] }

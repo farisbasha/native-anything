@@ -1,0 +1,73 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 30,
+        "cand": 30,
+        "matched": 30,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.400825988567182,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 0.66733391754945,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [
+        {
+          "kind": "text",
+          "severity": "error",
+          "message": "text differs: original \"+ New habit\", port \"+ Add habit\"",
+          "hint": "Use the original string exactly (copy from the web source or i18n file).",
+          "ref": {
+            "id": "n14",
+            "role": "button",
+            "label": "+ New habit",
+            "rect": {
+              "x": 262.015625,
+              "y": 93,
+              "w": 105.984375,
+              "h": 36
+            }
+          },
+          "cand": {
+            "id": "n11",
+            "role": "button",
+            "label": "+ Add habit",
+            "rect": {
+              "x": 263.46666666666664,
+              "y": 93.5111111111111,
+              "w": 104.53333333333333,
+              "h": 36.266666666666666
+            }
+          }
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

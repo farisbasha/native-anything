@@ -1,0 +1,2624 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 2284
+      },
+      "id": "n0",
+      "depth": 0,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "body"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 2284
+      },
+      "id": "n1",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 61
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "link",
+      "name": "✅",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 16,
+        "w": 24.96875,
+        "h": 28
+      },
+      "id": "n3",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "✅",
+      "rect": {
+        "x": 16,
+        "y": 16,
+        "w": 24.96875,
+        "h": 28
+      },
+      "id": "n4",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 20,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 95.515625,
+        "y": 12,
+        "w": 272.484375,
+        "h": 36
+      },
+      "id": "n5",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "Dashboard",
+      "text": "Dashboard",
+      "rect": {
+        "x": 95.515625,
+        "y": 12,
+        "w": 91.75,
+        "h": 36
+      },
+      "id": "n6",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#4338ca",
+        "bg": "#eef2ff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Stats",
+      "text": "Stats",
+      "rect": {
+        "x": 191.265625,
+        "y": 12,
+        "w": 56.5625,
+        "h": 36
+      },
+      "id": "n7",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Rewards",
+      "text": "Rewards",
+      "rect": {
+        "x": 251.828125,
+        "y": 12,
+        "w": 78.171875,
+        "h": 36
+      },
+      "id": "n8",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "Switch to dark mode",
+      "text": "",
+      "rect": {
+        "x": 334,
+        "y": 13,
+        "w": 34,
+        "h": 34
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 342,
+        "y": 21,
+        "w": 18,
+        "h": 18
+      },
+      "id": "n10",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 61,
+        "w": 384,
+        "h": 2223
+      },
+      "id": "n11",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "heading",
+      "name": "Dashboard",
+      "text": "Dashboard",
+      "rect": {
+        "x": 16,
+        "y": 85,
+        "w": 195.640625,
+        "h": 32
+      },
+      "id": "n12",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "8 habit s · 401 check-ins all time",
+      "rect": {
+        "x": 16,
+        "y": 117,
+        "w": 195.640625,
+        "h": 20
+      },
+      "id": "n13",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "button",
+      "name": "+ New habit",
+      "text": "+ New habit",
+      "rect": {
+        "x": 262.015625,
+        "y": 93,
+        "w": 105.984375,
+        "h": 36
+      },
+      "id": "n14",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 161,
+        "w": 352,
+        "h": 80
+      },
+      "id": "n15",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "heading",
+      "name": "Today",
+      "text": "Today",
+      "rect": {
+        "x": 37,
+        "y": 182,
+        "w": 37.71875,
+        "h": 20
+      },
+      "id": "n16",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h2"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "5 of 8 done",
+      "rect": {
+        "x": 276.9375,
+        "y": 182,
+        "w": 70.0625,
+        "h": 20
+      },
+      "id": "n17",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "button",
+      "name": "All",
+      "text": "All",
+      "rect": {
+        "x": 16,
+        "y": 265,
+        "w": 40.421875,
+        "h": 28
+      },
+      "id": "n18",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4f46e5",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Health",
+      "text": "Health",
+      "rect": {
+        "x": 64.421875,
+        "y": 265,
+        "w": 65,
+        "h": 28
+      },
+      "id": "n19",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Fitness",
+      "text": "Fitness",
+      "rect": {
+        "x": 137.421875,
+        "y": 265,
+        "w": 69.65625,
+        "h": 28
+      },
+      "id": "n20",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Productivity",
+      "text": "Productivity",
+      "rect": {
+        "x": 215.078125,
+        "y": 265,
+        "w": 98.90625,
+        "h": 28
+      },
+      "id": "n21",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Learning",
+      "text": "Learning",
+      "rect": {
+        "x": 16,
+        "y": 301,
+        "w": 78.65625,
+        "h": 28
+      },
+      "id": "n22",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Mindfulness",
+      "text": "Mindfulness",
+      "rect": {
+        "x": 102.65625,
+        "y": 301,
+        "w": 101.5,
+        "h": 28
+      },
+      "id": "n23",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Social",
+      "text": "Social",
+      "rect": {
+        "x": 212.15625,
+        "y": 301,
+        "w": 62.421875,
+        "h": 28
+      },
+      "id": "n24",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Other",
+      "text": "Other",
+      "rect": {
+        "x": 282.578125,
+        "y": 301,
+        "w": 58.546875,
+        "h": 28
+      },
+      "id": "n25",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "textbox",
+      "name": "Search habits…",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 341,
+        "w": 320,
+        "h": 38
+      },
+      "id": "n26",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 387,
+        "w": 160,
+        "h": 36
+      },
+      "id": "n27",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "select"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 447,
+        "w": 352,
+        "h": 212
+      },
+      "id": "n28",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Practice Spanish",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 468,
+        "w": 120.765625,
+        "h": 24
+      },
+      "id": "n29",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Practice Spanish",
+      "text": "Practice Spanish",
+      "rect": {
+        "x": 40,
+        "y": 468,
+        "w": 120.765625,
+        "h": 24
+      },
+      "id": "n30",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today incomplete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 468,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n31",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 478,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n32",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "15 minutes of Spanish practice on Duolingo",
+      "rect": {
+        "x": 40,
+        "y": 514,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n33",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Learning",
+      "rect": {
+        "x": 40,
+        "y": 550,
+        "w": 66.84375,
+        "h": 20
+      },
+      "id": "n34",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#a16207",
+        "bg": "#fef9c3",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "3×/week",
+      "rect": {
+        "x": 114.84375,
+        "y": 550,
+        "w": 65.921875,
+        "h": 20
+      },
+      "id": "n35",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 188.765625,
+        "y": 550,
+        "w": 75.8125,
+        "h": 20
+      },
+      "id": "n36",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 1 week",
+      "rect": {
+        "x": 198.765625,
+        "y": 552,
+        "w": 55.8125,
+        "h": 16
+      },
+      "id": "n37",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1 / 3 this week",
+      "rect": {
+        "x": 40,
+        "y": 588,
+        "w": 99.890625,
+        "h": 16
+      },
+      "id": "n38",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 675,
+        "w": 352,
+        "h": 212
+      },
+      "id": "n39",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Call Family",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 696,
+        "w": 78.625,
+        "h": 24
+      },
+      "id": "n40",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Call Family",
+      "text": "Call Family",
+      "rect": {
+        "x": 40,
+        "y": 696,
+        "w": 78.625,
+        "h": 24
+      },
+      "id": "n41",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today complete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 696,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n42",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 706,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n43",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Check in with family members",
+      "rect": {
+        "x": 40,
+        "y": 742,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n44",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Social",
+      "rect": {
+        "x": 40,
+        "y": 778,
+        "w": 52.9375,
+        "h": 20
+      },
+      "id": "n45",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4338ca",
+        "bg": "#e0e7ff",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2×/week",
+      "rect": {
+        "x": 100.9375,
+        "y": 778,
+        "w": 65.921875,
+        "h": 20
+      },
+      "id": "n46",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 174.859375,
+        "y": 778,
+        "w": 82,
+        "h": 20
+      },
+      "id": "n47",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 5 week s",
+      "rect": {
+        "x": 184.859375,
+        "y": 780,
+        "w": 62,
+        "h": 16
+      },
+      "id": "n48",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "0 / 2 this week",
+      "rect": {
+        "x": 40,
+        "y": 816,
+        "w": 91.890625,
+        "h": 16
+      },
+      "id": "n49",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 903,
+        "w": 352,
+        "h": 176
+      },
+      "id": "n50",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Gratitude Journal",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 924,
+        "w": 124.765625,
+        "h": 24
+      },
+      "id": "n51",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Gratitude Journal",
+      "text": "Gratitude Journal",
+      "rect": {
+        "x": 40,
+        "y": 924,
+        "w": 124.765625,
+        "h": 24
+      },
+      "id": "n52",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today complete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 924,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n53",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 934,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n54",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Write down 3 things I'm grateful for",
+      "rect": {
+        "x": 40,
+        "y": 970,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n55",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Mindfulness",
+      "rect": {
+        "x": 40,
+        "y": 1006,
+        "w": 86.421875,
+        "h": 20
+      },
+      "id": "n56",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#be185d",
+        "bg": "#fce7f3",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 134.421875,
+        "y": 1006,
+        "w": 73,
+        "h": 20
+      },
+      "id": "n57",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 5 day s",
+      "rect": {
+        "x": 144.421875,
+        "y": 1008,
+        "w": 53,
+        "h": 16
+      },
+      "id": "n58",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1095,
+        "w": 352,
+        "h": 212
+      },
+      "id": "n59",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Deep Work",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 1116,
+        "w": 77.6875,
+        "h": 24
+      },
+      "id": "n60",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Deep Work",
+      "text": "Deep Work",
+      "rect": {
+        "x": 40,
+        "y": 1116,
+        "w": 77.6875,
+        "h": 24
+      },
+      "id": "n61",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today complete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 1116,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n62",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 1126,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n63",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2 hours of focused work without distractions",
+      "rect": {
+        "x": 40,
+        "y": 1162,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n64",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Productivity",
+      "rect": {
+        "x": 40,
+        "y": 1198,
+        "w": 84.203125,
+        "h": 20
+      },
+      "id": "n65",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#7e22ce",
+        "bg": "#f3e8ff",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "5×/week",
+      "rect": {
+        "x": 132.203125,
+        "y": 1198,
+        "w": 65.921875,
+        "h": 20
+      },
+      "id": "n66",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 206.125,
+        "y": 1198,
+        "w": 70.421875,
+        "h": 20
+      },
+      "id": "n67",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· 0 week s",
+      "rect": {
+        "x": 216.125,
+        "y": 1200,
+        "w": 50.421875,
+        "h": 16
+      },
+      "id": "n68",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "0 / 5 this week",
+      "rect": {
+        "x": 40,
+        "y": 1236,
+        "w": 115.890625,
+        "h": 16
+      },
+      "id": "n69",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1323,
+        "w": 352,
+        "h": 176
+      },
+      "id": "n70",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Read",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 1344,
+        "w": 36.375,
+        "h": 24
+      },
+      "id": "n71",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Read",
+      "text": "Read",
+      "rect": {
+        "x": 40,
+        "y": 1344,
+        "w": 36.375,
+        "h": 24
+      },
+      "id": "n72",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today incomplete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 1344,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n73",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 1354,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n74",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Read for at least 20 minutes",
+      "rect": {
+        "x": 40,
+        "y": 1390,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n75",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Learning",
+      "rect": {
+        "x": 40,
+        "y": 1426,
+        "w": 66.84375,
+        "h": 20
+      },
+      "id": "n76",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#a16207",
+        "bg": "#fef9c3",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 114.84375,
+        "y": 1426,
+        "w": 73,
+        "h": 20
+      },
+      "id": "n77",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 4 day s",
+      "rect": {
+        "x": 124.84375,
+        "y": 1428,
+        "w": 53,
+        "h": 16
+      },
+      "id": "n78",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1515,
+        "w": 352,
+        "h": 212
+      },
+      "id": "n79",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Exercise",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 1536,
+        "w": 60.515625,
+        "h": 24
+      },
+      "id": "n80",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Exercise",
+      "text": "Exercise",
+      "rect": {
+        "x": 40,
+        "y": 1536,
+        "w": 60.515625,
+        "h": 24
+      },
+      "id": "n81",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today incomplete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 1536,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n82",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 1546,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n83",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "30 minutes of cardio or strength training",
+      "rect": {
+        "x": 40,
+        "y": 1582,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n84",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Fitness",
+      "rect": {
+        "x": 40,
+        "y": 1618,
+        "w": 59.125,
+        "h": 20
+      },
+      "id": "n85",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1d4ed8",
+        "bg": "#dbeafe",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "4×/week",
+      "rect": {
+        "x": 107.125,
+        "y": 1618,
+        "w": 65.921875,
+        "h": 20
+      },
+      "id": "n86",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 181.046875,
+        "y": 1618,
+        "w": 82,
+        "h": 20
+      },
+      "id": "n87",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 3 week s",
+      "rect": {
+        "x": 191.046875,
+        "y": 1620,
+        "w": 62,
+        "h": 16
+      },
+      "id": "n88",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#4b5563",
+        "bg": "#f3f4f6",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1 / 4 this week",
+      "rect": {
+        "x": 40,
+        "y": 1656,
+        "w": 107.890625,
+        "h": 16
+      },
+      "id": "n89",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1743,
+        "w": 352,
+        "h": 176
+      },
+      "id": "n90",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Morning Meditation",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 1764,
+        "w": 141.1875,
+        "h": 24
+      },
+      "id": "n91",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Morning Meditation",
+      "text": "Morning Meditation",
+      "rect": {
+        "x": 40,
+        "y": 1764,
+        "w": 141.1875,
+        "h": 24
+      },
+      "id": "n92",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today incomplete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 1764,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n93",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 1774,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n94",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "10 minutes of mindfulness meditation",
+      "rect": {
+        "x": 40,
+        "y": 1810,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n95",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Mindfulness",
+      "rect": {
+        "x": 40,
+        "y": 1846,
+        "w": 86.421875,
+        "h": 20
+      },
+      "id": "n96",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#be185d",
+        "bg": "#fce7f3",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 134.421875,
+        "y": 1846,
+        "w": 79.8125,
+        "h": 20
+      },
+      "id": "n97",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#b45309",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 11 day s",
+      "rect": {
+        "x": 144.421875,
+        "y": 1848,
+        "w": 59.8125,
+        "h": 16
+      },
+      "id": "n98",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#b45309",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 1935,
+        "w": 352,
+        "h": 176
+      },
+      "id": "n99",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 12,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "button",
+      "name": "Drink Water",
+      "text": "",
+      "rect": {
+        "x": 40,
+        "y": 1956,
+        "w": 83.828125,
+        "h": 24
+      },
+      "id": "n100",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "heading",
+      "name": "Drink Water",
+      "text": "Drink Water",
+      "rect": {
+        "x": 40,
+        "y": 1956,
+        "w": 83.828125,
+        "h": 24
+      },
+      "id": "n101",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3"
+    },
+    {
+      "role": "button",
+      "name": "Mark today incomplete",
+      "text": "",
+      "rect": {
+        "x": 307,
+        "y": 1956,
+        "w": 40,
+        "h": 40
+      },
+      "id": "n102",
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "image",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 317,
+        "y": 1966,
+        "w": 20,
+        "h": 20
+      },
+      "id": "n103",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#10b981",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "svg"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Drink 8 glasses of water throughout the day",
+      "rect": {
+        "x": 40,
+        "y": 2002,
+        "w": 307,
+        "h": 20
+      },
+      "id": "n104",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Health",
+      "rect": {
+        "x": 40,
+        "y": 2038,
+        "w": 55.140625,
+        "h": 20
+      },
+      "id": "n105",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#15803d",
+        "bg": "#dcfce7",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 103.140625,
+        "y": 2038,
+        "w": 79.8125,
+        "h": 20
+      },
+      "id": "n106",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#b45309",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 9999,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🔥 10 day s",
+      "rect": {
+        "x": 113.140625,
+        "y": 2040,
+        "w": 59.8125,
+        "h": 16
+      },
+      "id": "n107",
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#b45309",
+        "bg": "#fef3c7",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span"
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 2135,
+        "w": 352,
+        "h": 125
+      },
+      "id": "n108",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#111827",
+        "bg": "#f9fafb",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "heading",
+      "name": "Data",
+      "text": "Data",
+      "rect": {
+        "x": 16,
+        "y": 2160,
+        "w": 352,
+        "h": 20
+      },
+      "id": "n109",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#f9fafb",
+        "fontSize": 14,
+        "fontWeight": 600,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h2"
+    },
+    {
+      "role": "button",
+      "name": "Export JSON",
+      "text": "Export JSON",
+      "rect": {
+        "x": 16,
+        "y": 2188,
+        "w": 104.03125,
+        "h": 32
+      },
+      "id": "n110",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#f3f4f6",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Reset to demo data",
+      "text": "Reset to demo data",
+      "rect": {
+        "x": 128.03125,
+        "y": 2188,
+        "w": 145.734375,
+        "h": 32
+      },
+      "id": "n111",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#1f2937",
+        "bg": "#f3f4f6",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Clear all data",
+      "text": "Clear all data",
+      "rect": {
+        "x": 16,
+        "y": 2228,
+        "w": 106,
+        "h": 32
+      },
+      "id": "n112",
+      "depth": 7,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#dc2626",
+        "fontSize": 14,
+        "fontWeight": 500,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    }
+  ],
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 2284
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}
