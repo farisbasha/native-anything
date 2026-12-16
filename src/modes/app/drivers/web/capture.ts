@@ -316,7 +316,7 @@ export class WebSession {
       contentTop: 0,
       contentBottom: raw.viewport.h,
       items: raw.items,
-      capabilities: { textBox: 'lines' },
+      capabilities: { textBox: 'lines', state: true },
       meta: { doc: raw.doc, profile: this.opts.profile },
     };
   }

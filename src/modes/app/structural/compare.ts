@@ -35,6 +35,30 @@ export const DEFAULT_TOLERANCES: Tolerances = {
   typeScale: 0.12,
 };
 
+/**
+ * Two web trees captured by the same browser at the same viewport: the same engine lays out the same text, so there is no
+ * platform difference to allow for. The original compared with itself, and each verified port with its original, differ by 0
+ * in every one of these measures (Vue to React: 22 states, Angular to React: 20, at two viewports), so the floor is the smallest difference a person can see: one CSS pixel of
+ * position, 2 % of size, a colour distance just above the just-noticeable 2.3. `deriveTolerances` still only widens it with
+ * the measured noise of the original. Never used when either side is not the web driver (a native tree needs `DEFAULT_TOLERANCES`).
+ */
+export const SAME_BROWSER_TOLERANCES: Tolerances = {
+  position: 1,
+  textSize: 0.02,
+  boxSize: 0.02,
+  sizeSlack: 1,
+  color: 3,
+  typeScale: 0.02,
+};
+
+/** Both trees come from the web driver (one browser on both sides). */
+export const sameBrowser = (a: ElementTree, b: ElementTree): boolean =>
+  a.source === 'web' && b.source === 'web';
+
+/** The tolerance floor for a pair of trees: the platform floor, or the same-browser floor when both are web trees. */
+export const toleranceFloor = (a: ElementTree, b: ElementTree): Tolerances =>
+  sameBrowser(a, b) ? SAME_BROWSER_TOLERANCES : DEFAULT_TOLERANCES;
+
 export type FindingKind =
   | 'missing'
   | 'extra'
@@ -48,6 +72,8 @@ export type FindingKind =
   | 'span'
   | 'color'
   | 'background'
+  | 'state'
+  | 'style'
   | 'count';
 
 export interface Finding {
@@ -590,8 +616,116 @@ function labelFindings(ref: ElementTree, cand: ElementTree, ignoreText: string[]
     }));
 }
 
+const STATE_KEYS = ['checked', 'selected', 'current', 'expanded', 'pressed', 'disabled'] as const;
+const SIDES = [
+  ['t', 'top'],
+  ['r', 'right'],
+  ['b', 'bottom'],
+  ['l', 'left'],
+] as const;
+
+/**
+ * What two web trees from the same browser can say beyond geometry and the text key (compare.ts `sameBrowser`): the visible
+ * text of a control whose accessible name differs from it, the colour of a control's text, borders, underline, opacity and
+ * the state a page declares (checked, selected, aria-current, expanded, pressed, disabled). Each is something a person sees
+ * or a screen reader announces. `detail` = both trees come from the driver that reports them; without it only the text
+ * and colour of controls are checked, from the fields every web capture has.
+ */
+function sameBrowserFindings(
+  r: Norm,
+  c: Norm,
+  how: 'exact' | 'fuzzy',
+  tol: Tolerances,
+  detail: boolean,
+  skipColors: boolean,
+): Finding[] {
+  const out: Finding[] = [];
+  const both = { ref: refOf(r), cand: refOf(c) };
+  const rs = r.item.style;
+  const cs = c.item.style;
+  if (r.kind === 'control' && c.kind === 'control') {
+    const rt = compact(normText((detail ? r.item.shown : undefined) ?? r.item.text));
+    const ct = compact(normText((detail ? c.item.shown : undefined) ?? c.item.text));
+    if (how === 'exact' && rt && ct && rt !== ct)
+      out.push({
+        kind: 'text',
+        severity: 'error',
+        message: `${r.item.role} ${q(r.label)} reads ${q(normText((detail ? c.item.shown : undefined) ?? c.item.text))} in the port, ${q(normText((detail ? r.item.shown : undefined) ?? r.item.text))} in the original (its accessible name is the same)`,
+        hint: 'The visible text of the control differs from the original even though its aria-label or name is equal: use the original string.',
+        ...both,
+      });
+    if (!skipColors && rt && ct && rs?.fg && cs?.fg) {
+      const d = deltaE(rs.fg, cs.fg);
+      if (d > tol.color)
+        out.push({
+          kind: 'color',
+          severity: 'error',
+          message: `${r.item.role} ${q(r.label)} text colour ${cs.fg} vs ${rs.fg} in the original (dE ${Math.round(d)})`,
+          hint: `Use color: ${rs.fg} on the control (a link or tab that is active or hovered in the original may take its colour from a class).`,
+          ...both,
+          value: d,
+          tolerance: tol.color,
+        });
+    }
+  }
+  if (!detail) return out;
+  for (const key of STATE_KEYS) {
+    const a = r.item.states?.[key];
+    const b = c.item.states?.[key];
+    if (a !== b)
+      out.push({
+        kind: 'state',
+        severity: 'error',
+        message: `${q(r.label)} is ${key}${a === undefined ? ' (not set)' : `: ${String(a)}`} in the original and ${b === undefined ? 'not set' : String(b)} in the port`,
+        hint:
+          key === 'current'
+            ? 'The original marks the current page with aria-current; set it on the same element (a router link class alone is not announced).'
+            : `Set ${key === 'disabled' ? 'disabled/aria-disabled' : `aria-${key}`} as the original does.`,
+        ...both,
+      });
+  }
+  if (rs && cs) {
+    if ((rs.decoration ?? '') !== (cs.decoration ?? ''))
+      out.push({
+        kind: 'style',
+        severity: 'error',
+        message: `${q(r.label)} text decoration is ${cs.decoration ?? 'none'} in the port, ${rs.decoration ?? 'none'} in the original`,
+        hint: 'Check the underline / line-through rule (an active or hover class that was not carried over).',
+        ...both,
+      });
+    if (Math.abs((rs.opacity ?? 1) - (cs.opacity ?? 1)) > 0.02)
+      out.push({
+        kind: 'style',
+        severity: 'error',
+        message: `${q(r.label)} opacity is ${cs.opacity ?? 1} in the port, ${rs.opacity ?? 1} in the original`,
+        hint: 'Check the opacity rule of the element.',
+        ...both,
+      });
+    for (const [k, name] of SIDES) {
+      const a = rs.borders?.[k];
+      const b = cs.borders?.[k];
+      if (a === b) continue;
+      const [aw, ac] = a ? [Number.parseFloat(a), a.slice(a.indexOf('#'))] : [0, ''];
+      const [bw, bc] = b ? [Number.parseFloat(b), b.slice(b.indexOf('#'))] : [0, ''];
+      const sameLine = !!a && !!b && Math.abs(aw - bw) <= 0.5 && (skipColors || deltaE(ac, bc) <= tol.color);
+      if (!sameLine)
+        out.push({
+          kind: 'style',
+          severity: 'error',
+          message: `${q(r.label)} ${name} border is ${b ?? 'none'} in the port, ${a ?? 'none'} in the original`,
+          hint: `Give the element the same ${name} border (an active-tab underline is usually a border or a box-shadow written on a class the port dropped).`,
+          ...both,
+        });
+    }
+  }
+  return out;
+}
+
 export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareOptions = {}): CompareResult {
-  const tol: Tolerances = { ...DEFAULT_TOLERANCES, ...opts.tolerances };
+  const same = sameBrowser(ref, cand);
+  // Both sides carry what the newer web driver reports (shown text, states, borders...): compare those too.
+  const detail = same && !!ref.capabilities?.state && !!cand.capabilities?.state;
+  const tol: Tolerances = { ...toleranceFloor(ref, cand), ...opts.tolerances };
   // Compare what both sides show: the shorter of the two visible content heights.
   const limitY = Math.min(ref.contentBottom - ref.contentTop, cand.contentBottom - cand.contentTop);
   const foldSpans = spansCapable(ref) && spansCapable(cand);
@@ -774,6 +908,8 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
         }
       }
     }
+
+    if (same) findings.push(...sameBrowserFindings(r, c, p.how, tol, detail, !!opts.skipColors));
 
     if (!opts.skipColors) {
       const rs = r.item.style;

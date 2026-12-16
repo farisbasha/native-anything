@@ -5,7 +5,7 @@ import { VERSION } from '../../cli-help.js';
 import { c, info } from '../../core/util/log.js';
 import { PROFILES } from './drivers/web/capture.js';
 import { captureFlow, loadFlow } from './drivers/web/flow.js';
-import { type CompareResult, compareTrees, DEFAULT_TOLERANCES } from './structural/compare.js';
+import { type CompareResult, compareTrees, toleranceFloor } from './structural/compare.js';
 import { deriveTolerances, measureNoise } from './structural/noise.js';
 import { inkRects, sampleStyles, type TextBoxMode, textBoxMode } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
@@ -221,7 +221,10 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
       noise.push(measureNoise(p.a, p.b, { ignoreText: flags.ignore, textBox: p.mode }));
     }
   }
-  const tolerances = noise.length ? deriveTolerances(noise) : DEFAULT_TOLERANCES;
+  // The floor depends on the pair: two web trees from one browser have no platform difference to allow for (compare.ts).
+  const first = loadPair(refDir, candDir, names[0], override);
+  const floor = toleranceFloor(first.a, first.b);
+  const tolerances = noise.length ? deriveTolerances(noise, floor) : floor;
   const results: Record<string, CompareResult> = {};
   const modes: Record<string, TextBoxMode> = {};
   for (const n of names) {

@@ -113,8 +113,21 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     return null;
   };
   const rectOf = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height });
+  // Painted borders by side ("2px #5cb85c"): the underline of the active tab is a border, not a colour of its text.
+  const bordersOf = (cs) => {
+    const o = {};
+    let any = false;
+    for (const [k, side] of [['t', 'Top'], ['r', 'Right'], ['b', 'Bottom'], ['l', 'Left']]) {
+      const w = parseFloat(cs['border' + side + 'Width']);
+      const st = cs['border' + side + 'Style'];
+      const c = hex(cs['border' + side + 'Color']);
+      if (w > 0 && st !== 'none' && st !== 'hidden' && c && c.a > 0.05) { o[k] = Math.round(w * 100) / 100 + 'px ' + toHex(c); any = true; }
+    }
+    return any ? o : undefined;
+  };
   const styleOf = (el, cs) => {
     const fg = hex(cs.color);
+    const op = parseFloat(cs.opacity);
     return {
       fg: fg ? toHex(fg) : undefined,
       bg: effectiveBg(el),
@@ -122,7 +135,42 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       fontWeight: parseInt(cs.fontWeight, 10) || 400,
       radius: parseFloat(cs.borderTopLeftRadius) || 0,
       source: 'css',
+      borders: bordersOf(cs),
+      decoration: cs.textDecorationLine && cs.textDecorationLine !== 'none' ? cs.textDecorationLine : undefined,
+      opacity: op < 1 ? Math.round(op * 100) / 100 : undefined,
     };
+  };
+  // State the page declares: what a person sees (checked, selected, current page, open) and what assistive technology announces.
+  const statesOf = (el, tag) => {
+    const o = {};
+    const flag = (name) => { const v = el.getAttribute(name); return v === null ? undefined : v === 'true'; };
+    const isBox = tag === 'INPUT' && /^(checkbox|radio)$/i.test(el.getAttribute('type') || '');
+    if (isBox ? el.checked : el.getAttribute('aria-checked') === 'true') o.checked = true;
+    if (el.getAttribute('aria-selected') === 'true' || (tag === 'OPTION' && el.selected)) o.selected = true;
+    const cur = el.getAttribute('aria-current');
+    if (cur && cur !== 'false') o.current = cur;
+    const ex = flag('aria-expanded'); if (ex !== undefined) o.expanded = ex;
+    const pr = flag('aria-pressed'); if (pr !== undefined) o.pressed = pr;
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') o.disabled = true;
+    return Object.keys(o).length ? o : undefined;
+  };
+  // What a person reads on a control or heading: the text of the subtree (not its aria-label), without screen-reader-only parts.
+  const shownText = (root) => {
+    const parts = [];
+    const rec = (e) => {
+      if (e.nodeType === 3) { parts.push(e.textContent); return; }
+      if (e.nodeType !== 1) return;
+      if (e.getAttribute('aria-hidden') === 'true') return;
+      const c = getComputedStyle(e);
+      if (c.display === 'none' || c.visibility === 'hidden') return;
+      if (e !== root && hiddenKind(c, e.getBoundingClientRect()) === 'clip') return;
+      const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
+      if (block) parts.push(' ');
+      for (const k of e.childNodes) rec(k);
+      if (block) parts.push(' ');
+    };
+    rec(root);
+    return collapse(parts.join(''));
   };
   // Inline formatting: a text whose inline children (<strong>, <em>, <a>, <span>) carry text is one run of
   // styled spans. The parent item gets spans; the inline children items get spanOf (the comparator drops
@@ -230,6 +278,12 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         entry.interactive = interactive;
         if (el.disabled) entry.disabled = true;
         entry.style = styleOf(el, cs);
+        const st = statesOf(el, tag);
+        if (st) entry.states = st;
+        if (role && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && (interactive || NAMED_BY_TEXT[role])) {
+          const shown = shownText(el);
+          if (shown) entry.shown = shown;
+        }
         entry.kind = tag.toLowerCase();
         if (foldedBy.has(el)) entry.spanOf = foldedBy.get(el);
         if ((entry.role === 'text' || entry.role === 'heading') && entry.text && tag !== 'INPUT' && tag !== 'TEXTAREA') {
