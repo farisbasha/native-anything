@@ -1,0 +1,35 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "django-to-express",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-16T13:44:23.636Z",
+  "result": "pass",
+  "run": {
+    "id": "49806353356",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49806353356",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "70f86aa2581e6c608d28a7b35637b6b4cefd3f16"
+  },
+  "port": {
+    "sha": "70f86aa2581e6c608d28a7b35637b6b4cefd3f16",
+    "tree": "4ad192b21a2b905420751a50f228cef496e5b5c9"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "ef65c60d38b632c455c256509df914c5f5a86466b5588a8ab1fbe729361eadbe",
+    "verdict": "pass",
+    "generated": "2026-12-16T13:43:56.651Z"
+  },
+  "stack": [],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:ef65c60d38b632c455c256509df914c5f5a86466b5588a8ab1fbe729361eadbe"
+  },
+  "waivers": 0
+}
