@@ -1,0 +1,46 @@
+{
+  "screen": "search",
+  "route": "/search",
+  "iteration": 1,
+  "at": "2026-12-16T13:12:16.571Z",
+  "status": "pass",
+  "reasons": [],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.97,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.81,
+    "inkMatch": 99.75,
+    "diffPx": 393,
+    "contentPx": 209812,
+    "inkPx": 156328,
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0
+  },
+  "frames": {
+    "rnElements": 19,
+    "nativeElements": 28,
+    "matched": 19,
+    "missing": 0,
+    "withinPt": 19,
+    "textBox": 0,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "build": 1618,
+    "reference": 175,
+    "capture": 10085,
+    "pixel": 610,
+    "frames": 51707
+  },
+  "referenceDay": "2026-12-16",
+  "note": "Search tab, empty query, two recent searches"
+}

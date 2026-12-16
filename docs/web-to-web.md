@@ -78,7 +78,7 @@ for the same words, see [what the check sees](../packs/vue-to-react/mappings/wha
 The [web-proof workflow](../.github/workflows/web-proof.yml) runs the proof of a pair on a hosted Ubuntu runner with the Chrome on
 the image, in four jobs: it builds the port in a job with no token, loads the built port in Chrome in a second job with no token,
 then judges screenshots and element trees (data) in the judge job from the judge commit, which also builds the original from its
-pinned commit. It prints a table to the job summary, uploads the captures and writes **one parity report v0** (the structural and
+pinned commit. It prints a table to the job summary, uploads the captures and writes **one proof report v0** (the structural and
 the pixel result folded together). A pair is a folder with a `web-proof.json`, so a new pair needs that and its two build scripts
 and nothing else:
 

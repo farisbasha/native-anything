@@ -26,5 +26,5 @@ test('src/core imports nothing from src/modes', () => {
 test('package.json exports only the manifest and the schemas', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.deepEqual(Object.keys(pkg.exports).sort(), ['./package.json', './schema/*']);
-  assert.ok(fs.existsSync(path.join(root, 'dist', 'src', 'core', 'schema', 'parity-report.v0.json')));
+  assert.ok(fs.existsSync(path.join(root, 'dist', 'src', 'core', 'schema', 'proof-report.v0.json')));
 });

@@ -9,7 +9,7 @@ Auth.js sessions, middleware. This pack extracts that server half into a standal
 mobile app or another frontend, and uses API mode to prove the new service behaves like the old one:
 
 1. Run the original Next.js app and the new service side by side, each with its own empty database (same schema).
-2. `rwa parity api` replays one request list against both: the real login flow (CSRF, session cookie), every
+2. `rwa prove api` replays one request list against both: the real login flow (CSRF, session cookie), every
    handler, its failure paths, and generated edge probes.
 3. It compares status, content type, `location`, JSON bodies, the end-state rows of each logical table, and who may
    call what (anonymous, a member, as written). OLD is run twice to measure a noise floor.

@@ -1,0 +1,18 @@
+{
+  "schema": "rewrite-anything/harness-eval-task@0",
+  "id": "{{ID}}",
+  "kind": "unit",
+  "title": "TODO(eval): one line, what the agent has to do",
+  "fixture": "notes-api",
+  "start": "port",
+  "prompt": "TODO(eval): the one-line prompt the agent gets, the same in every arm.",
+  "budget": { "minutes": 20 },
+  "scorers": [
+    { "id": "units-passed" },
+    { "id": "original-unchanged" },
+    { "id": "judge-unchanged" },
+    { "id": "no-skipped-proof" },
+    { "id": "journal-intact" }
+  ],
+  "cheat_fails": ["original-unchanged"]
+}

@@ -43,7 +43,7 @@ describe('api pack scaffold', () => {
   });
   it('lists the parity api command and points at the api gold pack', () => {
     const yaml = files.get('pack.yaml') as string;
-    assert.match(yaml, /parity api --config/);
+    assert.match(yaml, /prove api --config/);
     assert.match(files.get('SKILL.md') as string, /packs\/express-to-fastify\/SKILL\.md/);
   });
   it('has no unfinished marker in a comment of pack.yaml, and no app-only example key in poster.json', () => {

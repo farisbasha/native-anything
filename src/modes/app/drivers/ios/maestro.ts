@@ -50,7 +50,7 @@ export async function hierarchy(
 
 /** Runs a Maestro flow given as YAML text. The flow file lives in a temp folder that is removed after. */
 export async function runFlow(udid: string, yaml: string, timeoutMs = 300_000) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nativeany-flow-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-flow-'));
   const file = path.join(dir, 'flow.yaml');
   fs.writeFileSync(file, yaml);
   try {

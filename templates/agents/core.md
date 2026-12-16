@@ -1,43 +1,16 @@
-## Rewriting with rewrite-anything
+## Migrating with rewrite-anything
 
-This project uses [rewrite-anything](https://github.com/farisbasha/rewrite-anything) (`rwa`) to prove that a rewrite
-or port behaves like the original. **A script decides PASS or FAIL, never you.**
+You are porting software. A script decides when each step is done. Work like this:
 
-Two equivalent ways to call it: the MCP server `rewrite-anything` (tools `detect`, `plan`, `init_auto`, `assess`,
-`inventory`, `parity_app`, `parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`) or the CLI
-(`npx rewrite-anything <command>`). Prefer the MCP tools when they are connected: their output is compact and sorted for you.
+- K1 Run `rwa next`. Do what it says, then run it again. It names the step, the rules, the file to produce and the check.
+- K2 The original is the reference. Read it and run it. Never edit it. (G13)
+- K3 A unit is done only when `rwa prove <unit>` reports PASS. Your own reading of the code or screen is not a result. (G16)
+- K4 Never change thresholds, masks, tolerances, the corpus or waivers to get a PASS. If a difference is real and acceptable, run `rwa waiver propose`. A person decides. (G14)
+- K5 One unit at a time. Change only files in the unit's paths or the shared paths in the plan. (G11)
+- K6 Reproduce the original's behaviour, including its bugs. List improvements under `intended_differences` in the plan; do not make them silently. (G7)
+- K7 Same data on both sides. Never compare a seeded side with an empty one. (G9)
+- K8 When you state a fact about the original, quote the file. When you use an API of the target framework, check it in the installed package or its docs, not from memory. (G1, G12)
+- K9 If a unit cannot pass after honest attempts, run `rwa block <unit> --reason "..."` and go on. A blocked unit with a clear reason is a good result. A hidden difference is not. (G17)
+- K10 Tell the user what the proof does not cover. (G22)
 
-### Setup (zero manual steps)
-
-1. `detect` the repository (CLI: `rwa detect`): every app and service, its language, framework, commands, ports,
-   database and the evidence. Tell the user what you found and **confirm the stack and the target** before writing anything.
-2. `plan` (with `to` once chosen): the packs for the pair, the proof mode (app, api, web) and the exact next commands.
-3. `init_auto` (CLI: `rwa init --auto <dir> --to <target>`): writes `rewrite-anything.config.json` and lists what is
-   left to fill (the port's start command, natural keys of tables...). Fill those; never invent values you could not check.
-   Its `reset` command erases the database the original points at: confirm it is a disposable copy before a parity run.
-
-### The loop (one screen or one endpoint at a time)
-
-1. `assess` the project, then `pack_list` / `pack_show <id>` for the pair you are doing (method, mappings, checklists).
-2. `inventory` (React Native / Expo apps) gives the route list and a port order. Start with the easiest screen.
-3. Port ONE screen (app mode) or one group of endpoints (API mode).
-4. Run `parity_app <screen>` or `parity_api` (CLI: `rwa parity <screen>` / `rwa parity api`).
-5. `report_summary`: fix the FIRST finding (they are sorted by severity, each has a fix hint), then go to 4.
-6. Stop only when the result is PASS. Then `waivers_audit`, then the next screen.
-
-### Rules that keep the proof honest
-
-- The original app and the OLD backend are the reference. Read them; never edit them.
-- Never change thresholds, masks, flats, waivers or tolerances to make something pass. A mask is allowed only for
-  content that differs by nature (clock, live date) and must be listed in the config with a reason.
-- Never mark a screen done on your own judgement. `pass` from `parity_app` / `parity_api` is the only definition of done.
-- Same data on both sides (seed hook for the app, the same corpus for the API). Never compare a seeded screen with an empty one.
-- If something cannot reach PASS, leave it as is, write down why, and tell the user. Do not hide the difference.
-- Keep `MAPPING.md` next to the new code: every original file to its new file, every layout rule used.
-
-### What is supported today (do not promise more)
-
-- App mode: React Native / Expo to SwiftUI on the iOS simulator (macOS, Xcode, Maestro). Android (Jetpack Compose) is alpha, measured on one device.
-- Web to Expo: structural check, experimental (`rwa web capture` / `rwa web compare`).
-- API mode (alpha): replays one request corpus on OLD and NEW backends and diffs responses, database state, side effects and access rules.
-- Run `rwa doctor` first (app mode) and fix every FAIL line. Docs: https://github.com/farisbasha/rewrite-anything
+Bracketed ids are the gates `rwa` checks. `rwa rules show <id>` explains any rule id.

@@ -1,32 +1,27 @@
 ---
 name: rewrite-anything-nextjs-api-to-hono
-description: Extract the backend of a Next.js app (route handlers in app/api, pages/api, server actions, middleware, Auth.js sessions) into a standalone Hono service in TypeScript and prove it behaves the same with `rwa parity api` (responses, database state, access matrix). Use when asked to move a Next.js app's API to Hono, split the backend from a Next.js app, or serve a mobile client from a Next.js backend.
+description: Extract the backend of a Next.js app (route handlers in app/api, pages/api, server actions, middleware, Auth.js sessions) into a standalone Hono service in TypeScript and prove it behaves the same with `rwa prove api` (responses, database state, access matrix). Use when asked to move a Next.js app's API to Hono, split the backend from a Next.js app, or serve a mobile client from a Next.js backend.
 ---
 
 # rewrite-anything pack: Next.js API to Hono
 
 You move the server half of a Next.js app into a Hono service. The original keeps running as the reference.
-`rwa parity api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
 in the database and who may call what. An endpoint is done when the report shows no finding for it.
 
 Status: experimental. Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
 React elements, streaming responses, edge runtime handlers, file uploads, ISR cache behaviour. Say so in your report.
 
 Requirements: Node 20+, Docker, a database the original can use (the sample uses PostgreSQL), a Linux machine.
-Never run the parity loop against production: it sends writes.
+Run the proof loop against a throw-away database, not production: it sends writes.
 
-## Guardrails
+## How to work
 
-- **Do not change the Next.js app.** It is the reference. Read it; run it unchanged.
-- **Keep the database schema.** Reuse the original ORM schema (Prisma, Drizzle) and the same tables. A migration
-  of the data model is a second project; do it after parity.
-- **Preserve behaviour first, fix it later.** A handler that looks wrong (no auth check, a validation that
-  demands a field the client never sends) is reported to the owner and kept as is, with a comment `sic`. Add an
-  opt-in switch for the fix, never a silent change. `parity` calls a changed status or body a finding.
-- **The same secrets and cookie format.** If sessions are Auth.js JWTs, read and write the same cookie with the
-  same secret, so a user logged in on the old app is logged in on the new one (`mappings/auth-sessions.md`).
-- **Honest results.** A waiver needs a written reason (for example "page route of the frontend, not the API").
-  Never waive a difference in a status code, a body or a database column to get a pass.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Next.js app, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -50,7 +45,22 @@ Never run the parity loop against production: it sends writes.
    endpoint and report what is left.
 8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
    them; list the ones it cannot catch.
-9. **Report.** Keep `parity-report.v0.json`, `findings.json` and the list of waivers with the port.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-api-to-hono/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/auth-sessions.md](mappings/auth-sessions.md) | port, fix | auth | `auth.*` (13) |
+| [mappings/data-and-prisma.md](mappings/data-and-prisma.md) | port, fix | data | `data.*` (8) |
+| [mappings/old-behaviour-kept.md](mappings/old-behaviour-kept.md) | port, fix | all | `keep.*` (9) |
+| [mappings/routing-and-handlers.md](mappings/routing-and-handlers.md) | port, fix | global, routing, handlers | `routing.*` (11) |
+| [mappings/runtime-and-env.md](mappings/runtime-and-env.md) | scaffold, port, fix | all | `runtime.*` (7) |
 
 ## What the check can and cannot see
 

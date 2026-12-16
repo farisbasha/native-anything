@@ -6,7 +6,7 @@ It shares the corpus, the database mapping and the Docker rig with the Express e
 
 | | |
 |---|---|
-| Result | **171 of 171 items pass, 0 findings, noise floor 0 of 154 requests differ** ([board](results/nextjs-vs-hono/report.html), [report](results/nextjs-vs-hono/parity-report.v0.json), [findings](results/nextjs-vs-hono/findings.json)) |
+| Result | **171 of 171 items pass, 0 findings, noise floor 0 of 154 requests differ** ([board](results/nextjs-vs-hono/report.html), [report](results/nextjs-vs-hono/proof-report.v0.json), [findings](results/nextjs-vs-hono/findings.json)) |
 | Run | 16 Dec 2026, Linux box, Docker, same rig and corpus as the Express run |
 | Seeded defects | not run for Hono (the Express run has the table); the corpus is the same, so the same defects are the ones to expect |
 
@@ -23,7 +23,7 @@ error middleware, and no wrapper for async errors is needed. A catch-all for 405
 ```bash
 cd examples/nextjs-realworld-express && export RIG_DIR=$PWD && bash rig/rig.sh fetch-old
 NEW_SRC=$PWD/../nextjs-realworld-hono/new bash rig/rig.sh up
-npx rewrite-anything parity api --config ../nextjs-realworld-hono/rewrite-anything.api.json
+npx rewrite-anything prove api --config ../nextjs-realworld-hono/rewrite-anything.api.json
 bash rig/rig.sh down
 ```
 

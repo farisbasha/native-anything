@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/handover@0",
+  "title": "rewrite-anything hand-over v0 (written by rwa signoff)",
+  "description": "What a finished migration hands to a person: every unit with its final run, exceptions, waivers with who approved them, judge relocks, the coverage statement, the held-out score, the rule digest, the fingerprints and whether a CI-attested run exists. Within v0 properties are only added.",
+  "type": "object",
+  "required": ["schema", "signed_at", "units", "coverage", "fingerprints", "attested", "journal_head"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rewrite-anything/handover@0" },
+    "signed_at": { "type": "string" },
+    "mode": { "type": "string", "enum": ["app", "api", "web"] },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "state"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "state": { "type": "string" },
+          "run": { "type": ["string", "null"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["unit", "reason"],
+        "additionalProperties": false,
+        "properties": { "unit": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    },
+    "waivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "approved_by"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "reason": { "type": "string" },
+          "approved_by": { "type": "string" },
+          "by_person": { "type": "boolean" }
+        }
+      }
+    },
+    "plan_approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": { "by": { "type": "string" }, "by_person": { "type": "boolean" } }
+    },
+    "relocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "string" },
+          "reason": { "type": "string" },
+          "by": { "type": "string" },
+          "changes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["statement"],
+      "additionalProperties": false,
+      "properties": {
+        "statement": { "type": "string", "minLength": 20 },
+        "out_of_scope": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "heldout": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "seed": { "type": "string" },
+        "visible": { "type": "number", "minimum": 0, "maximum": 1 },
+        "held_out": { "type": "number", "minimum": 0, "maximum": 1 },
+        "gap": { "type": "number" },
+        "probes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "rules": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "harness": { "type": "string" },
+        "pack": { "type": "string" },
+        "digest": { "type": "string" }
+      }
+    },
+    "fingerprints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original": { "type": "string" },
+        "judge": { "type": "string" },
+        "shared": { "type": "string" }
+      }
+    },
+    "problems": { "type": "array", "items": { "type": "string" } },
+    "out_of_scope_changes": { "type": "array", "items": { "type": "string" } },
+    "attested": { "type": "boolean" },
+    "journal_head": { "type": ["string", "null"] }
+  }
+}

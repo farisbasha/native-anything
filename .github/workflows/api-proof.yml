@@ -23,7 +23,7 @@ on:
         description: 'Override the proof.json failOn: high, medium, any or none'
         default: ''
       extra_args:
-        description: 'Extra arguments for `rwa parity api` (for example --no-probes --noise-runs 0)'
+        description: 'Extra arguments for `rwa prove api` (for example --no-probes --noise-runs 0)'
         default: ''
       check_committed:
         description: 'Fail when the run differs from the committed report of the proof'
@@ -187,7 +187,7 @@ jobs:
           PORT_REF: ${{ needs.plan.outputs.port }}
         run: |
           FAIL_ON=${FAIL_ON_INPUT:-$FAIL_ON_PROOF}
-          REPORT="$RUNNER_TEMP/out/parity-report.v0.json"
+          REPORT="$RUNNER_TEMP/out/proof-report.v0.json"
           [ -f "$REPORT" ] || { echo "no report was written" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
           node dist/src/cli.js report validate "$REPORT"
           # Only the summary table is wanted here; the gate is verdict.mjs below with the proof's own failOn. The check row
@@ -206,7 +206,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out-first" && cp -r "$RUNNER_TEMP/out/." "$RUNNER_TEMP/out-first/"
           SKIP_BUILD_NEW=1 scripts/api-proof/run.sh "$PROOF_DIR" "$RUNNER_TEMP/out-retry" $EXTRA_ARGS || true
-          if node scripts/api-proof/verdict.mjs "$RUNNER_TEMP/out-retry/parity-report.v0.json" "$RUNNER_TEMP/out-retry/findings.json" "${FAIL_ON_PROOF:-any}"; then
+          if node scripts/api-proof/verdict.mjs "$RUNNER_TEMP/out-retry/proof-report.v0.json" "$RUNNER_TEMP/out-retry/findings.json" "${FAIL_ON_PROOF:-any}"; then
             echo "recovered=1" >> "$GITHUB_OUTPUT"
             cp -r "$RUNNER_TEMP/out-retry/." "$RUNNER_TEMP/out/"
             mkdir -p "$RUNNER_TEMP/out/first-attempt" && cp -r "$RUNNER_TEMP/out-first/." "$RUNNER_TEMP/out/first-attempt/"
@@ -228,7 +228,7 @@ jobs:
             --port-tree "$PORT_TREE" --image "$IMAGE" --pr "$PR"
       - name: Compare with the committed report
         if: always()
-        run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/parity-report.v0.json" "$RUNNER_TEMP/out/parity-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}
+        run: node scripts/api-proof/compare.mjs "${{ matrix.proof.dir }}/results/proof-report.v0.json" "$RUNNER_TEMP/out/proof-report.v0.json" ${{ inputs.check_committed && '--strict' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

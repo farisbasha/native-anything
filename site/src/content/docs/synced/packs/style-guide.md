@@ -21,7 +21,7 @@ packs/<from>-to-<to>/
   checklists/      pre-port, per-unit, done-when
   snippets/        optional code the agent copies (the only place besides examples/ for scripts)
   examples/        LICENSE.md for the sample + a README that points at it
-  proof/           README.md that links the parity report
+  proof/           README.md that links the proof report
 ```
 
 - Folder name = `id` = `<from>-to-<to>`, lower case, words joined with `-`.
@@ -30,7 +30,10 @@ packs/<from>-to-<to>/
 
 ## Voice
 
-- Write to the agent, in the imperative: "Run `rwa parity home`", "Keep the route paths".
+Rule text (mapping rows, checklist lines, rule blocks) follows the [rule style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/rules/STYLE.md): ids, `when`,
+`level`, `check`, a Do and a Don't for every `must`. The short version:
+
+- Write to the agent, in the imperative: "Run `rwa prove home`", "Keep the route paths".
 - Short sentences, plain words. Say what a thing does, not how good it is.
 - No em dashes, no emoji, no exclamation marks.
 - Avoid filler and hype: simply, obviously, seamless, leverage, robust, blazing, effortless, magical,
@@ -47,7 +50,7 @@ packs/<from>-to-<to>/
 A mapping says: when the source looks like this, write the target like that, and here is why.
 
 1. Use a table: source pattern, target pattern, why (the pitfall).
-2. Every mapping file needs evidence: a parity run, a sample port in this repo, or an upstream doc.
+2. Every mapping file needs evidence: a proof run, a sample port in this repo, or an upstream doc.
    List it in the evidence column of the index table in `mappings/README.md`, next to a link to the
    mapping file. A mapping without evidence is a guess; the checker warns and the pack cannot be
    `verified`.
@@ -74,9 +77,8 @@ A mapping says: when the source looks like this, write the target like that, and
 | Status | What it takes |
 | --- | --- |
 | `experimental` | Anyone can submit it. It passes the structural checks. It is not shipped in the npm package. |
-| `verified` | A valid parity report (schema v0, verdict pass), `proof.reproduced_in_ci: true` with the `proof.ci_run` link, evidence for every mapping, no `TODO(pack)` left. |
-| `stable` | Verified, two or more maintainers, and a proof report generated in the last 180 days. |
+| `verified` | The newest proof in the [proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md) passed (run by this project's workflow, attested), evidence for every mapping, no `TODO(pack)` left. |
+| `stable` | Verified, two or more maintainers, three passing proofs in a row (two of them scheduled re-proofs), the newest from the last 180 days. |
 
-`rwa pack check` computes the status the pack can back up today. If `pack.yaml` claims more, the
-pack is counted at the lower status and the check says why (it still exits 0, unless you pass
-`--strict`). Fix the gap or lower the claim.
+`rwa pack check` computes the status from the proof ledger; `pack.yaml` has no status field. A `status` or CI
+field left over in a manifest is ignored and reported (exit 0, unless you pass `--strict`). Delete it.

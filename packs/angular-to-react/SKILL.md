@@ -14,18 +14,13 @@ The first person to do so turns this pack into a verified one: see `proof/README
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
 
-## Guardrails
+## How to work
 
-Same as the Vue pack: do not edit the Angular app, copy its global styles and assets unchanged, pin the data (a mock API),
-report failing states honestly, never widen tolerances.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Angular app beyond the one recorded API-host line, a tolerance or an ignore rule to get a pass (K2, K4).
 
-Angular specifics:
-
-- **A hard-coded API host** is common (`apiInterceptor` in the sample prefixes every URL). Reaching a mock needs a build-time
-  substitution; say which file you changed and keep the change to that one line.
-- **Zone.js and change detection are not part of the page.** The captured DOM after the first settle is what counts.
-- **Component styles are emulated encapsulation.** Rules apply only to the component's own template; keep that with CSS modules.
-- **SSR** (`@angular/ssr`) is out of scope: capture the client build.
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -37,6 +32,20 @@ Angular specifics:
 5. Port route by route with `mappings/`. Port services to hooks or plain modules, then components.
 6. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
 7. Seed defects once and confirm each check fails them. Write down what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `angular-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (10) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/components-and-templates.md](mappings/components-and-templates.md) | port, fix | all | `components.*` (23) |
+| [mappings/routing-and-forms.md](mappings/routing-and-forms.md) | port, fix | navigation, routing, forms | `routing.*` (19) |
+| [mappings/state-and-rxjs.md](mappings/state-and-rxjs.md) | port, fix | state, data | `state.*` (17) |
+| [mappings/styles-and-animations.md](mappings/styles-and-animations.md) | scaffold, port, fix | all | `styles.*` (10) |
 
 ## What the check cannot see
 

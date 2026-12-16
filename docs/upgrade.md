@@ -1,8 +1,8 @@
-# Upgrade parity
+# Upgrade check
 
 Frameworks change under you: Express 4 to 5, Django minor releases, an Expo SDK, a React Native version. The question
 is the same as for a rewrite: **is it still the same product?** `rwa upgrade` answers it by running the same
-service before and after the upgrade through the same replay and the same comparators as `rwa parity api`.
+service before and after the upgrade through the same replay and the same comparators as `rwa prove api`.
 OLD is the build before the upgrade, NEW the build after. The script decides, no model is involved.
 
 Status: **API mode works** (alpha) and has one real example. App mode (Expo SDK n to n+1, RN versions) is **not
@@ -34,7 +34,7 @@ side-effect sinks, waivers, noise floor) is API mode. Differences:
   the leaderboard can tell an upgrade from a rewrite. The report validates against the same v0 schema.
 - The two builds are the same project at two dependency versions, usually in two folders or two images. Run them
   side by side on two ports, like any API-mode pair.
-- Exit codes: 0 parity, 2 differences at or above `--fail-on`, 1 error. Use it as a CI gate on the upgrade PR.
+- Exit codes: 0 everything matches, 2 differences at or above `--fail-on`, 1 error. Use it as a CI gate on the upgrade PR.
 
 Run the **original twice first**: the report's noise floor (a second run of OLD, on by default) tells you which
 differences are the service's own nondeterminism and not the upgrade.

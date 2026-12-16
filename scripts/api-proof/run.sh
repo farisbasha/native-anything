@@ -1,6 +1,6 @@
 #!/bin/bash
 # Reproduce one API proof from scratch with Docker. Runs the same on a GitHub-hosted ubuntu runner and on a laptop.
-# usage: scripts/api-proof/run.sh <proof-dir> <out-dir> [extra `rwa parity api` args...]
+# usage: scripts/api-proof/run.sh <proof-dir> <out-dir> [extra `rwa prove api` args...]
 # env:   SKIP_BUILD_NEW=1  the port image is already loaded (CI builds it in a separate, unprivileged job)
 #        RWA="node dist/src/cli.js"
 # Never point this at anything but throw-away containers: it sends writes and deletes.
@@ -21,9 +21,9 @@ set -e
 [ "${SKIP_BUILD_NEW:-}" = 1 ] || "$RIG" build-new
 "$RIG" up
 set +e
-$RWA parity api --config "$PAIR_DIR/$CONFIG" --out "$OUT" "$@" 2>&1 | tee "$OUT/run.log"
+$RWA prove api --config "$PAIR_DIR/$CONFIG" --out "$OUT" "$@" 2>&1 | tee "$OUT/run.log"
 code=${PIPESTATUS[0]}
-echo "rwa parity api exit code: $code (0 parity, 2 differences, 1 could not run)"
+echo "rwa prove api exit code: $code (0 everything matches, 2 differences, 1 could not run)"
 echo "$code" > "$OUT/exit-code"
 # the logs of both sides go with the report: a crash of the port shows up there
 "$RIG" logs "$OUT" || true

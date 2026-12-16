@@ -1,84 +1,91 @@
-/* rewrite-anything brand v3 "Daylight" tokens (brand/tokens.json) mapped onto Starlight. */
+/* rewrite-anything brand v4 "Swiss grid" (brand/tokens.json) mapped onto Starlight: black and white, Archivo,
+   radius 0, rules instead of panels. Red only for a failed check and the changed part of a diff. */
 :root {
-  --sl-font: -apple-system, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --rwa-font-display: 'Bricolage Grotesque', -apple-system, 'Segoe UI', sans-serif;
+  --sl-font: 'Archivo', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --rwa-font-display: 'Archivo', -apple-system, 'Segoe UI', sans-serif;
   --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --rwa-sun: #ffd84a;
-  --rwa-ink: #000000;
-  --rwa-radius: 18px;
+  --rwa-radius: 0;
   --sl-content-width: 46rem;
-  --sl-text-h1: clamp(2rem, 1.4rem + 2vw, 2.9rem);
+  --sl-text-h1: clamp(2.4rem, 1.4rem + 3.4vw, 4rem);
 }
 
 :root,
 :root[data-theme='dark'] {
   --sl-color-white: #ffffff;
-  --sl-color-gray-1: #f3eedb;
-  --sl-color-gray-2: #d9d1b4;
-  --sl-color-gray-3: #a89f80;
-  --sl-color-gray-4: #6f6850;
-  --sl-color-gray-5: #3a3522;
-  --sl-color-gray-6: #2a2617;
-  --sl-color-gray-7: #1e1b10;
-  --sl-color-black: #16140c;
-  --sl-color-accent-low: #3a3214;
-  --sl-color-accent: #ffd84a;
-  --sl-color-accent-high: #ffe58a;
-  --sl-color-text-accent: #ffd84a;
+  --sl-color-black: #000000;
+  --sl-color-gray-1: #ededed;
+  --sl-color-gray-2: #c7c7c7;
+  --sl-color-gray-3: #a3a3a3;
+  --sl-color-gray-4: #6b6b6b;
+  --sl-color-gray-5: #333333;
+  --sl-color-gray-6: #1a1a1a;
+  --sl-color-gray-7: #0d0d0d;
+  --sl-color-accent-low: #1a1a1a;
+  --sl-color-accent: #ffffff;
+  --sl-color-accent-high: #ffffff;
+  --sl-color-text-accent: #ffffff;
   --sl-color-text-invert: #000000;
-  --sl-color-bg: #16140c;
-  --sl-color-bg-nav: #16140c;
-  --sl-color-bg-sidebar: #16140c;
-  --sl-color-bg-inline-code: #2a2617;
-  --sl-color-hairline: #2f2b1b;
-  --sl-color-hairline-light: #3a3522;
-  --rwa-panel: #221f13;
-  --rwa-border: #3a3522;
-  --rwa-green: var(--rwa-sun);
-  --rwa-ok: #3fcb7e;
-  --rwa-bad: #ff6b6b;
-  --rwa-warn: #ffd84a;
+  --sl-color-bg: #000000;
+  --sl-color-bg-nav: #000000;
+  --sl-color-bg-sidebar: #000000;
+  --sl-color-bg-inline-code: #1a1a1a;
+  --sl-color-hairline: #333333;
+  --sl-color-hairline-light: #333333;
+  --rwa-ink: #ffffff;
+  --rwa-paper: #000000;
+  --rwa-mute: #a3a3a3;
+  --rwa-panel: #000000;
+  --rwa-border: #333333;
+  --rwa-green: #ffffff;
+  --rwa-ok: #ffffff;
+  --rwa-bad: #ff4a36;
+  --rwa-warn: #a3a3a3;
 }
 
 :root[data-theme='light'] {
   --sl-color-white: #000000;
-  --sl-color-gray-1: #1a170c;
-  --sl-color-gray-2: #3b351f;
-  --sl-color-gray-3: #4a3f14;
-  --sl-color-gray-4: #7a7050;
-  --sl-color-gray-5: #d6cfae;
-  --sl-color-gray-6: #f1ead0;
-  --sl-color-gray-7: #fbf7e8;
   --sl-color-black: #ffffff;
-  --sl-color-accent-low: #fff3c4;
+  --sl-color-gray-1: #0d0d0d;
+  --sl-color-gray-2: #333333;
+  --sl-color-gray-3: #6b6b6b;
+  --sl-color-gray-4: #8a8a8a;
+  --sl-color-gray-5: #d9d9d9;
+  --sl-color-gray-6: #f2f2f2;
+  --sl-color-gray-7: #fafafa;
+  --sl-color-accent-low: #f2f2f2;
   --sl-color-accent: #000000;
   --sl-color-accent-high: #000000;
   --sl-color-text-accent: #000000;
-  --sl-color-text-invert: #ffd84a;
-  --sl-color-bg: #fffdf5;
-  --sl-color-bg-nav: #fffdf5;
-  --sl-color-bg-sidebar: #fffdf5;
-  --sl-color-bg-inline-code: #fff3c4;
-  --sl-color-hairline: #ece4c4;
-  --sl-color-hairline-light: #f1ead0;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-bg-inline-code: #f2f2f2;
+  --sl-color-hairline: #d9d9d9;
+  --sl-color-hairline-light: #d9d9d9;
+  --rwa-ink: #000000;
+  --rwa-paper: #ffffff;
+  --rwa-mute: #6b6b6b;
   --rwa-panel: #ffffff;
-  --rwa-border: #e8dfb8;
-  --rwa-green: var(--rwa-sun);
-  --rwa-ok: #0b8a4a;
-  --rwa-bad: #d9262c;
-  --rwa-warn: #6b5300;
+  --rwa-border: #d9d9d9;
+  --rwa-green: #000000;
+  --rwa-ok: #000000;
+  --rwa-bad: #d4281a;
+  --rwa-warn: #6b6b6b;
 }
 
 body {
   background-color: var(--sl-color-bg);
 }
+/* solid header with a 2 px ink rule: no blur, no translucency */
 .page,
 .sidebar-pane,
 header.header {
-  background-color: color-mix(in srgb, var(--sl-color-bg) 92%, transparent);
+  background-color: var(--sl-color-bg);
 }
 header.header {
-  backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  border-bottom: 2px solid var(--rwa-ink);
 }
 
 h1,
@@ -88,73 +95,161 @@ h3,
 .sl-markdown-content h2,
 .sl-markdown-content h3 {
   font-family: var(--rwa-font-display);
-  letter-spacing: -0.02em;
-  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-weight: 900;
+}
+h1,
+.sl-markdown-content h1 {
+  line-height: 1;
+}
+.sl-markdown-content :is(h2, h3) {
+  line-height: 1.1;
 }
 .sl-markdown-content h2 {
   margin-top: 2.2em;
+  border-top: 3px solid var(--rwa-ink);
+  padding-top: 0.6em;
 }
 .site-title {
   font-family: var(--rwa-font-display);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  letter-spacing: -0.03em;
   font-size: 1.05rem;
 }
+
+/* links in text: ink, 2 px underline; hover inverts */
+.sl-markdown-content a:not(.sl-link-button, .card-grid a) {
+  color: var(--rwa-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a:not(.sl-link-button, .card-grid a):hover {
+  background: var(--rwa-ink);
+  color: var(--rwa-paper);
+}
+
+/* sidebar: current page = 700 weight with a 4 px ink bar, no fill */
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover {
+  background: transparent;
+  color: var(--rwa-ink);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--rwa-ink);
+}
+
+/* radius 0 everywhere */
 .sl-markdown-content code {
   font-family: var(--sl-font-mono);
 }
 .sl-markdown-content :not(pre) > code {
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.86em;
 }
-.expressive-code {
-  --ec-brdRad: 12px;
+.sl-markdown-content img,
+.sl-link-button,
+.card,
+.sl-badge,
+input,
+button,
+select {
+  border-radius: 0 !important;
 }
+.expressive-code {
+  --ec-brdRad: 0;
+  --ec-brdCol: var(--rwa-ink);
+}
+.expressive-code .frame {
+  border: 1px solid var(--rwa-ink);
+  box-shadow: none;
+}
+
+/* tables: no outer box, 3 px rule on top, hairlines between rows, header in label type */
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;
-  border-radius: 12px;
-  border: 1px solid var(--rwa-border);
+  border: 0;
+  border-top: 3px solid var(--rwa-ink);
   font-size: var(--sl-text-sm);
 }
 .sl-markdown-content :is(th, td) {
   padding: 0.6rem 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--sl-color-hairline);
 }
 .sl-markdown-content thead {
-  background: color-mix(in srgb, var(--rwa-panel) 80%, transparent);
+  background: transparent;
 }
+.sl-markdown-content th {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* blockquotes and asides: 4 px ink bar, no fill */
 .sl-markdown-content blockquote {
-  border-radius: 0 12px 12px 0;
-  background: var(--rwa-panel);
-  padding: 0.9rem 1.1rem;
-  border-inline-start-color: var(--rwa-green);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.4rem 1.1rem;
+  border-inline-start: 4px solid var(--rwa-ink);
 }
+.starlight-aside {
+  border-radius: 0;
+  background: transparent;
+  border-inline-start: 4px solid var(--rwa-ink);
+  --sl-color-asides-text-accent: var(--rwa-ink);
+}
+.starlight-aside--danger {
+  border-inline-start-color: var(--rwa-bad);
+  --sl-color-asides-text-accent: var(--rwa-bad);
+}
+
+/* focus: 2 px ink outline, 2 px offset */
 :focus-visible {
-  outline: 2px solid var(--sl-color-accent-high);
+  outline: 2px solid var(--rwa-ink);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 0;
 }
+
+/* buttons: primary = ink fill, secondary = 2 px ink outline; hover inverts. Never red. */
 a.sl-link-button.primary,
 .sl-link-button.primary {
   font-weight: 700;
+  background: var(--rwa-ink);
+  color: var(--rwa-paper);
+  border: 2px solid var(--rwa-ink);
+}
+a.sl-link-button.primary:hover {
+  background: var(--rwa-paper);
+  color: var(--rwa-ink);
+}
+a.sl-link-button.secondary,
+a.sl-link-button.minimal {
+  border: 2px solid var(--rwa-ink);
+  color: var(--rwa-ink);
+}
+a.sl-link-button.secondary:hover,
+a.sl-link-button.minimal:hover {
+  background: var(--rwa-ink);
+  color: var(--rwa-paper);
 }
 
-/* status pills usable in markdown: <span class="pill ok">PASS</span> */
+/* status pills usable in markdown: <span class="pill ok">PASS</span>. A pass is ink. */
 .pill {
   display: inline-block;
   font-family: var(--rwa-font-display);
   font-size: 0.78rem;
   font-weight: 700;
   padding: 0.18rem 0.65rem;
-  border-radius: 999px;
-  border: 1.5px solid currentColor;
+  border-radius: 0;
+  border: 2px solid currentColor;
   line-height: 1.4;
 }
 .pill.ok {
   color: var(--rwa-ok);
 }
 .pill.warn {
-  color: var(--rwa-warn);
+  color: var(--rwa-mute);
+  border-style: dashed;
 }
 .pill.bad {
   color: var(--rwa-bad);

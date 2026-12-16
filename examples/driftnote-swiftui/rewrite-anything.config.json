@@ -1,16 +1,16 @@
 {
   "title": "Driftnote: React Native to SwiftUI",
-  "device": "${NATIVEANY_DEVICE}",
+  "device": "${RWA_DEVICE}",
   "appearance": "light",
   "original": {
-    "bundleId": "dev.nativeanything.gate.driftnote",
+    "bundleId": "dev.rewriteanything.gate.driftnote",
     "scheme": "driftnote",
     "project": "${DRIFTNOTE_DIR}",
     "app": "${DRIFTNOTE_APP}",
     "derivedData": "${DRIFTNOTE_DERIVED_DATA}"
   },
   "native": {
-    "bundleId": "dev.nativeanything.driftnote.native",
+    "bundleId": "dev.rewriteanything.driftnote.native",
     "app": "build/DriftnoteNative.app",
     "build": "./build.sh",
     "routeMode": "launch-arg"

@@ -1,11 +1,13 @@
 name: Proof schedule
 
-# Two scheduled questions (REVIEW-FABLE-COMMUNITY 5.5), both answered by the hosted API proof workflow and written to the
-# proof ledger by the publish workflow:
+# Two scheduled questions (REVIEW-FABLE-COMMUNITY 5.5), answered by the hosted proof workflows (API proofs and web proofs)
+# and written to the proof ledger by the publish workflow:
 #   repro  weekly, same locked inputs: a changed verdict means the tool regressed or the proof is flaky. A failing run
 #          (after one automatic retry inside the judge job) demotes the pack and opens ONE issue mentioning its maintainers.
 #   fresh  monthly, newest versions the port's ranges allow (docker --pull --no-cache): a failure flags the pack `stale`
 #          and opens the same issue, but never decides the status.
+# Both workflows have the same trust split and the same one automatic retry. `plan` decides which of them a run calls: `all` runs
+# every API proof and every web proof, an id runs only the workflow that has it (scripts/proof-schedule-plan.mjs).
 # Run by hand with `kind` to test (for example against a deliberately failing fixture: docs/proof-freshness.md).
 on:
   schedule:
@@ -17,22 +19,55 @@ on:
         description: 'repro or fresh'
         default: repro
       pair:
-        description: 'Proof id (or all)'
+        description: 'Proof id or folder name, API or web (or all)'
         default: all
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      api: ${{ steps.plan.outputs.api }}
+      web: ${{ steps.plan.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          PAIR: ${{ inputs.pair || 'all' }}
+        run: node scripts/proof-schedule-plan.mjs "$PAIR" | tee -a "$GITHUB_OUTPUT"
+
   repro:
-    if: github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1' || github.event_name == 'workflow_dispatch' && inputs.kind == 'repro'
+    needs: plan
+    if: needs.plan.outputs.api == 'true' && (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1' || github.event_name == 'workflow_dispatch' && inputs.kind == 'repro')
     uses: ./.github/workflows/api-proof.yml
     with:
       pair: ${{ inputs.pair || 'all' }}
       kind: repro
   fresh:
-    if: github.event_name == 'schedule' && github.event.schedule == '43 4 1 * *' || github.event_name == 'workflow_dispatch' && inputs.kind == 'fresh'
+    needs: plan
+    if: needs.plan.outputs.api == 'true' && (github.event_name == 'schedule' && github.event.schedule == '43 4 1 * *' || github.event_name == 'workflow_dispatch' && inputs.kind == 'fresh')
     uses: ./.github/workflows/api-proof.yml
+    with:
+      pair: ${{ inputs.pair || 'all' }}
+      kind: fresh
+  repro-web:
+    needs: plan
+    if: needs.plan.outputs.web == 'true' && (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1' || github.event_name == 'workflow_dispatch' && inputs.kind == 'repro')
+    uses: ./.github/workflows/web-proof.yml
+    with:
+      pair: ${{ inputs.pair || 'all' }}
+      kind: repro
+  fresh-web:
+    needs: plan
+    if: needs.plan.outputs.web == 'true' && (github.event_name == 'schedule' && github.event.schedule == '43 4 1 * *' || github.event_name == 'workflow_dispatch' && inputs.kind == 'fresh')
+    uses: ./.github/workflows/web-proof.yml
     with:
       pair: ${{ inputs.pair || 'all' }}
       kind: fresh

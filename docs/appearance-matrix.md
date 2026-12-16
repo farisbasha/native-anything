@@ -2,7 +2,7 @@
 
 A port that looks right in light mode, at the default text size, in English, can still break in dark mode, with large
 text, or in a right-to-left language. `rwa matrix` runs the same screens under several **variants** (appearance x text
-size x language) and groups the results by variant, in an optional `variants` block of the parity report. The original is
+size x language) and groups the results by variant, in an optional `variants` block of the proof report. The original is
 recaptured under each variant, so both apps are always compared under the same settings.
 
 ## Configure
@@ -16,14 +16,14 @@ recaptured under each variant, so both apps are always compared under the same s
 ```
 
 The default expands to **5 variants**: the base (light, x1, `en`) plus dark, x1.3, x2 and Arabic one at a time, because
-every variant is a full parity pass on a device. `"strategy": "cross"` runs every combination (12 here; refused above
+every variant is a full proof pass on a device. `"strategy": "cross"` runs every combination (12 here; refused above
 `maxVariants`, default 12). `"variants": [{"appearance": "dark", "fontScale": 1.3, "locale": "ar"}]` lists exactly the
 ones you want. Variant ids look like `dark-f1.3-ar`.
 
 ```
 rwa matrix plan --config rewrite-anything.config.json     # list variants and the exact device commands, change nothing
 rwa matrix run today habit --variant dark-f1-en,light-f2-en
-rwa matrix report --report parity-report.v0.json           # rebuild from disk, add the variants block
+rwa matrix report --report proof-report.v0.json           # rebuild from disk, add the variants block
 ```
 
 Each variant has its own references and runs under `<outDir>/variants/<id>/`, so `rwa report` boards work per variant.
@@ -53,7 +53,7 @@ Right-to-left follows the language (`ar`, `he`, `fa`, `ur`, ...): the layout mir
 
 The device commands are covered by unit tests that check the exact commands, not by a device. The first live results come
 from the **iOS proof** workflow (`matrix` input); a run records the simulator runtime and what the commands did. Until a
-report is committed, the README does not claim matrix parity.
+report is committed, the README does not claim a matrix match.
 
 ## Add a variant axis
 

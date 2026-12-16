@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the same fixture into both apps so every screen compares like with like.
-// Called by `nativeany` with NATIVEANY_ORIGINAL_DATA / NATIVEANY_NATIVE_DATA (app data containers).
+// Called by `rwa` with RWA_ORIGINAL_DATA / RWA_NATIVE_DATA (app data containers).
 // Dates are relative to today, so the charts and calendar always have history.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -49,7 +49,7 @@ for (const h of habits) {
 const data = { habits: habits.map(({ missed, today, ...h }) => h), logs };
 const json = JSON.stringify(data);
 
-const orig = process.env.NATIVEANY_ORIGINAL_DATA;
+const orig = process.env.RWA_ORIGINAL_DATA;
 if (orig) {
   // Streakly stores habits in expo-sqlite's kv-store: Documents/SQLite/ExpoSQLiteStorage, table storage(key, value)
   const dir = path.join(orig, 'Documents', 'SQLite');
@@ -63,7 +63,7 @@ if (orig) {
   ].join('\n');
   execFileSync('sqlite3', [db], { input: sql });
 }
-const nat = process.env.NATIVEANY_NATIVE_DATA;
+const nat = process.env.RWA_NATIVE_DATA;
 if (nat) {
   fs.mkdirSync(path.join(nat, 'Documents'), { recursive: true });
   fs.writeFileSync(path.join(nat, 'Documents', 'habits.json'), json);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the same fixture into both Android apps so every screen compares like with like.
-// Called by `rwa` with NATIVEANY_SERIAL, NATIVEANY_ORIGINAL_PKG, NATIVEANY_NATIVE_PKG (and ADB).
+// Called by `rwa` with RWA_SERIAL, RWA_ORIGINAL_PKG, RWA_NATIVE_PKG (and ADB).
 // Needs debuggable builds: app data is written through `adb shell run-as <pkg>`.
 // The fixture is the same as examples/driftnote-swiftui/seed/seed.mjs (keep both in sync).
 import { execFileSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const adb = process.env.ADB || path.join(process.env.ANDROID_HOME || path.join(os.homedir(), 'Library/Android/sdk'), 'platform-tools/adb');
-const serial = process.env.NATIVEANY_SERIAL;
+const serial = process.env.RWA_SERIAL;
 const A = (...args) => execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8' });
 
 const THEME = process.env.DRIFTNOTE_THEME === 'dark' ? 'dark' : 'light';
@@ -67,7 +67,7 @@ function put(pkg, local, rel) {
 }
 
 try {
-  const origPkg = process.env.NATIVEANY_ORIGINAL_PKG;
+  const origPkg = process.env.RWA_ORIGINAL_PKG;
   if (origPkg) {
     // expo-sqlite: files/SQLite/driftnote.db
     const db = path.join(tmp, 'driftnote.db');
@@ -98,7 +98,7 @@ try {
     A('shell', `run-as ${origPkg} sh -c 'rm -f databases/RKStorage-journal databases/RKStorage-wal databases/RKStorage-shm'`);
     put(origPkg, rk, 'databases/RKStorage');
   }
-  const nat = process.env.NATIVEANY_NATIVE_PKG;
+  const nat = process.env.RWA_NATIVE_PKG;
   if (nat) {
     const rows = notes.map((n) => ({
       id: n.id, title: n.title, body: n.body, created_at: n.created, updated_at: n.updated,

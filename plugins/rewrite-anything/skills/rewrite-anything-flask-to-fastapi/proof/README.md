@@ -1,6 +1,6 @@
 # Proof
 
-Report: [parity-report.v0.json](../../../examples/api-flask-to-fastapi/results/parity-report.v0.json) (schema v0, check it
+Report: [proof-report.v0.json](../../../examples/api-flask-to-fastapi/results/proof-report.v0.json) (schema v0, check it
 with `rwa report validate <file>`), board: [report.html](../../../examples/api-flask-to-fastapi/results/report.html), agent file:
 `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)`; the run is named in `pack.yaml`
 (`proof.ci_run`).

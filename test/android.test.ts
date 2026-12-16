@@ -105,10 +105,10 @@ InsetsSource: {type=navigationBars frame=[0,2336][1080,2400] visible=true}`;
 describe('adb commands', () => {
   it('cold-starts with the route as an intent extra and force-stop first', async () => {
     const { adb, calls } = fake({ 'resolve-activity': 'x\ncom.p/.Main\n' });
-    await adb.launch('com.p', { NativeAnyRoute: '/habit/h1' });
+    await adb.launch('com.p', { RwaRoute: '/habit/h1' });
     const start = calls.find((a) => a[1]?.startsWith('am start'));
     assert.ok(start);
-    assert.match(start[1], /am start -S -W -n com\.p\/\.Main --es NativeAnyRoute '\/habit\/h1'/);
+    assert.match(start[1], /am start -S -W -n com\.p\/\.Main --es RwaRoute '\/habit\/h1'/);
   });
 
   it('opens a deep link inside one package only', async () => {

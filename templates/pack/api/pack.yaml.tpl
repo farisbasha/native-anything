@@ -14,7 +14,7 @@ profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs
 maintainers:
   - {{maintainer}}
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -25,12 +25,12 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
-  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
     purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-# After your proof run: copy out/parity-report.v0.json and out/report.html into examples/api-{{id}}/results/ and
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-{{id}}/results/ and
 # uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
 # proof:
-#   report: ../../examples/api-{{id}}/results/parity-report.v0.json
+#   report: ../../examples/api-{{id}}/results/proof-report.v0.json
 #   board: ../../examples/api-{{id}}/results/report.html
 proof: {}

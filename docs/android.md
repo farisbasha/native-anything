@@ -1,6 +1,6 @@
 # Android app mode (alpha)
 
-`rwa parity` also works on a real Android device over adb. The same loop as iOS: install both apps,
+`rwa prove` also works on a real Android device over adb. The same loop as iOS: install both apps,
 open one screen in each, capture, diff pixels (ink match), compare element frames. Set
 `"platform": "android"` in the config.
 
@@ -37,10 +37,10 @@ noise floor, report and restore all ran through the CLI. Emulators are not teste
 `bundleId` is the Android package. `scale`, `statusBarPt` and `homeIndicatorPt` default to values read
 from the device (px per dp from `wm density`, bar heights from `dumpsys window`); all lengths in the
 report are dp. `native.routeMode: "launch-arg"` starts the native app with
-`am start -n <package>/<launcher> --es NativeAnyRoute <route>`; `"deeplink"` uses
+`am start -n <package>/<launcher> --es RwaRoute <route>`; `"deeplink"` uses
 `am start -a VIEW -d <scheme>://<route> <package>`. The original app always opens through its deep link.
-`seed` runs once per session with `NATIVEANY_SERIAL`, `NATIVEANY_ORIGINAL_PKG` and `NATIVEANY_NATIVE_PKG`;
-app data is reachable through `adb shell run-as` only if the APKs are debuggable.
+`seed` runs once per session with `RWA_SERIAL`, `RWA_ORIGINAL_PKG` and `RWA_NATIVE_PKG`;
+app data is reachable through `adb shell run-as` only if the APKs are debuggable. On slow devices and emulators set `launchWaitMs` (default 800) so lists that load after the first paint are on screen before the first capture; the hosted emulator workflow uses 6000. An emulator's status bar can be taller than the insets report (Pixel 6: 48 dp), so set `statusBarPt` for it.
 
 ## What the driver does
 
@@ -50,7 +50,7 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
 | capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
-| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
+| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.rewrite-anything/device-state.json` and put back by `rwa shutdown` |
 
 ## Frames
 
@@ -59,6 +59,13 @@ joins its child texts with ", "; give the Compose clickable the same `contentDes
 under a transparent-modal page is dropped when an earlier (front-most) full-screen sibling covers it
 (heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
 from `dumpsys window`.
+
+## Emulator and CI
+
+The same driver runs on an Android emulator. `.github/workflows/android-proof.yml` boots an API 34 x86_64 emulator on a hosted runner, builds
+the apps for x86_64, runs `rwa prove` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
+Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
+apart. Flutter apps: [docs/flutter.md](flutter.md).
 
 ## Porting tip: layout and text helpers
 
@@ -75,5 +82,5 @@ sources and the before/after numbers. The driver does not depend on them.
   in the diff, so the score does not depend on it.
 - uiautomator needs an idle UI: a looping animation makes the dump fail.
 - Only the first viewport of each screen is compared, light mode, one font scale.
-- The device is shared with whatever else you run on it: `rwa parity` changes night mode and font scale
+- The device is shared with whatever else you run on it: `rwa prove` changes night mode and font scale
   while it runs. `rwa shutdown` restores them. If a run crashes, run `rwa shutdown` before anything else.

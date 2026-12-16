@@ -58,22 +58,24 @@ describe('assess: detection', () => {
 });
 
 describe('assess: counts and estimates', () => {
-  it('expo-router fixture: real inventory counts, effort for two targets, the gold pack', () => {
+  it('expo-router fixture: real inventory counts, effort for three targets, the gold pack', () => {
     const r = assess(path.join(repo, 'test/fixtures/expo-router-app'));
     assert.equal(r.counts.units, 5);
     assert.equal(r.counts.unit, 'screens');
     assert.equal(r.counts.approximate, false);
     assert.deepEqual(
       r.effort.map((e) => e.target),
-      ['swiftui', 'jetpack-compose'],
+      ['swiftui', 'jetpack-compose', 'flutter'],
     );
     assert.ok(r.effort[1].hoursHigh > r.effort[0].hoursHigh, 'compose costs more than swiftui');
     assert.deepEqual(r.effort[0].pack, { id: 'expo-to-swiftui', status: 'experimental' });
     assert.deepEqual(r.effort[1].pack, { id: 'expo-to-compose', status: 'experimental' });
+    assert.deepEqual(r.effort[2].pack, { id: 'expo-to-flutter', status: 'experimental' });
     assert.deepEqual(
       r.packs.map((p) => [p.id, p.shipped]),
       [
         ['expo-to-compose', false],
+        ['expo-to-flutter', false],
         ['expo-to-swiftui', false],
       ],
     );
@@ -114,7 +116,7 @@ describe('assess: counts and estimates', () => {
     assert.equal(assess(fx('next-app')).counts.units, 2);
   });
 
-  it('backends and flutter: detection plus pattern counts, no effort estimate', () => {
+  it('backends: detection plus pattern counts, no effort estimate; flutter: screens, packages and an Expo estimate', () => {
     const l = assess(fx('laravel-app'));
     assert.equal(l.counts.units, 3);
     assert.equal(l.counts.unit, 'endpoints');
@@ -131,8 +133,10 @@ describe('assess: counts and estimates', () => {
     assert.equal(assess(fx('express-app')).counts.units, 3);
     const f = assess(fx('flutter-app'));
     assert.equal(f.counts.units, 2);
-    assert.equal(f.counts.dependencies, 3);
-    assert.ok(f.notes.some((n) => n.includes('no effort estimate')));
+    assert.equal(f.counts.unit, 'screens');
+    assert.equal(f.counts.dependencies, 2, 'http and provider; the SDK is not counted');
+    assert.equal(f.effort[0].target, 'react-native-expo');
+    assert.ok(f.notes.some((n) => n.includes('No router declarations')));
   });
 
   it('an unrecognised folder is reported, not guessed', () => {

@@ -31,12 +31,12 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
       [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
       [--tolerant]                                  default thresholds only, no budget (the native replica rule)
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
-                                          structural parity of each state (<name>.tree.json + <name>.png in both folders)
+                                          structural match of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
 
-  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out parity-report.v0.json]
+  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out proof-report.v0.json]
                                           folds the structural and pixel results of every <out-dir>/<device>/ (written by
-                                          the two compares above) into one parity report v0, the format of the proof ledger
+                                          the two compares above) into one proof report v0, the format of the proof ledger
 
 Every state starts from a fresh page load, so states never depend on each other. The clock is frozen,
 Math.random is seeded and animations are off unless --no-deterministic is given.`;
@@ -131,7 +131,7 @@ function reportCommand(
   else process.stdout.write(text);
   const verdict = (report.summary as { verdict: string }).verdict;
   info(
-    `${verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} parity report: ${JSON.stringify(report.summary)}`,
+    `${verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} proof report: ${JSON.stringify(report.summary)}`,
   );
   return 0;
 }

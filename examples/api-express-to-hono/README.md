@@ -1,13 +1,16 @@
 # Example: RealWorld (Conduit), Express 5 to Hono 4
 
-A Hono port of an Express backend, checked by `rwa parity api` on a Linux Docker host. Status: `experimental`; this run is
-not a hosted-CI reproduction (a maintainer runs the "API proof (hosted)" workflow with `pair: express-to-hono`).
+A Hono port of an Express backend, checked by `rwa prove api` on a Linux Docker host and reproduced in this repository's
+CI: a maintainer-dispatched "API proof (hosted)" run from `main` with `pair: express-to-hono`
+([run 49692088669](https://github.com/farisbasha/rewrite-anything/actions/runs/49692088669)) wrote a passing, attested entry
+to the [proof ledger](../../docs/proof-ledger.md) (`rwa ledger pull && rwa ledger show express-to-hono`,
+`rwa ledger verify --attest`). The table below is the committed local run.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
 | Express 5 + Sequelize + Postgres | Hono 4 (`@hono/node-server`) + the same Sequelize models + Postgres | 436 of 436 (verdict `pass`) | 0 / 0 / 0 (the corpus waiver is carried over) | 0 of 419 requests differ between two runs of the original |
 
-The report is [results/parity-report.v0.json](results/parity-report.v0.json), the board
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
 [results/report.html](results/report.html), the agent file `results/findings.json`.
 
 ## What is compared

@@ -12,6 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { scanOldName } from './old-name-scan.mjs';
 
 const REPO = 'farisbasha/rewrite-anything';
 const defaultRoot = path.resolve(import.meta.dirname, '..');
@@ -89,7 +90,7 @@ function numberCorpus(abs) {
     let t = fs.readFileSync(f, 'utf8');
     if (t.length > 3_000_000) t = t.slice(0, 3_000_000);
     text += `\n${t}`;
-    if (/parity-report/.test(f))
+    if (/(proof|parity)-report/.test(f))
       try {
         const s = JSON.parse(t).summary ?? {};
         text += `\n${s.pass}/${s.total} ${s.pass} of ${s.total} ${s.total} ${s.pass} ${s.fail}`;
@@ -144,12 +145,16 @@ export function claimRows(root, area, id, title, files) {
 
 // ---------------------------------------------------------------- offline checks
 
-/** The old `nativeany` bin is gone (removed in 0.3.0-alpha.3): pass when absent, fail if it comes back. */
-export function binNativeany(root, bins) {
-  const id = 'bin-nativeany';
-  const title = 'The package ships no `nativeany` bin';
-  if (!('nativeany' in bins)) return row(id, 'Contracts', title, 'pass');
-  return row(id, 'Contracts', title, 'fail', 'remove "nativeany" from package.json "bin" (removed in 0.3.0-alpha.3)');
+/** The pre-rename name appears in no tracked file (scripts/old-name-scan.mjs; the CI test fails on any hit). */
+export function oldName(root) {
+  const title = 'The pre-rename name appears in no tracked file (paths and contents)';
+  let hits;
+  try {
+    hits = scanOldName(root);
+  } catch {
+    return row('old-name', 'Claims', title, 'manual', 'not a git checkout');
+  }
+  return row('old-name', 'Claims', title, hits.length ? 'fail' : 'pass', hits.slice(0, 12).map((h) => `${h.file}:${h.line}`).join('\n'));
 }
 
 function claims(root) {
@@ -184,16 +189,6 @@ function readmeBasics(root) {
   rows.push(
     row('readme-release-notes', 'Claims', 'README does not promise things "with the next release" that the package already has', stale.length ? 'fail' : 'pass', stale.join('\n')),
   );
-  const nativeHits = readme.split('\n').filter((l) => /native-anything|NativeAny/.test(l));
-  rows.push(
-    row(
-      'stale-names',
-      'Claims',
-      'Old names (native-anything, NativeAny) appear only where a deprecation is explained',
-      nativeHits.length > 4 ? 'fail' : 'pass',
-      `${nativeHits.length} line(s) in the README`,
-    ),
-  );
   return rows;
 }
 
@@ -205,7 +200,7 @@ function showcases(root) {
   rows.push(row('readme-links', 'Showcases', 'Every file the README links or embeds exists', missing.length ? 'fail' : 'pass', missing.slice(0, 10).join('\n')));
   const dirs = [...new Set(links.filter((p) => /\/examples\/[^/]+/.test(p)).map((p) => /^(.*\/examples\/[^/]+)/.exec(p)[1]))];
   const noReport = dirs.filter(
-    (d) => fs.existsSync(d) && walk(d, (p) => /(parity-report.*\.json|report\.json|index\.html)$/.test(p), [], 4).length === 0,
+    (d) => fs.existsSync(d) && walk(d, (p) => /((proof|parity)-report.*\.json|report\.json|index\.html)$/.test(p), [], 4).length === 0,
   );
   rows.push(
     row(
@@ -252,7 +247,7 @@ function packsVsLedger(root) {
 }
 
 function apps(root) {
-  const reports = walk(path.join(root, 'examples'), (p) => /parity-report.*\.json$/.test(p));
+  const reports = walk(path.join(root, 'examples'), (p) => /(proof|parity)-report.*\.json$/.test(p));
   const appDirs = new Set();
   for (const f of reports)
     try {
@@ -270,7 +265,7 @@ function tools(root) {
   const docs = sh(root, process.execPath, [cli, 'docs', 'check']);
   rows.push(row('docs-check', 'Docs', 'rwa docs check passes (links, anchors, repo paths)', docs.status === 0 ? 'pass' : 'fail', (docs.stdout + docs.stderr).trim().split('\n').slice(0, 6).join('\n')));
   const badges = sh(root, process.execPath, ['scripts/badges.mjs', '--check']);
-  rows.push(row('badges-current', 'Claims', 'Committed parity badges are current (regenerated from the reports they show)', badges.status === 0 ? 'pass' : 'fail', (badges.stdout + badges.stderr).trim().split('\n').slice(0, 4).join('\n')));
+  rows.push(row('badges-current', 'Claims', 'Committed match badges are current (regenerated from the reports they show)', badges.status === 0 ? 'pass' : 'fail', (badges.stdout + badges.stderr).trim().split('\n').slice(0, 4).join('\n')));
   const agents = sh(root, process.execPath, [cli, 'agents', 'sync', '--check']);
   rows.push(row('agents-sync', 'Agents', 'Plugin, marketplace and llms-full.txt are up to date', agents.status === 0 ? 'pass' : 'fail', (agents.stdout + agents.stderr).trim().split('\n').slice(0, 4).join('\n')));
   const trust = sh(root, process.execPath, [cli, 'selftest', '--compare', 'docs/trust/selftest.json', '--min-catch', '70', '--docs', 'README.md,docs/trust.md']);
@@ -300,7 +295,7 @@ function community(root) {
     ['comparator', 'templates/comparator', 'docs/contributing/comparator.md', 'test/comparator-conformance.test.ts'],
     ['framework adapter', 'templates/framework-adapter', 'docs/assess-frameworks.md', 'test/frameworks.test.ts'],
     ['proof folder', 'templates/proof', 'docs/api-proofs.md', 'test/proof-scaffold.test.ts'],
-    ['bench task', 'templates/bench-task', 'docs/parity-bench.md', 'test/bench.test.ts'],
+    ['bench task', 'templates/bench-task', 'docs/rewrite-bench.md', 'test/bench.test.ts'],
     ['driver', 'templates/driver', 'docs/contributing/driver.md', 'test/drivers.test.ts'],
     ['API normaliser / sink', 'templates/api-adapter', 'docs/contributing/api-adapter.md', 'test/api-adapter.test.ts'],
     ['command adapter', 'templates/command-adapter', 'docs/contributing/command-adapter.md', 'test/command-adapter.test.ts'],
@@ -311,8 +306,7 @@ function community(root) {
   const v0 = schemas.filter((s) => /\.v0\.json$/.test(s));
   rows.push(row('schemas-v1', 'Contracts', 'Schemas are at v1 (frozen after the outsider gate)', v0.length ? 'manual' : 'pass', v0.length ? `still v0: ${v0.join(', ')}. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)` : ''));
   rows.push(row('outsider-gate', 'Community', 'Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance)', 'manual', 'OWNER: invite them (recommended: the existing contributor first); record every question as a docs fix', true));
-  const pkg2 = pkg.bin ?? {};
-  rows.push(binNativeany(root, pkg2));
+  rows.push(oldName(root));
   const scripts = pkg.scripts ?? {};
   const hooks = ['preinstall', 'install', 'postinstall'].filter((h) => scripts[h]);
   rows.push(row('no-install-scripts', 'Contracts', 'No install scripts in the package', hooks.length ? 'fail' : 'pass', hooks.join(', ')));
@@ -330,7 +324,7 @@ function platform(root) {
   const agents = ['claude', 'cursor', 'codex'].filter((a) => fs.existsSync(path.join(root, 'src/agents')) && walk(path.join(root, 'src/agents'), (p) => new RegExp(a, 'i').test(fs.readFileSync(p, 'utf8'))).length);
   rows.push(row('three-agents', 'PLAN 6', 'Works with at least 3 agents (Claude Code, Codex, Cursor): written by `rwa init`, live-run status stated in docs/agents.md', agents.length >= 3 && exists(root, 'docs/agents.md') ? 'pass' : 'fail', `init knows: ${agents.join(', ')}`));
   rows.push(row('docs-site', 'PLAN 6', 'Docs site sources and deploy workflow exist', exists(root, 'site/astro.config.mjs') && exists(root, '.github/workflows/docs.yml') ? 'pass' : 'fail'));
-  const trust = exists(root, 'docs/trust/selftest.json') && /noiseFloor/.test(read(root, 'examples/streakly-swiftui/parity/parity-report.v0.json'));
+  const trust = exists(root, 'docs/trust/selftest.json') && /noiseFloor/.test(read(root, 'examples/streakly-swiftui/proof/proof-report.v0.json'));
   rows.push(row('trust-published', 'PLAN 6', 'Noise floor and mutation catch rate are committed', trust ? 'pass' : 'fail', 'docs/trust/selftest.json and the noiseFloor block of the Streakly report'));
   rows.push(row('ci-ok', 'PLAN 6', 'CI has one required aggregate check (`ci-ok`)', /ci-ok:/.test(wf('ci.yml')) ? 'pass' : 'fail'));
   return rows;

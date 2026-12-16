@@ -29,19 +29,40 @@ Colours and text frames are read from the screenshots, the same way on both side
 
 ## What is proven
 
-One sample: [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT), ported to Expo SDK 58.
-Five states, headless Chrome against Expo Go on one Samsung SM-A226B: all five pass; the same app captured twice has
-no difference on either side; ten seeded defects (missing, changed and extra text, missing control, swapped order,
-shifted block, larger type, shorter control, wrong text colour, wrong background) are all caught.
-Details, numbers and limits: [packs/react-web-to-expo/proof](https://github.com/farisbasha/rewrite-anything/blob/main/packs/react-web-to-expo/proof/README.md).
+Three samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and numbers:
+[packs/react-web-to-expo/proof](https://github.com/farisbasha/rewrite-anything/blob/main/packs/react-web-to-expo/proof/README.md).
 
-## What is not proven
+- **Sample 1**, [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT, one page, no router), Expo SDK 58.
+  Five states, all pass; the same app captured twice has no difference on either side; ten seeded defects, all caught. The
+  comparator was tuned on this sample (nine logged corrections).
+- **Sample 2**, [reacttsnotpad](https://github.com/sherksiva/reacttsnotpad) (MIT, Vite, react-router, react-bootstrap, five routes,
+  a dialog), ported with Expo Router, run with the comparator unchanged. Seven states: **none pass**, and the only finding left in
+  every state is `role` (an anchor wrapping a button is a link plus a button on the web and two buttons in `uiautomator`).
+  Coverage is 100 %, positions within 1.8 dp (one dialog at 7.9 dp of 8), text size within 3 %, colours within dE 2.
+  Noise: web twice and Android twice, no difference. Seeded defects: 10 of 10 caught, each naming the element.
 
-- iOS, Mobile Safari, WebKit text layout. Nothing is measured there.
-- Scrolling, dark mode, animations, behaviour, other Android fonts and devices, other web frameworks than React.
-- A standalone build: the port ran in Expo Go with a development bundle.
-- More than one sample app. The comparator was tuned on this one; a second sample is the next test.
-- Painted boxes, font sizes and headings on Android: `uiautomator` does not show them.
+So: text, order, geometry, size, colour and the noise floor generalised to a second app without changes; the role check did not,
+because the Android tree has no link role.
+
+### Role precision (comparator change after sample 2)
+
+Sample 2 and the Next.js port ([nextjs-to-expo](https://github.com/farisbasha/rewrite-anything/blob/main/docs/nextjs-to-expo.md)) failed every state on `role` alone. The comparator now has a
+**capability model for roles**: a tree source declares the roles it cannot tell apart (`capabilities.roleGroups`; Android
+`uiautomator` declares `button` and `link`, and recordings made before the field existed get the same default from their source).
+The two sides are compared at the coarsest precision both can express. A link that is a button in the port is then no finding but
+an info note, "role precision limited by platform", in the report (`notes`, never part of the verdict). Roles the platform can express
+are never merged: a control that becomes static text, a text box or a missing control is still caught. The consequence to know about:
+**a link that turns into a button (or back) is not detectable against Android.** Web against web still compares full roles.
+
+Because this change was made after seeing sample 2 and the Next.js port fail, neither counts as an independent test of the comparator
+any more. Re-judged with the same captures (no new capture): sample 1 5 of 5 pass, sample 2 7 of 7 pass, Next.js port 4 of 12 pass (the others
+fail on footer `relation` findings and the article page, see its proof). A planted-defect table on the recorded Android trees of all
+three samples (`test/role-families.test.ts`: actionable to static text, actionable to text box, missing control, changed text, extra
+text, shifted block, smaller control) catches every planted defect in every state. The independent test is a third app, below.
+
+### Third sample: habit-tracker (NO-GO)
+
+[thetanishquejain/habit-tracker](https://github.com/thetanishquejain/habit-tracker) (MIT, Vite 7, React 19, react-router 7, Tailwind, recharts, four routes with real navigation links, no backend), pinned, ported with the pack to Expo, **pre-registered before the first Android capture** ([PREREG](https://github.com/farisbasha/rewrite-anything/blob/main/packs/react-web-to-expo/proof/habit-tracker/PREREG.md)), run with the comparator, driver, adapter and tolerances of the role-precision change **unchanged**. Result: **3 of 5 states pass** (dashboard, habit-detail, stats), **2 fail** (new-habit: a text hidden behind the dialog is measured from pixels of the dialog; rewards: two inline `<strong>` spans are one node in React Native, plus a run-merge distance at exactly one line height). No state fails on `role`; the role note is recorded in every state. Android noise needed the text-size tolerance widened to 58 %. Seeded defects: 7 of 7 caught, the eighth (a link exposed as a button) is the documented undetectable case. The pre-registered criterion (all states pass with no comparator change) is not met, so the verdict is **NO-GO: the web to Expo showcase stays out of the launch set**. Numbers, causes, iterations and limits: [proof](https://github.com/farisbasha/rewrite-anything/blob/main/packs/react-web-to-expo/proof/habit-tracker/README.md).
 
 ## The pack
 

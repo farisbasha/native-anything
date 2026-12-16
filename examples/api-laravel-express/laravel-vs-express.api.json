@@ -7,7 +7,7 @@
   "old": {
     "name": "laravel",
     "baseUrl": "http://127.0.0.1:18101",
-    "reset": "${RIG_DIR}/rig/rig.sh reset laravel >/dev/null",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
     "ready": {
       "path": "/api/tags",
       "timeoutMs": 90000
@@ -16,7 +16,7 @@
   "new": {
     "name": "express",
     "baseUrl": "http://127.0.0.1:18102",
-    "reset": "${RIG_DIR}/rig/rig.sh reset express >/dev/null",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
     "ready": {
       "path": "/api/tags",
       "timeoutMs": 90000
@@ -25,7 +25,7 @@
   "corpus": [
     {
       "kind": "bruno",
-      "path": "${SPEC_DIR}/specs/api/bruno"
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
     },
     {
       "kind": "requests",
@@ -240,7 +240,7 @@
     "old": {
       "connection": {
         "kind": "command",
-        "command": "${RIG_DIR}/rig/sqlq-pg.sh laravel"
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh laravel"
       },
       "tables": {
         "users": "select username,email,bio,image,password from users",
@@ -254,7 +254,7 @@
     "new": {
       "connection": {
         "kind": "command",
-        "command": "${RIG_DIR}/rig/sqlq-pg.sh express"
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh express"
       },
       "tables": {
         "users": "select username,email,bio,image,password from users",
@@ -302,6 +302,13 @@
       "area": "response",
       "step": "fx-no-accept-header-*",
       "reason": "Laravel negotiates content: without `Accept: application/json` it answers HTML (500 on /api/user because route('login') is not defined) or a 302 redirect on validation errors. The port always answers JSON, as API clients expect. Decision D3 in express/MAPPING.md."
+    },
+    {
+      "id": "no-duplicate-titles",
+      "area": "response",
+      "step": "errors-articles/20-delete-slug2",
+      "category": "cascade",
+      "reason": "The collection expects a third article with a duplicate title to be created (201) and its slug captured as slug2. The Laravel app validates the slug as unique and answers 422, on both sides, so slug2 is never captured and the DELETE that follows cannot be sent faithfully. Both sides answer 404 to it. A cascade of that one original-app difference; nothing in the port is hidden by it."
     }
   ]
 }

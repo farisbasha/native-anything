@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { listPackDirs } from '../core/packs/manifest.js';
-import { packFileSkip, readTemplate, walk } from './files.js';
+import { contribOutputs } from './contrib.js';
+import { packFileSkip, walk } from './files.js';
+import { kernelText, loopSkill } from './kernel.js';
 
 // Generated agent files that live in the repository: the Claude Code plugin + marketplace and llms-full.txt.
 // `rwa agents sync` writes them; `rwa agents sync --check` (CI) fails when they are stale.
@@ -30,10 +32,10 @@ export function buildOutputs(root: string): Out {
           name: 'rewrite-anything',
           source: `./${PLUGIN}`,
           description:
-            'Skills and an MCP server for porting apps and backends with a parity proof: the rwa-loop skill plus one skill per migration pack.',
+            'Skills and an MCP server for porting apps and backends with a proof: the rwa-loop skill plus one skill per migration pack.',
           version: pkg.version,
           category: 'development',
-          keywords: ['migration', 'port', 'parity', 'rewrite', 'mcp'],
+          keywords: ['migration', 'port', 'proof', 'rewrite', 'mcp'],
         },
       ],
     }),
@@ -49,7 +51,7 @@ export function buildOutputs(root: string): Out {
       homepage: REPO,
       repository: REPO,
       license: 'MIT',
-      keywords: ['migration', 'port', 'parity', 'rewrite', 'mcp'],
+      keywords: ['migration', 'port', 'proof', 'rewrite', 'mcp'],
     }),
   );
   out.set(
@@ -58,7 +60,10 @@ export function buildOutputs(root: string): Out {
       mcpServers: { 'rewrite-anything': { command: 'npx', args: ['-y', 'rewrite-anything', 'mcp'] } },
     }),
   );
-  out.set(`${PLUGIN}/skills/rwa-loop/SKILL.md`, readTemplate('skills/rwa-loop/SKILL.md', root));
+  // the user's agent files: generated from harness/kernel.md (src/agents/kernel.ts)
+  out.set('templates/agents/core.md', kernelText(root));
+  out.set('templates/agents/skills/rwa-loop/SKILL.md', loopSkill(root));
+  out.set(`${PLUGIN}/skills/rwa-loop/SKILL.md`, loopSkill(root));
 
   const packBlocks: string[] = [];
   for (const dir of listPackDirs(root)) {
@@ -74,13 +79,14 @@ export function buildOutputs(root: string): Out {
   const docs = path.join(root, 'docs/agents.md');
   out.set(
     'llms-full.txt',
-    `${intro}\n\n---\n\n# Agent instructions (the block \`rwa init\` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)\n\n${readTemplate('core.md', root).trim()}\n\n---\n\n# Skill: rwa-loop\n\n${readTemplate(
-      'skills/rwa-loop/SKILL.md',
+    `${intro}\n\n---\n\n# Agent instructions (the block \`rwa init\` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)\n\n${kernelText(root).trim()}\n\n---\n\n# Skill: rwa-loop\n\n${loopSkill(
       root,
     )
       .replace(/^---\n[\s\S]*?\n---\n/, '')
       .trim()}\n\n---\n\n${packBlocks.join('\n\n---\n\n')}\n${fs.existsSync(docs) ? `\n---\n\n${fs.readFileSync(docs, 'utf8').trim()}\n` : ''}`,
   );
+  // the contributor harness: root AGENTS.md, CLAUDE.md, Cursor and Copilot files, marked blocks (src/agents/contrib.ts)
+  for (const [rel, content] of contribOutputs(root)) out.set(rel, content);
   return out;
 }
 

@@ -1,3 +1,0 @@
-[project]
-name = 'tinylib'
-dependencies = ['requests>=2']

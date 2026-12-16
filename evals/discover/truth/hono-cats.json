@@ -1,0 +1,27 @@
+{
+  "schema": "rewrite-anything/discover-truth@0",
+  "stacks": [
+    {
+      "dir": ".",
+      "frameworkId": "hono",
+      "kind": "backend",
+      "run": [
+        "wrangler dev",
+        "npm run dev",
+        "npx wrangler dev"
+      ],
+      "auth": [
+        "none"
+      ],
+      "routes": [
+        "GET /",
+        "POST /cats",
+        "GET /cats",
+        "GET /cats/{id}",
+        "DELETE /cats/{id}",
+        "PATCH /cats/{id}"
+      ],
+      "routesComplete": true
+    }
+  ]
+}

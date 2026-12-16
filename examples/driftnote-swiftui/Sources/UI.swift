@@ -17,7 +17,7 @@ struct Txt: View {
 
     var body: some View {
         let t = RNText(text: text, font: rnFont(size, weight), color: UIColor(color), alignment: align,
-                       lineHeight: lineHeight, kerning: kerning, numberOfLines: lines, shrinkToFit: !fill)
+                       lineHeight: lineHeight, kerning: kerning, numberOfLines: lines, hug: !fill)
         if fill { t.frame(maxWidth: .infinity, alignment: .leading) } else { t }
     }
 }

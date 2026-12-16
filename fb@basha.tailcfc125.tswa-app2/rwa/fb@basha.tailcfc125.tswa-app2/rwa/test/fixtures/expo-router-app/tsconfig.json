@@ -1,6 +1,0 @@
-{
-  // tsconfig files may contain comments and trailing commas
-  "compilerOptions": {
-    "paths": { "@/*": ["./src/*"], },
-  },
-}

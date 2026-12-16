@@ -9,7 +9,7 @@ A comparator turns two captures into findings, and a judge turns findings into `
 
 | Id | Mode | What it compares |
 | --- | --- | --- |
-| `replica` | app, iOS and Android | Pixel **ink match** (pixels that are not a flat surface colour, so a white background cannot inflate the score), **solid diff clusters** (a missing or moved element) and **element frames** from the accessibility tree. Default pass: ink at least 98.5%, no cluster over 150 px squared, labelled frames within 2 pt (thresholds as committed in [the Streakly board](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/board.json)). |
+| `replica` | app, iOS and Android | Pixel **ink match** (pixels that are not a flat surface colour, so a white background cannot inflate the score), **solid diff clusters** (a missing or moved element) and **element frames** from the accessibility tree. Default pass: ink at least 98.5%, no cluster over 150 px squared, labelled frames within 2 pt (thresholds as committed in [the Streakly board](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/proof/board.json)). |
 | `structural` | web to Expo | Texts, controls, reading order, frames and colours matched by content, not pixels. Tolerances start from a platform floor and a noise run can only widen them. |
 | `api-differential` | API | Normalised status, headers and body per request, logical database state, side effects (SMTP and HTTP sinks) and an endpoint-by-role access matrix. OLD is the reference. |
 

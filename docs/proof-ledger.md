@@ -10,7 +10,7 @@ pull requests and no merge conflicts. Only one workflow writes the branch: `.git
 
 ```text
 <pack-id>/<date>-<run-id>/meta.json     who ran what: pack, kind, result, run URL, judge commit, port tree, stack versions
-<pack-id>/<date>-<run-id>/report.json   the parity report of that run (covered by a GitHub artifact attestation)
+<pack-id>/<date>-<run-id>/report.json   the proof report of that run (covered by a GitHub artifact attestation)
 ```
 
 Entries are appended, never edited. `rwa ledger pull` copies the branch into `./proofs` (git-ignored); the CLI reads
@@ -36,7 +36,7 @@ Without a ledger, `rwa pack check` says so and counts every pack as `experimenta
    `rwa ledger add` refuses the run unless:
    - it was started by `workflow_dispatch` or `schedule` (a pull-request run never writes the ledger), and
    - the judge commit is an ancestor of `main` (a contributor cannot change how they are judged), and
-   - the report is read as data: only `parity-report.v0.json` from the judge's own artifact, schema-checked; the verdict
+   - the report is read as data: only `proof-report.v0.json` from the judge's own artifact, schema-checked; the verdict
      is recomputed from it (`pass`, `fail`, or `error` when there is no valid report). Files a port drops elsewhere are never read.
 3. The report is hashed, **attested** (`actions/attest-build-provenance`: report, to this workflow run, to this
    commit), and the entry is pushed to `proofs`. Anyone can check it:
@@ -82,7 +82,7 @@ attested entry on top.
 
 ## Adding or changing things
 
-- A new mode of proof writes the same two files: produce a parity report in a judge job, upload it with a
+- A new mode of proof writes the same two files: produce a proof report in a judge job, upload it with a
   `proof-meta.json` (`scripts/api-proof/meta.mjs` shows the shape), and add the workflow name to `prove-publish.yml`.
 - Do not read status from `pack.yaml` anywhere. `status`, `proof.reproduced_in_ci` and `proof.ci_run` are deprecated;
   the checker warns and ignores them. `proof.report` and `proof.board` are links to a committed showcase run.

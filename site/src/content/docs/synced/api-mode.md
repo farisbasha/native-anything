@@ -6,14 +6,14 @@ sidebar:
   order: 1
 ---
 
-`rwa parity api` answers one question about a backend rewrite: **does NEW behave like OLD**, measured by
+`rwa prove api` answers one question about a backend rewrite: **does NEW behave like OLD**, measured by
 replaying the same requests against both and diffing what comes back, **what ended up in the database** and
 **what left the process** (emails, webhooks), in a report an agent can loop on.
 
 Diffing responses alone is not new: [Diffy](https://github.com/opendiffy/diffy), Keploy and GoReplay do
 versions of it. What this adds is the combination: a DB-state diff through a logical mapping, side-effect
 capture, an access matrix ("did the rewrite open a door?"), a noise floor, and fix hints per finding in an
-open report format (`rewrite-anything/parity-report@0`, boundary `api`).
+open report format (`rewrite-anything/proof-report@0`, boundary `api`).
 
 Status: alpha. Proven so far on the RealWorld/Conduit backends, see [examples/api-realworld](https://github.com/farisbasha/rewrite-anything/tree/main/examples/api-realworld).
 Read [Limits](#limits-honestly) before you trust a green result.
@@ -27,20 +27,20 @@ Read [Limits](#limits-honestly) before you trust a green result.
    responses, so a rewrite that makes different slugs still gets correlated.
 3. After every run, snapshot the database through the per-side logical mapping.
 4. Compare. Findings that also differ between the two OLD runs are marked **noise** and not counted.
-5. Write `parity-report.v0.json`, `findings.json`, `report.html` and the raw `exchanges/*.jsonl`.
+5. Write `proof-report.v0.json`, `findings.json`, `report.html` and the raw `exchanges/*.jsonl`.
 
 OLD is always the reference. A spec (OpenAPI, the collection's own assertions) only breaks ties: a rewrite
 that matches the spec but not OLD is reported, and you waive it deliberately.
 
-Exit codes: `0` parity, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
+Exit codes: `0` everything matches, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
 (bad config, a backend that never came up).
 
 ```bash
-rwa parity api --config rewrite-anything.api.json            # run
-rwa parity api --plan                                        # show what would run, touch nothing
-rwa parity api --fail-on high                                # only high findings fail CI
-rwa parity api --no-probes --noise-runs 0 --out ./out        # fast loop while fixing
-rwa parity api --json                                        # findings.json on stdout
+rwa prove api --config rewrite-anything.api.json            # run
+rwa prove api --plan                                        # show what would run, touch nothing
+rwa prove api --fail-on high                                # only high findings fail CI
+rwa prove api --no-probes --noise-runs 0 --out ./out        # fast loop while fixing
+rwa prove api --json                                        # findings.json on stdout
 ```
 
 Run it on Linux or in CI, in containers. Never point it at production: it sends writes and, with the access
@@ -92,11 +92,18 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
   missing or extra effects (high), changed subject or recipient, changed payload or body.
 - **Access matrix**: before each endpoint's first request, the same request is sent anonymously and as each
   configured role. Allowed (2xx/3xx), denied (401/403), rejected (other 4xx), error (5xx) are compared:
-  `door-opened` (NEW allows what OLD denied) is high.
+  `door-opened` (NEW allows what OLD denied) is high. Write methods are safe with `matrix.isolatedWrites`
+  (below): each endpoint and role gets its own reset, and the corpus is replayed up to that request first.
 - **Noise floor**: OLD is run `noiseRuns` more times (default 1). Anything that differs there is not
   attributable to the rewrite and is listed under "Not counted".
 - **Waivers**: a finding is excused only by a listed waiver (area, step glob, category, text). Waivers are
   in the report, and waivers that match nothing are reported as stale.
+
+## Adding an importer, database adapter or sink
+
+Importers, database adapters and sinks are extension points: a `command` corpus source, a `"kind": "adapter"` database
+connection and `sinks.commands` run a program you name in the config, in any language, over a small JSON-lines protocol.
+Built-ins sit in registries. See [contributing/adapters.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/contributing/adapters.md).
 
 ## Config reference (`rewrite-anything.api.json`, or an `api` section in `rewrite-anything.config.json`)
 
@@ -106,6 +113,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
 {
   "title": "Conduit: gin to express",
   "outDir": ".rewrite-anything/api",
+  "headers": { "Accept": "application/json" },     // added to every request that does not set it (any case); "" sends an empty value
   "old": {
     "name": "gin",
     "baseUrl": "http://127.0.0.1:18081",
@@ -120,6 +128,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     { "kind": "bruno", "path": "spec/specs/api/bruno" },
     { "kind": "openapi", "path": "openapi.yml" },
     { "kind": "postman", "path": "collection.json", "environment": "env.json" },
+    { "kind": "command", "command": "node ./importers/har.mjs", "source": "traffic.har" },
     { "kind": "requests", "requests": [
       { "id": "health", "method": "GET", "path": "/health", "expectStatus": 200 },
       { "method": "POST", "path": "/api/users", "json": { "user": { "email": "{{uid}}@x.com" } },
@@ -161,14 +170,15 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     },
     "checks": { "orphan_tags": { "description": "tags on no live article" } }
   },
-  "sinks": { "smtp": {}, "http": {}, "settleMs": 50 },
+  "sinks": { "smtp": {}, "http": {}, "commands": [{ "id": "outbox", "command": "node ./sinks/outbox.mjs" }], "settleMs": 50 },
   "roles": [
     { "name": "bob",
       "setup": [{ "method": "POST", "path": "/api/users", "json": { "user": { "username": "bob{{uid}}", "email": "bob{{uid}}@x.com", "password": "pw" } },
                   "captures": [{ "var": "tok_bob", "from": "body.user.token" }] }],
       "headers": { "Authorization": "Token {{tok_bob}}" } }
   ],
-  "matrix": { "enabled": true, "authHeaders": ["authorization", "cookie", "x-api-key"], "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+  "matrix": { "enabled": true, "authHeaders": ["authorization", "cookie", "x-api-key"], "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+             "isolatedWrites": true },               // POST/PUT/PATCH/DELETE: one reset per endpoint and role, see below
   "waivers": [
     { "id": "login-422", "area": "response", "step": "auth/*", "category": "status", "match": "login", "reason": "ADR 7: login failures return 422" }
   ],
@@ -189,7 +199,7 @@ Cells are compared as text, so make booleans and dates comparable in the SQL (`c
 
 ## Output
 
-- `parity-report.v0.json`: [schema v0](https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/parity-report.v0.json), boundary `api`. One result
+- `proof-report.v0.json`: [schema v0](https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/proof-report.v0.json), boundary `api`. One result
   per corpus request, logical table (`db:<table>`, `db:checks`) and endpoint (`permission:<METHOD path>`);
   `reasons` are the fix hints; `metrics.findings` lists the findings. Validate with `rwa report validate`.
 - `findings.json`: `rewrite-anything/api-findings@0`. Everything above plus `nextActions` (top fixes in order),
@@ -207,9 +217,12 @@ The agent loop: run, read `findings.json`, fix NEW (never OLD), restart NEW, run
   but they are generic.
 - OLD must be runnable, with a reset that really gives a fresh database. That environment is often the
   hardest part.
-- Writes by the access matrix and by probes change state. A non-owner that is wrongly allowed to delete an
-  item deletes it for the requests after it. Restrict `matrix.methods` (for example to `GET` and `DELETE`) when
-  your corpus depends on resources that role requests could create or remove.
+- Writes by probes change state. Writes by the access matrix do too, unless `matrix.isolatedWrites` is on: then
+  every write endpoint is tried per role in its own trial (reset, role setup, the corpus replayed up to that
+  request, then the role's request), so a non-owner that is wrongly allowed to delete an item deletes it only in
+  its own trial. The cost is one reset per write endpoint and role on each of the OLD, NEW and noise runs.
+  Without it, restrict `matrix.methods` (for example to `GET`) when your corpus depends on resources that role
+  requests could create or remove.
 - The DB mapping is hand-written SQL per side (an agent can propose it; you confirm it against the report).
   Unmapped tables are not compared.
 - Normalisation is policy. A value masked by the captured-value rule or `mask` cannot differ. The noise floor

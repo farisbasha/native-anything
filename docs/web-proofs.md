@@ -50,9 +50,15 @@ gate.sh              optional: everything above in order, for a local run
   "buildOriginal": "build-original.sh",
   "buildPort": "build-port.sh",
   "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "stack": [{ "id": "react", "version": "19", "package": "react" }],
   "failOn": "any"
 }
 ```
+
+`stack` is optional: each entry is shown in the [version matrix](proof-freshness.md#what-the-catalog-shows). With `package`, the
+hosted run records the version installed in the port's `node_modules` after the build, so the monthly `fresh` run shows which
+version moved. `build-port.sh` must honour `RWA_FRESH=1` (the monthly run: ignore the lockfile and install the newest versions
+the ranges allow); `check.mjs` refuses a script that does not mention it.
 
 `failOn` is what the hosted run must reach for the job to be green: `any` (every state passes both comparators, what `verified`
 needs) or `none` (report only; use it while a port is still being fixed). Both build scripts read the API address from
@@ -75,13 +81,13 @@ RWA=$PWD/dist/src/cli.js packs/vue-to-react/examples/conduit/gate.sh /tmp/condui
 | build the original | `build-original.sh <out>` | the built Vue app |
 | build the port | `build-port.sh <src> <out>` | the built React app |
 | capture one side, twice per viewport | `scripts/web-proof/capture.sh <pair> <app> original\|port <out>` | `<out>/<device>/<side>-a`, `-b`: a screenshot and an element tree per state |
-| judge | `scripts/web-proof/compare.sh <pair> <original-out> <port-out> <out>` | per viewport `structural.json`, `pixel.json`, `pixel-tolerant.json`, `pixel-noise-original.json`, diff images; then `parity-report.v0.json` |
+| judge | `scripts/web-proof/compare.sh <pair> <original-out> <port-out> <out>` | per viewport `structural.json`, `pixel.json`, `pixel-tolerant.json`, `pixel-noise-original.json`, diff images; then `proof-report.v0.json` |
 | summary | `scripts/web-proof-summary.mjs <out>` | a table per viewport |
 
-## The report: one parity report v0 for both comparators
+## The report: one proof report v0 for both comparators
 
 `rwa web report <out> --flow flow.json --title ... --from vue --to react` (called by `compare.sh`) folds the structural and the pixel
-result of every viewport into **one** `parity-report.v0.json`, the format the ledger takes:
+result of every viewport into **one** `proof-report.v0.json`, the format the ledger takes:
 
 - one result per state and viewport (`article@desktop-1280`), `pass` only when the structure check **and** the replica check pass it;
   the reasons of each comparator are listed with a `structure,` or `replica:` prefix; the metrics carry the pixel numbers and a
@@ -104,7 +110,7 @@ schedule. Four jobs; the port's code never runs in a job that has a token:
 | `plan` | read | `scripts/web-proof/plan.mjs` lists every `web-proof.json`; git only for the port commit and tree | the matrix |
 | `build-port` | none (`permissions: {}`) | the pair's `build-port.sh` (from **`judge_ref`**) on the sources of **`port_ref`**: the port's own npm scripts run here and nowhere else | the built port, plain files |
 | `capture-port` | none | loads the built port in Chrome and captures it twice per viewport | screenshots and element trees (data) |
-| `judge` | read | checks out **`judge_ref`**, builds `rwa`, builds and captures the original from its pinned commit, judges the two sets of captures **as data**, writes the report, validates it, gates on `failOn` | `parity-report.v0.json`, `proof-meta.json`, the captures and diffs, as an artifact |
+| `judge` | read | checks out **`judge_ref`**, builds `rwa`, builds and captures the original from its pinned commit, judges the two sets of captures **as data**, writes the report, validates it, gates on `failOn` | `proof-report.v0.json`, `proof-meta.json`, the captures and diffs, as an artifact |
 
 A pull request therefore cannot change how it is judged: the flow, the build scripts, the pin and `rwa` come from the judge commit.
 The remaining exposure is the port's JavaScript running in headless Chrome without Chrome's own sandbox (hosted runners do not
@@ -112,7 +118,8 @@ allow it), in a job with no token, no secrets and nothing worth reading; dispatc
 
 ### Into the ledger
 
-A run started by `workflow_dispatch` or the schedule is picked up by `prove-publish.yml` (it lists "Web proof (hosted)"): it
+The weekly (`repro`) and monthly (`fresh`) runs of [proof freshness](proof-freshness.md) call this workflow too, with one automatic
+retry before a failure counts. A run started by `workflow_dispatch` or the schedule is picked up by `prove-publish.yml` (it lists "Web proof (hosted)"): it
 validates the report as data, recomputes the verdict, attests the report and appends an entry for the pack, exactly as for API proofs
 ([how an entry gets in](proof-ledger.md#how-an-entry-gets-in)). `proof-meta.json` carries `mode: web`, the judge commit, the port commit
 and git tree, and the stack versions the judge itself used (Chrome, node, the runner image; the two framework labels come from

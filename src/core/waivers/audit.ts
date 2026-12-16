@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { NativeAnyConfig } from '../config.js';
+import type { RwaConfig } from '../config.js';
 import { DEFAULT_THRESHOLDS, type Thresholds } from '../scoring.js';
 import { BUILTIN_WAIVERS } from './builtin.js';
 import type { WaiverEntry } from './types.js';
@@ -33,7 +33,7 @@ export interface AuditOptions {
   /** Directory the evidence run records live in, relative to the config root. */
   evidenceDir?: string;
   strict?: boolean;
-  /** Parity report (parsed) whose waivers are checked too. */
+  /** Proof report (parsed) whose waivers are checked too. */
   report?: { waivers?: { id: string; reason?: string }[] } | null;
 }
 
@@ -53,9 +53,7 @@ export function justificationProblem(text: string | undefined): string | null {
 }
 
 /** Everything the config uses that needs a ledger entry, with the id the entry must carry. */
-export function declaredByConfig(
-  cfg: NativeAnyConfig,
-): { id: string; kind: WaiverEntry['kind']; what: string }[] {
+export function declaredByConfig(cfg: RwaConfig): { id: string; kind: WaiverEntry['kind']; what: string }[] {
   const out: { id: string; kind: WaiverEntry['kind']; what: string }[] = [];
   if (Array.isArray(cfg.flats) && cfg.flats.length)
     out.push({
@@ -141,11 +139,11 @@ function checkOffset(w: WaiverEntry, root: string): string[] {
 }
 
 /**
- * Audits every waiver a parity proof relies on: the judge's built-in allowances, everything the
+ * Audits every waiver a proof relies on: the judge's built-in allowances, everything the
  * config declares (flat colours, masks, ignored labels, threshold overrides) and the project's own
  * ledger (calibrated offsets and other deliberate deviations). Fails on anything undocumented.
  */
-export function auditWaivers(cfg: NativeAnyConfig, configFile: string, o: AuditOptions = {}): AuditResult {
+export function auditWaivers(cfg: RwaConfig, configFile: string, o: AuditOptions = {}): AuditResult {
   const rows: AuditRow[] = [];
   const ledger = new Map<string, WaiverEntry>();
   const dupes: string[] = [];
@@ -228,7 +226,7 @@ export function auditWaivers(cfg: NativeAnyConfig, configFile: string, o: AuditO
     }
   }
 
-  // Waivers the parity report lists must be explained there too.
+  // Waivers the proof report lists must be explained there too.
   for (const rw of o.report?.waivers ?? []) {
     const known = rows.some((r) => r.id === rw.id || rw.id.replace('-', ':') === r.id);
     const p = justificationProblem(rw.reason);
@@ -238,7 +236,7 @@ export function auditWaivers(cfg: NativeAnyConfig, configFile: string, o: AuditO
         kind: 'other',
         origin: 'ledger',
         scope: 'report',
-        what: 'listed in the parity report',
+        what: 'listed in the proof report',
         justification: rw.reason ?? '',
         status: 'fail',
         problems: [`report waiver ${rw.id}: ${p}`],

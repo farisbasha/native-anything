@@ -1,4 +1,4 @@
-import type { NativeAnyConfig } from '../config.js';
+import type { RwaConfig } from '../config.js';
 import { PARITY_REPORT_SCHEMA_ID } from '../schema/validate.js';
 import { TEXT_BOX_REASON, TEXT_BOX_RULE } from '../waivers/builtin.js';
 
@@ -27,8 +27,8 @@ export interface BoardJson {
 
 export interface ConvertOptions {
   toolVersion: string;
-  config?: Pick<NativeAnyConfig, 'device' | 'appearance' | 'screens'> & {
-    platform?: NativeAnyConfig['platform'];
+  config?: Pick<RwaConfig, 'device' | 'appearance' | 'screens'> & {
+    platform?: RwaConfig['platform'];
   };
   environment?: Record<string, string>;
   direction?: { from: string; to: string };
@@ -39,7 +39,7 @@ export interface ConvertOptions {
 const TEXT_BOX_WAIVER = 'text-box-rule';
 
 /**
- * Adapter: board.json (pre-schema) to parity report v0. It cannot invent what the board never
+ * Adapter: board.json (pre-schema) to proof report v0. It cannot invent what the board never
  * recorded, so the noise floor is reported as not measured and waivers are only those the
  * comparator itself applies (the text-box rule) plus per-screen masks when a config is given.
  */
@@ -120,7 +120,7 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
     },
     noiseFloor: o.noiseFloor ?? {
       status: 'not-measured',
-      note: 'The original was not captured repeatedly to measure its own run-to-run difference (run `rwa parity --noise-floor`).',
+      note: 'The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`).',
     },
     comparator: {
       id: 'replica',

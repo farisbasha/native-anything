@@ -16,7 +16,7 @@ comparator: structural
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md

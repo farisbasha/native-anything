@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import type { PNG } from 'pngjs';
 
-import type { NativeAnyConfig, ScreenConfig } from '../../core/config.js';
+import type { RwaConfig, ScreenConfig } from '../../core/config.js';
 import type { Thresholds } from '../../core/scoring.js';
 import { readPng } from '../../core/util/png.js';
 import { compareFrames, type Element, extractElements } from './comparators/frames.js';
@@ -11,7 +11,7 @@ import { comparePngs, type PixelOptions } from './comparators/pixel.js';
 
 /**
  * Noise floor (app mode): how different the ORIGINAL app is from itself between captures of the
- * same state. A parity threshold tighter than this floor would fail a perfect port at random.
+ * same state. A match threshold tighter than this floor would fail a perfect port at random.
  *
  * Every original state is captured N times; all N(N-1)/2 pairs go through the same pixel and
  * frame comparators the judge uses. The worst pair per screen is the floor. Thresholds are then
@@ -212,7 +212,7 @@ export function summariseNoise(
   };
 }
 
-/** The `noiseFloor` block of a parity report v0 for a measured floor. */
+/** The `noiseFloor` block of a proof report v0 for a measured floor. */
 export function noiseFloorForReport(n: NoiseFloorResult): Record<string, unknown> {
   const unstable = n.unstable.length ? ` Unstable (mask the changing region): ${n.unstable.join(', ')}.` : '';
   return {
@@ -243,16 +243,16 @@ export function noiseFloorForReport(n: NoiseFloorResult): Record<string, unknown
 
 // ---------- files ----------
 
-export const noiseDir = (cfg: NativeAnyConfig, mode: string = cfg.appearance) =>
+export const noiseDir = (cfg: RwaConfig, mode: string = cfg.appearance) =>
   path.join(cfg.outDir, 'noise', mode);
-export const noiseFile = (cfg: NativeAnyConfig, mode: string = cfg.appearance) =>
+export const noiseFile = (cfg: RwaConfig, mode: string = cfg.appearance) =>
   path.join(noiseDir(cfg, mode), 'noise-floor.json');
-const captureDir = (cfg: NativeAnyConfig, screen: ScreenConfig, n: number, mode: string = cfg.appearance) =>
+const captureDir = (cfg: RwaConfig, screen: ScreenConfig, n: number, mode: string = cfg.appearance) =>
   path.join(noiseDir(cfg, mode), screen.name, String(n).padStart(2, '0'));
 
 /** Recorded captures of one screen: <out>/noise/<mode>/<screen>/<nn>/original.png (+ original-hierarchy.json). */
 export function loadRecordedCaptures(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   screen: ScreenConfig,
   mode: string = cfg.appearance,
 ): NoiseCapture[] {
@@ -278,7 +278,7 @@ export function loadRecordedCaptures(
   return out;
 }
 
-export function pixelOptionsFor(cfg: NativeAnyConfig, screen: ScreenConfig): PixelOptions {
+export function pixelOptionsFor(cfg: RwaConfig, screen: ScreenConfig): PixelOptions {
   return {
     scale: cfg.scale,
     topMaskPt: cfg.statusBarPt,
@@ -288,7 +288,7 @@ export function pixelOptionsFor(cfg: NativeAnyConfig, screen: ScreenConfig): Pix
   };
 }
 
-export function noiseSettings(cfg: NativeAnyConfig): NoiseSettings {
+export function noiseSettings(cfg: RwaConfig): NoiseSettings {
   return { ...DEFAULT_NOISE, ...(cfg.noiseFloor ?? {}) };
 }
 
@@ -305,7 +305,7 @@ export interface MeasureOptions {
  * function. Writes <out>/noise/<mode>/noise-floor.json.
  */
 export async function measureNoiseFloor(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   screens: ScreenConfig[],
   opts: MeasureOptions = {},
 ): Promise<NoiseFloorResult> {
@@ -325,7 +325,7 @@ export async function measureNoiseFloor(
     if (caps.length < 2) {
       throw new Error(
         `no recorded captures for "${screen.name}" (have ${caps.length}, need 2+) in ${path.join(noiseDir(cfg, mode), screen.name)}. ` +
-          'Run `rwa parity --noise-floor` with the simulator available to capture them, or copy recorded captures there.',
+          'Run `rwa prove --noise-floor` with the simulator available to capture them, or copy recorded captures there.',
       );
     }
     out.push(measureScreenNoise(screen.name, caps, pixelOptionsFor(cfg, screen), cfg.thresholds.framePt));
@@ -336,7 +336,7 @@ export async function measureNoiseFloor(
   return result;
 }
 
-export function readNoiseFloor(cfg: NativeAnyConfig, mode: string = cfg.appearance): NoiseFloorResult | null {
+export function readNoiseFloor(cfg: RwaConfig, mode: string = cfg.appearance): NoiseFloorResult | null {
   const f = noiseFile(cfg, mode);
   if (!fs.existsSync(f)) return null;
   const n = JSON.parse(fs.readFileSync(f, 'utf8')) as NoiseFloorResult;
@@ -348,7 +348,7 @@ export function readNoiseFloor(cfg: NativeAnyConfig, mode: string = cfg.appearan
  * nothing, and says so, when the floor is unusable. Threshold overrides written in the config
  * still win only when they are already looser than the derived value.
  */
-export function applyNoiseFloor(cfg: NativeAnyConfig): string[] {
+export function applyNoiseFloor(cfg: RwaConfig): string[] {
   const n = readNoiseFloor(cfg);
   if (!n?.derived.usable) return [];
   const d = n.derived.thresholds;

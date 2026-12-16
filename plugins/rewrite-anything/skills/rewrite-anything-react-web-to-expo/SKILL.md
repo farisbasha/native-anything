@@ -8,8 +8,7 @@ description: Port a React web app to Expo (React Native) one state at a time, an
 You port pages. The `rwa` CLI checks them. Web and native never match pixel for pixel (different text
 engines, fonts, system bars), so `rwa web compare` reads both sides as element trees and judges what a
 user sees: which texts and controls exist, in what order, where, how big, and in which colours.
-A state is done only when `rwa web compare` prints **PASS** for it. Never edit tolerances to make a
-state pass.
+A state is done only when `rwa web compare` prints **PASS** for it.
 
 Status: experimental. Measured on two samples (a five-state single-page app and a five-route router app) with
 headless Chrome against an Expo app on one Android phone. On the router sample every state first failed on `role`:
@@ -21,16 +20,13 @@ viewport, dark mode, animations, behaviour. Say so in your report.
 Requirements: Node 20+, Chrome or Chromium, an Android phone or emulator with `adb`, and Expo Go (or a
 build of your port). Run `npx rewrite-anything doctor` first.
 
-## Guardrails
+## How to work
 
-- **Do not change the web app.** It is the reference. Read it; never edit it.
-- **Same data on both sides.** Use the deterministic mode of the web driver and the same seed, clock
-  and storage state in the port (`mappings/determinism.md`). Never compare a seeded page with an empty one.
-- **Honest results.** If a state cannot pass, leave it failing and write down why. Do not hide an
-  element, shrink a viewport or add an ignore rule to get a pass. An ignore rule is only for system UI
-  (a dev banner) and needs a reason in your report.
-- **Keep a mapping file** (`MAPPING.md` next to the port): web file to native file, and every rule you
-  had to learn, with the compare run that showed it.
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the web app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
 
 ## Method
 
@@ -56,6 +52,21 @@ build of your port). Run `npx rewrite-anything doctor` first.
 8. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
    test those another way.
 
+## Rules in this pack
+
+Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (5) |
+| [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
+| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (5) |
+| [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (9) |
+
 ## What the check can and cannot see
 
 - It reads text, controls (name, role), reading order, frames, and text and background colours
@@ -66,5 +77,3 @@ build of your port). Run `npx rewrite-anything doctor` first.
   not a defect.
 - React Native `Modal` is a separate window: `uiautomator` shows only the dialog. Draw dialogs you want compared as an overlay.
 - Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
-
-Pitfalls and rules with their evidence are in `mappings/`.

@@ -1,0 +1,48 @@
+{
+  "screen": "notes",
+  "route": "/(tabs)",
+  "iteration": 1,
+  "at": "2026-12-16T13:11:12.330Z",
+  "status": "close",
+  "reasons": [
+    "flat surface in the wrong colour: 175 px² of background or card fill differ from the original by more than the flat-colour tolerance"
+  ],
+  "pixel": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.98,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.91,
+    "inkMatch": 99.86,
+    "diffPx": 235,
+    "contentPx": 248744,
+    "inkPx": 169690,
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ],
+    "clusters": [],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 175
+  },
+  "frames": {
+    "rnElements": 17,
+    "nativeElements": 45,
+    "matched": 17,
+    "missing": 0,
+    "withinPt": 17,
+    "textBox": 0,
+    "worstDeltaPt": 0
+  },
+  "offsets": [],
+  "timings": {
+    "build": 37194,
+    "reference": 437,
+    "capture": 26269,
+    "pixel": 1087,
+    "frames": 43254
+  },
+  "referenceDay": "2026-12-16",
+  "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
+}

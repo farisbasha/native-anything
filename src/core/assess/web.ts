@@ -208,12 +208,12 @@ export function assessWebProject(
         side: 'backend',
         to: 'express | hono | nestjs',
         verify:
-          'rwa parity api (replay one corpus on both backends; rwa routes --requests makes a starter corpus)',
+          'rwa prove api (replay one corpus on both backends; rwa routes --requests makes a starter corpus)',
         pack,
         proven: false,
         note: pack
           ? `Pack ${pack.id} (Express only) is ${pack.status}; not proven on a real Next.js app yet. Hono and NestJS have no pack.`
-          : 'No pack and no recorded proof; the API parity loop itself works on any HTTP backend.',
+          : 'No pack and no recorded proof; the API check loop itself works on any HTTP backend.',
       });
     }
     const nx = find('nextjs-to-expo');
@@ -351,7 +351,7 @@ export function assessWebProject(
           'rwa routes . --json   (every page, API verb, server action with file:line)',
           ...(backendHasWork
             ? [
-                'rwa routes . --requests   (starter corpus for rwa parity api; fill in auth and path variables)',
+                'rwa routes . --requests   (starter corpus for rwa prove api; fill in auth and path variables)',
               ]
             : []),
           'Check PACKS.md for the pack of your pair, or request one',

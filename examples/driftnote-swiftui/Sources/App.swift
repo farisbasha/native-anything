@@ -2,7 +2,7 @@ import SwiftUI
 import CoreText
 
 // Port of app/_layout.tsx + app/(tabs)/_layout.tsx: tabs (Notes, Search, Sync, Settings) with
-// editor, history and trash pushed over them. `-NativeAnyRoute /editor?id=n1` opens a screen directly.
+// editor, history and trash pushed over them. `-RwaRoute /editor?id=n1` opens a screen directly.
 
 enum Route: Hashable {
     case tab(TabId)
@@ -39,7 +39,7 @@ final class Router {
     var stack: [Route] = [.tab(.notes)]
     var current: Route { stack.last ?? .tab(.notes) }
 
-    init(initial: String? = UserDefaults.standard.string(forKey: "NativeAnyRoute")) {
+    init(initial: String? = UserDefaults.standard.string(forKey: "RwaRoute")) {
         if let initial { open(initial, replace: true) }
     }
 

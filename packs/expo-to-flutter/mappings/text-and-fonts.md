@@ -1,0 +1,32 @@
+# Text and fonts: React Native on Android to Flutter
+
+Evidence: the Streakly Flutter port ([`ui.dart`](../../../examples/streakly-flutter/lib/ui.dart), [`MainActivity.kt`](../snippets/MainActivity.kt)),
+its proof run ([proof](../proof/README.md)), and the upstream docs linked per row. Text is where an RN and a Flutter screen differ most, because
+React Native asks Android's text stack for the layout and Flutter lays text out itself.
+
+| React Native (Android) | Flutter | Why / trap |
+|---|---|---|
+| `fontSize: 15` is rounded **up** to a whole device pixel (`ceil(sp * density)`) | `fontSize = ceil(sp * dpr) / dpr`, with `TextScaler.noScaling` on the `Text` and the font scale applied by you first | At 2.8125 px/dp, 15 sp is 42.19 px: RN draws 43. Flutter draws 42.19 unless you round. `Txt` in `snippets/rn_text.dart` does it. [RN text style props](https://reactnative.dev/docs/text-style-props). |
+| Line box = `fontMetricsInt.bottom - top` of that size and weight, in whole pixels (includes font padding) | Ask Android for the same numbers over a platform channel (`metrics` in `snippets/MainActivity.kt`), then `TextStyle(height: box / fontSize, leadingDistribution: TextLeadingDistribution.even)` | Flutter's natural line is the font's ascent plus descent, a few px shorter, so everything below a text moves up. [TextStyle.height](https://api.flutter.dev/flutter/painting/TextStyle/height.html). |
+| Baseline sits `-top` px below the top of the box | A paint-only `Transform.translate` by `(wanted baseline) - (Flutter's baseline)` | `even` leading puts the baseline at `(box - (ascent + descent)) / 2 + ascent`; RN's is `-top`. Measure Flutter's ascent and descent with `TextPainter.computeLineMetrics()` once per style. The shift does not change layout, so it cannot move neighbours. |
+| `lineHeight: 22` (exact) | The same box, `ceil(22 * dpr)` px, with the baseline rule of RN's `CustomLineHeightSpan` (centre the extra, rounding up at the top; clamp when the box is smaller than the font's box) | Used for glyph buttons (`‹`, `✓`, `+`). The clamp cases are in `Txt`. |
+| Emoji and symbols (`> U+2000`) fall back to another font whose metrics grow the line | Keep Flutter's natural line, with `minHeight` = the font's RN box | RN does the same; forcing the RN box would clip or shift the glyph. |
+| `fontWeight: '700'` | `FontWeight.w700` | Numeric weights map one to one. On a device whose default font is static, both pick the nearest face. |
+| System font (no `fontFamily`) | No `fontFamily` | Both use the device's default sans. |
+| `letterSpacing: 0.4` (dp) | `letterSpacing: 0.4` (logical px = dp) | Same unit. |
+| `fontVariant: ['tabular-nums']` | `fontFeatures: [FontFeature.tabularFigures()]` | |
+| `numberOfLines: 1` | `maxLines: 1, overflow: TextOverflow.ellipsis` | |
+| `textTransform: 'uppercase'` | `text.toUpperCase()` | Flutter has no text transform. |
+| `<TextInput>` | `EditableText` (no Material decoration) | `TextField` adds a decoration box and a 48 dp height; put the field in your own pill and label it for the frame check. |
+| Text does not scale past the system font scale unless `allowFontScaling={false}` | `MediaQuery.textScalerOf(context).scale(size)`, then `noScaling` | |
+
+## Loading the metrics
+
+The channel answers asynchronously, text needs the answer synchronously. The sample asks for every `Type` style before `runApp`
+(`RNMetrics.preload`) and falls back to the natural line plus a rebuild when a style it did not preload shows up. A screen
+that appears before the answer is one frame of wrong layout, which a proof capture (three identical frames) never sees.
+
+## What this does not fix
+
+Flutter draws glyphs with its own rasteriser and hinting, Android's views with the platform's. Text edges can differ by an
+anti-aliased pixel even when the boxes are identical. The ink score shows that as a residual; see the proof.

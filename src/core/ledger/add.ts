@@ -33,7 +33,7 @@ export interface ProofMeta {
 }
 
 export interface AddOptions {
-  /** Folder the judge job uploaded: `parity-report.v0.json` (optional when the run crashed) and `proof-meta.json`. */
+  /** Folder the judge job uploaded: `proof-report.v0.json` (optional when the run crashed) and `proof-meta.json`. */
   artifactDir: string;
   /** The ledger folder to write into (a checkout of the `proofs` branch). */
   ledgerDir: string;
@@ -54,7 +54,7 @@ export interface AddResult {
 }
 
 export const WRITER_EVENTS = new Set(['workflow_dispatch', 'schedule']);
-const REPORT_NAMES = ['parity-report.v0.json'];
+const REPORT_NAMES = ['proof-report.v0.json', 'parity-report.v0.json'];
 
 /**
  * Turns one judge-job artifact into a ledger entry. Throws (writing nothing) when the run may not write the ledger:

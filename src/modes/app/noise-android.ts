@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { type NativeAnyConfig, screenByName } from '../../core/config.js';
+import { type RwaConfig, screenByName } from '../../core/config.js';
 import { c, info, step } from '../../core/util/log.js';
 import { captureScreen } from './drivers/android/capture.js';
 import { elementsToHierarchy } from './drivers/android/uidump.js';
@@ -15,9 +15,9 @@ import {
   seedAndroid,
 } from './run-android.js';
 
-/** `rwa parity --noise-floor` on an Android device: capture the original N times per screen and derive thresholds. */
+/** `rwa prove --noise-floor` on an Android device: capture the original N times per screen and derive thresholds. */
 export async function noiseFloorAndroid(
-  cfg: NativeAnyConfig,
+  cfg: RwaConfig,
   names: string[],
   opts: NoiseCommandOptions = {},
 ): Promise<number> {

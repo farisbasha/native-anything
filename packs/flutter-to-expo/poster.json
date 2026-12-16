@@ -1,0 +1,10 @@
+{
+  "title": "Flutter to Expo",
+  "subtitle": "Not measured yet: the pack has docs and mappings, no proof.",
+  "from": {
+    "label": "Flutter"
+  },
+  "to": {
+    "label": "React Native / Expo"
+  }
+}

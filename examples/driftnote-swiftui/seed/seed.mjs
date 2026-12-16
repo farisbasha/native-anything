@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the same fixture into both apps so every screen compares like with like.
-// Called by `rwa` with NATIVEANY_ORIGINAL_DATA / NATIVEANY_NATIVE_DATA (app data containers).
+// Called by `rwa` with RWA_ORIGINAL_DATA / RWA_NATIVE_DATA (app data containers).
 // Dates are relative to now at seed time, half a day past a whole day, so "Nd ago" labels stay stable for 12 h.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -48,7 +48,7 @@ const settings = { themeMode: THEME, autoSyncEnabled: false, wifiOnlyEnabled: fa
 const user = { name: 'Alex Rivera', email: 'alex@example.com' };
 const auth = { isAuthenticated: true, user, isPinLocked: false, pinCode: null };
 
-const orig = process.env.NATIVEANY_ORIGINAL_DATA;
+const orig = process.env.RWA_ORIGINAL_DATA;
 if (orig) {
   const dir = path.join(orig, 'Documents', 'SQLite');
   fs.mkdirSync(dir, { recursive: true });
@@ -66,7 +66,7 @@ if (orig) {
   ].join('\n');
   execFileSync('sqlite3', [db], { input: sql });
   // AsyncStorage (iOS): Library/Application Support/<bundle id>/RCTAsyncLocalStorage_V1/manifest.json
-  const bundle = process.env.NATIVEANY_ORIGINAL_BUNDLE_ID || 'dev.nativeanything.gate.driftnote';
+  const bundle = process.env.RWA_ORIGINAL_BUNDLE_ID || 'dev.rewriteanything.gate.driftnote';
   const asDir = path.join(orig, 'Library', 'Application Support', bundle, 'RCTAsyncLocalStorage_V1');
   fs.mkdirSync(asDir, { recursive: true });
   fs.writeFileSync(
@@ -78,7 +78,7 @@ if (orig) {
     }),
   );
 }
-const nat = process.env.NATIVEANY_NATIVE_DATA;
+const nat = process.env.RWA_NATIVE_DATA;
 if (nat) {
   fs.mkdirSync(path.join(nat, 'Documents'), { recursive: true });
   const rows = notes.map((n) => ({

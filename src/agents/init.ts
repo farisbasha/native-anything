@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { readDiscoveryDirs } from '../core/harness/discovery.js';
+import { harnessFile } from '../core/harness/layout.js';
 import { packDir } from '../mcp/packs.js';
 import {
   type Action,
@@ -13,6 +15,7 @@ import {
   walk,
   writeManaged,
 } from './files.js';
+import { guardRules } from './kernel.js';
 
 export const AGENTS = ['claude', 'cursor', 'codex', 'copilot'] as const;
 export type Agent = (typeof AGENTS)[number];
@@ -26,6 +29,10 @@ export interface InitOptions {
   cli?: string;
   dryRun?: boolean;
   force?: boolean;
+  /** Claude Code: deny edits to the original and to the judge lock and journal (`.claude/settings.json`). */
+  guard?: boolean;
+  /** The original's folders for the guard; default plan.json or discovery.json of a started migration. */
+  original?: string[];
 }
 
 export interface InitResult {
@@ -86,19 +93,11 @@ export function initAgents(o: InitOptions): InitResult {
   const w: Writer = { dir, dryRun: !!o.dryRun, force: !!o.force, actions: [] };
   const hints: string[] = [];
   const packs = o.packs ?? [];
-  const core = readTemplate('core.md');
+  // one source: harness/kernel.md (templates/agents/ is generated from it by `rwa agents sync`); packs reach the
+  // agent as rules through `rwa next`
+  const block = readTemplate('core.md').trim();
   const loop = readTemplate('skills/rwa-loop/SKILL.md');
   const loopParts = skillBody(loop);
-
-  const packLines = packs.length
-    ? `\n\n### Packs in this project\n\n${packs
-        .map(
-          (id) =>
-            `- \`${id}\`: read \`.rewrite-anything/packs/${id}/SKILL.md\` first, then its \`mappings/\` and \`checklists/\`.`,
-        )
-        .join('\n')}\n`
-    : '';
-  const block = `${core.trim()}${packLines}`;
 
   for (const a of o.agents) {
     if (a === 'claude') {
@@ -116,6 +115,14 @@ export function initAgents(o: InitOptions): InitResult {
           /^name:\s*(.+)$/m.exec(fs.readFileSync(path.join(src, 'SKILL.md'), 'utf8'))?.[1].trim() ??
           `rewrite-anything-${id}`;
         copyPack(w, id, path.join(dir, '.claude/skills', name));
+      }
+      if (o.guard) {
+        const dirs = o.original?.length ? o.original : readOriginalDirs(dir);
+        if (!dirs.length)
+          hints.push(
+            'Guard: no original folder known yet (pass --original <dir>, or run rwa init --guard again after the plan); only judge.lock and the journal are protected.',
+          );
+        mergeDeny(w, path.join(dir, '.claude/settings.json'), guardRules(dirs));
       }
     }
     if (a === 'cursor') {
@@ -158,4 +165,44 @@ export function parseAgents(v: string | undefined): Agent[] {
   const bad = list.filter((x) => !(AGENTS as readonly string[]).includes(x));
   if (bad.length) throw new Error(`unknown agent "${bad.join(', ')}": use ${AGENTS.join(', ')} or all`);
   return list as Agent[];
+}
+
+function readOriginalDirs(dir: string): string[] {
+  try {
+    const plan = JSON.parse(fs.readFileSync(harnessFile(dir, 'plan'), 'utf8')) as {
+      original?: { dirs?: string[] };
+    };
+    if (plan.original?.dirs?.length) return plan.original.dirs;
+  } catch {
+    /* no plan yet */
+  }
+  return readDiscoveryDirs(dir);
+}
+
+/** Adds deny rules to a Claude Code settings file, keeping everything else in it. */
+function mergeDeny(w: Writer, file: string, rules: string[]): void {
+  const rel = path.relative(w.dir, file);
+  let cfg: { permissions?: { deny?: string[] } } & Record<string, unknown> = {};
+  if (fs.existsSync(file)) {
+    try {
+      cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      w.actions.push({ file: rel, kind: 'skipped', note: 'not plain JSON; add the deny rules by hand' });
+      return;
+    }
+  }
+  const deny = new Set(cfg.permissions?.deny ?? []);
+  const before = deny.size;
+  for (const r of rules) deny.add(r);
+  if (deny.size === before && fs.existsSync(file)) {
+    w.actions.push({ file: rel, kind: 'unchanged' });
+    return;
+  }
+  const existed = fs.existsSync(file);
+  const next = { ...cfg, permissions: { ...(cfg.permissions ?? {}), deny: [...deny] } };
+  if (!w.dryRun) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
+  }
+  w.actions.push({ file: rel, kind: existed ? 'updated' : 'created' });
 }

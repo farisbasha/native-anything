@@ -76,7 +76,12 @@ describe('selftest: recorded Streakly captures', () => {
 
   it('is deterministic and the committed result is current', () => {
     assert.equal(fs.existsSync(committed), true, 'run: rwa selftest --out docs/trust');
-    assert.equal(`${JSON.stringify(result, null, 2)}\n`, fs.readFileSync(committed, 'utf8'));
+    // A release bump changes toolVersion only; everything else must match the committed result exactly.
+    const noVersion = (t: string) => t.replace(/^\s*"toolVersion": "[^"]*",?\n/m, '');
+    assert.equal(
+      noVersion(`${JSON.stringify(result, null, 2)}\n`),
+      noVersion(fs.readFileSync(committed, 'utf8')),
+    );
   });
 
   it('renders a Markdown report and a well-formed SVG card with the real numbers', () => {

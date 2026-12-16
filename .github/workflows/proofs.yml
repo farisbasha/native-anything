@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - 'packs/**'
-      - 'examples/**/parity/**'
+      - 'examples/**/proof/**'
       - 'examples/api-realworld/results/**'
       - 'docs/badges/**'
       - 'src/core/schema/**'
@@ -18,7 +18,7 @@ on:
     branches: [main]
     paths:
       - 'packs/**'
-      - 'examples/**/parity/**'
+      - 'examples/**/proof/**'
       - 'src/core/schema/**'
 
 jobs:

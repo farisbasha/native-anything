@@ -220,7 +220,7 @@ export const MODULE_TABLE: Entry[] = [
     'expo-dev-client',
     'drop',
     '(not needed)',
-    'Debug tooling only; build the original in Release for parity captures.',
+    'Debug tooling only; build the original in Release for proof captures.',
   ),
   e('expo-device', 'easy', 'UIDevice', 'Model and OS version.'),
   e('expo-localization', 'easy', 'Locale.current', 'Locale and calendar settings.'),

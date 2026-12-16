@@ -1,0 +1,11 @@
+{
+  "schema": 0,
+  "id": "laravel-to-express",
+  "title": "RealWorld (Conduit): Laravel 9 to Express 5",
+  "pack": "laravel-to-express",
+  "config": "laravel-vs-express.api.json",
+  "newImage": "rwa2-express",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any"
+}

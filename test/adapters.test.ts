@@ -312,6 +312,7 @@ describe('examples/adapters are exactly the scaffold output (and pass the kit)',
     ['importer', 'request-lines'],
     ['db-adapter', 'sqlite-node'],
     ['sink', 'file-outbox'],
+    ['normaliser', 'order-numbers'],
   ] as const) {
     it(id, {
       skip: kind === 'db-adapter' && !hasSqlite ? 'node:sqlite needs Node 22.5+' : false,
@@ -327,9 +328,16 @@ describe('examples/adapters are exactly the scaffold output (and pass the kit)',
         kind,
         command: `node ${path.join(d, 'adapter.mjs')}`,
         cwd: d,
-        source: kind === 'importer' ? path.join(d, 'sample.txt') : undefined,
+        source:
+          kind === 'importer'
+            ? path.join(d, 'sample.txt')
+            : kind === 'normaliser'
+              ? path.join(d, 'sample.json')
+              : undefined,
         golden:
-          kind === 'importer' ? JSON.parse(fs.readFileSync(path.join(d, 'golden.json'), 'utf8')) : undefined,
+          kind === 'importer' || kind === 'normaliser'
+            ? JSON.parse(fs.readFileSync(path.join(d, 'golden.json'), 'utf8'))
+            : undefined,
       });
       assert.equal(report.verdict, 'pass');
       assert.equal(report.summary.fail, 0);

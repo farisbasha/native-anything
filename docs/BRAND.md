@@ -1,79 +1,94 @@
-# rewrite-anything brand (v3, "Daylight")
+# rewrite-anything brand (v4, "Swiss grid")
 
 Everything here is generated. Source, generator and outputs live in [`brand/`](../brand): `cd brand && npm ci && npm run build`
 (needs Chrome for the PNGs, `CHROME=/path/to/chrome` if it is not found). `npm run check` needs no Chrome and runs in CI.
 
-## What every poster says
+Black and white, huge type, the equals sign between before and after, and red only where something is different.
 
-A newcomer should get it in three seconds, with no jargon:
+## The mark (pluggable)
 
-> Rewrite an app or backend in another framework. rewrite-anything proves it still looks and works the same, or shows
-> exactly what is different.
+The mark is one source file, [`brand/logo/src/mark.svg`](../brand/logo/src/mark.svg) (64 x 64 box, drawn in
+`#000000`), plus `brand/logo/src/mark-small.svg` for 16 to 32 px. Every kit file, favicon, app icon, avatar, the site
+header and the mark on the docs social cards is derived from it: a new mark is a new SVG in that folder and
+`npm run build`, nothing else changes. `tokens.json` `"mark"` says where the source is; `"source": "equals-stop"`
+switches to the generated "=." mark of the Swiss study (two bars and a square stop, kept in `variants/equals-stop.svg`
+with its red "difference" state).
 
-So every poster has one headline, one visual (the real before and after screenshots from a committed proof run), one
-plain verdict ("Looks the same", "Caught and fixed") and one plain number ("5 of 5 screens match"). Posters do not talk
-about AI, and words like "ink", "frames" or "parity report v0" stay in the docs.
-
-## The mark
-
-Two phones and an equals sign: the app before (outlined phone) equals the app after (solid phone). Both phones have
-rounded corners and a notch, so the mark reads as two phones from 32 px up (the site header uses it at 32 px).
+The mark in the source folder today is the Daylight mark (two phones and an "="), kept until a new mark is chosen.
 
 | File | Use |
 | --- | --- |
-| `mark*.svg` | The full mark, 32 px and up. |
-| `mark-small*.svg` | The 16 px cut: one solid phone with the equals sign knocked out of its screen. Favicons and tiny tiles. |
-| `variants/` | The three directions proposed on 16 December 2026: Daylight (chosen), Proof print, Swiss grid. |
+| `mark.svg`, `mark-dark.svg`, `mark-mono-*.svg` | The mark on a page. Minimum 16 px. |
+| `mark-small*.svg`, `app-icon*.svg`, `avatar.svg`, `favicon/` | The small cut, and the tile: the mark in white on a black square, square corners (the OS masks them). |
+| `mark-animated*.svg`, `mark-snap-once*.svg` | CSS only; reduced motion shows the final state. |
+| `variants/` | History and options: the three 16 December directions, the "=." mark, the logotypes not chosen. |
+
+## The logotype
+
+`rewrite-anything` in Archivo 900, -0.03 em, lowercase, outlined. Posters, the README and the site carry the logotype,
+not the mark. `tokens.json` `"logotype"` picks it: `"plain"` (today), `"equals"` (`rewrite=anything.`, the "=." mark
+inside the name) or `"hyphen"` (the mark left of the name). The ones not chosen are written to `variants/`. In running
+text the name is always `rewrite-anything` with a normal hyphen, and every logo image has the alt text
+`rewrite-anything`.
 
 ## Colour and type
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| sun | `#FFD84A` | Poster and icon background |
-| ink | `#000000` | Type, the mark, phone bodies |
-| paper | `#FFFFFF` | Cards and the verdict pill |
-| same | `#0B8A4A` | Looks the same / match (check) |
-| diff | `#D9262C` | A difference (cross, red ring) |
-| night | `#16140C` | Dark versions of every poster, dark site |
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| paper | `#FFFFFF` | `#000000` | background |
+| ink | `#000000` | `#FFFFFF` | type, rules, the "=", device bodies, the verdict band. A pass is ink. |
+| mute | `#6B6B6B` | `#A3A3A3` | second-rank labels, the trademark line |
+| hair | `#D9D9D9` | `#333333` | 1 px separators on the site only |
+| diff | `#EE3524` | `#FF4A36` | a difference: shapes and type of 24 px and up |
+| diff-text | `#D4281A` | `#FF4A36` | red text under 24 px |
 
-One family: Bricolage Grotesque (SIL OFL 1.1): 800 for headlines and the wordmark, 700 for labels, 500 for body.
-Text is outlined to paths in every SVG and poster, so no font is needed to view them. Full tokens:
-[`brand/tokens.json`](../brand/tokens.json).
+There is no green and no yellow. Red means "this is different" and nothing else.
+
+Archivo (900 display, 700 labels, 500 body) and JetBrains Mono 500 only for what a person types or sees in a terminal.
+Both SIL OFL 1.1, from npm, outlined to paths in every SVG and PNG.
+
+## Grid and the "="
+
+Posters are 1280 x 640: margin 64, 12 columns of 74, gutter 24, baseline 8. Two arrangements: SPLIT (text in columns
+1-6, a pair of tall devices in 7-12) and T (headline over the full width, wide devices, server or message cards
+below). The "=" is the layout: 36 : 12 : 8, 96 wide on a poster, 24 px clear on both sides. **An "=" is a claim**: it
+is drawn only when the committed report says everything the poster counts passed; otherwise the not-equal sign (one red
+slash) or no sign. No arrows, boxes, shadows, gradients or rounded panels.
+
+## Device frames
+
+Our own plain geometry (`brand/src/frames.mjs`): phone round, phone square, tablet, browser window, laptop, server
+card, message card, terminal card. No vendor artwork, no side buttons, no logos, no traffic-light dots. The status and
+home/navigation bars of a phone capture are not compared by the checker, so the frame covers them on both phones with
+the screen's flat colour: what is hidden is exactly what is not compared. Browser windows show the top 16:10 of the
+capture and the route in the address field.
+
+## What every poster says
+
+One headline, one picture (real screenshots from a committed proof run), one verdict ("Looks the same.", "Same
+content.", "Works the same.", "Same emails.", "Caught, then fixed."), one plain number ("5 of 5 screens match"). No AI
+wording, no jargon, no file names or version numbers. `npm run check` enforces it on every composed poster: margins,
+no text over a device, zero red on a matching poster and 1 to 4 red elements on a difference poster, the "=" rule,
+banned words, every screenshot in the manifest and sharp at its render scale, one headline, one band, one "N of M".
 
 ## Files
 
 | Path | Use |
 | --- | --- |
-| `brand/logo/mark-animated*.svg`, `mark-snap-once*.svg` | CSS-only animation: the rewritten phone slides in, the equals sign lands. `prefers-reduced-motion` shows the final state. |
-| `brand/logo/lockup-{horizontal,stacked}-*.svg`, `wordmark-*.svg` | Lockups, light, dark, mono. |
-| `brand/logo/png/` | PNG exports (1024 to 16 px, lockups at 2x, app icon, avatars). |
-| `brand/logo/favicon/` | `favicon.ico` (16/32/48), `favicon.svg`, `apple-touch-icon.png`, `icon-192/512.png`, `maskable-512.png`, `site.webmanifest`. |
-| `brand/tech/` | Technology layer: `allowlist.json` (decision, guideline URL and clause per technology), `logos/` (allow-listed marks only), `chips/` (light and dark). |
-| `brand/poster.mjs` | What `rwa poster <pack>` runs. |
+| `brand/logo/` | The mark, the tile cut, lockups (light, dark, mono), PNG exports, favicons. |
+| `brand/tech/` | Technology layer: `allowlist.json`, allow-listed `logos/`, `chips/` (light and dark). |
+| `brand/poster.mjs` | What `rwa poster <pack>` runs: the real poster for a pack with a proof, a type-only card for the rest. |
 | `brand/posters/hero/` | Hero (animated SVG for the README and the site, static PNGs). |
-| `brand/posters/showcase/` | How it works, caught a difference, backend finding, backend match, trust card. |
+| `brand/posters/showcase/` | How it works, caught a difference, backend finding, backend match, backend email, trust card. |
 | `brand/posters/packs/` | One poster per pack with a real proof run. |
 | `brand/posters/og/` | Docs-site social cards (copied to the site by `site/scripts/prepare.mjs`). |
-| `launch/` | Unpublished launch-size drafts (X, LinkedIn, Product Hunt). Not to be posted without the owner. |
+| `brand/posters/sheets/` | The logo sheet and the frame sheet. |
+| `launch/` | Unpublished launch-size drafts (X post and header, LinkedIn, Product Hunt, square). Not to be posted without the owner. |
 | `.github/assets/` | The copies the README and the repo social preview use. |
-
-Every poster comes in `-light` (sun) and `-dark` (night).
-
-## Rules
-
-- Screenshots on posters are the committed captures of a proof run, never mock-ups. Phones are never covered by text or
-  verdicts; the red ring on "caught a difference" sits on the changed spot the comparator reported for that first-try capture, not drawn by hand.
-- Numbers come only from committed reports (`brand/posters/manifest.json` holds the hash of every input, screenshots
-  included; CI fails when an input changes and the posters do not). Never type a claim into a poster.
-- No dashboards, tables, percentages with decimals, monospace labels, glows or gradients on posters.
-- Clear space: a quarter of the mark's width. Minimum sizes: full mark 32 px, small cut 16 px, lockup 120 px wide.
-- On dark backgrounds use the `-dark` files. Do not recolour, rotate, stretch or add effects to the mark.
-- Third-party technology names follow [TRADEMARKS.md](../TRADEMARKS.md): text by default, a logo only when the
-  allow-list says so. Our mark is never combined with theirs.
 
 ## Licences (draft: legal text, owner to approve)
 
 Original artwork (the logo, posters and tech chip glyphs) is covered by the repository licence except for the
-name and mark, see [TRADEMARKS.md](../TRADEMARKS.md). Font: Bricolage Grotesque, SIL OFL 1.1.
+name and mark, see [TRADEMARKS.md](../TRADEMARKS.md). Fonts: Archivo and JetBrains Mono, SIL OFL 1.1.
 Third-party logo glyphs: simple-icons (CC0 artwork), trademarks stay with their owners. Screenshots of the Streakly
-sample carry the sample's MIT notice.
+sample carry the sample's MIT notice; the Conduit screenshots are of the MIT-licensed RealWorld sample and its port.

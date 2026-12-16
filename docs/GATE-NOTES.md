@@ -10,7 +10,7 @@ Reanimated 4, MIT).
 - Release simulator build from source (bundle embedded, no Metro).
 - Deep links to all 5 routes with `simctl openurl` after one accepted "Open in …?" prompt.
 - Screenshots with `simctl io screenshot`, element frames with `maestro hierarchy`.
-- A hand-written SwiftUI port of one screen reached parity in 5 iterations of about 50 s.
+- A hand-written SwiftUI port of one screen matched the original in 5 iterations of about 50 s.
 
 ## Problems found, and what the CLI does about them
 
@@ -20,7 +20,7 @@ Reanimated 4, MIT).
 | iOS asks "Open in …?" for a custom scheme the first time | the answer is written into the simulator's `com.apple.launchservices.schemeapproval.plist` before boot (verified: no prompt); if the device is already booted, it is accepted once through a Maestro flow (also verified). iOS remembers it per scheme and simulator |
 | The cold-launch frame is black and the splash is one colour, both "stable" | captures need 3 identical frames that are not near-uniform and not 98.5 % one colour |
 | Launching app B from app A shows a "◀ A" breadcrumb | both apps are terminated before every capture, and the status bar is masked |
-| Maestro screenshots are 1 px narrower than simctl's | all parity captures use simctl; Maestro only drives and reads the hierarchy |
+| Maestro screenshots are 1 px narrower than simctl's | all proof captures use simctl; Maestro only drives and reads the hierarchy |
 | Debug (dev-client) builds need Metro | the original is built in Release |
 | Dynamic routes need data | a seed hook writes the same fixture into both apps |
 | `maestro hierarchy` takes about 30 s | element frames are read only when pixels already pass (or with `--frames`) |
@@ -41,4 +41,4 @@ labelled elements within 2 pt) sit between the rules-only port (97.3 %) and the 
 | `pod install` (first time) | 5 m 47 s |
 | xcodebuild Release, cold | 7 m 26 s, plus a 1 m 43 s retry |
 | first simulator boot (headless) | 2 m 38 s |
-| one SwiftUI parity iteration | 15-25 s, plus about 30 s when frames are read |
+| one SwiftUI proof iteration | 15-25 s, plus about 30 s when frames are read |

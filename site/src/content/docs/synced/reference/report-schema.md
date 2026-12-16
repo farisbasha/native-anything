@@ -1,18 +1,18 @@
 ---
-title: Parity report schema
+title: Proof report schema
 slug: reference/report-schema
-description: "The v0 parity report format: boundary, corpus, noise floor, comparator, results, waivers. Generated from the JSON Schema."
+description: "The v0 proof report format: boundary, corpus, noise floor, comparator, results, waivers. Generated from the JSON Schema."
 sidebar:
   order: 2
 ---
 
-Every run of rewrite-anything can write one **parity report**: a JSON file that says what was compared, how noisy the measurement is, how it was judged and what happened. Check a file with `rwa report validate <file>`. This is **schema v0 (alpha)**: it may change before 0.2.0 final.
+Every run of rewrite-anything can write one **proof report**: a JSON file that says what was compared, how noisy the measurement is, how it was judged and what happened. Check a file with `rwa report validate <file>`. This is **schema v0 (alpha)**: it may change before 0.2.0 final.
 
-Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/parity-report.v0.json`. Top-level fields:
+Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/proof-report.v0.json`. Top-level fields:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `schema` | `"rewrite-anything/parity-report@0"` | yes |  |
+| `schema` | `"rewrite-anything/proof-report@0"` | yes |  |
 | `generated` | `string` | yes | When the report was produced (ISO 8601 date or date-time). |
 | `tool` | `object` | yes |  |
 | `title` | `string` | yes |  |
@@ -21,11 +21,15 @@ Schema id: `https://github.com/farisbasha/rewrite-anything/blob/main/src/core/sc
 | `boundary` | `object` | yes | The line the claim holds inside. Anything not in `covers` is NOT claimed. |
 | `corpus` | `object` | yes | The inputs the comparison ran on. |
 | `noiseFloor` | `object` | yes | How different the ORIGINAL is from itself between two captures. Thresholds below this are meaningless. |
+| `comparators` | `array` | no | Optional: the comparators that together produced each result, when more than one decides (web to web: structure and replica pixel). `comparator` stays the combined comparator older readers know; readers that do not know `comparators` ignore it. Never changes summary.verdict. |
 | `comparator` | `object` | yes |  |
 | `results` | `array` | yes |  |
 | `summary` | `object` | yes |  |
 | `waivers` | `array` | yes | Rules that excuse a difference. Every waiver is listed here so a reader can audit it. |
 | `environment` | `object` | yes |  |
+| `flows` | `object` | no | Optional (rwa flows): the same Maestro flow on original and port, compared per checkpoint; summary.flowsMatched is flows passed over flows run. Readers that do not know it ignore it. Never changes summary.verdict. |
+| `variants` | `object` | no | Optional (rwa matrix): the same screens grouped by appearance, text size and language variant. Readers that do not know it ignore it. Never changes summary.verdict. |
+| `a11y` | `object` | no | Optional (rwa a11y): accessibility comparison of original and port, one result per screen with findings and fix hints. Readers that do not know it ignore it. Never changes summary.verdict. |
 
 ## A real report, shortened
 

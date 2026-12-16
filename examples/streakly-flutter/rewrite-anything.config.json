@@ -1,0 +1,51 @@
+{
+  "title": "Streakly: React Native to Flutter",
+  "platform": "android",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "com.matteo.streakly",
+    "scheme": "habitsapp",
+    "project": "${STREAKLY_DIR}",
+    "app": "${STREAKLY_APK}"
+  },
+  "native": {
+    "bundleId": "dev.rewriteanything.streakly_flutter",
+    "app": "build/app/outputs/flutter-apk/app-release.apk",
+    "build": "./build.sh",
+    "routeMode": "launch-arg"
+  },
+  "seed": "node seed/seed.mjs",
+  "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+  ],
+  "screens": [
+    {
+      "name": "settings",
+      "route": "/settings",
+      "note": "Settings page (no fixture data)"
+    },
+    {
+      "name": "new",
+      "route": "/new",
+      "note": "New habit form, empty"
+    },
+    {
+      "name": "edit",
+      "route": "/edit/h1",
+      "note": "Edit form prefilled with the seeded \"Drink water\" habit"
+    },
+    {
+      "name": "today",
+      "route": "/",
+      "note": "Home with 3 seeded habits (live date)"
+    },
+    {
+      "name": "habit",
+      "route": "/habit/h1",
+      "note": "Habit detail with 52 days of seeded history; top of the scroll view"
+    }
+  ]
+}

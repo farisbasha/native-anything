@@ -17,6 +17,8 @@ import { goldReport } from './pack.js';
 export interface EntryOptions {
   pack?: string;
   kind?: ProofKind;
+  /** `app` (default), `api` or `web`. */
+  mode?: string;
   result?: ProofResult;
   recorded?: string;
   runId?: string;
@@ -46,7 +48,7 @@ export function writeEntry(root: string, o: EntryOptions = {}): string {
     schema: ENTRY_SCHEMA,
     pack,
     kind: o.kind ?? 'prove',
-    mode: 'app',
+    mode: o.mode ?? 'app',
     recorded,
     result: o.result ?? (parsed.summary?.verdict === 'pass' ? 'pass' : 'fail'),
     run: { id: runId, url: `https://github.com/${LEDGER_REPO}/actions/runs/${runId}` },

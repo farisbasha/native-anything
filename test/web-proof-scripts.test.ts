@@ -166,7 +166,7 @@ describe('a web proof reaches the ledger', () => {
       to: { framework: 'react' },
       toolVersion: '0.0.0',
     });
-    fs.writeFileSync(path.join(art, 'parity-report.v0.json'), JSON.stringify(report));
+    fs.writeFileSync(path.join(art, 'proof-report.v0.json'), JSON.stringify(report));
     node(
       'meta.mjs',
       'write',

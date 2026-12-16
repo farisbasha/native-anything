@@ -361,7 +361,7 @@ export function assessFrontend(
     routes,
     split: {
       backend: [
-        'Not part of this path: a front end calls an API (check the API separately with `rwa parity api`).',
+        'Not part of this path: a front end calls an API (check the API separately with `rwa prove api`).',
       ],
       frontend: [
         `${f.components} ${kind === 'angular' ? 'components' : 'component files'}`,

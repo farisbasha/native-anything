@@ -1,0 +1,190 @@
+name: Android proof (hosted emulator)
+
+# Reproducible Android proof in CI: builds the original and the port for x86_64, boots an API 34 emulator with KVM (scripts/android-emulator.sh, SDK only, no third-party action)
+# (fixed device profile, animations off), runs `rwa prove` with the Android driver and uploads the board and reports.
+# Results from this workflow are EMULATOR captures: keep them apart from physical-device captures (the report records the
+# runner, the emulator image and the device profile). Modelled on ios-proof.yml. Not a gate yet: continue-on-error.
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: Config file in the repo (screens and apps come from it)
+        default: examples/streakly-flutter/rewrite-anything.config.json
+      screens:
+        description: Screen names, space separated (empty = all)
+        default: ''
+      appearance:
+        description: light or dark (overrides the config)
+        default: light
+        type: choice
+        options: [light, dark]
+      noise_floor:
+        description: Also run `prove --noise-floor` first (captures the original n times)
+        default: false
+        type: boolean
+      captures:
+        description: Captures per original state for the noise floor
+        default: '3'
+      from_framework:
+        description: Report `from` (react-native-expo, flutter ...)
+        default: react-native-expo
+      to_framework:
+        description: Report `to` (flutter, jetpack-compose ...)
+        default: flutter
+      original:
+        description: Original APK, built in this job from the pinned Streakly commit (build) or taken from an artifact of another run (run:<run-id>:<artifact-name>)
+        default: build
+      flutter:
+        description: Install Flutter (needed when the port or the original is a Flutter app)
+        default: true
+        type: boolean
+      native_build:
+        description: Command (run from the config folder) that builds the port for x86_64; the config's native.build is used when empty
+        default: ''
+      structural:
+        description: Optional structural capture script in the repo (writes original/, original-b/, flutter/, flutter-b/ trees), then `rwa web compare`
+        default: ''
+      extra_args:
+        description: Extra arguments appended to `rwa prove` (for example --frames)
+        default: '--frames'
+  pull_request:
+    paths:
+      - '.github/workflows/android-proof.yml'
+      - 'scripts/android-proof.sh'
+
+env:
+  CONFIG: ${{ inputs.config || 'examples/streakly-flutter/rewrite-anything.config.json' }}
+  APPEARANCE: ${{ inputs.appearance || 'light' }}
+  STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+  FLUTTER_VERSION: '3.50.3'
+  API_LEVEL: '34'
+  EMU_TARGET: google_apis
+  EMU_PROFILE: pixel_6
+  EMU_ARCH: x86_64
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Flutter SDK (pinned tag, cloned; no third-party action)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.flutter }}
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" --version
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts') }}
+          restore-keys: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq sqlite3
+
+      - name: Prepare the config (appearance override, device = emulator)
+        run: |
+          CFGDIR=$(dirname "$CONFIG")
+          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";j.statusBarPt=48;j.launchWaitMs=6000;fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
+          echo "CI_CONFIG=$GITHUB_WORKSPACE/$CFGDIR/ci.config.json" >> "$GITHUB_ENV"
+          echo "CI_DIR=$GITHUB_WORKSPACE/$CFGDIR" >> "$GITHUB_ENV"
+          echo "RWA_OUT=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
+          echo "RWA_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
+          echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
+          echo "ANDROID_SERIAL=emulator-5554" >> "$GITHUB_ENV"
+
+      - name: Cache the built original (x86_64 APK)
+        id: origcache
+        if: ${{ (inputs.original || 'build') == 'build' }}
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/orig
+          key: android-original-${{ env.STREAKLY_SHA }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}
+
+      - name: Original APK (x86_64, debuggable Release, bundle embedded)
+        id: orig
+        if: steps.origcache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/orig"
+          case "${{ inputs.original || 'build' }}" in
+            build)
+              git clone --quiet https://github.com/TanturliMatteo/streakly "$RUNNER_TEMP/streakly"
+              git -C "$RUNNER_TEMP/streakly" checkout --quiet "$STREAKLY_SHA"
+              mkdir -p ~/.gradle/init.d
+              cp packs/expo-to-compose/snippets/debuggable-release.gradle ~/.gradle/init.d/rwa-debuggable.gradle
+              cd "$RUNNER_TEMP/streakly" && npm ci && npx expo prebuild -p android --no-install
+              cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -q
+              cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/orig/original.apk" ;;
+            run:*)
+              IFS=: read -r _ RUN NAME <<< "${{ inputs.original }}"
+              gh run download "$RUN" -n "$NAME" -D "$RUNNER_TEMP/orig" --repo "$GITHUB_REPOSITORY"
+              mv "$(find "$RUNNER_TEMP/orig" -name '*.apk' | head -1)" "$RUNNER_TEMP/orig/original.apk" ;;
+          esac
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Save the built original to the cache (even when a later step fails)
+        if: ${{ always() && steps.origcache.outputs.cache-hit != 'true' && steps.orig.outcome == 'success' && (inputs.original || 'build') == 'build' }}
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/orig
+          key: ${{ steps.origcache.outputs.cache-primary-key }}
+
+      - name: Point the config at the original
+        run: |
+          echo "STREAKLY_APK=$RUNNER_TEMP/orig/original.apk" >> "$GITHUB_ENV"
+          echo "STREAKLY_DIR=$RUNNER_TEMP/streakly" >> "$GITHUB_ENV"
+
+      - name: Build the port (x86_64)
+        working-directory: ${{ env.CI_DIR }}
+        env:
+          NATIVE_BUILD: ${{ inputs.native_build }}
+        run: |
+          export FLUTTER_TARGET_PLATFORM=android-x64 REBUILD=1
+          CMD="$NATIVE_BUILD"
+          [ -n "$CMD" ] || CMD=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.CI_CONFIG)).native.build||"")')
+          if [ -n "$CMD" ]; then sh -c "$CMD"; fi
+
+      - name: Boot the emulator (API ${{ env.API_LEVEL }}, ${{ env.EMU_PROFILE }}, ${{ env.EMU_ARCH }}, animations off)
+        timeout-minutes: 25
+        run: bash scripts/android-emulator.sh
+
+      - name: Run the proof on the emulator
+        env:
+          SCREENS: ${{ inputs.screens }}
+          NOISE_FLOOR: ${{ inputs.noise_floor && 'true' || 'false' }}
+          CAPTURES: ${{ inputs.captures || '3' }}
+          EXTRA_ARGS: ${{ inputs.extra_args || '--frames' }}
+          STRUCTURAL: ${{ inputs.structural }}
+          FROM: ${{ inputs.from_framework || 'react-native-expo' }}
+          TO: ${{ inputs.to_framework || 'flutter' }}
+          EMU_ENV: --env runner=ubuntu-latest --env emulator=api${{ env.API_LEVEL }}-${{ env.EMU_TARGET }}-${{ env.EMU_ARCH }} --env profile=${{ env.EMU_PROFILE }} --env appearance=${{ inputs.appearance || 'light' }}
+        timeout-minutes: 90
+        run: bash scripts/android-proof.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: android-proof
+          path: |
+            ${{ runner.temp }}/rwa-out/report
+            ${{ runner.temp }}/rwa-out/structural
+            ${{ runner.temp }}/rwa-out/runs
+          if-no-files-found: warn
+          retention-days: 30

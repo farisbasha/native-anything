@@ -1,0 +1,11 @@
+{
+  "scale": 3,
+  "statusBarPt": 62,
+  "homeIndicatorPt": 34,
+  "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+  ],
+  "source": "Driftnote RN (original) vs SwiftUI port, iPhone 16 simulator on a hosted macOS runner, light mode, 16 Dec 2026"
+}

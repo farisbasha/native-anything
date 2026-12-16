@@ -145,7 +145,7 @@ describe('recorded Streakly captures', () => {
   });
   it('the report block validates inside a parity report', () => {
     const report = JSON.parse(
-      fs.readFileSync(path.join(repo, 'examples/streakly-swiftui/parity/parity-report.v0.json'), 'utf8'),
+      fs.readFileSync(path.join(repo, 'examples/streakly-swiftui/proof/proof-report.v0.json'), 'utf8'),
     );
     report.a11y = buildA11yBlock(screens);
     assert.deepEqual(validateParityReport(report), []);

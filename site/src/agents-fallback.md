@@ -1,7 +1,7 @@
 ---
 title: Agents
 slug: agents
-description: "How coding agents use rewrite-anything: skills, AGENTS.md snippets and the parity loop."
+description: "How coding agents use rewrite-anything: skills, AGENTS.md snippets and the check loop."
 sidebar:
   order: 1
 ---
@@ -23,11 +23,11 @@ For Codex, Cursor and others, point the agent at `packs/<pack>/SKILL.md` or incl
 
 1. `rwa inventory` lists routes, native modules and a port order.
 2. The agent ports one unit (a screen, an endpoint group).
-3. `rwa parity <screen>` (or `rwa parity api`) prints PASS, CLOSE or FAIL with findings. Each finding has a measured value, a tolerance and a fix hint, for example "native is off by dx=-2.33 pt (aligning fixes 29%)".
+3. `rwa prove <screen>` (or `rwa prove api`) prints PASS, CLOSE or FAIL with findings. Each finding has a measured value, a tolerance and a fix hint, for example "native is off by dx=-2.33 pt (aligning fixes 29%)".
 4. The agent fixes what the report names and repeats. A unit is done only when the script says PASS. Use `--json` where supported to read results programmatically; API mode also writes `findings.json` for agents.
 
 The agent never decides equivalence: see [concepts](/rewrite-anything/concepts/).
 
 ## CI and MCP
 
-A GitHub Action that comments a parity summary on pull requests is documented in the [CI guide](/rewrite-anything/guides/ci/). An MCP server is in development and is not documented here until it is in `main`; this page is replaced by its documentation when it lands.
+A GitHub Action that comments a proof summary on pull requests is documented in the [CI guide](/rewrite-anything/guides/ci/). An MCP server is in development and is not documented here until it is in `main`; this page is replaced by its documentation when it lands.

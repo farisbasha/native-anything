@@ -21,12 +21,20 @@ export const write = (file, data) => {
 export const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 export const tokens = () => readJson(out('tokens.json'));
 
-// ---- fonts (SIL OFL, from npm packages): Bricolage Grotesque is the one brand family ----
+// ---- fonts (SIL OFL 1.1, from npm packages): Archivo for everything, JetBrains Mono only for typed commands ----
 const fontFile = (pkg, name) => path.join(BRAND, 'node_modules', '@fontsource', pkg, 'files', name);
 const FONT_FILES = {
-  'brico-500': fontFile('bricolage-grotesque', 'bricolage-grotesque-latin-500-normal.woff'),
-  'brico-700': fontFile('bricolage-grotesque', 'bricolage-grotesque-latin-700-normal.woff'),
-  'brico-800': fontFile('bricolage-grotesque', 'bricolage-grotesque-latin-800-normal.woff'),
+  'archivo-500': fontFile('archivo', 'archivo-latin-500-normal.woff'),
+  'archivo-700': fontFile('archivo', 'archivo-latin-700-normal.woff'),
+  'archivo-900': fontFile('archivo', 'archivo-latin-900-normal.woff'),
+  'mono-500': fontFile('jetbrains-mono', 'jetbrains-mono-latin-500-normal.woff'),
+};
+/** Type roles of tokens.json: font key and tracking (em). */
+export const TYPE = {
+  display: { f: 'archivo-900', track: -0.03, lh: 0.92 },
+  label: { f: 'archivo-700', track: -0.01, lh: 1.2 },
+  body: { f: 'archivo-500', track: 0, lh: 1.38 },
+  data: { f: 'mono-500', track: 0, lh: 1.45 },
 };
 export const fontPath = (k) => FONT_FILES[k];
 const cache = {};
@@ -40,7 +48,7 @@ export function font(key) {
 
 /** Outline text to an SVG path d-string. Returns { d, width, ascent } at the given pixel size.
  *  anchor: 'start' | 'middle' | 'end'. tracking is in em. */
-export function textPath(str, { fontKey = 'sans-600', size = 16, x = 0, y = 0, tracking = 0, anchor = 'start' } = {}) {
+export function textPath(str, { fontKey = 'archivo-500', size = 16, x = 0, y = 0, tracking = 0, anchor = 'start' } = {}) {
   const f = font(fontKey);
   const sc = size / f.unitsPerEm;
   const glyphs = f.stringToGlyphs(str);
@@ -55,11 +63,14 @@ export function textPath(str, { fontKey = 'sans-600', size = 16, x = 0, y = 0, t
   const width = adv - tracking * size;
   const x0 = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
   let d = '';
+  let bb = null;
   glyphs.forEach((g, i) => {
     const p = g.getPath(x0 + xs[i], y, size);
     d += p.toPathData(2);
+    const b = p.getBoundingBox();
+    if (b.x2 > b.x1) bb = bb ? { x1: Math.min(bb.x1, b.x1), y1: Math.min(bb.y1, b.y1), x2: Math.max(bb.x2, b.x2), y2: Math.max(bb.y2, b.y2) } : b;
   });
-  return { d, width, x0 };
+  return { d, width, x0, ink: bb ?? { x1: x0, y1: y, x2: x0, y2: y } };
 }
 export const textEl = (str, opt, fill) => {
   const t = textPath(str, opt);
@@ -128,7 +139,12 @@ export async function closeBrowser() {
   browser.proc.kill();
   browser = null;
   await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
-  fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // Chrome can still be writing its profile for a moment after it exits: cleanup is best effort, never a build failure
+  try {
+    fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  } catch (e) {
+    console.warn(`could not remove ${TMP}: ${e.code}`);
+  }
 }
 let n = 0;
 /** Render an HTML document (string) to PNG at w x h CSS px, deviceScaleFactor = scale. */
@@ -160,6 +176,19 @@ export async function htmlToPng(html, pngFile, w, h, { scale = 1, bg = null, wai
   fs.writeFileSync(pngFile, Buffer.from(shot.data, 'base64'));
   fs.rmSync(f);
   return pngFile;
+}
+/** Load PNG files into a canvas in Chrome and return their RGBA pixels: [{ w, h, data: number[] }]. */
+export async function readPixels(pngFiles) {
+  const b = await launch();
+  const { targetId } = await b.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await b.send('Target.attachToTarget', { targetId, flatten: true });
+  const S = (m, p) => b.send(m, p, sessionId);
+  const srcs = pngFiles.map((f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`);
+  const expr = `Promise.all(${JSON.stringify(srcs)}.map((s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); ok({ w: c.width, h: c.height, data: Array.from(x.getImageData(0, 0, c.width, c.height).data) }); }; i.onerror = no; i.src = s; })))`;
+  const r = await S('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+  await b.send('Target.closeTarget', { targetId });
+  if (r.exceptionDetails) throw new Error(`readPixels: ${r.exceptionDetails.text}`);
+  return r.result.value;
 }
 /** Render an SVG string to PNG at w x h CSS px (output = w*scale pixels). */
 export function svgToPng(svg, pngFile, w, h, opt = {}) {

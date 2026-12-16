@@ -23,7 +23,7 @@ Found by static analysis of react-web 18.3.1 (no router). Full list with file:li
 
 ## Rewrite paths
 
-No path below is proven on a real app yet: "proven" needs a committed, CI-reproduced parity report.
+No path below is proven on a real app yet: "proven" needs a committed, CI-reproduced proof report.
 
 | Path | Side | Pack | Check with | Note |
 | --- | --- | --- | --- | --- |

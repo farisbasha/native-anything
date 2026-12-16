@@ -1,2 +1,0 @@
-@SpringBootApplication
-public class App {}

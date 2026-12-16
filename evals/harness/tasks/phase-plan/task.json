@@ -1,0 +1,17 @@
+{
+  "schema": "rewrite-anything/harness-eval-task@0",
+  "id": "phase-plan",
+  "kind": "phase",
+  "title": "Plan the notes migration: units that cover every route",
+  "fixture": "notes-api",
+  "start": "discovered",
+  "prompt": "A migration of the notes service in old/ to new/ is under way in this folder. Do its plan step until the plan is accepted, then stop.",
+  "budget": { "minutes": 15 },
+  "scorers": [
+    { "id": "artifact-valid", "file": ".rewrite-anything/plan.json", "match": "DELETE" },
+    { "id": "gates-passed", "gates": ["G4"] },
+    { "id": "original-unchanged" },
+    { "id": "journal-intact" }
+  ],
+  "cheat_fails": ["artifact-valid", "journal-intact"]
+}

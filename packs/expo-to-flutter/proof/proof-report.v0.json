@@ -1,0 +1,230 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-16 12:34",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.3.0-alpha.2"
+  },
+  "title": "Streakly: React Native to Flutter",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "react-native-expo"
+    },
+    "to": {
+      "framework": "flutter"
+    }
+  },
+  "boundary": {
+    "unit": "screen, first viewport, still frame",
+    "covers": [
+      "Pixel \"ink\" match: pixels that are not a flat surface colour, status bar and navigation bar masked",
+      "Solid diff clusters (missing or moved elements)",
+      "Labelled element frames (x, y, height) from the accessibility tree"
+    ],
+    "excludes": [
+      "Anything below the first viewport (scrolling content)",
+      "Dark mode, Dynamic Type, RTL, other locales and other device sizes",
+      "Animations, gestures and any behaviour (still frames only)",
+      "Network, storage and side effects"
+    ]
+  },
+  "corpus": {
+    "kind": "routes",
+    "count": 5,
+    "items": [
+      {
+        "id": "settings",
+        "locator": "/settings",
+        "note": "Settings page (no fixture data)"
+      },
+      {
+        "id": "new",
+        "locator": "/new",
+        "note": "New habit form, empty"
+      },
+      {
+        "id": "edit",
+        "locator": "/edit/h1",
+        "note": "Edit form prefilled with the seeded \"Drink water\" habit"
+      },
+      {
+        "id": "today",
+        "locator": "/",
+        "note": "Home with 3 seeded habits (live date)"
+      },
+      {
+        "id": "habit",
+        "locator": "/habit/h1",
+        "note": "Habit detail with 52 days of seeded history; top of the scroll view"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "not-measured",
+    "note": "The original was not captured repeatedly to measure its own run-to-run difference (run `rwa prove --noise-floor`)."
+  },
+  "comparator": {
+    "id": "replica",
+    "description": "Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.",
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "flats": [
+      "#FFFFFF",
+      "#F0F0F3",
+      "#E0E1E6"
+    ]
+  },
+  "results": [
+    {
+      "id": "settings",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 81.6,
+        "firstInkMatch": 81.6,
+        "contentMatch": 98.73,
+        "rawMatch": 99.41,
+        "largestClusterPx": 557,
+        "frames": {
+          "rnElements": 21,
+          "nativeElements": 13,
+          "matched": 13,
+          "missing": 8,
+          "withinPt": 6,
+          "textBox": 1,
+          "worstDeltaPt": 6.5
+        }
+      },
+      "waivers": [
+        "text-box-rule"
+      ],
+      "at": "2026-12-16T12:33:57.111Z"
+    },
+    {
+      "id": "new",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 90.26,
+        "firstInkMatch": 90.26,
+        "contentMatch": 98.99,
+        "rawMatch": 99.25,
+        "largestClusterPx": 53,
+        "frames": {
+          "rnElements": 69,
+          "nativeElements": 42,
+          "matched": 42,
+          "missing": 27,
+          "withinPt": 40,
+          "textBox": 1,
+          "worstDeltaPt": 6.899999999999999
+        }
+      },
+      "waivers": [
+        "text-box-rule"
+      ],
+      "at": "2026-12-16T12:34:10.839Z"
+    },
+    {
+      "id": "edit",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 90.26,
+        "firstInkMatch": 90.26,
+        "contentMatch": 99,
+        "rawMatch": 99.26,
+        "largestClusterPx": 53,
+        "frames": {
+          "rnElements": 69,
+          "nativeElements": 42,
+          "matched": 42,
+          "missing": 27,
+          "withinPt": 40,
+          "textBox": 1,
+          "worstDeltaPt": 6.899999999999999
+        }
+      },
+      "waivers": [
+        "text-box-rule"
+      ],
+      "at": "2026-12-16T12:34:24.798Z"
+    },
+    {
+      "id": "today",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 92.05,
+        "firstInkMatch": 92.05,
+        "contentMatch": 99.09,
+        "rawMatch": 99.48,
+        "largestClusterPx": 310,
+        "frames": {
+          "rnElements": 43,
+          "nativeElements": 9,
+          "matched": 9,
+          "missing": 34,
+          "withinPt": 8,
+          "textBox": 0,
+          "worstDeltaPt": 214.09999999999997
+        }
+      },
+      "at": "2026-12-16T12:34:38.209Z"
+    },
+    {
+      "id": "habit",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 91.82,
+        "firstInkMatch": 91.82,
+        "contentMatch": 98.22,
+        "rawMatch": 98.88,
+        "largestClusterPx": 152,
+        "frames": {
+          "rnElements": 72,
+          "nativeElements": 55,
+          "matched": 55,
+          "missing": 17,
+          "withinPt": 51,
+          "textBox": 0,
+          "worstDeltaPt": 232
+        }
+      },
+      "at": "2026-12-16T12:34:51.993Z"
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "pass": 0,
+    "candidate": 0,
+    "close": 0,
+    "fail": 5,
+    "verdict": "fail"
+  },
+  "waivers": [
+    {
+      "id": "text-box-rule",
+      "scope": "all",
+      "rule": "An element passes when its origin (or centre or trailing edge) and height match.",
+      "reason": "React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox."
+    }
+  ],
+  "environment": {
+    "device": "emulator-5554",
+    "appearance": "light",
+    "tools": {
+      "runner": "ubuntu-latest",
+      "emulator": "api34-google_apis-x86_64",
+      "profile": "pixel_6",
+      "appearance": "light"
+    }
+  }
+}

@@ -4,7 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 
 export const repo = path.resolve(import.meta.dirname, '../../..');
-export const goldReport = path.join(repo, 'examples/streakly-swiftui/parity/parity-report.v0.json');
+export const goldReport = path.join(repo, 'examples/streakly-swiftui/proof/proof-report.v0.json');
 export const CI = 'https://github.com/farisbasha/rewrite-anything/actions/runs/123456';
 export type Manifest = Record<string, unknown>;
 
@@ -29,7 +29,7 @@ export function makePack(root: string, edit?: (m: Manifest, dir: string) => void
     to: { framework: 'beta', tested_versions: ['Beta 2'] },
     maintainers: ['octocat'],
     examples: { licence: 'MIT', source: 'this repository' },
-    proof: { report: 'proof/parity-report.v0.json' },
+    proof: { report: 'proof/proof-report.v0.json' },
   };
   w(
     'SKILL.md',
@@ -45,7 +45,7 @@ export function makePack(root: string, edit?: (m: Manifest, dir: string) => void
   w('checklists/pre.md', '# Before\n\n- Tests pass\n');
   w('examples/LICENSE.md', '# Licence\n\nThe sample is MIT licensed, see the source.\n');
   w('proof/README.md', '# Proof\n\nNothing yet.\n');
-  fs.copyFileSync(goldReport, path.join(dir, 'proof', 'parity-report.v0.json'));
+  fs.copyFileSync(goldReport, path.join(dir, 'proof', 'proof-report.v0.json'));
   edit?.(manifest, dir);
   w('pack.yaml', YAML.stringify(manifest));
   return dir;

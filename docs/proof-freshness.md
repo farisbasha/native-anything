@@ -11,13 +11,29 @@ nothing is typed by hand.
 | `repro` | weekly (Monday) | locked: pinned original, the port as merged, lockfiles | the tool regressed, or the proof is flaky | after **one automatic retry** inside the judge job, the pack is `demoted` (status falls to `experimental`) and **one issue** is opened that mentions the pack's maintainers |
 | `fresh` | monthly (the 1st) | newest versions the port's ranges allow (`docker build --pull --no-cache`, lockfile ignored via `RWA_FRESH=1`) | the ecosystem moved | the pack is flagged `stale`; the same single issue is opened; the status does not change |
 
-Both are `.github/workflows/proof-schedule.yml`, which calls the hosted API proof workflow with `kind: repro` or
-`kind: fresh`. The publish workflow writes the entries and runs `scripts/proof-issues.mjs report`. A forced test:
+Both are `.github/workflows/proof-schedule.yml`, which calls the hosted API proof workflow **and** the hosted web proof
+workflow ([web proofs](web-proofs.md)) with `kind: repro` or `kind: fresh`: a verified web pack such as `vue-to-react` is
+re-proven exactly like the API packs, with the same flags, issues and demotion. The publish workflow writes the entries and runs `scripts/proof-issues.mjs report`. A forced test:
 Actions, **Proof schedule**, Run workflow, `kind: repro`, `pair: <id>`; a port that fails its proof gives exactly one
 issue (the script opens at most one `proof-failed` issue per pack) and the next catalog build shows `demoted`; a
 green rerun closes the issue and clears the flag.
 
 Only the original stays pinned in a fresh run: it is the reference. The port's stack is what moves.
+
+### Web proofs in the schedule
+
+| | API proof | Web proof |
+| --- | --- | --- |
+| `repro` | locked rig, pinned original, port image as merged | pinned original, the port's lockfile (`npm ci`) |
+| `fresh` | `docker build --pull --no-cache`, `RWA_FRESH=1` | `RWA_FRESH=1` in the port's `build-port.sh`: lockfile ignored, newest versions the ranges allow |
+| retry | the judge job runs the proof once more | the original is captured again and judged against the **same** port captures (the port is not built or loaded a second time, so no port code runs in a job that has a token) |
+| stack in the ledger | `stack` of `proof.json`, probed in the port image | `stack` of `web-proof.json`; an entry with `"package": "react"` gets the version installed in the port's `node_modules` (read in the build job, as data), plus Chrome, node and the runner image |
+
+The retry covers a flaky capture of the original or of the compare; a flaky capture of the port shows as a failure (the
+port is captured twice per viewport inside the run, so a port that changes between two captures fails by itself).
+`plan` in the schedule decides which workflows a run calls: `all` (weekly and monthly) runs every API and every web proof; a
+manual run with an id runs only the workflow that has that proof (`scripts/proof-schedule-plan.mjs`), and an id that exists
+nowhere fails the run.
 
 ## Flags (shown next to the status)
 

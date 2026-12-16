@@ -1,6 +1,6 @@
 # Proof
 
-Report: [parity-report.v0.json](../../../examples/api-spring-to-nestjs/results/parity-report.v0.json) (schema v0,
+Report: [proof-report.v0.json](../../../examples/api-spring-to-nestjs/results/proof-report.v0.json) (schema v0,
 check it with `rwa report validate <file>`), board: [report.html](../../../examples/api-spring-to-nestjs/results/report.html),
 agent file: `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)`; the run is named in
 `pack.yaml` (`proof.ci_run`).

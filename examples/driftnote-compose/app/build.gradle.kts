@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "dev.nativeanything.driftnote"
+    namespace = "dev.rewriteanything.driftnote"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "dev.nativeanything.driftnote.compose"
+        applicationId = "dev.rewriteanything.driftnote.compose"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

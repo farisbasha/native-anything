@@ -7,7 +7,7 @@ import { buildA11yBlock, formatA11y, readIosScreens } from '../modes/app/a11y/re
 
 /**
  * `rwa a11y [dir]`: accessibility comparison of recorded captures (a trust fixture or the run folder of a config).
- * `--report <file>` merges the result into a parity report as its optional `a11y` block; exit 2 when a screen fails.
+ * `--report <file>` merges the result into a proof report as its optional `a11y` block; exit 2 when a screen fails.
  */
 export function cmdA11y(values: Values, rest: string[]): number {
   let dir = rest[0];

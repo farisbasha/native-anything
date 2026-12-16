@@ -1,7 +1,7 @@
 {
   "name": "realworld-nestjs-port",
   "version": "0.0.1",
-  "description": "NestJS port of gothinkster/spring-boot-realworld-example-app (REST part), written for rewrite-anything's API parity proof.",
+  "description": "NestJS port of gothinkster/spring-boot-realworld-example-app (REST part), written for rewrite-anything's API proof.",
   "license": "MIT",
   "private": true,
   "engines": { "node": ">=22.13" },

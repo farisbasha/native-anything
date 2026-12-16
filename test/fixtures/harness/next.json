@@ -1,0 +1,14 @@
+{
+  "schema": "rewrite-anything/next@0",
+  "step": 14,
+  "phase": "fix",
+  "unit": { "id": "articles-read", "state": "failing", "attempts": 3, "budget": 20 },
+  "action": "Fix finding F-0031 in the port, then run: rwa prove articles-read",
+  "inputs": [".rewrite-anything/proofs/0012.json"],
+  "rules": [{ "id": "fix.01", "level": "must", "text": "Fix the first finding only, then prove again." }],
+  "more_rules": ["express-to-fastify/query.05"],
+  "produce": { "artifact": "port change", "path": "new/src/routes/articles.ts" },
+  "check": { "command": "rwa prove articles-read", "passes_when": "PASS with the locked judge config" },
+  "if_blocked": ["rwa waiver propose --finding F-0031 --reason \"...\"", "rwa block articles-read --reason \"...\""],
+  "progress": { "passed": 6, "failing": 1, "stale": 1, "todo": 11, "blocked": 0 }
+}

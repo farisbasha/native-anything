@@ -43,7 +43,7 @@ describe('mcp server', () => {
     else process.env.RWA_MCP_CLI = saved;
   });
 
-  it('initializes, negotiates the protocol version and lists the eleven tools', async () => {
+  it('initializes, negotiates the protocol version and lists the sixteen tools', async () => {
     const c = connect();
     const init = await c.request('initialize', {
       protocolVersion: '2025-06-18',
@@ -60,12 +60,17 @@ describe('mcp server', () => {
       'detect',
       'init_auto',
       'inventory',
+      'next_step',
       'pack_list',
       'pack_show',
-      'parity_api',
-      'parity_app',
       'plan',
+      'prove',
+      'prove_api',
+      'prove_app',
       'report_summary',
+      'rules_for',
+      'status',
+      'validate_artifact',
       'waivers_audit',
     ]);
     for (const t of (await c.request('tools/list')).result.tools) {
@@ -117,7 +122,7 @@ describe('mcp server', () => {
     assert.ok(Array.isArray(inv.portOrder));
     assert.equal((await c.call('assess', { dir: '/nonexistent/xyz' })).isError, true);
     assert.equal(
-      fs.existsSync(path.join(dir, '.nativeany')),
+      fs.existsSync(path.join(dir, '.rewrite-anything')),
       false,
       'inventory must not write into the project',
     );
@@ -132,7 +137,7 @@ describe('mcp server', () => {
       true,
     );
     const show = payload(await c.call('pack_show', { id: 'expo-to-swiftui' }));
-    assert.match(show.skill, /parity/);
+    assert.match(show.skill, /rwa prove/);
     assert.ok(Object.keys(show.mappings).includes('layout-rules.md'));
     assert.ok(Object.keys(show.checklists).includes('thresholds.md'));
     const narrow = payload(await c.call('pack_show', { id: 'expo-to-swiftui', sections: ['checklists'] }));
@@ -147,7 +152,7 @@ describe('mcp server', () => {
     const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-mcp-'));
     const c = connect(empty);
     const list = (await c.request('resources/list')).result.resources.map((r: any) => r.uri);
-    assert.deepEqual(list.sort(), ['rwa://packs', 'rwa://report/latest']);
+    assert.deepEqual(list.sort(), ['rwa://packs', 'rwa://report/latest', 'rwa://state']);
     const none = JSON.parse(
       (await c.request('resources/read', { uri: 'rwa://report/latest' })).result.contents[0].text,
     );
@@ -189,7 +194,7 @@ describe('mcp server', () => {
     const ok = payload(
       await c.call('report_summary', {
         cwd: repo,
-        report: 'examples/streakly-swiftui/parity/parity-report.v0.json',
+        report: 'examples/streakly-swiftui/proof/proof-report.v0.json',
       }),
     );
     assert.equal(ok.verdict, 'pass');
@@ -231,10 +236,10 @@ describe('mcp server', () => {
     assert.equal(s.verdict, 'fail');
   });
 
-  it('parity_app sends progress per screen and returns compact results (fake CLI)', async () => {
+  it('prove_app sends progress per screen and returns compact results (fake CLI)', async () => {
     process.env.RWA_MCP_CLI = fakeCli;
     const c = connect();
-    const r = payload(await c.call('parity_app', { screens: ['home', 'bad'] }, { progressToken: 'p1' }));
+    const r = payload(await c.call('prove_app', { screens: ['home', 'bad'] }, { progressToken: 'p1' }));
     assert.equal(r.total, 2);
     assert.equal(r.pass, 1);
     assert.equal(r.verdict, 'fail');
@@ -255,13 +260,24 @@ describe('mcp server', () => {
       'progress never goes backwards',
     );
     assert.ok(prog.some((p: any) => /building/.test(p.message)));
-    assert.equal((await c.call('parity_app', {})).isError, true);
+    assert.equal((await c.call('prove_app', {})).isError, true);
   });
 
-  it('parity_api filters noise and cascades and sorts by severity (fake CLI)', async () => {
+  it('the tool names used before 0.3.0-alpha.3 still run and are not listed', async () => {
     process.env.RWA_MCP_CLI = fakeCli;
     const c = connect();
-    const r = payload(await c.call('parity_api', { limit: 10 }));
+    const old = ['par', 'ity'].join('');
+    const r = payload(await c.call(`${old}_app`, { screens: ['home'] }));
+    assert.equal(r.total, 1);
+    assert.equal(payload(await c.call(`${old}_api`, { limit: 10 })).verdict, 'fail');
+    const list = (await c.request('tools/list')).result as { tools: { name: string }[] };
+    assert.ok(list.tools.every((t) => !t.name.startsWith(old)));
+  });
+
+  it('prove_api filters noise and cascades and sorts by severity (fake CLI)', async () => {
+    process.env.RWA_MCP_CLI = fakeCli;
+    const c = connect();
+    const r = payload(await c.call('prove_api', { limit: 10 }));
     assert.equal(r.verdict, 'fail');
     assert.deepEqual(
       r.findings.map((f: any) => f.id),
@@ -274,7 +290,7 @@ describe('mcp server', () => {
     const c = connect();
     let responded = false;
     const p = c
-      .request('tools/call', { name: 'parity_app', arguments: { screens: ['slow'] } }, 77)
+      .request('tools/call', { name: 'prove_app', arguments: { screens: ['slow'] } }, 77)
       .then(() => {
         responded = true;
       });

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 // Layout helpers that reproduce how React Native lays out text and boxes on iOS.
-// From native-anything (skills/native-anything/snippets/RNLayout.swift). MIT.
+// From rewrite-anything (packs/expo-to-swiftui/snippets/RNLayout.swift). MIT.
 
 /// Yoga rounds layout to the pixel grid (1/3 pt on 3x screens).
 func rnRound(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale).rounded() / scale }
@@ -78,8 +78,8 @@ struct RNText: UIViewRepresentable {
     var lineHeight: CGFloat? = nil
     var kerning: CGFloat = 0
     var numberOfLines = 0
-    /// RN text boxes are as wide as their widest line: report that instead of the whole proposed width.
-    var shrinkToFit = false
+    /// Natural width (the measured text width, at most the proposal) instead of the full proposed width.
+    var hug = false
 
     func makeUIView(context: Context) -> RNTextView {
         let v = RNTextView()
@@ -112,7 +112,8 @@ struct RNText: UIViewRepresentable {
         uiView.attributed = attributed
         uiView.numberOfLines = numberOfLines
         let s = uiView.measure(width: proposal.width)
-        return CGSize(width: shrinkToFit ? min(s.width, proposal.width ?? s.width) : (proposal.width ?? s.width), height: s.height)
+        let w = hug ? min(s.width, proposal.width ?? .greatestFiniteMagnitude) : (proposal.width ?? s.width)
+        return CGSize(width: w, height: s.height)
     }
 }
 
@@ -144,7 +145,7 @@ extension View {
     /// iOS 26.5 runner every one of the 12 emoji in the icon grid matched exactly after shifting the native one
     /// 1 px up (and the 1 px left found earlier). The likely cause is pixel snapping of the centred frame
     /// (Yoga rounds the origin, SwiftUI the other way on an exact half pixel). Not needed for the 23 pt bubble emoji.
-    /// Check with `rwa parity` before reusing it at other sizes.
+    /// Check with `rwa prove` before reusing it at other sizes.
     func rnEmojiOffset() -> some View {
         offset(x: -1.0 / 3, y: -1.0 / 3)
     }

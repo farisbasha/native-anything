@@ -1,13 +1,13 @@
 # Example: RealWorld (Conduit), Spring Boot 2.6 to NestJS 11
 
-A NestJS port of a Spring Boot backend, proven by `rwa parity api` **in this repository's CI on a GitHub-hosted
+A NestJS port of a Spring Boot backend, proven by `rwa prove api` **in this repository's CI on a GitHub-hosted
 ubuntu runner**, with nothing run on a maintainer's machine.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
 | Spring Boot 2.6.3 + MyBatis + SQLite (Java 11) | NestJS 11 + `node:sqlite`, same schema and SQL | 516 of 516 (verdict `pass`) | 0 / 0 / 0 (waivers below) | 0 of 495 requests differ between two runs of the original |
 
-The report is [results/parity-report.v0.json](results/parity-report.v0.json), the board
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
 [results/report.html](results/report.html), the agent file `results/findings.json`. The CI run that produced them is
 named in [packs/spring-to-nestjs/pack.yaml](../../packs/spring-to-nestjs/pack.yaml) (`proof.ci_run`).
 

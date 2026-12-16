@@ -6,7 +6,7 @@ sidebar:
   order: 3
 ---
 
-`rwa parity` also works on a real Android device over adb. The same loop as iOS: install both apps,
+`rwa prove` also works on a real Android device over adb. The same loop as iOS: install both apps,
 open one screen in each, capture, diff pixels (ink match), compare element frames. Set
 `"platform": "android"` in the config.
 
@@ -43,9 +43,9 @@ noise floor, report and restore all ran through the CLI. Emulators are not teste
 `bundleId` is the Android package. `scale`, `statusBarPt` and `homeIndicatorPt` default to values read
 from the device (px per dp from `wm density`, bar heights from `dumpsys window`); all lengths in the
 report are dp. `native.routeMode: "launch-arg"` starts the native app with
-`am start -n <package>/<launcher> --es NativeAnyRoute <route>`; `"deeplink"` uses
+`am start -n <package>/<launcher> --es RwaRoute <route>`; `"deeplink"` uses
 `am start -a VIEW -d <scheme>://<route> <package>`. The original app always opens through its deep link.
-`seed` runs once per session with `NATIVEANY_SERIAL`, `NATIVEANY_ORIGINAL_PKG` and `NATIVEANY_NATIVE_PKG`;
+`seed` runs once per session with `RWA_SERIAL`, `RWA_ORIGINAL_PKG` and `RWA_NATIVE_PKG`;
 app data is reachable through `adb shell run-as` only if the APKs are debuggable.
 
 ## What the driver does
@@ -56,7 +56,7 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
 | capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
-| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.nativeany/device-state.json` and put back by `rwa shutdown` |
+| device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.rewrite-anything/device-state.json` and put back by `rwa shutdown` |
 
 ## Frames
 
@@ -66,6 +66,14 @@ under a transparent-modal page is dropped when an earlier (front-most) full-scre
 (heuristic, seen on react-native-screens only). The system bars are not in the One UI dump: their heights come
 from `dumpsys window`.
 
+## Porting tip: layout and text helpers
+
+A Compose port built from `Column`, `Row`, `padding` and `Text` stays at 85 to 97% ink on a phone whose density gives
+half pixels (2.8125 px per dp): Compose rounds every size on its own, Yoga keeps floats and snaps once, and RN draws text
+through `StaticLayout` with two paint flags Compose does not set. The pack ships the helpers that remove the
+gap (`RNView`, `RNText`, `RNTextInput`); see the pack's `mappings/layout-rules.md` for the Yoga and React Native
+sources and the before/after numbers. The driver does not depend on them.
+
 ## Known limits
 
 - The status-bar demo mode (`sysui_demo_allowed`, the `com.android.systemui.demo` broadcasts) is best effort:
@@ -73,5 +81,5 @@ from `dumpsys window`.
   in the diff, so the score does not depend on it.
 - uiautomator needs an idle UI: a looping animation makes the dump fail.
 - Only the first viewport of each screen is compared, light mode, one font scale.
-- The device is shared with whatever else you run on it: `rwa parity` changes night mode and font scale
+- The device is shared with whatever else you run on it: `rwa prove` changes night mode and font scale
   while it runs. `rwa shutdown` restores them. If a run crashes, run `rwa shutdown` before anything else.

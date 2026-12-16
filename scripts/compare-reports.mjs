@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compares a reproduced parity report with the committed one: do the verdicts reproduce?
+// Compares a reproduced proof report with the committed one: do the verdicts reproduce?
 // Usage: node scripts/compare-reports.mjs <committed.json> <reproduced.json> [--out result.json] [--md summary.md] [--ink-tol 1.0]
 // Exit 0 when every screen has the same status in both, 3 when any differs. Ink differences are listed, and flagged above --ink-tol.
 import fs from 'node:fs';

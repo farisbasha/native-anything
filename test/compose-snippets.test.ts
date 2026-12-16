@@ -16,7 +16,7 @@ const example = path.join(
   'main',
   'kotlin',
   'dev',
-  'nativeanything',
+  'rewriteanything',
   'streakly',
 );
 
@@ -25,7 +25,7 @@ describe('expo-to-compose snippets', () => {
     it(`${name} in the pack equals the copy the Streakly port builds`, () => {
       const snippet = fs.readFileSync(path.join(snippets, name), 'utf8');
       const copy = fs.readFileSync(path.join(example, name), 'utf8');
-      assert.equal(copy, `package dev.nativeanything.streakly\n\n${snippet}`);
+      assert.equal(copy, `package dev.rewriteanything.streakly\n\n${snippet}`);
     });
   }
 

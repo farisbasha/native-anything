@@ -1,5 +1,5 @@
 /**
- * Element-frame parity from `maestro hierarchy` JSON: every labelled element of the RN screen
+ * Element-frame match from `maestro hierarchy` JSON: every labelled element of the RN screen
  * must exist in the native screen (same accessibility label) at the same place and height.
  */
 

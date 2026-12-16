@@ -1,2 +1,0 @@
-@SpringBootApplication
-class App

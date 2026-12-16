@@ -13,6 +13,7 @@ import { buildPlan, packSources } from '../../src/core/detect/plan.js';
 import { DETECTORS } from '../../src/core/detect/registry.js';
 import { schemaFacts } from '../../src/core/detect/tables.js';
 import type { Stack } from '../../src/core/detect/types.js';
+import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 import { loadPackIndex } from '../../src/core/packs/catalog.js';
 import { parseApiConfig } from '../../src/modes/api/config.js';
 import { start, stop, waitReady } from '../../src/modes/api/replay/lifecycle.js';
@@ -123,13 +124,13 @@ describe('rwa init --auto', () => {
     );
     const plan = spawnSync(
       process.execPath,
-      [cli, 'parity', 'api', '--plan', '--config', 'rewrite-anything.config.json'],
+      [cli, 'prove', 'api', '--plan', '--config', 'rewrite-anything.config.json'],
       {
         cwd: d,
         encoding: 'utf8',
       },
     );
-    assert.equal(plan.status, 0, `rwa parity api --plan on the generated config: ${plan.stderr}`);
+    assert.equal(plan.status, 0, `rwa prove api --plan on the generated config: ${plan.stderr}`);
     assert.deepEqual(Object.keys(cfg.db?.logical ?? {}), ['users']);
     assert.equal(cfg.db?.old.connection.kind, 'mysql');
     const text = fs.readFileSync(path.join(d, 'rewrite-anything.config.json'), 'utf8');
@@ -138,8 +139,8 @@ describe('rwa init --auto', () => {
     assert.deepEqual(r.agents, ['codex']);
     assert.ok(fs.existsSync(path.join(d, 'AGENTS.md')));
     const names = fs.readdirSync(d, { recursive: true }) as string[];
-    assert.ok(!names.some((f) => /nativeany/i.test(f)), 'the old name is never written');
-    assert.doesNotMatch(fs.readFileSync(path.join(d, 'AGENTS.md'), 'utf8'), /nativeany/i);
+    assert.ok(!names.some((f) => LEGACY_NAME_RE.test(f)), 'the old name is never written');
+    assert.doesNotMatch(fs.readFileSync(path.join(d, 'AGENTS.md'), 'utf8'), LEGACY_NAME_RE);
   });
 
   it('is idempotent, keeps a config the user edited, replaces it with --force; --dry-run writes nothing', () => {
@@ -231,7 +232,7 @@ describe('rwa init --auto', () => {
     assert.equal(await answers(), false, 'the server still runs after stop returned');
   });
 
-  it('Next.js API routes become an OpenAPI corpus that rwa parity api --plan replays', () => {
+  it('Next.js API routes become an OpenAPI corpus that rwa prove api --plan replays', () => {
     const d = copy('nextjs');
     const r = initAuto({ root: d, to: 'express' });
     assert.equal(r.mode, 'api');
@@ -241,7 +242,7 @@ describe('rwa init --auto', () => {
     ]);
     const plan = spawnSync(
       process.execPath,
-      [cli, 'parity', 'api', '--plan', '--json', '--config', 'rewrite-anything.config.json'],
+      [cli, 'prove', 'api', '--plan', '--json', '--config', 'rewrite-anything.config.json'],
       { cwd: d, encoding: 'utf8' },
     );
     assert.equal(plan.status, 0, plan.stderr);

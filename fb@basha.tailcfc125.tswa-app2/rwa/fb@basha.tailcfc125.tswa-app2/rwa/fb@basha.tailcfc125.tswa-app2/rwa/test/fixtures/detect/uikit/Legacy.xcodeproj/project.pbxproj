@@ -1,2 +1,0 @@
-// !$*UTF8*$!
-{ IPHONEOS_DEPLOYMENT_TARGET = 15.0; SDKROOT = iphoneos; }

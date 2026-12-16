@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util';
 
 import { HELP, VERSION } from './cli-help.js';
 import { OPTIONS } from './cli-options.js';
-import { COMMANDS } from './commands/index.js';
+import { COMMANDS, HIDDEN_ALIASES } from './commands/index.js';
 import { c, setQuiet } from './core/util/log.js';
 import { suggest } from './core/util/suggest.js';
 import { mcpCommand } from './mcp/index.js';
@@ -24,7 +24,8 @@ async function main(argv: string[]): Promise<number> {
   }
   setQuiet(!!values.quiet);
 
-  const handler = Object.hasOwn(COMMANDS, cmd) ? COMMANDS[cmd] : undefined;
+  const name = Object.hasOwn(HIDDEN_ALIASES, cmd) ? HIDDEN_ALIASES[cmd] : cmd;
+  const handler = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
   if (!handler) {
     const hit = suggest(cmd, [...Object.keys(COMMANDS), 'web', 'mcp']);
     if (hit) {

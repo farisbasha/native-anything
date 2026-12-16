@@ -10,7 +10,7 @@ What is under which licence, and what is not. Plain statements, not legal advice
 | Pack prose (`packs/*/SKILL.md`, mappings, checklists) and docs | MIT | |
 | Third-party sample apps (`examples/*`, a pack's `examples/`) | Their own licence | Each keeps a licence file (`LICENSE-<name>` or `examples/LICENSE.md` in a pack), a source URL and a commit. Streakly is MIT. |
 | Recorded captures of a sample | Derivatives of that sample | They carry the sample's notice. |
-| Parity reports and findings committed here | MIT | |
+| Proof reports and findings committed here | MIT | |
 | Benchmark results (when published) | CC BY 4.0 | So others can cite them. |
 | Fonts, images, brand terms | Read separately | The wordmark and posters use Bricolage Grotesque (SIL OFL 1.1), outlined. |
 | Name, mark, badges | Not MIT | See [TRADEMARK.md](../../TRADEMARK.md). |

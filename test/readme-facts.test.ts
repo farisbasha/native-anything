@@ -11,7 +11,7 @@ const mod = (await import(path.join(root, 'scripts', 'readme-facts.mjs'))) as {
   syncReadme(readme: string, o: { version: string; board: unknown }): string;
 };
 const board = JSON.parse(
-  fs.readFileSync(path.join(root, 'examples/streakly-swiftui/parity/board.json'), 'utf8'),
+  fs.readFileSync(path.join(root, 'examples/streakly-swiftui/proof/board.json'), 'utf8'),
 );
 
 test('the README version banner and Streakly table match package.json and the committed board', () => {

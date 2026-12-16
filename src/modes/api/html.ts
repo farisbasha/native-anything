@@ -38,7 +38,7 @@ function findingCard(f: Finding): string {
   return `<div class="card ${f.severity}"><span class="chip ${f.severity}">${f.severity}</span><span class="chip">${esc(f.area)}</span><span class="chip">${esc(f.category)}</span> <b>${esc(f.summary)}</b><div class="fix"><b>Fix:</b> ${esc(f.fixHint)}</div>${ev}${rp}<div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>${esc(f.id)}</code></div></div>`;
 }
 
-/** One self-contained HTML board for an API parity run. Pure function of the two JSON documents. */
+/** One self-contained HTML board for an API proof run. Pure function of the two JSON documents. */
 export function renderHtml(report: J, agent: J, findings: Finding[]): string {
   const real = findings
     .filter(counts)
@@ -59,13 +59,13 @@ export function renderHtml(report: J, agent: J, findings: Finding[]): string {
     `<h1>${esc(report.title)}</h1><p class="sub">${names} &middot; ${esc(report.generated)} &middot; schema <code>${esc(report.schema)}</code> &middot; the script decides, no model is involved</p>`,
   );
   parts.push(
-    `<span class="pill ${verdict}">${verdict === 'pass' ? 'AT PARITY' : 'NOT AT PARITY'}</span><span class="pill">${report.summary.pass} of ${report.summary.total} items pass</span>`,
+    `<span class="pill ${verdict}">${verdict === 'pass' ? 'MATCH' : 'NO MATCH'}</span><span class="pill">${report.summary.pass} of ${report.summary.total} items pass</span>`,
   );
   parts.push(
     `<div class="tiles">${tile(t.requests, 'requests replayed')}${tile(t.findings.high, 'high findings')}${tile(t.findings.medium, 'medium findings')}${tile(t.findings.low, 'low findings')}${tile(nf.status === 'measured' ? `${nf.differing}/${nf.total}` : 'n/a', 'differ between two runs of the original (noise floor)')}${tile(t.waived, 'waived')}</div>`,
   );
   parts.push(
-    `<h2>Fix these first (${real.length})</h2>${real.length ? real.map(findingCard).join('') : '<p class="sub">Nothing counts against parity.</p>'}`,
+    `<h2>Fix these first (${real.length})</h2>${real.length ? real.map(findingCard).join('') : '<p class="sub">Nothing counts against the match.</p>'}`,
   );
   if (agent.permissionMatrix) {
     const m = agent.permissionMatrix as J;

@@ -1,6 +1,6 @@
 /**
  * Allowances the judge itself makes, in code, whether or not a config asks for them. Each one is
- * named, justified and states what it can hide, so a reader of a parity report can audit them.
+ * named, justified and states what it can hide, so a reader of a proof report can audit them.
  * `rwa waivers audit` lists them next to the project's own waivers.
  */
 export interface BuiltinWaiver {
@@ -13,7 +13,7 @@ export interface BuiltinWaiver {
   risk: string;
 }
 
-/** Shared with the parity report adapter, so the report and the audit say the same thing. */
+/** Shared with the proof report adapter, so the report and the audit say the same thing. */
 export const TEXT_BOX_RULE =
   'An element passes when its origin (or centre or trailing edge) and height match.';
 export const TEXT_BOX_REASON =

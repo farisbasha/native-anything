@@ -1,8 +1,0 @@
-[project]
-name = 'svc'
-dependencies = [
-  "fastapi>=0.115.0",
-  "uvicorn[standard]",
-  "sqlmodel",
-  "asyncpg",
-]

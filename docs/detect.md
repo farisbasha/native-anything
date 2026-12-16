@@ -70,12 +70,52 @@ recorded), the proof mode, and the exact commands to run next. `--to <target>` p
 
 | Source | Mode | What proves the port |
 |---|---|---|
-| React Native / Expo, native iOS or Android, Flutter | `app` | `rwa parity <screen>` on a simulator or phone |
+| React Native / Expo, native iOS or Android, Flutter | `app` | `rwa prove <screen>` on a simulator or phone |
 | Web app (React, Next.js, Vue, Angular, Svelte, Nuxt) to a web app or to Expo | `web` | `rwa web capture` + `rwa web compare` |
-| Backend (any detected framework, Next.js API routes) | `api` | `rwa parity api` (OLD and NEW side by side) |
+| Backend (any detected framework, Next.js API routes) | `api` | `rwa prove api` (OLD and NEW side by side) |
 
 Libraries and shared workspace packages get no target: rewrite the app or service that uses them. Targets without a
 pack are listed too (the proof runs; the method is yours).
+
+## Detection is a hint; the agent's discovery is the answer
+
+`rwa detect` is fast and only reads manifests, so it cannot know everything: how the original really starts, how its data
+is reset, how sign-in works, every route with a sample id. Your agent finds those by reading the repository with the
+stack playbooks (`stacks/<id>/DISCOVER.md`) and writes them to `.rewrite-anything/discovery.json`
+(schema [`discovery.v0.json`](../src/core/schema/discovery.v0.json), `rewrite-anything/discovery@0`). It starts from
+`rwa detect --json` and marks each stack `confirmed`, `corrected` or `added`.
+
+Every claim carries `evidence`: a file and a short quote from it. `rwa validate .rewrite-anything/discovery.json`
+runs the checks on their own ([validate.md](validate.md)); `rwa init --auto --from-discovery
+.rewrite-anything/discovery.json` runs them first and refuses on any error. It checks the schema and then, without
+running anything:
+
+| Code | What it catches |
+|---|---|
+| `quote-not-found` | the quote is not in the file (an invented fact) |
+| `file-not-found`, `path-escapes` | a cited file or folder that does not exist, an absolute path, or one outside the project |
+| `secret-value` | anything that looks like a credential (tokens, keys, `user:pass@` URLs): use `{{variables}}` and variable names |
+| `param-syntax`, `param-no-sample` | a route written as `:id` or `[id]` instead of `{id}`, a path parameter with no sample value |
+| `var-undefined` | a `{{name}}` in a body or the login that is not in the stack's `vars` |
+| `duplicate-route`, `duplicate-stack` | the same `METHOD /path` or folder listed twice |
+| `no-run`, `no-reset`, `no-routes` | warnings: a backend that cannot be started, reset, or has no routes listed |
+
+Each issue has a JSON pointer and a fix line, so the agent can correct the file and run the check again.
+
+`rwa init --auto --from-discovery .rewrite-anything/discovery.json` then writes the config from the agent's answer
+instead of the guesses: the confirmed run and reset (or seed) commands, the readiness path, and a **real request
+corpus** made from `surface.routes`: the sign-in request first (its credential captured as `{{token}}`), reads before
+writes and deletes last, every path parameter as a `{{variable}}` whose sample goes to `chain.vars`, and a bearer
+header on routes marked `auth`. An invalid discovery is refused with the same issues.
+
+### How well an agent discovers (eval)
+
+`evals/discover/` measures the agent + playbook flow on 15 pinned public repositories (Express, Flask, Gin, Spring
+Boot, Laravel, FastAPI, NestJS, ASP.NET Core, Vue, Next.js, Expo, React, Django Ninja, Fastify, Hono) against truth
+labelled by hand, scored by scripts only. How to re-run it: [evals/discover/README.md](../evals/discover/README.md).
+
+Not run yet: no result is committed. The pipeline itself is checked in CI with scripted agents; a run is
+`rwa eval run discover` ([docs/evals.md](evals.md)).
 
 ## Zero setup: `rwa init --auto`
 
@@ -93,7 +133,7 @@ confidence and source, then a short to-do list of what it could not know:
   from the API routes `rwa routes` reads (else one smoke request); and, when the engine and tables can be read
   (Prisma, migrations, Rails schema, Django/SQLAlchemy/JPA/TypeORM/EF models, SQL files), a database mapping
   skeleton whose connections are **environment variable names only** (`RWA_OLD_DATABASE_URL`...). The file loads
-  with `rwa parity api --plan` as written.
+  with `rwa prove api --plan` as written.
 - **app** (React Native / Expo sources): the starter config of `rwa inventory --init`, screens from the router.
 - **web**: `rewrite-anything.flow.json`, one state per static route `rwa routes` finds (home only for frameworks it
   cannot read yet).
@@ -102,7 +142,7 @@ confidence and source, then a short to-do list of what it could not know:
   The matched pack is copied in when this install has it.
 
 **The reset command erases data.** `old.reset` (migrate fresh and seed, flush, schema drop) runs against the database
-the original's own settings point at, on every parity run: point those settings at a disposable copy first. The
+the original's own settings point at, on every proof run: point those settings at a disposable copy first. The
 command never carries a production override flag, and `init --auto` prints this warning.
 
 In a monorepo, one config holds one part per mode: `rwa init --auto apps/api` then `rwa init --auto apps/mobile`

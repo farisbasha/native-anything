@@ -3,13 +3,13 @@
   "device": "${ANDROID_SERIAL}",
   "appearance": "light",
   "original": {
-    "bundleId": "dev.nativeanything.gate.driftnote",
+    "bundleId": "dev.rewriteanything.gate.driftnote",
     "scheme": "driftnote",
     "project": "${DRIFTNOTE_DIR}",
     "app": "${DRIFTNOTE_APK}"
   },
   "native": {
-    "bundleId": "dev.nativeanything.driftnote.compose",
+    "bundleId": "dev.rewriteanything.driftnote.compose",
     "app": "app/build/outputs/apk/release/app-release.apk",
     "build": "./build.sh",
     "routeMode": "launch-arg"

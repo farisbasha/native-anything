@@ -1,4 +1,4 @@
-# Example: Express 4.21.2 to 5.1.0 (upgrade parity)
+# Example: Express 4.21.2 to 5.1.0 (upgrade check)
 
 A small "notes" service (in-memory, 7 routes) written for Express 4, run before and after an upgrade to Express 5.
 `rwa upgrade` replays one corpus (24 hand-written requests plus 50 generated edge probes) on both and diffs

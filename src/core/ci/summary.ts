@@ -1,5 +1,5 @@
 /**
- * Reads a parity report (v0) for CI: one summary (counts, verdict, worst findings with fix hints),
+ * Reads a proof report (v0) for CI: one summary (counts, verdict, worst findings with fix hints),
  * a fail-on decision, and the sticky pull request comment. Pure functions over the report JSON, so
  * the GitHub Action, `rwa ci` and the tests all use the same numbers.
  */
@@ -7,7 +7,7 @@
 export type FailOn = 'high' | 'medium' | 'any' | 'none';
 export const FAIL_ON: FailOn[] = ['high', 'medium', 'any', 'none'];
 
-export const COMMENT_MARKER = 'rewrite-anything-parity';
+export const COMMENT_MARKER = 'rewrite-anything-proof';
 
 type Json = Record<string, unknown>;
 
@@ -130,7 +130,7 @@ export function summarize(report: Json): Summary {
       : 'not measured';
   const unit = mode === 'api' ? 'items' : 'screens';
   return {
-    title: String(report.title ?? 'Parity report'),
+    title: String(report.title ?? 'Proof report'),
     mode,
     direction: dir.from ? `${sideName(dir.from)} to ${sideName(dir.to)}` : '',
     verdict: String(s.verdict ?? (pass === total ? 'pass' : 'fail')),
@@ -181,9 +181,9 @@ export function commentMarker(tag = 'default'): string {
 export function renderComment(sum: Summary, o: CommentOptions = {}): string {
   const failOn = o.failOn ?? 'high';
   const failed = failsOn(sum, failOn);
-  const icon = sum.verdict === 'pass' ? 'PASS' : 'NOT AT PARITY';
+  const icon = sum.verdict === 'pass' ? 'PASS' : 'NO MATCH';
   const lines: string[] = [commentMarker(o.tag)];
-  lines.push(`### Parity: ${icon} (${sum.headline})`);
+  lines.push(`### Proof: ${icon} (${sum.headline})`);
   lines.push('');
   lines.push(`**${esc(sum.title)}**${sum.direction ? `, ${sum.direction}` : ''} (${sum.mode} mode)`);
   lines.push('');

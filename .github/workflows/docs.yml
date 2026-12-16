@@ -8,7 +8,7 @@ on:
       - 'docs/**'
       - 'packs/**'
       - 'brand/posters/**'
-      - 'examples/**/parity/**'
+      - 'examples/**/proof/**'
       - 'examples/api-realworld/results/**'
       - 'src/core/schema/**'
       - 'src/cli.ts'
