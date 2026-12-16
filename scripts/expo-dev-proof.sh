@@ -16,8 +16,27 @@ case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
 cfg() { node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],c);console.log(v??"")' "$CFG" "$1"; }
 PORT_DIR="$ROOT/$(cfg port)"; FLOW="$ROOT/$(cfg flow)"
 
+# Android draws sans-serif and system-ui in Roboto; a Linux runner would draw the web original in DejaVu or Noto, which are 10-20% wider,
+# so every line would break and measure differently for a reason that has nothing to do with the port. Chrome gets Roboto too.
+web_fonts() {
+  command -v apt-get >/dev/null && sudo apt-get install -y --no-install-recommends fonts-roboto >/dev/null
+  mkdir -p "$HOME/.config/fontconfig"
+  cat > "$HOME/.config/fontconfig/fonts.conf" <<'FC'
+<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <alias binding="same"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+  <alias binding="same"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
+  <alias binding="same"><family>Helvetica</family><prefer><family>Roboto</family></prefer></alias>
+  <alias binding="same"><family>Arial</family><prefer><family>Roboto</family></prefer></alias>
+</fontconfig>
+FC
+  fc-cache -f >/dev/null 2>&1 || true
+  echo "web font: $(fc-match system-ui)"
+}
+
 case "$CMD" in
   web)
+    web_fonts
     rm -rf "$OUT/web-src"; git clone --quiet "$(cfg web.repo)" "$OUT/web-src"
     git -C "$OUT/web-src" checkout --quiet "$(cfg web.sha)"
     # third-party code: install without lifecycle scripts, build on the runner only
