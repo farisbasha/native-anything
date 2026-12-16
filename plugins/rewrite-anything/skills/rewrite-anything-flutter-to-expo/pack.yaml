@@ -1,5 +1,5 @@
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
-# Run `rwa pack check packs/flutter-to-expo` after every change. Every TODO(pack) is a warning until you remove it.
+# Run `rwa pack check packs/flutter-to-expo` after every change.
 schema_version: 0
 id: flutter-to-expo
 title: Flutter to React Native / Expo
@@ -34,5 +34,4 @@ commands:
     purpose: List routes, plugins, platform channels and the port order of the Flutter app.
   - run: npx rewrite-anything prove <screen>
     purpose: Build the Expo screen, capture it on the device and diff it against the Flutter original.
-proof:
-  # no report yet: the first Flutter original port records one in proof/
+# no proof yet: the first Flutter original port records a report in proof/
