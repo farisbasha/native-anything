@@ -374,6 +374,7 @@ async function cmdInit(values: Values, rest: string[]): Promise<number> {
     return initAutoCommand({
       dir: values.dir,
       stack: rest[0],
+      fromDiscovery: values['from-discovery'],
       to: values.to,
       agent: values.agent,
       cli: values.cli,

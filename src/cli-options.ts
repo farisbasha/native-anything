@@ -12,6 +12,7 @@ export const OPTIONS = {
   to: { type: 'string' },
   init: { type: 'boolean' },
   auto: { type: 'boolean' },
+  'from-discovery': { type: 'string' },
   routes: { type: 'boolean' },
   openapi: { type: 'boolean' },
   requests: { type: 'boolean' },

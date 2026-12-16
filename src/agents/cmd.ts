@@ -80,8 +80,10 @@ export function initAutoCommand(o: {
   dryRun?: boolean;
   force?: boolean;
   json?: boolean;
+  fromDiscovery?: string;
 }): number {
   const r = initAuto({
+    fromDiscovery: o.fromDiscovery,
     root: o.dir ?? process.cwd(),
     stack: o.stack,
     to: o.to,

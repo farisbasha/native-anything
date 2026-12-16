@@ -116,10 +116,11 @@ ${BENCH_HELP}
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project
                                           (never overwrites your files: marked sections, merged JSON)
-  rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
+  rwa init --auto [stack-dir] [--to <target>] [--from-discovery <file>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
                                           zero setup: detect the stack, write rewrite-anything.config.json for it (api:
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
-                                          the agent files; prints every guess with its confidence; keeps your edits
+                                          the agent files; prints every guess with its confidence; keeps your edits.
+                                          --from-discovery: use the discovery.json your agent wrote instead (routes become the corpus)
   rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace, llms-full.txt and the contributor
                                           files (AGENTS.md, CLAUDE.md, Cursor, Copilot, marked blocks) (repo only)
   rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, parity_app,
