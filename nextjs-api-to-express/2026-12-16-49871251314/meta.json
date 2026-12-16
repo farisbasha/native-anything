@@ -1,0 +1,44 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "nextjs-api-to-express",
+  "kind": "prove",
+  "mode": "api",
+  "recorded": "2026-12-16T18:28:28.775Z",
+  "result": "pass",
+  "run": {
+    "id": "49871251314",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49871251314",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "6c0a805d099cbd3b1f68cfdeffa96446435c8bad"
+  },
+  "port": {
+    "sha": "6c0a805d099cbd3b1f68cfdeffa96446435c8bad",
+    "tree": "9114830e94dcb72c375d78c7a28ea843b8183956"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "a632e2d6d32af43aa3baddd659df81c3de7c67382db8a1589f82ac4dbeb31f6a",
+    "verdict": "pass",
+    "generated": "2026-12-16T18:27:47.585Z"
+  },
+  "stack": [
+    {
+      "id": "express",
+      "version": "4.22.3"
+    },
+    {
+      "id": "prisma-client",
+      "version": "5.22.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:a632e2d6d32af43aa3baddd659df81c3de7c67382db8a1589f82ac4dbeb31f6a"
+  },
+  "waivers": 1
+}
