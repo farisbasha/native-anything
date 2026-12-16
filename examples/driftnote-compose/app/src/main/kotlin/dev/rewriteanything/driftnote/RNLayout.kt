@@ -94,8 +94,6 @@ class RNNode {
     var mT = 0f
     var mR = 0f
     var mB = 0f
-    /** Unrounded absolute top in px, set by the parent right before it measures this node (NaN = unknown). */
-    var absY = Float.NaN
 }
 
 private class RNData(val node: RNNode) : ParentDataModifier {
@@ -109,12 +107,6 @@ val LocalRNBorderInset = compositionLocalOf { false }
 
 /** Opt-in: stretched children of a content-sized column take the width of its widest child (Yoga). Off keeps older ports unchanged. */
 val LocalRNRestretch = compositionLocalOf { false }
-
-/**
- * Opt-in: Yoga rounds every frame from absolute positions (`round(top + height) - round(top)`), so two cards with the same
- * content can differ by a pixel. With this on, heights and child offsets of column stacks are rounded that way.
- */
-val LocalRNAbsRound = compositionLocalOf { false }
 
 /**
  * Makes a plain composable (a text, an `AndroidView`) a leaf of an `RNView`: its measured pixel size is
@@ -177,7 +169,6 @@ fun RNView(
 ) {
     val inRN = LocalInRN.current
     val restretch = LocalRNRestretch.current
-    val absRound = LocalRNAbsRound.current
     val density = LocalDensity.current
     val sc = density.density
     val node = remember { RNNode() }
@@ -215,8 +206,6 @@ fun RNView(
 
     CompositionLocalProvider(LocalInRN provides true) {
         Layout(content, deco.then(RNData(node))) { measurables, c ->
-            val myAbsY = if (!absRound) Float.NaN else if (!inRN) 0f else node.absY
-            val useAbs = !myAbsY.isNaN()
             var fw = if (node.assignW.isNaN()) node.fixedW else node.assignW
             var fh = if (node.assignH.isNaN()) node.fixedH else node.assignH
             if (!inRN) {
@@ -308,16 +297,11 @@ fun RNView(
                 val crossEff = if (restretch && !row && crossFixed.isNaN() && n > 1 && nodes.all { it?.text == true && it.flex <= 0f }) {
                     (0 until n).maxOf { measurables[it].maxIntrinsicWidth(Int.MAX_VALUE) + ((nodes[it]?.mL ?: 0f) + (nodes[it]?.mR ?: 0f)).toInt() }.toFloat()
                 } else crossFixed
-                var flexSeen = false
                 for (i in 0 until n) {
                     val f = nodes[i]?.flex ?: 0f
-                    if (nodes[i]?.shrink == true) flexSeen = true
                     if (f > 0f) {
-                        flexSeen = true
-                        nodes[i]?.absY = Float.NaN
                         flexTotal += f
                     } else if (nodes[i]?.shrink != true) {
-                        nodes[i]?.absY = if (useAbs && !row && !flexSeen) myAbsY + padT + used + gapPx * i + (nodes[i]?.mT ?: 0f) else Float.NaN
                         measureKid(i, Float.NaN, crossEff)
                         used += fm[i]
                     }
@@ -375,19 +359,19 @@ fun RNView(
                 if (scroll && !row) maxScroll = max(0, rnRoundInt(contentMain + padT + padB - ownH))
             }
             ownW = max(ownW, minW)
-            if (snap && !useAbs) {
+            if (snap) {
                 ownW = rnRound(ownW)
                 ownH = rnRound(ownH)
             }
             node.fracW = ownW
             node.fracH = ownH
             val w = rnRoundInt(ownW).coerceIn(c.minWidth, c.maxWidth)
-            val h = (if (useAbs) (rnRound(myAbsY + ownH) - rnRound(myAbsY)).toInt() else rnRoundInt(ownH)).coerceIn(c.minHeight, c.maxHeight)
+            val h = rnRoundInt(ownH).coerceIn(c.minHeight, c.maxHeight)
             layout(w, h) {
                 for (i in 0 until n) {
                     val t = nodes[i]?.text == true
                     val x = if (t) rnRoundText(offX[i]) else rnRound(offX[i])
-                    val y = if (t) rnRoundText(offY[i]) else if (useAbs) rnRound(myAbsY + offY[i]) - rnRound(myAbsY) else rnRound(offY[i])
+                    val y = if (t) rnRoundText(offY[i]) else rnRound(offY[i])
                     placeables[i]?.place(x.toInt(), y.toInt() - scrollPx)
                 }
             }
