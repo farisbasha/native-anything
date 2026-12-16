@@ -167,6 +167,22 @@ export function lockedJudge(ctx: Context): string | undefined {
 }
 
 /**
+ * True when a judge lock exists but the current plan was approved after it: the plan changed after `rwa judge lock`.
+ * Then the rig (G8, G9, G10, G5) must be proved again for the new plan, which `rwa judge relock --reason "..."` does.
+ */
+export function planChangedSinceLock(ctx: Context): boolean {
+  const lock = lastOf(ctx.events, (x) => LOCK_EVENTS.has(x.type));
+  if (!lock) return false;
+  const approved = lastOf(
+    ctx.events,
+    (e) => e.type === 'plan-approved' && e.data.digest === ctx.digests.plan,
+  );
+  if (!approved) return true;
+  // the lock event after the current plan's approval, or one that names this plan, is for this plan
+  return lock.seq < approved.seq && lock.data.plan !== ctx.digests.plan;
+}
+
+/**
  * How the judge config changed since the lock, or undefined when it did not (or there is no lock). `relock` is true
  * when a change is not of an allowed kind (judge-change.ts); then `rwa prove` refuses until `rwa judge relock`.
  */
@@ -213,7 +229,9 @@ export function setupGates(ctx: Context): Record<string, boolean> {
     G7: !!approved,
   };
   for (const id of ['G8', 'G9', 'G10', 'G5']) g[id] = gatePassed(ctx, id, approvedAt);
-  g.G6 = !!lockedJudge(ctx) && fs.existsSync(harnessFile(ctx.root, 'judgeLock'));
+  // the lock holds for the approved plan: a lock written before the current plan was approved is out of date
+  g.G6 =
+    !!lockedJudge(ctx) && fs.existsSync(harnessFile(ctx.root, 'judgeLock')) && !planChangedSinceLock(ctx);
   return g;
 }
 

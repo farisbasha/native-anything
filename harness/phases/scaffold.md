@@ -49,3 +49,4 @@ Lock it after the config, corpus, screens and states are final. From then on, ad
 Do: finish the corpus, then lock.
 Don't: lock first and relock after every edit.
 Why: each relock is printed in the hand-over.
+Plan changed after the lock: `rwa judge relock`.

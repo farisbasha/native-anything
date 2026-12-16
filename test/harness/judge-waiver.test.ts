@@ -275,7 +275,7 @@ describe('judge config changes (design 1.4)', () => {
     p.done();
   });
 
-  it('relock: needs a person and a reason, is shown by status, and makes passed units stale', () => {
+  it('relock: needs a person and a reason, is shown by status, and makes passed units stale', async () => {
     const p = locked();
     recordRun(p.root, 'a', 'pass', '0001');
     assert.equal(deriveState(loadContext(p.root)).units.a.state, 'passed');
@@ -283,12 +283,12 @@ describe('judge config changes (design 1.4)', () => {
       x.corpus[0].requests = [];
     });
     assert.ok(problems(loadContext(p.root)).some((x) => x.startsWith('judge-config-changed')));
-    assert.throws(
+    await assert.rejects(
       () => relockJudge(p.root, 'the list endpoint is gone in v2 on purpose', agent),
       /needs-a-person/,
     );
-    assert.throws(() => relockJudge(p.root, 'todo', person), /reason-needed/);
-    const r = relockJudge(
+    await assert.rejects(() => relockJudge(p.root, 'todo', person), /reason-needed/);
+    const r = await relockJudge(
       p.root,
       'the list endpoint is retired: the owner removed it from the product',
       person,

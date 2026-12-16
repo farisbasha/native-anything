@@ -35,7 +35,7 @@ phases:
       - { id: G9, title: "the same seed reaches both sides", check: "rwa judge lock" }
       - { id: G10, title: "one unit can be captured on both sides", check: "rwa judge lock" }
       - { id: G5, title: "noise floor measured (original against itself)", check: "rwa judge lock" }
-      - { id: G6, title: "judge config locked", check: "rwa judge lock" }
+      - { id: G6, title: "judge config locked for the approved plan", check: "rwa judge lock (after a plan change: rwa judge relock --reason ...)" }
   - id: port
     title: Port one unit
     unit_loop: true
