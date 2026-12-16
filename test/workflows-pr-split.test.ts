@@ -178,3 +178,60 @@ test('the label is consumed only on a pull request bound to the run, by the run 
   assert.ok(!pr.shouldConsume({ ...o, labels: [] }));
   assert.ok(!pr.shouldConsume({ ...o, labeller: '', runActor: '' }));
 });
+
+// Actions cache poisoning: a run in the default branch's context (workflow_run, a reusable workflow it calls, or a manual run on
+// main) shares the default branch's cache scope. If such a job checks out another ref (a pull request's judge or port), whatever
+// that code installs could be saved into a cache that later trusted runs restore.
+// biome-ignore lint/suspicious/noExplicitAny: parsed workflow YAML
+type Step = Record<string, any>;
+const checkoutOtherRef = (s: Step) =>
+  String(s.uses ?? '').startsWith('actions/checkout@') &&
+  Boolean(s.with?.repository || (s.with?.ref && !String(s.with.ref).includes('default_branch')));
+function exposedJobs(): { file: string; job: string; steps: Step[] }[] {
+  const out: { file: string; job: string; steps: Step[] }[] = [];
+  for (const f of files) {
+    const on = parse(f).on ?? {};
+    if (!on.workflow_call && !on.workflow_run && !on.workflow_dispatch) continue;
+    for (const [job, def] of Object.entries<{ steps?: Step[] }>(parse(f).jobs ?? {})) {
+      const steps = def.steps ?? [];
+      if (steps.some(checkoutOtherRef)) out.push({ file: f, job, steps });
+    }
+  }
+  return out;
+}
+
+test('jobs that can check out a non-base ref never use a dependency cache or save one', () => {
+  const jobs = exposedJobs();
+  // the jobs this guard exists for must be seen, so the test cannot pass by matching nothing
+  for (const want of [
+    ['api-proof.yml', 'judge'],
+    ['api-proof.yml', 'build-port'],
+    ['web-proof.yml', 'judge'],
+    ['web-proof.yml', 'capture-port'],
+    ['pr-evidence.yml', 'evidence'],
+  ])
+    assert.ok(
+      jobs.some((j) => j.file === want[0] && j.job === want[1]),
+      `${want.join(' ')} is no longer detected as running another ref`,
+    );
+  for (const { file, job, steps } of jobs)
+    for (const s of steps) {
+      const uses = String(s.uses ?? '');
+      assert.ok(!s.with?.cache, `${file} ${job}: setup-node "cache:" in a job that checks out another ref`);
+      assert.ok(
+        !/^actions\/cache(@|\/save@)/.test(uses),
+        `${file} ${job}: ${uses} saves a cache in a job that checks out another ref`,
+      );
+    }
+});
+
+test('jobs that can check out a non-base ref install with --ignore-scripts', () => {
+  for (const { file, job, steps } of exposedJobs())
+    for (const s of steps)
+      for (const m of String(s.run ?? '').matchAll(/\bnpm (ci|install)\b[^\n&|;]*/g))
+        assert.match(
+          m[0],
+          /--ignore-scripts/,
+          `${file} ${job}: "${m[0]}" runs install scripts of another ref`,
+        );
+});

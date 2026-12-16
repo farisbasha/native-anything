@@ -62,8 +62,7 @@ jobs:
         if: steps.pr.outputs.ok == 'true'
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: base/package-lock.json
+          # No `cache:`: this job also checks out a pull request's head (docs/threat-model.md).
       - name: Build rwa from the default branch
         if: steps.pr.outputs.ok == 'true'
         working-directory: base

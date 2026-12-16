@@ -43,6 +43,7 @@ A pack is data, but the data tells an agent what to do with your credentials and
 - Workflow runs from outside contributors need a maintainer's approval.
 - Actions are pinned by commit hash; Dependabot keeps them current.
 - Maintainers do not check out and run a contributor's branch on their own machines.
+- Jobs that can check out another ref (a pull request's judge or port, in `api-proof.yml`, `web-proof.yml`, `pr-evidence.yml`) use no dependency cache and no cache save, and install with `npm ci --ignore-scripts`: they can run in the default branch's cache scope, so a pull request's install must not be able to poison a cache that later trusted runs restore (a test enforces it). `rwa` has no dependency that needs install scripts. Trusted default-branch-only jobs (`ci.yml`, `prove-publish.yml`) keep `cache: npm`; `pull_request` runs write only to their own pull request's cache scope.
 - Proof workflows run the judge and upload the report as data; a separate publish workflow (`prove-publish.yml`) is the only writer of the proof ledger, checks the judge commit is on the default branch, and attests each report ([proof ledger](proof-ledger.md)).
 
 ## 4. The npm package
