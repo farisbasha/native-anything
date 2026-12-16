@@ -22,7 +22,7 @@ NORMALISERS.register({
 
 NORMALISERS.register({
   id: 'uuids',
-  describe: 'UUIDs',
+  describe: 'UUIDs in any string value',
   defaultOn: true,
   string: (v) => (UUID.test(v) ? '<uuid>' : undefined),
   text: (s) => s.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<uuid>'),
@@ -56,6 +56,9 @@ NORMALISERS.register({
   describe:
     'values captured from responses during the run (slugs, tokens, ids), replaced by their variable name',
   defaultOn: true,
-  string: (v, _key, ctx) => maskCaptured(v, ctx.captured),
+  string: (v, _key, ctx) => {
+    const r = maskCaptured(v, ctx.captured);
+    return r === v ? undefined : r; // unchanged: let the rules registered after this one look at it
+  },
   text: (s, ctx) => maskCaptured(s, ctx.captured),
 });
