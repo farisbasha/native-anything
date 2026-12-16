@@ -8,7 +8,7 @@ name: Proof ledger (publish)
 # See docs/proof-ledger.md.
 on:
   workflow_run:
-    workflows: ['API proof (hosted)', 'Web proof (hosted)', 'Proof schedule']
+    workflows: ['API proof (hosted)', 'Web proof (hosted)', 'iOS proof (hosted macOS)', 'Proof schedule']
     types: [completed]
   # Weekly sweep of the quiet-time markers (unmaintained after 60 days, archived after 180) next to the entries.
   schedule:

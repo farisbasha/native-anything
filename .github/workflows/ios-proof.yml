@@ -35,6 +35,14 @@ on:
       flows:
         description: Maestro flow files in the repo, space separated; each runs on the original and the port (rwa flows run)
         default: ''
+      kind:
+        description: 'What this run is for the ledger: prove (maintainer proof), repro or fresh. Only a light, all-screens run of the pack config on main is recorded.'
+        default: prove
+        type: choice
+        options: [prove, repro, fresh]
+      pr:
+        description: Pull request number to comment the result on (ledger runs only)
+        default: ''
       matrix:
         description: Appearance matrix (rwa matrix run). Variant ids separated by commas (see `rwa matrix plan`), or "all" for the default matrix. Empty = off.
         default: ''
@@ -62,6 +70,7 @@ env:
   EXTRA_ARGS: ${{ inputs.extra_args }}
   FLOWS: ${{ inputs.flows }}
   MATRIX: ${{ inputs.matrix }}
+  LEDGER_PACK_CONFIG: examples/streakly-swiftui/nativeany.config.json
   STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
   RWA_DEVICE: 'RWA CI iPhone 16'
 
@@ -196,6 +205,44 @@ jobs:
           path: |
             ${{ runner.temp }}/rwa-out
             !${{ runner.temp }}/rwa-out/DerivedData*
+          if-no-files-found: warn
+
+      - name: Proof metadata for the ledger (data only; the publish workflow recomputes the verdict)
+        # Judge = this checkout (rwa built from it); `rwa ledger add` refuses a judge commit that is not on main, so only a run
+        # dispatched on main counts. The simulator app runs as the runner's own user, hence isolation shared-user.
+        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.CONFIG == env.LEDGER_PACK_CONFIG && env.FLOWS == '' && env.MATRIX == ''
+        env:
+          KIND: ${{ inputs.kind || 'prove' }}
+          PR: ${{ inputs.pr }}
+          IOS: ${{ steps.sim.outputs.ios }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ledger-out"
+          cp "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
+          export XCODE="$(xcodebuild -version | head -1)"
+          export PORT_TREE="$(git rev-parse HEAD:examples/streakly-swiftui/Sources)"
+          export RN=$(node -p 'require(process.env.STREAKLY_DIR+"/package.json").dependencies["react-native"]' 2>/dev/null || echo unknown)
+          export EXPO=$(node -p 'require(process.env.STREAKLY_DIR+"/package.json").dependencies.expo' 2>/dev/null || echo unknown)
+          node -e '
+            const fs = require("node:fs");
+            const e = process.env;
+            const meta = {
+              pack: "expo-to-swiftui", kind: e.KIND, mode: "app", isolation: "shared-user",
+              judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
+              pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
+              stack: [
+                { id: "expo", version: e.EXPO }, { id: "react-native", version: e.RN },
+                { id: "ios", version: e.IOS }, { id: "xcode", version: e.XCODE },
+                { id: "runner", version: (e.ImageOS || "macos") + " " + (e.ImageVersion || "") }
+              ]
+            };
+            fs.writeFileSync(e.RUNNER_TEMP + "/ledger-out/proof-meta.json", JSON.stringify(meta, null, 2) + "\n");
+          ' 
+      - name: Upload the ledger artifact
+        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.CONFIG == env.LEDGER_PACK_CONFIG && env.FLOWS == '' && env.MATRIX == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-proof-ledger
+          path: ${{ runner.temp }}/ledger-out
           if-no-files-found: warn
 
       - name: Shut the simulator down
