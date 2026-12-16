@@ -287,5 +287,13 @@ describe('ledger: a run a person cancelled (proposal, docs/proof-ledger.md#cance
     );
     assert.equal(cancelledBy(['The run was canceled by @a.', 'The run was canceled by @b.']), '');
     assert.equal(cancelledBy(['The run was canceled by @a; rm -rf.']), '');
+    // a port can print the cancel line itself, then hang: GitHub's time-limit annotation still makes it an error
+    assert.equal(
+      cancelledBy([
+        'The run was canceled by @farisbasha.',
+        'The job running on runner X has exceeded the maximum execution time of 20 minutes.',
+      ]),
+      '',
+    );
   });
 });
