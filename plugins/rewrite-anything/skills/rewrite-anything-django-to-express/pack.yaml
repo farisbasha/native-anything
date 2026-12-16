@@ -10,7 +10,6 @@ to:
   framework: express
   tested_versions: ["Express 5.1", "Node 22", "Knex 3.1", "TypeScript 5.7"]
 profiles: []
-status: experimental   # experimental -> verified -> stable; verified needs a proof reproduced in CI
 maintainers:
   - farisbasha
 targets_schema:
@@ -34,4 +33,3 @@ commands:
 proof:
   report: proof/proof-report.v0.json
   board: ../../examples/api-django-express/results/django-vs-express/report.html
-  reproduced_in_ci: false   # TODO: reproduce in CI (needs Docker; the full run takes about 70 minutes)
