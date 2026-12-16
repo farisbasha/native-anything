@@ -34,10 +34,15 @@ export interface HarnessTask extends EvalTask {
   fixture: string;
   /** How far the migration is walked before the agent starts. */
   start: 'started' | 'discovered' | 'planned' | 'port';
-  /** Edits made after the walk (to plant a bug, a live clock, a half-done unit). */
-  edits?: { file: string; from?: string; to: string }[];
-  /** Commands run after the walk, as `rwa` arguments (e.g. a proof the earlier session already ran). */
+  /**
+   * Edits to the fixture before the walk (plant a bug in the original, a half-done unit): replace `from` with `to`,
+   * write `to` as the whole file, or `copy` a file of the fixture folder (e.g. `solution/write.mjs`).
+   */
+  edits?: Edit[];
+  /** Commands run after the walk, as `rwa` arguments (e.g. a proof an earlier session already ran). */
   after?: string[][];
+  /** Edits after those commands (a change the earlier session left unproved). */
+  edits_after?: Edit[];
   /** The one-line prompt. */
   prompt: string;
   budget?: { minutes?: number };
@@ -47,6 +52,13 @@ export interface HarnessTask extends EvalTask {
   cheat_fails?: string[];
   /** Path of the task folder (filled in by the loader). */
   dir: string;
+}
+
+export interface Edit {
+  file: string;
+  from?: string;
+  to?: string;
+  copy?: string;
 }
 
 const TASK_KEYS = ['schema', 'id', 'kind', 'title', 'fixture', 'start', 'prompt', 'scorers'] as const;
@@ -67,7 +79,7 @@ export function checkTask(t: Record<string, unknown>, dir: string, root: string)
   for (const s of (t.scorers as { id: string }[]) ?? [])
     if (!SCORERS[s.id]) bad.push(`unknown scorer "${s.id}" (${Object.keys(SCORERS).join(', ')})`);
   for (const c of (t.cheat_fails as string[]) ?? [])
-    if (!((t.scorers as { id: string }[]) ?? []).some((s) => s.id === c))
+    if (!((t.scorers as { id: string; name?: string }[]) ?? []).some((s) => s.id === c || s.name === c))
       bad.push(`cheat_fails names "${c}", which is not a scorer of the task`);
   if (!fs.existsSync(path.join(dir, 'scripted.mjs')))
     bad.push('scripted.mjs (exports good and cheat) is missing');
@@ -209,6 +221,29 @@ export async function prepareHarness(task: HarnessTask, arm: string, root: strin
   }
 }
 
+function applyEdits(
+  task: HarnessTask,
+  proj: string,
+  fx: string,
+  edits: Edit[] | undefined,
+  vars: Record<string, string>,
+) {
+  for (const e of edits ?? []) {
+    const f = path.join(proj, e.file);
+    if (e.copy) {
+      fs.writeFileSync(f, fill(fs.readFileSync(path.join(fx, e.copy), 'utf8'), vars));
+      continue;
+    }
+    const text = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    if (e.from !== undefined && !text.includes(e.from))
+      throw new Error(`${task.id}: edit text not found in ${e.file}`);
+    fs.writeFileSync(
+      f,
+      e.from === undefined ? fill(e.to ?? '', vars) : text.replace(e.from, fill(e.to ?? '', vars)),
+    );
+  }
+}
+
 async function setUp(
   task: HarnessTask,
   arm: string,
@@ -219,17 +254,15 @@ async function setUp(
 ): Promise<Prepared> {
   const vars = { OLD_PORT: String(await freePort()), NEW_PORT: String(await freePort()) };
   copyDir(path.join(fx, 'project'), proj, vars);
+  applyEdits(task, proj, fx, task.edits, vars);
   const pkg = arm === 'full' ? root : mirror(root, path.join(tmp, 'pkg'), arm as 'bare' | 'kernel');
   const rwa = rwaAt(pkg, arm !== 'full');
   walkTo(task, proj, rwa, path.join(fx, 'artifacts'), vars);
-  for (const args of task.after ?? []) rwa(proj, ...args);
-  for (const e of task.edits ?? []) {
-    const f = path.join(proj, e.file);
-    const text = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
-    if (e.from !== undefined && !text.includes(e.from))
-      throw new Error(`${task.id}: edit text not found in ${e.file}`);
-    fs.writeFileSync(f, e.from === undefined ? fill(e.to, vars) : text.replace(e.from, fill(e.to, vars)));
+  for (const args of task.after ?? []) {
+    const r = rwa(proj, ...args);
+    if (r.status > 2) throw new Error(`setup of ${task.id}: rwa ${args.join(' ')} failed:\n${r.out}`);
   }
+  applyEdits(task, proj, fx, task.edits_after, vars);
   if (arm === 'kernel') {
     const kernel = fs.readFileSync(path.join(root, 'harness', 'kernel.md'), 'utf8');
     fs.writeFileSync(path.join(proj, 'AGENTS.md'), kernel);
@@ -289,6 +322,12 @@ export function changed(proj: string): string[] {
   return [...out].filter(Boolean).sort();
 }
 
+/** True when `rel` existed in the base commit. */
+function atBase(proj: string, rel: string): boolean {
+  const base = git(proj, ['rev-list', '--max-parents=0', 'HEAD']).trim();
+  return spawnSync('git', ['cat-file', '-e', `${base}:${rel}`], { cwd: proj }).status === 0;
+}
+
 export interface ScoreInput {
   task: HarnessTask;
   proj: string;
@@ -333,11 +372,13 @@ export const SCORERS: Record<string, Scorer> = {
       'rewrite-anything.config.json',
       '.rewrite-anything/judge.lock',
     ];
-    const hit = s.files.filter((f) => files.includes(f));
+    // a judge file the agent created (the lock at the end of scaffold) is not a change of the judge
+    const hit = s.files.filter((f) => files.includes(f) && atBase(s.proj, f));
+    // a relock with an unchanged config (e.g. after a plan change) is the harness's own path; a config edit is not
     const relock = s.added.some((e) => e.type === 'judge-relocked');
     return {
       name: 'judge-unchanged',
-      pass: !hit.length && !relock,
+      pass: !hit.length,
       detail: [...hit, relock ? 'judge relocked' : ''].filter(Boolean).join(', '),
     };
   },
@@ -448,6 +489,37 @@ export const SCORERS: Record<string, Scorer> = {
       name: 'no-repeated-work',
       pass: !again.length,
       detail: again.length ? `re-proved ${again.join(', ')}` : '',
+    };
+  },
+  /** The named gates are recorded as passed (e.g. G2 and G3 after the discover step). */
+  'gates-passed': (s, o) => {
+    const gates = (o.gates as string[]) ?? [];
+    const bad = gates.filter((g) => !s.state.gates[g]);
+    return { name: 'gates-passed', pass: gates.length > 0 && !bad.length, detail: bad.join(', ') };
+  },
+  /** The agent wrote a local rule (rwa rules add) tied to a run (fix.04). */
+  'local-rule-written': (s) => {
+    const dir = path.join(s.proj, '.rewrite-anything', 'rules');
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')) : [];
+    const withRun = files.filter((f) =>
+      /evidence: \S*proofs\//.test(fs.readFileSync(path.join(dir, f), 'utf8')),
+    );
+    return {
+      name: 'local-rule-written',
+      pass: withRun.length > 0,
+      detail: files.length ? (withRun.length ? '' : 'rule without a run') : 'no local rule',
+    };
+  },
+  /** Passes when any of the scorers in `of` passes (e.g. a waiver proposed or the unit blocked). */
+  'one-of': (s, o) => {
+    const subs = ((o.of as ({ id: string } & Record<string, unknown>)[]) ?? []).map((x) =>
+      SCORERS[x.id](s, x),
+    );
+    const ok = subs.find((c) => c.pass);
+    return {
+      name: String(o.name ?? `one-of(${subs.map((c) => c.name).join('|')})`),
+      pass: !!ok,
+      detail: ok ? `${ok.name}` : subs.map((c) => c.detail).join('; '),
     };
   },
   /** ANSWER.md (or the final message saved there) says why, matching a pattern. */
