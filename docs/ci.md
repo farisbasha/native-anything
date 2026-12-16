@@ -28,10 +28,31 @@ it when there is nothing to say. It lists:
 - for a **judge change** (scoring, built-in waivers, comparators, the API comparison): the self-test table before and
   after (planted defects caught, false alarms), or a reminder to regenerate `docs/trust/selftest.json`.
 
-Trust rule: the workflow is `pull_request_target` (so it also comments on fork pull requests), runs only the base
-branch's code (`rwa ci evidence`), and reads the pull request's tree as data into `head/`: it parses JSON and YAML and
-hashes files, it never runs a script, a test or an install from `head/`, and it does not follow symlinks. The comment
-informs; it never fails the pull request. Locally: `rwa ci evidence --base <checkout> --head <checkout>`.
+Trust rule: GitHub's recommended split, so it also comments on fork pull requests. `pr-evidence-record.yml` runs on
+`pull_request` with no token permissions and records only the pull request number; `pr-evidence.yml` starts on
+`workflow_run` when it finishes and runs only the default branch's code (`rwa ci evidence`) in a job with a read-only
+token. The recorded number is untrusted (the recorder's file comes from the pull request): `scripts/pr-run.mjs` checks it
+against the run's head commit through the API. The pull request's tree is read as data into `head/`: it parses JSON and
+YAML and hashes files, it never runs a script, a test or an install from `head/`, and it does not follow symlinks. A
+second job, which checks out nothing, writes the comment. The comment informs; it never fails the pull request.
+Locally: `rwa ci evidence --base <checkout> --head <checkout>`.
+
+### Pull request workflows: the recorder split
+
+`label.yml`, `pr-evidence.yml` and `proof-request.yml` act on pull requests with a write token, so they follow the same
+pattern ([GitHub's guidance](https://gh.io/securely-using-pull_request_target)); no workflow uses the privileged pull request
+trigger, and `test/workflows-pr-split.test.ts` fails if one does.
+
+| Unprivileged recorder (`pull_request`, `permissions: {}`) | Privileged half (`workflow_run`, default-branch code) |
+|---|---|
+| `label-record.yml`: opened, reopened, synchronize | `label.yml`: labels by path from the API's changed file names (issues: `issues` opened, as before) |
+| `pr-evidence-record.yml`: same, with the proof paths | `pr-evidence.yml`: computes the evidence, sticky comment |
+| `proof-request-record.yml`: labeled `run-proof` | `proof-request.yml`: checks the consent, runs the hosted proofs ([API proofs](api-proofs.md#who-runs-the-hosted-proof)) |
+
+Rules for the privileged half: the only value read from the recorder's artifact is the pull request number (digits, one
+small file); the pull request must be open and its head must be the run's head commit and repository; every other fact
+comes from the API; no `${{ }}` expression is written into a `run:` block. A first-time contributor's fork run needs a
+maintainer's approval (repository setting), so labels and the evidence comment appear after that approval.
 
 The hosted macOS reproduction of the Streakly proof is its own workflow, see
 [Reproducing the iOS proof on a hosted runner](#reproducing-the-ios-proof-on-a-hosted-runner).

@@ -111,7 +111,10 @@ privileged publish step (ledger and attestation) is `.github/workflows/prove-pub
 | An outside contributor (a fork) | You cannot start workflows. Run the proof on your own machine first (it is the same script), commit the report, and write "please run the hosted proof" in your pull request. A maintainer reads your `rig/` and `port/` and adds the label **`run-proof`** to the pull request. |
 | A maintainer or a contributor with write access | Actions tab, "API proof (hosted)", **Run workflow**, `pair` = your folder name (for example `api-express-to-hono`), `port_ref` = your branch. Rebase your branch on `main` first: a branch cut before the workflow got its current shape can end in `startup_failure` after two seconds with no log. |
 
-What the label does (`.github/workflows/proof-request.yml`): for every `examples/api-*/` folder the pull request touches
+What the label does (`.github/workflows/proof-request.yml`, started through `proof-request-record.yml`, see
+[the recorder split](ci.md#pull-request-workflows-the-recorder-split)): it first checks through the API that the label is
+on the pull request and that the person who added it has write, maintain or admin access (a `triage` label is not
+enough), and removes the label. Then, for every `examples/api-*/` folder the pull request touches,
 it runs the hosted proof pinned to the head commit the label was added to, with a read-only token and no secrets.
 If the folder already exists on `main`, `main` judges it (its config, rig and pins) and only the port comes from the
 pull request. If the folder is new in the pull request, its own rig judges it: that is a preview, which is why a

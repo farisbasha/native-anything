@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "gymlog-expo",
+    "slug": "gymlog-expo",
+    "version": "1.0.0",
+    "scheme": "gymlog-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "android": { "predictiveBackGestureEnabled": false }
+  }
+}

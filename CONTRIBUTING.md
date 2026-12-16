@@ -128,7 +128,7 @@ Open the pull request with the pack template: add `?template=pack.md` to the pul
 `changes/pack-<id>.md`.
 
 **Who runs the hosted proof?** You cannot start workflows from a fork. Run the proof on your machine, commit the report,
-and ask in the pull request; a maintainer reads `rig/` and `port/` and adds the label `run-proof`, which runs the hosted proof
+and ask in the pull request; a maintainer (write access) reads `rig/` and `port/` and adds the label `run-proof`, which runs the hosted proof
 ([details](docs/api-proofs.md#who-runs-the-hosted-proof)). The hosted run never blocks the merge. The pack stays `experimental` until a
 proof run from `main` is attested in the ledger; that is normal, not a failure. Evidence for every mapping file is a
 warning in `pack check`, but reviewers treat it as required.
