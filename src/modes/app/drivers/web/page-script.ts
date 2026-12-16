@@ -85,7 +85,20 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       const t = lb.split(/\s+/).map((id) => { const n = document.getElementById(id); return n ? n.textContent : ''; }).join(' ');
       if (collapse(t)) return collapse(t);
     }
-    if (el.labels && el.labels.length) return collapse(Array.from(el.labels).map((l) => l.textContent).join(' '));
+    // A <label> that wraps its field names it with the label's own words: the options of a <select> or the content of a
+    // <textarea> are the field's value, not its name (accessible name computation).
+    const labelText = (l) => {
+      let t = '';
+      const rec = (e) => {
+        for (const k of e.childNodes) {
+          if (k.nodeType === 3) t += k.textContent;
+          else if (k.nodeType === 1 && !/^(SELECT|TEXTAREA|DATALIST)$/i.test(k.tagName)) rec(k);
+        }
+      };
+      rec(l);
+      return t;
+    };
+    if (el.labels && el.labels.length) return collapse(Array.from(el.labels).map(labelText).join(' '));
     const alt = el.getAttribute('alt');
     if (alt) return collapse(alt);
     const tag = el.tagName.toUpperCase();
