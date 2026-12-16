@@ -4,7 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { docsBlockOutputs, fillBlock, HOW_COPIES, howItWorks, rebaseLinks } from '../src/agents/docs-blocks.js';
+import {
+  docsBlockOutputs,
+  fillBlock,
+  HOW_COPIES,
+  howItWorks,
+  rebaseLinks,
+} from '../src/agents/docs-blocks.js';
 import { buildOutputs } from '../src/agents/sync.js';
 import type { CatalogEntry } from '../src/core/packs/catalog.js';
 import { compareListed, verifiedPackTable } from '../src/core/packs/readme-table.js';
@@ -19,14 +25,23 @@ describe('the loop description has one source', () => {
     assert.match(src, /rwa start[\s\S]*rwa next[\s\S]*rwa prove[\s\S]*rwa signoff/);
     for (const rel of HOW_COPIES) {
       const text = fs.readFileSync(path.join(repo, rel), 'utf8');
-      assert.ok(text.includes('rwa next           # the one step to do now'), `${rel} carries the generated block`);
+      assert.ok(
+        text.includes('rwa next           # the one step to do now'),
+        `${rel} carries the generated block`,
+      );
       assert.equal(text, docsBlockOutputs(repo).get(rel), `${rel} is current (run rwa agents sync)`);
     }
   });
 
   it('the loop text is written by hand in one place only', () => {
     const marker = 'rwa next           # the one step to do now';
-    const generated = new Set(['README.md', 'docs/agents.md', 'llms.txt', 'llms-full.txt', 'docs/how-it-works.md']);
+    const generated = new Set([
+      'README.md',
+      'docs/agents.md',
+      'llms.txt',
+      'llms-full.txt',
+      'docs/how-it-works.md',
+    ]);
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(path.join(repo, dir), { withFileTypes: true })) {
@@ -45,17 +60,27 @@ describe('the loop description has one source', () => {
   });
 
   it('rebases relative links per copy, leaves web links, anchors and code alone', () => {
-    const md = 'See [k](../harness/kernel.md), [h](harness.md#tiers), [w](https://x.y) and [a](#top).\n\n```sh\n[x](y.md)\n```';
+    const md =
+      'See [k](../harness/kernel.md), [h](harness.md#tiers), [w](https://x.y) and [a](#top).\n\n```sh\n[x](y.md)\n```';
     assert.equal(
       rebaseLinks(md, 'docs', '.'),
       'See [k](harness/kernel.md), [h](docs/harness.md#tiers), [w](https://x.y) and [a](#top).\n\n```sh\n[x](y.md)\n```',
     );
-    assert.match(rebaseLinks(md, 'docs', 'docs'), /\[k\]\(\.\.\/harness\/kernel\.md\), \[h\]\(harness\.md#tiers\)/);
-    assert.match(rebaseLinks(md, 'docs', '.', 'https://g/blob/main'), /\[k\]\(https:\/\/g\/blob\/main\/harness\/kernel\.md\)/);
+    assert.match(
+      rebaseLinks(md, 'docs', 'docs'),
+      /\[k\]\(\.\.\/harness\/kernel\.md\), \[h\]\(harness\.md#tiers\)/,
+    );
+    assert.match(
+      rebaseLinks(md, 'docs', '.', 'https://g/blob/main'),
+      /\[k\]\(https:\/\/g\/blob\/main\/harness\/kernel\.md\)/,
+    );
   });
 
   it('a copy without markers is an error, not a silent skip', () => {
-    assert.throws(() => fillBlock('no markers here', 'README.md', 'x'), /no "<!-- rwa:how-it-works:start -->"/);
+    assert.throws(
+      () => fillBlock('no markers here', 'README.md', 'x'),
+      /no "<!-- rwa:how-it-works:start -->"/,
+    );
   });
 
   it('agents sync builds llms-full.txt from the updated llms.txt in the same run', () => {
@@ -65,7 +90,10 @@ describe('the loop description has one source', () => {
       filter: (s) => !/\/(node_modules|dist|\.git|site|examples|proofs)(\/|$)/.test(s.slice(repo.length)),
     });
     const how = path.join(root, 'docs/how-it-works.md');
-    fs.writeFileSync(how, fs.readFileSync(how, 'utf8').replace('No model is part of the verdict.', 'CHANGED LINE.'));
+    fs.writeFileSync(
+      how,
+      fs.readFileSync(how, 'utf8').replace('No model is part of the verdict.', 'CHANGED LINE.'),
+    );
     const out = buildOutputs(root);
     assert.match(String(out.get('llms.txt')), /CHANGED LINE\./);
     assert.match(String(out.get('llms-full.txt')), /CHANGED LINE\./);
