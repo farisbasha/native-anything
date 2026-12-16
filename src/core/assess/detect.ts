@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { detectStacks } from '../detect/engine.js';
+import { packSources } from '../detect/plan.js';
+import type { Stack } from '../detect/types.js';
+
 export type SourceKind =
   | 'expo'
   | 'react-native'
@@ -17,6 +21,30 @@ export type SourceKind =
   | 'flask'
   | 'fastapi'
   | 'rails'
+  // Added with the detector registry (rwa detect): every built-in detector has its own kind.
+  | 'nuxt'
+  | 'sveltekit'
+  | 'fastify'
+  | 'hono'
+  | 'koa'
+  | 'symfony'
+  | 'spring-boot'
+  | 'aspnet-core'
+  | 'gin'
+  | 'echo'
+  | 'fiber'
+  | 'axum'
+  | 'actix-web'
+  | 'android-views'
+  | 'jetpack-compose'
+  | 'swiftui'
+  | 'uikit'
+  | 'node'
+  | 'python'
+  | 'php'
+  | 'go'
+  | 'rust'
+  | 'swift-package'
   | 'unknown';
 
 export interface Detection {
@@ -28,6 +56,10 @@ export interface Detection {
   dir: string;
   versions: string[];
   evidence: string[];
+  /** Detector id from the registry (`rwa detect`), when one matched. */
+  detector?: string;
+  /** `from.framework` ids a pack may use for this stack (detector id plus its aliases). */
+  packSources: string[];
 }
 
 export const SKIP_DIRS = new Set([
@@ -85,181 +117,74 @@ const rec = (v: unknown): Record<string, string> =>
 const clean = (v: string | undefined): string | undefined =>
   v?.replace(/^[~^>=<\s]+/, '').trim() || undefined;
 
-const LABELS: Record<SourceKind, string> = {
+/** The labels `rwa assess` printed before the registry; new kinds use the detector's own framework name. */
+const LABELS: Partial<Record<SourceKind, string>> = {
   expo: 'Expo / React Native',
   'react-native': 'React Native',
-  next: 'Next.js',
   'react-web': 'React (web)',
-  vue: 'Vue',
-  angular: 'Angular',
-  svelte: 'Svelte',
-  nestjs: 'NestJS',
-  express: 'Express',
-  flutter: 'Flutter',
-  laravel: 'Laravel',
-  django: 'Django',
-  flask: 'Flask',
-  fastapi: 'FastAPI',
   rails: 'Ruby on Rails',
   unknown: 'Unknown',
 };
 
-const FRAMEWORK_ID: Partial<Record<SourceKind, string>> = {
-  expo: 'react-native-expo',
-  'react-native': 'react-native-expo',
-  next: 'react-web',
-  'react-web': 'react-web',
-  vue: 'vue',
-  angular: 'angular',
-  svelte: 'svelte',
-  nestjs: 'nestjs',
-  express: 'express',
-  flutter: 'flutter',
-  laravel: 'laravel',
-  django: 'django',
-  flask: 'flask',
-  fastapi: 'fastapi',
-  rails: 'rails',
-};
+/** Detector id -> assess kind. Only Next.js keeps its older short name; every other kind is the detector id. */
+const KIND_OF: Record<string, SourceKind> = { nextjs: 'next' };
 
-/** Lower comes first when a folder holds several projects (a monorepo). */
-const RANK: SourceKind[] = [
-  'expo',
-  'react-native',
-  'next',
-  'react-web',
-  'flutter',
-  'laravel',
-  'django',
-  'rails',
-  'vue',
-  'angular',
-  'svelte',
-  'nestjs',
-  'express',
-  'flask',
-  'fastapi',
-  'unknown',
-];
+/** An app or service in the folder itself comes first; otherwise the registry's order (apps, services, libraries). */
+const atRoot = (s: Stack) => (s.dir === '.' && s.kind !== 'library' && s.kind !== 'monorepo-part' ? 0 : 1);
+const AT_ROOT_FIRST = (a: Stack, b: Stack) => atRoot(a) - atRoot(b);
 
-const make = (
-  kind: SourceKind,
-  dir: string,
-  versions: (string | undefined)[],
-  evidence: string[],
-): Detection => ({
-  kind,
-  label: LABELS[kind],
-  frameworkId: FRAMEWORK_ID[kind],
-  dir,
-  versions: versions.filter((v): v is string => !!v),
-  evidence,
-});
-
-/** Looks at the manifest files of one folder. Never runs anything. */
-export function detectAt(abs: string, rel = '.'): Detection | undefined {
-  const exists = (f: string) => fs.existsSync(path.join(abs, f));
-  const pubspec = readText(path.join(abs, 'pubspec.yaml'));
-  if (pubspec && /^\s*flutter:\s*$/m.test(pubspec) && /sdk:\s*flutter/.test(pubspec))
-    return make(
-      'flutter',
-      rel,
-      [clean(/^\s+flutter:\s*['"]?([^'"\n#]+)/m.exec(pubspec)?.[1])?.replace(/^/, 'Flutter ')],
-      ['pubspec.yaml'],
-    );
-
-  const composer = readJson(path.join(abs, 'composer.json'));
-  const laravel = rec(composer?.require)['laravel/framework'];
-  if (laravel) return make('laravel', rel, [`Laravel ${clean(laravel)}`], ['composer.json']);
-
-  const py = ['requirements.txt', 'pyproject.toml', 'Pipfile', 'setup.py', 'requirements/base.txt']
-    .map((f) => ({ f, t: readText(path.join(abs, f)) }))
-    .filter((x) => x.t);
-  const pyHas = (re: RegExp) => py.find((x) => re.test(x.t as string));
-  if (exists('manage.py') || pyHas(/^\s*["']?django\b/im)) {
-    const hit = pyHas(/^\s*["']?django\b/im);
-    return make('django', rel, [], [exists('manage.py') ? 'manage.py' : (hit?.f ?? 'requirements')]);
-  }
-  const fastapi = pyHas(/^\s*["']?fastapi\b/im);
-  if (fastapi) return make('fastapi', rel, [], [fastapi.f]);
-  const flask = pyHas(/^\s*["']?flask\b/im);
-  if (flask) return make('flask', rel, [], [flask.f]);
-
-  const gem = readText(path.join(abs, 'Gemfile'));
-  if (gem && /^\s*gem\s+['"]rails['"]/m.test(gem)) return make('rails', rel, [], ['Gemfile']);
-
+/** Version lines as assess has always shown them (`Expo SDK 58`, `React Native 0.88.1`, `Next.js 15`...). */
+function versionsOf(abs: string, s: Stack): string[] {
   const pkg = readJson(path.join(abs, 'package.json'));
-  if (pkg) {
-    const deps = { ...rec(pkg.devDependencies), ...rec(pkg.dependencies) };
-    const v = (n: string) => clean(deps[n]);
-    if (deps.expo)
-      return make(
-        'expo',
-        rel,
-        [`Expo SDK ${v('expo')?.split('.')[0]}`, deps['react-native'] && `React Native ${v('react-native')}`],
-        ['package.json'],
-      );
-    if (deps['react-native'])
-      return make('react-native', rel, [`React Native ${v('react-native')}`], ['package.json']);
-    if (deps.next)
-      return make('next', rel, [`Next.js ${v('next')}`, `React ${v('react')}`], ['package.json']);
-    if (deps.react) return make('react-web', rel, [`React ${v('react')}`], ['package.json']);
-    if (deps.vue || deps.nuxt || deps['@vue/cli-service'])
-      return make(
-        'vue',
-        rel,
-        [deps.vue && `Vue ${v('vue')}`, deps.nuxt && `Nuxt ${v('nuxt')}`],
-        ['package.json'],
-      );
-    if (deps['@angular/core'] || exists('angular.json'))
-      return make(
-        'angular',
-        rel,
-        [deps['@angular/core'] && `Angular ${v('@angular/core')}`],
-        [exists('angular.json') ? 'angular.json' : 'package.json'],
-      );
-    if (deps.svelte || deps['@sveltejs/kit'])
-      return make(
-        'svelte',
-        rel,
-        [deps.svelte && `Svelte ${v('svelte')}`, deps['@sveltejs/kit'] && `SvelteKit ${v('@sveltejs/kit')}`],
-        ['package.json'],
-      );
-    if (deps['@nestjs/core']) return make('nestjs', rel, [`NestJS ${v('@nestjs/core')}`], ['package.json']);
-    if (deps.express) return make('express', rel, [`Express ${v('express')}`], ['package.json']);
-  }
-  return undefined;
+  const deps = { ...rec(pkg?.devDependencies), ...rec(pkg?.dependencies) };
+  const v = (n: string) => clean(deps[n]);
+  const line = (label: string, x: string | undefined) => (x ? `${label} ${x}` : undefined);
+  const out: (string | undefined)[] =
+    s.frameworkId === 'react-native-expo'
+      ? deps.expo
+        ? [line('Expo SDK', v('expo')?.split('.')[0]), line('React Native', v('react-native'))]
+        : [line('React Native', v('react-native'))]
+      : s.frameworkId === 'nextjs'
+        ? [line('Next.js', v('next')), line('React', v('react'))]
+        : s.frameworkId === 'nuxt'
+          ? [line('Nuxt', v('nuxt'))]
+          : s.frameworkId === 'sveltekit'
+            ? [line('Svelte', v('svelte')), line('SvelteKit', v('@sveltejs/kit'))]
+            : s.frameworkId === 'react-web'
+              ? [line('React', v('react'))]
+              : s.frameworkId === 'nestjs'
+                ? [line('NestJS', v('@nestjs/core'))]
+                : [line(s.framework, s.version)];
+  return out.filter((x): x is string => !!x);
 }
 
-/** The folder itself first; else the best project among `apps/*`, `packages/*` and direct children. */
-export function detectProject(root: string): { detection: Detection; others: Detection[] } {
+function toDetection(abs: string, s: Stack): Detection {
+  const kind = KIND_OF[s.detector] ?? (s.detector as SourceKind);
+  return {
+    kind,
+    label: LABELS[kind] ?? s.framework,
+    frameworkId: s.frameworkId,
+    dir: s.dir,
+    versions: versionsOf(path.join(abs, s.dir), s),
+    evidence: [...new Set(s.evidence.map((e) => e.file))],
+    detector: s.detector,
+    packSources: packSources(s),
+  };
+}
+
+/**
+ * The project `rwa assess` looks at: the registry's stacks (`rwa detect`, one detection brain), the folder itself
+ * first, then apps, services and libraries in the registry's order. Never runs anything.
+ */
+export function detectProject(root: string): { detection: Detection; others: Detection[]; stacks: Stack[] } {
   const abs = path.resolve(root);
-  const here = detectAt(abs);
-  if (here) return { detection: here, others: [] };
-  const found: Detection[] = [];
-  const parents = ['apps', 'packages', 'services', 'projects', '.'];
-  let looked = 0;
-  for (const p of parents) {
-    const base = path.join(abs, p);
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(base, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!e.isDirectory() || e.name.startsWith('.') || SKIP_DIRS.has(e.name) || looked++ > 60) continue;
-      if (p === '.' && parents.includes(e.name)) continue;
-      const rel = path.posix.join(p === '.' ? '' : p, e.name);
-      const d = detectAt(path.join(base, e.name), rel);
-      if (d) found.push(d);
-    }
-  }
-  found.sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || a.dir.localeCompare(b.dir));
-  if (found.length === 0)
+  const stacks = [...detectStacks(abs).stacks].sort(AT_ROOT_FIRST);
+  if (stacks.length === 0)
     return {
-      detection: { kind: 'unknown', label: LABELS.unknown, dir: '.', versions: [], evidence: [] },
+      detection: { kind: 'unknown', label: 'Unknown', dir: '.', versions: [], evidence: [], packSources: [] },
       others: [],
+      stacks,
     };
-  return { detection: found[0], others: found.slice(1) };
+  const all = stacks.map((s) => toDetection(abs, s));
+  return { detection: all[0], others: all.slice(1), stacks };
 }

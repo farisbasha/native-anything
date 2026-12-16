@@ -23,7 +23,7 @@ describe('assess: detection', () => {
   const cases: [string, string, string | undefined][] = [
     ['expo-risky', 'expo', 'react-native-expo'],
     ['react-web', 'react-web', 'react-web'],
-    ['next-app', 'next', 'react-web'],
+    ['next-app', 'next', 'nextjs'],
     ['laravel-app', 'laravel', 'laravel'],
     ['django-app', 'django', 'django'],
     ['express-app', 'express', 'express'],
@@ -278,7 +278,7 @@ describe('assess: Vue, Angular and Svelte front ends', () => {
     assert.deepEqual(a.versions, ['Angular 21.2.0']);
     assert.ok(a.evidence.includes('angular.json'));
     const s = detectProject(fx('svelte-app')).detection;
-    assert.equal(s.kind, 'svelte');
+    assert.equal(s.kind, 'sveltekit');
     assert.deepEqual(s.versions, ['Svelte 5.0.0', 'SvelteKit 2.8.0']);
   });
 

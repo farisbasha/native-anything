@@ -56,6 +56,12 @@ stack owns (the `android/` and `ios/` of an Expo or Flutter app, the modules of 
 neither are `test`, `tests`, `fixtures`, `examples`, `docs` and `lib` folders unless a workspace or compose file points
 into them.
 
+**One detection brain.** `rwa assess`, `rwa routes`, `rwa inventory` and their MCP tools choose their project through
+these same detectors, so they always agree with `rwa detect` (a test checks every fixture below). `rwa routes` reads
+the stack found in the folder itself and, in a monorepo, names the folder that has a readable app; `rwa inventory`
+takes the React Native / Expo app of the folder or the first one below it, and refuses anything else with what it
+found instead.
+
 ## The plan: what you can do with it
 
 After the stacks, `rwa detect` prints a plan (and `--json` adds it under `plan`): for every app or service, the rewrite

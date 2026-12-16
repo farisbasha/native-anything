@@ -6,11 +6,13 @@ import type { Values } from '../cli-options.js';
 import { renderMarkdown as renderAssessMd, renderCard, renderSvg } from '../core/assess/render.js';
 import { badgeCommand, ciCommand } from '../core/ci/cmd.js';
 import { loadConfig, screenByName } from '../core/config.js';
+import { describeFound, pickStack } from '../core/detect/pick.js';
 import { docsCommand } from '../core/docs/check.js';
 import {
   discoverRoutes,
   discoveryToOpenApi,
   discoveryToRequests,
+  ROUTE_READERS,
   renderDiscovery,
 } from '../core/frameworks/index.js';
 import { newCommand, packCommand } from '../core/packs/commands.js';
@@ -74,9 +76,13 @@ async function cmdRoutes(values: Values, rest: string[]): Promise<number> {
   const dir = path.resolve(rest[0] ?? '.');
   const d = discoverRoutes(dir, values.framework);
   if (!d) {
+    const { stack, found } = pickStack(dir, (s) => !!ROUTE_READERS[s.frameworkId]);
+    const here = found.filter((s) => s.dir === '.');
     console.error(
       c.red(
-        'No supported framework found (Next.js, React web). Point at the project folder, or pass --framework <id>.',
+        stack
+          ? `${here.length ? `No route reader for ${describeFound(here)}.` : 'No app in this folder itself.'} Found a readable app in ${stack.dir}: rwa routes ${path.join(rest[0] ?? '.', stack.dir)}`
+          : `rwa routes reads Next.js and React web routes; detected here: ${describeFound(found)}. For other stacks, see rwa detect (routes.files) or pass --framework <id>.`,
       ),
     );
     return 1;
@@ -112,7 +118,18 @@ async function cmdDoctor(values: Values, _rest: string[]): Promise<number> {
 }
 
 async function cmdInventory(values: Values, rest: string[]): Promise<number> {
-  const dir = path.resolve(rest[0] ?? '.');
+  const asked = path.resolve(rest[0] ?? '.');
+  const picked = pickStack(asked, (s) => s.frameworkId === 'react-native-expo');
+  if (!picked.dir) {
+    console.error(
+      c.red(
+        `rwa inventory reads React Native / Expo apps; detected here: ${describeFound(picked.found)}. Run rwa detect ${rest[0] ?? '.'} for the right command.`,
+      ),
+    );
+    return 1;
+  }
+  const dir = picked.dir;
+  if (dir !== asked) info(c.dim(`React Native app found in ${picked.stack?.dir}`));
   const inv = scanProject(dir);
   const out = path.resolve(values.out ?? path.join(dir, '.nativeany'));
   fs.mkdirSync(out, { recursive: true });

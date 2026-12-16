@@ -3,6 +3,7 @@ import path from 'node:path';
 import { initAuto } from '../agents/auto.js';
 import { findConfig, loadConfig } from '../core/config.js';
 import { detectStacks } from '../core/detect/engine.js';
+import { describeFound, pickStack } from '../core/detect/pick.js';
 import { buildPlan } from '../core/detect/plan.js';
 import { assess } from '../modes/app/assess.js';
 import { scanProject } from '../modes/app/profiles/rn-expo/inventory/scan.js';
@@ -168,7 +169,14 @@ export function buildTools(): ToolDef[] {
       async handler(args) {
         const dir = path.resolve(args.dir ?? process.cwd());
         if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
-        return json(scanProject(dir) as unknown as Record<string, unknown>);
+        const picked = pickStack(dir, (s) => s.frameworkId === 'react-native-expo');
+        if (!picked.dir)
+          return text(
+            `inventory reads React Native / Expo apps; detected here: ${describeFound(picked.found)}. Use the detect tool for the right next step.`,
+            undefined,
+            true,
+          );
+        return json(scanProject(picked.dir) as unknown as Record<string, unknown>);
       },
     },
     {

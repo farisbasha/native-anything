@@ -83,6 +83,8 @@ export interface AssessReport {
     name: string;
     kind: SourceKind;
     label: string;
+    /** Framework id from the detector registry (`rwa detect`), when one matched. */
+    frameworkId?: string;
     versions: string[];
     /** Where the project was found inside the assessed folder; '.' = the folder itself. */
     foundIn: string;
@@ -303,7 +305,9 @@ function assessWeb(abs: string, kind: 'next' | 'react-web', packs: PackIndexEntr
   return r;
 }
 
-function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
+function assessBackendOrOther(abs: string, kind: SourceKind, stackKind?: string): Partial_ {
+  const backend = stackKind === 'backend';
+  const mobile = stackKind === 'mobile-app';
   const extra: { label: string; count: number }[] = [];
   let units = 0;
   let deps = 0;
@@ -367,7 +371,7 @@ function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
     const files = walk(abs, ['.vue', '.svelte', '.ts', '.tsx', '.js']);
     extra.push({ label: 'source files', count: files.length });
     deps = runtimeDeps(abs);
-    if (kind === 'vue')
+    if (kind === 'vue' || kind === 'nuxt')
       units = files.filter((f) => /(^|\/)(views|pages)\//.test(f) && f.endsWith('.vue')).length;
     if (kind === 'angular')
       units = countMatches(
@@ -377,10 +381,10 @@ function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
       );
     if (kind === 'svelte') units = files.filter((f) => /\+page\.svelte$/.test(f)).length;
   }
-  const isBackend = ['laravel', 'django', 'flask', 'fastapi', 'express', 'nestjs', 'rails'].includes(kind);
+  const isBackend = backend;
   return {
     counts: {
-      unit: isBackend ? 'endpoints' : kind === 'flutter' ? 'screens' : 'routes',
+      unit: isBackend ? 'endpoints' : mobile ? 'screens' : 'routes',
       units,
       approximate: true,
       dependencies: deps,
@@ -401,7 +405,7 @@ function assessBackendOrOther(abs: string, kind: SourceKind): Partial_ {
 export function assess(root: string, opts: AssessOptions): AssessReport {
   const abs = path.resolve(root);
   if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new Error(`${root} is not a folder`);
-  const { detection, others } = detectProject(abs);
+  const { detection, others, stacks } = detectProject(abs);
   const proj = path.join(abs, detection.dir === '.' ? '' : detection.dir);
   const index = loadPackIndex();
 
@@ -420,27 +424,22 @@ export function assess(root: string, opts: AssessOptions): AssessReport {
       };
     }
   } else if (k === 'next' || k === 'react-web') part = assessWeb(proj, k, index);
-  else if (k === 'vue' || k === 'angular' || k === 'svelte')
-    part = assessFrontend(proj, k, index, depsOf(proj), estimate);
+  else if (k === 'vue' || k === 'angular' || k === 'svelte' || k === 'sveltekit')
+    part = assessFrontend(proj, k === 'sveltekit' ? 'svelte' : k, index, depsOf(proj), estimate);
   else if (k === 'unknown')
     part = {
       counts: { unit: 'routes', units: 0, approximate: true, dependencies: 0, extra: [] },
       risks: [],
       effort: [],
       notes: [
-        'No package.json, pubspec.yaml, composer.json, manage.py, Gemfile or Python requirements found.',
+        'No stack recognised (the same detectors as rwa detect): no known framework in package.json, pubspec.yaml, composer.json, Python manifests, Gemfile, go.mod, Cargo.toml, Maven/Gradle, *.csproj or an Xcode project.',
       ],
       steps: ['Point assess at the project folder: rwa assess path/to/app'],
     };
-  else part = assessBackendOrOther(proj, k);
+  else part = assessBackendOrOther(proj, k, stacks[0]?.kind);
 
   const packs = index
-    .filter(
-      (p) =>
-        detection.frameworkId &&
-        (p.from.framework === detection.frameworkId ||
-          (k === 'next' && (p.from.framework === 'nextjs' || p.from.framework === 'next'))),
-    )
+    .filter((p) => detection.packSources.includes(p.from.framework))
     .map((p) => ({
       id: p.id,
       title: p.title,
@@ -458,6 +457,7 @@ export function assess(root: string, opts: AssessOptions): AssessReport {
       name: path.basename(abs),
       kind: detection.kind,
       label: detection.label,
+      ...(detection.frameworkId ? { frameworkId: detection.frameworkId } : {}),
       versions: detection.versions,
       foundIn: detection.dir,
       alsoFound: others.map((o) => `${o.dir} (${o.label})`),

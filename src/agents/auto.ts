@@ -7,7 +7,7 @@ import { sh } from '../core/detect/lib.js';
 import { buildPlan, type PlanMode, type PlanTarget } from '../core/detect/plan.js';
 import { schemaFacts } from '../core/detect/tables.js';
 import type { DetectReport, Stack } from '../core/detect/types.js';
-import { discoverRoutes, discoveryToOpenApi } from '../core/frameworks/index.js';
+import { discoverRoutes, discoveryToOpenApi, ROUTE_READERS } from '../core/frameworks/index.js';
 import { packDir } from '../mcp/packs.js';
 import { scanProject, starterConfig } from '../modes/app/profiles/rn-expo/inventory/scan.js';
 import type { Action } from './files.js';
@@ -288,7 +288,7 @@ function apiConfig(
 function webFlow(root: string, s: Stack, guesses: Guess[]): Record<string, unknown> {
   const states: Record<string, unknown>[] = [{ name: 'home' }];
   if (s.routes.source === 'rwa-routes') {
-    const d = discoverRoutes(path.join(root, s.dir));
+    const d = discoverRoutes(path.join(root, s.dir), ROUTE_READERS[s.frameworkId]);
     const names = new Set(['home']);
     for (const p of d?.pages ?? []) {
       if (p.route === '/' || p.special || p.params.length || states.length >= 12) continue;

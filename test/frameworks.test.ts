@@ -477,6 +477,6 @@ describe('rwa routes (CLI)', () => {
   it('fails clearly on a folder that is not a supported web project', () => {
     const r = run('routes', path.join(repo, 'test/fixtures/assess/unknown-app'));
     assert.equal(r.status, 1);
-    assert.ok(r.stderr.includes('No supported framework'));
+    assert.ok(r.stderr.includes('rwa routes reads Next.js and React web routes'), r.stderr);
   });
 });
