@@ -64,8 +64,8 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
   happens after the first frame are invisible to it.
 - It cannot see SSR, streaming, caching, metadata, or what a server action does. A state passing says the screen looks
   the same, not that a button writes the same row. Test behaviour against the API (`rwa parity api` covers the API side).
-- The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. A web link is always "a link in the original and a
-  button in the port": expect `role` findings in every state of a page with links, and report them as the known limit, not as a defect of the port.
+- The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. The comparator therefore treats link and button as one
+  "actionable" family against Android and prints an info note ("role precision limited by platform"); a link that turns into a button is not detectable there. Roles it can see (text, text box, a missing control) are still checked.
 - Dump with `--compressed` (`RWA_COMPRESSED=1` in the sample's capture script) so decorative text you hide with `importantForAccessibility` stays out of the tree.
 - Point the capture browser at the phone's own fonts (a fontconfig file mapping serif, monospace and sans-serif to the phone's Noto Serif, Droid Sans Mono and Roboto);
   otherwise the font difference alone moves headings by 17 %.

@@ -24,14 +24,16 @@ What the pack adds to the React web method:
 
 One sample: [next-fullstack-realworld-app](https://github.com/likui628/next-fullstack-realworld-app) (MIT, Next.js 14 App Router, next-auth, next-intl), its
 front end ported to Expo SDK 58 / Expo Router and its back end extracted to Express. Twelve states (logged out, logged in, tag filter, article, profile, forms,
-settings, editor, not-found), headless Chromium against Expo Go on one Samsung SM-A226B, comparator and tolerances unchanged.
+settings, editor, not-found), headless Chromium against Expo Go on one Samsung SM-A226B.
 
-- **No state passes**, for one reason: the Android tree has no link role, so each web link reads "link in the original, button in the port" (`role`, 6 to 12 findings per state).
-- Without `role`: home, home-feed, home-tag and profile have no finding at all; seven states have one or two footer `relation` findings (a 0.05 dp rounding at the
-  tolerance); the logged-out article has nine (a bold run inside a paragraph and a wrapped sentence with inline links).
-- Coverage 100 % in 11 of 12 states, positions within 4.3 dp (article: 14.1 dp), text size within 11 %, colours within dE 1.
-- Noise: the web captured three times and the Android twice, no difference in any state; tolerances stayed at their defaults.
-- Seeded defects: 5 of 5 caught (missing text, changed text, shifted block, larger type, wrong link colour), each by a finding other than `role`.
+- **4 of 12 states pass** (home, home-feed, home-tag, profile); **8 fail**. The first run, with the comparator as it was, failed all 12 on `role` alone (the Android tree has no link role). The comparator
+  was then given a role capability model (link and button are one family when a tree cannot tell them apart; see [web to Expo](web-to-expo.md)), so **this port is no longer an independent test of the comparator**.
+- The 8 failures are not layout, text or colour differences: 7 states have one or two footer `relation` findings (the web's two-line sentence frame puts its links exactly at the relation limit, 11.0 px; Android's whole-pixel
+  rounding makes it 11.02 dp), and the logged-out article also loses one bold word (`early` is its own node on the web, a span of one `TextView` on Android). One real port bug was found and fixed (the logged-out article had lost the 16 px margin
+  before the footer: 14 dp position findings, gone).
+- Coverage 100 % in 11 of 12 states, positions within 4.3 dp, text size within 11 %, colours within dE 1.
+- Noise: web and Android each captured twice or more, no difference in any state; tolerances stayed at their defaults.
+- Seeded defects: 5 of 5 caught (missing text, changed text, shifted block, larger type, wrong link colour), each by a finding other than `role` (run on the first port build).
 - The logged-in states work by typing credentials into the real forms on both sides (NextAuth csrf + callback from the phone, token in `expo-secure-store`).
 - A finding about the original: its stylesheet (`main.css` of the Conduit theme) returns 404, so it draws with browser defaults; the port matches what is drawn.
 
