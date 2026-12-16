@@ -1,0 +1,1335 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 109
+      },
+      "id": "n0",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 16,
+        "y": 10,
+        "w": 91.171875,
+        "h": 32
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 62,
+        "w": 289.296875,
+        "h": 32
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "Workouts",
+      "text": "Workouts",
+      "rect": {
+        "x": 16,
+        "y": 62,
+        "w": 80.046875,
+        "h": 32
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#e3e6ea",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Records",
+      "text": "Records",
+      "rect": {
+        "x": 108.046875,
+        "y": 62,
+        "w": 70.40625,
+        "h": 32
+      },
+      "id": "n4",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Lessons",
+      "text": "Lessons",
+      "rect": {
+        "x": 190.453125,
+        "y": 62,
+        "w": 71.84375,
+        "h": 32
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "KG",
+      "text": "KG",
+      "rect": {
+        "x": 321.296875,
+        "y": 58,
+        "w": 46.703125,
+        "h": 40
+      },
+      "id": "n6",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 0,
+        "y": 109,
+        "w": 384,
+        "h": 54
+      },
+      "id": "n7",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "bg": "#fff3bf",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 20.609375,
+        "y": 114.5,
+        "w": 342.78125,
+        "h": 42
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "w": 384,
+        "h": 695.078125
+      },
+      "id": "n8",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "heading",
+      "name": "Workouts",
+      "text": "Workouts",
+      "rect": {
+        "x": 16,
+        "y": 187,
+        "w": 352,
+        "h": 48
+      },
+      "id": "n9",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1",
+      "textRect": {
+        "x": 16,
+        "y": 187,
+        "w": 137.6875,
+        "h": 48
+      }
+    },
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 247,
+        "w": 352,
+        "h": 351.078125
+      },
+      "id": "n10",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "form"
+    },
+    {
+      "role": "heading",
+      "name": "New workout",
+      "text": "New workout",
+      "rect": {
+        "x": 31,
+        "y": 262,
+        "w": 322,
+        "h": 28.078125
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 18.72,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h3",
+      "textRect": {
+        "x": 31,
+        "y": 261.96,
+        "w": 110.25,
+        "h": 28.08000000000004
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Name",
+      "rect": {
+        "x": 31,
+        "y": 300.078125,
+        "w": 322,
+        "h": 62
+      },
+      "id": "n12",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label",
+      "textRect": {
+        "x": 31,
+        "y": 299.578125,
+        "w": 37.3125,
+        "h": 21
+      }
+    },
+    {
+      "role": "textbox",
+      "name": "Name",
+      "text": "",
+      "rect": {
+        "x": 31,
+        "y": 325.078125,
+        "w": 322,
+        "h": 37
+      },
+      "id": "n13",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Date",
+      "rect": {
+        "x": 31,
+        "y": 372.078125,
+        "w": 322,
+        "h": 89
+      },
+      "id": "n14",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label",
+      "textRect": {
+        "x": 31,
+        "y": 371.578125,
+        "w": 28.8125,
+        "h": 21
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "(empty = today)",
+      "rect": {
+        "x": 31,
+        "y": 397.078125,
+        "w": 322,
+        "h": 21
+      },
+      "id": "n15",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 31,
+        "y": 396.578125,
+        "w": 97.53125,
+        "h": 21
+      }
+    },
+    {
+      "role": "textbox",
+      "name": "Date (empty = today)",
+      "text": "",
+      "rect": {
+        "x": 31,
+        "y": 422.078125,
+        "w": 322,
+        "h": 39
+      },
+      "id": "n16",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Notes",
+      "rect": {
+        "x": 31,
+        "y": 471.078125,
+        "w": 322,
+        "h": 62
+      },
+      "id": "n17",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "label",
+      "textRect": {
+        "x": 31,
+        "y": 470.578125,
+        "w": 37.203125,
+        "h": 21
+      }
+    },
+    {
+      "role": "textbox",
+      "name": "Notes",
+      "text": "",
+      "rect": {
+        "x": 31,
+        "y": 496.078125,
+        "w": 322,
+        "h": 37
+      },
+      "id": "n18",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "button",
+      "name": "Add workout",
+      "text": "Add workout",
+      "rect": {
+        "x": 31,
+        "y": 543.078125,
+        "w": 322,
+        "h": 40
+      },
+      "id": "n19",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#e4572e",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 608.078125,
+        "w": 352,
+        "h": 182
+      },
+      "id": "n20",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 608.078125,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n21",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Leg day · Sat, Feb 28 2 exercises · 4,420 kg",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 608.078125,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n22",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "id": "n23",
+      "role": "text",
+      "name": "",
+      "text": "Leg day · Sat, Feb 28",
+      "rect": {
+        "x": 31,
+        "y": 623.078125,
+        "w": 146.75,
+        "h": 24
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Leg day",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "Sat, Feb 28",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 622.578125,
+        "w": 146.75,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Leg day",
+      "rect": {
+        "x": 31,
+        "y": 625.078125,
+        "w": 55.96875,
+        "h": 19
+      },
+      "id": "n24",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n23",
+      "textRect": {
+        "x": 31,
+        "y": 622.578125,
+        "w": 55.96875,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· Sat, Feb 28",
+      "rect": {
+        "x": 86.96875,
+        "y": 625.078125,
+        "w": 90.78125,
+        "h": 19
+      },
+      "id": "n25",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n23",
+      "textRect": {
+        "x": 86.96875,
+        "y": 622.578125,
+        "w": 90.78125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2 exercises ·",
+      "rect": {
+        "x": 200.59375,
+        "y": 623.078125,
+        "w": 152.40625,
+        "h": 24
+      },
+      "id": "n26",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "2",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": " exercises · ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "4,420 kg",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 200.59375,
+        "y": 622.578125,
+        "w": 152.40625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "4,420 kg",
+      "rect": {
+        "x": 292.96875,
+        "y": 625.078125,
+        "w": 60.03125,
+        "h": 19
+      },
+      "id": "n27",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n26",
+      "textRect": {
+        "x": 292.96875,
+        "y": 622.578125,
+        "w": 60.03125,
+        "h": 24
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 672.078125,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n28",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Pull day · Thu, Feb 26 2 exercises · 1,800 kg",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 672.078125,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n29",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "id": "n30",
+      "role": "text",
+      "name": "",
+      "text": "Pull day · Thu, Feb 26",
+      "rect": {
+        "x": 31,
+        "y": 687.078125,
+        "w": 151.5,
+        "h": 24
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Pull day",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "Thu, Feb 26",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 686.578125,
+        "w": 151.5,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Pull day",
+      "rect": {
+        "x": 31,
+        "y": 689.078125,
+        "w": 57.28125,
+        "h": 19
+      },
+      "id": "n31",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n30",
+      "textRect": {
+        "x": 31,
+        "y": 686.578125,
+        "w": 57.28125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· Thu, Feb 26",
+      "rect": {
+        "x": 88.28125,
+        "y": 689.078125,
+        "w": 94.21875,
+        "h": 19
+      },
+      "id": "n32",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n30",
+      "textRect": {
+        "x": 88.28125,
+        "y": 686.578125,
+        "w": 94.21875,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2 exercises ·",
+      "rect": {
+        "x": 200.59375,
+        "y": 687.078125,
+        "w": 152.40625,
+        "h": 24
+      },
+      "id": "n33",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "2",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": " exercises · ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "1,800 kg",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 200.59375,
+        "y": 686.578125,
+        "w": 152.40625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "1,800 kg",
+      "rect": {
+        "x": 292.96875,
+        "y": 689.078125,
+        "w": 60.03125,
+        "h": 19
+      },
+      "id": "n34",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n33",
+      "textRect": {
+        "x": 292.96875,
+        "y": 686.578125,
+        "w": 60.03125,
+        "h": 24
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 736.078125,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n35",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "link",
+      "name": "Push day · Tue, Feb 24 2 exercises · 2,960 kg",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 736.078125,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n36",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "id": "n37",
+      "role": "text",
+      "name": "",
+      "text": "Push day · Tue, Feb 24",
+      "rect": {
+        "x": 31,
+        "y": 751.078125,
+        "w": 159.140625,
+        "h": 24
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Push day",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "Tue, Feb 24",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 750.578125,
+        "w": 159.140625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Push day",
+      "rect": {
+        "x": 31,
+        "y": 753.078125,
+        "w": 66,
+        "h": 19
+      },
+      "id": "n38",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n37",
+      "textRect": {
+        "x": 31,
+        "y": 750.578125,
+        "w": 66,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· Tue, Feb 24",
+      "rect": {
+        "x": 97,
+        "y": 753.078125,
+        "w": 93.140625,
+        "h": 19
+      },
+      "id": "n39",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n37",
+      "textRect": {
+        "x": 97,
+        "y": 750.578125,
+        "w": 93.140625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2 exercises ·",
+      "rect": {
+        "x": 200.59375,
+        "y": 751.078125,
+        "w": 152.40625,
+        "h": 24
+      },
+      "id": "n40",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "2",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": " exercises · ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "2,960 kg",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 200.59375,
+        "y": 750.578125,
+        "w": 152.40625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "2,960 kg",
+      "rect": {
+        "x": 292.96875,
+        "y": 753.078125,
+        "w": 60.03125,
+        "h": 19
+      },
+      "id": "n41",
+      "depth": 8,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n40",
+      "textRect": {
+        "x": 292.96875,
+        "y": 750.578125,
+        "w": 60.03125,
+        "h": 24
+      }
+    },
+    {
+      "role": "button",
+      "name": "← Newer",
+      "text": "← Newer",
+      "rect": {
+        "x": 16,
+        "y": 802.078125,
+        "w": 91.796875,
+        "h": 40
+      },
+      "id": "n42",
+      "depth": 5,
+      "interactive": true,
+      "disabled": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#e4572e",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Page 1 of 1",
+      "rect": {
+        "x": 155.609375,
+        "y": 810.078125,
+        "w": 80.78125,
+        "h": 24
+      },
+      "id": "n43",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 155.609375,
+        "y": 809.578125,
+        "w": 80.78125,
+        "h": 24
+      }
+    },
+    {
+      "role": "button",
+      "name": "Older →",
+      "text": "Older →",
+      "rect": {
+        "x": 284.203125,
+        "y": 802.078125,
+        "w": 83.796875,
+        "h": 40
+      },
+      "id": "n44",
+      "depth": 5,
+      "interactive": true,
+      "disabled": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#e4572e",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines"
+  },
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 858
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

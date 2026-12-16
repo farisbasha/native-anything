@@ -46,3 +46,15 @@ test('prove-publish skips branch runs and non-ledger device runs, and still fail
   assert.equal(quiet, "'iOS proof (hosted macOS)' | 'Android proof (hosted emulator)'");
   assert.match(publish, /\*\) echo "nothing to publish"; exit 1 ;;/);
 });
+
+test('no finished proof can be dropped by the publish queue or by a push that keeps failing', () => {
+  const publish = wf('prove-publish.yml');
+  // a group shared by all runs makes GitHub cancel the older waiting run
+  assert.match(publish, /group: proof-ledger-\$\{\{ github\.event\.workflow_run\.id \|\| 'sweep' \}\}/);
+  assert.match(publish, /cancel-in-progress: false/);
+  const pushes =
+    publish.match(
+      /git push origin HEAD:refs\/heads\/proofs && exit 0[\s\S]*?done\s+echo "::error::[^\n]+\n\s+exit 1/g,
+    ) ?? [];
+  assert.equal(pushes.length, 2, 'both ledger pushes retry and then fail loudly');
+});

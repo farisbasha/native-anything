@@ -18,8 +18,11 @@ on:
 
 permissions: {}
 
+# One group per proof run, not one for the whole workflow: GitHub keeps a single waiting run per group and cancels the
+# older one, so a shared group dropped finished proofs. Entries live in their own folders, so parallel runs never
+# touch the same file; the push below rebases and retries.
 concurrency:
-  group: proof-ledger
+  group: proof-ledger-${{ github.event.workflow_run.id || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
@@ -106,7 +109,13 @@ jobs:
         run: |
           git add -A
           git commit -q -m "proof: run ${RUN_ID} ($(wc -l < "$RUNNER_TEMP/added.jsonl" | tr -d ' ') entries)"
-          for i in 1 2 3; do git push origin HEAD:refs/heads/proofs && break; git pull --rebase origin proofs; done
+          for i in $(seq 1 12); do
+            git push origin HEAD:refs/heads/proofs && exit 0
+            sleep $((RANDOM % 10 + 2))
+            git pull --rebase origin proofs
+          done
+          echo "::error::could not push the ledger entry of run ${RUN_ID}: the proof is NOT recorded"
+          exit 1
       - name: Summary and pull request comment
         if: steps.add.outputs.count != '0'
         run: |
@@ -154,4 +163,10 @@ jobs:
           git add -A
           git diff --cached --quiet && { echo "no marker changes"; exit 0; }
           git commit -q -m "proof: sweep markers"
-          for i in 1 2 3; do git push origin HEAD:refs/heads/proofs && break; git pull --rebase origin proofs; done
+          for i in $(seq 1 12); do
+            git push origin HEAD:refs/heads/proofs && exit 0
+            sleep $((RANDOM % 10 + 2))
+            git pull --rebase origin proofs
+          done
+          echo "::error::could not push the sweep markers"
+          exit 1
