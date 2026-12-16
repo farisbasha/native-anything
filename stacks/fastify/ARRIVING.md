@@ -39,14 +39,14 @@ The `reset` command drops the port's database, runs its migrations and loads the
 Do: call `await sequelize.sync()` (or the migrations) before `app.listen`, so ready means tables exist.
 Don't: seed the port from a different fixture file.
 
-## routes.01 Match the original's path rules before porting routes
+## serve.01 Match the original's path rules before porting routes
 - level: should
 - check: review
 
 Set `routerOptions: { caseSensitive, ignoreTrailingSlash, querystringParser }` to what the original does, and mount
 each original prefix with `app.register(plugin, { prefix })`.
 
-## routes.02 Return the value or send it, once
+## serve.02 Return the value or send it, once
 - level: should
 - check: review
 

@@ -8,6 +8,7 @@ import { syncAllowedJudgeChange } from './judge.js';
 import { harnessDir, proofsDir } from './layout.js';
 import { type Mode, type Plan, type PlanUnit, sharedGlobs, unitGlobs } from './plan.js';
 import { matchesAny } from './routes.js';
+import { pinnedRules } from './rule-sources.js';
 import { type Context, loadContext, problems, type RunData, setupGates } from './state.js';
 import { activeWaivers, applyWaivers } from './waiver-flow.js';
 
@@ -211,6 +212,8 @@ export async function proveUnits(
         : it;
     });
   }
+  // which rules produced this run (design 2.5): the pinned digest
+  const rulesDigest = pinnedRules(ctx)?.digest;
   // fingerprints after the run: what was judged
   const after = loadContext(root);
   const verdicts: UnitVerdict[] = [];
@@ -268,6 +271,7 @@ export async function proveUnits(
       waivers_used: used,
       record_digest: sha256(text),
       out_of_scope_changes: oos,
+      ...(rulesDigest ? { rules_digest: rulesDigest } : {}),
       ...(opts.purpose ? { purpose: opts.purpose } : {}),
     };
     appendEvent(root, 'run-recorded', data as unknown as Record<string, unknown>, { by: opts.by });

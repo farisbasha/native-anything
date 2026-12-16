@@ -35,7 +35,7 @@ Don't: leave DRF's `{"detail": ...}` where the original answers another shape.
 
 Set `DEFAULT_AUTHENTICATION_CLASSES` to the original's scheme. `SessionAuthentication` enforces CSRF on unsafe methods; leave it out for a token-only original.
 
-## routes.01 Write the original's paths exactly
+## serve.01 Write the original's paths exactly
 - level: must
 - check: G16
 
@@ -43,7 +43,7 @@ Mount each prefix with `include()` and write patterns without a final `/` when t
 Do: `DefaultRouter(trailing_slash=False)` and `APPEND_SLASH = False` for an original that serves `/api/posts`.
 Don't: keep the default slash, which turns every original path into a 301.
 
-## routes.02 Limit viewsets to the original's methods
+## serve.02 Limit viewsets to the original's methods
 - level: should
 - check: review
 

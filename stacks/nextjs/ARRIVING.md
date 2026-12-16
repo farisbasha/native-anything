@@ -46,7 +46,7 @@ The `reset` command drops the port's database, runs its migrations and loads the
 Do: `npx prisma migrate reset --force` with the seed set in `package.json` `prisma.seed`.
 Don't: seed the port from a different fixture file.
 
-## routes.01 Put each original path in its folder
+## serve.01 Put each original path in its folder
 - level: should
 - check: review
 

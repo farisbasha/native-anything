@@ -13,6 +13,8 @@ export interface RuleLine {
 export interface StepRules {
   rules: RuleLine[];
   more: string[];
+  /** One line shown with the inputs (the no-pack path, a rule set changed since it was pinned). */
+  note?: string;
 }
 
 export type RulesFor = (step: { phase: PhaseId | 'done'; unit?: string; ctx: Context }) => StepRules;
@@ -80,7 +82,8 @@ export function nextStep(ctx: Context, opts: { unit?: string; rulesFor?: RulesFo
       rules: [],
       more: [],
     };
-    return { ...base, unit: null, ...x, rules: r.rules, more_rules: r.more } as NextStep;
+    const inputs = [...(x.inputs ?? base.inputs), ...(r.note ? [r.note] : [])];
+    return { ...base, unit: null, ...x, inputs, rules: r.rules, more_rules: r.more } as NextStep;
   };
   // problems come first: nothing else is trustworthy until they are fixed
   const broken = s.problems.find((p) => p.startsWith('journal-broken'));
@@ -263,9 +266,10 @@ export function renderNext(n: NextStep): string {
   for (const l of n.action.split('\n')) out.push(`  ${l}`);
   if (n.open_gates.length)
     out.push(`  open gates: ${n.open_gates.map((g) => `${g.id} ${g.title}`).join('; ')}`);
+  if (n.inputs.length) out.push('', 'READ', ...n.inputs.map((i) => `  ${i}`));
   out.push('', 'RULES FOR THIS STEP (kernel K1-K10 always apply)');
   if (n.rules.length) for (const r of n.rules) out.push(`  ${r.id}  ${r.text.split('\n').join('\n      ')}`);
-  else out.push('  (the phase card: rwa rules --for-step)');
+  else out.push('  (none matched this step: rwa rules --for-step)');
   if (n.more_rules.length) out.push(`  more: ${n.more_rules.join(', ')}   (rwa rules show <id>)`);
   if (n.produce)
     out.push(

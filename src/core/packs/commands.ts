@@ -14,6 +14,7 @@ import {
   scaffoldPack,
   scaffoldProfile,
   scaffoldWebProof,
+  templatesDir,
 } from './scaffold.js';
 
 export interface PackFlags {
@@ -179,6 +180,23 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log(r.files.map((f) => `  ${f}`).join('\n'));
     console.log(
       `\nNext: pin the original in build-original.sh, write the port in ${path.relative(process.cwd(), path.join(r.dir, 'port'))}/, fill every TODO(proof), then run gate.sh (docs/web-proofs.md). \`node scripts/web-proof/check.mjs ${path.relative(process.cwd(), r.dir)}\` validates the folder.`,
+    );
+    return 0;
+  }
+  if (kind === 'stack' && name) {
+    // a stack playbook (stacks/<id>/DISCOVER.md, LEAVING.md, ARRIVING.md) from templates/stack
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(name))
+      throw new Error('usage: rwa new stack <framework-id> (lower-case, dashes)');
+    const root = path.resolve(flags.dir ?? '.');
+    const dir = path.join(root, 'stacks', name);
+    if (fs.existsSync(dir)) throw new Error(`${path.relative(process.cwd(), dir) || dir} already exists`);
+    const tpl = path.join(templatesDir(), 'stack');
+    fs.mkdirSync(dir, { recursive: true });
+    const files = ['DISCOVER.md', 'LEAVING.md', 'ARRIVING.md'];
+    for (const f of files) fs.copyFileSync(path.join(tpl, f), path.join(dir, f));
+    console.log(`${c.green('created')} ${path.relative(process.cwd(), dir) || dir} (${files.length} files)`);
+    console.log(
+      `\nNext: replace every TODO with a fact from a reference app and a quote, then run ${c.bold(`rwa rules lint stacks/${name}`)}. Style: docs/rules/STYLE.md`,
     );
     return 0;
   }

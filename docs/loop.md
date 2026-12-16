@@ -120,3 +120,25 @@ attested tier, copy [`templates/migration/prove.yml`](../templates/migration/pro
 `.github/workflows/rwa-prove.yml`. It takes the judge config, `judge.lock`, plan.json and the original from the pull
 request's base commit and the port from the pull request, so a threshold loosened in the same pull request has no
 effect.
+
+## Rules for each step
+
+`rwa next` prints the rules for the step it names: the phase card, the mode card, the stack playbooks of the pair
+(DISCOVER and LEAVING of the original's framework, ARRIVING of the target's), the pack and your local rules, filtered
+by each rule's `when` (phase, mode, the unit's kind and areas from plan.json, features from discovery.json). Musts come
+first; the step stays under about 1,300 words and the rest is listed by id.
+
+```
+rwa rules --for-step [--json]      the same bundle on its own
+rwa rules show <id>                one rule in full (K4, fix.01, express/run.01, express-to-fastify/query.04)
+rwa rules add --id query.01 --title "..." --text "..." --run 0012    a local rule, with the run that showed it
+rwa rules export [--out file]      local rules as the first draft of a pack
+rwa rules upgrade                  move the pin (below) to the rule files as they are now
+rwa rules lint [paths]             check rule files (docs/rules/STYLE.md)
+rwa new stack <framework-id>       scaffold stacks/<id>/ from templates/stack
+```
+
+With no pack for the pair, the step says so and the stack playbooks are the rules; each `rwa rules add` grows the
+draft of the pack. Approving the plan pins the rule set (`rules-pinned`: the phase table version, the pack and a
+digest of the files); every run record carries that digest. When the files change later (a new package version),
+`rwa next` says so and a person runs `rwa rules upgrade`.

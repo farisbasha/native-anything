@@ -39,6 +39,9 @@ Usage
   rwa waiver approve|reject <id>          ... this; rwa waiver list shows every waiver with who decided (or auto)
   rwa prove <unit>...|--all               in a migration: prove plan units on fresh captures of both sides, refuse a
                                           changed original or judge config, record the run in the journal
+  rwa rules --for-step | show <id> | lint [paths] | add | export | upgrade
+                                          the rules engine: the rules for the current step (rwa next prints them),
+                                          one rule in full, lint rule files, record a local rule with its run
   rwa signoff [--json]                    the last phase: every unit passed and fresh or an exception, no pending
                                           waiver, COVERAGE.md, a full fresh re-run, held-out probes (API, seed drawn
                                           now); writes .rewrite-anything/handover.json and HANDOVER.md (G18-G22)
@@ -135,6 +138,7 @@ ${BENCH_HELP}
   rwa new web-proof <pack-id> <name>
                                           scaffold packs/<pack-id>/examples/<name>/ for a web-to-web pair: manifest, build
                                           scripts, flow, gate.sh, README (docs/web-proofs.md)
+  rwa new stack <framework-id>            scaffold a stack playbook in stacks/<id>/ (DISCOVER, LEAVING, ARRIVING)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
   rwa new importer|db-adapter|sink|normaliser|detector <id> [--builtin]

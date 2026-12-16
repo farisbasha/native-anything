@@ -4,6 +4,7 @@ import path from 'node:path';
 import { appendEvent, lastOf } from './journal.js';
 import { harnessDir, harnessFile, hasMigration } from './layout.js';
 import { claimFile, snapshotPort } from './prove.js';
+import { currentPin, pinnedRules } from './rule-sources.js';
 import { type Context, loadContext, unitStatus } from './state.js';
 
 export class HarnessError extends Error {
@@ -154,6 +155,8 @@ export function approvePlan(root: string, who: ApprovalWho): { digest: string; b
     },
     { by: a.by },
   );
+  // the rule set is pinned with the plan (design 2.5): rules do not change under a running migration
+  if (!pinnedRules(ctx)) appendEvent(root, 'rules-pinned', { rules: currentPin(ctx) }, { by: a.by });
   return { digest, by_person: a.by_person };
 }
 

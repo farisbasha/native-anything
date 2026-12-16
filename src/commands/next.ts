@@ -1,6 +1,7 @@
 import type { Values } from '../cli-options.js';
 import { hasMigration } from '../core/harness/layout.js';
 import { nextStep, renderNext } from '../core/harness/next.js';
+import { rulesHook } from '../core/harness/rule-sources.js';
 import { loadContext } from '../core/harness/state.js';
 import { status } from '../core/harness/status.js';
 import { rootOf } from './harness-util.js';
@@ -18,7 +19,7 @@ export function cmdNext(values: Values, _rest: string[]): number {
   }
   const ctx = loadContext(root);
   status(ctx);
-  const n = nextStep(ctx, { unit: values.unit });
+  const n = nextStep(ctx, { unit: values.unit, rulesFor: rulesHook });
   if (values.json) console.log(JSON.stringify(n, null, 2));
   else process.stdout.write(renderNext(n));
   return 0;

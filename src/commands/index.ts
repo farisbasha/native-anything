@@ -13,6 +13,7 @@ import { cmdMatrix } from './matrix.js';
 import { cmdNext } from './next.js';
 import { cmdPr } from './pr.js';
 import { cmdProve } from './prove.js';
+import { cmdRules } from './rules.js';
 import { cmdSignoff } from './signoff.js';
 import { cmdStart } from './start.js';
 import { cmdStatus } from './status.js';
@@ -46,4 +47,5 @@ export const COMMANDS: Record<string, Handler> = {
   judge: cmdJudge,
   waiver: cmdWaiver,
   signoff: cmdSignoff,
+  rules: cmdRules,
 };
