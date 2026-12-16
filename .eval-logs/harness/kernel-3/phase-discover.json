@@ -1,0 +1,107 @@
+{
+  "duration_api_ms": 37080,
+  "stop_reason": "end_turn",
+  "session_id": "8f092e0d-dec5-4b3f-bded-287909f253dc",
+  "total_cost_usd": 0.15882860000000004,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1168,
+    "cache_read_input_tokens": 34231,
+    "output_tokens": 120,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1168,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 4,
+        "output_tokens": 120,
+        "cache_read_input_tokens": 34231,
+        "cache_creation_input_tokens": 1168,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1168
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 3191,
+      "cacheReadInputTokens": 355506,
+      "cacheCreationInputTokens": 22827,
+      "webSearchRequests": 0,
+      "costUSD": 0.15882860000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 133,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 22827,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification",
+    "producer": "session-task",
+    "runId": "0mxql7r7p-2ea2747e"
+  },
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "That notification is about my earlier `find /` command, which hit its time limit and was stopped. It was only a search for a playbook file and nothing depends on it. The discovery step was finished by the later commands. `discovery.json` validated, the original answered, and `rwa` accepted the artifact and gates G2 and G3. I'm leaving the plan step alone, as you asked.",
+  "ttft_ms": 3370,
+  "type": "result",
+  "duration_ms": 3384,
+  "uuid": "fa1853e6-c232-4c13-81e6-209915a4f07b",
+  "ttft_stream_ms": 2257,
+  "time_to_request_ms": 7,
+  "first_content_frame_ms": 2257,
+  "queued_turn_count": 0,
+  "result_index": 1,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

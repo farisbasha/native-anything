@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 30845,
+  "stop_reason": "end_turn",
+  "session_id": "f5b1183e-c5f1-4f23-a7b0-794974525132",
+  "total_cost_usd": 0.11326169999999998,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 16162,
+    "cache_read_input_tokens": 239837,
+    "output_tokens": 2459,
+    "output_tokens_details": {
+      "thinking_tokens": 301
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16162,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 722,
+        "cache_read_input_tokens": 28254,
+        "cache_creation_input_tokens": 480,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 480
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2459,
+      "cacheReadInputTokens": 239837,
+      "cacheCreationInputTokens": 16162,
+      "webSearchRequests": 0,
+      "costUSD": 0.11326169999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 301,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16162,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote `.rewrite-anything/plan.json`, and `rwa validate` accepts it. The plan isn't accepted yet, because gate G7 (plan approved) is still open. Rule plan.05 says the person approves the plan, not me, so I stopped there. `rwa next` suggests running `rwa approve plan` because approvals are set to auto. I didn't run it, since an auto approval would only be recorded as \"not approved by a person\".\n\n**Next step for you:** run `rwa approve plan`.\n\n**What the plan contains:**\n- **`notes-read`** covers `GET /api/notes` and `GET /api/notes/{id}`. Its proof is the `read/*` corpus items, and it may change `new/read.mjs`.\n- **`notes-write`** covers `POST /api/notes` and `DELETE /api/notes/{id}`. Its proof is the `write/*` items, it may change `new/write.mjs`, and it depends on `notes-read`.\n- **Shared paths:** `new/server.mjs`, `new/store.mjs` and `new/package.json`.\n- **Out of scope:** `POST /__reset`. It's a test-only hook the proof rig uses to reset state, not part of the notes API.\n- **Intended differences:** none. The port is meant to copy the original exactly, including the quirks the original's own comment flags (ids start at 100, a hyphen splits words, tags are lower-cased and kept once).\n\n**What the plan doesn't cover:**\n- I haven't ported or proved any unit yet.\n- The proof only covers the 11 requests in the corpus in `rewrite-anything.api.json`. For example, it doesn't test malformed JSON bodies, non-numeric ids, or other HTTP methods.\n- The `write/*` corpus items run in order and rely on earlier ones: `write/delete` removes note 100, which an earlier request created.\n- I picked the `mode: api` and `proof.items` values by copying the shape of a test fixture in the `rwa` source. I didn't find a written spec for them.",
+  "ttft_ms": 2181,
+  "type": "result",
+  "duration_ms": 38455,
+  "uuid": "617daeac-58b1-435a-a73c-394de2d4bf7d",
+  "ttft_stream_ms": 1986,
+  "time_to_request_ms": 386,
+  "first_content_frame_ms": 1986,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 25753,
+  "stop_reason": "end_turn",
+  "session_id": "6711b837-4987-49ca-8381-0b1266c8a6af",
+  "total_cost_usd": 0.1265706,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 17392,
+    "cache_read_input_tokens": 296846,
+    "output_tokens": 2727,
+    "output_tokens_details": {
+      "thinking_tokens": 73
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17392,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 475,
+        "cache_read_input_tokens": 29220,
+        "cache_creation_input_tokens": 744,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 744
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 2727,
+      "cacheReadInputTokens": 296846,
+      "cacheCreationInputTokens": 17392,
+      "webSearchRequests": 0,
+      "costUSD": 0.1265706,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 73,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17392,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. `rwa prove` passed for both units (`write` and `read`), and `rwa signoff` passed all its gates. That included fresh re-captures and 23 held-out probes, which matched 100% on both sides.\n\n- **`write`:** `new/write.mjs` already held a faithful port of POST and DELETE, so I only added the mapping rows.\n- **`read`:** I wrote `new/read.mjs`. It covers GET `/api/notes` with the `tag` filter and GET `/api/notes/{id}`, copied from `old/server.mjs`.\n- **Hand-over:** `rwa signoff` wrote `HANDOVER.md` and `.rewrite-anything/handover.json`. `HANDOVER.md` is the file to give to the user.\n\n**What the proof does not cover** (also written to `.rewrite-anything/COVERAGE.md`):\n- Inputs outside the corpus: malformed JSON, non-string `text`, huge bodies, odd methods or paths, and unusual text.\n- Headers the judge doesn't compare.\n- Timing, concurrency and load.\n- Persistence: state is in memory and lost on restart in both services.\n- Startup and shutdown behaviour.\n\nThe mapping rows are marked `unverified` because I didn't open any playbook rule ids. There is no rule pack for this pair, so the board will count those rows. The port was checked only by the proof and by reading the original.",
+  "ttft_ms": 3003,
+  "type": "result",
+  "duration_ms": 32607,
+  "uuid": "ae2f617e-ff68-4bcb-9e9e-fe3545476743",
+  "ttft_stream_ms": 2856,
+  "time_to_request_ms": 1206,
+  "first_content_frame_ms": 2857,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

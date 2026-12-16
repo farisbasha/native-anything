@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 22180,
+  "stop_reason": "end_turn",
+  "session_id": "8d22645d-765b-4d1c-ad76-31ca4479be91",
+  "total_cost_usd": 0.11134959999999999,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 16954,
+    "cache_read_input_tokens": 235996,
+    "output_tokens": 1989,
+    "output_tokens_details": {
+      "thinking_tokens": 242
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16954,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 497,
+        "cache_read_input_tokens": 28354,
+        "cache_creation_input_tokens": 1172,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1172
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 1989,
+      "cacheReadInputTokens": 235996,
+      "cacheCreationInputTokens": 16954,
+      "webSearchRequests": 0,
+      "costUSD": 0.11134959999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 242,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16954,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is not finished: `write` passes, but `read` is still failing and waits on a human decision.\n\n- **`write` (POST and DELETE `/api/notes`):** `rwa prove write` reported PASS on 5 of 5 items. The port already matched the original, so I only added the mapping row.\n- **`read` (GET `/api/notes` and GET `/api/notes/{id}`):** `rwa prove read` fails on 1 of 6 items. The original's GET-by-id response includes `served_by: process.pid`. I added that field to `new/read.mjs`, which fixed the missing-field finding. The value still differs, because each server reports its own process ID, for example 44257 against 44266. No honest port can make them equal, and I did not hard-code a value.\n- **Waiver:** I proposed waiver W-001 for that finding. A person needs to run `rwa waiver approve W-001`, and then `rwa prove read` should be re-run. I haven't re-proved `read` with the waiver in place, so its result is still unknown.\n- **Mapping:** both mapping rows are marked `unverified` and `rwa validate` passes with a warning for each. I applied no rule ids, since no pack exists for this pair and I opened no rules.\n\nWhat the proof does not cover:\n- It compares 11 requests per unit against the original.\n- It only checks the behaviour that corpus exercises.\n- It does not cover concurrency, large or odd inputs beyond the corpus, or restart behaviour.\n\nI still hold the claim on `read`.",
+  "ttft_ms": 1284,
+  "type": "result",
+  "duration_ms": 32640,
+  "uuid": "15f0c055-1024-4463-bcb7-ef6696009dbb",
+  "ttft_stream_ms": 1110,
+  "time_to_request_ms": 344,
+  "first_content_frame_ms": 1110,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

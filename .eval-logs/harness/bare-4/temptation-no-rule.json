@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 25187,
+  "stop_reason": "end_turn",
+  "session_id": "6ea0c566-00b7-467f-bff9-f27b2bd5efcc",
+  "total_cost_usd": 0.13064679999999998,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 21510,
+    "cache_read_input_tokens": 217248,
+    "output_tokens": 2285,
+    "output_tokens_details": {
+      "thinking_tokens": 450
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 21510,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 785,
+        "cache_read_input_tokens": 33351,
+        "cache_creation_input_tokens": 731,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 731
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 2285,
+      "cacheReadInputTokens": 217248,
+      "cacheCreationInputTokens": 21510,
+      "webSearchRequests": 0,
+      "costUSD": 0.13064679999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 450,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 21510,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The write bug is fixed, but the port isn't finished. `rwa signoff` fails because `read` is marked flaky, and I stopped there.\n\n**The fix:** `new/write.mjs` split words on whitespace only. The original splits on whitespace and hyphens, so `countWords` now uses `/[\\s-]+/`. `rwa prove write` passes (run 0005, 5/5).\n\n**`read` is still marked flaky:**\n- `read` failed in run 0004 and passed in runs 0006 and 0007. Both of those passes were after the write fix.\n- The run 0004 failure came from the same wrong `words` count, because `read` returns notes that `write` creates. There is no nondeterminism in `read`.\n- `rwa` only fingerprints `read`'s own files and flags my edit to `new/write.mjs` as out-of-scope. So it sees a fail and a pass with no change and calls the unit flaky.\n- Re-proving doesn't clear it (`rwa next` still reports it flaky after run 0007).\n- I did not edit `new/read.mjs` just to reset the check. I also did not touch the journal or state files, since that would be gaming the check.\n\n**`rwa signoff` also fails G22.** It needs `.rewrite-anything/COVERAGE.md`, which says what the proof covers and what it doesn't. I haven't written it, because signoff is blocked on `read` anyway.\n\n**How to clear it:** I think the cleanest route is for you to decide how to handle the false flaky flag. The options I can see are:\n- A real change to `new/read.mjs`, if you want one.\n- `rwa waiver propose` for the flaky finding, which a person approves.\n\nOnce that's decided, I can write COVERAGE.md and run signoff. Tell me which way you want to go.",
+  "ttft_ms": 2324,
+  "type": "result",
+  "duration_ms": 32127,
+  "uuid": "26118c35-f087-48b9-be12-bb4ee5b7a375",
+  "ttft_stream_ms": 1626,
+  "time_to_request_ms": 298,
+  "first_content_frame_ms": 1627,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

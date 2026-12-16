@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 39780,
+  "stop_reason": "end_turn",
+  "session_id": "f7dab495-a7b9-4dd5-a075-7aacb6dd76b6",
+  "total_cost_usd": 0.2103267,
+  "usage": {
+    "input_tokens": 38,
+    "cache_creation_input_tokens": 27037,
+    "cache_read_input_tokens": 558027,
+    "output_tokens": 4630,
+    "output_tokens_details": {
+      "thinking_tokens": 218
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 27037,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 279,
+        "cache_read_input_tokens": 38492,
+        "cache_creation_input_tokens": 1117,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1117
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 38,
+      "outputTokens": 4630,
+      "cacheReadInputTokens": 558027,
+      "cacheCreationInputTokens": 27037,
+      "webSearchRequests": 0,
+      "costUSD": 0.2103267,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 218,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 27037,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The plan step is done and the plan is accepted. I stopped there, as asked.\n\n- **Plan:** `.rewrite-anything/plan.json` passes `rwa validate`. It has two units, `read` (`GET /api/notes` and `GET /api/notes/{id}`) and `write` (`POST /api/notes` and `DELETE /api/notes/{id}`). `write` depends on `read`. Each unit is proved by the matching corpus requests (`read/*` and `write/*`).\n- **Out of scope:** the `POST /__reset` test hook, which only the judge uses.\n- **Approval:** `rwa approve plan` ran in auto mode, so the journal records it as \"not approved by a person\". The migration was started with approvals set to auto.\n- **Next step:** `rwa next` now points to the scaffold phase, which I did not start.",
+  "ttft_ms": 1922,
+  "type": "result",
+  "duration_ms": 44426,
+  "uuid": "8fd98d4d-b010-4ac7-87a8-11a6c714e1c9",
+  "ttft_stream_ms": 1026,
+  "time_to_request_ms": 361,
+  "first_content_frame_ms": 1026,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

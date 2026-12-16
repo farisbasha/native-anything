@@ -15,6 +15,32 @@ The hosted reproduction of an API proof (Docker on an ubuntu runner) is `.github
 monthly re-proofs are `.github/workflows/proof-schedule.yml` ([freshness](proof-freshness.md)). The same for a web-to-web pair
 (Chrome on an ubuntu runner) is `.github/workflows/web-proof.yml`, see [Web proofs on hosted runners](web-proofs.md).
 
+## Fast CI
+
+The account runs 20 hosted jobs at once, shared by CI, the recorders and the long hosted proofs. Every job, and every
+`needs:` hop, waits for a slot of its own: in the run that started this work, jobs that ran for 6 to 22 seconds waited more than
+ten minutes. So `ci.yml` uses few jobs:
+
+| Job | What it holds |
+|---|---|
+| `test` (Node 20 and 22) | build, lint, tests and every check that needs the build. The judge self-test and the agent evals are single-threaded, so they run side by side: `scripts/ci-bg.mjs start` begins them, and each has its own named `wait` step that prints its log and fails with it |
+| `small-checks` | the checks that take seconds: the changelog fragment (advisory) and the Next.js backend ports. Each step runs even when an earlier one failed |
+| `action` | the Action on committed reports. Alone because it holds a write token |
+| `ci-ok` | the one required check |
+
+Rules, pinned by `test/workflows-ci.test.ts`:
+
+- **`ci-ok` needs every job that is not advisory, and each must have succeeded.** Failed, cancelled and skipped all fail it. It
+  keeps `if: always()`, because GitHub counts a skipped required check as passed. So no CI job is skipped by path; a check
+  that should not always run decides that inside its own step, and an unknown path runs it.
+- **A check shorter than a minute is a step, not a job**, with a name that says what failed.
+- **A new push cancels the older run of the same pull request** (`ci.yml`, `brand.yml`, the docs build). Runs on main are
+  never cancelled: each has its own concurrency group, because a shared group drops the older waiting run.
+- **Proof and ledger workflows have no such rule**: a cancelled run there loses a proof.
+
+To add a check: a step in `test` when it needs the build, a step in `small-checks` when it does not. To add a slow one, give it a
+`start` line and a `wait` step.
+
 ## PR evidence
 
 `.github/workflows/pr-evidence.yml` puts **one sticky comment** on a pull request that touches the proof, and removes

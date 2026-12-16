@@ -130,8 +130,8 @@ a setting on your fork; the project's workflows are written for pull requests fr
 
 ## What "green" means
 
-CI shows many jobs, but only one is required: **`ci-ok`**. It waits for the others, so a renamed or added job never changes what
-you have to watch. A pull request merges when `ci-ok` is green and a maintainer approves. The first pull request of a new
+CI shows many jobs, but only one is required: **`ci-ok`**. It waits for the others and fails when one of them failed, was
+cancelled or was skipped, so a renamed or added job never changes what you have to watch. A new push cancels the run of your older commit. A pull request merges when `ci-ok` is green and a maintainer approves. The first pull request of a new
 contributor waits for a maintainer to approve the CI run; that is normal. `npm run lint` alone takes about two minutes on a
 laptop and `npm test` about two. A full CI round takes about ten minutes, most of it waiting for a runner.
 
