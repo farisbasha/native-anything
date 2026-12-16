@@ -84,11 +84,12 @@ case "$CMD" in
     cd android
     # Gradle remembers "not found", so a plain retry fails again at once: a retry asks the portals again
     refresh=
-    for try in 1 2 3; do
+    for try in 1 2 3 4 5; do
       ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q $refresh && break
       refresh=--refresh-dependencies
-      [ "$try" = 3 ] && { echo "gradle failed 3 times"; exit 1; }
-      echo "gradle failed (try $try), retrying in 20 s"; sleep 20
+      [ "$try" = 5 ] && { echo "gradle failed 5 times"; exit 1; }
+      pause=$((try * 45)) # the portals are sometimes away for a minute or two
+      echo "gradle failed (try $try), retrying in $pause s"; sleep "$pause"
     done
     cp app/build/outputs/apk/debug/app-debug.apk "$OUT/port-debug.apk" ;;
   run)
