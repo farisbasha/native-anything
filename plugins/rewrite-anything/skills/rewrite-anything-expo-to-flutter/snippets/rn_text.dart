@@ -155,7 +155,7 @@ class Txt extends StatelessWidget {
       debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
       shift = 0;
     }
-    return _leaf(shown, Transform.translate(offset: Offset(0, shift), child: Snapped(child: label(styled))));
+    return _leaf(shown, Snapped(child: Transform.translate(offset: Offset(0, shift), child: label(styled))));
   }
 
   /// One accessibility element per text, framed like the RN Text view (outside the paint shift).
@@ -188,6 +188,75 @@ class _RenderSnapped extends RenderProxyBox {
     final px = g * (dpr / t.getMaxScaleOnAxis());
     final adj = Offset(px.dx.roundToDouble() - px.dx, px.dy.roundToDouble() - px.dy) / dpr;
     context.paintChild(c, offset + adj);
+  }
+}
+
+/// A `Container` whose background, border and shadow are drawn on whole device pixels like Yoga lays boxes out: each edge
+/// is rounded in device pixels, so the size is `round(right) - round(left)`. Layout is untouched.
+class Box extends StatelessWidget {
+  const Box({super.key, this.width, this.height, this.alignment, this.padding, this.decoration, this.color, this.child});
+  final double? width, height;
+  final AlignmentGeometry? alignment;
+  final EdgeInsetsGeometry? padding;
+  final BoxDecoration? decoration;
+  final Color? color;
+  final Widget? child;
+  @override
+  Widget build(BuildContext context) {
+    final c = Container(width: width, height: height, alignment: alignment, padding: padding, child: child);
+    final d = decoration ?? (color == null ? null : BoxDecoration(color: color));
+    return d == null ? c : Deco(decoration: d, child: c);
+  }
+}
+
+/// `DecoratedBox` with the same pixel rounding as [Box].
+class Deco extends SingleChildRenderObjectWidget {
+  const Deco({super.key, required this.decoration, super.child});
+  final BoxDecoration decoration;
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDeco(decoration, MediaQuery.devicePixelRatioOf(context));
+  @override
+  void updateRenderObject(BuildContext context, _RenderDeco renderObject) => renderObject
+    ..decoration = decoration
+    ..dpr = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderDeco extends RenderProxyBox {
+  _RenderDeco(this._decoration, this.dpr);
+  BoxDecoration _decoration;
+  double dpr;
+  BoxPainter? _painter;
+
+  set decoration(BoxDecoration d) {
+    if (d == _decoration) return;
+    _decoration = d;
+    _painter?.dispose();
+    _painter = null;
+    markNeedsPaint();
+  }
+
+  @override
+  void dispose() {
+    _painter?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final t = getTransformTo(null);
+    final k = dpr / t.getMaxScaleOnAxis();
+    final tl = MatrixUtils.transformPoint(t, Offset.zero) * k;
+    final br = MatrixUtils.transformPoint(t, size.bottomRight(Offset.zero)) * k;
+    final l = tl.dx.roundToDouble(), tp = tl.dy.roundToDouble();
+    final r = br.dx.roundToDouble(), b = br.dy.roundToDouble();
+    _painter ??= _decoration.createBoxPainter(markNeedsPaint);
+    _painter!.paint(
+      context.canvas,
+      offset + Offset(l - tl.dx, tp - tl.dy) / dpr,
+      ImageConfiguration(size: Size((r - l) / dpr, (b - tp) / dpr)),
+    );
+    super.paint(context, offset);
   }
 }
 
