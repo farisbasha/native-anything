@@ -1,4 +1,4 @@
-// The Conduit logo is the RealWorld project's, not ours: packs do not carry third-party logos, so the build fetches it from the
+// The Conduit artwork is the RealWorld project's, not ours: packs do not carry third-party logos, so the build fetches it from the
 // commit the Angular original pins (the `realworld` submodule) and checks its hash. Writes public/assets/conduit-logo.svg
 // (git-ignored). Needs network access, like `npm ci`.
 import { createHash } from 'node:crypto';

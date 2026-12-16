@@ -7,7 +7,7 @@ says; this page is the evidence behind it.
   path routing), pinned at `a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c` (MIT), built with `ng build` after one recorded change:
   the line that prefixes every request with the public demo API now points at the offline mock.
 - Port: [port](../examples/conduit/port), React 19, react-router 7, Vite 6, plain `useState` and one context, the original's
-  stylesheet and SVG assets unchanged.
+  stylesheet and SVG assets unchanged (the logo is fetched from the pinned commit at build time, hash-checked).
 - Both built against [one offline mock API](../examples/conduit/mock-api) and captured by `rwa web capture` in the same headless
   Chrome (the one on the runner image), frozen clock, seeded random, animations off.
 - Viewports: phone 384 x 762 dp at 2.8125x (touch) and desktop 1280 x 900 at 1x.
@@ -63,7 +63,7 @@ defects above. What each one rests on:
 
 | Rule | Basis |
 |---|---|
-| check.01 whitespace, check.02 text nodes, check.03 `&nbsp;` | seeded defects `whitespace-lost`, `text-node-split-counter`, `nbsp-dropped`: caught by the strict check (and, for the spaces, by the default replica) |
+| check.01 whitespace, check.02 text nodes, check.03 `&nbsp;` | seeded defects `whitespace-lost`, `text-node-split-counter`, `nbsp-dropped`: caught by the strict check; the two about spaces are also caught by the default replica, the split text node is not |
 | check.04 host elements, check.05 active links | read from the original's DOM; the port follows them and passes at 0 px; no run measured the alternative |
 | check.06 class order and `[ngClass]` | seeded defect `active-class-dropped` |
 | check.07 to check.13 | read from the original's sources and DOM; the states they touch pass at 0 px |

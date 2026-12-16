@@ -148,8 +148,8 @@ Ids are short; the full id is `angular-to-react/<id>`. Cite them in your mapping
 
 Template whitespace is condensed by the Angular compiler (`preserveWhitespaces: false`), so a gap that the original shows can
 vanish from JSX, and an interpolation next to text is ONE text node where JSX makes several. The strict pixel run (budget = the
-original's own noise, 0 px) finds both; the structural run and the default pixel run did not on the sample (`proof/README.md`,
-seeded defects). Behaviour after the first paint (forms, guards, interceptors) needs its own tests.
+original's own noise, 0 px) finds both; the structural run missed both, and the default pixel run missed the split text node
+(`proof/README.md`, seeded defects). Behaviour after the first paint (forms, guards, interceptors) needs its own tests.
 
 Pitfalls and rules with their evidence are in `mappings/`.
 

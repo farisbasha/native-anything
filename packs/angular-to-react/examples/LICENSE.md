@@ -6,7 +6,7 @@
   stylesheet, the avatar and the favicon of that app (the `realworld` submodule, https://github.com/realworld-apps/realworld, MIT,
   (c) 2021 Thinkster and (c) 2026 c4ffein, at the commit the Angular app pins: 4248dbe042138a357578c15a655a38c12abba353). They are not
   ours; the port needs them byte for byte. The Conduit logo from the same place is not stored (packs carry no third-party logos):
-  `conduit/port/scripts/fetch-logo.mjs` fetches it at that commit during the build and checks its sha256.
+  `conduit/port/scripts/fetch-assets.mjs` fetches it at that commit during the build and checks its sha256.
 - `conduit/mock-api/fixtures/*.json`: the fixtures of mutoe/vue3-realworld-example-app, MIT, (c) 2021 Dongsen (see
   `packs/vue-to-react/examples/LICENSE.md`).
 - `conduit/port/src/`: a port of the Angular app written for this pack, derived from it, so MIT with the same notice:

@@ -5,8 +5,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/fetch-logo.mjs && vite --port 4175",
-    "build": "node scripts/fetch-logo.mjs && tsc --noEmit && vite build"
+    "dev": "node scripts/fetch-assets.mjs && vite --port 4175",
+    "build": "node scripts/fetch-assets.mjs && tsc --noEmit && vite build"
   },
   "dependencies": {
     "dompurify": "^3.2.6",
