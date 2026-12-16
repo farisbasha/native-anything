@@ -5,7 +5,10 @@
   </picture>
 </p>
 
-<p align="center"><b>Rewrite any app or backend in a new framework. Prove it still looks and works the same, or see exactly what is different.</b></p>
+<p align="center"><b>Rewrite any app. Prove nothing changed.</b></p>
+
+<p align="center">A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a
+deterministic judge that decides when a step is done.</p>
 
 <p align="center">
   <picture>
@@ -15,8 +18,7 @@
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified (see the roadmap below). Interfaces and the
-> report format may still change (`0.4.0-alpha.1`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.1`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
@@ -25,38 +27,105 @@
   <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="API check express to fastify: 436/436"></a>
 </p>
 
+## How it works
+
 <p align="center">
-  <img src="examples/streakly-swiftui/proof/proof.gif" alt="Proof board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/how-it-works-dark.png">
+    <img src="brand/posters/showcase/how-it-works-light.png" alt="How it works: rewrite it, run both side by side, read one answer" width="100%">
+  </picture>
 </p>
 
-## Try it in five minutes
+<!-- rwa:how-it-works:start -->
+<!-- rwa:how-it-works:end -->
 
-```sh
-npx rewrite-anything assess ../my-expo-app   # no build: framework, screens, risky modules, rough effort, packs
+### What `rwa next` prints
+
+A real step, from the scripted walk in this repository's tests (`test/harness/walk.test.ts`, an Express backend
+with one planted difference: the port leaks an email field). Rules are trimmed here; the
+[full output](docs/examples/rwa-next-fix.txt) lists all of them.
+
+```
+rewrite-anything: step 18 of this migration        phase: fix   unit: profile (attempt 3 of 20)
+
+LAST
+  2026-12-16 13:35 unit-claimed profile (by walker)
+  2026-12-16 13:35 run-recorded profile fail (by walker)
+  2026-12-16 13:35 run-recorded profile fail (by walker)
+
+DO NOW
+  Fix the first finding in the port, then run: rwa prove profile
+    response:profile/get:field-added: GET /api/profiles/u_{{uid}}: new adds field(s) `profile.email` that old does not return (possible data exposure)
+
+READ
+  .rewrite-anything/proofs/0003.json
+  No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.
+
+RULES FOR THIS STEP (kernel K1-K10 always apply)
+  fix.01  Fix one cause per run. Several findings with one cause count as one.
+      Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
+      Don't: change five files for five findings and prove once.
+      Why: when the next run fails you know which change did it.
+  ... 15 more: fix.03, fix.05, fix.06, fix.02, fix.04, api.fix.01 to .05, express/keep.01 to .05 ...
+
+PRODUCE
+  port change  new/src/profiles.ts or the shared paths
+
+HOW IT IS CHECKED
+  rwa prove profile  ->  PASS, with the locked judge config, on a fresh reset and capture of both sides
+
+IF YOU CANNOT
+  rwa waiver propose --unit profile --finding <id> --reason "..."   (a person decides)
+  rwa block profile --reason "..."   (after honest attempts)
+
+PROGRESS  units 1 passed, 1 failing, 0 stale, 0 todo, 0 blocked   waivers 0 approved, 0 pending
 ```
 
-That prints a portability card for a React Native / Expo or React web project (nothing is built or run; estimates are
-rough). To see what a finished proof looks like, open the [Streakly board](examples/streakly-swiftui/proof/index.html).
-To run the loop on your own app: [Install](#install), then ask your agent to port one screen and run `rwa prove <screen>`
-until it prints PASS. Longer walk-through: [docs/agents.md](docs/agents.md) and the [pack](packs/expo-to-swiftui/SKILL.md).
+`rwa next --json` prints the same step as JSON (`rewrite-anything/next@0`); MCP clients get it from the `next_step`
+tool. Walk-through of every command: [docs/loop.md](docs/loop.md).
 
-## Zero setup
+### How strong the gate is
+
+| Tier | What it means |
+|---|---|
+| Instructed | A rule in the kernel or a phase card. The agent can ignore it. |
+| Tamper-evident | `rwa` on your machine refuses, or records the event in the journal and the hand-over: an edited threshold, a skipped proof, a changed original. |
+| Attested | The proof runs in CI with the judge and its config from the base commit; the result goes to the proof ledger with an attestation. |
+
+Locally, ordinary changes to the judge are refused or recorded; a determined agent on your own machine is only stopped
+by the CI run. The agent cannot argue with the judge in CI, where the port is built from the pull request and the
+judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)). Whether
+agents follow the rules better with the harness than without is being measured; no result is claimed here until the
+evaluation report is committed.
+
+## Try it
 
 ```sh
-cd path/to/repo
-rwa detect                         # every app and service: language, framework, kind, commands, ports, database, auth
-rwa init --auto --to <target>      # writes rewrite-anything.config.json for it, plus your agent's files
+npx rewrite-anything assess ../my-app      # no build: framework, screens or routes, risky modules, packs
+rwa detect                                 # every app and service in a repo, with the file behind each guess
+rwa init --agent claude                    # or codex | cursor | copilot | all: the kernel, the rwa-loop skill, MCP config
+rwa start                                  # then tell your agent: "port this with rewrite-anything, follow rwa next"
 ```
 
-`rwa detect` reads manifests only (nothing is run or installed) and shows the file behind every guess with a
-confidence. It covers the main frameworks of JavaScript/TypeScript, Python, PHP, Ruby, Java/Kotlin, Swift, Dart, Go,
-C# and Rust ([list](docs/detect.md#what-it-covers)) and monorepos (workspaces, pnpm, Turborepo, Nx, docker-compose).
-CI fails unless it is exact on every committed fixture ([table](docs/detect.md#accuracy), generated by a test); those
-are small hand-written fixtures, not a measurement on real repositories. It ends with a plan: targets, packs with their proof status, and the next commands.
-`rwa init --auto` writes a config that loads as written (tested through the real loaders), lists what it could not
-know, and keeps your edits. Agents get the same through the MCP tools `detect`, `plan` and `init_auto`. Unknown stacks
-can be added by anyone as a command detector, no pull request needed: [docs/detect.md](docs/detect.md). In the
-repository now; it ships with the next npm release.
+`rwa init` writes the kernel rules into `CLAUDE.md`, `AGENTS.md`, a Cursor rule or the Copilot instructions, plus
+the MCP server entry; it never overwrites your files. Only Claude Code has been run live against the server so far;
+the per-agent table is in [docs/agents.md](docs/agents.md). To see a finished proof first, open the
+[Streakly board](examples/streakly-swiftui/proof/index.html).
+
+## Verified packs
+
+A pack is what your agent learns about one pair of frameworks: mappings, checklists and rules, each with evidence.
+A pack is **verified** only when this project's own workflow proved it on a registered reference app and the result
+is in the [proof ledger](docs/proof-ledger.md). This table is generated from the ledger
+(`node scripts/readme-facts.mjs --packs --write`); CI fails if it lists a pack the ledger does not back.
+
+<!-- readme:packs:start -->
+<!-- readme:packs:end -->
+
+The npm package ships the packs that were verified when it was packed: `0.4.0-alpha.1` holds express-to-fastify,
+express-to-hono, flask-to-fastapi, spring-to-nestjs and vue-to-react. The others above were verified after it and are
+read from this repository until the following package. Experimental packs (Compose, web to Expo, Next.js and more)
+stay in the repository; `rwa pack catalog` lists all of them.
 
 ## Proof, by showcase
 
@@ -77,73 +146,31 @@ Every card links to the committed report it is drawn from. Numbers are read from
 </tr>
 </table>
 
-Web to Expo has [its own proof page](docs/web-to-expo.md); the full [pack catalog](PACKS.md) lists every migration and its status.
+Web to Expo has [its own proof page](docs/web-to-expo.md). Every pack and its status: `rwa pack catalog`, or the [pack gallery](https://farisbasha.github.io/rewrite-anything/packs/) on the docs site.
 
-## The idea
+## What it is not
 
-Coding agents can rewrite an app in a new framework or language. The hard part is knowing the
-rewrite is right. rewrite-anything is the open **proof layer**: it does not write the port (any
-agent does), it measures whether the rewrite behaves like the original and tells the agent what
-to fix. A script decides PASS or FAIL, never the model.
+- Not an agent and not a transpiler. Your agent (or you) writes the port; `rwa` never calls a model outside
+  `rwa eval`.
+- Not a planner: `rwa next` picks the first unmet step from a phase table held as data. The plan is the agent's,
+  approved by a person.
+- Not a guarantee beyond the corpus: a proof covers the screens, states and requests it compares, on the devices it
+  ran on. Each report names its boundary, noise floor, comparators and waivers; the hand-over says what was not
+  covered.
 
-Every claim names its boundary, corpus, noise floor, comparator and waivers (see the
-[proof report format](src/core/schema/proof-report.v0.json)).
+## Modes today
 
-## What works today
+| Mode | What is compared | Status |
+|---|---|---|
+| App, iOS | React Native / Expo to SwiftUI on the simulator: pixel ink match, diff clusters, element frames | proven on one sample app (5 of 5 screens, [report](examples/streakly-swiftui/proof/proof-report.v0.json)) |
+| App, Android | Expo to Jetpack Compose on a real phone over adb | alpha, one device, one sample app ([docs/android.md](docs/android.md)) |
+| Web | headless Chrome captures, structural compare | experimental ([docs/web-to-expo.md](docs/web-to-expo.md)) |
+| API | one corpus replayed on old and new backends: responses, database rows, emails and webhooks, access | alpha ([docs/api-mode.md](docs/api-mode.md)) |
+| Upgrade check | the same service before and after a framework upgrade | alpha ([docs/upgrade.md](docs/upgrade.md)) |
+| RewriteBench | scores a port on a visible and a hidden suite | v1, no independent agent run yet ([docs/rewrite-bench.md](docs/rewrite-bench.md)) |
 
-- **App mode, iOS: React Native / Expo to SwiftUI.** Open the same route in the original and in
-  the SwiftUI app on one simulator and compare them: pixel "ink" match, solid diff clusters with
-  the offset that would fix them, element frames from the accessibility tree. Then draw a board.
-- **App mode, Android (alpha): React Native / Expo to Jetpack Compose, on a real device over adb.** Same loop and
-  thresholds as iOS; measured on one phone with the Streakly sample: 5 of 5 screens pass (ink 98.6 to 99.9%), with
-  no per-screen or per-device constants except one measured switch-thumb colour. Layout and text go through two
-  helpers that reproduce Yoga's pixel snapping and React Native's text engine
-  ([example](examples/streakly-compose), [docs/android.md](docs/android.md)). One device, light mode, first
-  viewport; emulators are untested.
-- **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
-  each measured on its own platform against the original running there.
-- **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a proof report on every
-  pull request, keeps one sticky comment with the worst findings and fix hints, uploads the board and fails the check
-  at the level you choose (`fail-on`). `rwa badge <report>` writes the badges above from the committed reports.
-  It runs on this repository's own reports in CI.
-- **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
-  Codex, Cursor and others: the method, layout rules learned from real proof runs, Swift helpers.
-- **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
-  size in headless Chrome (frozen clock, seeded random) and reads its element tree; `rwa web compare` judges a
-  port by what a user sees (texts, controls, order, frames, colours), not by pixels. Measured once: 5 states of
-  one sample app, Chrome against an Expo app on one Android phone, 10 of 10 seeded defects caught. Two later apps
-  did not pass (links read as buttons, then two failures on a third app run with the comparator unchanged), so it is
-  not part of the launch claims. iOS and Mobile Safari are not measured. See [docs/web-to-expo.md](docs/web-to-expo.md).
-- **A portability card, no build needed**: `npx rewrite-anything assess [dir]` detects the framework,
-  counts screens or routes, lists risky native modules with their SwiftUI equivalents, gives a rough effort
-  range per target and the packs that exist. `--json`, `--md` and `--svg card.svg` for sharing. Rough
-  estimates, never a promise; effort is only estimated for Expo/React Native and React web.
-- **A pack kit** so anyone can add a migration: `rwa new pack <from>-to-<to>`, `rwa pack check`, a style guide
-  and a generated catalog (`rwa pack catalog`; see [PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
-- **A report format, v0**: `rwa report validate <file>` checks a proof report against the
-  [JSON Schema](src/core/schema/proof-report.v0.json).
-- **A CLI**: `rewrite-anything`, short alias `rwa`.
-
-The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
-`rwa prove` says **PASS**.
-
-## Use it with your agent
-
-Your coding agent writes the port; rewrite-anything runs the checks through an MCP server or the CLI.
-
-```
-npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
-```
-
-That writes instructions, the `rwa-loop` skill (port a screen, run the proof, read the findings, fix, repeat until
-PASS) and the MCP config into your project, without overwriting your files. Tools: `detect`, `plan`, `init_auto`,
-`assess`, `inventory`, `prove_app`, `prove_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`. Claude Code can also install the
-plugin from this repo's marketplace.
-
-What is proven: `npm run smoke:mcp` (in CI) runs the real server and calls every tool on fixtures, and Claude Code
-was run live against it. Codex, Cursor and Copilot files are written to their documented formats but have **not**
-been run end to end. Per-agent snippets, the check table and how to run the checks: [docs/agents.md](docs/agents.md).
-`rwa mcp` and `rwa init` ship in the npm package since 0.3.0-alpha.1.
+Nothing planned is claimed to work. Details, limits and the roadmap are on the
+[docs site](https://farisbasha.github.io/rewrite-anything/roadmap/).
 
 ## Trust card
 
@@ -168,57 +195,6 @@ Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-c
 Image-space defects on one app and five screens: a defect type has at most 5 trials. Misses are listed, not hidden,
 and a comparator fix found this way (flat surface colour) is already in. Reproduce with `rwa selftest`; audit every
 waiver and calibrated offset with `rwa waivers audit`.
-
-## API mode (alpha)
-
-`rwa prove api` replays one corpus (Bruno, Postman, OpenAPI or your own requests, plus generated edge probes)
-against your OLD and NEW backends, each from a clean reset, and reports what differs in **responses, database
-state, outbound side effects and access** (who may call what), with a fix hint per finding in a report an agent
-can loop on. Response diffing alone is not new (Diffy, Keploy, GoReplay); the DB-state diff through a logical
-mapping, the side-effect sinks and the agent-loop report are the point. OLD is run twice to measure a noise floor.
-
-Laravel to Express: the `laravel-to-express` pack and a real port, 451 of 455 items passing with no counted finding, mail and webhooks captured, write methods in the access matrix; see [examples/api-laravel-express](examples/api-laravel-express).
-
-Also proven: three MIT RealWorld backends (Gin, Express, Flask) in Docker, two pairs, see
-[examples/api-realworld](examples/api-realworld) (it found Gin's soft-deleted rows behind identical `204`s, invalid
-users stored by Express and Flask, Flask leaking emails, Express 500s). One pair is **reproduced in this repository's
-CI** on a hosted runner: [Express to Fastify](examples/api-express-to-fastify), 436 of 436 items pass (workflow
-`API proof (hosted)`, design in [docs/api-proofs.md](docs/api-proofs.md)). Not proven: other stacks, MySQL against a
-real server, side-effect capture against a real app (unit-tested only). Details and limits:
-[docs/api-mode.md](docs/api-mode.md).
-
-## Upgrade check (alpha, API)
-
-`rwa upgrade` runs the same service before and after a framework upgrade through API mode (OLD = before, NEW = after) and
-puts both versions in the report. Proven on one toy service: Express 4.21.2 to 5.1.0, a bare `npm install express@5`
-passes 43 of 74 items (20 high, 27 medium findings: removed `req.param`, `req.body` undefined, `res.send(status, body)`,
-parser defaults), the migrated service passes 74 of 74, original against itself 0 of 74 differ
-([examples/upgrade-express](examples/upgrade-express), [docs/upgrade.md](docs/upgrade.md)). Not built: app-mode upgrades (Expo SDK, React Native).
-
-## RewriteBench (v1, API tasks)
-
-`rwa bench` scores a port of a reference service on a visible suite and a hidden suite generated from a seed at scoring
-time, in Docker on Linux, with no model in the scorer. Two task cards (RealWorld Gin to Express and to FastAPI), a
-run manifest, a leaderboard JSON and a static page. The table today has two scripted baselines (a server answering 404
-to everything scores 2.4; an echo stub 3.3) and one run by the benchmark's author (96.9, the hidden suite found a Gin
-quirk the visible corpus misses). **No independent agent has been run yet**, the one seed used so far is public, and
-FastAPI has no entries: see [docs/rewrite-bench.md](docs/rewrite-bench.md) for how leakage is limited and what is not.
-
-## Roadmap (honest)
-
-| Area | Status |
-|---|---|
-| App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
-| Proof report format v0 + validator | alpha, in this release |
-| Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor measured live on a hosted macOS runner (light mode, see [docs/trust.md](docs/trust.md)) |
-| Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, 5 of 5 screens match on the phone. A hosted-emulator workflow ([android-proof.yml](.github/workflows/android-proof.yml), see [docs/ci.md](docs/ci.md)) runs the Android proof in CI; its first sample, Streakly in Flutter ([docs/flutter.md](docs/flutter.md)), passes 0 of 5 screens on the emulator |
-| Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android, a third app run with the comparator unchanged did not pass (3 of 5 states); iOS planned |
-| API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker; Express to Fastify reproduced in hosted CI (see above) |
-| More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
-| MCP server, GitHub Action with PR report | in review (open pull requests), not released |
-
-Nothing marked "planned" or "in review" is claimed to work. A direction becomes "supported" only with a published
-proof board reproduced in CI.
 
 ## Example: Streakly
 
@@ -251,49 +227,12 @@ toggles, chart bars) as ink, like the gate did. With a much stricter definition 
 excludes every colour covering 0.2% of the screen (accents and solid text colours), Settings
 and Today drop to 95.7% and Habit detail to 97.2%; New and Edit stay at 99.6%.
 
-## How it works
-
-```
-rwa inventory ../my-expo-app --init   # routes, deep links, native modules -> SwiftUI, port order
-rwa capture --build                   # Release build of the original, capture every route
-# the agent ports one screen to SwiftUI
-rwa prove settings                   # build, open the same route, diff, PASS / CLOSE / FAIL
-rwa report                            # HTML board + proof.gif
-```
-
-`rwa prove` output tells the agent what to fix:
-
-```
-FAIL today #4  ink 97.19%  content 99.31%  raw 99.82%  largest cluster 121 px²
-  - ink match 97.19% < 98.5%
-  cluster 121 px² at [150,87 6x9] pt: native is off by dx=-2.33 dy=0.00 pt (aligning fixes 29%)
-PASS today #6  ink 98.93%  content 99.74%  raw 99.93%  largest cluster 57 px²
-```
-
-**What PASS means** (defaults; evidence in [docs/GATE-NOTES.md](docs/GATE-NOTES.md)):
-
-1. Ink match of at least 98.5%. Ink pixels are those that are not a flat surface colour (your
-   background and card tokens). Status bar and home indicator are masked.
-   Raw "% identical pixels" is not used: a white background makes a naive port score 99.3%.
-2. No solid diff cluster over 150 px² (a missing or moved element), while 1 px sub-point edge
-   slivers are tolerated.
-3. Every labelled React Native element exists in the SwiftUI accessibility tree with the same
-   label, within 2 pt on x, y and height.
-
-The skill teaches the rules that cost the most iterations, for example: RN text wraps without
-SwiftUI's orphan avoidance, RN `lineHeight` lifts the baseline, Yoga snaps to 1/3 pt, RN
-`opacity` is group opacity, a `Pressable` exposes one accessibility element with the joined
-texts. See [layout-rules.md](packs/expo-to-swiftui/mappings/layout-rules.md).
-
 ## Requirements
 
-- macOS with Xcode and an iOS simulator runtime (tested: Xcode 26.4, iOS 26.4, 8 GB M-series Mac)
-- [Maestro](https://maestro.mobile.dev) (element hierarchy, and the one-time deep-link prompt)
-- Node.js 20 or newer
-- ffmpeg (optional, for the GIF)
-- The original app must build for the simulator (Expo: `expo prebuild`, `pod install`).
-
-`rwa doctor` checks all of these.
+- Node.js 20 or newer. `rwa doctor` checks the rest for the mode you use.
+- App mode, iOS: macOS with Xcode, an iOS simulator runtime and [Maestro](https://maestro.mobile.dev); the original
+  must build for the simulator.
+- App mode, Android: `adb` and a device. API mode: whatever starts and resets your two backends (Docker is common).
 
 ## Install
 
@@ -302,17 +241,8 @@ npm install -g rewrite-anything     # or run with npx rewrite-anything <command>
 rwa doctor
 ```
 
-Add the skill to your agent:
-
-```sh
-# The pack is experimental, so it is not in the npm package: take it from this repository.
-git clone --depth 1 https://github.com/farisbasha/rewrite-anything /tmp/rewrite-anything
-# Claude Code (project skill)
-mkdir -p .claude/skills && cp -R /tmp/rewrite-anything/packs/expo-to-swiftui .claude/skills/
-# Codex / Cursor / others: point the agent at packs/expo-to-swiftui/SKILL.md (or AGENTS.md include)
-```
-
-Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI with rewrite-anything."*
+Claude Code can also install the plugin (the rwa-loop skill, one skill per pack and the MCP server):
+`/plugin marketplace add farisbasha/rewrite-anything`.
 
 ## Configuration
 
@@ -338,31 +268,15 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 - `masks` per screen hide content that differs by nature (a clock). Each mask shows on the board.
 - `${ENV}` placeholders are expanded, so configs can be shared.
 
-## What it is not
-
-- Not a transpiler. An agent (or you) writes real SwiftUI; the tool verifies it.
-- iOS only for now (see the roadmap).
-- It compares still frames of the first viewport. Animations, gestures, scrolling content and
-  behaviour still need your tests.
-- Matching is measured on the simulator, light mode by default. Thresholds come from light,
-  system-font screens; image-heavy or dark screens may need their own `flats`.
-
 ## Docs
 
-- [Docs site](https://farisbasha.github.io/rewrite-anything/): getting started, concepts, app and API mode, pack gallery, CLI and schema reference, the real proof boards
-- [Skill and method](packs/expo-to-swiftui/SKILL.md)
-- [Layout rules](packs/expo-to-swiftui/mappings/layout-rules.md),
-  [navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md),
-  [check loop](packs/expo-to-swiftui/checklists/prove-loop.md),
-  [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
-- [Use it with your agent](docs/agents.md): MCP tools, `rwa init`, per-agent setup, the checks
-- [Web to Expo: what is proven and how to run it](docs/web-to-expo.md)
-- [Next.js to Expo: what is proven and how to run it](docs/nextjs-to-expo.md)
-- [Next.js and React web discovery: `rwa routes`, `rwa assess`, how to add a framework](docs/assess-frameworks.md)
-- [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
+- [Docs site](https://farisbasha.github.io/rewrite-anything/): getting started, the harness, app and API mode, packs, CLI and schema reference, the real proof boards
+- [The migration harness](docs/harness.md): phases, gates, rule layers, tiers; [the loop](docs/loop.md): every command
+- [Use it with your agent](docs/agents.md): `rwa init`, MCP tools, per-agent setup, the checks
+- [How the judge is tested](docs/trust.md), [threat model](docs/threat-model.md), [proof ledger](docs/proof-ledger.md)
+- [Write a pack](docs/packs/WRITING-A-PACK.md), [contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)
-- [How the judge is tested](docs/trust.md): catch rate, noise floor, waiver audit, limits
-- [RewriteBench](docs/rewrite-bench.md) and [upgrade check](docs/upgrade.md)
+- For agents: [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt)
 
 ## Legal
 

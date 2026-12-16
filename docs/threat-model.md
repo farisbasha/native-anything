@@ -1,6 +1,19 @@
 # Threat model
 
-What we defend, from whom, and what we leave to you. Four surfaces. See [SECURITY.md](../SECURITY.md) to report a problem.
+What we defend, from whom, and what we leave to you. Five surfaces. See [SECURITY.md](../SECURITY.md) to report a problem.
+
+## 0. The agent doing a migration
+
+The coding agent is not trusted: it can be wrong, and it can try to make a check pass instead of making the port
+right. Each guard sits in one of three tiers ([docs/harness.md](harness.md#how-strong-each-guardrail-is)).
+
+| Tier | Guard | Holds against |
+| --- | --- | --- |
+| Instructed | The kernel rules (`harness/kernel.md`) and the phase cards: never edit the original, never loosen the judge, prove every unit. Optional Claude Code deny rules (`rwa init --guard`) for the original, `judge.lock` and the journal | An agent that follows instructions. Ignoring them is possible; the tiers below catch the effect |
+| Tamper-evident (your machine) | `rwa prove` refuses a changed original (`original-changed`) or a judge config that differs from `judge.lock` (`judge-config-changed`); only a PASS run record marks a unit passed; the journal is hash-chained and `state.json` is rebuilt from it; `rwa signoff` re-runs every unit fresh and, in API mode, replays held-out probes from a seed drawn at sign-off; relocks, waivers and approvals by `auto` are printed in the hand-over | The ordinary cases: an edited threshold, a skipped proof, a hand-edited state file, a corpus answered from memory. Not a determined agent: it has the same file access as `rwa` and can rewrite the journal from the start. The committed journal head and the fresh re-run make that visible, not impossible |
+| Attested (CI) | The proof runs in CI ([templates/migration/prove.yml](../templates/migration/prove.yml) for your repository; this project's proof workflows for its packs): the port is built from the pull request, the judge, its config, `judge.lock`, the plan and the original come from the base commit; this project's ledger entries carry a GitHub attestation | Changes to the judge or to `rwa` in the pull request: they have no effect on the verdict |
+
+Not defended in any tier: a port that detects it is under test (see below).
 
 ## 1. The CLI on a user's machine
 
@@ -20,7 +33,7 @@ A pack is data, but the data tells an agent what to do with your credentials and
 - Reviewers read `SKILL.md`, `AGENTS.md` and every `commands` entry before a pack merges (see CONTRIBUTING).
 - Packs hold knowledge, not code: scripts live only in `snippets/` and `examples/`.
 - External packs are not reviewed by the project. Read before you install.
-- Planned (not built): the instruction lint that checks every command in a skill against `pack.yaml` `commands`.
+- `rwa rules lint` (in CI) refuses rule files that name an `rwa` command that does not exist (`undeclared-command`). Planned: checking every shell command in a skill against `pack.yaml` `commands`.
 
 ## 3. CI and proofs
 
@@ -29,7 +42,7 @@ A pack is data, but the data tells an agent what to do with your credentials and
 - Workflow runs from outside contributors need a maintainer's approval.
 - Actions are pinned by commit hash; Dependabot keeps them current.
 - Maintainers do not check out and run a contributor's branch on their own machines.
-- Planned (not built): the separated build, judge and publish proof pipeline described in the community review.
+- Proof workflows run the judge and upload the report as data; a separate publish workflow (`prove-publish.yml`) is the only writer of the proof ledger, checks the judge commit is on the default branch, and attests each report ([proof ledger](proof-ledger.md)).
 
 ## 4. The npm package
 

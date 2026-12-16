@@ -12,7 +12,7 @@ export default defineConfig({
     starlight({
       title: 'rewrite-anything',
       description:
-        'Rewrite any app or backend in a new framework, then prove it still looks and works the same, or see exactly what is different. Open source, runs in CI.',
+        'Rewrite any app. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a deterministic judge. Open source, runs in CI.',
       logo: { light: './src/assets/mark.svg', dark: './src/assets/mark-dark.svg', alt: 'rewrite-anything mark', replacesTitle: false },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/farisbasha/rewrite-anything' }],
@@ -30,6 +30,16 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Start here', items: [{ slug: 'getting-started' }, { slug: 'roadmap' }] },
+        {
+          label: 'Harness',
+          items: [
+            { slug: 'harness/how-it-works' },
+            { slug: 'harness' },
+            { slug: 'harness/loop' },
+            { slug: 'harness/status' },
+            { slug: 'harness/validate' },
+          ],
+        },
         {
           label: 'Concepts',
           items: [

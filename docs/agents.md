@@ -1,21 +1,38 @@
 # Use rewrite-anything with your agent
 
-rewrite-anything is the proof layer; your coding agent writes the port. Every agent talks to it the same way:
-the **MCP server** (`rwa mcp`, stdio) or the plain CLI. `rwa init` writes the instructions, skills and MCP config
-for your agent into your project and never overwrites your own files.
+Your coding agent does the migration; rewrite-anything tells it what to do next and judges the result. Every agent
+talks to it the same way: the plain CLI (any agent with a shell can run `rwa next`) or the **MCP server** (`rwa mcp`,
+stdio), which mirrors the same commands.
+
+<!-- rwa:how-it-works:start -->
+<!-- rwa:how-it-works:end -->
+
+## Set it up
 
 ```
 npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
-npx rewrite-anything init --agent all --pack expo-to-swiftui   # also copy a pack's method into the project
+npx rewrite-anything init --agent claude --guard --original ../old-app   # Claude Code: also deny edits to the original
 ```
 
-`rwa init` writes a marked section into files you own (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`),
-merges one server entry into MCP JSON files, and owns the files it creates. Run it again to refresh; `--dry-run`
-shows what would happen; `--force` replaces a file or server entry of yours that differs. `--pack` and `pack_show` read pack files from a checkout of this repo; all current packs are experimental, so the npm package does not contain them yet (`pack_list` still lists them). `--cli <path>` points
-the MCP entry at a local build (`node <path> mcp`) instead of `npx`.
+`rwa init` writes the kernel ([`harness/kernel.md`](../harness/kernel.md)) as a marked section into files you own
+(`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, a Cursor rule), the `rwa-loop` skill, and one server
+entry in your MCP JSON files. It never overwrites your own text. Run it again to refresh; `--dry-run` shows what
+would happen; `--force` replaces a file or server entry of yours that differs. `--cli <path>` points the MCP entry at
+a local build (`node <path> mcp`) instead of `npx`.
 
-> `rwa mcp` and `rwa init` are in the repository and ship with the next npm release (after `0.2.0-alpha.2`). Until
-> then use a checkout: `npm ci && npm run build`, then `node dist/src/cli.js init --agent <name> --cli $PWD/dist/src/cli.js`.
+Then start the migration and hand over to the agent:
+
+```
+rwa start
+```
+
+and tell it: *"Port this to <target> with rewrite-anything. Follow `rwa next`."* The agent runs `rwa next`, does the
+step, and runs it again. When a step needs a decision from you (approving the plan, a waiver, a relock), `rwa next`
+says so and the agent has to ask you.
+
+`--pack <id>` (and the `pack_show` tool) copy a pack's method into the project. Verified packs are in the npm
+package; experimental packs are read from a checkout of this repository. With no pack for your pair, `rwa next`
+gives the stack playbooks as the rules, and each `rwa rules add` grows a draft pack.
 
 ## Setup per agent
 
@@ -38,8 +55,8 @@ live column is for, and only Claude Code has one so far.
 /plugin install rewrite-anything --marketplace farisbasha/rewrite-anything
 ```
 
-The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill per pack
-(`rewrite-anything-expo-to-swiftui`, `-expo-to-compose`, `-react-web-to-expo`) and `.mcp.json`. It is generated from the packs:
+The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill per pack in this repository
+(`rewrite-anything-<pack>`) and `.mcp.json`. It is generated from the kernel and the packs:
 `rwa agents sync` writes it, `rwa agents sync --check` (CI) fails when it is stale.
 
 ## The tools
@@ -75,13 +92,14 @@ Resources: `rwa://report/latest` (compact findings of the newest run), `rwa://pa
 Long runs go through the CLI as a child process, so the server and the command line cannot disagree; cancelling
 (`notifications/cancelled`) stops the child. Tools take `cwd` (project folder) and `config`.
 
-## The loop the agent follows
+## One source for the agent's instructions
 
-`rwa init` writes one text into AGENTS.md, CLAUDE.md, the Cursor rule, the Copilot instructions and the `rwa-loop`
-skill: the kernel, [`harness/kernel.md`](../harness/kernel.md), ten rules that start with "run `rwa next`". Everything
-else (the phase and mode cards, the stack playbooks, the pack, local rules) reaches the agent through `rwa next` or
-the `next_step` tool, one step at a time (docs/loop.md). `rwa agents sync` regenerates `templates/agents/` and the
-plugin's `rwa-loop` skill from the kernel, so there is one source.
+The kernel, [`harness/kernel.md`](../harness/kernel.md), is the only text `rwa init` writes into AGENTS.md,
+CLAUDE.md, the Cursor rule, the Copilot instructions and the `rwa-loop` skill. Everything else (the phase and mode
+cards, the stack playbooks, the pack, local rules) reaches the agent through `rwa next` or the `next_step` tool, one
+step at a time ([loop.md](loop.md)). `rwa agents sync` regenerates `templates/agents/`, the plugin and llms-full.txt
+from the kernel, and the loop description above from [how-it-works.md](how-it-works.md); `rwa agents sync --check`
+fails in CI when a copy is stale.
 
 **Guard (Claude Code).** `rwa init --agent claude --guard [--original <dir>]` adds deny rules to
 `.claude/settings.json` for edits to the original's folders (from `--original`, plan.json or discovery.json),

@@ -50,6 +50,11 @@ const PAGES = {
   'docs/packs/WRITING-A-PACK.md': { route: 'packs/writing-a-pack', order: 2 },
   'docs/packs/STYLE.md': { route: 'packs/style-guide', order: 3 },
   'docs/agents.md': { route: 'agents', order: 1 },
+  'docs/how-it-works.md': { route: 'harness/how-it-works', order: 1 },
+  'docs/harness.md': { route: 'harness', order: 2 },
+  'docs/loop.md': { route: 'harness/loop', order: 3 },
+  'docs/status.md': { route: 'harness/status', order: 4 },
+  'docs/validate.md': { route: 'harness/validate', order: 5 },
   'CONTRIBUTING.md': { route: 'guides/contributing', order: 2 },
 };
 const routeOf = (repoPath) => PAGES[repoPath]?.route;
@@ -153,6 +158,37 @@ const facts = {
   base: BASE,
 };
 write(path.join(gen, 'facts.json'), JSON.stringify(facts, null, 2));
+
+/* ---------------- the loop description, from its one source (docs/how-it-works.md) ---------------- */
+// The landing page's "How it works" is built from the same text `rwa agents sync` copies into the README, docs/agents.md
+// and llms.txt, so the loop is never typed twice.
+const howMd = fs.readFileSync(path.join(root, 'docs/how-it-works.md'), 'utf8');
+const howSrc = /<!-- rwa:how-it-works:source:start -->([\s\S]*?)<!-- rwa:how-it-works:source:end -->/.exec(howMd)?.[1].trim();
+if (!howSrc) throw new Error('docs/how-it-works.md: the rwa:how-it-works:source markers are missing');
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (t) =>
+  esc(rewriteLinks(t, 'docs/how-it-works.md'))
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\s*\n\s*/g, ' ');
+const howBlocks = howSrc.split(/\n\s*\n/);
+const fence = /```[a-z]*\n([\s\S]*?)\n```/.exec(howSrc)?.[1] ?? '';
+const how = {
+  lede: inline(howBlocks[0]),
+  commands: fence.split('\n').map((l) => {
+    const [cmd, note = ''] = l.split(/\s+#\s+/);
+    return { cmd: cmd.trim(), note: note.trim() };
+  }),
+  parts: howBlocks
+    .filter((b) => /^\*\*[^*]+\.\*\*/.test(b))
+    .map((b) => {
+      const m = /^\*\*([^*]+)\.\*\*\s*([\s\S]*)$/.exec(b);
+      return { title: m[1], html: inline(m[2]) };
+    }),
+};
+if (how.commands.length < 4 || how.parts.length < 3) throw new Error('docs/how-it-works.md: expected the command block and three parts');
+write(path.join(gen, 'how.json'), JSON.stringify(how, null, 2));
 
 /* ---------------- CLI reference ---------------- */
 const run = (args) => {

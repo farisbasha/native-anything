@@ -1,0 +1,68 @@
+rewrite-anything: step 18 of this migration        phase: fix   unit: profile (attempt 3 of 20)
+
+LAST
+  2026-12-16 13:35 unit-claimed profile (by walker)
+  2026-12-16 13:35 run-recorded profile fail (by walker)
+  2026-12-16 13:35 run-recorded profile fail (by walker)
+
+DO NOW
+  Fix the first finding in the port, then run: rwa prove profile
+    response:profile/get:field-added: GET /api/profiles/u_{{uid}}: new adds field(s) `profile.email` that old does not return (possible data exposure)
+
+READ
+  .rewrite-anything/proofs/0003.json
+  No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.
+
+RULES FOR THIS STEP (kernel K1-K10 always apply)
+  fix.01  Fix one cause per run. Several findings with one cause count as one.
+      Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
+      Don't: change five files for five findings and prove once.
+      Why: when the next run fails you know which change did it.
+  fix.03  Change files in the unit's `port_paths` or the plan's `shared_paths`. If the comparison itself is wrong, go through K4.
+      Do: change the port's handler to answer 404 like the original.
+      Don't: add the finding's path to an ignore list or the corpus.
+      Why: K4; the judge config is locked (G14).
+  fix.05  A change to a shared path or the judge config makes passed units `stale`. Prove them again before new units.
+      Do: `rwa prove --all` after a change under `shared_paths`.
+      Don't: count a `stale` unit as passed.
+      Why: shared code fixed for one unit can break another.
+  fix.06  After 20 attempts on one unit, or earlier when no finding moves, run `rwa block <unit> --reason "..."` with the finding ids left. K9 applies.
+      Do: `rwa block articles-read --reason "F-0031: Fastify has no equivalent for limit=0"`.
+      Don't: keep trying the same change.
+      Why: the person decides about a blocked unit.
+  fix.02  Read the code in the original that produces the failing behaviour, and quote that line in the `note` of the mapping row you change.
+  fix.04  When a fix needed knowledge no rule in your bundle gave, write it as a local rule with the run that showed it. It becomes the draft of a pack rule.
+  api.fix.02  Before changing the port, read OLD's handler for the failing request in `exchanges/old.jsonl` and the code, and quote the line that explains the behaviour in the `note` of the mapping row.
+      Do: `"note": "OLD treats limit=0 as no limit: routes/articles.js 'const limit = Number(q.limit) || 20'"`.
+      Don't: change the port from the finding text alone.
+      Why: the quote shows the fix follows the original, not a guess.
+  api.fix.04  Rebuild and restart the port before the next run.
+      Do: let `rwa prove` start NEW from its `start` and `reset` commands.
+      Don't: prove against a NEW process that still runs the old code.
+      Why: a stale process makes a fix look like it did nothing.
+  api.fix.01  When a status differs, the status finding carries both bodies. Fix the status first; body findings on the same request often go with it.
+  api.fix.03  A malformed request gets the error of the first check that fails. Keep validation, auth and lookup in the original's order.
+  api.fix.05  Where the original accepts any content type, answers 500 with the error message or returns its own 404 page, reproduce it. List a stricter version under `intended_differences`; K6 applies.
+  express/keep.01  Express leaves `req.body` undefined when the content type is not JSON. Reproduce what the handler then does.
+      Do: register only the parsers the original registers (`express.json()` and nothing for `text/plain`).
+      Don't: let the target parse `text/plain` into a string the handler never saw.
+      Why: the first express-to-fastify run had 6 findings from this alone.
+  express/keep.02  Read the error handler. If it puts `err.message` in the body, so must the port, for every 500.
+      Do: port the handler line by line.
+      Don't: return a generic 500 body.
+  express/keep.03  Express answers an unknown GET with the app's 404 handler and other methods with its HTML page; `cors()` answers any
+      `OPTIONS` with 204. Check both in the original's responses before porting.
+  express/keep.04  Express matches `/users/` and `/Users` to `/users` unless `strict routing` or `case sensitive routing` is set.
+  express/keep.05  Express parses `?a[b]=1` with `qs` into `{a: {b: "1"}}` (`query parser: extended`). Repeated keys become arrays.
+
+PRODUCE
+  port change  new/src/profiles.ts or the shared paths
+
+HOW IT IS CHECKED
+  rwa prove profile  ->  PASS, with the locked judge config, on a fresh reset and capture of both sides
+
+IF YOU CANNOT
+  rwa waiver propose --unit profile --finding <id> --reason "..."   (a person decides)
+  rwa block profile --reason "..."   (after honest attempts)
+
+PROGRESS  units 1 passed, 1 failing, 0 stale, 0 todo, 0 blocked   waivers 0 approved, 0 pending

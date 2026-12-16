@@ -36,32 +36,28 @@ Add `--json`, `--md` or `--svg card.svg` to share it. Estimates are rough and ne
 
 Open the [Streakly board](/rewrite-anything/boards/): five screens of a React Native app, each rewritten in SwiftUI, with the original, the port and the diff side by side, and the number of runs it took to turn each one green. Then read the [trust page](/rewrite-anything/trust/) to see how the judge itself is tested.
 
-## 3. Set up the loop on your own machine
+## 3. Start a migration with your agent
 
 ```sh
 npm install -g rewrite-anything     # or keep using npx
-rwa doctor                          # Xcode, simulator, Maestro, ffmpeg (Android: --platform android)
-rwa inventory ../my-expo-app --init # routes, deep links, native modules, port order, starter config
+rwa doctor                          # what your mode needs (Xcode and Maestro for iOS, adb for Android, ...)
+rwa init --agent claude             # or codex | cursor | copilot | all: the kernel rules, the rwa-loop skill, MCP config
+rwa start                           # open the migration in .rewrite-anything/
 ```
 
-Give your agent the pack for your migration (the packs are experimental, so they are not in the npm package: take them from the [repository](https://github.com/farisbasha/rewrite-anything/tree/main/packs)):
+Then ask your agent: *"Port this app to SwiftUI with rewrite-anything. Follow `rwa next`."* From there the agent runs
+`rwa next`, does the one step it names (discover, plan, scaffold, then port and prove one unit at a time), and runs
+it again. A unit is done only when `rwa prove <unit>` prints PASS; decisions such as approving the plan or a waiver
+come back to you. How the loop works: [the harness](/rewrite-anything/harness/how-it-works/); every command:
+[the loop](/rewrite-anything/harness/loop/).
 
-```sh
-git clone --depth 1 https://github.com/farisbasha/rewrite-anything /tmp/rewrite-anything
-mkdir -p .claude/skills && cp -R /tmp/rewrite-anything/packs/expo-to-swiftui .claude/skills/
-```
-
-Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI with rewrite-anything."* A screen is done when the script says so:
-
-```sh
-rwa capture --build        # capture the original app's screens
-rwa prove settings        # build the port, open the same route, diff, print PASS / CLOSE / FAIL
-rwa report                 # HTML board and a red-to-green GIF
-```
+Packs the proof ledger marks verified are in the npm package; experimental ones are read from the
+[repository](https://github.com/farisbasha/rewrite-anything/tree/main/packs). With no pack for your pair, `rwa next`
+gives the stack playbooks as the rules.
 
 ## Where next
 
 - What a result means: [concepts](/rewrite-anything/concepts/).
 - Your platform: [iOS](/rewrite-anything/app-mode/ios/), [Android](/rewrite-anything/app-mode/android/), [web to Expo](/rewrite-anything/app-mode/web/) or [API mode](/rewrite-anything/api-mode/).
 - Your own migration: [write a pack](/rewrite-anything/packs/writing-a-pack/).
-- Using an agent: [agents](/rewrite-anything/agents/).
+- Using an agent: [agents](/rewrite-anything/agents/); the harness: [how it works](/rewrite-anything/harness/how-it-works/).

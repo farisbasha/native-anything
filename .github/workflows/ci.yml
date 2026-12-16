@@ -49,6 +49,8 @@ jobs:
           for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
             node dist/src/cli.js pack check "$d" --strict
           done
+      - name: The README lists no pack the ledger does not back (a pack verified since is a notice only)
+        run: if [ -d proofs ]; then node scripts/readme-facts.mjs --packs; fi
       - name: Ledger entries are intact and the proofs every pack links validate
         run: node scripts/check-proofs.mjs
         env:

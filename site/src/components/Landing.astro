@@ -1,5 +1,6 @@
 ---
 import facts from '../generated/facts.json';
+import how from '../generated/how.json';
 import packs from '../generated/packs.json';
 
 const b = facts.base;
@@ -35,9 +36,9 @@ const showcase = [
       <p class="eyebrow">Pre-release · {facts.version}</p>
       <p class="h" role="presentation">Rewrite any app.<br />Prove nothing changed.</p>
       <p class="lede">
-        Move an app or backend to a new framework. rewrite-anything runs the old and the new side by side, checks
-        screens, data and emails, and shows exactly what is different. A script decides pass or fail. Open source, runs
-        in CI.
+        A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a
+        deterministic judge that decides when a step is done. Your agent writes the port; a script decides pass or fail.
+        Open source, runs in CI.
       </p>
       <div class="cta">
         <a class="btn primary" href={`${b}/getting-started/`}>Get started</a>
@@ -71,15 +72,17 @@ const showcase = [
 
   <section>
     <h2 class="sec">How it works</h2>
+    <p class="fine" set:html={how.lede} />
+    <pre class="out"><code>{how.commands.map((c) => (<><span class="p">$</span> {c.cmd.padEnd(18)}<span class="cm"># {c.note}</span>{'\n'}</>))}</code></pre>
     <div class="steps">
-      <div class="step"><span class="n">1</span><h3>An agent rewrites</h3><p>Claude Code, Codex, Cursor or you. A pack gives it the method for one migration. We never write the port.</p></div>
-      <div class="step"><span class="n">2</span><h3>A script compares</h3><p>Old and new run side by side. Pixels, element frames, HTTP responses, database rows, side effects. Deterministic, no model.</p></div>
-      <div class="step"><span class="n">3</span><h3>The report says what to fix</h3><p>Each finding has a measured value, a tolerance and a fix hint. The agent loops until the script prints PASS.</p></div>
+      {how.parts.map((p, i) => (
+        <div class="step"><span class="n">{i + 1}</span><h3>{p.title}</h3><p set:html={p.html} /></div>
+      ))}
     </div>
-    <pre class="out"><code><span class="bad">FAIL</span> today #4  ink 97.19%  content 99.31%  raw 99.82%  largest cluster 121 px²
-  - ink match 97.19% &lt; 98.5%
-  cluster 121 px² at [150,87 6x9] pt: native is off by dx=-2.33 dy=0.00 pt (aligning fixes 29%)
-<span class="ok">PASS</span> today #6  ink 98.93%  content 99.74%  raw 99.93%  largest cluster 57 px²</code></pre>
+    <div class="cta">
+      <a class="btn" href={`${b}/harness/how-it-works/`}>The harness</a>
+      <a class="btn ghost" href={`${b}/harness/loop/`}>Every command</a>
+    </div>
   </section>
 
   <section>
@@ -235,6 +238,9 @@ const showcase = [
   }
   .p {
     user-select: none;
+  }
+  .cm {
+    opacity: 0.6;
   }
   .ok {
     font-weight: 700;
