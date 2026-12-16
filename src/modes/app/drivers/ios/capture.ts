@@ -10,7 +10,7 @@ import { sleep } from '../../../../core/util/exec.js';
 import { step, warn } from '../../../../core/util/log.js';
 import { dominantShare, lumaStdDev } from '../../../../core/util/png.js';
 import { approvalFlow, runFlow } from './maestro.js';
-import { type Device, launch, openUrl, schemeApproved, screenshot, terminate } from './simctl.js';
+import { type Device, isRunning, launch, openUrl, schemeApproved, screenshot, terminate } from './simctl.js';
 
 export interface StableShot {
   file: string;
@@ -80,25 +80,40 @@ export async function captureScreen(
   fs.mkdirSync(path.dirname(out), { recursive: true });
   await terminate(d.udid, cfg.original.bundleId);
   await terminate(d.udid, cfg.native.bundleId);
-  if (side === 'original') {
-    await ensureSchemeApproved(d, cfg.original.scheme, cfg.original.bundleId);
-    const route = screen.route.replace(/^\/+/, '');
-    if (route === '') {
-      await launch(d.udid, cfg.original.bundleId);
+  const navigate = async () => {
+    if (side === 'original') {
+      await ensureSchemeApproved(d, cfg.original.scheme, cfg.original.bundleId);
+      const route = screen.route.replace(/^\/+/, '');
+      if (route === '') {
+        await launch(d.udid, cfg.original.bundleId);
+      } else {
+        await openUrl(d.udid, routeUrl(cfg.original.scheme, route));
+      }
     } else {
-      await openUrl(d.udid, routeUrl(cfg.original.scheme, route));
+      const route = screen.nativeRoute ?? screen.route;
+      if (cfg.native.routeMode === 'deeplink') {
+        if (!cfg.native.scheme) throw new Error('native.routeMode "deeplink" needs native.scheme');
+        await ensureSchemeApproved(d, cfg.native.scheme, cfg.native.bundleId);
+        await openUrl(d.udid, routeUrl(cfg.native.scheme, route));
+      } else {
+        await launch(d.udid, cfg.native.bundleId, ['-NativeAnyRoute', route]);
+      }
     }
-  } else {
-    const route = screen.nativeRoute ?? screen.route;
-    if (cfg.native.routeMode === 'deeplink') {
-      if (!cfg.native.scheme) throw new Error('native.routeMode "deeplink" needs native.scheme');
-      await ensureSchemeApproved(d, cfg.native.scheme, cfg.native.bundleId);
-      await openUrl(d.udid, routeUrl(cfg.native.scheme, route));
-    } else {
-      await launch(d.udid, cfg.native.bundleId, ['-NativeAnyRoute', route]);
-    }
+  };
+  await navigate();
+  const bundleId = side === 'original' ? cfg.original.bundleId : cfg.native.bundleId;
+  let shot = await stableShot(d.udid, out, cfg.settleTimeout);
+  // A crashed or exited app leaves a perfectly stable home screen behind. Relaunch and navigate once.
+  if (!(await isRunning(d.udid, bundleId))) {
+    warn(`${side} ${screen.name}: ${bundleId} is not running (home screen?); relaunching once`);
+    await terminate(d.udid, bundleId);
+    await navigate();
+    shot = await stableShot(d.udid, out, cfg.settleTimeout);
+    if (!(await isRunning(d.udid, bundleId)))
+      throw new Error(
+        `${side} ${screen.name}: ${bundleId} is not running after a relaunch; the capture would show the home screen, not the app`,
+      );
   }
-  const shot = await stableShot(d.udid, out, cfg.settleTimeout);
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
   return shot;

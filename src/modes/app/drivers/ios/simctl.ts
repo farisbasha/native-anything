@@ -128,6 +128,29 @@ export async function openUrl(udid: string, url: string): Promise<void> {
   }
 }
 
+/** True when `launchctl list` (as printed by `simctl spawn <udid> launchctl list`) shows a live process for the app. */
+export function parseAppRunning(launchctlList: string, bundleId: string): boolean {
+  for (const line of launchctlList.split('\n')) {
+    const cols = line.trim().split(/\s+/);
+    const label = cols[2] ?? '';
+    if (
+      label.startsWith('UIKitApplication:') &&
+      label.slice('UIKitApplication:'.length).split('[')[0] === bundleId
+    ) {
+      return /^\d+$/.test(cols[0] ?? '');
+    }
+  }
+  return false;
+}
+
+/** Is the app's process alive? An app that exited or crashed leaves the SpringBoard home screen behind. */
+export async function isRunning(udid: string, bundleId: string): Promise<boolean> {
+  const r = await simctl(['spawn', udid, 'launchctl', 'list']);
+  // Unknown output (no SpringBoard entry): do not guess, treat the app as running rather than fail a good capture.
+  if (r.code !== 0 || !/SpringBoard/.test(r.stdout)) return true;
+  return parseAppRunning(r.stdout, bundleId);
+}
+
 export async function screenshot(udid: string, file: string): Promise<void> {
   await must(['io', udid, 'screenshot', '--type=png', file]);
 }
