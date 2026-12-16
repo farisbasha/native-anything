@@ -137,7 +137,7 @@ fun SearchScreen(store: Store) {
         RNView(flex = 1f, scroll = true) {
             RNView(gap = 10.dp, pad = rnPad(h = 16.dp)) {
                 store.notes.forEach { n ->
-                    RNView(Modifier.tap(n.title.ifEmpty { "Untitled Note" } + ", " + n.body.ifEmpty { "Empty note..." }), pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder, snap = true) {
+                    RNView(Modifier.tap(n.title.ifEmpty { "Untitled Note" } + ", " + n.body.ifEmpty { "Empty note..." }), pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
                         RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
                             Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
                             SyncDot(n.isSynced, store.isOnline, 7.dp)
@@ -499,7 +499,7 @@ fun EditorScreen(store: Store, id: String?) {
             Hair(p.surfaceBorder)
             RNView(row = true, align = RNAlign.Center, gap = 4.dp, pad = rnPad(h = 12.dp), flex = 1f) {
                 listOf("bold", "italic", "H1", "H2", "check-square", "list", "”", "code", "minus").forEach { t ->
-                    val l = when (t) { "bold" -> "Bold"; "italic" -> "Italic"; "H1" -> "Heading 1"; "H2" -> "Heading 2"; "check-square" -> "Checklist"; "list" -> "Bullet list"; "”" -> "Quote"; "code" -> "Code block"; else -> null }
+                    val l = when (t) { "bold" -> "Bold"; "italic" -> "Italic"; "H1" -> "Heading 1"; "H2" -> "Heading 2"; "check-square" -> "Checklist"; "list" -> "Bullet list"; "”" -> "Quote"; "code" -> "Code block"; "minus" -> "Divider"; else -> null }
                     RNView(if (l != null) Modifier.tap(l) else Modifier, width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) {
                         when (t) {
                             "H1", "H2" -> Txt(t, 14f, p.textPrimary, weight = 800)
