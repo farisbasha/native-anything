@@ -14,10 +14,9 @@
   </picture>
 </p>
 
-> **Pre-release, not announced yet.** `rewrite-anything` is the new name of `native-anything`
-> (renamed 15 Dec 2026). What exists today is *app mode* for one direction, React Native / Expo to
-> SwiftUI on iOS. Everything else is alpha or experimental, marked in the roadmap below. Interfaces and the report
-> format may still change (`0.3.0-alpha.2`).
+> **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and ParityBench are
+> alpha. A pack is experimental unless the proof ledger marks it verified (see the roadmap below). Interfaces and the
+> report format may still change (`0.3.0-alpha.2`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
@@ -101,7 +100,7 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   and a generated catalog (`rwa pack catalog`; see [PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
 - **A report format, v0**: `rwa report validate <file>` checks a parity report against the
   [JSON Schema](src/core/schema/parity-report.v0.json).
-- **A CLI**: `rewrite-anything`, short alias `rwa` (old `nativeany.config.json` files still load).
+- **A CLI**: `rewrite-anything`, short alias `rwa`.
 
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
 `rwa parity` says **PASS**.
