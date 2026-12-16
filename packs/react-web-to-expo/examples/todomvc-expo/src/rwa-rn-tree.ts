@@ -43,7 +43,8 @@ export interface DumpSpan {
   link?: boolean;
 }
 
-export type DumpKind = 'text' | 'control' | 'image' | 'textbox';
+/** `label` = a view that only carries an accessibility label (no role, no press handler): a name without a visible text. */
+export type DumpKind = 'text' | 'control' | 'image' | 'textbox' | 'label';
 
 export interface DumpNode {
   kind: DumpKind;
@@ -442,6 +443,12 @@ export async function walkHostTree(
         pending.push({
           fiber: f,
           node: { ...base, kind: 'image', role: 'image', name: collapse(label ?? ''), text: '', interactive: false },
+        });
+      } else if (label && collapse(label)) {
+        // A plain view that only names something (the original's screen-reader-only label): the name is read, nothing is drawn.
+        pending.push({
+          fiber: f,
+          node: { ...base, kind: 'label', role: 'container', name: collapse(label), text: '', interactive: false },
         });
       }
       for (let k = f.child ?? null; k; k = k.sibling ?? null) visit(k, depth + 1, hidden);

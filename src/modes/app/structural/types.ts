@@ -66,6 +66,12 @@ export interface TreeItem {
   disabled?: boolean;
   /** Inside an aria-hidden subtree: drawn, but not part of the accessibility tree. */
   hidden?: boolean;
+  /**
+   * Text or a control that the page draws so that no user can see it (screen-reader-only: clip, 1 px box, font-size 0,
+   * moved off screen) but assistive technology reads. It is not visible text: the comparator leaves it out of the text
+   * and control lists and checks it only against the accessibility labels of the other side.
+   */
+  visuallyHidden?: boolean;
   style?: ItemStyle;
   /**
    * The styled runs of this text, in order (inline elements on the web, nested `<Text>` in React Native).
@@ -118,6 +124,14 @@ export interface ElementTree {
     interactivity?: boolean;
     /** false = the source cannot report hints. */
     hints?: boolean;
+    /**
+     * What a text item's `rect` is. `layout` = the layout box of the element that carries the text, padding included, as
+     * authored (the web driver, the in-app React Native tree). Absent = unknown (`uiautomator` frames are pixel-rounded
+     * and a React Native Text is stretched to its container), so the check measures drawn ink on the screenshot.
+     * When BOTH sides declare `layout` the comparison uses the layout boxes and the declared colours; the screenshot
+     * is then only used for painted boxes and controls (`textBoxMode` in sample.ts).
+     */
+    textBox?: 'layout';
   };
   meta?: Record<string, unknown>;
 }

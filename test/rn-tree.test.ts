@@ -127,6 +127,27 @@ describe('walkHostTree', () => {
     assert.equal(nodes[2].checked, true);
   });
 
+  it('lists a view that only carries an accessibility label as a label node, never as a control or a text', async () => {
+    const tree = host(
+      'RCTView',
+      {},
+      host('RCTView', {
+        __frame: fr(0, 66, 45, 65),
+        accessibilityLabel: 'Toggle All Input',
+        accessible: true,
+      }),
+      host('RCTView', { __frame: fr(0, 140, 45, 65) }),
+    );
+    const nodes = await walkHostTree(tree as never, env as never);
+    assert.deepEqual(
+      nodes.map((n) => [n.kind, n.role, n.name, n.text, n.interactive]),
+      [['label', 'container', 'Toggle All Input', '', false]],
+    );
+    const t = rnTreeToTree(dumpOf(nodes), opts);
+    assert.equal(t.items[0].role, 'container');
+    assert.equal(t.items[0].name, 'Toggle All Input');
+  });
+
   it('resolves asynchronous frames (measureInWindow) and builds the dump', async () => {
     const tree = host(
       'RCTView',

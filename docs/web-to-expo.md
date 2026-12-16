@@ -58,6 +58,21 @@ text, shifted block, smaller control) catches every planted defect in every stat
 
 [thetanishquejain/habit-tracker](https://github.com/thetanishquejain/habit-tracker) (MIT, Vite 7, React 19, react-router 7, Tailwind, recharts, four routes with real navigation links, no backend), pinned, ported with the pack to Expo, **pre-registered before the first Android capture** ([PREREG](../packs/react-web-to-expo/proof/habit-tracker/PREREG.md)), run with the comparator, driver, adapter and tolerances of the role-precision change **unchanged**. Result: **3 of 5 states pass** (dashboard, habit-detail, stats), **2 fail** (new-habit: a text hidden behind the dialog is measured from pixels of the dialog; rewards: two inline `<strong>` spans are one node in React Native, plus a run-merge distance at exactly one line height). No state fails on `role`; the role note is recorded in every state. Android noise needed the text-size tolerance widened to 58 %. Seeded defects: 7 of 7 caught, the eighth (a link exposed as a button) is the documented undetectable case. The pre-registered criterion (all states pass with no comparator change) is not met, so the verdict is **NO-GO: the web to Expo showcase stays out of the launch set**. Numbers, causes, iterations and limits: [proof](../packs/react-web-to-expo/proof/habit-tracker/README.md).
 
+### How text frames are measured (since the fourth sample)
+
+The neutral tree declares what a text `rect` is (`capabilities.textBox`). The web driver and the in-app React Native tree
+(`rwa-rn-tree`) both report the layout box of the element that carries the text, padding included, as authored; they declare
+`layout`. When **both** sides declare it, `rwa web compare` compares those boxes as they are and keeps the declared colours (CSS
+colour, React Native style); the screenshot is then only read for painted boxes and controls. When one side cannot say it
+(`uiautomator`: pixel-rounded frames, Text stretched to its container), both sides are measured as drawn ink on the screenshot, as
+before. `--text-box layout|ink` forces one; the report names the mode per state. Why: in the fourth sample the in-app frames were
+compared with ink measured on a screenshot, which reads other pixels inside a padded row (the checkbox circle) and failed 4 of 4
+states on `size` although the layout boxes agree to 0.3 dp.
+
+Text the page draws for screen readers only (`sr-only`, clipped, 1 px, `font-size: 0`, off screen) is marked `visuallyHidden` by the
+web driver. It is not visible text: the comparator leaves it out of texts and controls and requires its text to exist as an accessible
+name (`accessibilityLabel`) in the port (`missing` finding "accessibility label ..." with a fix).
+
 ## The pack
 
 [`packs/react-web-to-expo`](../packs/react-web-to-expo) holds the method for an agent, mappings from CSS and

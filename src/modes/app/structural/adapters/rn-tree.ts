@@ -23,7 +23,7 @@ export interface RnDumpSpan {
 }
 
 export interface RnDumpNode {
-  kind: 'text' | 'control' | 'image' | 'textbox';
+  kind: 'text' | 'control' | 'image' | 'textbox' | 'label';
   role: string;
   name: string;
   text: string;
@@ -149,7 +149,14 @@ export function rnTreeToTree(dump: RnDump, o: RnTreeOptions): ElementTree {
     contentTop: o.statusBarDp,
     contentBottom: o.screen.h / o.scale - o.navBarDp,
     items,
-    capabilities: { boxes: false, headings: true, textStyle: true, roleGroups: [], spans: true },
+    capabilities: {
+      boxes: false,
+      headings: true,
+      textStyle: true,
+      roleGroups: [],
+      spans: true,
+      textBox: 'layout',
+    },
     meta: { producer: dump.producer, window: dump.window, ...(o.origin ? { origin: o.origin } : {}) },
   };
 }

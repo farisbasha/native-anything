@@ -46,6 +46,15 @@ export default function Index() {
             fontStyle: 'italic', color: '#111111', backgroundColor: '#fefefe',
           }}
         />
+        {todos.length > 0 ? (
+          // The original's toggle-all chevron is a label that is read, not seen ("Toggle All Input" at font-size 0).
+          <View
+            accessible
+            accessibilityLabel="Toggle All Input"
+            pointerEvents="none"
+            style={{ position: 'absolute', left: 0, top: 66, width: 45, height: 65 }}
+          />
+        ) : null}
         <View style={{ borderTopWidth: 1, borderTopColor: '#e6e6e6' }}>
         {visible.map((t, i) => (
           <View key={t.id} style={{ borderBottomWidth: i < visible.length - 1 ? 1 : 0, borderBottomColor: '#ededed' }}>

@@ -316,6 +316,7 @@ export class WebSession {
       contentTop: 0,
       contentBottom: raw.viewport.h,
       items: raw.items,
+      capabilities: { textBox: 'layout' },
       meta: { doc: raw.doc, profile: this.opts.profile },
     };
   }

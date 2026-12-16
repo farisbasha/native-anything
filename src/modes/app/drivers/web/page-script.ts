@@ -82,6 +82,21 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     if (parseFloat(cs.opacity) === 0) return false;
     return true;
   };
+  // Screen-reader-only content: the page draws it so that nobody can see it (the sr-only / visually-hidden recipes:
+  // clip rect(0,0,0,0), clip-path inset(50%+), a 1 px box with overflow hidden, text-indent far off, moved off screen)
+  // or its font-size is 0. Returns null, 'clip' (the content of the subtree is hidden too) or 'self' (this element only).
+  const hiddenKind = (cs, box) => {
+    const clipRect = /^rect\(\s*[01](px)?[ ,]+[01](px)?[ ,]+[01](px)?[ ,]+[01](px)?\s*\)$/.test(cs.clip || '');
+    const clipPath = /^inset\(\s*(50|100)%/.test(cs.clipPath || '');
+    const tiny = box.width <= 1.5 || box.height <= 1.5;
+    const abs = cs.position === 'absolute' || cs.position === 'fixed';
+    if ((clipRect && abs) || clipPath) return 'clip';
+    if (tiny && (cs.overflow !== 'visible' || cs.overflowX !== 'visible')) return 'clip';
+    if (parseFloat(cs.textIndent) <= -999 && cs.overflow !== 'visible') return 'clip';
+    if (abs && (box.right <= 0 || box.bottom <= 0)) return 'clip';
+    if (parseFloat(cs.fontSize) === 0) return 'self';
+    return null;
+  };
   const rectOf = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height });
   const styleOf = (el, cs) => {
     const fg = hex(cs.color);
@@ -126,7 +141,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     return spans.map((x) => Object.assign({}, x, { text: x.text }));
   };
   let n = 0;
-  const walk = (el, depth, hiddenAbove) => {
+  const walk = (el, depth, hiddenAbove, vhAbove) => {
     const cs = getComputedStyle(el);
     if (!visible(el, cs)) { if (cs.display === 'none') return; }
     const tag = el.tagName.toUpperCase();
@@ -135,6 +150,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const hidden = hiddenAbove || el.getAttribute('aria-hidden') === 'true';
     const role = roleOf(el);
     const box = el.getBoundingClientRect();
+    const hk = hiddenKind(cs, box);
+    const vh = vhAbove || hk === 'clip';
     const own = collapse(Array.from(el.childNodes).filter((x) => x.nodeType === 3).map((x) => x.textContent).join(' '));
     const bgc = hex(cs.backgroundColor);
     const painted = (bgc && bgc.a > 0.05) || (cs.backgroundImage && cs.backgroundImage !== 'none') ||
@@ -165,12 +182,13 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
           if (sp) entry.spans = sp;
         }
         if (hidden) entry.hidden = true;
+        if (vh || hk) entry.visuallyHidden = true;
         items.push(entry);
       }
     }
     if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return;
-    for (const c of el.children) walk(c, depth + 1, hidden);
+    for (const c of el.children) walk(c, depth + 1, hidden, vh);
   };
-  walk(document.body, 0, false);
+  walk(document.body, 0, false, false);
   return { viewport: { w: vw, h: vh, scale: window.devicePixelRatio }, doc: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, items };
 })()`;
