@@ -31,6 +31,13 @@ for i in $(seq 1 120); do
 done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { fail "emulator did not boot"; }
 adb shell input keyevent 82 || true
+# the software-rendered emulator makes the launcher miss its deadlines: never show 'isn't responding' dialogs over the captures
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global anr_show_background 0 || true
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 adb shell settings put secure show_ime_with_hard_keyboard 0 || true
 adb shell getprop ro.product.model; adb shell getprop ro.build.version.release; adb shell wm size; adb shell wm density
+# let the launcher and Play services finish their first-boot work before anything is captured
+sleep 60
+adb shell input keyevent KEYCODE_HOME || true
+sleep 5

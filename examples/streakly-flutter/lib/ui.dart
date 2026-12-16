@@ -105,6 +105,8 @@ class Txt extends StatelessWidget {
       fontFeatures: variant.tnum ? const [FontFeature.tabularFigures()] : null,
       // no Material theme: no underline, no inherited family
       decoration: TextDecoration.none,
+      // U+2699 has a colour emoji in Android's fallback chain; RN draws the monochrome symbol glyph
+      fontFamilyFallback: text.contains('\u2699') ? const ['Noto Sans Symbols', 'Noto Sans Symbols 2'] : null,
     );
     final shown = (upper ?? variant.upper) ? text.toUpperCase() : text;
     Widget label(TextStyle s) => Text(
