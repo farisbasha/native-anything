@@ -14,9 +14,14 @@ $RWA parity $TARGET --no-build ${EXTRA_ARGS:-} --config "$CI_CONFIG" || echo "pa
 $RWA report --no-gif --config "$CI_CONFIG" || true
 $RWA report convert "$RWA_OUT/report/board.json" --config "$CI_CONFIG" --from "$FROM" --to "$TO" \
   $EMU_ENV --out "$RWA_OUT/report/parity-report.v0.json" || true
-adb -s "${ANDROID_SERIAL:-emulator-5554}" logcat -d -v time > "$RWA_OUT/report/logcat-full.txt" 2>/dev/null || true
-grep -iE "flutter|exception|FATAL|dart|streakly" "$RWA_OUT/report/logcat-full.txt" | tail -400 > "$RWA_OUT/report/logcat.txt" || true
-rm -f "$RWA_OUT/report/logcat-full.txt"
+# Debug aid: relaunch the port on the last route and keep its log, so a blank screen can be explained
+PKG=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.CI_CONFIG)).native.bundleId)')
+SER="${ANDROID_SERIAL:-emulator-5554}"
+{
+  adb -s "$SER" shell am force-stop "$PKG"; adb -s "$SER" logcat -c
+  adb -s "$SER" shell am start -W -n "$PKG/.MainActivity" --es RwaRoute /habit/h1; sleep 10
+  adb -s "$SER" logcat -d -v time | grep -iE "flutter|exception|FATAL|dart|$PKG|AndroidRuntime" | tail -300
+} > "$RWA_OUT/report/logcat.txt" 2>&1 || true
 if [ -n "${STRUCTURAL:-}" ]; then
   S="$RWA_OUT/structural"; mkdir -p "$S"
   node "$GITHUB_WORKSPACE/$STRUCTURAL" "$S" both || echo "structural capture exit $?"
