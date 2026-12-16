@@ -82,7 +82,7 @@ case "${1:-}" in
     if [ ! -f "$RIG_DIR/src/laravel/.rwa-patched" ]; then
       rm -rf "$RIG_DIR/src/laravel"
       clone_at "$OLD_REPO" "$OLD_SHA" "$RIG_DIR/src/laravel"
-      git -C "$RIG_DIR/src/laravel" apply "$PAIR_DIR/laravel-patches/0001-side-effects.patch"
+      for p in "$PAIR_DIR"/laravel-patches/*.patch; do git -C "$RIG_DIR/src/laravel" apply "$p"; done
       touch "$RIG_DIR/src/laravel/.rwa-patched"
     fi
     clone_at "$SPEC_REPO" "$SPEC_SHA" "$RIG_DIR/spec" ;;

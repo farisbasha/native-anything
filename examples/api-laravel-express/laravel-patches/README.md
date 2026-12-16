@@ -22,3 +22,10 @@ cd src/laravel && git checkout c14fb83 && git apply ../../laravel-patches/0001-s
 
 The rig does this for you (`rig/rig.sh up`). Mail goes to `MAIL_HOST`/`MAIL_PORT`, the webhook to `WEBHOOK_URL`;
 the rig sets them from the sinks that `rwa parity api` opens (`RWA_SMTP_HOST`, `RWA_SMTP_PORT`, `RWA_HTTP_SINK_URL`).
+
+## 0002-stable-order.patch
+
+`Article::scopeList` orders by `latest()`, a one-second column, so two articles created in the same second come back in
+an order Laravel does not define (the order differed between machines). The patch adds `latest('id')` as the tie-break,
+newest first, which is what the RealWorld spec asks for and what the port does. Without it a hosted run cannot tell a
+port bug from Laravel's own tie order. It changes no other behaviour. `rig/rig.sh fetch` applies every `*.patch` in order.

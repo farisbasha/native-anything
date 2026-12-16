@@ -302,13 +302,6 @@
       "area": "response",
       "step": "fx-no-accept-header-*",
       "reason": "Laravel negotiates content: without `Accept: application/json` it answers HTML (500 on /api/user because route('login') is not defined) or a 302 redirect on validation errors. The port always answers JSON, as API clients expect. Decision D3 in express/MAPPING.md."
-    },
-    {
-      "id": "same-second-order",
-      "area": "response",
-      "step": "pagination/0*-list-with-limit-1-*",
-      "reason": "These two requests list articles created in the same second and ordered by `latest()`, which sorts a one-second column. Laravel's own order of such ties is not defined: the first hosted run and the committed run show it returning either article first on different machines. The port breaks ties by id, newest first, as the RealWorld spec asks. Decision in port/MAPPING.md.",
-      "category": "value"
     }
   ]
 }
