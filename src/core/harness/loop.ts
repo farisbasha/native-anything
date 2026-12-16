@@ -58,7 +58,12 @@ export function claimUnit(root: string, unit: string, owner: string, now = new D
   if (s.state === 'blocked') throw new HarnessError('unit-blocked', `"${unit}" is blocked: ${s.reason}`);
   const mine = ctx.plan.units
     .map((u) => u.id)
-    .filter((id) => id !== unit && unitStatus(ctx, id).claim?.owner === owner);
+    .filter((id) => {
+      if (id === unit) return false;
+      const o = unitStatus(ctx, id);
+      // a claim on a unit that is passed or blocked is finished work, not work in progress
+      return o.claim?.owner === owner && o.state !== 'passed' && o.state !== 'blocked';
+    });
   if (mine.length)
     throw new HarnessError(
       'one-unit-per-claim',
