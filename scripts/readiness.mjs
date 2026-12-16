@@ -144,6 +144,29 @@ export function claimRows(root, area, id, title, files) {
 
 // ---------------------------------------------------------------- offline checks
 
+/** The `nativeany` bin follows the deprecation policy: pass when gone, manual while the documented overlap runs, fail without a plan. */
+export function binNativeany(root, bins) {
+  const id = 'bin-nativeany';
+  const title = 'The package ships no `nativeany` bin (it belongs to the pointer package)';
+  if (!('nativeany' in bins)) return row(id, 'Contracts', title, 'pass');
+  const missing = [
+    ['packages/native-anything/bin/nativeany.js', 'the pointer package source'],
+    ['src/nativeany.ts', 'the deprecation hint entry'],
+  ]
+    .filter(([p]) => !exists(root, p))
+    .map(([, what]) => what);
+  const policy = read(root, 'docs/policies/versioning.md');
+  if (!/Removal schedule/.test(policy)) missing.push('a removal schedule in docs/policies/versioning.md');
+  if (missing.length) return row(id, 'Contracts', title, 'fail', `still listed in package.json "bin"; missing: ${missing.join(', ')}`);
+  return row(
+    id,
+    'Contracts',
+    title,
+    'manual',
+    'still shipped during the deprecation overlap (hint on stderr, pointer package source ready); removal follows the schedule in docs/policies/versioning.md: needs the pointer release on npm, a later MINOR and 30 days',
+  );
+}
+
 function claims(root) {
   const readme = [path.join(root, 'README.md')].filter(fs.existsSync);
   const site = walk(path.join(root, 'site/src/content/docs'), (p) => /\.mdx?$/.test(p) && !p.includes('/synced/'));
@@ -304,7 +327,7 @@ function community(root) {
   rows.push(row('schemas-v1', 'Contracts', 'Schemas are at v1 (frozen after the outsider gate)', v0.length ? 'manual' : 'pass', v0.length ? `still v0: ${v0.join(', ')}. v1 is frozen only after two outsiders finish from the docs alone (docs/policies/versioning.md)` : ''));
   rows.push(row('outsider-gate', 'Community', 'Two outsiders worked from the docs alone (a pack to experimental, a command adapter through conformance)', 'manual', 'OWNER: invite them (recommended: the existing contributor first); record every question as a docs fix', true));
   const pkg2 = pkg.bin ?? {};
-  rows.push(row('bin-nativeany', 'Contracts', 'The package ships no `nativeany` bin (it belongs to the pointer package)', 'nativeany' in pkg2 ? 'fail' : 'pass', 'listed in package.json "bin"; deprecation in docs/policies/versioning.md'));
+  rows.push(binNativeany(root, pkg2));
   const scripts = pkg.scripts ?? {};
   const hooks = ['preinstall', 'install', 'postinstall'].filter((h) => scripts[h]);
   rows.push(row('no-install-scripts', 'Contracts', 'No install scripts in the package', hooks.length ? 'fail' : 'pass', hooks.join(', ')));

@@ -100,7 +100,7 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   and a generated catalog (`rwa pack catalog`; see [PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
 - **A report format, v0**: `rwa report validate <file>` checks a parity report against the
   [JSON Schema](src/core/schema/parity-report.v0.json).
-- **A CLI**: `rewrite-anything`, short alias `rwa`; the old `nativeany` command still works, and
+- **A CLI**: `rewrite-anything`, short alias `rwa`; the old `nativeany` command still works (deprecated, prints a hint; the [`native-anything`](packages/native-anything) package keeps it long term; schedule in [versioning](docs/policies/versioning.md#deprecations)), and
   `nativeany.config.json` files still load.
 
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
