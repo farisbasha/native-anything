@@ -5,7 +5,7 @@ Evidence: the Streakly Flutter port ([`theme.dart`](../../../examples/streakly-f
 | React Native / Expo | Flutter | Why / trap |
 |---|---|---|
 | Token file (`theme.ts`: colors, `Spacing`, `Type`) | A `theme.dart` with the same token names and hex values | Copy the names: `MAPPING.md` and review stay one-to-one. |
-| `useColorScheme()` + token lookup | `MediaQuery.platformBrightnessOf(context)` or the platform dispatcher, then an `InheritedWidget` palette | The sample does not use `ThemeData`: Material themes add component styling that RN does not have, and parity compares the drawn result. Use `ThemeData` only if you use Material widgets. |
+| `useColorScheme()` + token lookup | `MediaQuery.platformBrightnessOf(context)` or the platform dispatcher, then an `InheritedWidget` palette | The sample does not use `ThemeData`: Material themes add component styling that RN does not have, and the proof compares the drawn result. Use `ThemeData` only if you use Material widgets. |
 | User override (System / Light / Dark) | a store value read before choosing the palette | Same JSON key in settings so the fixture matches. |
 | `alpha` helpers (`#5B5BD614`) | `color.withValues(alpha: 0.14)` | `withOpacity` is deprecated in current Flutter; `withValues` keeps wide-gamut colours. |
 | `fontFamily` with a bundled font | `fonts:` in `pubspec.yaml` and `TextStyle(fontFamily: ...)` | Declare each weight as its own `asset` entry with `weight:`; a missing weight is faked by the engine. [Flutter docs](https://docs.flutter.dev/cookbook/design/fonts). |

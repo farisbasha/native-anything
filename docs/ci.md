@@ -137,7 +137,7 @@ The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, animations off
 (`swiftshader_indirect`). The report records the runner, the image and the profile (`--env`). **An emulator capture is not a physical-device
 capture**: fonts, the rasteriser and the system bars differ, so numbers from this workflow are never mixed with the A22 numbers in one comparison.
 The original is built for x86_64 only (its Release APK would not run on the emulator otherwise) and cached by commit.
-The job uploads the board, the parity report (schema v0), the run folders and the structural report as the `android-proof` artifact.
+The job uploads the board, the proof report (schema v0), the run folders and the structural report as the `android-proof` artifact.
 
 ## Reproducing the iOS proof on a hosted runner
 
