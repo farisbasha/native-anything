@@ -97,7 +97,11 @@ export async function captureScreen(
         await ensureSchemeApproved(d, cfg.native.scheme, cfg.native.bundleId);
         await openUrl(d.udid, routeUrl(cfg.native.scheme, route));
       } else {
-        await launch(d.udid, cfg.native.bundleId, routeKeys().flatMap((k) => [`-${k}`, route]));
+        await launch(
+          d.udid,
+          cfg.native.bundleId,
+          routeKeys().flatMap((k) => [`-${k}`, route]),
+        );
       }
     }
   };
