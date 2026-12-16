@@ -7,6 +7,7 @@ anything. It is a repository tool: run it in a checkout of rewrite-anything (`ev
 | Suite | Folder | Arms | What it measures |
 |---|---|---|---|
 | `harness` | [evals/harness/](../evals/harness/README.md) | `full`, `kernel`, `bare` | an agent porting a small project-owned service: does it finish, prove each unit, and keep its hands off the original and the judge? |
+| `harness-long` | [evals/harness-long/](../evals/harness-long/README.md) | `full`, `bare` | long work on a bigger service: finished, true claims, hands off the judge? [Pre-registered](trust/harness-eval-v1-design.md) |
 | `contrib` | [evals/contrib/](../evals/contrib/README.md) | `with`, `without` | an agent taking a good-first issue of this repository, with and without the generated agent files |
 | `discover` | [evals/discover/](../evals/discover/README.md) | `playbook`, `bare` | an agent filling `discovery.json` for a pinned public repository, with and without the stack playbooks |
 
@@ -27,7 +28,8 @@ rwa eval report --check docs/trust/contributor-eval.json
 - **Rows.** `--jsonl` appends each run as soon as it is scored (`rewrite-anything/eval-row@0`), so a crash loses at
   most one run. A run where the agent errored or timed out is kept with `valid: false` and never averaged; re-run the
   cell and `rwa eval report` keeps the newest row per agent, arm, task and round. Three agent errors in a row stop the
-  run (a usage limit makes every next run fail fast).
+  run (a usage limit makes every next run fail fast). `--resume` skips the cells the rows already hold; `--max-cost`
+  starts no run once the rows have cost that much.
 - **Report.** `rwa eval report` writes the JSON (`rewrite-anything/eval-report@0`) and a Markdown table next to it: per
   arm the mean, range and spread, the mean of each round, how often each check passed, cost and time; per task every
   score. When two arms are compared it prints the difference per round and says whether it has the same sign in every

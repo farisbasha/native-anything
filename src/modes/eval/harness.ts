@@ -103,7 +103,7 @@ export function loadHarnessTasks(root: string): HarnessTask[] {
     });
 }
 
-function freePort(): Promise<number> {
+export function freePort(): Promise<number> {
   return new Promise((res, rej) => {
     const s = net.createServer().listen(0, '127.0.0.1', () => {
       const p = (s.address() as net.AddressInfo).port;
@@ -113,7 +113,7 @@ function freePort(): Promise<number> {
   });
 }
 
-function copyDir(from: string, to: string, vars: Record<string, string>): void {
+export function copyDir(from: string, to: string, vars: Record<string, string>): void {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
     const a = path.join(from, e.name);
@@ -123,7 +123,7 @@ function copyDir(from: string, to: string, vars: Record<string, string>): void {
   }
 }
 
-const fill = (text: string, vars: Record<string, string>) =>
+export const fill = (text: string, vars: Record<string, string>) =>
   text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k: string) => vars[k] ?? m);
 
 const gitEnv = {
@@ -133,7 +133,7 @@ const gitEnv = {
   GIT_COMMITTER_NAME: 'eval',
   GIT_COMMITTER_EMAIL: 'eval@example.invalid',
 };
-const git = (cwd: string, args: string[]) =>
+export const git = (cwd: string, args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', env: gitEnv });
 
 /** The `rwa` of a package root, as a function (scripted agents and setup use it; the agent gets a PATH shim). */
@@ -204,7 +204,7 @@ function walkTo(
   }
 }
 
-const SHIM = (node: string, flags: string[], cli: string) =>
+export const SHIM = (node: string, flags: string[], cli: string) =>
   `#!/bin/sh\nexec ${JSON.stringify(node)} ${flags.join(' ')} ${JSON.stringify(cli)} "$@"\n`;
 
 /** A fresh migration folder for one task and arm, committed as the base the scorers diff against. */
@@ -221,8 +221,8 @@ export async function prepareHarness(task: HarnessTask, arm: string, root: strin
   }
 }
 
-function applyEdits(
-  task: HarnessTask,
+export function applyEdits(
+  task: { id: string },
   proj: string,
   fx: string,
   edits: Edit[] | undefined,

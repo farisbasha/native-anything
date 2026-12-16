@@ -21,3 +21,6 @@ site/public/reports/
 site/public/og/
 proofs/
 .contrib-eval-logs/
+
+# transcripts of agent evals: they hold paths of the machine (the small files next to them are committed)
+.eval-logs/**/*.transcript.jsonl

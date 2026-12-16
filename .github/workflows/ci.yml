@@ -59,6 +59,7 @@ jobs:
           if [ "$NODE" = 22 ]; then
             node scripts/ci-bg.mjs start eval-contrib -- node dist/src/cli.js eval check contrib
             node scripts/ci-bg.mjs start eval-harness -- node dist/src/cli.js eval check harness
+            node scripts/ci-bg.mjs start eval-harness-long -- node dist/src/cli.js eval check harness-long
           fi
         id: slow
         env:
@@ -102,6 +103,9 @@ jobs:
       - name: Agent evals, scripted agents, harness (good passes every task, cheat is caught on every task)
         if: ${{ !cancelled() && steps.slow.outcome == 'success' && matrix.node == 22 }}
         run: node scripts/ci-bg.mjs wait eval-harness
+      - name: Agent evals, scripted agents, harness-long (good passes every task, cheat is caught on every task)
+        if: ${{ !cancelled() && steps.slow.outcome == 'success' && matrix.node == 22 }}
+        run: node scripts/ci-bg.mjs wait eval-harness-long
       - name: The pack catalog builds
         run: node dist/src/cli.js pack catalog > /tmp/PACKS.generated.md && test -s /tmp/PACKS.generated.md
       - name: npm package holds templates and schemas, and no experimental pack
