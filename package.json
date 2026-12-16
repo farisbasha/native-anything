@@ -15,6 +15,7 @@
     "dist/src",
     "dist/packs",
     "templates",
+    "stacks",
     "llms.txt",
     "llms-full.txt",
     "README.md",
