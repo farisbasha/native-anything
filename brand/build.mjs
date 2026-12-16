@@ -27,9 +27,9 @@ const manifest = () => ({ schema: 'rewrite-anything/poster-manifest@1', note: 'P
 // ---- poster list (name, builder, themes, scale) ----
 const POSTERS = [
   { name: 'hero', dir: 'hero', themes: ['dark', 'light'], scale: 2, make: (t) => heroInner(t, d, { animate: false }) },
-  { name: 'pack-expo-to-swiftui', dir: 'packs', themes: ['dark'], scale: 2, make: (t) => packCard(t, d, 'expo-to-swiftui') },
-  { name: 'pack-expo-to-compose', dir: 'packs', themes: ['dark'], scale: 2, make: (t) => packCard(t, d, 'expo-to-compose') },
-  { name: 'pack-react-web-to-expo', dir: 'packs', themes: ['dark'], scale: 2, make: (t) => packCard(t, d, 'react-web-to-expo') },
+  { name: 'pack-expo-to-swiftui', dir: 'packs', themes: ['dark', 'light'], scale: 2, make: (t) => packCard(t, d, 'expo-to-swiftui') },
+  { name: 'pack-expo-to-compose', dir: 'packs', themes: ['dark', 'light'], scale: 2, make: (t) => packCard(t, d, 'expo-to-compose') },
+  { name: 'pack-react-web-to-expo', dir: 'packs', themes: ['dark', 'light'], scale: 2, make: (t) => packCard(t, d, 'react-web-to-expo') },
   { name: 'showcase-both-natives', dir: 'showcase', themes: ['dark'], scale: 2, make: (t) => bothNatives(t, d) },
   { name: 'showcase-stacks', dir: 'showcase', themes: ['dark', 'light'], scale: 2, make: (t) => stacksCard(t) },
   { name: 'showcase-web-to-expo', dir: 'showcase', themes: ['dark'], scale: 2, make: (t) => webToExpo(t, d) },
