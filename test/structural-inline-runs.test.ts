@@ -151,7 +151,7 @@ describe('inline runs: the port must keep the web text-node structure', () => {
 
   it('block siblings on the web, two <Text> in a column in the port: match', () => {
     const web = tree(
-      [item('n1', 'Overhead Press', R(100, 140)), item('n2', 'SHOULDERS', R(124, 90), { style: { fg: '#6b7280', fontSize: 16, source: 'css' } })],
+      [item('n1', 'Overhead Press', R(100, 140), { style: { fg: '#1c1f23', fontSize: 16, fontWeight: 700, source: 'css' } }), item('n2', 'SHOULDERS', R(124, 90), { style: { fg: '#6b7280', fontSize: 16, source: 'css' } })],
       'web',
     );
     const port = tree(
