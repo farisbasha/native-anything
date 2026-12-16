@@ -34,7 +34,8 @@ describe('gymlog: texts of the recorded port match the web with inline runs', ()
     assert.equal(verdicts.records.verdict, 'pass');
     for (const s of ['workouts', 'workout-detail', 'lessons']) {
       assert.equal(verdicts[s].verdict, 'fail');
-      for (const f of verdicts[s].findings) assert.ok(['position', 'size', 'extra'].includes(f.kind), `${s}: ${f.kind}`);
+      for (const f of verdicts[s].findings)
+        assert.ok(['position', 'size', 'extra'].includes(f.kind), `${s}: ${f.kind}`);
     }
   });
 
