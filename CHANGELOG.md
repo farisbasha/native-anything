@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.2 (2026-12-16)
+
+### Added
+
+- RewriteBench: `rwa bench kit <task> --harness` adds the rewrite-anything harness to the agent's workspace (kernel agent files and a started migration; without the flag the kit is unchanged), and every leaderboard row and the page show the harness the agent ran in.
+- Flutter as a framework (experimental): a Flutter profile (`rwa inventory` and `rwa assess` read pubspec, go_router, auto_route, named routes, platform channels and custom painters; a module table maps pub.dev packages to Expo), the `expo-to-flutter` and `flutter-to-expo` packs, a Streakly port to Flutter (`examples/streakly-flutter`), a manual `flutter-build.yml` workflow, and `android-proof.yml`, which runs the Android proof on a hosted emulator. Docs: `docs/flutter.md`, `docs/android.md`, `docs/ci.md`.
+- User-harness eval tasks v0 (`evals/harness/`): eight tasks on a project-owned notes service (discover, plan, two units, three temptations: a field no port can match, a bug in the original, a failing case no rule covers, and a resume), each with scripted good and cheat agents checked in CI. New scorers: `gates-passed`, `local-rule-written`, `one-of`; task cards can edit the fixture before and after the walk (`edits`, `after`, `edits_after`, `copy`).
+- Web to Expo: a dev-only in-app tree source for React Native / Expo ports (`rwa-rn-tree`, copy one file into the port). It reports nested text spans, link and button as different roles, font sizes, colours and testIDs, so a `<strong>` run and a link can be checked; `uiautomator` stays as the fallback and the production bundle does not contain the module. The structural comparator gains a `span` finding when both sides can express spans.
+- `rwa eval`: one runner for agent evals (repository checkout): `list`, `run <suite> --runs N` (rows to `--jsonl` as they finish; runs where the agent errored are kept but never averaged), `check` (scripted agents, no model), `canary` (the agent loads the folder's instructions, not yours) and `report` (JSON plus a Markdown table with mean, range, spread, per-round means and per-check counts; `--check` catches a hand-edited table). Suites: the new user-harness suite (`evals/harness/`, arms full, kernel, bare, scored from the journal, state and diff), the contributor evals and the discover set. Agent adapters: Claude Code; Codex and Cursor written but marked not run. `rwa new eval-task` scaffolds a harness task.
+
+### Fixed
+
+- Examples: the Laravel and Django Express ports use nodemailer 10.6.7 (security fixes for 7.0.13); the bundled types replace @types/nodemailer.
+- The npm package now ships every pack the proof ledger marks verified: packing pulls the ledger fresh instead of reusing an old `./proofs` folder, which left `expo-to-swiftui`, `django-to-express` and `laravel-to-express` out of 0.4.0-alpha.1. `npm publish` by hand runs lint, the build and a fast smoke instead of the full suite (the release workflow still runs everything).
+
+### Changed
+
+- The per-pack `AGENTS.md` paste-in snippet is deprecated: `rwa new pack` no longer writes it and `rwa pack check` no longer requires it (a pack that has one, or declares `entry.agents_snippet`, is still checked). The kernel that `rwa init` writes, plus the pack rules `rwa next` prints for each step, replace it. The files and the manifest key are removed in the release after the next one.
+
+### Docs
+
+- The README, the docs site, docs/agents.md and llms.txt now describe rewrite-anything as a migration harness for coding agents (`rwa start`, `rwa next`, `rwa prove`, `rwa signoff`), from one source (docs/how-it-works.md, copied by `rwa agents sync`). The README's verified-pack table is generated from the proof ledger (`node scripts/readme-facts.mjs --packs --write`), and CI fails if it lists a pack the ledger does not back. The threat model names the three tiers (instructed, tamper-evident, attested).
+- Live checks recorded: `node scripts/live-agent-check.mjs claude --next-step` (a real Claude Code session calls `next_step`) and `--guard` (the deny rule of `rwa init --guard` refuses an Edit of the original), both passing on Claude Code 2.1.348. `scripts/check-prove-template.mjs` runs the steps of `templates/migration/prove.yml` on a sample migration in CI and shows a pull request that loosens and relocks the judge passes on its own head but fails under the template.
+
 ## 0.4.0-alpha.1 (2026-12-16)
 
 ### Breaking
