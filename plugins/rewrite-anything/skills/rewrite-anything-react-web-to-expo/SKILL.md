@@ -10,7 +10,7 @@ engines, fonts, system bars), so `rwa web compare` reads both sides as element t
 user sees: which texts and controls exist, in what order, where, how big, and in which colours.
 A state is done only when `rwa web compare` prints **PASS** for it.
 
-Status: experimental. Measured on five samples; the pre-registered runs (3, 4, 5) did not all pass (see `proof/README.md`).
+Status: experimental. Measured on six samples; the pre-registered runs 3, 4 and 5 did not all pass, the sixth (3 states, hosted emulator) did (see `proof/README.md`, `proof/guarita-log/run/README.md`).
 On Android the tree has no link role, so a link that turns into a button is not detectable (`mappings/routing.md`): report
 that limit. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, animations, behaviour. Say so.
 

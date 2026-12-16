@@ -1,0 +1,132 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 762
+      },
+      "id": "n0",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#101828",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "heading",
+      "name": "Histórico",
+      "text": "Histórico",
+      "rect": {
+        "x": 118.3125,
+        "y": 16,
+        "w": 147.359375,
+        "h": 40
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#101828",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1",
+      "textRect": {
+        "x": 118.3125,
+        "y": 16,
+        "w": 147.359375,
+        "h": 40
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Nenhum registro encontrado!",
+      "rect": {
+        "x": 16,
+        "y": 88,
+        "w": 352,
+        "h": 24
+      },
+      "id": "n2",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#101828",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 16,
+        "y": 87.5,
+        "w": 207.828125,
+        "h": 24
+      }
+    },
+    {
+      "role": "button",
+      "name": "Voltar ao início",
+      "text": "Voltar ao início",
+      "rect": {
+        "x": 122.96875,
+        "y": 112,
+        "w": 138.046875,
+        "h": 48
+      },
+      "id": "n3",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4a5565",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines"
+  },
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}
