@@ -2,7 +2,7 @@
 # Builds the pinned Flutter original (Streaks habit tracker, MIT) as an x86_64 Release APK for the hosted emulator.
 # Usage: build-original.sh <out-dir>   (clones into <out-dir>/src, writes <out-dir>/original.apk)
 # Env: SOURCE_REPO, SOURCE_SHA (defaults below), FLUTTER_TARGET_PLATFORM (android-x64).
-# The original is patched in a scratch copy only (listed in ../MAPPING.md): route hook (route-hook.patch), accessibility tree always on,
+# The original is patched in a scratch copy only (listed in ../MAPPING.md): route hook, accessibility tree always on, a build-compatibility import (Flutter 3.50 no longer re-exports Cupertino from material.dart) in original.patch,
 # deep-link intent filter, MainActivity.getInitialRoute reading the intent URI. Nothing else changes.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -13,7 +13,7 @@ SCHEME="${ORIGINAL_SCHEME:-streaksorig}"
 SRC="$OUT/src"
 rm -rf "$SRC"; git clone --quiet "$REPO" "$SRC"; git -C "$SRC" checkout --quiet "$SHA"
 cd "$SRC"
-git apply "$HERE/route-hook.patch"
+git apply "$HERE/original.patch"
 rm -rf test
 flutter create --platforms=android --org dev.rewriteanything --project-name streaks_habits --no-overwrite . >/dev/null
 M=android/app/src/main/AndroidManifest.xml

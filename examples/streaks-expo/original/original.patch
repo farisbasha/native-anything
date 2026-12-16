@@ -1,3 +1,12 @@
+diff --git a/lib/core/theme.dart b/lib/core/theme.dart
+index eb4bcae..c798f4b 100644
+--- a/lib/core/theme.dart
++++ b/lib/core/theme.dart
+@@ -1,3 +1,4 @@
++import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+ import 'package:flutter/material.dart';
+ 
+ /// Change [brand] and the whole app (light, dark, charts) follows.
 diff --git a/lib/features/shell.dart b/lib/features/shell.dart
 index 9cadf51..cb36dc9 100644
 --- a/lib/features/shell.dart
