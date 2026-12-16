@@ -3,8 +3,9 @@ name: Proof ledger (publish)
 # The only writer of the proof ledger (the `proofs` branch). It runs when a proof workflow finished, validates the
 # judge job's report as DATA, appends an entry, attests the report (GitHub artifact attestation: report -> this run ->
 # this commit) and pushes the branch. It never checks out or runs contributor code: the code it runs is the default
-# branch's, and a run only counts when it was started by a maintainer (workflow_dispatch) or the schedule, and its
-# judge commit is on the default branch (checked in `rwa ledger add`). No pull request, no push to main.
+# branch's, and a run only counts when it was started on the default branch by a maintainer (workflow_dispatch) or the
+# schedule, and its judge commit is on the default branch (checked in `rwa ledger add`). Runs started on another branch
+# are skipped, not failed, so a red run here always means a proof that should have been recorded was not. No pull request, no push to main.
 # See docs/proof-ledger.md.
 on:
   workflow_run:
@@ -26,6 +27,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch &&
       (github.event.workflow_run.event == 'workflow_dispatch' || github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -85,18 +87,28 @@ jobs:
               --attempt "$RUN_ATTEMPT" --main-ref "origin/${{ github.event.repository.default_branch }}" >> "$RUNNER_TEMP/added.jsonl"
           done
           cat "$RUNNER_TEMP/added.jsonl"
-          test -s "$RUNNER_TEMP/added.jsonl" || { echo "nothing to publish"; exit 1; }
+          count=$(wc -l < "$RUNNER_TEMP/added.jsonl" | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          [ "$count" -gt 0 ] && exit 0
+          # iOS and Android runs record a proof only for the ledger configs (docs/ci.md); API and web runs always do.
+          case "$RUN_NAME" in
+            'iOS proof (hosted macOS)' | 'Android proof (hosted emulator)') echo "::notice::this run is not a ledger proof, nothing to record" ;;
+            *) echo "nothing to publish"; exit 1 ;;
+          esac
       - name: Attest the reports (report -> this run -> this commit)
+        if: steps.add.outputs.count != '0'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ runner.temp }}/ledger/*/*-${{ github.event.workflow_run.id }}/report.json
       - name: Commit and push the ledger branch
+        if: steps.add.outputs.count != '0'
         working-directory: ${{ runner.temp }}/ledger
         run: |
           git add -A
           git commit -q -m "proof: run ${RUN_ID} ($(wc -l < "$RUNNER_TEMP/added.jsonl" | tr -d ' ') entries)"
           for i in 1 2 3; do git push origin HEAD:refs/heads/proofs && break; git pull --rebase origin proofs; done
       - name: Summary and pull request comment
+        if: steps.add.outputs.count != '0'
         run: |
           while read -r line; do
             pack=$(echo "$line" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).pack')
@@ -109,7 +121,7 @@ jobs:
             fi
           done < "$RUNNER_TEMP/added.jsonl"
       - name: Failure issue for scheduled runs (one per pack, closed when a proof passes again)
-        if: github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch'
+        if: steps.add.outputs.count != '0' && (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
         run: node scripts/proof-issues.mjs report "$RUNNER_TEMP/added.jsonl" --packs packs
 
   sweep:
