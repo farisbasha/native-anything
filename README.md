@@ -70,7 +70,7 @@ only stopped by the CI run, where the judge comes from the base commit ([how str
 
 A real step, from the scripted walk in this repository's tests (`test/harness/walk.test.ts`, an Express backend
 with one planted difference: the port leaks an email field). Rules are trimmed here; the
-[full output](docs/examples/rwa-next-fix.txt) lists all of them.
+[full output](docs/rwa-next-sample.txt) lists all of them.
 
 ```
 rewrite-anything: step 18 of this migration        phase: fix   unit: profile (attempt 3 of 20)
