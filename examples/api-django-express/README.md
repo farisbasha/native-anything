@@ -3,7 +3,7 @@
 An Express (TypeScript, Knex, PostgreSQL) port of the Django Ninja RealWorld backend
 [c4ffein/realworld-django-ninja](https://github.com/c4ffein/realworld-django-ninja) (MIT, commit `33b88f1`, Django
 5.2.1, django-ninja 1.4.1, jwtninja 1.1.0), written by an agent following the
-[`django-to-express` pack](../../packs/django-to-express), and checked with `rwa parity api`. Run on 16 Dec 2026 on a
+[`django-to-express` pack](../../packs/django-to-express), and checked with `rwa prove api`. Run on 16 Dec 2026 on a
 Linux box with Docker.
 
 | | |
@@ -76,7 +76,7 @@ scripts/api-proof/run.sh examples/api-django-express out
 [docs/api-proofs.md](../../docs/api-proofs.md). Ports: Django 18103, Express 18104, PostgreSQL 15433, containers `rwa3-*`.
 
 Planted defects: `PLANT=mail-to-wrong-person,comment-hard-delete rig/rig.sh build-new`, then
-`rwa parity api --config planted-bugs.api.json` (with `PAIR_DIR` and `RIG_DIR` set as `scripts/api-proof/run.sh` does).
+`rwa prove api --config planted-bugs.api.json` (with `PAIR_DIR` and `RIG_DIR` set as `scripts/api-proof/run.sh` does).
 
 Unit tests of the port (no database, no Docker): `cd port && npm ci && npm test`.
 

@@ -13,7 +13,7 @@ the patched behaviour and the Django features you will meet in other apps.
 | `urllib.request.urlopen(req, timeout=3)` webhook | `fetch` with `AbortSignal.timeout(3000)`, and throw on a non-2xx answer | `urlopen` raises on 4xx and 5xx, `fetch` does not. |
 | Follow mail only when a row was added | Send after the insert, not for the 409 | A second follow is 409 and sends nothing. |
 | `post_save` / `post_delete` receivers | Call the effect from the handler that causes it, or from one function the handlers share | Express has no model signals. Search for `@receiver` and `signals.py` in the source. List each receiver and its trigger in `MAPPING.md`. |
-| Celery `@shared_task`, `delay()` | Not used in the sample. Use a queue library and a worker, and run it in the sink config | Background work is outside what `rwa parity api` can wait for. Say so in the report limits. |
+| Celery `@shared_task`, `delay()` | Not used in the sample. Use a queue library and a worker, and run it in the sink config | Background work is outside what `rwa prove api` can wait for. Say so in the report limits. |
 | `EMAIL_BACKEND` console or locmem in tests | Not the same as SMTP | Use the SMTP backend in the rig so the sink sees the mail. |
 
 ## Calibrated

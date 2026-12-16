@@ -1,6 +1,6 @@
 # Mappings and their evidence
 
-Every mapping in this pack points at evidence: a parity run, the sample port, or an upstream doc. The sample is
+Every mapping in this pack points at evidence: a proof run, the sample port, or an upstream doc. The sample is
 [c4ffein/realworld-django-ninja](https://github.com/c4ffein/realworld-django-ninja) (MIT) ported to Express in
 [examples/api-django-express](../../../examples/api-django-express). The report that backs the rows is
 [the board](../../../examples/api-django-express/results/django-vs-express/report.html).

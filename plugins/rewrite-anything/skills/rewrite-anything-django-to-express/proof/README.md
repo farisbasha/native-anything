@@ -1,6 +1,6 @@
 # Proof
 
-[parity-report.v0.json](parity-report.v0.json) is the report of the sample port (schema v0, checked with
+[proof-report.v0.json](proof-report.v0.json) is the report of the sample port (schema v0, checked with
 `rwa report validate`). Board: [report.html](../../../examples/api-django-express/results/django-vs-express/report.html).
 
 Measured 16 Dec 2026 on a Linux box with Docker: Django Ninja (c4ffein, commit `33b88f1`, plus the fixture patch)

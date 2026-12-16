@@ -8,7 +8,7 @@
 #   reset old|new         fresh database, service running and ready
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
-# All containers use the host network so they reach the mail and webhook sinks `rwa parity api` opens on 127.0.0.1.
+# All containers use the host network so they reach the mail and webhook sinks `rwa prove api` opens on 127.0.0.1.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PAIR_DIR=$(cd "$HERE/.." && pwd)

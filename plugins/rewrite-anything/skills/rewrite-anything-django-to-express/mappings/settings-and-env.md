@@ -12,7 +12,7 @@
 | `PASSWORD_HASHERS`, `AUTH_PASSWORD_VALIDATORS` | Default PBKDF2 only; validators are not applied by the sample | The sample never calls `validate_password`. Do not add the rules. |
 | `TIME_ZONE = "UTC"`, `USE_TZ = True` | Store and print UTC | The JSON dates are UTC with `Z`. |
 | `MIDDLEWARE` list | Read each entry once and decide | Security, CSRF and clickjacking middleware do nothing for a JSON API without cookies. Cors needs a decision (see `routing-and-ninja.md`). |
-| `EMAIL_HOST`, `EMAIL_PORT`, `DEFAULT_FROM_EMAIL`, `WEBHOOK_URL` (fixture patch) | `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `WEBHOOK_URL` | The rig points them at the sinks `rwa parity api` opens. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `DEFAULT_FROM_EMAIL`, `WEBHOOK_URL` (fixture patch) | `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `WEBHOOK_URL` | The rig points them at the sinks `rwa prove api` opens. |
 | `runserver` (the Dockerfile `CMD`) | `node dist/src/start.js` | `runserver --noreload` is single-process threaded. Do not read timing differences into the report. |
 
 ## Calibrated

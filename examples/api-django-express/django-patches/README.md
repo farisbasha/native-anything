@@ -24,7 +24,7 @@ cd src/django-ninja && git checkout 33b88f1 && git apply ../../django-patches/00
 ```
 
 The rig does this for you (`rig/rig.sh fetch`). Mail goes to `MAIL_HOST`/`MAIL_PORT`, the webhook to
-`WEBHOOK_URL`; the rig sets them from the sinks that `rwa parity api` opens (`RWA_SMTP_HOST`, `RWA_SMTP_PORT`,
+`WEBHOOK_URL`; the rig sets them from the sinks that `rwa prove api` opens (`RWA_SMTP_HOST`, `RWA_SMTP_PORT`,
 `RWA_HTTP_SINK_URL`).
 
 Article deletion still removes its comments for good (Django's delete collector deletes the dependent rows

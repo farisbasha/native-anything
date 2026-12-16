@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-django-to-express
-description: Port a Django Ninja (or Django REST style) JSON API to Express (TypeScript) one endpoint group at a time and prove it matches with rwa parity api. Use when asked to rewrite, migrate or port a Django backend (or some of its routes) to Express or Node.
+description: Port a Django Ninja (or Django REST style) JSON API to Express (TypeScript) one endpoint group at a time and prove it matches with rwa prove api. Use when asked to rewrite, migrate or port a Django backend (or some of its routes) to Express or Node.
 ---
 
 # Django to Express
 
 Port a Django Ninja HTTP API to Express. The original keeps running as the reference. After every group of
-endpoints you run `rwa parity api`: the same requests go to both services and the tool diffs the responses, the
+endpoints you run `rwa prove api`: the same requests go to both services and the tool diffs the responses, the
 database rows, the mails and webhooks, and who may call what. An endpoint group is done when the report shows no
 counted finding for it, or every remaining difference is a waiver with a written reason.
 
@@ -48,7 +48,7 @@ counted finding for it, or every remaining difference is a waiver with a written
    calls. Write the handler with the same order of checks: auth, body and query validation, lookup, permission,
    write, side effect, response (`mappings/routing-and-ninja.md`). Port mail and webhooks with
    `mappings/side-effects.md`. Write unit tests with values produced by Django (a password hash, a token, a slug).
-6. **Compare.** Run `rwa parity api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
+6. **Compare.** Run `rwa prove api --config <file>`. Read `findings.json`: `nextActions` first. Fix NEW, never
    OLD. Rebuild NEW and run again. Use `--no-probes --noise-runs 0` for the fast loop and the full run for the
    record.
 7. **Waive on purpose.** A difference you choose to keep becomes a waiver with a reason in the config and a
