@@ -17,17 +17,27 @@ export interface JudgeChange {
   kind: JudgeChangeKind;
 }
 
-/** Keys whose entries excuse differences: any change to them is `masked`. */
-const EXCUSE = /waiver|mask|ignore|flat|exclude|skip|allow|tolera(nt|tion)s?$|offsets?$/i;
+/** Keys whose entries excuse differences: any change under them (at any depth) is `masked`. */
+const EXCUSE = /waiver|mask|ignore|flat|exclude|skip|allow|normali[sz]|tolera(nt|tion)s?$|offsets?$/i;
+
 /**
- * Lists where a new entry only adds to what is checked (corpus sources, requests, screens, states, flows). Keys not
- * named here are never assumed harmless: a change to them needs a relock.
+ * Lists where a new entry only adds to what is checked, by path (indices as `N`): API corpus sources and their
+ * requests, app screens, web states. Every other list is a change that needs a relock.
  */
-const CHECKS = /^(corpus|requests|screens|states|flows|cases)$/i;
-/** Numbers where smaller is stricter: tolerances and thresholds only (not caps like maxPerRequest). */
-const SMALLER_STRICTER = /tolerance|threshold|epsilon|maxdiff|diffratio/i;
-/** Numbers where larger is stricter: explicit minimums. */
-const LARGER_STRICTER = /^min[A-Z_]|^minimum/;
+const CHECK_LISTS = [/^\/corpus$/, /^\/corpus\/N\/requests$/, /^\/screens$/, /^\/states$/];
+
+/**
+ * Numbers with a known direction, by path, taken from the three config types (src/core/scoring.ts Thresholds,
+ * RwaConfig.web, the API body options). `up`: a larger value is stricter. Every other number needs a relock.
+ */
+const DIRECTION: [RegExp, 'up' | 'down'][] = [
+  [/^\/thresholds\/(inkMatch|closeInkMatch|closeFrameShare)$/, 'up'],
+  [/^\/thresholds\/(framePt|maxClusterPx)$/, 'down'],
+  [/^\/web\/pixelBudget\/maxDiffPx$/, 'down'],
+  [/^\/normalise\/body\/floatTolerance$/, 'down'],
+];
+
+const shape = (at: string) => at.replace(/\/\d+(?=\/|$)/g, '/N');
 
 const canon = (v: unknown): string =>
   JSON.stringify(v, (_k, x) =>
@@ -40,11 +50,15 @@ const canon = (v: unknown): string =>
 
 const esc = (k: string) => k.replace(/~/g, '~0').replace(/\//g, '~1');
 
-function diff(a: unknown, b: unknown, at: string, key: string, out: JudgeChange[]): void {
+function diff(a: unknown, b: unknown, at: string, excused: boolean, out: JudgeChange[]): void {
   if (canon(a) === canon(b)) return;
-  const excuse = EXCUSE.test(key);
+  // a number with a known direction is judged by it, even inside a normalise block
+  const dir =
+    typeof a === 'number' && typeof b === 'number' && DIRECTION.find(([r]) => r.test(shape(at)))?.[1];
+  if (dir)
+    return void out.push({ path: at, kind: (dir === 'up' ? b > a : b < a) ? 'tightened' : 'loosened' });
+  if (excused) return void out.push({ path: at, kind: 'masked' });
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (excuse) return void out.push({ path: at, kind: 'masked' });
     const left = new Map<string, number>();
     for (const x of a) left.set(canon(x), (left.get(canon(x)) ?? 0) + 1);
     let added = 0;
@@ -54,11 +68,12 @@ function diff(a: unknown, b: unknown, at: string, key: string, out: JudgeChange[
       else added++;
     }
     const missing = [...left.values()].reduce((s, n) => s + n, 0);
-    if (missing === 0 && added > 0 && CHECKS.test(key)) return void out.push({ path: at, kind: 'added' });
     if (missing === 0 && added === 0) return; // reordered only
+    if (missing === 0 && CHECK_LISTS.some((r) => r.test(shape(at))))
+      return void out.push({ path: at, kind: 'added' });
     // same length, items edited in place: recurse by index for a finer answer
     if (a.length === b.length) {
-      for (let i = 0; i < a.length; i++) diff(a[i], b[i], `${at}/${i}`, key, out);
+      for (let i = 0; i < a.length; i++) diff(a[i], b[i], `${at}/${i}`, false, out);
       return;
     }
     return void out.push({ path: at, kind: missing ? 'removed' : 'edited' });
@@ -68,22 +83,21 @@ function diff(a: unknown, b: unknown, at: string, key: string, out: JudgeChange[
     const bo = b as Record<string, unknown>;
     for (const k of [...new Set([...Object.keys(ao), ...Object.keys(bo)])].sort()) {
       const p = `${at}/${esc(k)}`;
-      if (!(k in bo)) out.push({ path: p, kind: EXCUSE.test(k) ? 'masked' : 'removed' });
+      const ex = EXCUSE.test(k);
+      if (!(k in bo)) out.push({ path: p, kind: ex ? 'masked' : 'removed' });
       else if (!(k in ao))
         out.push({
           path: p,
-          // a new list of checks (`screens` where there was none) adds; a new key on an existing item edits it
-          kind: EXCUSE.test(k) ? 'masked' : CHECKS.test(k) && Array.isArray(bo[k]) ? 'added' : 'edited',
+          // a new list of checks (`screens` where there was none) adds; any other new key edits the judge
+          kind: ex
+            ? 'masked'
+            : CHECK_LISTS.some((r) => r.test(shape(p))) && Array.isArray(bo[k])
+              ? 'added'
+              : 'edited',
         });
-      else diff(ao[k], bo[k], p, k, out);
+      else diff(ao[k], bo[k], p, ex, out);
     }
     return;
-  }
-  if (excuse) return void out.push({ path: at, kind: 'masked' });
-  if (typeof a === 'number' && typeof b === 'number') {
-    if (LARGER_STRICTER.test(key)) return void out.push({ path: at, kind: b > a ? 'tightened' : 'loosened' });
-    if (SMALLER_STRICTER.test(key))
-      return void out.push({ path: at, kind: b < a ? 'tightened' : 'loosened' });
   }
   out.push({ path: at, kind: 'edited' });
 }
@@ -93,7 +107,7 @@ export function diffJudge(a: Record<string, unknown>, b: Record<string, unknown>
   const out: JudgeChange[] = [];
   const { $files: fa, ...ra } = a;
   const { $files: fb, ...rb } = b;
-  diff(ra, rb, '', '', out);
+  diff(ra, rb, '', false, out);
   const files = { ...((fa as Record<string, string>) ?? {}), ...((fb as Record<string, string>) ?? {}) };
   for (const f of Object.keys(files).sort()) {
     const x = (fa as Record<string, string> | undefined)?.[f];

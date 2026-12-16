@@ -7,7 +7,7 @@ import { describeChanges } from './judge-change.js';
 import { harnessFile } from './layout.js';
 import { type ApprovalWho, approver, HarnessError } from './loop.js';
 import type { ModeRunner } from './prove.js';
-import { itemsOf } from './prove.js';
+import { itemsOf, unassignedItems } from './prove.js';
 import { currentJudge, judgeChange, loadContext, lockedJudge, setupGates } from './state.js';
 
 export interface LockFile {
@@ -80,6 +80,7 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
   }
   const first = plan.units[0];
   const captured = itemsOf(plan.mode, first, out.items);
+  const orphans = out.error ? [] : unassignedItems(plan, out.items);
   const gates: RigGate[] = [
     { gate: 'G8', ok: !out.error, detail: out.error ?? 'both sides built, started and answered' },
     { gate: 'G9', ok: !out.error && !!out.rig?.seed.ok, detail: out.rig?.seed.detail ?? 'not checked' },
@@ -92,6 +93,12 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
     },
     { gate: 'G5', ok: !out.error && !!out.rig?.noise.ok, detail: out.rig?.noise.detail ?? 'not checked' },
   ];
+  // every judged item must belong to a unit, or a difference there would never block anything
+  if (orphans.length) {
+    const g10 = gates.find((x) => x.gate === 'G10') as RigGate;
+    g10.ok = false;
+    g10.detail = `no unit's proof covers ${orphans.length} item(s): ${orphans.slice(0, 5).join(', ')}${orphans.length > 5 ? ', ...' : ''}; add them to a unit's proof.items (or remove them from the corpus) in plan.json`;
+  }
   for (const x of gates)
     if (x.ok && !g[x.gate]) appendEvent(root, 'gate-passed', { gate: x.gate, detail: x.detail }, { by });
   if (gates.every((x) => x.ok)) {

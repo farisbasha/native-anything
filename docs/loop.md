@@ -66,8 +66,13 @@ sides. From then on `rwa prove` compares the config with the lock and decides by
 
 | Change | Needs |
 |---|---|
-| Adding requests, screens, states or probes; tightening a tolerance or threshold | Nothing. `rwa prove` moves the lock and logs `judge-lock-updated` |
-| Removing or editing items; loosening; a mask, flat, ignore or waiver added in the config; another comparator | `rwa judge relock --reason "..."` |
+| Adding a corpus source or request (API), a screen (app) or a state (web); tightening a threshold in `thresholds`, `web.pixelBudget.maxDiffPx` or `normalise.body.floatTolerance` | Nothing. `rwa prove` moves the lock and logs `judge-lock-updated` |
+| Anything else: removing or editing items, loosening, any change under a mask, flat, ignore, normalise or waiver key, probe settings, another comparator | `rwa judge relock --reason "..."` |
+
+The allowed list is short on purpose: a key rwa does not know is never assumed harmless. Every item the comparison
+judges must also belong to a unit (`proof.items`, `screens` or `states` in plan.json; a generated probe belongs to the
+unit of its request): `rwa judge lock` (G10) and `rwa signoff` (G19) refuse items no unit owns. A waiver that is
+rejected after a pass used it makes the unit `stale`: prove it again.
 
 Until then `rwa prove` exits 1 with `judge-config-changed` and names each change (`loosened /compare/numberTolerance`).
 `rwa judge relock` is a decision like approving the plan: with approvals `human` only a person in a terminal runs it.

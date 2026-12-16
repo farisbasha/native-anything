@@ -321,7 +321,11 @@ export function unitStatus(ctx: Context, id: string): UnitStatus {
     };
   const w = waivers(ctx);
   // only harness waivers wait for a person; waivers in the locked judge config were part of the lock
-  const pending = (last.waivers_used ?? []).filter((x) => w.has(x) && w.get(x)?.status !== 'approved');
+  const used = (last.waivers_used ?? []).filter((x) => w.has(x));
+  const rejected = used.filter((x) => w.get(x)?.status === 'rejected');
+  if (rejected.length)
+    return { ...base, state: 'stale', stale_because: [`waiver-rejected: ${rejected.join(', ')}`] };
+  const pending = used.filter((x) => w.get(x)?.status === 'pending');
   if (pending.length)
     return { ...base, state: 'waiting', reason: `waiting for waiver ${pending.join(', ')}` };
   return { ...base, state: 'passed' };

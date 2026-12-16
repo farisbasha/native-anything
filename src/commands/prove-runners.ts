@@ -7,6 +7,7 @@ import type { Mode } from '../core/harness/plan.js';
 import type { ItemResult, ModeOutcome, ModeRunner, ProveFinding } from '../core/harness/prove.js';
 import { unitSelector } from '../core/harness/prove.js';
 import { loadApiConfig } from '../modes/api/config.js';
+import { loadCorpus } from '../modes/api/corpus/load.js';
 import { PROBE_KINDS } from '../modes/api/corpus/probes.js';
 import { runApiParity } from '../modes/api/parity.js';
 import type { Waiver } from '../modes/api/types.js';
@@ -63,9 +64,12 @@ export const apiRunner: ModeRunner = async (a) => {
       ...(held.note ? { note: held.note } : {}),
     };
   }
+  // a visible probe (probes enabled in the config) belongs to the unit of the request it was made from
+  const probeOf = new Map(loadCorpus(cfg).probes.map((p) => [p.id, p.probe?.of]));
   const items: ItemResult[] = results.map((r) => ({
     id: r.id,
     status: r.status === 'pass' ? 'pass' : 'fail',
+    ...(probeOf.get(r.id) ? { of: probeOf.get(r.id) } : {}),
   }));
   const findings: ProveFinding[] = out.findings
     .filter((f) => !f.noise && !(held && isProbe(f.step)))

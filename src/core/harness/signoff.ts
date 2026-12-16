@@ -101,9 +101,15 @@ export async function signoff(
       heldout: plan.mode === 'api' ? { seed } : undefined,
       purpose: 'G19',
     });
+    const orphans = (r.unassigned ?? []).map((x) => `${x} (in no unit's proof)`);
     const failed = r.refused.length
       ? r.refused
-      : r.verdicts.filter((v) => v.verdict !== 'pass').map((v) => `${v.unit} ${v.verdict} (run ${v.run})`);
+      : [
+          ...r.verdicts
+            .filter((v) => v.verdict !== 'pass')
+            .map((v) => `${v.unit} ${v.verdict} (run ${v.run})`),
+          ...orphans,
+        ];
     gates.push({
       gate: 'G19',
       ok: failed.length === 0,

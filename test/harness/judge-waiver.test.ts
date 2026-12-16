@@ -6,6 +6,8 @@ import { describe, it } from 'node:test';
 import { readJournal } from '../../src/core/harness/journal.js';
 import { relockJudge, syncAllowedJudgeChange, writeLock } from '../../src/core/harness/judge.js';
 import { diffJudge, needsRelock } from '../../src/core/harness/judge-change.js';
+import { loadPlan } from '../../src/core/harness/plan.js';
+import { itemsOf, unassignedItems } from '../../src/core/harness/prove.js';
 import { signoff } from '../../src/core/harness/signoff.js';
 import { deriveState, loadContext, problems } from '../../src/core/harness/state.js';
 import {
@@ -31,7 +33,7 @@ function locked() {
     old: { baseUrl: 'http://127.0.0.1:1' },
     new: { baseUrl: 'http://127.0.0.1:2' },
     corpus: [{ kind: 'requests', requests: [{ id: 'a/list', method: 'GET', path: '/a' }] }],
-    compare: { numberTolerance: 0.01 },
+    normalise: { body: { floatTolerance: 0.01 } },
   };
   fs.writeFileSync(cfg, JSON.stringify(c));
   passSetup(p.root);
@@ -45,33 +47,226 @@ function locked() {
 }
 
 describe('judge config changes (design 1.4)', () => {
-  it('classifies added, tightened, loosened, removed and masked', () => {
-    const base = { corpus: [{ id: 'a' }], compare: { numberTolerance: 0.01, minRuns: 3 } };
-    const kinds = (b: object) => diffJudge(base, b as Record<string, unknown>).map((c) => c.kind);
-    assert.deepEqual(kinds({ ...base, corpus: [{ id: 'a' }, { id: 'b' }] }), ['added']);
-    assert.deepEqual(kinds({ ...base, corpus: [] }), ['removed']);
-    assert.deepEqual(kinds({ ...base, compare: { numberTolerance: 0.001, minRuns: 3 } }), ['tightened']);
-    assert.deepEqual(kinds({ ...base, compare: { numberTolerance: 0.1, minRuns: 3 } }), ['loosened']);
-    assert.deepEqual(kinds({ ...base, compare: { numberTolerance: 0.01, minRuns: 1 } }), ['loosened']);
-    assert.deepEqual(kinds({ ...base, waivers: [{ id: 'x', reason: 'r' }] }), ['masked']);
-    assert.deepEqual(kinds({ ...base, comparator: 'loose' }), ['edited']);
-    // unknown or ambiguous keys are never assumed harmless
-    const probes = { probes: { enabled: true, maxPerRequest: 12 } };
-    assert.ok(needsRelock(diffJudge(probes, { probes: { enabled: true, maxPerRequest: 2 } })));
-    assert.ok(needsRelock(diffJudge(probes, { probes: { ...probes.probes, kinds: ['auth-missing'] } })));
-    assert.ok(
-      needsRelock(
-        diffJudge({ ...base, corpus: [{ id: 'a' }] }, { ...base, corpus: [{ id: 'a', status: 200 }] }),
+  // Driven by the real keys of the three config types: API (rewrite-anything.api.json), app
+  // (rewrite-anything.config.json thresholds) and web (the flow's states).
+  const kinds = (a: object, b: object) =>
+    diffJudge(a as Record<string, unknown>, b as Record<string, unknown>).map((c) => c.kind);
+  const api = {
+    corpus: [{ kind: 'requests', requests: [{ id: 'a', method: 'GET', path: '/a' }] }],
+    normalise: { headers: ['date'], body: { floatTolerance: 1e-9, timestamps: true } },
+    probes: { enabled: true, maxPerRequest: 12 },
+    noiseRuns: 1,
+  };
+  const app = {
+    screens: [{ name: 'home', route: '/' }],
+    thresholds: { inkMatch: 98.5, framePt: 2, maxClusterPx: 150, closeInkMatch: 96.5, closeFrameShare: 0.8 },
+    web: { pixelBudget: { maxDiffPx: 40 } },
+  };
+  const web = { states: [{ id: 'home', url: '/' }] };
+  const set = <T extends object>(o: T, fn: (x: T) => void): T => {
+    const c = structuredClone(o);
+    fn(c);
+    return c;
+  };
+
+  it('API: a request or a corpus source added needs nothing; removing, editing or narrowing probes needs a relock', () => {
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => x.corpus[0].requests.push({ id: 'b', method: 'GET', path: '/b' })),
       ),
+      ['added'],
     );
-    assert.equal(needsRelock(diffJudge(base, { ...base, corpus: [{ id: 'a' }, { id: 'b' }] })), false);
-    assert.equal(needsRelock(diffJudge(base, { ...base, corpus: [] })), true);
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => x.corpus.push({ kind: 'requests', requests: [] })),
+      ),
+      ['added'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.corpus[0].requests = [];
+        }),
+      ),
+      ['removed'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.corpus[0].requests[0].path = '/a?x=1';
+        }),
+      ),
+      ['edited'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.normalise.body.floatTolerance = 1e-12;
+        }),
+      ),
+      ['tightened'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.normalise.body.floatTolerance = 0.5;
+        }),
+      ),
+      ['loosened'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => x.normalise.headers.push('etag')),
+      ),
+      ['masked'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.normalise.body.timestamps = false;
+        }),
+      ),
+      ['masked'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.probes.maxPerRequest = 2;
+        }),
+      ),
+      ['edited'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => Object.assign(x.probes, { kinds: ['auth-missing'] })),
+      ),
+      ['edited'],
+    );
+    assert.deepEqual(
+      kinds(
+        api,
+        set(api, (x) => {
+          x.noiseRuns = 5;
+        }),
+      ),
+      ['edited'],
+    );
+    assert.deepEqual(kinds(api, { ...api, waivers: [{ id: 'x', reason: 'r' }] }), ['masked']);
+    // excuse ancestry: growing a list inside an ignore block is a mask, not an added check
+    assert.deepEqual(
+      kinds({ ...api, ignore: { requests: ['a'] } }, { ...api, ignore: { requests: ['a', 'b'] } }),
+      ['masked'],
+    );
+  });
+
+  it('app: thresholds by their real direction; a screen added needs nothing; a mask needs a relock', () => {
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => {
+          x.thresholds.inkMatch = 99;
+        }),
+      ),
+      ['tightened'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => {
+          x.thresholds.inkMatch = 95;
+        }),
+      ),
+      ['loosened'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => {
+          x.thresholds.closeFrameShare = 0.5;
+        }),
+      ),
+      ['loosened'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => {
+          x.thresholds.framePt = 1;
+        }),
+      ),
+      ['tightened'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => {
+          x.thresholds.maxClusterPx = 400;
+        }),
+      ),
+      ['loosened'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => {
+          x.web.pixelBudget.maxDiffPx = 400;
+        }),
+      ),
+      ['loosened'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => x.screens.push({ name: 'list', route: '/list' })),
+      ),
+      ['added'],
+    );
+    assert.deepEqual(
+      kinds(
+        app,
+        set(app, (x) => Object.assign(x.screens[0], { masks: [{ x: 0, y: 0, w: 10, h: 10 }] })),
+      ),
+      ['masked'],
+    );
+    assert.deepEqual(kinds(app, { ...app, flats: ['#ffffff'] }), ['masked']);
+    assert.deepEqual(kinds(app, { ...app, comparator: 'loose' }), ['edited']);
+  });
+
+  it('web: a state added needs nothing, a state removed needs a relock', () => {
+    assert.deepEqual(
+      kinds(
+        web,
+        set(web, (x) => x.states.push({ id: 'list', url: '/list' })),
+      ),
+      ['added'],
+    );
+    assert.deepEqual(kinds(web, { states: [] }), ['removed']);
+    assert.equal(
+      needsRelock(
+        diffJudge(
+          web,
+          set(web, (x) => x.states.push({ id: 'b', url: '/b' })),
+        ),
+      ),
+      false,
+    );
+    assert.equal(needsRelock(diffJudge(web, { states: [] })), true);
   });
 
   it('editing a threshold makes rwa prove exit 1 with judge-config-changed', () => {
     const p = locked();
     p.edit((x) => {
-      x.compare.numberTolerance = 0.5;
+      x.normalise.body.floatTolerance = 0.5;
     });
     const r = rwa(p.root, 'prove', 'a');
     assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -115,7 +310,7 @@ describe('judge config changes (design 1.4)', () => {
     recordRun(p.root, 'a', 'pass', '0001');
     p.edit((x) => {
       x.corpus[0].requests.push({ id: 'a/one', method: 'GET', path: '/a/1' });
-      x.compare.numberTolerance = 0.001;
+      x.normalise.body.floatTolerance = 0.001;
     });
     assert.deepEqual(problems(loadContext(p.root)), []);
     const changes = syncAllowedJudgeChange(p.root, 'agent');
@@ -197,8 +392,14 @@ describe('waiver flow (design 4.2)', () => {
       },
       'agent',
     );
+    recordRun(p.root, 'a', 'pass', '0002', { waivers_used: [w.id] });
+    assert.equal(deriveState(loadContext(p.root)).units.a.state, 'waiting');
     rejectWaiver(p.root, w.id, person);
     assert.deepEqual(activeWaivers(p.root), []);
+    // the pass leaned on the rejected waiver: prove again, do not wait for an approval that cannot come
+    const a = deriveState(loadContext(p.root)).units.a;
+    assert.equal(a.state, 'stale');
+    assert.match(a.stale_because?.join() ?? '', /waiver-rejected: W-001/);
     const list = rwa(p.root, 'waiver', 'list');
     assert.match(list.stdout, /rejected by alex/);
     p.done();
@@ -229,6 +430,25 @@ describe('waiver flow (design 4.2)', () => {
     const g21 = r.gates.find((g) => g.gate === 'G21');
     assert.equal(g21?.ok, false);
     assert.match(g21?.detail ?? '', /W-001/);
+    p.done();
+  });
+});
+
+describe('every judged item belongs to a unit', () => {
+  it('a corpus item no unit proves is reported; a probe belongs to the unit of its source request', () => {
+    const p = makeProject();
+    const plan = loadPlan(p.root);
+    assert.ok(plan);
+    const items = [
+      { id: 'a/list', status: 'pass' as const },
+      { id: 'probe/a-list/auth-missing', status: 'fail' as const, of: 'a/list' },
+      { id: 'admin/delete', status: 'fail' as const },
+    ];
+    assert.deepEqual(unassignedItems(plan, items), ['admin/delete']);
+    assert.deepEqual(
+      itemsOf('api', plan.units[0], items).map((i) => i.id),
+      ['a/list', 'probe/a-list/auth-missing'],
+    );
     p.done();
   });
 });

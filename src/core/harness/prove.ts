@@ -15,6 +15,8 @@ import { activeWaivers, applyWaivers } from './waiver-flow.js';
 export interface ItemResult {
   id: string;
   status: 'pass' | 'fail';
+  /** A generated item (an API probe) belongs to the unit of the item it was made from. */
+  of?: string;
 }
 
 export interface ProveFinding {
@@ -74,7 +76,17 @@ export function unitSelector(mode: Mode, u: PlanUnit): string[] {
 }
 
 export const itemsOf = (mode: Mode, u: PlanUnit, items: ItemResult[]) =>
-  items.filter((i) => matchesAny(i.id, unitSelector(mode, u)));
+  items.filter(
+    (i) => matchesAny(i.id, unitSelector(mode, u)) || (!!i.of && matchesAny(i.of, unitSelector(mode, u))),
+  );
+
+/**
+ * Items the comparison judged that no unit of the plan owns. A difference there would pass unseen, so `rwa judge
+ * lock` and `rwa signoff` refuse them: each must be in some unit's proof, or out of the corpus.
+ */
+export function unassignedItems(plan: Plan, items: ItemResult[]): string[] {
+  return items.filter((i) => !plan.units.some((u) => itemsOf(plan.mode, u, [i]).length)).map((i) => i.id);
+}
 
 /** Why `rwa prove` refuses to run now (gates G13, G14, setup), or [] when it may. */
 export function proveRefusals(ctx: Context): string[] {
@@ -156,6 +168,8 @@ export async function proveUnits(
   verdicts: UnitVerdict[];
   lockUpdated?: string;
   heldout?: ModeOutcome['heldout'];
+  /** Judged items no unit owns (see unassignedItems). */
+  unassigned?: string[];
 }> {
   // an allowed judge-config change (added items, a tightened tolerance) moves the lock first; others refuse below
   const lockUpdated = syncAllowedJudgeChange(root, opts.by);
@@ -259,7 +273,13 @@ export async function proveUnits(
     appendEvent(root, 'run-recorded', data as unknown as Record<string, unknown>, { by: opts.by });
     verdicts.push({ unit: u.id, run, verdict, items, findings, out_of_scope_changes: oos, reason });
   }
-  return { refused: [], verdicts, lockUpdated, heldout: outcome.heldout };
+  return {
+    refused: [],
+    verdicts,
+    lockUpdated,
+    heldout: outcome.heldout,
+    unassigned: unassignedItems(plan, outcome.items),
+  };
 }
 
 export { hashFiles };
