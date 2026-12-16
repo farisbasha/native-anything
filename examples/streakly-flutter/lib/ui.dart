@@ -452,11 +452,11 @@ class RNSwitch extends StatelessWidget {
 
   static const _viewW = 46.5,
       _viewH = 31.0,
-      _trackLeft = 15.8,
-      _trackW = 29.1,
-      _trackH = 13.4,
-      _thumb = 18.6,
-      _thumbOn = 26.8;
+      _trackLeft = 11.8,
+      _trackW = 30.5,
+      _trackH = 14.0,
+      _thumb = 20.0,
+      _thumbOn = 23.2;
 
   @override
   Widget build(BuildContext context) {

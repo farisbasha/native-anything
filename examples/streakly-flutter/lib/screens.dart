@@ -128,6 +128,7 @@ class TodayScreen extends StatelessWidget {
                     description: 'Settings',
                     size: 48,
                     glyphSize: 24,
+                    platformGlyph: true,
                   ),
                   tap(
                     RNCircle(
