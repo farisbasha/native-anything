@@ -229,6 +229,30 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         items.push(entry);
       }
     }
+    // One inline formatting context: a block with no text node of its own whose text comes from two or more inline
+    // elements (<strong>Title</strong> <span>description</span>). A native text engine draws that as one run
+    // (a React Native nested <Text>), so it is one text with spans; the inline elements are folded into it. Blocks that
+    // hold a link, a button, a heading or any other element with a role in the run are left alone (each is its own item).
+    if (shown && box.width > 0 && box.height > 0 && !own && cs.display !== 'inline' && !TEXT_SKIP[tag] && !hidden) {
+      const nodes = runNodes(el);
+      const plain = nodes.length >= 2 && nodes.every((tn) => {
+        for (let e = tn.parentElement; e && e !== el; e = e.parentElement) if (roleOf(e)) return false;
+        return true;
+      });
+      if (plain) {
+        const hid = 'n' + n;
+        const sp = inlineSpans(el, hid);
+        const text = sp ? collapse(sp.map((x) => x.text).join('')) : '';
+        if (text) {
+          n++;
+          const host = { id: hid, role: role === 'heading' && !interactive ? 'heading' : 'text', name: '', text, rect: rectOf(box),
+            depth, interactive: false, style: styleOf(el, cs), kind: tag.toLowerCase(), spans: sp, inlineRun: true,
+            textRect: textBoxOf(el) || rectOf(box) };
+          if (vh || hk) host.visuallyHidden = true;
+          items.push(host);
+        }
+      }
+    }
     if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return;
     for (const c of el.children) walk(c, depth + 1, hidden, vh);
   };

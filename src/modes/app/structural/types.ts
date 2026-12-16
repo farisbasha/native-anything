@@ -82,6 +82,13 @@ export interface TreeItem {
   spans?: TextSpan[];
   /** Id of the item whose `spans` already contain this inline element; the comparator drops it when both sides have spans. */
   spanOf?: string;
+  /**
+   * A text the page does not draw as one element but as one inline formatting context: sibling inline elements
+   * (`<strong>`, `<span>`) under a block that has no text of its own. The driver adds it as one text with `spans`
+   * (what a nested React Native `<Text>` is) and marks the siblings `spanOf` it. A source without spans cannot express it:
+   * the comparator then drops this item and compares the siblings as before.
+   */
+  inlineRun?: boolean;
   /** Native widget class or DOM tag, for fix hints only. */
   kind?: string;
   /** Accessibility hint (iOS `accessibilityHint`, web `aria-description`). Only the a11y comparator reads it. */

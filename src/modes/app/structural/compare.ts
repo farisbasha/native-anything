@@ -186,7 +186,9 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
       const cy = t.rect.y + t.rect.h / 2;
       const inside =
         cx >= c.rect.x && cx <= c.rect.x + c.rect.w && cy >= c.rect.y && cy <= c.rect.y + c.rect.h;
-      return inside && (compact(c.label).includes(compact(t.label)) || compact(t.label).length === 0);
+      // The control's name is normalised by `normName` (React Native joins child labels with ", "), so the text is
+      // compared the same way: a text with a comma ("Components, JSX and props") is still part of its link's name.
+      return inside && (compact(c.label).includes(compact(normName(t.label))) || compact(t.label).length === 0);
     });
   const free = texts.filter((t) => !owned(t));
   const runs: Norm[] = [];
@@ -229,6 +231,8 @@ export function normalise(
   for (const item of tree.items) {
     // Inline elements that a parent text already carries as spans are not separate texts when both sides have spans.
     if (foldSpans && item.spanOf) continue;
+    // A web inline run (siblings in one inline formatting context) is one text only against a source that has spans.
+    if (!foldSpans && item.inlineRun) continue;
     // Screen-reader-only content is not visible text: it is checked against accessibility labels (`labelFindings`).
     if (item.visuallyHidden) continue;
     const r = item.rect;
