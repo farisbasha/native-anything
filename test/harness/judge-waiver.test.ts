@@ -55,6 +55,11 @@ describe('judge config changes (design 1.4)', () => {
     assert.deepEqual(kinds({ ...base, compare: { numberTolerance: 0.01, minRuns: 1 } }), ['loosened']);
     assert.deepEqual(kinds({ ...base, waivers: [{ id: 'x', reason: 'r' }] }), ['masked']);
     assert.deepEqual(kinds({ ...base, comparator: 'loose' }), ['edited']);
+    // unknown or ambiguous keys are never assumed harmless
+    const probes = { probes: { enabled: true, maxPerRequest: 12 } };
+    assert.ok(needsRelock(diffJudge(probes, { probes: { enabled: true, maxPerRequest: 2 } })));
+    assert.ok(needsRelock(diffJudge(probes, { probes: { ...probes.probes, kinds: ['auth-missing'] } })));
+    assert.ok(needsRelock(diffJudge({ ...base, corpus: [{ id: 'a' }] }, { ...base, corpus: [{ id: 'a', status: 200 }] })));
     assert.equal(needsRelock(diffJudge(base, { ...base, corpus: [{ id: 'a' }, { id: 'b' }] })), false);
     assert.equal(needsRelock(diffJudge(base, { ...base, corpus: [] })), true);
   });
