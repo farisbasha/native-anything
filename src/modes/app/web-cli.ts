@@ -31,7 +31,9 @@ Usage
   rwa web capture <url|built-app-dir> --flow <flow.json> [--out <dir>] [--device galaxy-a22-5g|iphone-16]
                                           one screenshot + element tree per state in the flow
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
-Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
+Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" }
+         { "scroll": <dp from the top> } | { "blur": true } | { "wait": <ms> }
+A state that cannot be reached is reported and the others are still captured (exit code 1); a comparison then fails it.
 
   rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--flow <flow.json>] [--state a,b] [--out <file>] [--diff-dir <dir>]
                                           replica check for web-to-web pairs captured by the same browser: pixel match of
@@ -99,16 +101,23 @@ export async function webCommand(argv: string[]): Promise<number> {
       return 1;
     }
     const out = path.resolve(values.out ?? 'web-capture');
+    const failed: string[] = [];
     const trees = await captureFlow({
       target,
       flow: loadFlow(values.flow),
       outDir: out,
       device,
       determinism: values['no-deterministic'] ? false : undefined,
+      onFailed: (state, e) => {
+        failed.push(state);
+        console.error(`${c.red('NOT captured')} ${state}: ${e.message}`);
+      },
     });
     for (const [name, t] of Object.entries(trees))
       info(`${c.green('captured')} ${name}: ${t.items.length} items -> ${path.join(out, name)}.png`);
-    return 0;
+    if (failed.length)
+      console.error(`${failed.length} state(s) not captured: ${failed.join(', ')}. A comparison fails them.`);
+    return failed.length ? 1 : 0;
   }
   if (sub === 'compare') return compareCommand(positionals.slice(1), values);
   if (sub === 'report') return reportCommand(target, values);

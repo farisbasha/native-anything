@@ -17,7 +17,7 @@ export function captureNames(dir: string, ext: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith(ext) && !f.endsWith('.uia.tree.json'))
+    .filter((f) => f.endsWith(ext) && !f.endsWith('.uia.tree.json') && !f.endsWith('.failed.png'))
     .map((f) => f.slice(0, -ext.length))
     .sort();
 }

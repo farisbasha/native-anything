@@ -47,6 +47,34 @@ describe('rn-tree collector', () => {
     }
   });
 
+  it('sends a command and waits until the app says it is done', async () => {
+    const c = await startCollector(0);
+    try {
+      const asked: unknown[] = [];
+      const app = (async () => {
+        for (let i = 0; i < 200 && asked.length === 0; i++) {
+          const r = await fetch(`http://127.0.0.1:${c.port}/request`);
+          if (r.status === 200) {
+            const { id, op } = (await r.json()) as { id: string; op: unknown };
+            asked.push(op);
+            await fetch(`http://127.0.0.1:${c.port}/tree?id=${id}`, {
+              method: 'POST',
+              body: '{"done":true}',
+            });
+          } else await new Promise((s) => setTimeout(s, 10));
+        }
+      })();
+      await c.command({ scroll: 320 }, 3000);
+      await app;
+      assert.deepEqual(asked, [{ scroll: 320 }]);
+      const no = fakeApp(c.port, { error: 'cannot scroll to 9000: the screen is at 410' });
+      await assert.rejects(c.command({ scroll: 9000 }, 3000), /the screen is at 410/);
+      await no;
+    } finally {
+      await c.close();
+    }
+  });
+
   it('turns an app-side error into a rejection', async () => {
     const c = await startCollector(0);
     try {

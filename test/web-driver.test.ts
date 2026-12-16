@@ -17,6 +17,7 @@ import {
   WebSession,
 } from '../src/modes/app/drivers/web/capture.js';
 import { CdpConnection } from '../src/modes/app/drivers/web/cdp.js';
+import { captureFlow } from '../src/modes/app/drivers/web/flow.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const fixture = path.join(repo, 'test/fixtures/web');
@@ -255,6 +256,49 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
       await s.close();
       await srv.close();
     }
+  });
+
+  it('scrolls, blurs, and keeps going after a state that cannot be reached', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-flow-'));
+    const out = path.join(dir, 'out');
+    fs.mkdirSync(out);
+    fs.writeFileSync(path.join(out, 'gone.tree.json'), '{"stale":true}');
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><header style="position:sticky;top:0;height:40px;background:#eee">Head</header>
+<label for="a">Field</label><input id="a"><p style="margin:0;padding-top:1000px">Far</p><div style="height:900px"></div></body>`,
+    );
+    fs.writeFileSync(
+      path.join(dir, 'inner.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><div style="height:700px;overflow-y:auto"><p style="margin:0;padding-top:1000px">Far</p><div style="height:900px"></div></div></body>`,
+    );
+    const failed: string[] = [];
+    const trees = await captureFlow({
+      target: dir,
+      outDir: out,
+      onFailed: (s) => void failed.push(s),
+      flow: {
+        states: [
+          { name: 'top' },
+          { name: 'scrolled', actions: [{ scroll: 600 }] },
+          { name: 'gone', actions: [{ tap: 'No such button' }] },
+          { name: 'too-far', actions: [{ scroll: 99999 }] },
+          { name: 'inner', start: '/inner.html', actions: [{ scroll: 600 }] },
+          { name: 'typed', actions: [{ type: { selector: '#a', text: 'x' } }, { blur: true }] },
+        ],
+      },
+    });
+    assert.deepEqual(failed, ['gone', 'too-far']);
+    assert.equal(fs.existsSync(path.join(out, 'gone.tree.json')), false, 'a stale capture is removed');
+    assert.match(fs.readFileSync(path.join(out, 'gone.failed.json'), 'utf8'), /No such button/);
+    const y = (s: string, t: string) => trees[s].items.find((i) => i.text === t)?.textRect?.y ?? Number.NaN;
+    assert.ok(Math.abs(y('top', 'Far') - y('scrolled', 'Far') - 600) < 1);
+    assert.equal(
+      Math.round(y('scrolled', 'Head')),
+      Math.round(y('top', 'Head')),
+      'a sticky header stays where it is seen',
+    );
+    assert.ok(y('inner', 'Far') > 350 && y('inner', 'Far') < 450);
   });
 
   it('captures a phone-sized page deterministically and returns an element tree', async () => {

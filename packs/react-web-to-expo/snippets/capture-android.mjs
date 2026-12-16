@@ -13,9 +13,14 @@
 // flow's CSS selector to the field's accessible name through RWA_FIELD_NAMES (JSON, selector to name). Exact name matching
 // before partial matching, and the soft keyboard is closed before a state is captured.
 //
+// A state that cannot be reached is written down as <state>.failed.json, the other states are still captured and the exit code is 1: it has no
+// tree, so `rwa web compare` fails it. Files of an earlier capture are removed first. In your own debug build every state starts with
+// empty app storage (`pm clear`, only ever your own package), like the fresh browser profile of the web side; RWA_KEEP_DATA=1 turns that off.
+// Expo Go is never cleared: it holds other projects. `scroll` and `blur` need RWA_TREE=1 (they are done inside the app).
+//
 // RWA_TREE=1: also ask the app's in-app tree source (src/rwa-rn-tree.ts, started by EXPO_PUBLIC_RWA_TREE=1 on Metro) for
 // the host tree and write THAT as <state>.tree.json (spans, link/button roles, font sizes); the uiautomator tree is kept
-// as <state>.uia.tree.json and is the fallback when the app does not answer (the tree is then marked source android-uiautomator).
+// as <state>.uia.tree.json. When the app does not answer the state fails: a tree that can say less is not a quiet replacement.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,6 +83,7 @@ const treeNow = () => uiautomatorToTree(dump(), opts);
 
 function launch(start = '/') {
   adb('shell', 'am', 'force-stop', APP);
+  if (SCHEME && process.env.RWA_KEEP_DATA !== '1') adb('shell', 'pm', 'clear', APP);
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
   if (collector) adb('reverse', `tcp:${TREE_PORT}`, `tcp:${TREE_PORT}`);
   if (SCHEME) {
@@ -106,7 +112,8 @@ async function settle(label, timeoutMs = 120000) {
   throw new Error(`state "${label}" never settled (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
 
-const norm = (s) => s.replace(/\s+/g, '');
+// React Native joins the texts of a pressable with ", " in its accessible name; the web joins them with a space.
+const norm = (s) => s.replace(/,\s+/g, ' ').replace(/\s+/g, '');
 function find(tree, label, nth, pred) {
   const exact = tree.items.filter((i) => pred(i) && norm(i.name) === norm(label));
   const partial = tree.items.filter((i) => pred(i) && i.name && norm(i.name).includes(norm(label)));
@@ -131,18 +138,27 @@ async function hideKeyboard() {
   }
 }
 
+/** `input text` types printable ASCII only; the string goes through the phone's shell, so it is quoted. */
+function shellText(text) {
+  if (!/^[\x20-\x7e]+$/.test(text) || text.includes('%s')) throw new Error(`cannot type ${JSON.stringify(text)}: printable ASCII only`);
+  return `'${text.replaceAll("'", `'\\''`).replaceAll(' ', '%s')}'`;
+}
+
 async function typeInto(tree, selector, text) {
   const label = FIELD_NAMES[selector];
   if (!label) throw new Error(`no field name for selector ${selector}: add it to FIELD_NAMES`);
   const hit = find(tree, label, 0, (i) => i.role === 'textbox');
   adb('shell', 'input', 'tap', ...center(hit).map(String));
   await sleep(700);
-  adb('shell', 'input', 'text', text.replace(/ /g, '%s'));
+  // the web side sets the value: what was in the field goes first
+  const old = hit.text?.length ?? 0;
+  if (old) adb('shell', 'input', 'keyevent', '123', ...Array(old + 1).fill('67'));
+  adb('shell', `input text ${shellText(text)}`);
   await sleep(500);
   await hideKeyboard();
 }
 
-for (const state of flow.states) {
+async function captureState(state) {
   launch(state.start ?? '/');
   let tree = await settle(`${state.name}:load`);
   for (const a of state.actions ?? []) {
@@ -153,7 +169,13 @@ for (const state of flow.states) {
     } else if (a.type) {
       await typeInto(tree, a.type.selector, a.type.text);
       tree = await settle(`${state.name}:after-type`);
+    } else if ('scroll' in a || a.blur) {
+      if (!collector) throw new Error('scroll and blur need the in-app tree (RWA_TREE=1)');
+      if (a.blur) await hideKeyboard();
+      await collector.command(a.blur ? { blur: true } : { scroll: a.scroll }, 20000);
+      tree = await settle(`${state.name}:after-${a.blur ? 'blur' : 'scroll'}`);
     } else if (a.wait) await sleep(a.wait);
+    else throw new Error(`unknown action ${JSON.stringify(a)}`);
   }
   await hideKeyboard();
   await sleep(500);
@@ -163,19 +185,38 @@ for (const state of flow.states) {
   tree.meta = { device: SERIAL, variant, flowState: state.name };
   if (collector) {
     fs.writeFileSync(`${base}.uia.tree.json`, JSON.stringify(tree, null, 2) + '\n');
-    try {
-      const d = await collector.request(20000);
-      const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
-      fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
-      tree = rnTreeToTree(d, { ...opts, origin });
-      tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples };
-    } catch (e) {
-      console.error(`${state.name}: no in-app tree (${e.message}); using uiautomator`);
-    }
+    const d = await collector.request(20000);
+    const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
+    fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
+    tree = rnTreeToTree(d, { ...opts, origin });
+    tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples };
   }
   fs.writeFileSync(`${base}.tree.json`, JSON.stringify(tree, null, 2) + '\n');
   fs.writeFileSync(`${base}.ui.xml`, dump());
   console.log(state.name, tree.items.length, 'items');
+}
+
+const failed = [];
+for (const state of flow.states) {
+  const base = path.join(outDir, state.name);
+  for (const ext of ['png', 'tree.json', 'uia.tree.json', 'rn-dump.json', 'ui.xml', 'failed.json']) fs.rmSync(`${base}.${ext}`, { force: true });
+  try {
+    await captureState(state);
+  } catch (e) {
+    failed.push(state.name);
+    // what is on the screen explains the failure; a name of its own, so nothing takes it for a capture of the state
+    try {
+      fs.writeFileSync(`${base}.failed.png`, adb('exec-out', 'screencap', '-p'));
+    } catch {}
+    fs.rmSync(`${base}.png`, { force: true });
+    fs.rmSync(`${base}.tree.json`, { force: true });
+    fs.writeFileSync(`${base}.failed.json`, `${JSON.stringify({ state: state.name, error: e.message }, null, 2)}\n`);
+    console.error(`NOT captured: ${state.name}: ${e.message}`);
+  }
+}
+if (failed.length) {
+  console.error(`${failed.length} state(s) not captured: ${failed.join(', ')}. A comparison fails them.`);
+  process.exitCode = 1;
 }
 adb('shell', 'am', 'force-stop', APP);
 await collector?.close();

@@ -138,6 +138,10 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 }
 ```
 
+Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
+(`EXPO_PUBLIC_RWA_NOW`, `EXPO_PUBLIC_RWA_SEED`; the port installs `snippets/determinism.ts`). A flow can `scroll` to an offset and `blur` a field; both
+are done inside the app by the tree source. A state that cannot be reached leaves `<state>.failed.json`, does not stop the others, and fails the comparison.
+
 Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
 the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
 Pixel 6 profile has a camera cutout, which makes the top inset 45 dp instead of the 24 dp status bar), and the web original is drawn in

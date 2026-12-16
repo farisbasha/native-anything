@@ -40,6 +40,8 @@ web_fonts() {
 start_metro() {
   cd "$PORT_DIR"
   export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
+  # the clock and the random seed of the web driver (src/modes/app/drivers/web/capture.ts); a port that installs snippets/determinism.ts uses them
+  export EXPO_PUBLIC_RWA_NOW=2026-03-02T09:00:00.000Z EXPO_PUBLIC_RWA_SEED=20260302
   # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
   nohup npx expo start --port 8081 > "$1" 2>&1 &
   METRO_PID=$!
@@ -66,7 +68,8 @@ case "$CMD" in
     git -C "$OUT/web-src" checkout --quiet "$(cfg web.sha)"
     # third-party code: install without lifecycle scripts, build on the runner only
     (cd "$OUT/web-src" && sh -c "$(cfg web.install)" && sh -c "$(cfg web.build)")
-    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --out "$OUT/web-$x"; done ;;
+    # a state that cannot be reached is written down and fails the comparison; the others are still captured
+    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --out "$OUT/web-$x" || echo "web-$x: not every state was captured"; done ;;
   build)
     cd "$PORT_DIR"
     node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync("app.json","utf8"));j.expo.android={...(j.expo.android||{}),package:process.argv[1]};fs.writeFileSync("app.json",JSON.stringify(j,null,2))' "$(cfg androidPackage)"
@@ -86,7 +89,9 @@ case "$CMD" in
     adb shell wm size; adb shell wm density
     adb install -r "$OUT/port-debug.apk"
     start_metro "$OUT/metro.log"
-    for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x"; done ;;
+    # the zone of the web driver, so that a date formatted by the port is the same day
+    adb shell cmd alarm set-timezone UTC >/dev/null 2>&1 || true; echo "emulator time zone: $(adb shell getprop persist.sys.timezone)"
+    for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x" || echo "native-$x: not every state was captured"; done ;;
   defects)
     export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
     LIST="$(dirname "$CFG")/defects.json"; TOOL="$ROOT/scripts/expo-defects.mjs"; mkdir -p "$OUT/defects"
