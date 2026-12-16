@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Eval tasks, examples and test fixtures pin old versions on purpose (they are frozen inputs for proofs and evals).
+    exclude-paths:
+      - "evals/**"
+      - "examples/**"
+      - "test/fixtures/**"
+      - "packs/**"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
