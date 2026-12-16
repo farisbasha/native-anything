@@ -1,0 +1,55 @@
+# Contributing with a coding agent
+
+rewrite-anything expects many pull requests to be written by coding agents. The contributor harness tells an agent
+what kind of change it is making, which files it may touch, which checks must pass and how to write the pull request.
+People get the same rules from [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+## How it fits together
+
+| File | What it is |
+| --- | --- |
+| [`harness/contrib/types.yaml`](../../harness/contrib/types.yaml) | The single source: one entry per contribution type (paths, scaffold, guide, must-pass commands, pull request template, changelog, talk first) and the never-list (judge paths, workflows, release files, proof results) |
+| [`harness/contrib/kernel.md`](../../harness/contrib/kernel.md) | The contributor kernel, rules C1 to C11, always loaded |
+| [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), `.cursor/rules/contributing.mdc`, [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Generated: the kernel and the type table, for each agent's entry point |
+| Marked blocks in CONTRIBUTING.md, the pull request templates, `.github/labeler.yml`, `.github/labels.yml` | Generated: the type table, the checks, the checklist per template, a `contrib:<type>` label per type |
+
+`rwa agents sync` writes every generated file; CI runs `rwa agents sync --check`, so a hand edit or a stale file fails
+the build. Edit the source and sync.
+
+## `rwa pr ready`
+
+The one command a contributor's agent has to remember. In a checkout (after `npm run build`):
+
+```sh
+node dist/src/cli.js pr ready                       # compare with origin/main, run the checks
+node dist/src/cli.js pr ready --no-run              # scope and checklist only, no commands
+node dist/src/cli.js pr ready --type comparator     # name the type yourself
+node dist/src/cli.js pr ready --no-changelog "tests only"
+```
+
+It:
+
+1. Reads the changed files (committed on the branch since `--base`, default `origin/main`, plus uncommitted ones).
+2. Names the type: the first type in `types.yaml` whose paths cover every changed file. A type allowed by a never-list
+   entry the change touches wins (a change to `src/core/scoring.ts` and its test is a `comparator` change). When no type
+   covers everything, the type covering the most files is used and the rest is reported.
+3. Prints every file outside the type as `out-of-scope: <reason>  <file>` with what to do instead. Never-list paths are
+   always out of scope unless the type is allowed (`judge path` only for `comparator`). A second pack in one branch is
+   out of scope too.
+4. Checks the generated files and the changelog fragment.
+5. Runs the type's must-pass commands, only once the scope is clean. Commands with a `<value>` only the contributor knows
+   (for example `rwa conformance <kind> -- <command>`) are listed as "run yourself".
+6. Prints a pull request body: what and why, the type, its own output, evidence, not tested, changelog, then the type's
+   template with its checklist.
+
+It exits 1 while a TODO or FAIL line is left. `rwa pack ready <id>` stays: it is the pack-only view and the `pack` type
+runs it.
+
+## Add or change a contribution type
+
+1. Edit `harness/contrib/types.yaml`. Keep narrow types above broad ones; name only commands that exist (a test checks
+   every `rwa` command against the command table).
+2. Run `node dist/src/cli.js agents sync` and commit what it wrote.
+3. Run `npm test -- contrib` (the tests in `test/contrib/`).
+
+A change to the kernel or to what a type allows is a `harness-rule` change: open an issue first.

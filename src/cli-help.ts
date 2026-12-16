@@ -86,6 +86,10 @@ ${BENCH_HELP}
                                           computed from the proof ledger, never from pack.yaml
   rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
                                           (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog "<reason>"]
+                                          everything a pull request to this repository needs, any contribution type: names
+                                          the type (harness/contrib/types.yaml), checks scope and never-list, generated
+                                          files, changelog, runs its checks, prints the pull request body
   rwa pack catalog [--out <file>] [--check] [--ledger <dir>]
                                           print the pack catalog (Markdown), or write it to --out
   rwa ledger pull|list|show|verify|add    the proof ledger (the proofs branch): fetch it, list entries, read one pack's
@@ -116,7 +120,8 @@ ${BENCH_HELP}
                                           zero setup: detect the stack, write rewrite-anything.config.json for it (api:
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
                                           the agent files; prints every guess with its confidence; keeps your edits
-  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
+  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace, llms-full.txt and the contributor
+                                          files (AGENTS.md, CLAUDE.md, Cursor, Copilot, marked blocks) (repo only)
   rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, parity_app,
                                           parity_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)

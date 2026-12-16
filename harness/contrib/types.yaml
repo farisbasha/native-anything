@@ -1,0 +1,296 @@
+# Contribution types: the single source for the contributor harness.
+#
+# `rwa agents sync` generates from this file: the root AGENTS.md, CLAUDE.md, .cursor/rules/contributing.mdc,
+# .github/copilot-instructions.md, the marked blocks in CONTRIBUTING.md, the pull request templates and
+# .github/labeler.yml / labels.yml. `rwa pr ready` reads it to name the type of a branch, check its scope and run its
+# checks. CI runs `rwa agents sync --check`, so the generated files never drift from this file.
+#
+# Fields of a type (order matters: `rwa pr ready` picks the first type whose paths cover every changed file, so the
+# narrow types come before the broad ones; a type named in a never-list `allow` wins when the branch touches that path):
+#   id           short name, used in `rwa pr ready --type <id>` and the label `contrib:<id>`
+#   title        one line, imperative
+#   want         the "you want to" sentence of the CONTRIBUTING table
+#   paths        globs the type may touch (** crosses folders, * does not). `{name}` matches one folder name and
+#                must be the same in every changed file (one pack per pull request); it fills `{name}` in commands
+#   scaffold     the command that creates the files (optional; only commands that exist today)
+#   guide        the page to read first
+#   card         the contributor card (harness/contrib/<id>.md), when it exists
+#   must_pass    commands, in order. `{name}` is filled from the paths; a command with `<...>` needs a value only the
+#                contributor knows, so `rwa pr ready` lists it instead of running it
+#   pr_template  file under .github/PULL_REQUEST_TEMPLATE/, or `default` (.github/pull_request_template.md)
+#   changelog    required | optional
+#   talk_first   false, true, or the condition under which to open an issue first
+#   time, needs  for people: rough effort and what to install
+#
+# The never-list applies to every type. A path in it is out of scope unless the type is named in `allow`.
+
+version: 1
+
+always_allowed:
+  - changes/*.md
+
+generated:
+  - AGENTS.md
+  - CLAUDE.md
+  - .cursor/rules/contributing.mdc
+  - .github/copilot-instructions.md
+  - .github/pull_request_template.md
+  - .github/PULL_REQUEST_TEMPLATE/*.md
+  - .github/labeler.yml
+  - .github/labels.yml
+  - CONTRIBUTING.md
+  - plugins/**
+  - .claude-plugin/**
+  - llms-full.txt
+
+never:
+  - id: judge
+    label: judge path
+    paths:
+      - src/core/scoring.ts
+      - src/core/waivers/**
+      - src/modes/app/comparators/**
+      - src/modes/app/structural/**
+      - src/modes/app/selftest/**
+      - src/modes/api/compare/**
+      - docs/trust/**
+    allow: [comparator]
+    instead: >-
+      Revert it. If you believe the judge is wrong, open a wrong-verdict issue with the run
+      (.github/ISSUE_TEMPLATE/wrong_verdict.yml); a judge change is its own labelled pull request.
+  - id: workflow
+    label: workflow or ownership file
+    paths:
+      - .github/workflows/**
+      - .github/CODEOWNERS
+      - .github/dependabot.yml
+      - action.yml
+    allow: []
+    instead: Revert it and ask a maintainer in an issue; workflows can read secrets and only maintainers change them.
+  - id: release
+    label: release or dependency file
+    paths:
+      - package.json
+      - package-lock.json
+      - CHANGELOG.md
+      - scripts/changelog.mjs
+      - scripts/stage-packs.mjs
+      - scripts/check-package.mjs
+    allow: []
+    instead: >-
+      Revert it. Add a changelog fragment in changes/ instead of editing CHANGELOG.md; a new dependency or a release
+      change needs a maintainer, ask in an issue.
+  - id: proof
+    label: proof result
+    paths:
+      - proofs/**
+      - bench/results/**
+      - bench/leaderboard.json
+    allow: []
+    instead: Revert it. Proof status comes from the ledger, which only the proof workflow writes.
+
+types:
+  - id: translation
+    title: Translate a docs page
+    want: Translate a docs page
+    paths: ["docs/i18n/{name}/**"]
+    guide: docs/i18n/README.md
+    must_pass:
+      - rwa docs check
+    pr_template: docs.md
+    changelog: optional
+    talk_first: false
+    time: an hour per page
+    needs: Node 20
+
+  - id: pack-rule
+    title: Add or fix a rule or mapping in one pack
+    want: Add or fix one rule, mapping or checklist line in an existing pack
+    paths:
+      - packs/{name}/mappings/**
+      - packs/{name}/checklists/**
+      - packs/{name}/snippets/**
+      - packs/{name}/SKILL.md
+    guide: docs/packs/STYLE.md
+    must_pass:
+      - rwa pack check packs/{name} --strict
+      - rwa agents sync --check
+      - rwa docs check
+    pr_template: pack.md
+    changelog: required
+    talk_first: false
+    time: an hour, plus the proof run (`rwa parity`) that is the evidence
+    needs: Node 20
+
+  - id: pack
+    title: Add a migration pair (a pack)
+    want: Add a migration pair (a pack)
+    paths:
+      - packs/{name}/**
+      - examples/api-{name}/**
+    scaffold: rwa new pack <from>-to-<to>
+    guide: docs/packs/WRITING-A-PACK.md
+    must_pass:
+      - rwa pack ready {name}
+      - rwa pack check packs/{name} --strict
+      - rwa agents sync --check
+      - rwa docs check
+    pr_template: pack.md
+    changelog: required
+    talk_first: false
+    time: an afternoon to a day; about two hours with an agent for a backend pair
+    needs: Node 20; for a backend pair Docker, git, curl
+
+  - id: stack
+    title: Add or fix a stack playbook
+    want: Write how to discover, leave or arrive at one framework (a stack playbook)
+    paths: ["stacks/{name}/**"]
+    must_pass:
+      - rwa docs check
+    pr_template: docs.md
+    changelog: optional
+    talk_first: false
+    time: an hour or two
+    needs: Node 20
+
+  - id: detector
+    title: Add or fix a stack detector
+    want: Teach `rwa detect` a framework it does not know, or fix a wrong guess
+    paths:
+      - src/core/detect/detectors/**
+      - src/core/detect/registry.ts
+      - test/detect/**
+      - test/fixtures/detect/**
+      - docs/detect.md
+    scaffold: rwa new detector <id> --builtin
+    guide: docs/detect.md
+    must_pass:
+      - npm run lint
+      - npm run typecheck
+      - npm test
+      - UPDATE_DETECT_DOC=1 npm test -- detect
+    pr_template: adapter.md
+    changelog: required
+    talk_first: false
+    time: an hour
+    needs: Node 20
+
+  - id: adapter
+    title: Add an API importer, database adapter or sink
+    want: Add an API importer, database adapter or sink
+    paths:
+      - examples/adapters/**
+      - src/modes/api/corpus/**
+      - src/modes/api/db/**
+      - src/modes/api/sinks/**
+      - test/api/**
+      - test/adapters.test.ts
+      - docs/contributing/adapters.md
+    scaffold: rwa new importer|db-adapter|sink <id>
+    guide: docs/contributing/adapters.md
+    must_pass:
+      - rwa conformance <kind> -- <command>
+      - npm run lint
+      - npm run typecheck
+      - npm test
+    pr_template: adapter.md
+    changelog: required
+    talk_first: false
+    time: an hour as a command adapter in any language
+    needs: Node 20
+
+  - id: harness-rule
+    title: Change a harness rule (kernel, phase, mode or contributor card)
+    want: Change what agents are told (the kernel, a phase or mode card, a contributor card)
+    paths:
+      - harness/**
+    must_pass:
+      - rwa agents sync
+      - rwa agents sync --check
+      - rwa docs check
+      - npm test -- contrib
+    pr_template: default
+    changelog: required
+    talk_first: true
+    time: an hour, plus the eval run that shows the effect
+    needs: Node 20
+
+  - id: eval-task
+    title: Add an eval or bench task
+    want: Add an agent eval task or a bench task
+    paths:
+      - evals/**
+      - bench/tasks/**
+    guide: docs/parity-bench.md
+    must_pass:
+      - rwa docs check
+      - npm test
+    pr_template: default
+    changelog: optional
+    talk_first: false
+    time: half a day
+    needs: Node 20
+
+  - id: docs
+    title: Fix or improve the docs
+    want: Fix a doc, a typo or a broken link
+    paths:
+      - docs/**
+      - README.md
+      - PACKS.md
+      - SUPPORT.md
+      - rfcs/**
+    guide: CONTRIBUTING.md#your-first-pull-request
+    must_pass:
+      - rwa docs check
+      - rwa agents sync --check
+    pr_template: docs.md
+    changelog: optional
+    talk_first: false
+    time: minutes
+    needs: Node 20
+
+  - id: bugfix
+    title: Fix a bug or add a small feature
+    want: Fix a bug, a test or add a small feature
+    paths:
+      - src/**
+      - test/**
+      - scripts/**
+      - templates/**
+    guide: CONTRIBUTING.md#your-first-pull-request
+    must_pass:
+      - npm run lint
+      - npm run typecheck
+      - npm test
+    pr_template: default
+    changelog: required
+    talk_first: for a new profile, driver or framework adapter, or anything in a judge path
+    time: about five minutes plus CI
+    needs: Node 20
+
+  - id: comparator
+    title: Add or change a comparator (a judge change)
+    want: Add a comparator or change how the judge decides
+    paths:
+      - src/core/scoring.ts
+      - src/core/waivers/**
+      - src/modes/app/comparators/**
+      - src/modes/app/structural/**
+      - src/modes/app/selftest/**
+      - src/modes/api/compare/**
+      - docs/trust/**
+      - docs/contributing/comparator.md
+      - test/**
+    guide: docs/contributing/comparator.md
+    must_pass:
+      - npm run lint
+      - npm run typecheck
+      - npm test
+      - rwa conformance
+      - rwa selftest --compare docs/trust/selftest.json
+    pr_template: judge-change.md
+    changelog: required
+    talk_first: true
+    time: days
+    needs: Node 20

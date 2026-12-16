@@ -12,3 +12,14 @@ Before:
 After:
 
 Verdict flips:
+
+<!-- rwa:contrib:checklist:start -->
+`rwa pr ready` shows no TODO or FAIL line (paste its output above or below). It ran:
+
+Add or change a comparator (a judge change) (`comparator`):
+- [ ] `npm run lint`
+- [ ] `npm run typecheck`
+- [ ] `npm test`
+- [ ] `rwa conformance`
+- [ ] `rwa selftest --compare docs/trust/selftest.json`
+<!-- rwa:contrib:checklist:end -->

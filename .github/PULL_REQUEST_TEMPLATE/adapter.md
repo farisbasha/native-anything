@@ -7,3 +7,19 @@
 - [ ] A new runtime dependency has a reason here and a core maintainer's approval
 
 Fixture or reference it was tested against:
+
+<!-- rwa:contrib:checklist:start -->
+`rwa pr ready` shows no TODO or FAIL line (paste its output above or below). It ran:
+
+Add or fix a stack detector (`detector`):
+- [ ] `npm run lint`
+- [ ] `npm run typecheck`
+- [ ] `npm test`
+- [ ] `UPDATE_DETECT_DOC=1 npm test -- detect`
+
+Add an API importer, database adapter or sink (`adapter`):
+- [ ] `rwa conformance <kind> -- <command>`
+- [ ] `npm run lint`
+- [ ] `npm run typecheck`
+- [ ] `npm test`
+<!-- rwa:contrib:checklist:end -->

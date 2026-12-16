@@ -21,3 +21,18 @@ Hosted proof: backend packs get one from a maintainer, who adds the label `run-p
 What "green" means: the required check is **`ci-ok`**, which waits for every other CI job. It must be green to merge; the
 hosted proof is separate and never blocks the merge. The first pull request from a new contributor waits for a maintainer
 to approve the CI run.
+
+<!-- rwa:contrib:checklist:start -->
+`rwa pr ready` shows no TODO or FAIL line (paste its output above or below). It ran:
+
+Add or fix a rule or mapping in one pack (`pack-rule`):
+- [ ] `rwa pack check packs/{name} --strict`
+- [ ] `rwa agents sync --check`
+- [ ] `rwa docs check`
+
+Add a migration pair (a pack) (`pack`):
+- [ ] `rwa pack ready {name}`
+- [ ] `rwa pack check packs/{name} --strict`
+- [ ] `rwa agents sync --check`
+- [ ] `rwa docs check`
+<!-- rwa:contrib:checklist:end -->

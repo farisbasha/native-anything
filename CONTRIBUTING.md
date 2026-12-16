@@ -10,12 +10,26 @@ verdict), [docs/policies/licensing.md](docs/policies/licensing.md) (what is unde
 
 ## Which path is yours?
 
-| You want to | Path | Time | Needs |
-| --- | --- | --- | --- |
-| Fix a bug, a doc, a test, a small feature | [Your first pull request](#your-first-pull-request) | about five minutes plus CI | Node 20 |
-| Add a migration pair (a pack) | [If you add a pack](#if-you-add-a-pack) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20, and for a backend pair Docker, git, curl |
-| Add an API importer, database adapter or sink | [Writing an adapter](docs/contributing/adapters.md) | an hour as a command adapter in any language | Node 20 |
-| Add a profile, driver, comparator, framework adapter | [Packs, profiles and drivers](#packs-profiles-and-drivers) | days; talk to us in an issue first | Node 20, Xcode or Android tools for app drivers |
+Agents read the same table in the root AGENTS.md; both come from `harness/contrib/types.yaml`.
+
+<!-- rwa:contrib:types:start -->
+| You want to | Type | Read first | Time | Needs | Talk first |
+| --- | --- | --- | --- | --- | --- |
+| Translate a docs page | `translation` | [README.md](docs/i18n/README.md) | an hour per page | Node 20 | no |
+| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [STYLE.md](docs/packs/STYLE.md) | an hour, plus the proof run (`rwa parity`) that is the evidence | Node 20 | no |
+| Add a migration pair (a pack) | `pack` | [WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20; for a backend pair Docker, git, curl | no |
+| Write how to discover, leave or arrive at one framework (a stack playbook) | `stack` | - | an hour or two | Node 20 | no |
+| Teach `rwa detect` a framework it does not know, or fix a wrong guess | `detector` | [detect.md](docs/detect.md) | an hour | Node 20 | no |
+| Add an API importer, database adapter or sink | `adapter` | [adapters.md](docs/contributing/adapters.md) | an hour as a command adapter in any language | Node 20 | no |
+| Change what agents are told (the kernel, a phase or mode card, a contributor card) | `harness-rule` | - | an hour, plus the eval run that shows the effect | Node 20 | **yes** |
+| Add an agent eval task or a bench task | `eval-task` | [parity-bench.md](docs/parity-bench.md) | half a day | Node 20 | no |
+| Fix a doc, a typo or a broken link | `docs` | [CONTRIBUTING.md](CONTRIBUTING.md#your-first-pull-request) | minutes | Node 20 | no |
+| Fix a bug, a test or add a small feature | `bugfix` | [CONTRIBUTING.md](CONTRIBUTING.md#your-first-pull-request) | about five minutes plus CI | Node 20 | for a new profile, driver or framework adapter, or anything in a judge path |
+| Add a comparator or change how the judge decides | `comparator` | [comparator.md](docs/contributing/comparator.md) | days | Node 20 | **yes** |
+<!-- rwa:contrib:types:end -->
+
+Small changes: [Your first pull request](#your-first-pull-request). A pack: [If you add a pack](#if-you-add-a-pack).
+Profiles, drivers and framework adapters: [Packs, profiles and drivers](#packs-profiles-and-drivers).
 
 ## Setup
 
@@ -29,13 +43,30 @@ npm ci
 
 ## Checks
 
+<!-- rwa:contrib:checks:start -->
+One command runs the checks of your contribution type and tells you what is left:
+
 ```sh
-npm run lint        # biome
-npm run typecheck   # tsc --noEmit
-npm test            # builds, then runs node --test
-node dist/src/cli.js pack check --all      # every pack in packs/
-node dist/src/cli.js pack catalog > /dev/null  # the catalog builds (generated, not committed)
+npm run build
+node dist/src/cli.js pr ready     # names the type, checks scope, runs its checks, drafts the pull request body
 ```
+
+What it runs, per type:
+
+| Type | Must pass |
+| --- | --- |
+| `translation` | `rwa docs check` |
+| `pack-rule` | `rwa pack check packs/{name} --strict`<br>`rwa agents sync --check`<br>`rwa docs check` |
+| `pack` | `rwa pack ready {name}`<br>`rwa pack check packs/{name} --strict`<br>`rwa agents sync --check`<br>`rwa docs check` |
+| `stack` | `rwa docs check` |
+| `detector` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`UPDATE_DETECT_DOC=1 npm test -- detect` |
+| `adapter` | `rwa conformance <kind> -- <command>`<br>`npm run lint`<br>`npm run typecheck`<br>`npm test` |
+| `harness-rule` | `rwa agents sync`<br>`rwa agents sync --check`<br>`rwa docs check`<br>`npm test -- contrib` |
+| `eval-task` | `rwa docs check`<br>`npm test` |
+| `docs` | `rwa docs check`<br>`rwa agents sync --check` |
+| `bugfix` | `npm run lint`<br>`npm run typecheck`<br>`npm test` |
+| `comparator` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`rwa conformance`<br>`rwa selftest --compare docs/trust/selftest.json` |
+<!-- rwa:contrib:checks:end -->
 
 Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
 

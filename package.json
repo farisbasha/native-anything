@@ -15,7 +15,6 @@
     "dist/src",
     "dist/packs",
     "templates",
-    "AGENTS.md",
     "llms.txt",
     "llms-full.txt",
     "README.md",
