@@ -126,7 +126,10 @@ interface ReportLike {
 export function validateParityReport(report: Json): string[] {
   // Reports written before 0.3.0-alpha.3 carry the older schema id; they are the same format.
   const current =
-    report && typeof report === 'object' && !Array.isArray(report) && (report as { schema?: unknown }).schema === REPORT_SCHEMA_IDS[1]
+    report &&
+    typeof report === 'object' &&
+    !Array.isArray(report) &&
+    (report as { schema?: unknown }).schema === REPORT_SCHEMA_IDS[1]
       ? { ...report, schema: PARITY_REPORT_SCHEMA_ID }
       : report;
   const errs = validateAgainst(current, loadParityReportSchema());

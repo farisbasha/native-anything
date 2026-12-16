@@ -57,9 +57,21 @@ test('no user-facing file says "parity" (say prove, proof report, match)', () =>
 });
 
 test('the jargon scan covers help, snapshots, docs and packs, and skips code and kept evidence', () => {
-  for (const f of ['README.md', 'docs/ci.md', 'packs/x/SKILL.md', 'src/cli-help.ts', 'test/expected/cli-surface.json', 'action.yml'])
+  for (const f of [
+    'README.md',
+    'docs/ci.md',
+    'packs/x/SKILL.md',
+    'src/cli-help.ts',
+    'test/expected/cli-surface.json',
+    'action.yml',
+  ])
     assert.equal(scan.jargonExempt(f), false, f);
-  for (const f of ['src/commands/index.ts', 'test/ci.test.ts', 'CHANGELOG.md', 'examples/a/proof/proof-report.v0.json'])
+  for (const f of [
+    'src/commands/index.ts',
+    'test/ci.test.ts',
+    'CHANGELOG.md',
+    'examples/a/proof/proof-report.v0.json',
+  ])
     assert.equal(scan.jargonExempt(f), true, f);
   assert.match('Parity', scan.JARGON);
 });

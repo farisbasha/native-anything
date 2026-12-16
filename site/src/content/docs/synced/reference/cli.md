@@ -18,6 +18,10 @@ Usage
                                           library), build/run/test commands, ports, database, auth, with evidence;
                                           monorepos (workspaces, turbo/nx, compose) included; then the plan: targets,
                                           packs and their status, mode (app/api/web), exact next commands. Reads files only
+  rwa validate <file>... [--dir <root>] [--json]
+                                          check a migration file your agent wrote (plan.json, mapping.json,
+                                          discovery.json, journal.jsonl, ...) by its schema field: schema, quotes,
+                                          coverage, mapping rows; every issue has a code, a JSON pointer and a fix
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
@@ -34,7 +38,7 @@ Usage
                    [--no-build] [--refresh]
   rwa prove api [--config <file>]        API mode (alpha): replay one corpus on OLD and NEW backends, diff
                  [--out <dir>] [--fail-on high|medium|low|none]   responses, DB state, side effects, access
-                 [--no-probes] [--noise-runs <n>] [--plan]        exit 0 parity, 2 differences, 1 error
+                 [--no-probes] [--noise-runs <n>] [--plan]        exit 0 match, 2 differences, 1 error
   rwa prove --noise-floor [screen...|--all]
                 [--captures <n>] [--offline]  capture the original n times (default 3), compare it with itself,
                                               derive per-mode thresholds; --offline uses recorded captures only
@@ -55,20 +59,20 @@ Usage
   rwa flows run <flow.yaml...> [--config f] [--out dir] [--no-build] [--only original|native]
                                           run each flow on the original and the port, capture screen + element tree
                                           at every checkpoint, compare per checkpoint ("flow match")
-  rwa flows compare <dir> [--report <parity-report>] [--json]
+  rwa flows compare <dir> [--report <proof-report>] [--json]
                                           compare captures of an earlier run; --report adds the optional flows block;
                                           exit 2 on a difference, 1 when a flow does not run on the original
-  rwa a11y [dir] [--config f] [--report <parity-report>] [--out <dir>] [--json]
+  rwa a11y [dir] [--config f] [--report <proof-report>] [--out <dir>] [--json]
                                           compare accessibility trees of original and port (labels, hints, states, tree
                                           order, hit targets, contrast); findings with fix hints; --report adds the
                                           optional a11y block; exit 2 when a screen has a regression
-  rwa conformance importer|db-adapter|sink|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
+  rwa conformance importer|db-adapter|sink|normaliser|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
                                           run an external command adapter against the fixtures, print a pass/fail table
                                           (exit 2 on a failure); protocol: docs/contributing/adapters.md
   rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
                                           plant defects in recorded inputs of each comparator (a11y, ...), report its
                                           catch and false-alarm rate; --compare checks the committed tables; exit 2 on drift
-  rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <parity-report>] [--out dir]
+  rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <proof-report>] [--out dir]
                                           appearance matrix: the same screens in light/dark, text sizes (x1.0, x1.3,
                                           x2.0) and languages (en, ar, right-to-left); config "matrix"; plan prints the
                                           variants and device commands, run does one proof pass per variant, the
@@ -95,6 +99,10 @@ Usage
                                           computed from the proof ledger, never from pack.yaml
   rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
                                           (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog "<reason>"]
+                                          everything a pull request to this repository needs, any contribution type: names
+                                          the type (harness/contrib/types.yaml), checks scope and never-list, generated
+                                          files, changelog, runs its checks, prints the pull request body
   rwa pack catalog [--out <file>] [--check] [--ledger <dir>]
                                           print the pack catalog (Markdown), or write it to --out
   rwa ledger pull|list|show|verify|add    the proof ledger (the proofs branch): fetch it, list entries, read one pack's
@@ -110,8 +118,8 @@ Usage
                                           scripts, flow, gate.sh, README (docs/web-proofs.md)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
-  rwa new importer|db-adapter|sink|detector <id> [--builtin]
-                                          scaffold an adapter (API-mode importer, database, sink; or a stack detector): a
+  rwa new importer|db-adapter|sink|normaliser|detector <id> [--builtin]
+                                          scaffold an adapter (API-mode importer, database, sink or normaliser; or a stack detector): a
                                           command adapter in ./<id>/ (any language, proven by rwa conformance) or, with
                                           --builtin, a registered TypeScript one in the repo
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
@@ -121,11 +129,13 @@ Usage
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project
                                           (never overwrites your files: marked sections, merged JSON)
-  rwa init --auto [stack-dir] [--to <target>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
+  rwa init --auto [stack-dir] [--to <target>] [--from-discovery <file>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
                                           zero setup: detect the stack, write rewrite-anything.config.json for it (api:
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and
-                                          the agent files; prints every guess with its confidence; keeps your edits
-  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace and llms-full.txt (repo only)
+                                          the agent files; prints every guess with its confidence; keeps your edits.
+                                          --from-discovery: use the discovery.json your agent wrote instead (routes become the corpus)
+  rwa agents sync [--check]               regenerate the Claude Code plugin, marketplace, llms-full.txt and the contributor
+                                          files (AGENTS.md, CLAUDE.md, Cursor, Copilot, marked blocks) (repo only)
   rwa mcp                                 MCP server on stdio: detect, plan, init_auto, assess, inventory, prove_app,
                                           prove_api, report_summary, pack_list, pack_show, waivers_audit (docs/agents.md)
   rwa shutdown                            shut the simulator down (Android: restore night mode, font, demo mode)
@@ -161,7 +171,7 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
       [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
       [--tolerant]                                  default thresholds only, no budget (the native replica rule)
   rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
-                                          structural parity of each state (<name>.tree.json + <name>.png in both folders)
+                                          structural match of each state (<name>.tree.json + <name>.png in both folders)
 Exit code 0 = every state passes, 1 = at least one state fails.
 
   rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out proof-report.v0.json]
@@ -174,4 +184,4 @@ Math.random is seeded and animations are off unless --no-deterministic is given.
 
 ## Exit codes
 
-`0` pass or parity, `1` error or failed check, `2` differences found (`rwa prove api`, `rwa selftest`). Pack and docs checks exit `1` on problems.
+`0` pass (everything matches), `1` error or failed check, `2` differences found (`rwa prove api`, `rwa selftest`). Pack and docs checks exit `1` on problems.

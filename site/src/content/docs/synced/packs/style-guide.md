@@ -30,6 +30,9 @@ packs/<from>-to-<to>/
 
 ## Voice
 
+Rule text (mapping rows, checklist lines, rule blocks) follows the [rule style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/rules/STYLE.md): ids, `when`,
+`level`, `check`, a Do and a Don't for every `must`. The short version:
+
 - Write to the agent, in the imperative: "Run `rwa prove home`", "Keep the route paths".
 - Short sentences, plain words. Say what a thing does, not how good it is.
 - No em dashes, no emoji, no exclamation marks.
