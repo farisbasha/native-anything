@@ -52,7 +52,26 @@ function webProof() {
   const head = t.split(/^## Second sample/m)[0];
   const first = states.filter((s) => head.includes(`| ${s.id} | ${s.verdict}`));
   const sample = (head.match(/^- Original: `([^`]+)`/m) ?? [])[1] ?? 'sample';
-  return { states, first, sample, seeded, posTol, source: rel(f) };
+  // The gate of the pack is its latest samples, not sample 1: the pre-registered runs on samples 3 and 4.
+  const gateOf = (file, re) => {
+    const g = R('packs/react-web-to-expo/proof', file);
+    const rows = [...fs.readFileSync(g, 'utf8').matchAll(re)].map((m) => m[1]);
+    if (!rows.length) throw new Error(`could not parse the state table of ${rel(g)}`);
+    return { pass: rows.filter((v) => v === 'PASS').length, total: rows.length, source: rel(g) };
+  };
+  const gate = {
+    habit: gateOf('habit-tracker/README.md', /^\| [a-z-]+ \| \**(PASS|FAIL)\**\s*\|/gm),
+    todomvc: gateOf('todomvc/README.md', /^\| [a-z-]+ \| \**(PASS|FAIL)\**\s*\|/gm),
+  };
+  return { states, first, sample, seeded, posTol, gate, source: rel(f) };
+}
+
+/**
+ * Packs the proof ledger counts as verified (`rwa pack check`), as a committed snapshot because this kit has no ledger.
+ * scripts/check-proofs.mjs fails when the snapshot and the ledger disagree. A poster may claim a verdict only for these.
+ */
+export function verifiedPacks() {
+  return readJson(R('brand/posters/pack-status.json')).verified;
 }
 
 function selftest() {
@@ -161,6 +180,7 @@ export function loadData() {
     apiFlask: apiPair('examples/api-realworld/results/gin-vs-flask', 'Gin to Flask'),
     nextExpress: apiPass('examples/nextjs-realworld-express/results/nextjs-vs-express'),
     web: webProof(),
+    verified: verifiedPacks(),
     trust: selftest(),
     packs: ['expo-to-swiftui', 'expo-to-compose', 'react-web-to-expo'].map(packInfo),
     toolVersion: readJson(R('package.json')).version,

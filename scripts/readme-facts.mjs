@@ -2,7 +2,12 @@
 // README facts that must not go stale, generated from the files they come from.
 //   node scripts/readme-facts.mjs            check: exit 1 when the README differs (CI runs this through test/readme-facts.test.ts)
 //   node scripts/readme-facts.mjs --write    rewrite the README (run it when you bump the version or refresh the Streakly proof)
-// Two facts: the version in the banner (package.json) and the Streakly results table (the committed board.json).
+//   node scripts/readme-facts.mjs --packs [--write]
+//                                            the verified-pack table, from the proof ledger (RWA_LEDGER or ./proofs, after
+//                                            `rwa ledger pull`; needs `npm run build`). Check: exit 1 when the README lists a
+//                                            pack the ledger does not back; a pack verified since is only a notice (the
+//                                            ledger moves without a pull request, so that must not fail unrelated PRs).
+// Two facts without the ledger: the version in the banner (package.json) and the Streakly results table (board.json).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,20 +43,62 @@ export function streaklyTable(board) {
   ].join('\n');
 }
 
+const VERSION_RE = /(format may still change \(`)[^`]*(`\))/;
+const STREAKLY_RE = /<!-- readme:streakly:start -->[\s\S]*?<!-- readme:streakly:end -->/;
+const PACKS_RE = /<!-- readme:packs:start -->[\s\S]*?<!-- readme:packs:end -->/;
+
 export function syncReadme(readme, { version, board }) {
-  let out = readme.replace(/(format may still change \(`)[^`]*(`\))/, `$1${version}$2`);
+  // A moved sentence or marker would make the replace a silent no-op and the check always pass: refuse instead.
+  if (!VERSION_RE.test(readme)) throw new Error('readme-facts: the banner sentence "format may still change (`<version>`)" is missing');
+  if (!STREAKLY_RE.test(readme)) throw new Error('readme-facts: the readme:streakly:start/end markers are missing');
+  let out = readme.replace(VERSION_RE, `$1${version}$2`);
   const table = streaklyTable(board);
-  out = out.replace(
-    /<!-- readme:streakly:start -->[\s\S]*?<!-- readme:streakly:end -->/,
-    `<!-- readme:streakly:start -->\n${table}\n<!-- readme:streakly:end -->`,
-  );
+  out = out.replace(STREAKLY_RE, `<!-- readme:streakly:start -->\n${table}\n<!-- readme:streakly:end -->`);
   return out;
 }
 
-function main() {
+/** Replace the verified-pack table (text from `verifiedPackTable`). */
+export function syncPacks(readme, table) {
+  if (!PACKS_RE.test(readme)) throw new Error('readme-facts: the readme:packs:start/end markers are missing');
+  return readme.replace(PACKS_RE, `<!-- readme:packs:start -->\n${table}\n<!-- readme:packs:end -->`);
+}
+
+async function packs(root, file, readme) {
+  const dist = path.join(root, 'dist/src/core');
+  if (!fs.existsSync(dist)) throw new Error('readme-facts --packs: run `npm run build` first');
+  const { loadLedger, resolveLedgerDir } = await import(path.join(dist, 'ledger/ledger.js'));
+  const { buildCatalog } = await import(path.join(dist, 'packs/catalog.js'));
+  const { verifiedPackTable, compareListed } = await import(path.join(dist, 'packs/readme-table.js'));
+  const dir = resolveLedgerDir(root);
+  if (!dir) {
+    console.error('readme-facts --packs: no ledger (run `node dist/src/cli.js ledger pull` or set RWA_LEDGER)');
+    process.exit(1);
+  }
+  const entries = buildCatalog(root, { ledger: loadLedger(dir) });
+  const next = syncPacks(readme, verifiedPackTable(entries));
+  if (process.argv.includes('--write')) {
+    if (next !== readme) fs.writeFileSync(file, next);
+    console.log(next === readme ? 'README pack table already current' : 'README pack table updated');
+    return;
+  }
+  const current = PACKS_RE.exec(readme)?.[0] ?? '';
+  const { over, missing } = compareListed(current, entries);
+  if (over.length) {
+    console.error(`README lists packs the proof ledger does not back: ${over.join(', ')}. Run: node scripts/readme-facts.mjs --packs --write`);
+    process.exit(1);
+  }
+  if (next !== readme)
+    console.log(
+      `notice: the README pack table differs from the ledger${missing.length ? ` (verified since: ${missing.join(', ')})` : ''}; run node scripts/readme-facts.mjs --packs --write`,
+    );
+  else console.log('README pack table current');
+}
+
+async function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const file = path.join(root, 'README.md');
   const readme = fs.readFileSync(file, 'utf8');
+  if (process.argv.includes('--packs')) return packs(root, file, readme);
   const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
   const board = JSON.parse(fs.readFileSync(path.join(root, REPORT), 'utf8'));
   const next = syncReadme(readme, { version, board });
@@ -67,5 +114,5 @@ function main() {
   console.log('README facts current');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
 export { REPORT_LINK };

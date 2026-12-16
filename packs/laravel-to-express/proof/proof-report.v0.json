@@ -1,9 +1,9 @@
 {
-  "schema": "rewrite-anything/parity-report@0",
-  "generated": "2026-12-15T21:08:32.208Z",
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-16T13:36:23.446Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.2.0-alpha.1"
+    "version": "0.4.0-alpha.1"
   },
   "title": "RealWorld (Conduit): Laravel to Express",
   "mode": "api",
@@ -2148,8 +2148,8 @@
     "method": "laravel was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
     "runs": 2,
     "total": 403,
-    "differing": 5,
-    "note": "5 request(s) differ between runs of the original; findings there are marked noise and not counted: feed/07-main-checks-feed, feed/08-feed-with-limit-1, feed/09-feed-with-limit-1-offset-1, pagination/04-list-with-limit-1-most-recent-first-so-slug2, pagination/05-list-with-limit-1-offset-1-second-page-so-slug1"
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
   },
   "comparator": {
     "id": "api-differential",
@@ -2924,7 +2924,7 @@
     },
     {
       "id": "errors-articles/20-delete-slug2",
-      "status": "candidate",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 404,
@@ -2936,12 +2936,13 @@
             "severity": "low",
             "category": "cascade",
             "summary": "DELETE /api/articles/{{slug2}} could not be sent faithfully: {{slug2}} was never captured on either side",
-            "cascade": true
+            "cascade": true,
+            "waiver": "no-duplicate-titles"
           }
         ]
       },
-      "reasons": [
-        "Not counted: DELETE /api/articles/{{slug2}} could not be sent faithfully: {{slug2}} was never captured on either side"
+      "waivers": [
+        "no-duplicate-titles"
       ]
     },
     {
@@ -3639,69 +3640,36 @@
     },
     {
       "id": "feed/07-main-checks-feed",
-      "status": "candidate",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
         "sourceExpectedStatus": 200,
-        "findings": [
-          {
-            "id": "response:feed/07-main-checks-feed:value",
-            "severity": "medium",
-            "category": "value",
-            "summary": "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title`, `articles[1].body`, `articles[1].description` (+2) differs",
-            "noise": true
-          }
-        ]
-      },
-      "reasons": [
-        "Not counted: this also differs between two runs of laravel (noise). GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title`, `articles[1].body`, `articles[1].description` (+2) differs"
-      ]
+        "findings": []
+      }
     },
     {
       "id": "feed/08-feed-with-limit-1",
-      "status": "candidate",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
         "sourceExpectedStatus": 200,
-        "findings": [
-          {
-            "id": "response:feed/08-feed-with-limit-1:value",
-            "severity": "medium",
-            "category": "value",
-            "summary": "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
-            "noise": true
-          }
-        ]
-      },
-      "reasons": [
-        "Not counted: this also differs between two runs of laravel (noise). GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs"
-      ]
+        "findings": []
+      }
     },
     {
       "id": "feed/09-feed-with-limit-1-offset-1",
-      "status": "candidate",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "oldStatus": 200,
         "newStatus": 200,
         "sourceExpectedStatus": 200,
-        "findings": [
-          {
-            "id": "response:feed/09-feed-with-limit-1-offset-1:value",
-            "severity": "medium",
-            "category": "value",
-            "summary": "GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
-            "noise": true
-          }
-        ]
-      },
-      "reasons": [
-        "Not counted: this also differs between two runs of laravel (noise). GET /api/articles/feed: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs"
-      ]
+        "findings": []
+      }
     },
     {
       "id": "feed/10-cleanup-delete-articles",
@@ -7547,11 +7515,11 @@
   ],
   "summary": {
     "total": 455,
-    "pass": 451,
-    "candidate": 4,
+    "pass": 455,
+    "candidate": 0,
     "close": 0,
     "fail": 0,
-    "verdict": "fail"
+    "verdict": "pass"
   },
   "waivers": [
     {
@@ -7559,12 +7527,18 @@
       "scope": "fx-no-accept-header-*",
       "rule": "{\"area\":\"response\",\"step\":\"fx-no-accept-header-*\"}",
       "reason": "Laravel negotiates content: without `Accept: application/json` it answers HTML (500 on /api/user because route('login') is not defined) or a 302 redirect on validation errors. The port always answers JSON, as API clients expect. Decision D3 in express/MAPPING.md."
+    },
+    {
+      "id": "no-duplicate-titles",
+      "scope": "errors-articles/20-delete-slug2",
+      "rule": "{\"area\":\"response\",\"step\":\"errors-articles/20-delete-slug2\",\"category\":\"cascade\"}",
+      "reason": "The collection expects a third article with a duplicate title to be created (201) and its slug captured as slug2. The Laravel app validates the slug as unique and answers 422, on both sides, so slug2 is never captured and the DELETE that follows cannot be sent faithfully. Both sides answer 404 to it. A cascade of that one original-app difference; nothing in the port is hidden by it."
     }
   ],
   "environment": {
     "tools": {
-      "node": "v22.12.0",
-      "rewrite-anything": "0.2.0-alpha.1",
+      "node": "v22.23.5",
+      "rewrite-anything": "0.4.0-alpha.1",
       "old": "laravel (http://127.0.0.1:18101)",
       "new": "express (http://127.0.0.1:18102)"
     }

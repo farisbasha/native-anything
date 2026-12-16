@@ -8,6 +8,7 @@
 - [ ] No match threshold changed, or the evidence for it is included (use the judge-change template)
 - [ ] No screenshots of private apps
 
+Want the hosted proof (a pack or an example)? Write `run-proof please` in this description; you cannot start it from a fork, a maintainer adds the label `run-proof` after reading `rig/` and `port/`.
 Adding a pack? Use the pack template: add `?template=pack.md` to the pull request URL (also `adapter.md`, `judge-change.md`, `docs.md`).
 To merge, the required check `ci-ok` must be green: it waits for every other CI job. A first-time contributor's CI run waits for a maintainer to approve it.
 

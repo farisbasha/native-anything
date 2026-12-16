@@ -6,7 +6,7 @@ import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
-import { scaffoldProof } from './proof-scaffold.js';
+import { type ProofLang, scaffoldProof } from './proof-scaffold.js';
 import { packReady, staleGenerated } from './ready.js';
 import {
   scaffoldAdapter,
@@ -123,6 +123,8 @@ export interface NewFlags {
   from?: string;
   /** `new importer|db-adapter|sink|normaliser`: an in-repository adapter with a registry line instead of an external command adapter. */
   builtin?: boolean;
+  /** `new proof`: `ts` writes a Dockerfile.new that compiles a TypeScript port inside the image. */
+  lang?: string;
 }
 
 /** `rwa new pack <from>-to-<to>` and `rwa new profile <framework>`. */
@@ -153,7 +155,12 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     return 0;
   }
   if (kind === 'proof' && name) {
-    const r = scaffoldProof({ pack: name, gold: flags.from, root: flags.dir });
+    const r = scaffoldProof({
+      pack: name,
+      gold: flags.from,
+      root: flags.dir,
+      lang: flags.lang as ProofLang | undefined,
+    });
     console.log(
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
     );

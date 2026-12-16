@@ -39,6 +39,17 @@ export interface ItemStyle {
   source?: 'css' | 'pixels';
 }
 
+/** One run of a text with its own style: the `<strong>` inside a paragraph, a nested React Native `<Text>`. */
+export interface TextSpan {
+  text: string;
+  /** Declared text colour `#rrggbb` (CSS computed colour, React Native style), not sampled from pixels. */
+  fg?: string;
+  fontWeight?: number;
+  italic?: boolean;
+  /** An inline link inside the text (not a separate control). */
+  link?: boolean;
+}
+
 export interface TreeItem {
   /** Stable id inside one tree (`n0`, `n1`, ...), in reading order. */
   id: string;
@@ -50,12 +61,27 @@ export interface TreeItem {
   rect: Rect;
   /** Bounding box of the drawn ink (text only), measured from the screenshot. Set by `inkRects`. */
   ink?: Rect;
+  /** Bounding box of the text's line boxes as the layout engine placed them (see `capabilities.textBox`). */
+  textRect?: Rect;
   depth: number;
   interactive: boolean;
   disabled?: boolean;
   /** Inside an aria-hidden subtree: drawn, but not part of the accessibility tree. */
   hidden?: boolean;
+  /**
+   * Text or a control that the page draws so that no user can see it (screen-reader-only: clip, 1 px box, font-size 0,
+   * moved off screen) but assistive technology reads. It is not visible text: the comparator leaves it out of the text
+   * and control lists and checks it only against the accessibility labels of the other side.
+   */
+  visuallyHidden?: boolean;
   style?: ItemStyle;
+  /**
+   * The styled runs of this text, in order (inline elements on the web, nested `<Text>` in React Native).
+   * Only sources that can express spans fill it (`capabilities.spans`).
+   */
+  spans?: TextSpan[];
+  /** Id of the item whose `spans` already contain this inline element; the comparator drops it when both sides have spans. */
+  spanOf?: string;
   /** Native widget class or DOM tag, for fix hints only. */
   kind?: string;
   /** Accessibility hint (iOS `accessibilityHint`, web `aria-description`). Only the a11y comparator reads it. */
@@ -89,12 +115,25 @@ export interface ElementTree {
      * comparator judges roles at the coarsest precision both sides can express (`roles.ts`).
      */
     roleGroups?: ItemRole[][];
+    /**
+     * false = nested text spans are one node (Android uiautomator). Absent or true = the source reports `spans`
+     * where a text has inline styled parts, and the comparator then compares span styles and folds inline items.
+     */
+    spans?: boolean;
     /** false = `role` is a placeholder (the Maestro iOS hierarchy has no roles or traits). */
     roles?: boolean;
     /** false = `interactive` is unknown (no clickable flag), so hit-target checks are skipped. */
     interactivity?: boolean;
     /** false = the source cannot report hints. */
     hints?: boolean;
+    /**
+     * What the source can say about where a text is. `lines` = every text item carries `textRect`, the bounding box of its
+     * laid-out line boxes (web: range rects of its own text, widened to the CSS line height; React Native: `onTextLayout`
+     * lines), so padding, container stretch and child controls do not count. When BOTH sides declare `lines` the comparator
+     * measures texts with `textRect` and declared colours and reads no screenshot for text. Absent (`uiautomator`: pixel-rounded
+     * layout frames): both sides are measured as drawn ink on the screenshot (`textBoxMode` in sample.ts).
+     */
+    textBox?: 'lines';
   };
   meta?: Record<string, unknown>;
 }

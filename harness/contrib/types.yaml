@@ -13,6 +13,7 @@
 #   paths        globs the type may touch (** crosses folders, * does not). `{name}` matches one folder name and
 #                must be the same in every changed file (one pack per pull request); it fills `{name}` in commands
 #   scaffold     the command that creates the files (optional; only commands that exist today)
+#   scaffold_api the same for the backend (api) variant: commands in order, shown in AGENTS.md and allowed in the card
 #   guide        the page to read first
 #   card         the contributor card (harness/contrib/<id>.md), when it exists
 #   must_pass    commands, in order. `{name}` is filled from the paths; a command with `<...>` needs a value only the
@@ -133,6 +134,11 @@ types:
       - packs/{name}/**
       - examples/api-{name}/**
     scaffold: rwa new pack <from>-to-<to>
+    scaffold_api:
+      - rwa new pack <from>-to-<to> --mode api
+      - rwa new proof <from>-to-<to>
+      - scripts/api-proof/run.sh examples/api-<from>-to-<to> out
+      - node scripts/api-proof/check.mjs examples/api-<from>-to-<to>
     guide: docs/packs/WRITING-A-PACK.md
     must_pass:
       - rwa pack ready {name}

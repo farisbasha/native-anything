@@ -17,5 +17,6 @@ block boundaries add one). On Android it reads the `content-desc` or text from `
 | a11y.03 | `<h1>` | `Text` with `accessibilityRole="header"` | Android draws it as a plain `android.view.View` that still carries the text. The compare reads text from any class; headings themselves cannot be seen in `uiautomator`, so a lost header role is not detected. |
 | a11y.04 | Option buttons whose text is split across spans (one span per digit) | `accessibilityLabel={option}` | The web name joins the spans (`30`); give the native control the same string. |
 | a11y.05 | `aria-hidden` ruby or pinyin text | Keep it as visible `Text` | Hidden from assistive technology on the web, but drawn, so it must exist in the port. |
+| a11y.06 | Screen-reader-only text (`sr-only`, clip, 1 px box, `font-size: 0`, moved off screen) | `accessibilityLabel` on the control or view it names; never a visible `Text` | The web driver marks it `visuallyHidden` and the compare checks it only against the accessibility labels of the port. Drawing it as text is an `extra` finding, leaving it out is a `missing` accessibility label. A label that names no control goes on a plain `View` with `accessible` (the in-app tree lists it as a label). |
 
 Check names with the compare output: a `text differs` finding on a control means the names differ.

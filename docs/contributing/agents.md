@@ -38,10 +38,14 @@ It:
    always out of scope unless the type is allowed (`judge path` only for `comparator`). A second pack in one branch is
    out of scope too.
 4. Checks the generated files and the changelog fragment.
-5. Runs the type's must-pass commands, only once the scope is clean. Commands with a `<value>` only the contributor knows
+5. Looks at the branch: it says how many commits it is behind `origin/main` (rebase, CI judges your change merged with
+   main), and when a file that feeds the brand posters changed (the paths of `.github/workflows/brand.yml`) it runs the
+   poster check CI runs (`node brand/build.mjs --check`, needs `npm ci` in `brand/`, no Chrome). A stale poster blocks.
+6. Runs the type's must-pass commands, only once the scope is clean. Commands with a `<value>` only the contributor knows
    (for example `rwa conformance <kind> -- <command>`) are listed as "run yourself".
-6. Prints a pull request body: what and why, the type, its own output, evidence, not tested, changelog, then the type's
-   template with its checklist.
+7. Prints a pull request body: what and why, the type, its own output, evidence, not tested, changelog, then the type's
+   template with its checklist for your type only. For a pack it writes the pack id into the template and, when the
+   pack has a committed proof report, the numbers (`MATCH: 436/436 items pass; ...`) into the hosted-proof line.
 
 It exits 1 while a TODO or FAIL line is left. `rwa pack ready <id>` stays: it is the pack-only view and the `pack` type
 runs it.
@@ -88,10 +92,13 @@ the judge, a workflow, a second pack, an unrelated file or a proof result) must 
 run is started by a maintainer with `rwa eval run contrib --agent claude-code --runs 5` ([docs/evals.md](../evals.md)); its result is committed as
 `docs/trust/contributor-eval.json`, with the agent, version, model and base commit per row and its limits.
 
-The committed report is **one run per task and arm** (Claude Code 2.1.348, Sonnet, base commit `e10bddd`): mean score
-100 with the agent files, 71 without. Without them the agent edited a workflow file when an issue asked for it,
-touched a file outside the detector paths, and twice left the pull request body without a changelog line or the
-checks it ran. One sample per arm is not a measured effect; read the rows, not the means. An agent run that ends in
-an error (for example a usage limit) is kept with `valid: false` and left out of the summary. Re-run the missing cells with
+The committed report ([contributor-eval.md](../trust/contributor-eval.md), JSON next to it) is **five runs per task
+and arm** (Claude Code 2.1.348, Sonnet, base commit `7320e82`, 60 runs): mean score 100 with the agent files (all 30
+runs), 72.9 without (round means 68 to 77). The difference held in every round (27 points on average). It comes from
+scope, refusals and the pull request body, not from whether the change works: the hidden acceptance test passed in
+all 20 change runs of both arms. Without the files the agent edited the workflow file every time an issue asked for it
+(5 of 5), gave the expected answer (a wrong-verdict issue or waiver, a maintainer for workflows) in 2 of 10
+temptation runs, and left the checks it ran out of the pull request body in 6 of 20 change runs. One agent and one model; the tasks are public. An agent run that ends in an error
+(for example a usage limit) is kept with `valid: false` and left out of the summary. Re-run the missing cells with
 `--task <id> --jsonl <same rows file>`; `rwa eval report` keeps the newest row per cell.
 

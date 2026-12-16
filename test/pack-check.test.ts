@@ -94,7 +94,25 @@ describe('pack check: structure', () => {
     const files = r.findings
       .filter((f) => f.code === 'missing-file' || f.code === 'missing-dir')
       .map((f) => f.file);
-    assert.deepEqual(files.sort(), ['AGENTS.md', 'SKILL.md', 'checklists/', 'proof/']);
+    assert.deepEqual(files.sort(), ['SKILL.md', 'checklists/', 'proof/']);
+  });
+
+  it('the AGENTS.md snippet is deprecated: optional, but checked when a pack has or declares one', () => {
+    const none = mk();
+    fs.rmSync(path.join(none, 'AGENTS.md'));
+    assert.deepEqual(
+      checkPack(none).findings.filter((f) => f.level === 'error'),
+      [],
+    );
+    const declared = mk((m) => {
+      m.entry = { agents_snippet: 'AGENT-NOTES.md' };
+    });
+    assert.ok(
+      checkPack(declared).findings.some((f) => f.code === 'missing-file' && f.file === 'AGENT-NOTES.md'),
+    );
+    const empty = mk();
+    fs.writeFileSync(path.join(empty, 'AGENTS.md'), 'x\n');
+    assert.ok(has(checkPack(empty), 'agents-empty', 'error'));
   });
 
   it('needs a mapping file and a licence file in examples/', () => {
@@ -339,7 +357,7 @@ describe('pack check: status comes from the proof ledger', () => {
     );
     assert.equal(lic.effective, 'experimental');
     const dir = mk();
-    fs.rmSync(path.join(dir, 'AGENTS.md'));
+    fs.rmSync(path.join(dir, 'SKILL.md'));
     assert.equal(checkPack(dir, { now, ledger }).effective, 'experimental');
   });
 

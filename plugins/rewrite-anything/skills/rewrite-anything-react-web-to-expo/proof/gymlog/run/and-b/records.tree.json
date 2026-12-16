@@ -1,0 +1,839 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "rn-tree",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 32.95556640625,
+        "w": 90.31111145019531,
+        "h": 32.35552978515625
+      },
+      "depth": 4,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 21.688888549804688,
+        "y": 36.866668701171875,
+        "w": 78.22222137451172,
+        "h": 24.177764892578125
+      },
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "🏋️ Gymlog",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 21.688888549804688,
+        "y": 36.866668701171875,
+        "w": 77.9486083984375,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n2",
+      "role": "link",
+      "name": "Workouts",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 85.22222900390625,
+        "w": 80.71111297607422,
+        "h": 32
+      },
+      "depth": 5,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "",
+      "text": "Workouts",
+      "rect": {
+        "x": 21.688888549804688,
+        "y": 89.13333129882812,
+        "w": 68.62222290039062,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Workouts",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 21.688888549804688,
+        "y": 89.13333129882812,
+        "w": 68.38055419921875,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n4",
+      "role": "link",
+      "name": "Records",
+      "text": "",
+      "rect": {
+        "x": 108.80000305175781,
+        "y": 85.22222900390625,
+        "w": 70.40000915527344,
+        "h": 32
+      },
+      "depth": 5,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "",
+      "text": "Records",
+      "rect": {
+        "x": 114.4888916015625,
+        "y": 89.13333129882812,
+        "w": 58.66667175292969,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Records",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 114.4888916015625,
+        "y": 89.13333129882812,
+        "w": 58.5180549621582,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n6",
+      "role": "link",
+      "name": "Lessons",
+      "text": "",
+      "rect": {
+        "x": 191.2888946533203,
+        "y": 85.22222900390625,
+        "w": 71.82221984863281,
+        "h": 32
+      },
+      "depth": 5,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "",
+      "text": "Lessons",
+      "rect": {
+        "x": 196.977783203125,
+        "y": 89.13333129882812,
+        "w": 59.73333740234375,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lessons",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 196.977783203125,
+        "y": 89.13333129882812,
+        "w": 59.733333587646484,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n8",
+      "role": "button",
+      "name": "KG",
+      "text": "",
+      "rect": {
+        "x": 321.0666809082031,
+        "y": 81.31109619140625,
+        "w": 46.933319091796875,
+        "h": 40.17779541015625
+      },
+      "depth": 4,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "",
+      "text": "KG",
+      "rect": {
+        "x": 333.8666687011719,
+        "y": 89.13333129882812,
+        "w": 20.977783203125,
+        "h": 24.177764892578125
+      },
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "KG",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 333.8666687011719,
+        "y": 89.13333129882812,
+        "w": 20.73611068725586,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 16,
+        "y": 138.20001220703125,
+        "w": 352,
+        "h": 42.666656494140625
+      },
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "fontSize": 14,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+          "fg": "#5c4400",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 16.71111112833023,
+        "y": 138.20001220703125,
+        "w": 353.7305603027344,
+        "h": 42.66666793823242
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n11",
+      "role": "heading",
+      "name": "",
+      "text": "Personal records",
+      "rect": {
+        "x": 16,
+        "y": 210.73333740234375,
+        "w": 352,
+        "h": 47.999969482421875
+      },
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Personal records",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 16,
+        "y": 210.73333740234375,
+        "w": 244.71249389648438,
+        "h": 48
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "",
+      "text": "Heaviest weight per exercise, counting completed exercises only.",
+      "rect": {
+        "x": 16,
+        "y": 274.7333068847656,
+        "w": 352,
+        "h": 48.355560302734375
+      },
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Heaviest weight per exercise, counting completed exercises only.",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 16,
+        "y": 274.7333068847656,
+        "w": 276.9125061035156,
+        "h": 48.35555648803711
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n13",
+      "role": "textbox",
+      "name": "Search…",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 339.4444274902344,
+        "w": 251.022216796875,
+        "h": 40.5333251953125
+      },
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "kind": "AndroidTextInput"
+    },
+    {
+      "id": "n14",
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 387.4444274902344,
+        "w": 139.022216796875,
+        "h": 40.5333251953125
+      },
+      "depth": 5,
+      "interactive": true,
+      "disabled": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "kind": "AndroidTextInput"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "",
+      "text": "🥇 Deadlift · logged 1×",
+      "rect": {
+        "x": 30.933334350585938,
+        "y": 452.1555480957031,
+        "w": 160.7111053466797,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "🥇 ",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        },
+        {
+          "text": "Deadlift",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 452.1555480957031,
+        "w": 160.65277099609375,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "",
+      "text": "120 kg",
+      "rect": {
+        "x": 305.0666809082031,
+        "y": 452.1555480957031,
+        "w": 47.644439697265625,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "120 kg",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 305.0666809082031,
+        "y": 452.1555480957031,
+        "w": 47.488887786865234,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "",
+      "text": "Squat · logged 1×",
+      "rect": {
+        "x": 30.933334350585938,
+        "y": 516.5110778808594,
+        "w": 123.73332214355469,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Squat",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 516.5110778808594,
+        "w": 123.5875015258789,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "",
+      "text": "100 kg",
+      "rect": {
+        "x": 305.0666809082031,
+        "y": 516.5110778808594,
+        "w": 47.644439697265625,
+        "h": 24.177764892578125
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "100 kg",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 305.0666809082031,
+        "y": 516.5110778808594,
+        "w": 47.488887786865234,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "",
+      "text": "Bench Press · logged 1×",
+      "rect": {
+        "x": 30.933334350585938,
+        "y": 580.5111083984375,
+        "w": 172.08888244628906,
+        "h": 24.177734375
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Bench Press",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 580.5111083984375,
+        "w": 171.96527099609375,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "",
+      "text": "80 kg",
+      "rect": {
+        "x": 313.95556640625,
+        "y": 580.5111083984375,
+        "w": 38.75555419921875,
+        "h": 24.177734375
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "80 kg",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 313.95556640625,
+        "y": 580.5111083984375,
+        "w": 38.599998474121094,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "",
+      "text": "Overhead Press · logged 1×",
+      "rect": {
+        "x": 30.933334350585938,
+        "y": 644.86669921875,
+        "w": 195.55555725097656,
+        "h": 24.177734375
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Overhead Press",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 644.86669921875,
+        "w": 195.5513916015625,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "",
+      "text": "40 kg",
+      "rect": {
+        "x": 313.95556640625,
+        "y": 644.86669921875,
+        "w": 38.75555419921875,
+        "h": 24.177734375
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "40 kg",
+          "fg": "#1c1f23",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 313.95556640625,
+        "y": 644.86669921875,
+        "w": 38.599998474121094,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n23",
+      "role": "text",
+      "name": "",
+      "text": "Pull-up · logged 1×",
+      "rect": {
+        "x": 30.933334350585938,
+        "y": 708.86669921875,
+        "w": 134.04444885253906,
+        "h": 24.177734375
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Pull-up",
+          "fg": "#1c1f23",
+          "fontWeight": 700
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 708.86669921875,
+        "w": 133.78054809570312,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n24",
+      "role": "text",
+      "name": "",
+      "text": "body weight",
+      "rect": {
+        "x": 266.66668701171875,
+        "y": 708.86669921875,
+        "w": 86.04443359375,
+        "h": 24.177734375
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "body weight",
+          "fg": "#6b7280",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 266.66668701171875,
+        "y": 708.86669921875,
+        "w": 86.04444122314453,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": true,
+    "textStyle": true,
+    "roleGroups": [],
+    "spans": true,
+    "textBox": "lines"
+  },
+  "meta": {
+    "producer": {
+      "name": "rwa-rn-tree",
+      "reactNative": "0.88.2",
+      "textLayout": true
+    },
+    "window": {
+      "w": 384,
+      "h": 785.0666666666667,
+      "scale": 2.8125,
+      "fontScale": 1
+    },
+    "origin": {
+      "x": 0,
+      "y": 23,
+      "samples": 18
+    },
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "records",
+    "originSamples": 18
+  }
+}

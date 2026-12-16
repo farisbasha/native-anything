@@ -1,0 +1,45 @@
+Re-run of the earlier samples with the checker of this change (16 Dec 2026, report only). Captures: the screenshots and trees of the original runs (they are not committed; the committed trees alone have no screenshots, so ink mode cannot be reproduced from the repository).
+Recorded results: sample 1 = 5/5 pass (worst position 6.8 dp, text 13 %), sample 2 = 7/7 pass, sample 3 = 3/5 pass (new-habit, rewards fail).
+
+== sample 1 shiyi (web-a vs and-a, noise web-a/b, and-a/b)
+PASS daily  [text frames: ink]  coverage 100%  matched 11/11  worst: position 3.2 dp, text size 13%, colour dE 1
+PASS home  [text frames: ink]  coverage 100%  matched 11/11  worst: position 6.8 dp, text size 9%, colour dE 1
+PASS mistakes  [text frames: ink]  coverage 100%  matched 9/9  worst: position 5.3 dp, text size 6%, colour dE 1
+PASS special  [text frames: ink]  coverage 100%  matched 11/11  worst: position 2.8 dp, text size 6%, colour dE 1
+PASS special-session  [text frames: ink]  coverage 100%  matched 11/11  worst: position 2.9 dp, text size 13%, colour dE 1
+all 5 states pass
+== sample 2 notes (web-a vs a5)
+PASS detail  [text frames: ink]  coverage 100%  matched 7/7  worst: position 1.4 dp, text size 2%, colour dE 0
+PASS edit  [text frames: ink]  coverage 100%  matched 12/12  worst: position 1.4 dp, text size 2%, colour dE 0
+PASS list  [text frames: ink]  coverage 100%  matched 12/12  worst: position 1.8 dp, text size 2%, colour dE 0
+PASS list-empty  [text frames: ink]  coverage 100%  matched 11/11  worst: position 1.8 dp, text size 2%, colour dE 0
+PASS new  [text frames: ink]  coverage 100%  matched 12/12  worst: position 1.4 dp, text size 1%, colour dE 0
+PASS new-filled  [text frames: ink]  coverage 100%  matched 12/12  worst: position 1.4 dp, text size 1%, colour dE 0
+PASS tags-modal  [text frames: ink]  coverage 100%  matched 13/13  worst: position 7.9 dp, text size 3%, colour dE 0
+all 7 states pass
+== sample 3 habit (web-a vs and-r6)
+PASS dashboard  [text frames: ink]  coverage 100%  matched 30/30  worst: position 3.4 dp, text size 3%, colour dE 1
+PASS habit-detail  [text frames: ink]  coverage 100%  matched 48/48  worst: position 3.6 dp, text size 8%, colour dE 4
+FAIL new-habit  [text frames: ink]  coverage 100%  matched 42/42  worst: position 3.4 dp, text size 1800%, colour dE 1
+FAIL rewards  [text frames: ink]  coverage 88%  matched 22/25  worst: position 1.7 dp, text size 4%, colour dE 32
+PASS stats  [text frames: ink]  coverage 100%  matched 19/19  worst: position 2.2 dp, text size 3%, colour dE 0
+2 of 5 states fail
+
+== rwa selftest (tail)
+  ok       benign-text-box            false alarms 0/5
+  probe    benign-subpixel            false alarms 5/5
+  ok       benign-status-bar          false alarms 0/5
+
+planted defects caught: 82/115 (71.3%), 15 of 27 types in every screen
+false alarms: 4/15 benign probes, 0/5 clean pairs
+real earlier defects flagged: 6/6
+noise floor: measured
+comparator a11y: caught 30/30 planted (100%), false alarms 0/35 benign + 0/6 clean
+comparator flow: caught 5/5 planted (100%), false alarms 0/2 benign + 0/1 clean
+comparator web-pixel: caught 21/21 planted (100%), false alarms 0/6 benign + 0/3 clean
+== rwa conformance (tail)
+  ok             within-noise-budget            3/3
+  ok             re-encoded                     3/3
+
+planted defects caught: 21/21 (100%)
+false alarms: 0/6 benign probes, 0/3 clean inputs

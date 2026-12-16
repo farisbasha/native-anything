@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { listPackDirs } from '../core/packs/manifest.js';
 import { contribOutputs } from './contrib.js';
+import { docsBlockOutputs } from './docs-blocks.js';
 import { packFileSkip, walk } from './files.js';
 import { kernelText, loopSkill } from './kernel.js';
 
@@ -25,14 +26,14 @@ export function buildOutputs(root: string): Out {
     jsonText({
       $schema: 'https://anthropic.com/claude-code/marketplace.schema.json',
       name: 'rewrite-anything',
-      description: 'Rewrite an app or backend with your agent, then prove it still works the same.',
+      description: 'Rewrite any app. Prove nothing changed. A migration harness for coding agents.',
       owner: { name: 'Faris Basha' },
       plugins: [
         {
           name: 'rewrite-anything',
           source: `./${PLUGIN}`,
           description:
-            'Skills and an MCP server for porting apps and backends with a proof: the rwa-loop skill plus one skill per migration pack.',
+            'A migration harness for your agent: the rwa-loop skill (follow rwa next, prove each unit), one skill per migration pack, and the MCP server.',
           version: pkg.version,
           category: 'development',
           keywords: ['migration', 'port', 'proof', 'rewrite', 'mcp'],
@@ -45,7 +46,7 @@ export function buildOutputs(root: string): Out {
     jsonText({
       name: 'rewrite-anything',
       description:
-        'Port an app or backend with your agent and prove it still behaves the same: rwa-loop skill, one skill per pack, MCP server.',
+        'Rewrite any app, prove nothing changed: the rwa-loop skill (rules per phase, rwa next, the judge), one skill per pack, MCP server.',
       version: pkg.version,
       author: { name: 'Faris Basha' },
       homepage: REPO,
@@ -75,15 +76,22 @@ export function buildOutputs(root: string): Out {
     packBlocks.push(`## Pack skill: ${name}\n\n${skill.replace(/^---\n[\s\S]*?\n---\n/, '').trim()}`);
   }
 
-  const intro = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8').trim();
-  const docs = path.join(root, 'docs/agents.md');
+  // the loop description from docs/how-it-works.md, copied into README.md, docs/agents.md and llms.txt first, so that
+  // llms-full.txt below is built from the updated copies in the same run (src/agents/docs-blocks.ts)
+  const blocks = docsBlockOutputs(root);
+  for (const [rel, content] of blocks) out.set(rel, content);
+  const current = (rel: string): string | undefined =>
+    blocks.get(rel) ??
+    (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : undefined);
+  const intro = (current('llms.txt') ?? '').replace(/<!--[\s\S]*?-->\n*/g, '').trim();
+  const agentsDoc = current('docs/agents.md');
   out.set(
     'llms-full.txt',
     `${intro}\n\n---\n\n# Agent instructions (the block \`rwa init\` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)\n\n${kernelText(root).trim()}\n\n---\n\n# Skill: rwa-loop\n\n${loopSkill(
       root,
     )
       .replace(/^---\n[\s\S]*?\n---\n/, '')
-      .trim()}\n\n---\n\n${packBlocks.join('\n\n---\n\n')}\n${fs.existsSync(docs) ? `\n---\n\n${fs.readFileSync(docs, 'utf8').trim()}\n` : ''}`,
+      .trim()}\n\n---\n\n${packBlocks.join('\n\n---\n\n')}\n${agentsDoc ? `\n---\n\n${agentsDoc.replace(/<!--[\s\S]*?-->\n*/g, '').trim()}\n` : ''}`,
   );
   // the contributor harness: root AGENTS.md, CLAUDE.md, Cursor and Copilot files, marked blocks (src/agents/contrib.ts)
   for (const [rel, content] of contribOutputs(root)) out.set(rel, content);

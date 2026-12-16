@@ -18,10 +18,10 @@ Why:   the pack checker and reviewers expect the known layout.
 - level: must
 - check: rwa pack ready <id>
 
-Run `rwa new pack <from>-to-<to>`. Fill every `TODO(pack)` it leaves.
-Do:    `rwa new pack <from>-to-<to>`, then edit the files it wrote.
-Don't: write `pack.yaml` or `SKILL.md` by hand.
-Why:   the scaffold matches the schema; a hand-written manifest fails the checker.
+Run `rwa new pack <from>-to-<to>` and fill every `TODO(pack)`. A backend (api) pair needs `--mode api`, then `rwa new proof <from>-to-<to>`, your `port/`, `scripts/api-proof/run.sh examples/api-<from>-to-<to> out`, the report copied to `results/`, and `node scripts/api-proof/check.mjs examples/api-<from>-to-<to>`.
+Do:    use both scaffolds; edit what they wrote. Without `--mode api` you get an app pack.
+Don't: copy a proof folder or write `pack.yaml` by hand, or commit build output in `port/`.
+Why:   the scaffolds match the schema and give your proof its own container names and ports.
 
 ## contrib.pack.03 Give every mapping evidence you opened
 - when: type=pack, step=implement
@@ -39,7 +39,7 @@ Why:   an agent that follows a wrong mapping fails every port of this pair.
 - check: review
 
 Set `status: experimental` and never claim a verified result. Status comes from the proof ledger.
-Do:    say in the pull request which proof you ran locally and ask for the hosted run.
+Do:    say which proof you ran locally; ask for the hosted run (a maintainer adds the `run-proof` label).
 Don't: write a pass count, a badge or `verified` into the pack.
 Why:   only the proof workflow writes the ledger (kernel C6).
 

@@ -11,13 +11,32 @@ containers (the original, the port), their databases, and `rwa prove api`.
 
 | Tool | Why |
 |---|---|
-| Node 20 or newer | builds `rwa`; `scripts/api-proof/run.sh` reads `proof.json` with `node -e` |
+| Node 20 or newer | builds and runs `rwa`; `scripts/api-proof/run.sh` reads `proof.json` with `node -e`. A Docker-only box has none: see the next section |
 | git | the rig clones the original at its pinned commit |
 | curl | the rig waits for each side to answer |
 | Docker (a running daemon) | both sides and their databases run in containers; no Docker, no local run |
 | bash | the proof scripts start with `#!/bin/bash`; the Express proof rigs and everything `rwa new proof` writes work with the stock macOS bash 3.2. The other rigs (`api-flask-to-fastapi`, `api-spring-to-nestjs`, `api-realworld`) still use bash 4 arrays: on a Mac run them on Linux or put a newer bash first in `PATH` and start them with `bash scripts/api-proof/run.sh ...` |
 
 A Linux box with Docker is the easiest place. You do not need a macOS runner, a device or any secret.
+
+### A box with Docker but no Node
+
+Node runs `rwa` (and reads `proof.json`); everything the proof starts is a container. On a Docker-only Linux box install
+Node 22 without root, into your home folder, and check the download against the published hash:
+
+```bash
+V=v22.24.0; A=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')
+curl -fsSLO "https://nodejs.org/dist/$V/node-$V-linux-$A.tar.xz"
+curl -fsSL "https://nodejs.org/dist/$V/SHASUMS256.txt" | grep "node-$V-linux-$A.tar.xz" | sha256sum -c -
+tar -xJf "node-$V-linux-$A.tar.xz" -C "$HOME" && export PATH="$HOME/node-$V-linux-$A/bin:$PATH"
+node -v   # v22.24.0
+```
+
+Add the `export PATH=...` line to your shell profile to keep it. On a Mac use the installer from nodejs.org or `nvm`.
+A first run needs about 4 GB of free disk (two images, the databases and the original's clone). When you are done on a
+shared machine, remove only your own images and containers (`docker rmi <prefix>-old <prefix>-new`, the prefix is in
+`proof.json`); do not run `docker builder prune` or `docker system prune` there. A first run on a cold 4-core box took
+about six minutes (fetch, two image builds, three corpus passes); a warm one takes about two.
 
 ## A proof is a folder
 
@@ -92,13 +111,20 @@ privileged publish step (ledger and attestation) is `.github/workflows/prove-pub
 | An outside contributor (a fork) | You cannot start workflows. Run the proof on your own machine first (it is the same script), commit the report, and write "please run the hosted proof" in your pull request. A maintainer reads your `rig/` and `port/` and adds the label **`run-proof`** to the pull request. |
 | A maintainer or a contributor with write access | Actions tab, "API proof (hosted)", **Run workflow**, `pair` = your folder name (for example `api-express-to-hono`), `port_ref` = your branch. Rebase your branch on `main` first: a branch cut before the workflow got its current shape can end in `startup_failure` after two seconds with no log. |
 
-What the label does (`.github/workflows/proof-request.yml`): for every `examples/api-*/` folder the pull request touches
+What the label does (`.github/workflows/proof-request.yml`, started through `proof-request-record.yml`, see
+[the recorder split](ci.md#pull-request-workflows-the-recorder-split)): it first checks through the API that the label is
+on the pull request and that the person who added it has write, maintain or admin access (a `triage` label is not
+enough), and removes the label. Then, for every `examples/api-*/` folder the pull request touches,
 it runs the hosted proof pinned to the head commit the label was added to, with a read-only token and no secrets.
 If the folder already exists on `main`, `main` judges it (its config, rig and pins) and only the port comes from the
 pull request. If the folder is new in the pull request, its own rig judges it: that is a preview, which is why a
 maintainer reads `rig/` and the Dockerfiles before labelling. The workflow comments the result on the pull request,
 removes the label (new commits need a new look), and never writes the proof ledger. A preview never makes a pack
 `verified`: after the merge a maintainer runs the proof from `main` (next section).
+
+For a pull request from a first-time contributor's fork, GitHub also holds the run that the label starts ("Proof request
+(record)", event `pull_request`, shown as "action required"): a maintainer presses "Approve and run" on it (pull request, Checks, or
+the Actions tab) after adding the label; the proof starts when that run has finished. The label stays until then. Verified on a real fork pull request.
 
 ## What makes a pack `verified`
 
@@ -131,16 +157,19 @@ Eight commands from nothing to a pull request (replace `express-to-hono` with yo
 above and a checkout with `npm ci && npm run build`.
 
 ```bash
-RWA="node dist/src/cli.js"
-$RWA new pack express-to-hono --mode api --maintainer <your-github-handle>   # 1. the pack (knowledge)
-$RWA new proof express-to-hono                                               # 2. examples/api-express-to-hono/ (the proof folder)
+npm run rwa -- new pack express-to-hono --mode api --maintainer <your-github-handle>   # 1. the pack (knowledge)
+npm run rwa -- new proof express-to-hono                                               # 2. examples/api-express-to-hono/ (the proof folder)
 # 3. write the port in examples/api-express-to-hono/port/ (see below)
-scripts/api-proof/run.sh examples/api-express-to-hono out                    # 4. the proof, locally: report, board, logs in ./out
+scripts/api-proof/run.sh examples/api-express-to-hono out                              # 4. the proof, locally: report, board, logs in ./out
 # 5. fill the pack (SKILL.md, mappings, checklists, proof/README.md), see WRITING-A-PACK
-$RWA report validate out/proof-report.v0.json                               # 6. the report is valid schema v0
-$RWA pack ready express-to-hono                                              # 7. everything else a pull request needs
-node scripts/api-proof/check.mjs examples/api-express-to-hono                # 8. the proof folder follows the contract
+npm run rwa -- report validate out/proof-report.v0.json                                # 6. the report is valid schema v0
+npm run rwa -- pack ready express-to-hono                                              # 7. everything else a pull request needs
+node scripts/api-proof/check.mjs examples/api-express-to-hono                          # 8. the proof folder follows the contract
 ```
+
+`npm run rwa -- <args>` runs the CLI you just built (`node dist/src/cli.js <args>`); it works in bash and zsh. Prefer a
+plain `rwa`? Run `npm link` once in the checkout, then `rwa <args>` works from any folder (`npx rwa <args>` also finds it).
+Do not put the command in a variable (`RWA="node dist/src/cli.js"; $RWA ...`): zsh, the macOS default, does not split it.
 
 What each step does and what to know:
 
@@ -152,11 +181,21 @@ What each step does and what to know:
    ports (a pair that no folder in `examples/` uses and that is free on this machine now). `--from <folder>` copies another
    proof folder instead. Then edit by hand what the generator cannot know: `pins.env` and `rig/Dockerfile.old` (they build
    the original at a pinned commit; the gold folder's original is the RealWorld Express app), the target framework entry in
-   `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not Node. Keep the contract commands of `rig.sh`.
+   `proof.json` `stack`, and `rig/Dockerfile.new` if the target is not plain Node (next paragraph). Keep the contract commands of `rig.sh`.
+
+   **A target with a build step.** `rig/Dockerfile.new` may build the port: a `tsc` run (TypeScript, NestJS), `go build`,
+   `mvn package` all belong in that Dockerfile, not in `port/`. "No build outputs" applies to the repository: `port/` keeps
+   source only (no `dist/`, no `node_modules`), and the image compiles it. For TypeScript, `rwa new proof <pack-id> --lang ts`
+   writes a two-stage `Dockerfile.new` (install, `npx tsc -p tsconfig.json`, copy `dist/` and the production
+   `node_modules`, start `dist/index.js`; change the last line if your entry point is `dist/main.js`). Your `port/` then needs a
+   `package.json`, a `tsconfig.json` and `src/`. In a hosted run for a folder that is already on `main`, the
+   Dockerfile comes from `main` (see "Who runs the hosted proof"); for a new folder the maintainer reads yours first.
+   `port/README.md` is a note the scaffold leaves for you: keep it as the port's README or delete it, nothing checks it.
+
 3. **The port.** Keep what the corpus cannot tell apart (models, helpers) and rewrite the layer the pair is about.
    Source only: no `node_modules`, no build outputs. The original's licence goes next to it as `port/LICENSE-original`.
 4. **The run.** Extra arguments go to `rwa prove api`: `--no-probes --noise-runs 0` is a fast loop while fixing. A first
-   run takes a couple of minutes (fetch, two image builds, three corpus passes). It must reach the `failOn` of `proof.json`.
+   run takes two to six minutes (fetch, two image builds, three corpus passes; the long end is a cold 4-core box). It must reach the `failOn` of `proof.json`.
 5. **The pack.** Every command your skill runs goes under `commands` in `pack.yaml`. After a green run copy
    `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` to `examples/api-<id>/results/` and set
    `proof.report` and `proof.board` in `pack.yaml` (the scaffold has them commented out). Numbers in the READMEs come from

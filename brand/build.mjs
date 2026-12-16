@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, out, rootOut, write, closeBrowser, svgToPng, readJson, textPath } from './src/lib.mjs';
 import { buildKit, lockupH, lockupV, lockupAlt } from './src/kit.mjs';
-import { LOGOTYPE, MARK_MODE, OTHER_LOGOTYPES, logotypeEquals, logotypeHyphen, logotypePlain, markAt, markFile, tileFile } from './src/logo.mjs';
+import { LOGOTYPE, MARK_MODE, OTHER_LOGOTYPES, logotypeEquals, logotypeHyphen, logotypePlain, markAt, markDifferenceFile, markFile, markSmallFile, tileFile } from './src/logo.mjs';
 import { writeTech, checkTech } from './src/tech.mjs';
 import { loadData } from './src/data.mjs';
 import { col, span } from './src/grid.mjs';
@@ -42,6 +42,9 @@ const INPUTS = [
   'packs/vue-to-react/proof/results/proof-report.v0.json',
   'docs/trust/selftest.json',
   'packs/react-web-to-expo/proof/README.md',
+  'packs/react-web-to-expo/proof/habit-tracker/README.md',
+  'packs/react-web-to-expo/proof/todomvc/README.md',
+  'brand/posters/pack-status.json',
   'packs/expo-to-swiftui/pack.yaml',
   'packs/expo-to-compose/pack.yaml',
   'packs/react-web-to-expo/pack.yaml',
@@ -88,6 +91,25 @@ function compositions() {
   return list;
 }
 
+/**
+ * A pack poster may claim a verdict (a "match" figure, a band, the "=" sign) only when the pack is verified in the proof
+ * ledger (brand/posters/pack-status.json, kept equal to the ledger by scripts/check-proofs.mjs). Any other pack poster
+ * must say what it is (experimental) and carry no verdict wording.
+ */
+const VERDICT_WORDS = /\b(match(es)?|looks? the same|identical|same pages)\b/i;
+function checkPackClaims(c, P) {
+  if (!P.pack) return [];
+  const verified = d.verified.includes(P.pack);
+  const out = [];
+  if (!verified && P.verdict) out.push(`${c.file}: claims a verdict but ${P.pack} is not verified in the proof ledger (brand/posters/pack-status.json)`);
+  if (!verified && P.allPass === true) out.push(`${c.file}: draws "=" but ${P.pack} is not verified in the proof ledger`);
+  if (!verified) {
+    const words = [...(c.scene?.els ?? []).filter((e) => e.kind === 'text').map((e) => e.str), ...(P.headline ?? []), P.sub ?? ''].filter((t) => VERDICT_WORDS.test(t));
+    for (const t of words) out.push(`${c.file}: "${t}" is a verdict claim on a pack that is not verified in the proof ledger`);
+  }
+  return out;
+}
+
 /** The poster rules of BRAND-SWISS.md section 6 (B5, B6), run on every composition. */
 function checkPosters(list) {
   const inputs = new Set(INPUTS);
@@ -97,6 +119,7 @@ function checkPosters(list) {
     const u = c.w / 1280;
     problems.push(...checkScene(c.scene, { allPass: P.allPass ?? null, difference: !!P.difference, inputs, renderScale: (c.w === 1280 && c.h === 640 ? c.scale : 1) * u }).map((p) => `${c.file}: ${p}`));
     // both phones of a pair carry the same bands (what the checker leaves out is covered on both sides, or on neither)
+    problems.push(...checkPackClaims(c, P));
     const phones = c.scene.els.filter((e) => e.device?.startsWith('phone'));
     if (new Set(phones.map((e) => e.bandPx.join('/'))).size > 1) problems.push(`${c.file}: the phones of one pair have different status/home bands`);
     if (c.arrangement === 'banner') {
@@ -166,15 +189,19 @@ function logoSheet(theme) {
   const paper = sc.c('paper');
   const tile = (x, y, z) => `<g transform="translate(${x} ${y}) scale(${z / 64})">${tileFile({ bg: ink, fg: paper }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
   const lab = (t, x, y) => sc.text(t, { type: 'label', size: 15, x, y, fill: 'mute', role: 'label' }).svg;
+  const body = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  const at = (svg, x, y, z) => `<g transform="translate(${x} ${y}) scale(${z / 64})">${body(svg)}</g>`;
+  const dk = theme === 'dark';
   let s = markAt(64, 64, 256, { ink }) + tile(368, 64, 256);
+  // 16 to 96 px: the small cut up to 32 px, the full mark above
   let x = 64;
-  for (const z of [64, 32, 16]) {
-    s += `${markAt(x, 360, z, { ink })}${tile(x + 304, 360, z)}`;
-    x += z + 32;
+  for (const z of [96, 48, 32, 24, 16]) {
+    s += `${at(z <= 48 ? markSmallFile(dk ? '#FFFFFF' : '#000000') : markFile(dk ? '#FFFFFF' : '#000000'), x, 360, z)}${tile(x + 304, 360, z)}`;
+    x += z + 28;
   }
-  s += lab(`mark (source: ${MARK_MODE === 'file' ? 'brand/logo/src/mark.svg' : 'the =. geometry'})`, 64, 348) + lab('tile', 368, 348) + lab('64 / 32 / 16 px', 64, 456) + lab('64 / 32 / 16 px', 368, 456);
-  s += `${markAt(720, 64, 160, { ink, equalsStop: true })}${markAt(900, 64, 160, { ink, equalsStop: true, stop: sc.c('diff') })}` + lab('variant: the =. mark, and its difference state', 720, 250);
-  s += logotypePlain({ x: 64, y: 560, size: 72, ink }).svg + lab(`logotype "plain"${LOGOTYPE === 'plain' ? ' (chosen)' : ''}`, 64, 600);
+  s += lab(`mark (source: ${MARK_MODE === 'file' ? 'brand/logo/src/mark.svg' : 'the =. geometry'})`, 64, 348) + lab('tile', 368, 348) + lab('96 / 48 / 32 / 24 / 16 px (small cut up to 48)', 64, 480) + lab('96 / 48 / 32 / 24 / 16 px', 368, 480);
+  s += at(markDifferenceFile(dk) ?? markFile(), 720, 64, 160) + at(markSmallFile(dk ? '#FFFFFF' : '#000000'), 920, 64, 160) + lab('difference state (one list row red), and the small cut', 720, 250);
+  s += logotypePlain({ x: 64, y: 590, size: 64, ink }).svg + lab(`logotype "plain"${LOGOTYPE === 'plain' ? ' (chosen)' : ''}`, 64, 614);
   s += logotypeEquals({ x: 64, y: 680, size: 40, ink }).svg + lab(`"equals"${LOGOTYPE === 'equals' ? ' (chosen)' : ''}`, 480, 676);
   s += logotypeHyphen({ x: 640, y: 680, size: 40, ink }).svg + lab(`"hyphen"${LOGOTYPE === 'hyphen' ? ' (chosen)' : ''}`, 1110, 676);
   s += `<g transform="translate(990 380)">${logotypeStacked2(ink)}</g>`;
@@ -228,7 +255,8 @@ async function main() {
   }
   if (run('logo')) {
     console.log('logo kit:', (await buildKit()).length, 'files');
-    for (const [f, t] of [['mark.svg', 'mark.svg'], ['mark-dark.svg', 'mark-dark.svg']]) fs.copyFileSync(out('logo', f), rootOut('site', 'src', 'assets', t));
+    for (const [f, t] of [['mark.svg', 'mark.svg'], ['mark-dark.svg', 'mark-dark.svg'], ['mark-animated-small.svg', 'mark-animated-small.svg'], ['mark-animated-small-dark.svg', 'mark-animated-small-dark.svg']]) fs.copyFileSync(out('logo', f), rootOut('site', 'src', 'assets', t));
+    for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) fs.copyFileSync(out('logo', 'favicon', f), rootOut('site', 'public', f));
   }
   if (run('tech')) console.log('tech layer:', writeTech().length, 'files', checkTech());
   if (run('posters')) {
@@ -263,6 +291,7 @@ async function main() {
     fs.copyFileSync(out('posters', 'hero', 'hero-board-dark.svg'), `${A}/hero-board-dark.svg`);
     fs.copyFileSync(out('posters', 'social', 'social-preview-light.png'), `${A}/social-preview.png`);
     fs.copyFileSync(out('posters', 'social', 'social-preview-light.png'), `${A}/social-preview-brand.png`);
+    for (const t of ['light', 'dark']) fs.copyFileSync(out('logo', 'variants', `lockup-horizontal-plain-${t}.svg`), `${A}/wordmark-${t}.svg`);
     fs.copyFileSync(out('logo', 'mark-animated.svg'), `${A}/mark-animated.svg`);
     fs.copyFileSync(out('logo', 'mark-animated-dark.svg'), `${A}/mark-animated-dark.svg`);
   }

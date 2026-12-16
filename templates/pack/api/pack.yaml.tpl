@@ -17,7 +17,6 @@ targets_schema:
   proof_report: 0
 entry:
   skill: SKILL.md
-  agents_snippet: AGENTS.md
   poster: poster.json
 examples:
   licence: NOASSERTION   # TODO(pack): SPDX id of the sample (MIT, Apache-2.0 ...). No copyleft.

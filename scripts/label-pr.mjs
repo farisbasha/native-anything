@@ -68,6 +68,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       /* exists */
     }
   }
-  gh([issue ? 'issue' : 'pr', 'edit', String(n), '--add-label', add.join(',')]);
+  // REST works the same for issues and pull requests with the workflow token (no GraphQL project fields involved).
+  gh(['api', '-X', 'POST', `repos/${process.env.GITHUB_REPOSITORY}/issues/${n}/labels`, '--silent', ...add.flatMap((l) => ['-f', `labels[]=${l}`])]);
   console.log(`labelled #${n}: ${add.join(', ')}`);
 }

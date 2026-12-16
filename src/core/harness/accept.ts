@@ -21,7 +21,15 @@ export function recordAcceptance(v: FileValidation, by?: string): string | undef
   if (!v.ok) return undefined;
   const abs = path.resolve(v.file);
   const name = TRACKED[path.basename(abs)];
-  if (!name || path.dirname(abs) !== path.join(v.root, HARNESS_DIR) || !hasMigration(v.root))
+  // compare real paths: the working folder is the real one while --dir may be a symlink (macOS /var -> /private/var)
+  const real = (p: string): string => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return path.resolve(p);
+    }
+  };
+  if (!name || real(path.dirname(abs)) !== real(path.join(v.root, HARNESS_DIR)) || !hasMigration(v.root))
     return undefined;
   const digest = sha256(fs.readFileSync(abs));
   const j = readJournal(v.root);

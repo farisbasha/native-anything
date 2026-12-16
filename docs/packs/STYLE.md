@@ -9,7 +9,6 @@ copy is [`packs/expo-to-swiftui`](../../packs/expo-to-swiftui).
 packs/<from>-to-<to>/
   pack.yaml        manifest, schema v0 (src/core/schema/pack.v0.json)
   SKILL.md         the method an agent follows; starts with front matter (name, description)
-  AGENTS.md        a short snippet people paste into their agent file
   poster.json      title, subtitle, from/to names, example name; `rwa poster <id>` draws it (numbers come from the proof)
   mappings/        README.md (index with evidence) + one file per area
   checklists/      pre-port, per-unit, done-when
@@ -37,7 +36,7 @@ Rule text (mapping rows, checklist lines, rule blocks) follows the [rule style g
 ## Headings
 
 - One `#` heading per file, then `##`, then `###`. Do not skip levels.
-- `AGENTS.md` is a snippet and may start at any level.
+- `AGENTS.md` (deprecated, older packs only) is a snippet and may start at any level.
 
 ## Mappings
 

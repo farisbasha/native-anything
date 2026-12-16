@@ -198,7 +198,13 @@ function showcases(root) {
   const links = linkedPaths(readme, root, root);
   const missing = [...new Set(links)].filter((p) => !fs.existsSync(p)).map((p) => path.relative(root, p));
   rows.push(row('readme-links', 'Showcases', 'Every file the README links or embeds exists', missing.length ? 'fail' : 'pass', missing.slice(0, 10).join('\n')));
-  const dirs = [...new Set(links.filter((p) => /\/examples\/[^/]+/.test(p)).map((p) => /^(.*\/examples\/[^/]+)/.exec(p)[1]))];
+  // only the repository's own examples/ folder (a file such as docs/x/examples/y.txt is not an example folder)
+  const exRoot = `${path.join(root, 'examples')}${path.sep}`;
+  const dirs = [
+    ...new Set(
+      links.filter((p) => p.startsWith(exRoot)).map((p) => path.join(exRoot, p.slice(exRoot.length).split(path.sep)[0])),
+    ),
+  ].filter((d) => fs.existsSync(d) && fs.statSync(d).isDirectory());
   const noReport = dirs.filter(
     (d) => fs.existsSync(d) && walk(d, (p) => /((proof|parity)-report.*\.json|report\.json|index\.html)$/.test(p), [], 4).length === 0,
   );

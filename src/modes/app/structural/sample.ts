@@ -93,12 +93,34 @@ export function sampleRegion(
 }
 
 /**
- * Fills `style.fg` / `style.bg` of every item from the screenshot (source `pixels`). The screenshot
- * must show the same frame the tree was read from; `scale` is pixels per dp.
+ * How text frames are measured for one pair of trees (reference, candidate).
+ * - `lines`: both sources declare `capabilities.textBox: 'lines'` (web driver, in-app React Native tree): every text carries
+ *   `textRect`, the box of its laid-out lines, measured by the text engine of each side. No screenshot is read for text and
+ *   text colours stay the declared ones (CSS colour, React Native style), not pixel samples.
+ * - `ink`: at least one side cannot say it (`uiautomator`): both sides are measured on the screenshot, as the drawn ink, so
+ *   that both are read the same way.
+ * `override` forces one (`--text-box`), e.g. `ink` to re-measure a `lines` pair on screenshots.
  */
-export function sampleStyles(tree: ElementTree, png: PNG | string, scale = tree.viewport.scale): ElementTree {
+export type TextBoxMode = 'lines' | 'ink';
+export function textBoxMode(a: ElementTree, b: ElementTree, override?: TextBoxMode): TextBoxMode {
+  if (override) return override;
+  return a.capabilities?.textBox === 'lines' && b.capabilities?.textBox === 'lines' ? 'lines' : 'ink';
+}
+
+/**
+ * Fills `style.fg` / `style.bg` of every item from the screenshot (source `pixels`). The screenshot
+ * must show the same frame the tree was read from; `scale` is pixels per dp. With `keepDeclaredText`
+ * a text item that already has a declared colour keeps it (and is not sampled at all).
+ */
+export function sampleStyles(
+  tree: ElementTree,
+  png: PNG | string,
+  scale = tree.viewport.scale,
+  opts: { keepDeclaredText?: boolean } = {},
+): ElementTree {
   const img = typeof png === 'string' ? PNG.sync.read(fs.readFileSync(png)) : png;
   const items = tree.items.map((item) => {
+    if (opts.keepDeclaredText && item.text && !item.interactive && item.style?.fg) return item;
     // Text with a measured ink box: sample the ink plus 3 px of margin, background from the outer
     // ring of that frame (the inside is mostly glyph). Everything else: the whole frame.
     const m = 3;

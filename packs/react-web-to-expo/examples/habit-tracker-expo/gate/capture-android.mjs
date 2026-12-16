@@ -8,6 +8,10 @@
 // Experimental, example-only tooling. Differences from the shiyi-expo script: `type` actions (the web flow's CSS
 // selector is mapped to the field's accessible name below), exact name matching before partial matching, and the
 // soft keyboard is closed before a state is captured.
+//
+// RWA_TREE=1: also ask the app's in-app tree source (src/rwa-rn-tree.ts, started by EXPO_PUBLIC_RWA_TREE=1 on Metro) for
+// the host tree and write THAT as <state>.tree.json (spans, link/button roles, font sizes); the uiautomator tree is kept
+// as <state>.uia.tree.json and is the fallback when the app does not answer (the tree is then marked source android-uiautomator).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +21,15 @@ const dist = process.env.RWA_DIST ?? fileURLToPath(new URL('../../../../../dist'
 const { uiautomatorToTree } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/structural/adapters/uiautomator.js')).href
 );
+
+const { rnTreeToTree, calibrateOrigin } = await import(
+  pathToFileURL(path.join(dist, 'src/modes/app/structural/adapters/rn-tree.js')).href
+);
+const { startCollector } = await import(
+  pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/rn-tree-collector.js')).href
+);
+const WANT_TREE = process.env.RWA_TREE === '1';
+const TREE_PORT = Number(process.env.RWA_TREE_PORT ?? '8099');
 
 const SERIAL = process.env.ANDROID_SERIAL;
 if (!SERIAL) throw new Error('set ANDROID_SERIAL to the adb serial of the phone (adb devices)');
@@ -31,6 +44,7 @@ const FIELD_NAMES = {};
 const [, , flowFile, outDir, variant = 'faithful'] = process.argv;
 const flow = JSON.parse(fs.readFileSync(flowFile, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
+const collector = WANT_TREE ? await startCollector(TREE_PORT) : null;
 
 const size = /(\d+)x(\d+)/.exec(adbs('shell', 'wm', 'size'))?.slice(1).map(Number);
 const density = Number(/(\d+)/.exec(adbs('shell', 'wm', 'density'))?.[1]);
@@ -56,6 +70,7 @@ const treeNow = () => uiautomatorToTree(dump(), opts);
 function launch() {
   adb('shell', 'am', 'force-stop', 'host.exp.exponent');
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
+  if (collector) adb('reverse', `tcp:${TREE_PORT}`, `tcp:${TREE_PORT}`);
   const url = `exp://127.0.0.1:${PORT}?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1`;
   adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p host.exp.exponent`);
 }
@@ -131,8 +146,21 @@ for (const state of flow.states) {
   fs.writeFileSync(`${base}.png`, adb('exec-out', 'screencap', '-p'));
   tree = treeNow();
   tree.meta = { device: SERIAL, variant, flowState: state.name };
+  if (collector) {
+    fs.writeFileSync(`${base}.uia.tree.json`, JSON.stringify(tree, null, 2) + '\n');
+    try {
+      const d = await collector.request(20000);
+      const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
+      fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
+      tree = rnTreeToTree(d, { ...opts, origin });
+      tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples };
+    } catch (e) {
+      console.error(`${state.name}: no in-app tree (${e.message}); using uiautomator`);
+    }
+  }
   fs.writeFileSync(`${base}.tree.json`, JSON.stringify(tree, null, 2) + '\n');
   fs.writeFileSync(`${base}.ui.xml`, dump());
   console.log(state.name, tree.items.length, 'items');
 }
 adb('shell', 'am', 'force-stop', 'host.exp.exponent');
+await collector?.close();

@@ -60,8 +60,8 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
-| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (6) |
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
 | [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (5) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
@@ -69,8 +69,10 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 
 ## What the check can and cannot see
 
-- It reads text, controls (name, role), reading order, frames, and text and background colours
-  (sampled from the screenshots, not from source).
+- It reads text, controls (name, role), reading order, frames, and text and background colours.
+  Text frames are the laid-out line boxes when both sides can say them (web driver, in-app React Native tree) and the
+  declared colours are used; with `uiautomator` they are the drawn ink read from the screenshots.
+- Text that no user can see (`sr-only`) is not compared as text: it must exist as an `accessibilityLabel`.
 - The Android tree comes from `uiautomator`: it cannot see painted boxes, font sizes or headings.
   Card backgrounds are checked through the controls that carry them.
 - Colour differences below about 14 (CIE76) are not detected. A 5 % wider string in another font is

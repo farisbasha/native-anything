@@ -1,4 +1,4 @@
-# Sqlite Node database adapter
+# SQLite Node database adapter
 
 A rewrite-anything database adapter, written as a command adapter (protocol `rwa.adapter/0`). It answers one
 read-only SQL query at a time with rows. rewrite-anything runs it only because **you** name it in your config.

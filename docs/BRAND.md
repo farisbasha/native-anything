@@ -7,20 +7,31 @@ Black and white, huge type, the equals sign between before and after, and red on
 
 ## The mark (pluggable)
 
-The mark is one source file, [`brand/logo/src/mark.svg`](../brand/logo/src/mark.svg) (64 x 64 box, drawn in
-`#000000`), plus `brand/logo/src/mark-small.svg` for 16 to 32 px. Every kit file, favicon, app icon, avatar, the site
-header and the mark on the docs social cards is derived from it: a new mark is a new SVG in that folder and
-`npm run build`, nothing else changes. `tokens.json` `"mark"` says where the source is; `"source": "equals-stop"`
-switches to the generated "=." mark of the Swiss study (two bars and a square stop, kept in `variants/equals-stop.svg`
-with its red "difference" state).
+The mark is the "onion skin": four frames of the same app tile stepping right and up, the way an animator sees the
+frames before and after the one being drawn. A dotted sharp outline, a dashed outline, a solid-stroke rounded outline,
+then a solid rounded tile with a tiny app screen cut out of it (a header bar and three list rows with dots). It means
+the same app, drawn again. Black and white; red appears only in the difference state, where the third list row is red.
 
-The mark in the source folder today is the Daylight mark (two phones and an "="), kept until a new mark is chosen.
+It is one source file, [`brand/logo/src/mark.svg`](../brand/logo/src/mark.svg) (64 x 64 box, four pure filled paths in
+`#000000`, no strokes, masks or styles: dashes are path segments, the frames are cut where a front frame covers them).
+Three more sources sit next to it: `mark-small.svg` (two frames, one outline and the solid tile, two list bars, every
+edge on a 4-unit grid so it is exact at 16 px; used up to 48 px), `mark-tile.svg` (the same two frames, sized for the
+favicon and app icon tile) and `mark-difference.svg`. They are drawn by [`brand/tools/onion-mark.py`](../brand/tools/onion-mark.py)
+(needs `shapely`); the SVGs are the source of truth, the script is how to redraw them. Every kit file, favicon, app icon,
+avatar, the site header and the mark on the docs social cards is derived from them: a new mark is a new SVG in that
+folder and `npm run build`, nothing else changes. `tokens.json` `"mark"` says where the sources are; `"source":
+"equals-stop"` switches to the generated "=." mark of the Swiss study (kept in `variants/equals-stop.svg`).
+
+Use the full mark from 64 px up and the small cut below that (the full mark's dotted frames turn to grey under 48 px).
+The logotype is the mark left of `rewrite-anything` (`"logotype": "hyphen"`); the stacked lockup puts the mark over the
+two text lines.
 
 | File | Use |
 | --- | --- |
 | `mark.svg`, `mark-dark.svg`, `mark-mono-*.svg` | The mark on a page. Minimum 16 px. |
-| `mark-small*.svg`, `app-icon*.svg`, `avatar.svg`, `favicon/` | The small cut, and the tile: the mark in white on a black square, square corners (the OS masks them). |
-| `mark-animated*.svg`, `mark-snap-once*.svg` | CSS only; reduced motion shows the final state. |
+| `mark-small*.svg`, `app-icon*.svg`, `avatar.svg`, `favicon/` | The small cut, and the tile: the two-frame mark in white on a black square, square corners (the OS masks them). |
+| `mark-difference*.svg` | A difference was found: the third list row is red. Only on a report or poster that shows a difference. |
+| `mark-animated*.svg`, `mark-snap-once*.svg` | CSS only: the frames light up one after another (README hero). `mark-animated-small*.svg` does it with the two-frame cut (docs site header). Reduced motion shows the finished mark. |
 | `variants/` | History and options: the three 16 December directions, the "=." mark, the logotypes not chosen. |
 
 ## The logotype

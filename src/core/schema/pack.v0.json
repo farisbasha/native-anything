@@ -85,7 +85,9 @@
         },
         "agents_snippet": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "deprecated": true,
+          "description": "Deprecated: the per-pack paste-in snippet. The kernel written by rwa init replaces it; removed after the next release."
         },
         "poster": {
           "type": "string",

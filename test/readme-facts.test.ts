@@ -47,3 +47,18 @@ test('a screen without a README label is an error, not a silently dropped row', 
   };
   assert.throws(() => mod.streaklyTable(b), /no README label/);
 });
+
+test('a moved banner sentence or missing markers fail loudly instead of passing as a no-op', () => {
+  const table = '<!-- readme:streakly:start -->\n| old |\n<!-- readme:streakly:end -->';
+  assert.throws(() => mod.syncReadme(table, { version: '1.0.0', board }), /banner sentence/);
+  assert.throws(
+    () => mod.syncReadme('format may still change (`1.0.0`).', { version: '1.0.0', board }),
+    /streakly/,
+  );
+  const sync = (mod as unknown as { syncPacks(r: string, t: string): string }).syncPacks;
+  assert.throws(() => sync('no table', '| x |'), /readme:packs/);
+  assert.equal(
+    sync('a\n<!-- readme:packs:start -->\nold\n<!-- readme:packs:end -->\nb', '| new |'),
+    'a\n<!-- readme:packs:start -->\n| new |\n<!-- readme:packs:end -->\nb',
+  );
+});

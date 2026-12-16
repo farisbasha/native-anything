@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { contribOutputs } from '../../src/agents/contrib.js';
 import { buildOutputs } from '../../src/agents/sync.js';
 import { COMMANDS } from '../../src/commands/index.js';
-import { prReadiness } from '../../src/core/contrib/ready.js';
+import { defaultBase, isProjectRemote, proofNumbers, prReadiness } from '../../src/core/contrib/ready.js';
 import { classify, loadTypes, matchGlobs, validateTypes } from '../../src/core/contrib/types.js';
 import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
@@ -18,7 +18,18 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const types = loadTypes(root);
 const ok = () => ({ status: 0, output: 'ok' });
 const ready = (files: string[], extra: Partial<Parameters<typeof prReadiness>[0]> = {}) =>
-  prReadiness({ root, files, base: 'origin/main', types, stale: () => [], exec: ok, ...extra });
+  prReadiness({
+    root,
+    files,
+    base: 'origin/main',
+    types,
+    stale: () => [],
+    exec: ok,
+    behind: () => 0,
+    remotes: () => ({ origin: 'https://github.com/farisbasha/rewrite-anything.git' }),
+    brandCheck: () => ({ state: 'pass' }),
+    ...extra,
+  });
 
 test('a pack branch that touches scoring.ts is out of scope (judge path) and not ready', () => {
   const r = ready([
@@ -148,6 +159,109 @@ test('a hand edit of the CONTRIBUTING table is undone by sync, so sync --check f
     assert.notEqual(contribOutputs(tmp).get('CONTRIBUTING.md'), fs.readFileSync(f, 'utf8'));
     fs.writeFileSync(f, good.replace('<!-- rwa:contrib:types:end -->', ''));
     assert.throws(() => contribOutputs(tmp), /markers/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('a pack body names the pack, shows only the checklist of its type and the numbers of its report', () => {
+  const r = ready(['packs/express-to-fastify/pack.yaml', 'changes/x.md']);
+  assert.equal(r.type, 'pack');
+  assert.doesNotMatch(r.body, /<id>|\{name\}|numbers: \)/);
+  assert.match(r.body, /## Not tested/);
+  assert.match(r.body, /`rwa pack ready express-to-fastify`/);
+  assert.doesNotMatch(r.body, /Add or fix a rule or mapping in one pack \(`pack-rule`\)/);
+  assert.match(
+    r.body,
+    /numbers: MATCH: 436\/436 items pass; 0 high, 0 medium, 0 low finding\(s\); noise floor 0\/419 differ\)/,
+  );
+  assert.equal(
+    proofNumbers(root, 'express-to-fastify'),
+    'MATCH: 436/436 items pass; 0 high, 0 medium, 0 low finding(s); noise floor 0/419 differ',
+  );
+  // a pack without a report keeps the hint, never an empty field
+  const none = ready(['packs/angular-to-react/pack.yaml', 'changes/x.md']);
+  assert.match(none.body, /numbers: <the MATCH line of your run>\)/);
+});
+
+test('a branch behind main is told to rebase (a warning, not a blocker)', () => {
+  const r = ready(['docs/agents.md'], { behind: () => 3 });
+  const line = r.branch.find((l) => /behind/.test(l.label));
+  assert.ok(line);
+  assert.equal(line.ok, false);
+  assert.equal(line.blocking, false);
+  assert.match(line.fix ?? '', /git rebase origin\/main/);
+  assert.equal(r.ready, true);
+  assert.match(r.body, /your branch is 3 commit\(s\) behind origin\/main/);
+});
+
+test('the poster check runs when a poster input changes, and a stale poster blocks', () => {
+  let ran = 0;
+  const stale = {
+    brandCheck: () => {
+      ran++;
+      return { state: 'fail' as const, tail: 'posters are stale: packs/expo-to-compose/pack.yaml changed' };
+    },
+  };
+  const none = ready(['docs/agents.md'], stale);
+  assert.equal(ran, 0, 'an unrelated change does not run the poster check');
+  assert.equal(none.branch.length, 1);
+  const r = ready(['packs/vue-to-react/pack.yaml', 'changes/x.md'], { ...stale, behind: () => 2 });
+  assert.equal(ran, 1);
+  const line = r.branch.find((l) => /posters are stale/.test(l.label));
+  assert.ok(line?.blocking);
+  assert.match(line?.fix ?? '', /rebase first/);
+  assert.equal(r.ready, false);
+  assert.ok(r.commands.every((c) => c.state === 'skipped'));
+  // missing brand dependencies: say so, do not block
+  const nodeps = ready(['packs/vue-to-react/pack.yaml', 'changes/x.md'], {
+    brandCheck: () => ({ state: 'no-deps' }),
+  });
+  assert.equal(nodeps.ready, true);
+  assert.ok(nodeps.branch.some((l) => /brand\/node_modules is missing/.test(l.label) && !l.blocking));
+});
+
+test('a fork clone: origin is the contributor copy, so the report says to add upstream and use it as the base', () => {
+  const r = ready(['docs/agents.md'], {
+    remotes: () => ({ origin: 'git@github.com:someone/rewrite-anything.git' }),
+  });
+  const line = r.branch.find((l) => /a fork\?/.test(l.label));
+  assert.ok(line);
+  assert.equal(line.blocking, false);
+  assert.match(line.fix ?? '', /git remote add upstream https:\/\/github\.com\/farisbasha\/rewrite-anything/);
+  assert.equal(r.ready, true, 'the fork hint never blocks');
+  // with an upstream remote, or when origin is the project itself, there is nothing to say
+  const withUp = ready(['docs/agents.md'], {
+    remotes: () => ({
+      origin: 'https://github.com/someone/rewrite-anything',
+      upstream: 'git@github.com:farisbasha/rewrite-anything.git',
+    }),
+  });
+  assert.ok(!withUp.branch.some((l) => /a fork\?/.test(l.label)));
+  assert.ok(
+    !ready(['docs/agents.md'], { base: 'upstream/main' }).branch.some((l) => /a fork\?/.test(l.label)),
+  );
+});
+
+test('a branch behind upstream/main is told to fetch upstream; the default base prefers upstream/main', () => {
+  const r = ready(['docs/agents.md'], { base: 'upstream/main', behind: () => 2 });
+  assert.match(
+    r.branch.find((l) => /behind/.test(l.label))?.fix ?? '',
+    /git fetch upstream && git rebase upstream\/main/,
+  );
+  assert.equal(isProjectRemote('https://github.com/Someone/rewrite-anything'), false);
+  assert.equal(isProjectRemote('https://github.com/farisbasha/rewrite-anything/'), true);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-fork-'));
+  try {
+    const sh = (...a: string[]) => spawnSync('git', a, { cwd: tmp, encoding: 'utf8' });
+    sh('init', '-q', '-b', 'main');
+    sh('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'one');
+    assert.equal(defaultBase(tmp), 'main');
+    sh('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    assert.equal(defaultBase(tmp), 'origin/main');
+    sh('update-ref', 'refs/remotes/upstream/main', 'HEAD');
+    assert.equal(defaultBase(tmp), 'upstream/main');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

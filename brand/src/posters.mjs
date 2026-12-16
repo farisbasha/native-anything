@@ -105,6 +105,8 @@ export const SPECS = {
     const all = s.pass === s.total;
     return {
       name: 'pack-expo-to-swiftui',
+      pack: 'expo-to-swiftui',
+      verdict: true,
       layout: 'split',
       headline: ['Same app.', 'Now in', 'SwiftUI.'],
       figure: { big: `${s.pass}/${s.total}`, lines: ['screens look the same', `on the ${d.ios.deviceName.replace(/ simulator$/i, '')} simulator`] },
@@ -118,6 +120,8 @@ export const SPECS = {
     const all = s.pass === s.total;
     return {
       name: 'pack-expo-to-compose',
+      pack: 'expo-to-compose',
+      verdict: true,
       layout: 'split',
       headline: ['Same app.', 'New', 'framework.'],
       banner: ['Same app.', 'New framework.'],
@@ -262,6 +266,8 @@ export const SPECS = {
     const route = v.route(`${v.shown}@desktop-1280`).replace(/^\/#/, '');
     return {
       name: 'pack-vue-to-react',
+      pack: 'vue-to-react',
+      verdict: true,
       layout: 't',
       headline: [`${fw(v.from)} to ${fw(v.to)}. Same pages.`],
       visual: (sc, cls = {}) => {
@@ -278,25 +284,29 @@ export const SPECS = {
   },
   'pack-react-web-to-expo': (d) => {
     const w = d.web;
-    const pass = w.first.filter((s) => s.verdict === 'PASS').length;
-    const caught = w.seeded.filter((s) => s.caught).length;
-    // type only: no committed screenshot pair of the web app and the phone app yet, so no frames and no "="
+    const g = w.gate;
+    const pass1 = w.first.filter((s) => s.verdict === 'PASS').length;
+    // Experimental pack: no verdict, no "match", no "=". The pack's gate is the pre-registered runs on samples 3 and 4;
+    // sample 1 (the one the checker was tuned on) is shown only as what it is.
+    const states = `${g.habit.pass} of ${g.habit.total} and ${g.todomvc.pass} of ${g.todomvc.total}`;
+    const gateFailed = g.habit.pass < g.habit.total || g.todomvc.pass < g.todomvc.total;
     return {
       name: 'pack-react-web-to-expo',
+      pack: 'react-web-to-expo',
+      verdict: false,
       layout: 'split',
       headline: ['Web app to', 'phone app.'],
-      sub: 'A React web app rewritten in Expo, checked on a real Android phone: the same text, buttons, layout and colours.',
+      sub: 'Experimental. A React web app rewritten in Expo and compared on a real Android phone.',
       visual: (sc) => {
         const figs = [
-          [`${pass}/${w.first.length}`, ['screens match']],
-          [`${caught}/${w.seeded.length}`, ['planted mistakes', 'caught']],
+          [gateFailed ? 'NO-GO' : 'Open', [gateFailed ? 'Samples 3 and 4 missed the bar:' : 'Samples 3 and 4 passed:', `${states} states pass.`]],
+          [`${pass1}/${w.first.length}`, ['Sample 1 only: states that pass.', 'The checker was tuned on it.']],
         ];
         figs.forEach(([big, lines], i) => {
           const y = 110 + i * 240;
           sc.rect(col(7), y, span(6), 3, { role: 'rule' });
-          const f = sc.text(big, { type: 'display', size: 144, x: col(7), y: y + 128, role: 'figure', optical: true });
-          void f;
-          para(sc, [lines.join(' ')], { x: col(7), y: y + 170, size: 24, type: 'label', lh: 1.2, role: 'label' });
+          sc.text(big, { type: 'display', size: 144, x: col(7), y: y + 128, role: 'figure', optical: true });
+          para(sc, lines, { x: col(7), y: y + 170, size: 24, type: 'label', lh: 1.2, role: 'label' });
         });
         return null;
       },

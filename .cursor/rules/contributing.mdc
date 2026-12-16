@@ -36,7 +36,7 @@ changed; `rwa pr ready --type <id>` names it yourself.
 | --- | --- | --- | --- | --- |
 | `translation` | Translate a docs page | `harness/contrib/translation.md`, `docs/i18n/README.md` | - | no |
 | `pack-rule` | Add or fix a rule or mapping in one pack | `harness/contrib/pack-rule.md`, `docs/packs/STYLE.md` | - | no |
-| `pack` | Add a migration pair (a pack) | `harness/contrib/pack.md`, `docs/packs/WRITING-A-PACK.md` | `rwa new pack <from>-to-<to>` | no |
+| `pack` | Add a migration pair (a pack) | `harness/contrib/pack.md`, `docs/packs/WRITING-A-PACK.md` | `rwa new pack <from>-to-<to>`<br>backend: `rwa new pack <from>-to-<to> --mode api`; `rwa new proof <from>-to-<to>`; `scripts/api-proof/run.sh examples/api-<from>-to-<to> out`; `node scripts/api-proof/check.mjs examples/api-<from>-to-<to>`; ask a maintainer for the `run-proof` label | no |
 | `stack` | Add or fix a stack playbook | `harness/contrib/stack.md` | - | no |
 | `detector` | Add or fix a stack detector | `harness/contrib/detector.md`, `docs/detect.md` | `rwa new detector <id> --builtin` | no |
 | `adapter` | Add an API importer, database adapter or sink | `harness/contrib/adapter.md`, `docs/contributing/adapters.md` | `rwa new importer\|db-adapter\|sink <id>` | no |
@@ -50,7 +50,7 @@ changed; `rwa pr ready --type <id>` names it yourself.
 
 ```sh
 npm ci                      # once; never add a dependency
-npm run build               # then `rwa` below means `node dist/src/cli.js`
+npm run build               # then `rwa <args>` below is `npm run rwa -- <args>` (or `npm link`, then `rwa <args>`)
 npm run lint && npm run typecheck && npm test
 rwa pr ready                # type, scope, generated files, changelog, checks, pull request body
 rwa agents sync             # after editing harness/contrib, packs, templates/agents, llms.txt or docs/agents.md

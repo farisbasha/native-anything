@@ -1,0 +1,117 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "rn-tree",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 23.11111111111111,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "heading",
+      "name": "",
+      "text": "todos",
+      "rect": {
+        "x": 0,
+        "y": 43.26666259765625,
+        "w": 384,
+        "h": 19.911102294921875
+      },
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#b83f45",
+        "fontSize": 80,
+        "fontWeight": 200,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "todos",
+          "fg": "#b83f45",
+          "fontWeight": 200
+        }
+      ],
+      "kind": "RCTText"
+    },
+    {
+      "id": "n1",
+      "role": "textbox",
+      "name": "New Todo Input",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 130.022216796875,
+        "w": 384,
+        "h": 65.42222595214844
+      },
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#111111",
+        "fontSize": 24,
+        "source": "css"
+      },
+      "kind": "AndroidTextInput"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "",
+      "text": "Double-click to edit a todo",
+      "rect": {
+        "x": 0,
+        "y": 260.8666687011719,
+        "w": 384,
+        "h": 11.022216796875
+      },
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#4d4d4d",
+        "fontSize": 11,
+        "fontWeight": 300,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Double-click to edit a todo",
+          "fg": "#4d4d4d",
+          "fontWeight": 300
+        }
+      ],
+      "kind": "RCTText"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": true,
+    "textStyle": true,
+    "roleGroups": [],
+    "spans": true
+  },
+  "meta": {
+    "producer": {
+      "name": "rwa-rn-tree",
+      "reactNative": "0.88.2"
+    },
+    "window": {
+      "w": 384,
+      "h": 785.0666666666667,
+      "scale": 2.8125,
+      "fontScale": 1
+    },
+    "origin": {
+      "x": 0,
+      "y": 23,
+      "samples": 2
+    },
+    "device": "R9WR60EPVAJ",
+    "variant": "faithful",
+    "flowState": "empty",
+    "originSamples": 2
+  }
+}

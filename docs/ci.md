@@ -28,10 +28,31 @@ it when there is nothing to say. It lists:
 - for a **judge change** (scoring, built-in waivers, comparators, the API comparison): the self-test table before and
   after (planted defects caught, false alarms), or a reminder to regenerate `docs/trust/selftest.json`.
 
-Trust rule: the workflow is `pull_request_target` (so it also comments on fork pull requests), runs only the base
-branch's code (`rwa ci evidence`), and reads the pull request's tree as data into `head/`: it parses JSON and YAML and
-hashes files, it never runs a script, a test or an install from `head/`, and it does not follow symlinks. The comment
-informs; it never fails the pull request. Locally: `rwa ci evidence --base <checkout> --head <checkout>`.
+Trust rule: GitHub's recommended split, so it also comments on fork pull requests. `pr-evidence-record.yml` runs on
+`pull_request` with no token permissions and records only the pull request number; `pr-evidence.yml` starts on
+`workflow_run` when it finishes and runs only the default branch's code (`rwa ci evidence`) in a job with a read-only
+token. The recorded number is untrusted (the recorder's file comes from the pull request): `scripts/pr-run.mjs` checks it
+against the run's head commit through the API. The pull request's tree is read as data into `head/`: it parses JSON and
+YAML and hashes files, it never runs a script, a test or an install from `head/`, and it does not follow symlinks. A
+second job, which checks out nothing, writes the comment. The comment informs; it never fails the pull request.
+Locally: `rwa ci evidence --base <checkout> --head <checkout>`.
+
+### Pull request workflows: the recorder split
+
+`label.yml`, `pr-evidence.yml` and `proof-request.yml` act on pull requests with a write token, so they follow the same
+pattern ([GitHub's guidance](https://gh.io/securely-using-pull_request_target)); no workflow uses the privileged pull request
+trigger, and `test/workflows-pr-split.test.ts` fails if one does.
+
+| Unprivileged recorder (`pull_request`, `permissions: {}`) | Privileged half (`workflow_run`, default-branch code) |
+|---|---|
+| `label-record.yml`: opened, reopened, synchronize | `label.yml`: labels by path from the API's changed file names (issues: `issues` opened, as before) |
+| `pr-evidence-record.yml`: same, with the proof paths | `pr-evidence.yml`: computes the evidence, sticky comment |
+| `proof-request-record.yml`: labeled `run-proof` | `proof-request.yml`: checks the consent, runs the hosted proofs ([API proofs](api-proofs.md#who-runs-the-hosted-proof)) |
+
+Rules for the privileged half: the only value read from the recorder's artifact is the pull request number (digits, one
+small file); the pull request must be open and its head must be the run's head commit and repository; every other fact
+comes from the API; no `${{ }}` expression is written into a `run:` block. A first-time contributor's fork run needs a
+maintainer's approval (repository setting), so labels and the evidence comment appear after that approval.
 
 The hosted macOS reproduction of the Streakly proof is its own workflow, see
 [Reproducing the iOS proof on a hosted runner](#reproducing-the-ios-proof-on-a-hosted-runner).
@@ -133,11 +154,13 @@ gh run download <run-id> -n android-proof -D out/        # board, proof-report.v
 | `structural` | A script that writes `original/`, `original-b/`, `flutter/`, `flutter-b/` element trees; the job then runs `rwa web compare` with the noise runs |
 | `extra_args` | Appended to `rwa prove` (default `--frames`) |
 
-The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, animations off, headless with software GPU
+The emulator is API 34, `google_apis`, x86_64, profile `pixel_6`, default animation scales (zero scales stop the Reanimated original from settling), headless with software GPU
 (`swiftshader_indirect`). The report records the runner, the image and the profile (`--env`). **An emulator capture is not a physical-device
 capture**: fonts, the rasteriser and the system bars differ, so numbers from this workflow are never mixed with the A22 numbers in one comparison.
 The original is built for x86_64 only (its Release APK would not run on the emulator otherwise) and cached by commit.
 The job uploads the board, the proof report (schema v0), the run folders and the structural report as the `android-proof` artifact.
+
+A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
 
 ## Reproducing the iOS proof on a hosted runner
 
@@ -180,5 +203,5 @@ uploads the report and a `proof-meta.json` (`isolation: shared-user`) as the `io
 (hosted macOS, shared user). Only a light, all-screens run of the pack config dispatched on main is recorded; pull-request
 runs never write the ledger.
 
-**Dark mode (run 49766685265, same runner): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
+**Dark mode (run 49833826615 on main, same runner; report committed in `examples/streakly-swiftui/proof-hosted/dark/`): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
 habit 99.98) after the port drew every text label through TextKit like React Native. No threshold was changed.

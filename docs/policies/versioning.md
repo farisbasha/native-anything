@@ -70,6 +70,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 | Pre-rename environment variables | `RWA_*` (`RWA_OUT_DIR`, `RWA_BUILD_LOCK`, `RWA_NO_PREAPPROVE`; seed scripts get `RWA_UDID`, `RWA_ORIGINAL_DATA`, `RWA_NATIVE_DATA` on iOS and `RWA_SERIAL`, `RWA_ORIGINAL_PKG`, `RWA_NATIVE_PKG` on Android). `REWRITE_ANYTHING_OUT_DIR` keeps working | **Renamed** in 0.3.0-alpha.3. The old prefix is still read, and seed scripts still receive it next to `RWA_*`, until the next MAJOR release |
 | Pre-rename route key and helper names in the packs | `RwaRoute` (iOS launch argument `-RwaRoute <route>`, Android intent extra `RwaRoute`), snippets `RwaRoute.swift` / `RwaRoute.kt`, `RwaConfig` | **Renamed** in 0.3.0-alpha.3. `rwa prove` sends the old key as well, so apps ported earlier keep opening the right screen; new ports read only `RwaRoute` |
 | `status` typed in a `pack.yaml` | status computed from the proof ledger | Done: the field is ignored |
+| The per-pack `AGENTS.md` paste-in snippet (`entry.agents_snippet`) | the kernel that `rwa init` writes, plus the pack rules `rwa next` prints for each step | **Deprecated** after 0.4.0-alpha.1 (harness design 7.4): `rwa new pack` no longer writes it and `rwa pack check` no longer requires it; a pack that has one is still checked. The files and the manifest key are removed in the release after the next one |
 
 Entries that this project has not yet implemented the replacement for are announced here first so nobody is surprised; the
 Status column says what actually works today.
@@ -86,6 +87,16 @@ Maintainers only. The release is tag-driven ([.github/workflows/release.yml](../
    `npm publish --provenance`. Pre-releases go to `next`, stable versions to `latest`. The npm page then shows the
    provenance badge, linking the package to this repository and workflow run.
 4. A dry run: run the workflow by hand (`workflow_dispatch`, `dry_run` on): every step except the publish.
+
+Which packs go into the package is decided by the proof ledger at packing time: `prepack` runs
+`scripts/stage-packs.mjs`, which pulls the `proofs` branch fresh every time (an old `./proofs` folder from an earlier
+pull is never used on its own; it once left three verified packs out of 0.4.0-alpha.1). The log line `packs: shipped
+[...]` lists them. `RWA_LEDGER=<dir>` uses a ledger folder on purpose.
+
+Publishing by hand from a maintainer's machine (when the workflow cannot) is safe on a small laptop: `prepublishOnly`
+runs lint, the build and a fast smoke (`scripts/publish-smoke.mjs`: version, help, generated files, README facts), not
+the full suite. Run it only on a commit whose CI is green; the tag-driven workflow above is the normal path and runs
+everything.
 
 **Owner step: npm trusted publishing.** On npmjs.com open the package, Settings, *Trusted Publisher*, choose GitHub Actions,
 and enter organisation or user, repository `rewrite-anything`, workflow file `release.yml`. After that the workflow publishes

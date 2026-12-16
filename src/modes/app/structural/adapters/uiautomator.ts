@@ -145,6 +145,12 @@ export function uiautomatorToTree(xml: string, o: UiautomatorOptions): ElementTr
     contentBottom: h - o.navBarDp,
     items,
     // uiautomator has no link role: a link is a clickable view, which roleOf() reads as a button.
-    capabilities: { boxes: false, headings: false, textStyle: false, roleGroups: [['button', 'link']] },
+    capabilities: {
+      boxes: false,
+      headings: false,
+      textStyle: false,
+      roleGroups: [['button', 'link']],
+      spans: false,
+    },
   };
 }

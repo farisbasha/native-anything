@@ -10,12 +10,15 @@ export interface Stats {
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
-export function stats(xs: number[]): Stats {
+/** `digits` 1 for scores (0-100), 3 for ratios (0-1) so 0.95 does not print as 1. */
+export function stats(xs: number[], digits: 1 | 3 = 1): Stats {
+  const r = digits === 3 ? r3 : r1;
   if (!xs.length) return { n: 0, mean: null, min: null, max: null, sd: null };
   const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
   const sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / xs.length);
-  return { n: xs.length, mean: r1(mean), min: r1(Math.min(...xs)), max: r1(Math.max(...xs)), sd: r1(sd) };
+  return { n: xs.length, mean: r(mean), min: r(Math.min(...xs)), max: r(Math.max(...xs)), sd: r(sd) };
 }
 
 export interface ArmSummary {
@@ -93,7 +96,10 @@ export function buildReport(
     const metricNames = [...new Set(ok.flatMap((r) => Object.keys(r.metrics ?? {})))].sort();
     const metrics: ArmSummary['metrics'] = {};
     for (const m of metricNames)
-      metrics[m] = stats(ok.map((r) => r.metrics?.[m]).filter((x): x is number => typeof x === 'number'));
+      metrics[m] = stats(
+        ok.map((r) => r.metrics?.[m]).filter((x): x is number => typeof x === 'number'),
+        3,
+      );
     const rounds = [...new Set(ok.map((r) => r.run ?? 1))]
       .sort((a, b) => a - b)
       .map((run) => {
@@ -172,6 +178,14 @@ export function buildReport(
   };
 }
 
+/** Round means; a round with fewer tasks than the fullest one shows its task count (a partial round is not comparable). */
+const roundMeans = (s: ArmSummary) => {
+  const full = Math.max(0, ...s.rounds.map((r) => r.tasks));
+  return s.rounds
+    .map((r) => (r.tasks < full ? `${r.mean} (${r.tasks} of ${full} tasks)` : `${r.mean}`))
+    .join(', ');
+};
+
 const fmt = (s: Stats) =>
   s.mean === null ? 'n/a' : s.n === 1 ? `${s.mean}` : `${s.mean} (${s.min}-${s.max}, sd ${s.sd})`;
 
@@ -192,7 +206,7 @@ export function reportMarkdown(rep: EvalReport, jsonName: string): string {
   L.push('|---|---|---|---|---|---|');
   for (const s of rep.summary)
     L.push(
-      `| ${s.agent} / ${s.arm} | ${s.runs}${s.invalid ? ` (+${s.invalid} invalid)` : ''} | ${fmt(s.score)} | ${s.rounds.map((r) => r.mean).join(', ')} | ${s.cost_usd} | ${Math.round(s.seconds / 60)} |`,
+      `| ${s.agent} / ${s.arm} | ${s.runs}${s.invalid ? ` (+${s.invalid} invalid)` : ''} | ${fmt(s.score)} | ${roundMeans(s)} | ${s.cost_usd} | ${Math.round(s.seconds / 60)} |`,
     );
   if (rep.comparison) {
     const c = rep.comparison;

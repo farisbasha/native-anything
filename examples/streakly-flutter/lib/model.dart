@@ -33,7 +33,16 @@ const allDays = [0, 1, 2, 3, 4, 5, 6];
 const weekdayLetter = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const months = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
   'November', 'December', //
 ];
 
@@ -56,8 +65,10 @@ String describeDays(List<int> days) {
   if (days.length == 7) return 'Every day';
   if (days.isEmpty) return 'No days';
   final sorted = weekOrder.where(days.contains).toList();
-  if (sorted.length == 5 && !days.contains(0) && !days.contains(6)) return 'Weekdays';
-  if (sorted.length == 2 && days.contains(0) && days.contains(6)) return 'Weekends';
+  if (sorted.length == 5 && !days.contains(0) && !days.contains(6))
+    return 'Weekdays';
+  if (sorted.length == 2 && days.contains(0) && days.contains(6))
+    return 'Weekends';
   return sorted.map((d) => weekdayShort[d]).join(', ');
 }
 
@@ -76,10 +87,12 @@ DayState dayState(Habit h, HabitLog log, String key, String today) {
   return key == today ? DayState.pending : DayState.missed;
 }
 
-bool isDue(DayState s) => s == DayState.done || s == DayState.pending || s == DayState.missed;
+bool isDue(DayState s) =>
+    s == DayState.done || s == DayState.pending || s == DayState.missed;
 
-String streakSubtitle(Habit h, int streak) =>
-    streak > 0 ? '🔥 $streak day streak' : (h.description.isEmpty ? 'Start your streak today' : h.description);
+String streakSubtitle(Habit h, int streak) => streak > 0
+    ? '🔥 $streak day streak'
+    : (h.description.isEmpty ? 'Start your streak today' : h.description);
 
 int currentStreak(Habit h, HabitLog log, String today) {
   var streak = 0;
@@ -174,34 +187,42 @@ Data parseData(String? text) {
             : null,
         remindersOn: (o['reminder'] as Map)['enabled'] as bool,
         times: [
-          for (final t in ((o['reminder'] as Map)['times'] as List).cast<Map<String, dynamic>>())
+          for (final t
+              in ((o['reminder'] as Map)['times'] as List)
+                  .cast<Map<String, dynamic>>())
             (t['hour'] as int, t['minute'] as int),
         ],
         createdAt: o['createdAt'] as String,
       ),
   ];
   final logs = <String, HabitLog>{};
-  ((root['logs'] as Map?) ?? {}).forEach((id, l) => logs[id as String] = (l as Map).cast<String, String>());
+  ((root['logs'] as Map?) ?? {}).forEach(
+    (id, l) => logs[id as String] = (l as Map).cast<String, String>(),
+  );
   return Data(habits, logs);
 }
 
 String encodeData(Data d) => jsonEncode({
-      'habits': [
-        for (final h in d.habits)
-          {
-            'id': h.id,
-            'name': h.name,
-            'description': h.description,
-            'icon': h.icon,
-            'color': h.color,
-            'frequency': h.days == null ? {'type': 'daily'} : {'type': 'weekly', 'days': h.days},
-            'reminder': {
-              'enabled': h.remindersOn,
-              'times': [for (final t in h.times) {'hour': t.$1, 'minute': t.$2}],
-            },
-            'createdAt': h.createdAt,
-            'notificationIds': [],
-          },
-      ],
-      'logs': d.logs,
-    });
+  'habits': [
+    for (final h in d.habits)
+      {
+        'id': h.id,
+        'name': h.name,
+        'description': h.description,
+        'icon': h.icon,
+        'color': h.color,
+        'frequency': h.days == null
+            ? {'type': 'daily'}
+            : {'type': 'weekly', 'days': h.days},
+        'reminder': {
+          'enabled': h.remindersOn,
+          'times': [
+            for (final t in h.times) {'hour': t.$1, 'minute': t.$2},
+          ],
+        },
+        'createdAt': h.createdAt,
+        'notificationIds': [],
+      },
+  ],
+  'logs': d.logs,
+});

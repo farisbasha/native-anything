@@ -23,7 +23,7 @@ Colours and text frames are read from the screenshots, the same way on both side
 
 ## What is proven
 
-Three samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and numbers:
+Four samples, one phone (Samsung SM-A226B), Chrome against Expo Go. **The gate is NO-GO: the two pre-registered runs (samples 3 and 4) did not pass.** Details and numbers:
 [packs/react-web-to-expo/proof](../packs/react-web-to-expo/proof/README.md).
 
 - **Sample 1**, [shiyi-math-practice](https://github.com/jackli01030/shiyi-math-practice) (MIT, one page, no router), Expo SDK 58.
@@ -34,6 +34,9 @@ Three samples, one phone (Samsung SM-A226B), Chrome against Expo Go. Details and
   every state is `role` (an anchor wrapping a button is a link plus a button on the web and two buttons in `uiautomator`).
   Coverage is 100 %, positions within 1.8 dp (one dialog at 7.9 dp of 8), text size within 3 %, colours within dE 2.
   Noise: web twice and Android twice, no difference. Seeded defects: 10 of 10 caught, each naming the element.
+
+- **Sample 3**, [habit-tracker](https://github.com/thetanishquejain/habit-tracker), pre-registered, comparator unchanged: **NO-GO, 3 of 5 states pass** ([third sample](#third-sample-habit-tracker-no-go)).
+- **Sample 4**, [todomvc-react-router-v7](https://github.com/mahito1594/todomvc-react-router-v7), pre-registered, checker unchanged: **NO-GO, 0 of 4 states pass** ([fourth sample](#fourth-sample-todomvc-no-go)).
 
 So: text, order, geometry, size, colour and the noise floor generalised to a second app without changes; the role check did not,
 because the Android tree has no link role.
@@ -57,6 +60,30 @@ text, shifted block, smaller control) catches every planted defect in every stat
 ### Third sample: habit-tracker (NO-GO)
 
 [thetanishquejain/habit-tracker](https://github.com/thetanishquejain/habit-tracker) (MIT, Vite 7, React 19, react-router 7, Tailwind, recharts, four routes with real navigation links, no backend), pinned, ported with the pack to Expo, **pre-registered before the first Android capture** ([PREREG](../packs/react-web-to-expo/proof/habit-tracker/PREREG.md)), run with the comparator, driver, adapter and tolerances of the role-precision change **unchanged**. Result: **3 of 5 states pass** (dashboard, habit-detail, stats), **2 fail** (new-habit: a text hidden behind the dialog is measured from pixels of the dialog; rewards: two inline `<strong>` spans are one node in React Native, plus a run-merge distance at exactly one line height). No state fails on `role`; the role note is recorded in every state. Android noise needed the text-size tolerance widened to 58 %. Seeded defects: 7 of 7 caught, the eighth (a link exposed as a button) is the documented undetectable case. The pre-registered criterion (all states pass with no comparator change) is not met, so the verdict is **NO-GO: the web to Expo showcase stays out of the launch set**. Numbers, causes, iterations and limits: [proof](../packs/react-web-to-expo/proof/habit-tracker/README.md).
+
+### Fourth sample: todomvc (NO-GO)
+
+[mahito1594/todomvc-react-router-v7](https://github.com/mahito1594/todomvc-react-router-v7) (MIT, pinned at `ad10150536a148c17f18a13c3e603c545a2fa600`), ported with the pack to Expo ([todomvc-expo](../packs/react-web-to-expo/examples/todomvc-expo)), pre-registered ([PREREG](../packs/react-web-to-expo/proof/todomvc/PREREG.md), with the amendment that replaced the hangman sample), run once with the checker, adapter, driver and tolerances **unchanged**. Result: **0 of 4 states pass** (empty, todos, active, completed). Causes: a port defect (no top inset, every item about 23 dp too high), visually hidden labels that the web driver lists as texts, and text frames that are layout boxes in the in-app tree source but drawn ink on the web side, which fails `size` in all four states even with the offset removed (a checker change, not allowed in the run). The pre-registered criterion is not met, so the verdict is **NO-GO**; no claim is made and the pack stays experimental. Not measured: iOS, scrolling, adding, editing or deleting a todo, the router. Numbers and causes: [proof](../packs/react-web-to-expo/proof/todomvc/README.md).
+
+### Fifth sample: gymlog (NO-GO)
+
+[training-gear/gymlog-react](https://github.com/training-gear/gymlog-react) (MIT, pinned at `b729f3364bbb9dd747f444395d0470811fa3ecca`, mock mode, five routes), ported with the pack ([gymlog-expo](../packs/react-web-to-expo/examples/gymlog-expo)), pre-registered before the port and any Android capture ([PREREG](../packs/react-web-to-expo/proof/gymlog/PREREG.md)), run once with the line-box checker of the fourth-sample fix, web twice and Android twice. Result: **2 of 5 states pass** (home, records); workouts, workout-detail and lessons fail, read from the trees as port fidelity (title and description joined in one text, name and muscle side by side instead of stacked) plus one possible checker design gap (inline siblings versus nested text). The first compare crashed on an emoji in a styled run and was fixed with tests (#236) before the same captures were judged. The criterion (every state) is not met: **NO-GO**, no claim, the pack stays experimental. [proof](../packs/react-web-to-expo/proof/gymlog/README.md).
+
+### How text frames are measured (since the fourth sample)
+
+The neutral tree can say where a text is (`textRect`, declared by `capabilities.textBox: 'lines'`): the bounding box of its laid-out
+line boxes, measured by each side's own text engine. The web driver takes the client rects of the element's own text (and the text of its
+inline children), widened to the CSS line height; the in-app React Native tree (`rwa-rn-tree`) takes the lines React Native reports through
+`onTextLayout` (a gate-only wrapper around `Text`, see docs/rn-tree.md) plus the padding and border of the Text. Padding, a container
+that stretches a Text to full width, or an input inside a `<label>` therefore do not count: a padded row is 384 x 59 in both
+layout trees but its text is 196 x 29 starting at x=60. When **both** sides declare `lines`, `rwa web compare` compares those boxes and
+keeps the declared colours (CSS colour, React Native style); the screenshot is then only read for painted boxes and controls. When one side
+cannot say it (`uiautomator`: pixel-rounded frames, Text stretched to its container), both sides are measured as drawn ink on the screenshot,
+as before. `--text-box lines|ink` forces one; the report names the mode per state.
+
+Text the page draws for screen readers only (`sr-only`, clipped, 1 px, `font-size: 0`, off screen) is marked `visuallyHidden` by the
+web driver. It is not visible text: the comparator leaves it out of texts and controls and requires its text to exist as an accessible
+name (`accessibilityLabel`) in the port (`missing` finding "accessibility label ..." with a fix).
 
 ## The pack
 

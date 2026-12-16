@@ -17,6 +17,8 @@ export interface ContribType {
   want: string;
   paths: string[];
   scaffold?: string;
+  /** Backend (api) variant of the scaffold: commands in order. */
+  scaffold_api?: string[];
   guide?: string;
   card?: string;
   must_pass: string[];

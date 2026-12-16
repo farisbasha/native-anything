@@ -6,31 +6,69 @@ name: Proof request
 # web-proof.json (reusable calls, so those files are not changed).
 #
 # Safety (REVIEW-FABLE-COMMUNITY 4.16, 5.1):
-# - pull_request_target, but nothing here checks out or runs pull request code: the only checkout is the BASE branch,
-#   and the pull request is read through the API (file names, two commit ids).
-# - Only people with triage or write access can add a label, so the label is the maintainer's consent. The run is pinned to
-#   the head commit as it was when the label was added; newer pushes are not judged. The label is removed at the end so a
-#   maintainer must read the new commits and add it again.
+# - GitHub's recommended split: proof-request-record.yml (`pull_request` labeled, no token) records the pull request number;
+#   this workflow starts on `workflow_run` when it finishes, so the code here is always the DEFAULT branch's. Nothing here
+#   checks out or runs pull request code: the pull request is read through the API (file names, two commit ids).
+# - The recorder's file comes from the pull request, so its artifact is untrusted. scripts/pr-run.mjs checks the number
+#   against the run's head commit, then re-derives the consent from the API: `run-proof` is on the pull request, the person
+#   who last added it has write, maintain or admin access, and that same person triggered the recorded event (a push by the
+#   author cannot ride on an earlier label). The label is removed BEFORE the proofs start, so the run is pinned to the head
+#   commit the label was added to; a maintainer must read newer commits and add it again.
 # - The judge job of the called workflow has a read-only token and no secrets. When the proof folder already exists on the
 #   base commit, the BASE supplies rwa, config, rig and pins and only the port comes from the pull request. A folder that is new
 #   in the pull request is judged by its own rig (a preview): the maintainer must have read rig/ and port/Dockerfile first.
-# - Nothing here writes the proof ledger: prove-publish.yml only reacts to dispatched and scheduled runs of the proof workflows themselves.
+# - Nothing here writes the proof ledger: prove-publish.yml only reacts to dispatched and scheduled runs of the proof workflows
+#   themselves (this run's event is workflow_run, which never writes the ledger).
 # - Web proofs follow the same rules: the BASE supplies the flow, build scripts and pins when the folder already exists there; the
 #   port is built in a job with no token and loaded in Chrome in a second job with no token, and the judge never runs port code.
 on:
-  pull_request_target:
-    types: [labeled]
+  workflow_run:
+    workflows: ['Proof request (record)']
+    types: [completed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: proof-request-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
-  cancel-in-progress: true
+  group: proof-request-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
 
 jobs:
+  gate:
+    # Checks the recorded number and the maintainer's consent, and consumes the label. Base code only.
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+      pull-requests: write
+    outputs:
+      ok: ${{ steps.gate.outputs.ok }}
+      number: ${{ steps.gate.outputs.number }}
+      base: ${{ steps.gate.outputs.base }}
+      head: ${{ steps.gate.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_ACTOR: ${{ github.event.workflow_run.actor.login }}
+          TRIGGERING_ACTOR: ${{ github.event.workflow_run.triggering_actor.login }}
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name pr --dir "$RUNNER_TEMP/pr" || echo "no artifact"
+          node scripts/pr-run.mjs consent "$RUNNER_TEMP/pr" >> "$GITHUB_OUTPUT"
+
   plan:
-    if: github.event.label.name == 'run-proof'
+    needs: gate
+    if: needs.gate.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -41,7 +79,7 @@ jobs:
       web: ${{ steps.web.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        # no `ref:`: for pull_request_target this is the base branch
+        # no `ref:`: for workflow_run this is the default branch
         with:
           persist-credentials: false
       - id: plan
@@ -49,20 +87,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ needs.gate.outputs.number }}
+          BASE_SHA: ${{ needs.gate.outputs.base }}
+          HEAD_SHA: ${{ needs.gate.outputs.head }}
       - id: web
         run: echo "matrix=$(node scripts/proof-request.mjs "$NUMBER" web)" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ needs.gate.outputs.number }}
+          BASE_SHA: ${{ needs.gate.outputs.base }}
+          HEAD_SHA: ${{ needs.gate.outputs.head }}
 
   proof:
-    needs: plan
+    needs: [gate, plan]
     if: needs.plan.outputs.matrix != '[]'
     strategy:
       fail-fast: false
@@ -76,10 +114,10 @@ jobs:
       judge_ref: ${{ matrix.judge }}
       port_ref: ${{ matrix.port }}
       kind: prove
-      pr: ${{ github.event.pull_request.number }}
+      pr: ${{ needs.gate.outputs.number }}
 
   proof-web:
-    needs: plan
+    needs: [gate, plan]
     if: needs.plan.outputs.web != '[]'
     strategy:
       fail-fast: false
@@ -93,22 +131,22 @@ jobs:
       judge_ref: ${{ matrix.judge }}
       port_ref: ${{ matrix.port }}
       kind: prove
-      pr: ${{ github.event.pull_request.number }}
+      pr: ${{ needs.gate.outputs.number }}
 
   report:
-    needs: [plan, proof, proof-web]
+    needs: [gate, plan, proof, proof-web]
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       pull-requests: write
     steps:
-      - name: Comment the result and remove the label
+      - name: Comment the result (the gate already removed the label)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ needs.gate.outputs.number }}
+          HEAD_SHA: ${{ needs.gate.outputs.head }}
           RESULT: ${{ needs.proof.result }}
           WEB_RESULT: ${{ needs.proof-web.result }}
           MATRIX: ${{ needs.plan.outputs.matrix }}
@@ -124,4 +162,3 @@ jobs:
             body="$body the report, the board and the captures are the artifacts of [this run](${RUN_URL}). This is a pull request preview: it does not write the proof ledger and does not make the pack verified. After the merge a maintainer runs the proof from main for that."
           fi
           gh pr comment "$NUMBER" --body "$body"
-          gh pr edit "$NUMBER" --remove-label run-proof || true

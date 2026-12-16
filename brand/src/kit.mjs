@@ -23,8 +23,8 @@ export const lockupAlt = (kind, { dark = false } = {}) => lockupSvg(logotypeOf(k
 export const lockupV = ({ dark = false, mono = null } = {}) => lockupSvg(logotypeStacked, { ink: mono ?? (dark ? PAPER : INK) });
 
 // ---- motion (CSS only; GitHub renders it inside <img>): bar 1 wipes in, bar 2 wipes in, the stop drops onto the baseline ----
-export function markAnimated({ dark = false, loop = true, id = 'an' } = {}) {
-  if (MARK_MODE === 'file') return markAnimatedFile({ dark, loop, id });
+export function markAnimated({ dark = false, loop = true, id = 'an', small = false } = {}) {
+  if (MARK_MODE === 'file') return markAnimatedFile({ dark, loop, id, small });
   const ink = dark ? PAPER : INK;
   const total = loop ? 4000 : 700;
   const pct = (ms) => `${((ms / total) * 100).toFixed(2)}%`;
@@ -44,15 +44,41 @@ ${wipe('1', 0, 250)}${wipe('2', 200, 450)}${drop}
 </svg>`;
 }
 
-/** Any file mark: it rises into place and stays (CSS only). */
-function markAnimatedFile({ dark, loop, id }) {
-  const total = loop ? 4000 : 700;
+/**
+ * Any file mark. A mark file with several <path> elements is a frame sequence (the onion skin): the frames light up one
+ * after another and hold; with one path the whole mark rises into place. CSS only, and prefers-reduced-motion shows the
+ * finished mark. The loop version fades the frames back together at the end of each cycle.
+ */
+function markAnimatedFile({ dark, loop, id, small = false }) {
+  const total = loop ? 5200 : 2000;
+  const pct = (ms) => `${((ms / total) * 100).toFixed(2)}%`;
   const it = loop ? 'infinite' : '1';
-  const keys = loop ? `@keyframes ${id}{0%{transform:translateY(6px);opacity:0}17.5%,90%{transform:none;opacity:1}100%{transform:translateY(6px);opacity:0}}` : `@keyframes ${id}{0%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}`;
-  const body = markFile(dark ? '#FFFFFF' : '#000000').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="rewrite-anything">
-<style>.${id}{animation:${id} ${total}ms cubic-bezier(.2,0,0,1) ${it} both}${keys}@media (prefers-reduced-motion:reduce){.${id}{animation:none!important}}</style>
+  const body = (small ? markSmallFile : markFile)(dark ? '#FFFFFF' : '#000000').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const paths = body.match(/<path\b[^>]*>/g) ?? [];
+  if (paths.length < 2) {
+    const keys = loop ? `@keyframes ${id}{0%{transform:translateY(6px);opacity:0}17.5%,90%{transform:none;opacity:1}100%{transform:translateY(6px);opacity:0}}` : `@keyframes ${id}{0%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="rewrite-anything">
+<style>.${id}{animation:${id} ${loop ? 4000 : 700}ms cubic-bezier(.2,0,0,1) ${it} both}${keys}@media (prefers-reduced-motion:reduce){.${id}{animation:none!important}}</style>
 <g class="${id}">${body}</g>
+</svg>`;
+  }
+  const lo = 0.14;
+  const step = 420;
+  const start = 250;
+  const ramp = 260;
+  let css = '';
+  const els = paths.map((el, i) => {
+    const t0 = start + i * step;
+    const keys = loop
+      ? `0%,${pct(t0)}{opacity:${lo}}${pct(t0 + ramp)},${pct(4300)}{opacity:1}${pct(4800)},100%{opacity:${lo}}`
+      : `0%,${pct(t0)}{opacity:${lo}}${pct(t0 + ramp)},100%{opacity:1}`;
+    css += `@keyframes ${id}${i}{${keys}}.${id}${i}{animation:${id}${i} ${total}ms cubic-bezier(.2,0,0,1) ${it} both}`;
+    return el.replace('<path', `<path class="${id}${i}"`);
+  });
+  const reduce = paths.map((_, i) => `.${id}${i}`).join(',');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="rewrite-anything">
+<style>${css}@media (prefers-reduced-motion:reduce){${reduce}{animation:none!important;opacity:1}}</style>
+${els.join('')}
 </svg>`;
 }
 
@@ -85,6 +111,8 @@ export async function buildKit() {
   put(`${L}/mark-small-mono-white.svg`, markSmallFile('#FFFFFF'));
   put(`${L}/mark-animated.svg`, markAnimated({}));
   put(`${L}/mark-animated-dark.svg`, markAnimated({ dark: true, id: 'ad' }));
+  put(`${L}/mark-animated-small.svg`, markAnimated({ small: true, id: 'as' }));
+  put(`${L}/mark-animated-small-dark.svg`, markAnimated({ small: true, dark: true, id: 'az' }));
   put(`${L}/mark-snap-once.svg`, markAnimated({ loop: false, id: 'so' }));
   put(`${L}/mark-snap-once-dark.svg`, markAnimated({ loop: false, dark: true, id: 'sd' }));
   for (const d of [false, true]) {

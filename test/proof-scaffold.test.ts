@@ -91,6 +91,36 @@ describe('rwa new proof', () => {
     );
   });
 
+  it('--lang ts writes a Dockerfile.new that compiles inside the image', () => {
+    const root = fakeRepo('ts');
+    scaffoldPack({ name: 'express-to-nestjs', mode: 'api', root });
+    scaffoldProof({ pack: 'express-to-nestjs', root, lang: 'ts', isFree: () => true });
+    const dir = path.join(root, 'examples/api-express-to-nestjs');
+    const docker = fs.readFileSync(path.join(dir, 'rig/Dockerfile.new'), 'utf8');
+    assert.match(docker, /npx tsc -p tsconfig\.json/);
+    assert.match(docker, /CMD \["node","dist\/index\.js"\]/);
+    assert.match(
+      fs.readFileSync(path.join(dir, 'port/README.md'), 'utf8'),
+      /`tsc` runs inside `rig\/Dockerfile\.new`/,
+    );
+    assert.match(
+      JSON.parse(fs.readFileSync(path.join(dir, 'proof.json'), 'utf8')).title,
+      /Express to NestJS$/,
+    );
+    // the default stays plain JavaScript
+    const root2 = fakeRepo('js');
+    scaffoldPack({ name: 'express-to-hapi', mode: 'api', root: root2 });
+    scaffoldProof({ pack: 'express-to-hapi', root: root2, isFree: () => true });
+    assert.doesNotMatch(
+      fs.readFileSync(path.join(root2, 'examples/api-express-to-hapi/rig/Dockerfile.new'), 'utf8'),
+      /tsc/,
+    );
+    assert.throws(
+      () => scaffoldProof({ pack: 'express-to-nestjs', root, lang: 'go' as never }),
+      /--lang must be js or ts/,
+    );
+  });
+
   it('avoids the prefix and ports of proofs that exist', () => {
     const root = fakeRepo('b', ['api-express-to-fastify', 'api-express-to-hono']);
     scaffoldPack({ name: 'express-to-hapi', mode: 'api', root });

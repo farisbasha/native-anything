@@ -82,6 +82,21 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     if (parseFloat(cs.opacity) === 0) return false;
     return true;
   };
+  // Screen-reader-only content: the page draws it so that nobody can see it (the sr-only / visually-hidden recipes:
+  // clip rect(0,0,0,0), clip-path inset(50%+), a 1 px box with overflow hidden, text-indent far off, moved off screen)
+  // or its font-size is 0. Returns null, 'clip' (the content of the subtree is hidden too) or 'self' (this element only).
+  const hiddenKind = (cs, box) => {
+    const clipRect = /^rect\(\s*[01](px)?[ ,]+[01](px)?[ ,]+[01](px)?[ ,]+[01](px)?\s*\)$/.test(cs.clip || '');
+    const clipPath = /^inset\(\s*(50|100)%/.test(cs.clipPath || '');
+    const tiny = box.width <= 1.5 || box.height <= 1.5;
+    const abs = cs.position === 'absolute' || cs.position === 'fixed';
+    if ((clipRect && abs) || clipPath) return 'clip';
+    if (tiny && (cs.overflow !== 'visible' || cs.overflowX !== 'visible')) return 'clip';
+    if (parseFloat(cs.textIndent) <= -999 && cs.overflow !== 'visible') return 'clip';
+    if (abs && (box.right <= 0 || box.bottom <= 0)) return 'clip';
+    if (parseFloat(cs.fontSize) === 0) return 'self';
+    return null;
+  };
   const rectOf = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height });
   const styleOf = (el, cs) => {
     const fg = hex(cs.color);
@@ -94,8 +109,79 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       source: 'css',
     };
   };
+  // Inline formatting: a text whose inline children (<strong>, <em>, <a>, <span>) carry text is one run of
+  // styled spans. The parent item gets spans; the inline children items get spanOf (the comparator drops
+  // them when the other side can express spans too, as React Native nested <Text> does).
+  const foldedBy = new Map();
+  const inlineSpans = (root, parentId) => {
+    const spans = [];
+    const folded = [];
+    const rec = (e, link) => {
+      const cs = getComputedStyle(e);
+      const fg = hex(cs.color);
+      const style = { fg: fg && fg.a > 0.05 ? toHex(fg) : undefined, fontWeight: parseInt(cs.fontWeight, 10) || 400, italic: cs.fontStyle === 'italic' };
+      for (const k of e.childNodes) {
+        if (k.nodeType === 3) {
+          const t = k.textContent.replace(/\s+/g, ' ');
+          if (t.trim() || t === ' ') spans.push(Object.assign({ text: t }, style, link ? { link: true } : {}));
+        } else if (k.nodeType === 1) {
+          const tag = k.tagName.toUpperCase();
+          if (tag === 'BR') { spans.push(Object.assign({ text: ' ' }, style)); continue; }
+          const kc = getComputedStyle(k);
+          if (kc.display !== 'inline' || kc.visibility === 'hidden' || k.getAttribute('aria-hidden') === 'true') continue;
+          if (tag === 'IMG' || tag === 'SVG' || tag === 'CANVAS' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') continue;
+          folded.push(k);
+          rec(k, link || tag === 'A' || k.getAttribute('role') === 'link');
+        }
+      }
+    };
+    rec(root, false);
+    if (!folded.length) return null;
+    for (const k of folded) foldedBy.set(k, parentId);
+    return spans.map((x) => Object.assign({}, x, { text: x.text }));
+  };
+  // Where the text itself is: the line boxes of the element's own text (direct text nodes and the text of inline children,
+  // the same runs inlineSpans folds), not the element's box. A label that wraps an input, a paragraph with padding or a
+  // stretched block all report the lines only. Each client rect (the font's content area) is widened to the CSS line height,
+  // centred, so it is the same thing a native text engine reports as a line box.
+  const TEXT_SKIP = { IMG: 1, SVG: 1, CANVAS: 1, INPUT: 1, TEXTAREA: 1, SELECT: 1, SCRIPT: 1, STYLE: 1 };
+  const runNodes = (root) => {
+    const out = [];
+    const rec = (e) => {
+      for (const k of e.childNodes) {
+        if (k.nodeType === 3) { if (k.textContent.trim()) out.push(k); }
+        else if (k.nodeType === 1) {
+          const tag = k.tagName.toUpperCase();
+          if (TEXT_SKIP[tag] || k.getAttribute('aria-hidden') === 'true') continue;
+          const kc = getComputedStyle(k);
+          if (kc.display !== 'inline' || kc.visibility === 'hidden') continue;
+          rec(k);
+        }
+      }
+    };
+    rec(root);
+    return out;
+  };
+  const textBoxOf = (el) => {
+    const range = document.createRange();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const node of runNodes(el)) {
+      const pc = getComputedStyle(node.parentElement);
+      const lhRaw = parseFloat(pc.lineHeight);
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width <= 0 || r.height <= 0) continue;
+        const lh = lhRaw > 0 ? lhRaw : r.height;
+        const cy = r.top + r.height / 2;
+        x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right);
+        y0 = Math.min(y0, cy - lh / 2); y1 = Math.max(y1, cy + lh / 2);
+      }
+    }
+    if (!(x1 > x0 && y1 > y0)) return null;
+    return { x: x0 + sx, y: y0 + sy, w: x1 - x0, h: y1 - y0 };
+  };
   let n = 0;
-  const walk = (el, depth, hiddenAbove) => {
+  const walk = (el, depth, hiddenAbove, vhAbove) => {
     const cs = getComputedStyle(el);
     if (!visible(el, cs)) { if (cs.display === 'none') return; }
     const tag = el.tagName.toUpperCase();
@@ -104,6 +190,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const hidden = hiddenAbove || el.getAttribute('aria-hidden') === 'true';
     const role = roleOf(el);
     const box = el.getBoundingClientRect();
+    const hk = hiddenKind(cs, box);
+    const vh = vhAbove || hk === 'clip';
     const own = collapse(Array.from(el.childNodes).filter((x) => x.nodeType === 3).map((x) => x.textContent).join(' '));
     const bgc = hex(cs.backgroundColor);
     const painted = (bgc && bgc.a > 0.05) || (cs.backgroundImage && cs.backgroundImage !== 'none') ||
@@ -128,13 +216,22 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         if (el.disabled) entry.disabled = true;
         entry.style = styleOf(el, cs);
         entry.kind = tag.toLowerCase();
+        if (foldedBy.has(el)) entry.spanOf = foldedBy.get(el);
+        if ((entry.role === 'text' || entry.role === 'heading') && entry.text && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          const sp = inlineSpans(el, entry.id);
+          if (sp) entry.spans = sp;
+        }
         if (hidden) entry.hidden = true;
+        if (vh || hk) entry.visuallyHidden = true;
+        if (entry.text && !entry.interactive && entry.role !== 'textbox' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          entry.textRect = textBoxOf(el) || entry.rect;
+        }
         items.push(entry);
       }
     }
     if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return;
-    for (const c of el.children) walk(c, depth + 1, hidden);
+    for (const c of el.children) walk(c, depth + 1, hidden, vh);
   };
-  walk(document.body, 0, false);
+  walk(document.body, 0, false, false);
   return { viewport: { w: vw, h: vh, scale: window.devicePixelRatio }, doc: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, items };
 })()`;

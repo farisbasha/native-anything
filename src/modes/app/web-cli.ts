@@ -7,7 +7,7 @@ import { PROFILES } from './drivers/web/capture.js';
 import { captureFlow, loadFlow } from './drivers/web/flow.js';
 import { type CompareResult, compareTrees, DEFAULT_TOLERANCES } from './structural/compare.js';
 import { deriveTolerances, measureNoise } from './structural/noise.js';
-import { inkRects, sampleStyles } from './structural/sample.js';
+import { inkRects, sampleStyles, type TextBoxMode, textBoxMode } from './structural/sample.js';
 import type { ElementTree } from './structural/types.js';
 import { loadBudgetOverride, measurePixelNoise, type PixelBudget, resolvePixelBudget } from './web-budget.js';
 import { comparePixelState } from './web-pixel.js';
@@ -30,8 +30,10 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
       [--max-diff-px <n> --justification "<why>"]   explicit budget; looser than the measured floor needs the justification
       [--config <file>]                             reads web.pixelBudget and the web-pixel-budget waiver from a config
       [--tolerant]                                  default thresholds only, no budget (the native replica rule)
-  rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--out <file>] [--json]
-                                          structural match of each state (<name>.tree.json + <name>.png in both folders)
+  rwa web compare <original-dir> <port-dir> [--state a,b] [--ignore <text>]... [--noise <dirA>,<dirB>]... [--text-box lines|ink] [--out <file>] [--json]
+                                          structural match of each state (<name>.tree.json + <name>.png in both folders).
+                                          Text frames: measured line boxes when both trees declare them (web driver, in-app React
+                                          Native tree), else the drawn ink read from the screenshots; --text-box forces one.
 Exit code 0 = every state passes, 1 = at least one state fails.
 
   rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out proof-report.v0.json]
@@ -56,6 +58,7 @@ export async function webCommand(argv: string[]): Promise<number> {
       json: { type: 'boolean' },
       pixel: { type: 'boolean' },
       'diff-dir': { type: 'string' },
+      'text-box': { type: 'string' },
       'max-diff-px': { type: 'string' },
       justification: { type: 'string' },
       config: { type: 'string' },
@@ -149,13 +152,33 @@ interface CompareFlags {
   justification?: string;
   config?: string;
   tolerant?: boolean;
+  'text-box'?: string;
 }
 
-function loadState(dir: string, name: string): ElementTree {
-  const file = path.join(dir, `${name}.tree.json`);
-  const tree = JSON.parse(fs.readFileSync(file, 'utf8')) as ElementTree;
+function readTree(dir: string, name: string): ElementTree {
+  return JSON.parse(fs.readFileSync(path.join(dir, `${name}.tree.json`), 'utf8')) as ElementTree;
+}
+
+/** Applies the screenshot measurements the pair needs: drawn ink for text unless both sides give measured line boxes (`textBoxMode`). */
+function measureState(dir: string, name: string, tree: ElementTree, mode: TextBoxMode): ElementTree {
   const png = path.join(dir, `${name}.png`);
-  return fs.existsSync(png) ? sampleStyles(inkRects(tree, png), png) : tree;
+  if (!fs.existsSync(png)) return tree;
+  return mode === 'lines'
+    ? sampleStyles(tree, png, tree.viewport.scale, { keepDeclaredText: true })
+    : sampleStyles(inkRects(tree, png), png);
+}
+
+/** Both states of one pair, measured the same way. */
+function loadPair(
+  aDir: string,
+  bDir: string,
+  name: string,
+  override?: TextBoxMode,
+): { a: ElementTree; b: ElementTree; mode: TextBoxMode } {
+  const ta = readTree(aDir, name);
+  const tb = readTree(bDir, name);
+  const mode = textBoxMode(ta, tb, override);
+  return { a: measureState(aDir, name, ta, mode), b: measureState(bDir, name, tb, mode), mode };
 }
 
 const stateNames = (dir: string) =>
@@ -181,6 +204,11 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
     console.error('no state has a <name>.tree.json in both folders');
     return 1;
   }
+  const override = flags['text-box'] as TextBoxMode | undefined;
+  if (override && override !== 'lines' && override !== 'ink') {
+    console.error('--text-box takes lines or ink');
+    return 1;
+  }
   const noise = [];
   for (const spec of flags.noise ?? []) {
     const [a, b] = spec.split(',');
@@ -188,16 +216,19 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
       console.error('--noise takes two folders joined by a comma: --noise <dirA>,<dirB>');
       return 1;
     }
-    for (const n of stateNames(a).filter((x) => fs.existsSync(path.join(b, `${x}.tree.json`))))
-      noise.push(measureNoise(loadState(a, n), loadState(b, n), { ignoreText: flags.ignore }));
+    for (const n of stateNames(a).filter((x) => fs.existsSync(path.join(b, `${x}.tree.json`)))) {
+      const p = loadPair(a, b, n, override);
+      noise.push(measureNoise(p.a, p.b, { ignoreText: flags.ignore, textBox: p.mode }));
+    }
   }
   const tolerances = noise.length ? deriveTolerances(noise) : DEFAULT_TOLERANCES;
   const results: Record<string, CompareResult> = {};
-  for (const n of names)
-    results[n] = compareTrees(loadState(refDir, n), loadState(candDir, n), {
-      ignoreText: flags.ignore,
-      tolerances,
-    });
+  const modes: Record<string, TextBoxMode> = {};
+  for (const n of names) {
+    const p = loadPair(refDir, candDir, n, override);
+    modes[n] = p.mode;
+    results[n] = compareTrees(p.a, p.b, { ignoreText: flags.ignore, tolerances, textBox: p.mode });
+  }
   const failed = Object.values(results).filter((r) => r.verdict === 'fail').length;
   const report = {
     schema: 'rwa.structural-report.v0',
@@ -208,6 +239,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
         k,
         {
           verdict: r.verdict,
+          textBox: modes[k],
           coverage: r.coverage,
           counts: r.counts,
           worst: r.worst,
@@ -223,7 +255,7 @@ async function compareCommand([refDir, candDir]: string[], flags: CompareFlags):
   } else {
     for (const [k, r] of Object.entries(results)) {
       info(
-        `${r.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  coverage ${Math.round(r.coverage * 100)}%  matched ${r.counts.matched}/${r.counts.ref}  worst: position ${r.worst.position.toFixed(1)} dp, text size ${(r.worst.textSize * 100).toFixed(0)}%, colour dE ${r.worst.color.toFixed(0)}`,
+        `${r.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  [text frames: ${modes[k]}]  coverage ${Math.round(r.coverage * 100)}%  matched ${r.counts.matched}/${r.counts.ref}  worst: position ${r.worst.position.toFixed(1)} dp, text size ${(r.worst.textSize * 100).toFixed(0)}%, colour dE ${r.worst.color.toFixed(0)}`,
       );
       for (const nt of r.notes)
         info(`     note: ${nt.message} (${nt.count} pair${nt.count === 1 ? '' : 's'})`);

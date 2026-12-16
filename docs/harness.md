@@ -4,11 +4,11 @@ rewrite-anything is a migration harness for coding agents: rules for every phase
 next, and a deterministic judge that decides when a step is done. Your agent does the understanding and the porting.
 `rwa` picks the next step, checks the shape of what the agent wrote, and judges the result.
 
-**Status.** The rule text is in this repository: the kernel, the phase cards and the mode cards (app, api, web) in
-[`harness/`](../harness), the
-format in [the rule style guide](rules/STYLE.md). The state commands below (`rwa start`, `rwa next`, `rwa prove` and
-the rest of the [commands table](#commands)) are being built and are not in a release yet. Until they ship, use the
-comparison commands you have today (see `rwa --help`) and read the cards yourself.
+**Status.** In the package since 0.4.0-alpha.1: the rule text (the kernel, the phase cards and the mode cards for
+app, api and web in [`harness/`](../harness), the format in [the rule style guide](rules/STYLE.md)) and the commands
+below. Walk-through of every command: [the migration loop](loop.md). The mechanism is described here; whether agents
+follow the rules better with it than without is being measured and is not claimed until the evaluation report is
+committed.
 
 ## Three parts
 
@@ -100,8 +100,8 @@ any tier (see the [threat model](threat-model.md)).
 
 ## Commands
 
-The harness commands. None of them is in a release yet; the existing commands they call (`detect`, `inventory`,
-`routes`, the comparison commands, `report`, `waivers audit`) keep working on their own.
+The harness commands. The existing commands they call (`detect`, `inventory`, `routes`, the comparison commands,
+`report`, `waivers audit`) keep working on their own.
 
 | Command | Does |
 |---|---|
@@ -110,6 +110,7 @@ The harness commands. None of them is in a release yet; the existing commands th
 | `rwa validate <artifact>` | Schema, quotes, coverage; each error has a code, a JSON pointer and a fix |
 | `rwa approve plan` | The person approves the plan (G7) |
 | `rwa waiver propose`, `rwa waiver approve <id>` | A waiver proposal and its approval by a person |
+| `rwa judge lock` | End of scaffold: prove the rig on both sides, measure the noise floor, lock the judge config (G8 to G10, G5, G6) |
 | `rwa judge relock --reason "..."` | Accept a judge config change; logged, printed in the report, makes passed units stale |
 | `rwa claim <unit> [--as <name>]`, `rwa release <unit>` | Several agents in parallel; a claim has an owner and expires |
 | `rwa prove <unit>` or `--all` | Checks G13 to G15, runs the mode's comparison, writes a run record |

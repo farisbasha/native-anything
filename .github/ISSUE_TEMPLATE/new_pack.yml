@@ -8,6 +8,10 @@ body:
         Read [WRITING-A-PACK.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/WRITING-A-PACK.md)
         first. You can open the pull request straight away; this issue is only for agreeing on the pair and the sample.
         Only want to ask for a migration someone else writes? Use Discussions, category "Migration requests".
+        A backend pair is two scaffolds, not a copied folder: `npm run rwa -- new pack <from>-to-<to> --mode api` and
+        `npm run rwa -- new proof <from>-to-<to>` (add `--lang ts` for a TypeScript target, `--from <examples folder>`
+        to start from a closer proof folder). The steps are in
+        [docs/api-proofs.md](https://github.com/farisbasha/rewrite-anything/blob/main/docs/api-proofs.md#add-another-pair).
   - type: input
     id: id
     attributes:

@@ -62,13 +62,21 @@ A mapping says: when the source looks like this, write the target like that, and
 3. For every mapping file, add a row to `mappings/README.md` with at least one evidence link: a
    proof run, a sample port in this repository, or an upstream doc. No evidence, no mapping.
 4. Mark measured numbers **calibrated** and name the versions.
+5. Keep the rule format the scaffold wrote: every mapping and checklist file starts with front matter (`when`, `level`,
+   `check`, `evidence`), a mapping table has an `id` column (`routing.01`) and a checklist line starts with its id
+   (`pre-port.01`). Replace the `evidence:` TODO with a path or URL. Ids are never reused; the format is in
+   [docs/rules/STYLE.md](../rules/STYLE.md).
 
 ## 5. Write the skill and the checklists
 
 - `SKILL.md`: front matter (`name: rewrite-anything-<id>`, a description that says "Use when ..."),
   then guardrails and a numbered method. Copy the gold pack's structure: inventory, build the
   original once, scaffold the new app, port one unit, run the check loop, report.
-- `AGENTS.md`: ten lines people paste into their own agent file.
+  End it with the "Rules in this pack" table the scaffold wrote: one row per rule file, with its phases, areas, rule
+  id prefix and the number of rules.
+- No `AGENTS.md` snippet: `rwa init` writes the kernel into the user's agent file, and `rwa next` brings the
+  pack's rules when a step needs them. Snippets in older packs are deprecated and still accepted until the next
+  release.
 - `checklists/`: pre-port, per-unit, done-when. One tickable line each.
 - `snippets/`: helper code the agent copies (optional, apps only). Scripts may only live here and in
   `examples/`.
@@ -120,7 +128,7 @@ before a merge is in [CONTRIBUTING.md](../../CONTRIBUTING.md#if-you-add-a-pack).
 | Area | Rule | Level |
 | --- | --- | --- |
 | Manifest | Valid against `pack.v0.json`; `id` equals the folder name | error |
-| Files | `SKILL.md` (with front matter), `AGENTS.md`, `mappings/`, `checklists/`, `examples/LICENSE*`, `proof/` | error |
+| Files | `SKILL.md` (with front matter), `mappings/`, `checklists/`, `examples/LICENSE*`, `proof/` | error |
 | Links | Relative links resolve and stay inside the repository; URLs are well-formed | error |
 | Safety | No symbolic links, no scripts outside `snippets/` and `examples/`, no copyleft sample, 5 MB cap | error |
 | Evidence | Every mapping file has an evidence link in `mappings/README.md` | warning (blocks `verified`) |

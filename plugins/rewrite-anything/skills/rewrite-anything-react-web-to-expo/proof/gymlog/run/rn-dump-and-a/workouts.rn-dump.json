@@ -1,0 +1,1005 @@
+{
+  "schema": "rwa.rn-tree.v0",
+  "producer": {
+    "name": "rwa-rn-tree",
+    "reactNative": "0.88.2",
+    "textLayout": true
+  },
+  "window": {
+    "w": 384,
+    "h": 785.0666666666667,
+    "scale": 2.8125,
+    "fontScale": 1
+  },
+  "root": {
+    "x": 0,
+    "y": -23.111114501953125,
+    "w": 384,
+    "h": 808.177734375
+  },
+  "nodes": [
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 9.95556640625,
+        "w": 90.31111145019531,
+        "h": 32.35552978515625
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "🏋️ Gymlog",
+      "spans": [
+        {
+          "text": "🏋️ Gymlog",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 21.688888549804688,
+        "y": 13.866668701171875,
+        "w": 78.22222137451172,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 21.688888549804688,
+        "y": 13.866668701171875,
+        "w": 77.9486083984375,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Workouts",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 62.22222900390625,
+        "w": 80.71111297607422,
+        "h": 32
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Workouts",
+      "spans": [
+        {
+          "text": "Workouts",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 21.688888549804688,
+        "y": 66.13333129882812,
+        "w": 68.62222290039062,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 21.688888549804688,
+        "y": 66.13333129882812,
+        "w": 68.38055419921875,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Records",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 108.80000305175781,
+        "y": 62.22222900390625,
+        "w": 70.40000915527344,
+        "h": 32
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Records",
+      "spans": [
+        {
+          "text": "Records",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 114.4888916015625,
+        "y": 66.13333129882812,
+        "w": 58.66667175292969,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 114.4888916015625,
+        "y": 66.13333129882812,
+        "w": 58.5180549621582,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Lessons",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 191.2888946533203,
+        "y": 62.22222900390625,
+        "w": 71.82221984863281,
+        "h": 32
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Lessons",
+      "spans": [
+        {
+          "text": "Lessons",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 196.977783203125,
+        "y": 66.13333129882812,
+        "w": 59.73333740234375,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 196.977783203125,
+        "y": 66.13333129882812,
+        "w": 59.733333587646484,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "KG",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 321.0666809082031,
+        "y": 58.31109619140625,
+        "w": 46.933319091796875,
+        "h": 40.17779541015625
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "KG",
+      "spans": [
+        {
+          "text": "KG",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 333.8666687011719,
+        "y": 66.13333129882812,
+        "w": 20.977783203125,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 333.8666687011719,
+        "y": 66.13333129882812,
+        "w": 20.73611068725586,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 3,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "spans": [
+        {
+          "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+          "fg": "#5c4400",
+          "fontSize": 14
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 16,
+        "y": 115.20001220703125,
+        "w": 352,
+        "h": 42.666656494140625
+      },
+      "textRect": {
+        "x": 16.71111112833023,
+        "y": 115.20001220703125,
+        "w": 353.7305603027344,
+        "h": 42.66666793823242
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "Workouts",
+      "spans": [
+        {
+          "text": "Workouts",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 32
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 32,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 16,
+        "y": 187.73333740234375,
+        "w": 352,
+        "h": 47.999969482421875
+      },
+      "textRect": {
+        "x": 16,
+        "y": 187.73333740234375,
+        "w": 137.6374969482422,
+        "h": 48
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "New workout",
+      "spans": [
+        {
+          "text": "New workout",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 18.72
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 18.72,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 262.75555419921875,
+        "w": 322.13330078125,
+        "h": 28.088897705078125
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 262.75555419921875,
+        "w": 111,
+        "h": 28.08888816833496
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Name",
+      "spans": [
+        {
+          "text": "Name",
+          "fg": "#1c1f23",
+          "fontSize": 14
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 300.79998779296875,
+        "w": 322.13330078125,
+        "h": 21.333343505859375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 300.79998779296875,
+        "w": 38.0444450378418,
+        "h": 21.33333396911621
+      }
+    },
+    {
+      "depth": 6,
+      "type": "AndroidTextInput",
+      "kind": "textbox",
+      "role": "textbox",
+      "name": "Name",
+      "text": "",
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 326.04443359375,
+        "w": 322.13330078125,
+        "h": 37.333343505859375
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Date",
+      "spans": [
+        {
+          "text": "Date",
+          "fg": "#1c1f23",
+          "fontSize": 14
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 373.33331298828125,
+        "w": 322.13330078125,
+        "h": 21.333343505859375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 373.33331298828125,
+        "w": 29.155555725097656,
+        "h": 21.33333396911621
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "(empty = today)",
+      "spans": [
+        {
+          "text": "(empty = today)",
+          "fg": "#6b7280",
+          "fontSize": 14
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 398.5777587890625,
+        "w": 322.13330078125,
+        "h": 21.333343505859375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 398.5777587890625,
+        "w": 99.3125,
+        "h": 21.33333396911621
+      }
+    },
+    {
+      "depth": 6,
+      "type": "AndroidTextInput",
+      "kind": "textbox",
+      "role": "textbox",
+      "name": "Date (empty = today)",
+      "text": "",
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 423.82220458984375,
+        "w": 322.13330078125,
+        "h": 39.466644287109375
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Notes",
+      "spans": [
+        {
+          "text": "Notes",
+          "fg": "#1c1f23",
+          "fontSize": 14
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 472.8888854980469,
+        "w": 322.13330078125,
+        "h": 21.33331298828125
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 472.8888854980469,
+        "w": 38.0444450378418,
+        "h": 21.33333396911621
+      }
+    },
+    {
+      "depth": 6,
+      "type": "AndroidTextInput",
+      "kind": "textbox",
+      "role": "textbox",
+      "name": "Notes",
+      "text": "",
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 498.1333312988281,
+        "w": 322.13330078125,
+        "h": 37.333343505859375
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Add workout",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 545.4222412109375,
+        "w": 322.13330078125,
+        "h": 40.177734375
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Add workout",
+      "spans": [
+        {
+          "text": "Add workout",
+          "fg": "#ffffff",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 146.4888916015625,
+        "y": 553.2445068359375,
+        "w": 90.31111145019531,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 146.4888916015625,
+        "y": 553.2445068359375,
+        "w": 90.31111145019531,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Leg day · Sat, Feb 28 2 exercises · 4,420 kg",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 610.4888916015625,
+        "w": 352,
+        "h": 54.4000244140625
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Leg day · Sat, Feb 28",
+      "spans": [
+        {
+          "text": "Leg day",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 16
+        },
+        {
+          "text": " · Sat, Feb 28",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 625.4222412109375,
+        "w": 146.4888916015625,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 625.4222412109375,
+        "w": 146.42222595214844,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "2 exercises · 4,420 kg",
+      "spans": [
+        {
+          "text": "2",
+          "fg": "#6b7280",
+          "fontSize": 16
+        },
+        {
+          "text": " exercises · ",
+          "fg": "#6b7280",
+          "fontSize": 16
+        },
+        {
+          "text": "4,420 kg",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 200.88888549804688,
+        "y": 625.4222412109375,
+        "w": 151.82223510742188,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 200.88888549804688,
+        "y": 625.4222412109375,
+        "w": 151.71804809570312,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Pull day · Thu, Feb 26 2 exercises · 1,800 kg",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 674.844482421875,
+        "w": 352,
+        "h": 54.04443359375
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Pull day · Thu, Feb 26",
+      "spans": [
+        {
+          "text": "Pull day",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 16
+        },
+        {
+          "text": " · Thu, Feb 26",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 689.77783203125,
+        "w": 151.8222198486328,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 689.77783203125,
+        "w": 151.6361083984375,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "2 exercises · 1,800 kg",
+      "spans": [
+        {
+          "text": "2",
+          "fg": "#6b7280",
+          "fontSize": 16
+        },
+        {
+          "text": " exercises · ",
+          "fg": "#6b7280",
+          "fontSize": 16
+        },
+        {
+          "text": "1,800 kg",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 200.88888549804688,
+        "y": 689.77783203125,
+        "w": 151.82223510742188,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 200.88888549804688,
+        "y": 689.77783203125,
+        "w": 151.71804809570312,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Push day · Tue, Feb 24 2 exercises · 2,960 kg",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 738.844482421875,
+        "w": 352,
+        "h": 54.4000244140625
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Push day · Tue, Feb 24",
+      "spans": [
+        {
+          "text": "Push day",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 16
+        },
+        {
+          "text": " · Tue, Feb 24",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 753.77783203125,
+        "w": 159.2888946533203,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 753.77783203125,
+        "w": 159.25,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "2 exercises · 2,960 kg",
+      "spans": [
+        {
+          "text": "2",
+          "fg": "#6b7280",
+          "fontSize": 16
+        },
+        {
+          "text": " exercises · ",
+          "fg": "#6b7280",
+          "fontSize": 16
+        },
+        {
+          "text": "2,960 kg",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 200.88888549804688,
+        "y": 753.77783203125,
+        "w": 151.82223510742188,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 200.88888549804688,
+        "y": 753.77783203125,
+        "w": 151.71804809570312,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "← Newer",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 804.977783203125,
+        "w": 91.73332977294922,
+        "h": 40.177734375
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "← Newer",
+      "spans": [
+        {
+          "text": "← Newer",
+          "fg": "#ffffff",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 28.800003051757812,
+        "y": 812.7999267578125,
+        "w": 65.77778625488281,
+        "h": 24.1778564453125
+      },
+      "textRect": {
+        "x": 28.800003051757812,
+        "y": 812.7999267578125,
+        "w": 65.77777862548828,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Page 1 of 1",
+      "spans": [
+        {
+          "text": "Page 1 of 1",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 155.73333740234375,
+        "y": 812.7999267578125,
+        "w": 80.35556030273438,
+        "h": 24.1778564453125
+      },
+      "textRect": {
+        "x": 155.73333740234375,
+        "y": 812.7999267578125,
+        "w": 80.26944732666016,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "Older →",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 284.4444580078125,
+        "y": 804.977783203125,
+        "w": 83.5555419921875,
+        "h": 40.177734375
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Older →",
+      "spans": [
+        {
+          "text": "Older →",
+          "fg": "#ffffff",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 297.24444580078125,
+        "y": 812.7999267578125,
+        "w": 57.600006103515625,
+        "h": 24.1778564453125
+      },
+      "textRect": {
+        "x": 297.24444580078125,
+        "y": 812.7999267578125,
+        "w": 57.599998474121094,
+        "h": 24.177778244018555
+      }
+    }
+  ]
+}

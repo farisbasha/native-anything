@@ -1,0 +1,611 @@
+{
+  "schema": "rwa.rn-tree.v0",
+  "producer": {
+    "name": "rwa-rn-tree",
+    "reactNative": "0.88.2",
+    "textLayout": true
+  },
+  "window": {
+    "w": 384,
+    "h": 785.0666666666667,
+    "scale": 2.8125,
+    "fontScale": 1
+  },
+  "root": {
+    "x": 0,
+    "y": -23.111114501953125,
+    "w": 384,
+    "h": 808.177734375
+  },
+  "nodes": [
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 9.95556640625,
+        "w": 90.31111145019531,
+        "h": 32.35552978515625
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "🏋️ Gymlog",
+      "spans": [
+        {
+          "text": "🏋️ Gymlog",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 21.688888549804688,
+        "y": 13.866668701171875,
+        "w": 78.22222137451172,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 21.688888549804688,
+        "y": 13.866668701171875,
+        "w": 77.9486083984375,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Workouts",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 62.22222900390625,
+        "w": 80.71111297607422,
+        "h": 32
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Workouts",
+      "spans": [
+        {
+          "text": "Workouts",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 21.688888549804688,
+        "y": 66.13333129882812,
+        "w": 68.62222290039062,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 21.688888549804688,
+        "y": 66.13333129882812,
+        "w": 68.38055419921875,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Records",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 108.80000305175781,
+        "y": 62.22222900390625,
+        "w": 70.40000915527344,
+        "h": 32
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Records",
+      "spans": [
+        {
+          "text": "Records",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 114.4888916015625,
+        "y": 66.13333129882812,
+        "w": 58.66667175292969,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 114.4888916015625,
+        "y": 66.13333129882812,
+        "w": 58.5180549621582,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "Lessons",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 191.2888946533203,
+        "y": 62.22222900390625,
+        "w": 71.82221984863281,
+        "h": 32
+      }
+    },
+    {
+      "depth": 6,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Lessons",
+      "spans": [
+        {
+          "text": "Lessons",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 196.977783203125,
+        "y": 66.13333129882812,
+        "w": 59.73333740234375,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 196.977783203125,
+        "y": 66.13333129882812,
+        "w": 59.733333587646484,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "button",
+      "name": "KG",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 321.0666809082031,
+        "y": 58.31109619140625,
+        "w": 46.933319091796875,
+        "h": 40.17779541015625
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "KG",
+      "spans": [
+        {
+          "text": "KG",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 333.8666687011719,
+        "y": 66.13333129882812,
+        "w": 20.977783203125,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 333.8666687011719,
+        "y": 66.13333129882812,
+        "w": 20.73611068725586,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 3,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "spans": [
+        {
+          "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+          "fg": "#5c4400",
+          "fontSize": 14
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "fontSize": 14
+      },
+      "frame": {
+        "x": 16,
+        "y": 115.20001220703125,
+        "w": 352,
+        "h": 42.666656494140625
+      },
+      "textRect": {
+        "x": 16.71111112833023,
+        "y": 115.20001220703125,
+        "w": 353.7305603027344,
+        "h": 42.66666793823242
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "Gymlog",
+      "spans": [
+        {
+          "text": "Gymlog",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 32
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 32,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 16,
+        "y": 187.73333740234375,
+        "w": 352,
+        "h": 47.999969482421875
+      },
+      "textRect": {
+        "x": 16,
+        "y": 187.73333740234375,
+        "w": 110.44999694824219,
+        "h": 48
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "A small workout log built to learn React. Log workouts, add exercises, and track your personal records. Then open the code and see how each screen works.",
+      "spans": [
+        {
+          "text": "A small workout log built to ",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        },
+        {
+          "text": "learn React",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 16
+        },
+        {
+          "text": ". Log workouts, add exercises, and track your personal records. Then open the code and see how each screen works.",
+          "fg": "#1c1f23",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 16,
+        "y": 251.73330688476562,
+        "w": 352,
+        "h": 96.71112060546875
+      },
+      "textRect": {
+        "x": 16,
+        "y": 251.73330688476562,
+        "w": 348.0666809082031,
+        "h": 96.71111106872559
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "📋 Workouts Lists, forms, fetching data, routing",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 374.75555419921875,
+        "w": 352,
+        "h": 114.13333129882812
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "📋 Workouts",
+      "spans": [
+        {
+          "text": "📋 Workouts",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 18.72
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 18.72,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 389.6888732910156,
+        "w": 322.13330078125,
+        "h": 28.0888671875
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 389.6888732910156,
+        "w": 107.81666564941406,
+        "h": 28.08888816833496
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Lists, forms, fetching data, routing",
+      "spans": [
+        {
+          "text": "Lists, forms, fetching data, routing",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 433.77777099609375,
+        "w": 322.13330078125,
+        "h": 24.177764892578125
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 433.77777099609375,
+        "w": 241.790283203125,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "🏆 Records Derived data, sorting, useMemo",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 518.755615234375,
+        "w": 352,
+        "h": 114.13330078125
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "🏆 Records",
+      "spans": [
+        {
+          "text": "🏆 Records",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 18.72
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 18.72,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 533.6888427734375,
+        "w": 322.13330078125,
+        "h": 28.0889892578125
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 533.6888427734375,
+        "w": 96.48055267333984,
+        "h": 28.08888816833496
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Derived data, sorting, useMemo",
+      "spans": [
+        {
+          "text": "Derived data, sorting, useMemo",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 577.77783203125,
+        "w": 322.13330078125,
+        "h": 24.177734375
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 577.77783203125,
+        "w": 224.2888946533203,
+        "h": 24.177778244018555
+      }
+    },
+    {
+      "depth": 4,
+      "type": "RCTView",
+      "kind": "control",
+      "role": "link",
+      "name": "🧪 Lessons Interactive demos: state, lifecycle, refs, context, reducers…",
+      "text": "",
+      "interactive": true,
+      "frame": {
+        "x": 16,
+        "y": 663.111083984375,
+        "w": 352,
+        "h": 138.666748046875
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "heading",
+      "name": "",
+      "text": "🧪 Lessons",
+      "spans": [
+        {
+          "text": "🧪 Lessons",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "fontSize": 18.72
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "fontSize": 18.72,
+        "fontWeight": 700
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 678.04443359375,
+        "w": 322.13330078125,
+        "h": 28.0888671875
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 678.04443359375,
+        "w": 97.37361145019531,
+        "h": 28.08888816833496
+      }
+    },
+    {
+      "depth": 5,
+      "type": "RCTText",
+      "kind": "text",
+      "role": "text",
+      "name": "",
+      "text": "Interactive demos: state, lifecycle, refs, context, reducers…",
+      "spans": [
+        {
+          "text": "Interactive demos: state, lifecycle, refs, context, reducers…",
+          "fg": "#6b7280",
+          "fontSize": 16
+        }
+      ],
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "fontSize": 16
+      },
+      "frame": {
+        "x": 30.933334350585938,
+        "y": 722.13330078125,
+        "w": 322.13330078125,
+        "h": 48.3555908203125
+      },
+      "textRect": {
+        "x": 30.933334350585938,
+        "y": 722.13330078125,
+        "w": 278.6152648925781,
+        "h": 48.35555648803711
+      }
+    }
+  ]
+}

@@ -114,8 +114,12 @@ header on routes marked `auth`. An invalid discovery is refused with the same is
 Boot, Laravel, FastAPI, NestJS, ASP.NET Core, Vue, Next.js, Expo, React, Django Ninja, Fastify, Hono) against truth
 labelled by hand, scored by scripts only. How to re-run it: [evals/discover/README.md](../evals/discover/README.md).
 
-Not run yet: no result is committed. The pipeline itself is checked in CI with scripted agents; a run is
-`rwa eval run discover` ([docs/evals.md](evals.md)).
+Result ([docs/trust/discover-eval.md](trust/discover-eval.md), 5 runs per repository and arm, Claude Code 2.1.348,
+Sonnet): with the stack playbooks 96.6, without 96.0. The difference changes sign between rounds, so this set shows
+no net effect of the playbooks. Both arms find every stack and nearly every route. Per repository the arms differ in
+both directions and the differences cancel: the playbooks score lower on next-real-world and habit-tracker-vite,
+higher on fastify-demo, streakly-expo and nestjs-realworld. In each arm 57 of 75 discovery files passed validation.
+A run is `rwa eval run discover` ([docs/evals.md](evals.md)).
 
 ## Zero setup: `rwa init --auto`
 

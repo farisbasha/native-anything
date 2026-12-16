@@ -27,6 +27,7 @@ export function cmdPr(values: Values, rest: string[]): number {
     type: values.type,
     run: !values['no-run'],
     noChangelog: values['no-changelog'],
+    fetch: true,
   });
   if (values.json) console.log(JSON.stringify(r, null, 2));
   else process.stdout.write(renderPrReady(r));

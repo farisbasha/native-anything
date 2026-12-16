@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 12:34",
+  "generated": "2026-12-16 17:12",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.3.0-alpha.2"
+    "version": "0.4.0-alpha.2"
   },
   "title": "Streakly: React Native to Flutter",
   "mode": "app",
@@ -83,130 +83,121 @@
   "results": [
     {
       "id": "settings",
-      "status": "fail",
+      "status": "close",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 81.6,
-        "firstInkMatch": 81.6,
-        "contentMatch": 98.73,
-        "rawMatch": 99.41,
-        "largestClusterPx": 557,
+        "inkMatch": 97.4,
+        "firstInkMatch": 97.4,
+        "contentMatch": 99.83,
+        "rawMatch": 99.85,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 21,
-          "nativeElements": 13,
-          "matched": 13,
-          "missing": 8,
-          "withinPt": 6,
-          "textBox": 1,
-          "worstDeltaPt": 6.5
+          "nativeElements": 21,
+          "matched": 21,
+          "missing": 0,
+          "withinPt": 21,
+          "textBox": 0,
+          "worstDeltaPt": 0
         }
       },
-      "waivers": [
-        "text-box-rule"
-      ],
-      "at": "2026-12-16T12:33:57.111Z"
+      "at": "2026-12-16T17:11:47.779Z"
     },
     {
       "id": "new",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 90.26,
-        "firstInkMatch": 90.26,
-        "contentMatch": 98.99,
-        "rawMatch": 99.25,
-        "largestClusterPx": 53,
+        "inkMatch": 99.62,
+        "firstInkMatch": 99.62,
+        "contentMatch": 99.96,
+        "rawMatch": 99.9,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 69,
-          "nativeElements": 42,
-          "matched": 42,
-          "missing": 27,
-          "withinPt": 40,
-          "textBox": 1,
-          "worstDeltaPt": 6.899999999999999
+          "nativeElements": 69,
+          "matched": 69,
+          "missing": 0,
+          "withinPt": 69,
+          "textBox": 0,
+          "worstDeltaPt": 0
         }
       },
-      "waivers": [
-        "text-box-rule"
-      ],
-      "at": "2026-12-16T12:34:10.839Z"
+      "at": "2026-12-16T17:12:04.308Z"
     },
     {
       "id": "edit",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 90.26,
-        "firstInkMatch": 90.26,
-        "contentMatch": 99,
-        "rawMatch": 99.26,
-        "largestClusterPx": 53,
+        "inkMatch": 99.33,
+        "firstInkMatch": 99.33,
+        "contentMatch": 99.94,
+        "rawMatch": 99.88,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 69,
-          "nativeElements": 42,
-          "matched": 42,
-          "missing": 27,
-          "withinPt": 40,
-          "textBox": 1,
-          "worstDeltaPt": 6.899999999999999
+          "nativeElements": 69,
+          "matched": 69,
+          "missing": 0,
+          "withinPt": 69,
+          "textBox": 0,
+          "worstDeltaPt": 0
         }
       },
-      "waivers": [
-        "text-box-rule"
-      ],
-      "at": "2026-12-16T12:34:24.798Z"
+      "at": "2026-12-16T17:12:20.708Z"
     },
     {
       "id": "today",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 92.05,
-        "firstInkMatch": 92.05,
-        "contentMatch": 99.09,
-        "rawMatch": 99.48,
-        "largestClusterPx": 310,
+        "inkMatch": 99.08,
+        "firstInkMatch": 99.08,
+        "contentMatch": 99.9,
+        "rawMatch": 99.87,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 43,
-          "nativeElements": 9,
-          "matched": 9,
-          "missing": 34,
-          "withinPt": 8,
+          "nativeElements": 43,
+          "matched": 43,
+          "missing": 0,
+          "withinPt": 43,
           "textBox": 0,
-          "worstDeltaPt": 214.09999999999997
+          "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T12:34:38.209Z"
+      "at": "2026-12-16T17:12:36.892Z"
     },
     {
       "id": "habit",
-      "status": "fail",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 91.82,
-        "firstInkMatch": 91.82,
-        "contentMatch": 98.22,
-        "rawMatch": 98.88,
-        "largestClusterPx": 152,
+        "inkMatch": 99.17,
+        "firstInkMatch": 99.17,
+        "contentMatch": 99.83,
+        "rawMatch": 99.82,
+        "largestClusterPx": 0,
         "frames": {
           "rnElements": 72,
-          "nativeElements": 55,
-          "matched": 55,
-          "missing": 17,
-          "withinPt": 51,
+          "nativeElements": 72,
+          "matched": 72,
+          "missing": 0,
+          "withinPt": 72,
           "textBox": 0,
-          "worstDeltaPt": 232
+          "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T12:34:51.993Z"
+      "at": "2026-12-16T17:12:53.779Z"
     }
   ],
   "summary": {
     "total": 5,
-    "pass": 0,
+    "pass": 4,
     "candidate": 0,
-    "close": 0,
-    "fail": 5,
+    "close": 1,
+    "fail": 0,
     "verdict": "fail"
   },
   "waivers": [

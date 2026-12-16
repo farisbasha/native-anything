@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "todomvc-expo",
+    "slug": "todomvc-expo",
+    "version": "1.0.0",
+    "scheme": "todomvc-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "android": { "predictiveBackGestureEnabled": false }
+  }
+}

@@ -1,32 +1,56 @@
 # rewrite-anything
 
-> Pre-release. Rewrite any app or backend with any AI agent, then prove it still works the same. Today: app mode, an agent skill pack + CLI (`rwa`, alias `rewrite-anything`) that ports a React Native / Expo app to SwiftUI one screen at a time. Each screen is checked against the original on the iOS simulator: pixel "ink" match, solid diff clusters, and element frames from the accessibility tree. Requires macOS, Xcode, an iOS simulator and Maestro.
+> Pre-release. Rewrite any app. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next (`rwa next`), and a deterministic judge (`rwa prove`) that decides when a step is done. It is not an agent: your agent writes the port, a script decides pass or fail. Modes: app (iOS simulator, Android device, web), API (two backends compared on responses, database rows, emails and webhooks, access).
+
+## How it works
+
+<!-- rwa:how-it-works:start -->
+<!-- Generated from docs/how-it-works.md by `rwa agents sync`. Edit that file, not this block. -->
+
+rewrite-anything is a migration harness for coding agents: rules for every phase, a state file that says what to do
+next, and a deterministic judge that decides when a step is done. Your agent reads the code and writes the port. `rwa`
+picks the next step, checks the shape of what the agent wrote, and judges the result. No model is part of the verdict.
+
+```sh
+rwa start          # detect the stack, open the migration in .rewrite-anything/
+rwa next           # the one step to do now: what to do, its rules, the file to produce, the check
+rwa prove <unit>   # run old and new side by side on fresh captures; only PASS marks the unit done
+rwa signoff        # every unit passed and fresh, a full re-run, then the hand-over
+```
+
+**Rules.** Ten short kernel rules ([harness/kernel.md](https://github.com/farisbasha/rewrite-anything/blob/main/harness/kernel.md)) are always loaded: run `rwa next`, never
+edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
+stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+
+**State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
+them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`
+and continues at the right step.
+
+**Judge.** `rwa prove` compares the original and the port with scripts: pixels and element frames for screens; HTTP
+responses, database rows, emails and webhooks for backends. The judge config is locked once the rig works, so a
+loosened threshold is refused until someone runs `rwa judge relock`, which is recorded in the journal and the
+hand-over. Locally, ordinary changes to the judge are refused or recorded; a determined agent on your own machine is
+only stopped by the CI run, where the judge comes from the base commit ([how strong each guardrail is](https://github.com/farisbasha/rewrite-anything/blob/main/docs/harness.md#how-strong-each-guardrail-is)).
+
+<!-- rwa:how-it-works:end -->
 
 ## Docs
 
-- [Use it with your agent](https://github.com/farisbasha/rewrite-anything/blob/main/docs/agents.md): MCP server (`rwa mcp`), `rwa init --agent claude|cursor|codex|copilot|all`, Claude Code plugin, per-agent setup and checks
-- [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the agent instructions, the rwa-loop skill and every pack's method in one file
-
-- [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): what it does, install, quick start, honest limits
-- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, check loop, next)
-- [Layout rules](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
-- [Thresholds](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/thresholds.md): what pass, close and fail mean
-- [Check loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/prove-loop.md): commands, outputs, timings, common failures
-- [Fixtures](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/fixtures.md): same data in both apps
-- [Navigation and state](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/navigation-and-state.md)
-- [Gate notes](https://github.com/farisbasha/rewrite-anything/blob/main/docs/GATE-NOTES.md): why the thresholds are what they are
-
-## Example
-
-- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, proof board and GIF
-- [Mapping file](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/MAPPING.md)
+- [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the kernel rules, the rwa-loop skill, every pack's method and the agent guide in one file
+- [Use it with your agent](https://github.com/farisbasha/rewrite-anything/blob/main/docs/agents.md): `rwa init --agent claude|cursor|codex|copilot|all`, the MCP server (`rwa mcp`), the Claude Code plugin, what is checked live
+- [The migration loop](https://github.com/farisbasha/rewrite-anything/blob/main/docs/loop.md): every command (`rwa start`, `next`, `validate`, `approve plan`, `judge lock`, `claim`, `prove`, `waiver`, `block`, `status`, `signoff`)
+- [The migration harness](https://github.com/farisbasha/rewrite-anything/blob/main/docs/harness.md): phases, gates, rule layers and how strong each guardrail is
+- [Kernel](https://github.com/farisbasha/rewrite-anything/blob/main/harness/kernel.md): the ten rules an agent always follows
+- [Proof ledger](https://github.com/farisbasha/rewrite-anything/blob/main/docs/proof-ledger.md): where verified pack status comes from
+- [How the judge is tested](https://github.com/farisbasha/rewrite-anything/blob/main/docs/trust.md): planted defects caught, false alarms, noise floor
+- [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): verified packs, showcases, limits, install
 
 ## Commands
 
-- `rwa doctor`: check Xcode, simulator, Maestro, ffmpeg
-- `rwa inventory <app> [--init]`: routes, deep links, native modules with SwiftUI equivalents, port order
-- `rwa capture [--build]`: capture the original screens
-- `rwa prove <screen|--all> [--frames]`: build, capture and diff the native screen
-- `rwa report`: HTML proof board and red-to-green GIF
-- `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, prove_app, prove_api, report_summary, pack_list, pack_show, waivers_audit)
-- `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project
+- `rwa start`: open a migration in `.rewrite-anything/`
+- `rwa next [--json]`: the one step to do now, with its rules, the file to produce and the check
+- `rwa validate <file>`: check discovery.json, plan.json or mapping.json; errors carry a fix
+- `rwa prove <unit>|--all`: compare old and new on fresh captures and record the run; only PASS marks a unit passed
+- `rwa waiver propose`, `rwa block <unit> --reason`: the honest exits; a person decides
+- `rwa status [--md|--html]`, `rwa signoff`: the board, then the hand-over
+- `rwa detect`, `rwa assess`, `rwa init --agent <name>`, `rwa mcp`, `rwa pack catalog`, `rwa doctor`
