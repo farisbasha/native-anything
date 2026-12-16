@@ -31,12 +31,21 @@ ten minutes. So `ci.yml` uses few jobs:
 Rules, pinned by `test/workflows-ci.test.ts`:
 
 - **`ci-ok` needs every job that is not advisory, and each must have succeeded.** Failed, cancelled and skipped all fail it. It
-  keeps `if: always()`, because GitHub counts a skipped required check as passed. So no CI job is skipped by path; a check
+  keeps `if: always()`, because GitHub [counts a skipped job as success, even for a required
+  check](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions):
+  with `!cancelled()`, cancelling a run would make its commit mergeable. So no CI job is skipped by path; a check
   that should not always run decides that inside its own step, and an unknown path runs it.
 - **A check shorter than a minute is a step, not a job**, with a name that says what failed.
-- **A new push cancels the older run of the same pull request** (`ci.yml`, `brand.yml`, the docs build). Runs on main are
-  never cancelled: each has its own concurrency group, because a shared group drops the older waiting run.
-- **Proof and ledger workflows have no such rule**: a cancelled run there loses a proof.
+- **A new push cancels the older commit's work** on the same pull request. `brand.yml` and the docs build cancel the run.
+  `ci.yml` cancels job by job, so the new push does not wait for the `ci-ok` of the old one, which still runs and fails there.
+- **Pull requests and main never share a concurrency group** in any workflow: one would drop the other's waiting run.
+- **A dropped CI run on main is expected.** Merges close together share one queue: the running one finishes, GitHub keeps only
+  the newest waiting one and marks those between as cancelled. The newest commit is always tested, and it contains theirs. When
+  it is red, look at every merge since the last green run.
+- **Proof, ledger, label and evidence workflows never share such a queue**: a dropped run there loses a proof or a comment.
+
+To stop a whole CI run by hand, a normal cancel is not enough while runners are busy: `ci-ok` waits for a runner to say that the run
+failed. Use `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/force-cancel`.
 
 To add a check: a step in `test` when it needs the build, a step in `small-checks` when it does not. To add a slow one, give it a
 `start` line and a `wait` step.

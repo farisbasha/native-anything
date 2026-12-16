@@ -6,17 +6,23 @@ on:
   pull_request:
     branches: [main]
 
-# A new push to a pull request cancels the run of the older commit. On main nothing is ever cancelled: every run has its
-# own group (a shared group drops the older waiting run even with cancel-in-progress: false).
+# Main: one queue. The running run always finishes and only the newest waiting one is kept: GitHub drops the waiting runs
+# between, whose commits the newest one contains. Only for CI: a dropped proof, ledger, label or evidence run loses data.
+# Pull requests: no queue here. A new push cancels the older commit's JOBS (the `concurrency` of each job below), not its run:
+# ci-ok keeps `if: always()`, so it survives a cancelled run, and a group on the run would hold the new push back until that old
+# ci-ok got a runner. docs/ci.md#fast-ci
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.run_id || 'main' }}
+  cancel-in-progress: false
 
 # Few jobs on purpose: the account runs 20 jobs at once, shared by every workflow, and each job (and each `needs:` hop) waits
 # for a slot of its own. A check shorter than a minute is a step, not a job. See docs/ci.md#fast-ci.
 jobs:
   test:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-test-${{ matrix.node }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 25
     strategy:
       matrix:
@@ -121,6 +127,9 @@ jobs:
   # failure never hides another.
   small-checks:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-small-checks-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -156,6 +165,9 @@ jobs:
   # Its own job because it holds a write token, and no `needs:` because a second hop waits for a second slot.
   action:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-action-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 10
     permissions:
       contents: read
@@ -189,7 +201,7 @@ jobs:
 
   # The one required check. Branch protection requires only `ci-ok`, so renaming or adding matrix jobs never blocks merges.
   # Every job must have succeeded: no job listed here may be skipped, so a skipped one is a failure too. Keep `if: always()`:
-  # GitHub counts a skipped required check as passed. macos-inventory is advisory and deliberately not listed
+  # GitHub counts a skipped required check as passed, so `!cancelled()` here would let a cancelled run be merged. macos-inventory is advisory and deliberately not listed
   # (test/workflows-ci.test.ts checks all of this).
   ci-ok:
     if: always()
