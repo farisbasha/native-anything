@@ -36,9 +36,17 @@ fun Txt(
     pad: RNPad = RNPad(),
     typeface: Typeface? = null,
 ) {
+    if (pad != RNPad()) {
+        // RN: padding belongs to the parent View; the Text element's own frame (what the frame check reads) excludes it
+        RNView(pad = pad, flex = flex, margin = margin) {
+            RNText(text, sizeSp = size, weight = weight, color = color, modifier = modifier, align = align, maxLines = maxLines,
+                lineHeightSp = lineHeight, letterSpacingDp = kerning, typeface = typeface)
+        }
+        return
+    }
     RNText(
         text, sizeSp = size, weight = weight, color = color, modifier = modifier, align = align, maxLines = maxLines,
-        lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, pad = pad, typeface = typeface,
+        lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, typeface = typeface,
     )
 }
 
