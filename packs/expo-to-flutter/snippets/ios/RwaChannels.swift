@@ -13,6 +13,8 @@ import UIKit
 //  - `renderText`: the same line drawn by TextKit (PNG, one device pixel per pixel), for emoji and symbols
 //  - `filesDir`: the app's Documents directory (where the seed hook writes habits.json, as for the SwiftUI port)
 //  - `initialRoute`: the `-RwaRoute /habit/h1` launch argument (the proof harness) as the first route
+//  - `rwa/switch` platform view: a real `UISwitch`, which is what RN's `<Switch>` is on iOS (Flutter has no widget with the
+//    iOS 26 look); Dart creates it with {checked, tint} and gets `changed` calls back (see RNSwitch in the example's ui.dart)
 
 enum RwaText {
     static var scale: CGFloat { UIScreen.main.scale }
@@ -143,4 +145,41 @@ enum RwaChannels {
             }
         }
     }
+}
+
+/// RN `<Switch>` on iOS is a `UISwitch` (63 x 28 pt on iOS 26); so is this one. Register with
+/// `registrar(forPlugin: "RwaSwitch")?.register(RwaSwitchFactory(messenger:), withId: "rwa/switch")`.
+final class RwaSwitchFactory: NSObject, FlutterPlatformViewFactory {
+    private let messenger: FlutterBinaryMessenger
+    init(messenger: FlutterBinaryMessenger) { self.messenger = messenger }
+
+    func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
+        RwaSwitchView(frame: frame, id: viewId, args: args as? [String: Any] ?? [:], messenger: messenger)
+    }
+
+    func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol { FlutterStandardMessageCodec.sharedInstance() }
+}
+
+final class RwaSwitchView: NSObject, FlutterPlatformView {
+    private let toggle = UISwitch()
+    private let channel: FlutterMethodChannel
+
+    init(frame: CGRect, id: Int64, args: [String: Any], messenger: FlutterBinaryMessenger) {
+        channel = FlutterMethodChannel(name: "rwa/switch_\(id)", binaryMessenger: messenger)
+        super.init()
+        toggle.isOn = (args["checked"] as? Bool) ?? false
+        if let c = (args["tint"] as? NSNumber)?.uint32Value {
+            toggle.onTintColor = UIColor(
+                red: CGFloat((c >> 16) & 0xFF) / 255, green: CGFloat((c >> 8) & 0xFF) / 255,
+                blue: CGFloat(c & 0xFF) / 255, alpha: CGFloat((c >> 24) & 0xFF) / 255)
+        }
+        toggle.addTarget(self, action: #selector(changed), for: .valueChanged)
+        channel.setMethodCallHandler { [weak self] call, result in
+            if call.method == "set", let on = call.arguments as? Bool, let t = self?.toggle, t.isOn != on { t.setOn(on, animated: true) }
+            result(nil)
+        }
+    }
+
+    @objc private func changed() { channel.invokeMethod("changed", arguments: toggle.isOn) }
+    func view() -> UIView { toggle }
 }

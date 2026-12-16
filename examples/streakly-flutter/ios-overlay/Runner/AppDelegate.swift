@@ -1,7 +1,7 @@
 import Flutter
 import UIKit
 
-// Replaces the generated ios/Runner/AppDelegate.swift: registers the RwaChannels platform channel (RwaChannels.swift).
+// Replaces the generated ios/Runner/AppDelegate.swift: registers the RwaChannels platform channel and the UISwitch platform view (RwaChannels.swift).
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(
@@ -13,6 +13,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    RwaChannels.register(messenger: engineBridge.applicationRegistrar.messenger())
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    RwaChannels.register(messenger: messenger)
+    engineBridge.pluginRegistry.registrar(forPlugin: "RwaSwitch")?
+      .register(RwaSwitchFactory(messenger: messenger), withId: "rwa/switch")
   }
 }
