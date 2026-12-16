@@ -72,8 +72,9 @@ export function contribBody(root: string, t: ContribTypes): string {
     'rwa agents sync             # after editing harness/contrib, packs, templates/agents, llms.txt or docs/agents.md',
     '```',
     '',
-    'Write the pull request with the body `rwa pr ready` prints. Plain imperative title, one concern, no tool or',
-    'model names. A first-time contributor waits for a maintainer to approve the CI run: say so, do not retry.',
+    'Before the pull request read `harness/contrib/pull-request.md` and use the body `rwa pr ready` prints. Plain',
+    'imperative title, one concern, no tool or model names. A first-time contributor waits for a maintainer to approve',
+    'the CI run: say so, do not retry.',
     'Repository layout: CONTRIBUTING.md, section "Layout".',
   ].join('\n');
 }

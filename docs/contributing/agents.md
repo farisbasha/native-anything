@@ -10,6 +10,7 @@ People get the same rules from [CONTRIBUTING.md](../../CONTRIBUTING.md).
 | --- | --- |
 | [`harness/contrib/types.yaml`](../../harness/contrib/types.yaml) | The single source: one entry per contribution type (paths, scaffold, guide, must-pass commands, pull request template, changelog, talk first) and the never-list (judge paths, workflows, release files, proof results) |
 | [`harness/contrib/kernel.md`](../../harness/contrib/kernel.md) | The contributor kernel, rules C1 to C11, always loaded |
+| `harness/contrib/<type>.md` and [`harness/contrib/pull-request.md`](../../harness/contrib/pull-request.md) | One card per type (under 60 lines, four steps: understand, scaffold, implement, submit) and one for writing the pull request, in the harness rule format |
 | [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), `.cursor/rules/contributing.mdc`, [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Generated: the kernel and the type table, for each agent's entry point |
 | Marked blocks in CONTRIBUTING.md, the pull request templates, `.github/labeler.yml`, `.github/labels.yml` | Generated: the type table, the checks, the checklist per template, a `contrib:<type>` label per type |
 
@@ -45,9 +46,30 @@ It:
 It exits 1 while a TODO or FAIL line is left. `rwa pack ready <id>` stays: it is the pack-only view and the `pack` type
 runs it.
 
+## Cards
+
+A card is a list of rules, one `##` block each:
+
+```markdown
+## contrib.detector.04 Regenerate the docs table
+- when: type=detector, step=implement
+- level: must
+- check: UPDATE_DETECT_DOC=1 npm test -- detect
+
+Run `UPDATE_DETECT_DOC=1 npm test -- detect` and commit the changed `docs/detect.md`.
+Do:    commit the regenerated table with the detector.
+Don't: edit the table in `docs/detect.md` by hand.
+Why:   the test fails when the table and the registry differ.
+```
+
+`test/contrib/cards.test.ts` checks every card: under 60 lines, ids `contrib.<type>.NN` unique, the metadata lines,
+a Do, a Don't and a Why per rule, at most 120 words a rule, no hedges, em dashes or emoji, and every command the card
+names is in that type's `must_pass` or `scaffold` (or `rwa pr ready`, `rwa agents sync`). A card cannot teach a
+command the type's checks do not know.
+
 ## Add or change a contribution type
 
-1. Edit `harness/contrib/types.yaml`. Keep narrow types above broad ones; name only commands that exist (a test checks
+1. Edit `harness/contrib/types.yaml` and write the card `harness/contrib/<type>.md`. Keep narrow types above broad ones; name only commands that exist (a test checks
    every `rwa` command against the command table).
 2. Run `node dist/src/cli.js agents sync` and commit what it wrote.
 3. Run `npm test -- contrib` (the tests in `test/contrib/`).

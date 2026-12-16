@@ -1,6 +1,6 @@
 ## Working on rewrite-anything
 
-C1  Find your contribution type in the table below. Read its guide before you write code.
+C1  Find your contribution type in the table below. Read its card before you write code.
 C2  Start from the scaffold command of your type. Do not hand-write what a scaffold creates.
 C3  Before you open a pull request, run `rwa pr ready`. Fix every TODO line. Paste its output.
 C4  One type per pull request. Touch only the paths of your type.

@@ -20,6 +20,6 @@ Add or change a comparator (a judge change) (`comparator`):
 - [ ] `npm run lint`
 - [ ] `npm run typecheck`
 - [ ] `npm test`
-- [ ] `rwa conformance`
+- [ ] `rwa conformance <id> --out docs/trust`
 - [ ] `rwa selftest --compare docs/trust/selftest.json`
 <!-- rwa:contrib:checklist:end -->

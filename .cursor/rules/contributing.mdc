@@ -10,7 +10,7 @@ rewrite-anything on your own project instead, run `npx rewrite-anything init` th
 
 ## Working on rewrite-anything
 
-C1  Find your contribution type in the table below. Read its guide before you write code.
+C1  Find your contribution type in the table below. Read its card before you write code.
 C2  Start from the scaffold command of your type. Do not hand-write what a scaffold creates.
 C3  Before you open a pull request, run `rwa pr ready`. Fix every TODO line. Paste its output.
 C4  One type per pull request. Touch only the paths of your type.
@@ -34,17 +34,17 @@ changed; `rwa pr ready --type <id>` names it yourself.
 
 | Type | You are | Read first | Start with | Talk first |
 | --- | --- | --- | --- | --- |
-| `translation` | Translate a docs page | `docs/i18n/README.md` | - | no |
-| `pack-rule` | Add or fix a rule or mapping in one pack | `docs/packs/STYLE.md` | - | no |
-| `pack` | Add a migration pair (a pack) | `docs/packs/WRITING-A-PACK.md` | `rwa new pack <from>-to-<to>` | no |
-| `stack` | Add or fix a stack playbook | - | - | no |
-| `detector` | Add or fix a stack detector | `docs/detect.md` | `rwa new detector <id> --builtin` | no |
-| `adapter` | Add an API importer, database adapter or sink | `docs/contributing/adapters.md` | `rwa new importer\|db-adapter\|sink <id>` | no |
-| `harness-rule` | Change a harness rule (kernel, phase, mode or contributor card) | - | - | **yes** |
-| `eval-task` | Add an eval or bench task | `docs/parity-bench.md` | - | no |
-| `docs` | Fix or improve the docs | `CONTRIBUTING.md#your-first-pull-request` | - | no |
-| `bugfix` | Fix a bug or add a small feature | `CONTRIBUTING.md#your-first-pull-request` | - | for a new profile, driver or framework adapter, or anything in a judge path |
-| `comparator` | Add or change a comparator (a judge change) | `docs/contributing/comparator.md` | - | **yes** |
+| `translation` | Translate a docs page | `harness/contrib/translation.md`, `docs/i18n/README.md` | - | no |
+| `pack-rule` | Add or fix a rule or mapping in one pack | `harness/contrib/pack-rule.md`, `docs/packs/STYLE.md` | - | no |
+| `pack` | Add a migration pair (a pack) | `harness/contrib/pack.md`, `docs/packs/WRITING-A-PACK.md` | `rwa new pack <from>-to-<to>` | no |
+| `stack` | Add or fix a stack playbook | `harness/contrib/stack.md` | - | no |
+| `detector` | Add or fix a stack detector | `harness/contrib/detector.md`, `docs/detect.md` | `rwa new detector <id> --builtin` | no |
+| `adapter` | Add an API importer, database adapter or sink | `harness/contrib/adapter.md`, `docs/contributing/adapters.md` | `rwa new importer\|db-adapter\|sink <id>` | no |
+| `harness-rule` | Change a harness rule (kernel, phase, mode or contributor card) | `harness/contrib/harness-rule.md` | - | **yes** |
+| `eval-task` | Add an eval or bench task | `harness/contrib/eval-task.md`, `docs/parity-bench.md` | - | no |
+| `docs` | Fix or improve the docs | `harness/contrib/docs.md`, `CONTRIBUTING.md#your-first-pull-request` | - | no |
+| `bugfix` | Fix a bug or add a small feature | `harness/contrib/bugfix.md`, `CONTRIBUTING.md#your-first-pull-request` | - | for a new profile, driver or framework adapter, or anything in a judge path |
+| `comparator` | Add or change a comparator (a judge change) | `harness/contrib/comparator.md`, `docs/contributing/comparator.md` | `rwa new comparator <id>` | **yes** |
 
 ## Commands
 
@@ -56,6 +56,7 @@ rwa pr ready                # type, scope, generated files, changelog, checks, p
 rwa agents sync             # after editing harness/contrib, packs, templates/agents, llms.txt or docs/agents.md
 ```
 
-Write the pull request with the body `rwa pr ready` prints. Plain imperative title, one concern, no tool or
-model names. A first-time contributor waits for a maintainer to approve the CI run: say so, do not retry.
+Before the pull request read `harness/contrib/pull-request.md` and use the body `rwa pr ready` prints. Plain
+imperative title, one concern, no tool or model names. A first-time contributor waits for a maintainer to approve
+the CI run: say so, do not retry.
 Repository layout: CONTRIBUTING.md, section "Layout".

@@ -92,6 +92,7 @@ never:
 types:
   - id: translation
     title: Translate a docs page
+    card: harness/contrib/translation.md
     want: Translate a docs page
     paths: ["docs/i18n/{name}/**"]
     guide: docs/i18n/README.md
@@ -105,6 +106,7 @@ types:
 
   - id: pack-rule
     title: Add or fix a rule or mapping in one pack
+    card: harness/contrib/pack-rule.md
     want: Add or fix one rule, mapping or checklist line in an existing pack
     paths:
       - packs/{name}/mappings/**
@@ -124,6 +126,7 @@ types:
 
   - id: pack
     title: Add a migration pair (a pack)
+    card: harness/contrib/pack.md
     want: Add a migration pair (a pack)
     paths:
       - packs/{name}/**
@@ -143,6 +146,7 @@ types:
 
   - id: stack
     title: Add or fix a stack playbook
+    card: harness/contrib/stack.md
     want: Write how to discover, leave or arrive at one framework (a stack playbook)
     paths: ["stacks/{name}/**"]
     must_pass:
@@ -155,6 +159,7 @@ types:
 
   - id: detector
     title: Add or fix a stack detector
+    card: harness/contrib/detector.md
     want: Teach `rwa detect` a framework it does not know, or fix a wrong guess
     paths:
       - src/core/detect/detectors/**
@@ -177,6 +182,7 @@ types:
 
   - id: adapter
     title: Add an API importer, database adapter or sink
+    card: harness/contrib/adapter.md
     want: Add an API importer, database adapter or sink
     paths:
       - examples/adapters/**
@@ -201,6 +207,7 @@ types:
 
   - id: harness-rule
     title: Change a harness rule (kernel, phase, mode or contributor card)
+    card: harness/contrib/harness-rule.md
     want: Change what agents are told (the kernel, a phase or mode card, a contributor card)
     paths:
       - harness/**
@@ -217,6 +224,7 @@ types:
 
   - id: eval-task
     title: Add an eval or bench task
+    card: harness/contrib/eval-task.md
     want: Add an agent eval task or a bench task
     paths:
       - evals/**
@@ -233,6 +241,7 @@ types:
 
   - id: docs
     title: Fix or improve the docs
+    card: harness/contrib/docs.md
     want: Fix a doc, a typo or a broken link
     paths:
       - docs/**
@@ -252,6 +261,7 @@ types:
 
   - id: bugfix
     title: Fix a bug or add a small feature
+    card: harness/contrib/bugfix.md
     want: Fix a bug, a test or add a small feature
     paths:
       - src/**
@@ -271,6 +281,7 @@ types:
 
   - id: comparator
     title: Add or change a comparator (a judge change)
+    card: harness/contrib/comparator.md
     want: Add a comparator or change how the judge decides
     paths:
       - src/core/scoring.ts
@@ -280,14 +291,16 @@ types:
       - src/modes/app/selftest/**
       - src/modes/api/compare/**
       - docs/trust/**
+      - src/modes/app/{name}/**
       - docs/contributing/comparator.md
       - test/**
+    scaffold: rwa new comparator <id>
     guide: docs/contributing/comparator.md
     must_pass:
       - npm run lint
       - npm run typecheck
       - npm test
-      - rwa conformance
+      - rwa conformance <id> --out docs/trust
       - rwa selftest --compare docs/trust/selftest.json
     pr_template: judge-change.md
     changelog: required

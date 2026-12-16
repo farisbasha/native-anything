@@ -98,6 +98,7 @@
   - src/modes/app/selftest/**
   - src/modes/api/compare/**
   - docs/trust/**
+  - src/modes/app/*/**
   - docs/contributing/comparator.md
   - test/**
 # rwa:contrib:labels:end

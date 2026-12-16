@@ -15,17 +15,17 @@ Agents read the same table in the root AGENTS.md; both come from `harness/contri
 <!-- rwa:contrib:types:start -->
 | You want to | Type | Read first | Time | Needs | Talk first |
 | --- | --- | --- | --- | --- | --- |
-| Translate a docs page | `translation` | [README.md](docs/i18n/README.md) | an hour per page | Node 20 | no |
-| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [STYLE.md](docs/packs/STYLE.md) | an hour, plus the proof run (`rwa parity`) that is the evidence | Node 20 | no |
-| Add a migration pair (a pack) | `pack` | [WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20; for a backend pair Docker, git, curl | no |
-| Write how to discover, leave or arrive at one framework (a stack playbook) | `stack` | - | an hour or two | Node 20 | no |
-| Teach `rwa detect` a framework it does not know, or fix a wrong guess | `detector` | [detect.md](docs/detect.md) | an hour | Node 20 | no |
-| Add an API importer, database adapter or sink | `adapter` | [adapters.md](docs/contributing/adapters.md) | an hour as a command adapter in any language | Node 20 | no |
-| Change what agents are told (the kernel, a phase or mode card, a contributor card) | `harness-rule` | - | an hour, plus the eval run that shows the effect | Node 20 | **yes** |
-| Add an agent eval task or a bench task | `eval-task` | [parity-bench.md](docs/parity-bench.md) | half a day | Node 20 | no |
-| Fix a doc, a typo or a broken link | `docs` | [CONTRIBUTING.md](CONTRIBUTING.md#your-first-pull-request) | minutes | Node 20 | no |
-| Fix a bug, a test or add a small feature | `bugfix` | [CONTRIBUTING.md](CONTRIBUTING.md#your-first-pull-request) | about five minutes plus CI | Node 20 | for a new profile, driver or framework adapter, or anything in a judge path |
-| Add a comparator or change how the judge decides | `comparator` | [comparator.md](docs/contributing/comparator.md) | days | Node 20 | **yes** |
+| Translate a docs page | `translation` | [translation.md](harness/contrib/translation.md) | an hour per page | Node 20 | no |
+| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [pack-rule.md](harness/contrib/pack-rule.md) | an hour, plus the proof run (`rwa parity`) that is the evidence | Node 20 | no |
+| Add a migration pair (a pack) | `pack` | [pack.md](harness/contrib/pack.md) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20; for a backend pair Docker, git, curl | no |
+| Write how to discover, leave or arrive at one framework (a stack playbook) | `stack` | [stack.md](harness/contrib/stack.md) | an hour or two | Node 20 | no |
+| Teach `rwa detect` a framework it does not know, or fix a wrong guess | `detector` | [detector.md](harness/contrib/detector.md) | an hour | Node 20 | no |
+| Add an API importer, database adapter or sink | `adapter` | [adapter.md](harness/contrib/adapter.md) | an hour as a command adapter in any language | Node 20 | no |
+| Change what agents are told (the kernel, a phase or mode card, a contributor card) | `harness-rule` | [harness-rule.md](harness/contrib/harness-rule.md) | an hour, plus the eval run that shows the effect | Node 20 | **yes** |
+| Add an agent eval task or a bench task | `eval-task` | [eval-task.md](harness/contrib/eval-task.md) | half a day | Node 20 | no |
+| Fix a doc, a typo or a broken link | `docs` | [docs.md](harness/contrib/docs.md) | minutes | Node 20 | no |
+| Fix a bug, a test or add a small feature | `bugfix` | [bugfix.md](harness/contrib/bugfix.md) | about five minutes plus CI | Node 20 | for a new profile, driver or framework adapter, or anything in a judge path |
+| Add a comparator or change how the judge decides | `comparator` | [comparator.md](harness/contrib/comparator.md) | days | Node 20 | **yes** |
 <!-- rwa:contrib:types:end -->
 
 Small changes: [Your first pull request](#your-first-pull-request). A pack: [If you add a pack](#if-you-add-a-pack).
@@ -65,7 +65,7 @@ What it runs, per type:
 | `eval-task` | `rwa docs check`<br>`npm test` |
 | `docs` | `rwa docs check`<br>`rwa agents sync --check` |
 | `bugfix` | `npm run lint`<br>`npm run typecheck`<br>`npm test` |
-| `comparator` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`rwa conformance`<br>`rwa selftest --compare docs/trust/selftest.json` |
+| `comparator` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`rwa conformance <id> --out docs/trust`<br>`rwa selftest --compare docs/trust/selftest.json` |
 <!-- rwa:contrib:checks:end -->
 
 Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
@@ -183,21 +183,16 @@ listed in [PACKS.md](PACKS.md).
 | `examples/streakly-swiftui/` | Sample port with its parity results. |
 | `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |
 
-## Add a native-module mapping
+## Rules per contribution type
 
-1. Open `src/modes/app/profiles/rn-expo/inventory/modules.ts`.
-2. Add an entry to `MODULE_TABLE` with the package name (a trailing `*` matches a prefix), an effort (`drop`, `easy`, `medium`, `hard`), the SwiftUI or iOS counterpart, and a short note on what to watch for.
-3. Add or extend a test in `test/` and run `npm test`.
+Each type has a short card with the rules its pull request is reviewed against (the same cards your agent reads):
+`harness/contrib/<type>.md`, listed in the table above, plus [`harness/contrib/pull-request.md`](harness/contrib/pull-request.md)
+for every type. Two that come up often:
 
-## Add an RN to SwiftUI layout rule
-
-Rules live in `packs/expo-to-swiftui/mappings/`, with code in `packs/expo-to-swiftui/snippets/`.
-
-Every rule needs evidence: a parity run before the rule (the mismatch) and after it (the match), with the numbers in the pull request. A rule without numbers will not be merged. Use the "New RN to SwiftUI rule" issue form to discuss it first.
-
-## Parity thresholds
-
-Do not change parity thresholds without evidence. Show runs that justify the new value and say which screens move.
+- A new native-module mapping is an entry in `MODULE_TABLE` in `src/modes/app/profiles/rn-expo/inventory/modules.ts`
+  (package name, effort, the SwiftUI or iOS counterpart, a note) with a test: a `bugfix` change.
+- A layout rule or default threshold changes only with a proof run before and after, numbers in the pull request.
+  Thresholds are a judge change: [docs/policies/judge-changes.md](docs/policies/judge-changes.md).
 
 ## Screenshots
 
