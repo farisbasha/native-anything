@@ -1,7 +1,14 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/lockup-dark.svg">
-    <img src=".github/assets/lockup-light.svg" alt="rewrite-anything" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mark-animated-dark.svg">
+    <img src=".github/assets/mark-animated.svg" alt="" width="120">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.svg">
+    <img src=".github/assets/wordmark-light.svg" alt="rewrite-anything" width="420">
   </picture>
 </p>
 

@@ -5,7 +5,7 @@
 ## Our marks
 
 The MIT licence covers the code and the documentation. It does not grant rights to the name
-"rewrite-anything", the project logo (the mark in `brand/logo/mark.svg` and the logotype), or the "verified" and "stable"
+"rewrite-anything", the project logo (the "onion skin" mark in `brand/logo/mark.svg`: four frames of one app tile stepping up and to the right, from a dotted outline to a solid tile, with its small and tile cuts, and the logotype), or the "verified" and "stable"
 badges. You may use the name to refer to the project. Forks and other tools must use different artwork and
 wording for their own proofs.
 

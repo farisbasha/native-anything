@@ -41,7 +41,7 @@ const readSrc = (k) => {
   const f = out(T.mark[k] ?? T.mark.file);
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : null;
 };
-const SRC = MARK_MODE === 'file' ? { full: readSrc('file'), small: readSrc('small') ?? readSrc('file') } : null;
+const SRC = MARK_MODE === 'file' ? { full: readSrc('file'), small: readSrc('small') ?? readSrc('file'), tile: T.mark.tile ? readSrc('tile') : null, diff: T.mark.difference ? readSrc('difference') : null } : null;
 if (SRC && !SRC.full) throw new Error(`mark source ${T.mark.file} is missing`);
 if (SRC && !/viewBox="0 0 64 64"/.test(SRC.full)) throw new Error(`${T.mark.file} must have viewBox="0 0 64 64"`);
 /** Inner content of a 64-box SVG, ink recoloured, ids made unique with a prefix. */
@@ -58,12 +58,17 @@ export const markFile = (fill = INK) => (MARK_MODE === 'file' ? recolour(SRC.ful
 /** The 16-32 px cut (mark-small*). */
 export const markSmallFile = (fill = INK) => (MARK_MODE === 'file' ? recolour(SRC.small, fill === INK ? '#000000' : fill) : `${svgOpen('0 0 64 64')}<path fill="${fill}" d="${TILE_PATH}"/></svg>`);
 /** A difference was found: the stop is red. Only the equals-stop mark has this state. */
-export const markDifferenceFile = (dark = false) => (MARK_MODE === 'equals-stop' ? `${svgOpen('0 0 64 64')}<path fill="${dark ? PAPER : INK}" d="${MARK_BARS_PATH}"/><path fill="${dark ? RED_DARK : RED}" d="${MARK_STOP_PATH}"/></svg>` : null);
+export const markDifferenceFile = (dark = false) => (MARK_MODE === 'file' ? (SRC.diff ? recolour(SRC.diff, dark ? '#FFFFFF' : '#000000').replace(/#EE3524/gi, dark ? RED_DARK : RED) : null) : MARK_MODE === 'equals-stop' ? `${svgOpen('0 0 64 64')}<path fill="${dark ? PAPER : INK}" d="${MARK_BARS_PATH}"/><path fill="${dark ? RED_DARK : RED}" d="${MARK_STOP_PATH}"/></svg>` : null);
 /** The tile (favicons, app icon, avatar): the mark in paper on an ink square, square corners. */
 export const tileFile = ({ bg = INK, fg = PAPER, safe = 1 } = {}) => {
   if (MARK_MODE === 'equals-stop') {
     const shapes = safe === 1 ? `<path fill="${fg}" d="${TILE_PATH}"/>` : `<g transform="translate(${32 - 32 * safe} ${32 - 32 * safe}) scale(${safe})"><path fill="${fg}" d="${TILE_PATH}"/></g>`;
     return `${svgOpen('0 0 64 64')}<rect width="64" height="64" fill="${bg}"/>${shapes}</svg>`;
+  }
+  if (SRC.tile) {
+    const t = safe;
+    const body = inner(SRC.tile, fg === PAPER ? '#FFFFFF' : fg, 't');
+    return `${svgOpen('0 0 64 64')}<rect width="64" height="64" fill="${bg}"/>${t === 1 ? body : `<g transform="translate(${r2(32 - 32 * t)} ${r2(32 - 32 * t)}) scale(${r4(t)})">${body}</g>`}</svg>`;
   }
   const s = 0.78 * safe;
   return `${svgOpen('0 0 64 64')}<rect width="64" height="64" fill="${bg}"/><g transform="translate(${r2(32 - 32 * s)} ${r2(32 - 32 * s)}) scale(${r4(s)})">${inner(SRC.small, fg === PAPER ? '#FFFFFF' : fg, 't')}</g></svg>`;
@@ -110,10 +115,15 @@ export function logotypeHyphen({ x = 0, y = 0, size = 100, ink = INK, equalsStop
     const x2 = x + 56 * s + 0.35 * size + t.width;
     return { svg: `${markAt(x - 4 * s, y - MARK.baseline * s, 64 * s, { ink, equalsStop: true })}<path fill="${ink}" d="${t.d}"/>`, width: x2 - x, ink: { x1: x, x2, y1: Math.min(y - 0.686 * size, t.ink.y1), y2: t.ink.y2 } };
   }
-  const box = 1.1 * size;
-  const t = textPath('rewrite-anything', { fontKey: 'archivo-900', size, x: x + box + 0.3 * size, y, tracking: -0.03 });
-  const x2 = x + box + 0.3 * size + t.width;
-  return { svg: `${markAt(x, y + 0.1 * size - box, box, { ink })}<path fill="${ink}" d="${t.d}"/>`, width: x2 - x, ink: { x1: x, x2, y1: y + 0.1 * size - box, y2: Math.max(t.ink.y2, y + 0.1 * size) } };
+  // file mark: its art (x 3..61, y 9..55 of the 64 box) is centred on the middle of the capitals, 0.86 S tall
+  const box = 1.4 * size;
+  const k = box / 64;
+  const cy = y - 0.343 * size;
+  const art = { x1: x, x2: x + 58 * k, y1: cy - 23 * k, y2: cy + 23 * k };
+  const tx = art.x2 + 0.3 * size;
+  const t = textPath('rewrite-anything', { fontKey: 'archivo-900', size, x: tx, y, tracking: -0.03 });
+  const x2 = tx + t.width;
+  return { svg: `${markAt(x - 3 * k, cy - 32 * k, box, { ink })}<path fill="${ink}" d="${t.d}"/>`, width: x2 - x, ink: { x1: x, x2, y1: Math.min(art.y1, t.ink.y1), y2: Math.max(art.y2, t.ink.y2) } };
 }
 /** Two-line logotype for square spaces. */
 export function logotypeStacked({ x = 0, y = 0, size = 100, ink = INK, kind = LOGOTYPE } = {}) {
@@ -127,6 +137,15 @@ export function logotypeStacked({ x = 0, y = 0, size = 100, ink = INK, kind = LO
     const sx = x + b.width + 0.03 * size;
     const x2 = Math.max(bx + 36 * k, sx + 16 * k);
     return { svg: `<path fill="${ink}" d="${a.d}${b.d}"/>${bars}${rect(sx, y2 - 16 * k, 16 * k, 16 * k, ink)}`, width: x2 - x, ink: { x1: x, x2, y1: a.ink.y1, y2: b.ink.y2 } };
+  }
+  if (kind === 'hyphen' && MARK_MODE === 'file') {
+    // the mark (art 1.4 S wide, aligned to the left edge of the text) over the two text lines
+    const box = 1.6 * size;
+    const k = box / 64;
+    const top = y - 0.686 * size - 0.35 * size - 46 * k;
+    const a = textPath('rewrite-', { fontKey: 'archivo-900', size, x, y, tracking: -0.03 });
+    const b = textPath('anything', { fontKey: 'archivo-900', size, x, y: y2, tracking: -0.03 });
+    return { svg: `${markAt(x - 3 * k, top - 9 * k, box, { ink })}<path fill="${ink}" d="${a.d}${b.d}"/>`, width: Math.max(a.width, b.width, 58 * k), ink: { x1: x, x2: Math.max(a.ink.x2, b.ink.x2, x + 58 * k), y1: top, y2: b.ink.y2 } };
   }
   const a = textPath('rewrite-', { fontKey: 'archivo-900', size, x, y, tracking: -0.03 });
   const b = textPath('anything', { fontKey: 'archivo-900', size, x, y: y2, tracking: -0.03 });

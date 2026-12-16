@@ -19,6 +19,7 @@ npm run check            # no Chrome: SVG outputs, allow-list, and "posters matc
   the band, and what the data says: `allPass`, `difference`; see docs/BRAND.md) and any screenshot it uses to `SHOTS` in
   `build.mjs`. It is built in light and dark, and `npm run check` runs the poster rules on it. Launch sizes are laid out
   again from the same spec (base, banner, stack), not scaled down.
+- The onion mark sources in `logo/src/` are drawn by `tools/onion-mark.py` (`pip install shapely`); edit the script and rerun it, or replace the SVGs by hand.
 - Pick the logotype: `"logotype"` in `tokens.json` (`equals` or `hyphen`), then `npm run build`.
 - Add a technology: see "Adding a technology" in [../TRADEMARKS.md](../TRADEMARKS.md).
 

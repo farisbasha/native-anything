@@ -13,7 +13,7 @@ export default defineConfig({
       title: 'rewrite-anything',
       description:
         'Rewrite any app. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a deterministic judge. Open source, runs in CI.',
-      logo: { light: './src/assets/mark.svg', dark: './src/assets/mark-dark.svg', alt: 'rewrite-anything mark', replacesTitle: false },
+      logo: { light: './src/assets/mark-animated-small.svg', dark: './src/assets/mark-animated-small-dark.svg', alt: 'rewrite-anything mark', replacesTitle: false },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/farisbasha/rewrite-anything' }],
       editLink: { baseUrl: 'https://github.com/farisbasha/rewrite-anything/edit/main/site/' },
