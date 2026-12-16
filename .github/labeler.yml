@@ -79,6 +79,7 @@
 "contrib:eval-task":
   - evals/**
   - bench/tasks/**
+  - docs/trust/contributor-eval.*
 "contrib:docs":
   - docs/**
   - README.md
