@@ -1,7 +1,7 @@
 # Mapping: Django Ninja to Express
 
 Where each part of [c4ffein/realworld-django-ninja](https://github.com/c4ffein/realworld-django-ninja) (commit
-`33b88f1`, plus `django-patches/0001-side-effects.patch`) went in `express/`, and every decision. OLD is the
+`33b88f1`, plus `django-patches/0001-side-effects.patch`) went in `port/`, and every decision. OLD is the
 reference: where it does something odd, the port does the same, and the decision says so.
 
 ## Files

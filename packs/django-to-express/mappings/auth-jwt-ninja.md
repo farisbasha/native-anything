@@ -20,7 +20,7 @@ by either side must verify on the other. Both are checked by unit tests with val
 ## Calibrated
 
 Django 5.2.1 (PBKDF2, 1,000,000 iterations), jwtninja 1.1.0, PyJWT 2.15. Evidence:
-[jwt.ts](../../../examples/api-django-express/express/src/jwt.ts),
-[password.ts](../../../examples/api-django-express/express/src/password.ts) and
-[the tests](../../../examples/api-django-express/express/test/jwt.test.ts) that use a token and a hash made by
+[jwt.ts](../../../examples/api-django-express/port/src/jwt.ts),
+[password.ts](../../../examples/api-django-express/port/src/password.ts) and
+[the tests](../../../examples/api-django-express/port/test/jwt.test.ts) that use a token and a hash made by
 Django. Not ported: refresh tokens, session listing and the `/auth/*` router of jwt-ninja.

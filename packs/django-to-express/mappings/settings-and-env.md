@@ -17,5 +17,5 @@
 
 ## Calibrated
 
-Evidence: [config.ts](../../../examples/api-django-express/express/src/config.ts) and
+Evidence: [config.ts](../../../examples/api-django-express/port/src/config.ts) and
 [docker-compose.yml](../../../examples/api-django-express/rig/docker-compose.yml).

@@ -22,6 +22,6 @@ Ninja validates path, query and body with pydantic v2, then a custom handler rew
 ## Calibrated
 
 pydantic 2.14, django-ninja 1.4.1, email-validator 2.1.1. Messages were read from OLD responses, see
-[validation.ts](../../../examples/api-django-express/express/src/validation.ts) and
-[its tests](../../../examples/api-django-express/express/test/validation.test.ts). Not ported: IDNA domains,
+[validation.ts](../../../examples/api-django-express/port/src/validation.ts) and
+[its tests](../../../examples/api-django-express/port/test/validation.test.ts). Not ported: IDNA domains,
 quoted local parts, every other pydantic type. Add a rule when a corpus request needs it.

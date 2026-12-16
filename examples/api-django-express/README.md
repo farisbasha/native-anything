@@ -65,22 +65,20 @@ applied; the numbers and which comparator caught what are in the table below.
 
 ## Reproduce
 
+From the repository root, with Docker (the Django app and the spec collection are cloned at their pinned commits):
+
 ```bash
-cd examples/api-django-express
-export RIG_DIR=$PWD SPEC_DIR=$PWD/spec
-git clone --depth 1 https://github.com/realworld-apps/realworld $SPEC_DIR   # read at run time, not vendored
-rig/rig.sh up
-npx rewrite-anything parity api --config django-vs-express.api.json
-rig/rig.sh down && rig/rig.sh clean-images
+npm ci && npm run build
+scripts/api-proof/run.sh examples/api-django-express out
 ```
 
-`rig/rig.sh up` clones the Django source at the pinned commit and applies [the fixture patch](django-patches/README.md).
-Port ports: Django 18103, Express 18104, PostgreSQL 15433, project name `rwa3`, containers `rwa3-*`.
+`rig/rig.sh fetch` clones the Django source and applies [the fixture patch](django-patches/README.md). The contract is in
+[docs/api-proofs.md](../../docs/api-proofs.md). Ports: Django 18103, Express 18104, PostgreSQL 15433, containers `rwa3-*`.
 
-Planted defects: `PLANT=mail-to-wrong-person,comment-hard-delete rig/rig.sh build-express`, then
-`rwa parity api --config planted-bugs.api.json`.
+Planted defects: `PLANT=mail-to-wrong-person,comment-hard-delete rig/rig.sh build-new`, then
+`rwa parity api --config planted-bugs.api.json` (with `PAIR_DIR` and `RIG_DIR` set as `scripts/api-proof/run.sh` does).
 
-Unit tests of the port (no database, no Docker): `cd express && npm ci && npm test`.
+Unit tests of the port (no database, no Docker): `cd port && npm ci && npm test`.
 
 ## Planted defects: result
 

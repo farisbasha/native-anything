@@ -25,5 +25,5 @@ diff compares the same tables on both sides.
 ## Calibrated
 
 Postgres 17, Django 5.2.1, Knex 3.1. The schema was dumped from the migrated OLD database with `pg_dump -s` and
-compared to [the Knex migration](../../../examples/api-django-express/express/migrations/20260101000000_create_tables.ts).
+compared to [the Knex migration](../../../examples/api-django-express/port/migrations/20260101000000_create_tables.ts).
 Differences kept on purpose: `bigserial` ids instead of identity columns, FK constraints not deferrable.
