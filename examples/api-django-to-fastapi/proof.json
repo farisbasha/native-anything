@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "django-to-fastapi",
+  "title": "RealWorld (Conduit): Django Ninja to FastAPI",
+  "pack": "django-to-fastapi",
+  "config": "django-vs-fastapi.api.json",
+  "newImage": "rwa-df-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "fastapi",
+      "version": "0.168",
+      "probe": "python -c \"import fastapi;print(fastapi.__version__)\""
+    },
+    {
+      "id": "python",
+      "version": "3.12",
+      "probe": "python -c \"import platform;print(platform.python_version())\""
+    }
+  ]
+}

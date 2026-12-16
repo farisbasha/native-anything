@@ -1,0 +1,304 @@
+{
+  "title": "Django Ninja to FastAPI with four planted defects",
+  "outDir": "results/planted-bugs",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "django",
+    "baseUrl": "http://127.0.0.1:18221",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "fastapi",
+    "baseUrl": "http://127.0.0.1:18222",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
+    },
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "fx-register-carol",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "carol{{uid}}",
+              "email": "carol{{uid}}@fixture.dev",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "fx_carol",
+              "from": "body.user.token"
+            }
+          ]
+        },
+        {
+          "id": "fx-register-dave",
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "dave{{uid}}",
+              "email": "dave{{uid}}@fixture.dev",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "fx_dave",
+              "from": "body.user.token"
+            }
+          ]
+        },
+        {
+          "id": "fx-dave-follows-carol",
+          "method": "POST",
+          "path": "/api/profiles/carol{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-dave-follows-carol-again",
+          "method": "POST",
+          "path": "/api/profiles/carol{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-carol-publishes",
+          "method": "POST",
+          "path": "/api/articles",
+          "json": {
+            "article": {
+              "title": "Fixture article {{uid}}",
+              "description": "side effects",
+              "body": "Mail and webhook fixture.",
+              "tagList": [
+                "fixture",
+                "effects"
+              ]
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{fx_carol}}"
+          }
+        },
+        {
+          "id": "fx-dave-comments",
+          "method": "POST",
+          "path": "/api/articles/fixture-article-{{uid}}/comments",
+          "json": {
+            "comment": {
+              "body": "Nice one."
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          },
+          "captures": [
+            {
+              "var": "fx_comment",
+              "from": "body.comment.id"
+            }
+          ]
+        },
+        {
+          "id": "fx-carol-comments-own",
+          "method": "POST",
+          "path": "/api/articles/fixture-article-{{uid}}/comments",
+          "json": {
+            "comment": {
+              "body": "Thanks."
+            }
+          },
+          "headers": {
+            "Authorization": "Token {{fx_carol}}"
+          }
+        },
+        {
+          "id": "fx-dave-deletes-comment",
+          "method": "DELETE",
+          "path": "/api/articles/fixture-article-{{uid}}/comments/{{fx_comment}}",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        },
+        {
+          "id": "fx-dave-unfollows-carol",
+          "method": "DELETE",
+          "path": "/api/profiles/carol{{uid}}/follow",
+          "headers": {
+            "Authorization": "Token {{fx_dave}}"
+          }
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 0,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "sinks": {
+    "smtp": {},
+    "http": {},
+    "settleMs": 150
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "notEmpty": true
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh django"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,split_part(password,'$',1)||'$'||split_part(password,'$',2) as password from accounts_user",
+        "articles": "select a.title,a.summary as description,a.content as body,u.username as author,(select string_agg(t.name,',' order by t.name) from articles_article_tags at join articles_tag t on t.id=at.tag_id where at.article_id=a.id) as tags, false as deleted from articles_article a join accounts_user u on u.id=a.author_id",
+        "comments": "select a.title as article,u.username as author,c.content as body,(c.deleted_at is not null) as deleted from comments_comment c join articles_article a on a.id=c.article_id join accounts_user u on u.id=c.author_id",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from accounts_user_followers f join accounts_user u1 on u1.id=f.to_user_id join accounts_user u2 on u2.id=f.from_user_id",
+        "favorites": "select u.username,a.title as article,false as deleted from articles_article_favorites f join accounts_user u on u.id=f.user_id join articles_article a on a.id=f.article_id",
+        "tags": "select name as tag from articles_tag"
+      },
+      "checks": {
+        "sessions": "select count(*) from jwt_ninja_session",
+        "users_without_session": "select count(*) from accounts_user u where not exists (select 1 from jwt_ninja_session s where s.user_id=u.id)"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh fastapi"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,split_part(password,'$',1)||'$'||split_part(password,'$',2) as password from accounts_user",
+        "articles": "select a.title,a.summary as description,a.content as body,u.username as author,(select string_agg(t.name,',' order by t.name) from articles_article_tags at join articles_tag t on t.id=at.tag_id where at.article_id=a.id) as tags, false as deleted from articles_article a join accounts_user u on u.id=a.author_id",
+        "comments": "select a.title as article,u.username as author,c.content as body,(c.deleted_at is not null) as deleted from comments_comment c join articles_article a on a.id=c.article_id join accounts_user u on u.id=c.author_id",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from accounts_user_followers f join accounts_user u1 on u1.id=f.to_user_id join accounts_user u2 on u2.id=f.from_user_id",
+        "favorites": "select u.username,a.title as article,false as deleted from articles_article_favorites f join accounts_user u on u.id=f.user_id join articles_article a on a.id=f.article_id",
+        "tags": "select name as tag from articles_tag"
+      },
+      "checks": {
+        "sessions": "select count(*) from jwt_ninja_session",
+        "users_without_session": "select count(*) from accounts_user u where not exists (select 1 from jwt_ninja_session s where s.user_id=u.id)"
+      }
+    },
+    "checks": {
+      "sessions": {
+        "description": "jwt-ninja session rows (one per issued token)"
+      },
+      "users_without_session": {
+        "description": "registered users that never got a token"
+      }
+    }
+  },
+  "matrix": {
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@fixture.dev",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ],
+  "waivers": [],
+  "normalise": {
+    "headers": [
+      "content-type",
+      "www-authenticate",
+      "location"
+    ]
+  }
+}

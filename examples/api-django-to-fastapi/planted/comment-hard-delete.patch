@@ -1,0 +1,9 @@
+--- a/app/routes/comments.py
++++ b/app/routes/comments.py
+@@ -88,5 +88,5 @@
+         if comment["author_id"] != me["id"] and owner["author_id"] != me["id"]:
+             raise forbidden()
+         # retention fixture: the row stays, `deleted_at` is stamped
+-        conn.execute("update comments_comment set deleted_at = %s where id = %s", (datetime.now(timezone.utc), comment["id"]))
++        conn.execute("delete from comments_comment where id = %s", (comment["id"],))
+         return no_content()
