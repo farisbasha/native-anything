@@ -17,6 +17,8 @@ export type CorpusSourceKind = 'bruno' | 'postman' | 'openapi' | 'probe' | 'conf
 export interface FormSpec {
   fields?: Record<string, string>;
   files?: FormFile[];
+  /** Fields sent after the files, in the order written (a Next.js server action needs its root part `0` last). */
+  trailingFields?: Record<string, string>;
 }
 
 export interface FormFile {

@@ -22,7 +22,7 @@ export const isBase64 = (s: string) => /^[A-Za-z0-9+/]*={0,2}$/.test(s) && s.len
 
 /**
  * Builds a multipart/form-data body. `form` has its variables already substituted. Fields come first in the order
- * written, then files in the order written; lines end in CRLF exactly; the body ends with `--boundary--\r\n`.
+ * written, then files in the order written, then `trailingFields`; lines end in CRLF exactly; the body ends with `--boundary--\r\n`.
  */
 export function buildMultipart(form: FormSpec, requestId: string): MultipartBody {
   const boundary = boundaryFor(requestId);
@@ -43,6 +43,8 @@ export function buildMultipart(form: FormSpec, requestId: string): MultipartBody
       add(head, bin, `<${bin.length} bytes binary>`);
     } else add(head, Buffer.from(f.text ?? '', 'utf8'), f.text ?? '');
   }
+  for (const [name, value] of Object.entries(form.trailingFields ?? {}))
+    add(`Content-Disposition: form-data; name="${q(name)}"`, Buffer.from(value, 'utf8'), value);
   parts.push(Buffer.from(`--${boundary}--\r\n`, 'utf8'));
   shown.push(`--${boundary}--\r\n`);
   return {

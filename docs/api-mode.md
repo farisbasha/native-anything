@@ -220,7 +220,8 @@ the shared headers as a whole (the config-level `headers` still apply), `json`/`
 **Multipart** (`form`, on a request or on a side): `{ fields: {name: value}, files: [{field, filename, contentType?, text | base64}] }`.
 The body is built as raw bytes: boundary derived from the request id (so every run sends identical bytes), CRLF exact, fields
 first and files after, in the order written; `base64` carries binary content. `{{variables}}` work in field values and text
-files (not in names or base64). A form sets its own `Content-Type`; giving one yourself, or `form` together with `json`/`body`,
+files (not in names or base64). `trailingFields` (same shape as `fields`) are sent after the files: a Next.js server action reads its
+FormData arguments when its root part `0` arrives, so `0` must come after the parts it points at. A form sets its own `Content-Type`; giving one yourself, or `form` together with `json`/`body`,
 is a config error. Reports show binary parts as `<N bytes binary>`.
 
 **Probes:** requests with `sides` or `form` are excluded from probe generation (a field-by-field mutation of two different

@@ -164,4 +164,21 @@ describe('form and sides config validation', () => {
     p.err('b', 'y');
     assert.equal(p.problems.length, 2);
   });
+
+  it('sends trailingFields after the files, in the order written', () => {
+    const m = buildMultipart(
+      {
+        fields: { _1_a: 'x' },
+        files: [{ field: '_1_f', filename: 'a.txt', text: 'hi' }],
+        trailingFields: { '0': '[null,"$K1"]', z: '2' },
+      },
+      'trail',
+    );
+    const t = Buffer.from(m.bytes).toString('utf8');
+    const at = (s: string) => t.indexOf(s);
+    assert.ok(at('name="_1_a"') < at('name="_1_f"'));
+    assert.ok(at('name="_1_f"') < at('name="0"'));
+    assert.ok(at('name="0"') < at('name="z"'));
+    assert.ok(at('name="z"') < at(`--${boundaryFor('trail')}--`));
+  });
 });

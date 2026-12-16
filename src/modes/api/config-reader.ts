@@ -81,14 +81,15 @@ function unknownKeys(p: P, o: Obj, allowed: string[], at: string) {
 const hasContentType = (h: Record<string, string> | undefined) =>
   !!h && Object.keys(h).some((k) => k.toLowerCase() === 'content-type');
 
-/** `{ fields: {name: value}, files: [{field, filename, contentType?, text | base64}] }`: a multipart body (replay/multipart.ts). */
+/** `{ fields: {name: value}, files: [{field, filename, contentType?, text | base64}], trailingFields? }`: a multipart body (replay/multipart.ts). */
 export function formSpec(p: P, v: unknown, at: string): FormSpec | undefined {
   if (!isObj(v)) {
     p.err(at, 'must be an object {fields, files}');
     return undefined;
   }
-  unknownKeys(p, v, ['fields', 'files'], at);
+  unknownKeys(p, v, ['fields', 'files', 'trailingFields'], at);
   const fields = p.rec(v, 'fields', at);
+  const trailingFields = p.rec(v, 'trailingFields', at);
   const files: NonNullable<FormSpec['files']> = [];
   if (v.files !== undefined && !Array.isArray(v.files)) p.err(`${at}.files`, 'must be a list');
   else
@@ -109,8 +110,9 @@ export function formSpec(p: P, v: unknown, at: string): FormSpec | undefined {
       if (field && filename)
         files.push({ field, filename, contentType: p.str(f, 'contentType', fa), text, base64 });
     }
-  if (!fields && files.length === 0) p.err(at, 'needs at least one entry in "fields" or "files"');
-  return { fields, files: files.length ? files : undefined };
+  if (!fields && files.length === 0 && !trailingFields)
+    p.err(at, 'needs at least one entry in "fields", "files" or "trailingFields"');
+  return { fields, files: files.length ? files : undefined, trailingFields };
 }
 
 function contentTypeOf(p: P, o: Obj, at: string): string | null | undefined {
