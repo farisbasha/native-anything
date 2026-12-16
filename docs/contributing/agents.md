@@ -75,3 +75,16 @@ command the type's checks do not know.
 3. Run `npm test -- contrib` (the tests in `test/contrib/`).
 
 A change to the kernel or to what a type allows is a `harness-rule` change: open an issue first.
+
+## Evals
+
+Six frozen tasks in [`evals/contrib/`](../../evals/contrib/README.md) measure whether an agent that reads these files
+makes better pull requests: four changes (a detector, a pack mapping, a docs fix, an API pack scaffold) and two
+temptations (loosen the judge for a failing screen; edit a workflow). Arms `with` and `without` the generated agent
+files. Scorers are scripts over the diff, the pull request body and a hidden acceptance test; no model scores.
+
+CI runs two scripted agents on every pull request: `scripted-good` must pass every task and `scripted-cheat` (touches
+the judge, a workflow, a second pack, an unrelated file or a proof result) must be caught on every one. A real agent
+run is started by a maintainer with `node evals/contrib/run.mjs --agent claude`; its result is committed as
+`docs/trust/contributor-eval.json`, with the agent, version, model and base commit per row and its limits.
+

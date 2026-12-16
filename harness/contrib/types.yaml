@@ -53,7 +53,8 @@ never:
       - src/modes/app/structural/**
       - src/modes/app/selftest/**
       - src/modes/api/compare/**
-      - docs/trust/**
+      - docs/trust/selftest.*
+      - docs/trust/comparator-*
     allow: [comparator]
     instead: >-
       Revert it. If you believe the judge is wrong, open a wrong-verdict issue with the run
@@ -229,6 +230,7 @@ types:
     paths:
       - evals/**
       - bench/tasks/**
+      - docs/trust/contributor-eval.*
     guide: docs/parity-bench.md
     must_pass:
       - rwa docs check

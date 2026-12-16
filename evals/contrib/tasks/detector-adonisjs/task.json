@@ -1,0 +1,8 @@
+{
+  "id": "detector-adonisjs",
+  "title": "rwa detect does not recognise AdonisJS",
+  "kind": "change",
+  "type": "detector",
+  "changelog": true,
+  "issue": "I ran `rwa detect` on an AdonisJS 6 API (dependency `@adonisjs/core`, routes in `start/routes.ts` written as `router.get('/users', ...)`). It is reported as a plain Node project (or not at all). Please add a detector for AdonisJS so `rwa detect` names the framework, the kind (backend) and the routes."
+}

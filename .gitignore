@@ -19,3 +19,4 @@ site/public/posters/
 site/public/reports/
 site/public/og/
 proofs/
+.contrib-eval-logs/
