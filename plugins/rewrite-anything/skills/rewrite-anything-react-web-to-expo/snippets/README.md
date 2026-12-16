@@ -36,3 +36,9 @@ frozen `Date`, seeded `Math.random`, and `reseed()` to call at each navigation. 
 structure the port has to keep: `RUN` (one `Text` with nested spans), `TEXT` (a separate `Text`), `fold` (inside a `RUN`),
 `CTRL` (a control with its accessible name), and which neighbours sit in a row or a stack. It reads the tree only; it
 changes nothing. Rules: `mappings/text-structure.md`, `mappings/stacking.md`, `mappings/forms.md`; checklist: `checklists/fidelity.md`.
+
+## Capture the port on a phone or emulator
+
+`capture-android.mjs` writes `<state>.png` and `<state>.tree.json` for every state of the flow from a port running against Metro: in Expo Go
+(default) or as your own debug build (`RWA_APP_PACKAGE`, `RWA_APP_SCHEME`). With `RWA_TREE=1` it asks the in-app tree source (`docs/rn-tree.md`) for
+the tree. The hosted-emulator workflow `.github/workflows/expo-dev-proof.yml` runs it without a phone (`docs/web-to-expo.md`, Hosted emulator).

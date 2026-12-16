@@ -13,13 +13,23 @@ const CAPTURE = 'packs/react-web-to-expo/snippets/capture-android.mjs';
 /** Every sample file under packs/react-web-to-expo/proof/<sample>/ci.json is what the hosted-emulator workflow reads. */
 const samples = fs
   .readdirSync(path.join(repo, 'packs/react-web-to-expo/proof'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && fs.existsSync(path.join(repo, 'packs/react-web-to-expo/proof', d.name, 'ci.json')))
+  .filter(
+    (d) =>
+      d.isDirectory() && fs.existsSync(path.join(repo, 'packs/react-web-to-expo/proof', d.name, 'ci.json')),
+  )
   .map((d) => `packs/react-web-to-expo/proof/${d.name}/ci.json`);
 
 describe('hosted emulator workflow for Expo dev-bundle ports', () => {
   it('has the steps in order: web capture, port build, emulator, run, compare, artifacts', () => {
     const w = read(WORKFLOW);
-    const order = ['expo-dev-proof.sh web', 'expo-dev-proof.sh build', 'android-emulator.sh', 'expo-dev-proof.sh run', 'expo-dev-proof.sh compare', 'upload-artifact'];
+    const order = [
+      'expo-dev-proof.sh web',
+      'expo-dev-proof.sh build',
+      'android-emulator.sh',
+      'expo-dev-proof.sh run',
+      'expo-dev-proof.sh compare',
+      'upload-artifact',
+    ];
     let at = -1;
     for (const key of order) {
       const i = w.indexOf(key, at + 1);
@@ -32,7 +42,9 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
   });
 
   it('pins every action by commit hash and names no third-party emulator action', () => {
-    for (const line of read(WORKFLOW).split('\n').filter((l) => /^\s*- uses:/.test(l))) {
+    for (const line of read(WORKFLOW)
+      .split('\n')
+      .filter((l) => /^\s*- uses:/.test(l))) {
       assert.match(line, /@[0-9a-f]{40}\s+#\s*v/, line);
     }
   });
@@ -61,7 +73,11 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
       assert.ok(fs.existsSync(path.join(repo, c.port, 'package.json')), 'port exists');
       assert.match(c.androidPackage, /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/);
       assert.ok(c.scheme, 'scheme');
-      assert.equal(JSON.parse(read(`${c.port}/app.json`)).expo.scheme, c.scheme, 'scheme matches the port app.json');
+      assert.equal(
+        JSON.parse(read(`${c.port}/app.json`)).expo.scheme,
+        c.scheme,
+        'scheme matches the port app.json',
+      );
       // the emulator is sized to the web test phone: 384 dp wide
       assert.equal(Math.round(c.device.width / (c.device.density / 160)), 384);
     });
