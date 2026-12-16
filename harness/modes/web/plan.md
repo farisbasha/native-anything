@@ -12,13 +12,13 @@ Do: `{ "name": "login", "start": "/#/login" }` for a hash route.
 Don't: one state that clicks through five pages.
 Why: every state starts from a fresh page load, so states do not depend on each other.
 
-## web.plan.02 Promise a check per state
-- level: must
-- check: `rwa validate .rewrite-anything/plan.json` exits 0
+## web.plan.02 Plan the replica check for every state
+- level: should
+- check: review
 
-Set each unit's `"proof": {"states": ["<state>"]}`. The default check is replica (`rwa web compare --pixel`). Use structure (`rwa web compare`) only for a state where pixels cannot match for a reason you can name, and list that state under `intended_differences` with the reason.
-Do: replica for every state, structure for one with a third-party widget.
-Don't: pick structure because replica failed once.
+Set each unit's `"proof": {"states": ["<state>"]}`. `rwa prove` judges a web state with replica (`rwa web compare --pixel`) by default. When a state cannot match pixel for pixel for a reason you can name, write the reason in the unit's `title` now and propose a waiver for it in phase 6 (`rwa waiver propose`). A person decides.
+Do: replica for every state; a named reason for the one with a third-party widget.
+Don't: plan structure (`rwa web compare`) for a state because replica failed once.
 Why: structure tolerates a missing space and a slightly different colour.
 
 ## web.plan.03 Plan two viewports
