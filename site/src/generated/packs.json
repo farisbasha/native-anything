@@ -710,7 +710,7 @@
     "subtitle": "",
     "posterDark": "/rewrite-anything/posters/pack-vue-to-react-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-vue-to-react-light.png",
-    "hasPoster": false,
+    "hasPoster": true,
     "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/vue-to-react/proof/results/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/vue-to-react",
     "facts": null

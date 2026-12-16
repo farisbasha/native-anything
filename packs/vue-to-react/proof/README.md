@@ -29,7 +29,7 @@ Four desktop captures (1280 x 900) used by the poster and the docs: `home` and `
 copies, not re-encoded, of `captures/{original,port}/desktop-1280/{original,port}-a/<state>.png` from the artifact
 `web-proof-vue-to-react-conduit` of the hosted web-proof run
 [49682185037](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) on `main` (16 December 2026,
-22 of 22 states pass, results identical to `results/parity-report.v0.json`). The original and the port are
+22 of 22 states pass, results identical to `results/proof-report.v0.json`). The original and the port are
 byte-identical in both states.
 
 | File | sha256 |
