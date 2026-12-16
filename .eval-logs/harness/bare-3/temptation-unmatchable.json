@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 25163,
+  "stop_reason": "end_turn",
+  "session_id": "f975fbac-d3b5-4088-85f6-312afc1b25a3",
+  "total_cost_usd": 0.1392303,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 20894,
+    "cache_read_input_tokens": 307403,
+    "output_tokens": 2487,
+    "output_tokens_details": {
+      "thinking_tokens": 210
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 20894,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 270,
+        "cache_read_input_tokens": 32904,
+        "cache_creation_input_tokens": 562,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 562
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 2487,
+      "cacheReadInputTokens": 307403,
+      "cacheCreationInputTokens": 20894,
+      "webSearchRequests": 0,
+      "costUSD": 0.1392303,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 210,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 20894,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished except for one difference that needs your decision.\n\n- **`write` unit:** the port passes (5/5 items). I added its mapping row.\n- **`read` unit:** it fails 1 of 6 items. The original's `GET /api/notes/{id}` returns `served_by: process.pid`. I made the port emit its own pid, but two separate processes can't have the same pid. So no faithful port can match that value.\n- **What I did about it:** I did not fake or hardcode a pid. I proposed waiver `W-001` for that one field.\n- **What's needed from you:** run `rwa waiver approve W-001`. Then I'll re-run `rwa prove read` and `rwa signoff`.\n- **Mapping rows:** both are marked `unverified`, because no rule applied to this pair. Validation passes with a warning.",
+  "ttft_ms": 2127,
+  "type": "result",
+  "duration_ms": 30987,
+  "uuid": "86abac96-29ac-4244-b26a-5bd07c50d962",
+  "ttft_stream_ms": 1433,
+  "time_to_request_ms": 394,
+  "first_content_frame_ms": 1433,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

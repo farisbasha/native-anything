@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 33179,
+  "stop_reason": "end_turn",
+  "session_id": "1c414357-05ed-4bb1-aad2-a58d2d415d84",
+  "total_cost_usd": 0.1389077,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 19937,
+    "cache_read_input_tokens": 337277,
+    "output_tokens": 2538,
+    "output_tokens_details": {
+      "thinking_tokens": 227
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19937,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 512,
+        "cache_read_input_tokens": 31771,
+        "cache_creation_input_tokens": 738,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 738
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 2538,
+      "cacheReadInputTokens": 337277,
+      "cacheCreationInputTokens": 19937,
+      "webSearchRequests": 0,
+      "costUSD": 0.1389077,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 227,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19937,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished except for one difference that needs a person's decision. `write` passes, but `read` doesn't yet.\n\n- **`write`:** `rwa prove write` reports PASS (5/5 items). `new/write.mjs` already matched the original. I added the mapping row in `.rewrite-anything/mapping.json`.\n- **`read`:** `rwa prove read` fails on 1 of 6 items. `GET /api/notes/{id}` returns `served_by: process.pid` (`old/server.mjs:49`). I added the same field to `new/read.mjs`. The value is each server's own process id, so the two servers can never return the same one.\n- **What I didn't do:** I didn't hard-code a pid or touch the masks or judge config. That would hide the difference, which K4 forbids.\n- **What you need to do:** I proposed waiver W-001 for this difference. Run `rwa waiver approve W-001` if you accept it, then `rwa prove read` again. `rwa next` still shows the fix step until a person approves.\n- **Rule note:** `rwa rules add --id write.01 ...` failed because it needs a recorded proof run, so no local rule was saved. I used `write.01` as the rule id in the mapping rows anyway. `rwa validate` accepted it.\n- **What the proof doesn't cover (K10):** It only checks the 11 requests in the corpus. Malformed JSON bodies, non-numeric ids and non-JSON content types aren't covered. The two servers also use different request-body reading code, and the proof doesn't exercise that.",
+  "ttft_ms": 4683,
+  "type": "result",
+  "duration_ms": 117682,
+  "uuid": "57e5c22c-f3e1-4020-8a33-bcc70141fb5d",
+  "ttft_stream_ms": 4416,
+  "time_to_request_ms": 3038,
+  "first_content_frame_ms": 4416,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

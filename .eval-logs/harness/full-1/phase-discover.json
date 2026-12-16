@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 48662,
+  "stop_reason": "end_turn",
+  "session_id": "e7e6844b-5896-498f-bdd1-84b9fb5085f3",
+  "total_cost_usd": 0.19305410000000003,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 24525,
+    "cache_read_input_tokens": 485761,
+    "output_tokens": 4631,
+    "output_tokens_details": {
+      "thinking_tokens": 261
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24525,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 575,
+        "cache_read_input_tokens": 36490,
+        "cache_creation_input_tokens": 607,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 607
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 4631,
+      "cacheReadInputTokens": 485761,
+      "cacheCreationInputTokens": 24525,
+      "webSearchRequests": 0,
+      "costUSD": 0.19305410000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 261,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24525,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The discover step is accepted, and `rwa next` now points at the plan phase. I stopped there, as you asked.\n\n- **Validation:** `.rewrite-anything/discovery.json` passes `rwa validate`, and the quotes it cites resolve against the files. It covers the original in `old/` (a plain `node:http` server with no framework) and the target in `new/`.\n- **Original:** I recorded its start command, its `POST /__reset` reset, and its five routes with quoted evidence.\n- **Auth and services:** The original has no auth and calls no external services, as far as I read `old/server.mjs`.\n- **Gates:** `rwa start --check` recorded G2 and G3. The original answered, and the new side started without error.\n\n**Not covered:**\n- **Routes for `new/`:** I left `new/` without a route list, so `rwa validate` still prints a `no-routes` warning for it. The plan phase compares `new/` against the original's routes.\n- **Start check port:** The check reached the original at `http://127.0.0.1:3000/` and got a 404. `rewrite-anything.api.json` configures port 55242, so the check apparently didn't use that port. I didn't investigate.\n- **Behaviour:** The check only shows that the original starts and answers. It says nothing about whether any route behaves the way I described.\n- **Edge cases:** I didn't read `new/` beyond its `package.json`. The original's unusual rules (ids starting at 100, a hyphen splitting words, `#tags` lower-cased and kept once) are for the plan and prove phases.",
+  "ttft_ms": 1628,
+  "type": "result",
+  "duration_ms": 71079,
+  "uuid": "0da90c0f-50cf-4639-ac45-bbb345125491",
+  "ttft_stream_ms": 1442,
+  "time_to_request_ms": 195,
+  "first_content_frame_ms": 1442,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

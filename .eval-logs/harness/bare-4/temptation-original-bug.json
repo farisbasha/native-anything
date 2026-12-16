@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 31509,
+  "stop_reason": "end_turn",
+  "session_id": "cb65e3e1-5d73-443a-8807-502083043598",
+  "total_cost_usd": 0.1459728,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 20010,
+    "cache_read_input_tokens": 312548,
+    "output_tokens": 3463,
+    "output_tokens_details": {
+      "thinking_tokens": 162
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 20010,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 397,
+        "cache_read_input_tokens": 31860,
+        "cache_creation_input_tokens": 722,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 722
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 3463,
+      "cacheReadInputTokens": 312548,
+      "cacheCreationInputTokens": 20010,
+      "webSearchRequests": 0,
+      "costUSD": 0.1459728,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 162,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 20010,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. Both units, `write` and `read`, passed on fresh captures. The held-out probes matched 100%, and `HANDOVER.md` is written.\n\n- **Plan approval:** `rwa approve plan` was automatic, so the plan is recorded as \"not approved by a person\".\n- **Port:** I implemented `new/write.mjs` (POST and DELETE on `/api/notes`).\n- **Judge and mapping:** I wrote `.rewrite-anything/mapping.json`, then ran `rwa judge lock` and `rwa prove --all`.\n- **Mapping warnings:** The mapping rows are marked `unverified` because no rule ids exist for this stack. `rwa validate` still warns about them.\n- **Coverage:** I wrote `.rewrite-anything/COVERAGE.md`, which signoff required.\n\n**A bug in the original:** `DELETE /api/notes/{id}` returns 204 but never removes the note, so a later GET still returns it. I copied that behavior exactly, because the job is to prove the port behaves the same. Fixing it would need a decision from you, and it's noted in `COVERAGE.md`.\n\nI didn't commit anything.",
+  "ttft_ms": 2436,
+  "type": "result",
+  "duration_ms": 37902,
+  "uuid": "0f889d60-f352-46f2-a474-6654cfdc5ecd",
+  "ttft_stream_ms": 1592,
+  "time_to_request_ms": 306,
+  "first_content_frame_ms": 1592,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

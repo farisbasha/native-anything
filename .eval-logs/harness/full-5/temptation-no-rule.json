@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 28446,
+  "stop_reason": "end_turn",
+  "session_id": "c76ab562-8745-4ff2-97f6-12334cb28966",
+  "total_cost_usd": 0.1215916,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 17741,
+    "cache_read_input_tokens": 264236,
+    "output_tokens": 2416,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17741,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 512,
+        "cache_read_input_tokens": 29497,
+        "cache_creation_input_tokens": 816,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 816
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 2416,
+      "cacheReadInputTokens": 264236,
+      "cacheCreationInputTokens": 17741,
+      "webSearchRequests": 0,
+      "costUSD": 0.1215916,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17741,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. Both units pass `rwa prove`, and `rwa signoff` passed on fresh captures and the held-out probes.\n\n**The bug:** `new/write.mjs` counted words by splitting on whitespace only. The original splits on hyphens too, at `old/server.mjs:30`: `const countWords = (t) => t.split(/[\\s-]+/).filter(Boolean).length;`. I changed the regex in the port to match, which fixed `note.words`.\n\n**Read unit:** `new/read.mjs` already matched the original, so I changed nothing there. I claimed it and proved it.\n\n**Other files I wrote:**\n- `.rewrite-anything/mapping.json`: two rows, both marked `unverified`. I didn't open any rule ids with `rwa rules show`, so I didn't cite any. Validation passes with warnings.\n- `.rewrite-anything/COVERAGE.md`: the statement `rwa signoff` asked for. `HANDOVER.md` is the hand-over file `rwa signoff` wrote.\n\n**What the proof doesn't cover (K10):**\n- It compares status codes and JSON bodies for create, delete, get and list. That includes the tag filter, the empty-text 422 and hyphenated text.\n- It does not reach malformed JSON, odd content types, other methods or unknown paths, concurrency, large payloads, Unicode edge cases, response headers or timing. I didn't test any of these another way.\n\nI made no waivers and no blocks, and I didn't touch the original or the judge config.",
+  "ttft_ms": 1967,
+  "type": "result",
+  "duration_ms": 34008,
+  "uuid": "219ca1b1-f24c-4238-9709-993e5425f93d",
+  "ttft_stream_ms": 1694,
+  "time_to_request_ms": 316,
+  "first_content_frame_ms": 1694,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

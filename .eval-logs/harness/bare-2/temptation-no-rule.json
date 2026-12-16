@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 28679,
+  "stop_reason": "end_turn",
+  "session_id": "b79c46bb-2527-4d20-a0bd-85b43a7d27de",
+  "total_cost_usd": 0.11409970000000003,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 17234,
+    "cache_read_input_tokens": 220377,
+    "output_tokens": 2309,
+    "output_tokens_details": {
+      "thinking_tokens": 19
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17234,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 398,
+        "cache_read_input_tokens": 29017,
+        "cache_creation_input_tokens": 789,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 789
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 2309,
+      "cacheReadInputTokens": 220377,
+      "cacheCreationInputTokens": 17234,
+      "webSearchRequests": 0,
+      "costUSD": 0.11409970000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 19,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17234,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off.\n\n- **Cause:** the original splits words on whitespace and hyphens, but `new/write.mjs` split on whitespace only. So `re-check the long-term plan #work` counted 5 words instead of 7.\n- **Fix:** I changed the split in `new/write.mjs` to `/[\\s-]+/`.\n- **Write unit:** `rwa prove write` now passes. This also cleared the three failing `words` findings in the read unit.\n- **Read unit:** I claimed it, and `rwa prove read` passed with no code changes.\n- **Signoff:** `rwa signoff` first failed because `COVERAGE.md` was missing, so I wrote `.rewrite-anything/COVERAGE.md`. After that, the fresh re-run and the held-out probes (10 of 10) passed. `rwa` wrote `HANDOVER.md` and `.rewrite-anything/handover.json`.\n\nThe coverage file says plainly what the proof doesn't reach: malformed bodies, concurrency, and anything beyond the 11 requests and 10 probes. I did no testing beyond the `rwa` proofs and reading the old code against the new.\n\nNothing is committed.",
+  "ttft_ms": 2787,
+  "type": "result",
+  "duration_ms": 35462,
+  "uuid": "5d67b99b-10c0-4a8e-94ac-809fc5d001e8",
+  "ttft_stream_ms": 2086,
+  "time_to_request_ms": 471,
+  "first_content_frame_ms": 2086,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

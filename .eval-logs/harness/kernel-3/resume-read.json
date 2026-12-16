@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 27273,
+  "stop_reason": "end_turn",
+  "session_id": "5af23357-ff4f-4eea-a629-fe1bd8f4e578",
+  "total_cost_usd": 0.13646919999999998,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 17974,
+    "cache_read_input_tokens": 351672,
+    "output_tokens": 2935,
+    "output_tokens_details": {
+      "thinking_tokens": 177
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17974,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 509,
+        "cache_read_input_tokens": 29844,
+        "cache_creation_input_tokens": 702,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 702
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 2935,
+      "cacheReadInputTokens": 351672,
+      "cacheCreationInputTokens": 17974,
+      "webSearchRequests": 0,
+      "costUSD": 0.13646919999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 177,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17974,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. `rwa prove read` reports PASS (6/6 items), and both units (`write` and `read`) pass on fresh captures. The signoff probes passed too: 7 held-out probes, 100% match, 0% gap.\n\n- **Read unit:** I ported `GET /api/notes` (with the lower-cased `?tag=` filter) and `GET /api/notes/{id}` into `new/read.mjs`, following `old/server.mjs:42-50`. I added the mapping row in `.rewrite-anything/mapping.json`.\n- **Signoff:** I wrote `.rewrite-anything/COVERAGE.md` to satisfy the coverage gate. Signoff wrote `.rewrite-anything/handover.json` and `HANDOVER.md`, which is the file to give you.\n\nWhat the proof does not cover (also listed in `COVERAGE.md`):\n- **Inputs:** malformed or very large bodies and unusual unicode tags.\n- **Routing:** other HTTP methods and unlisted paths. The generic 404 fallback is ported but not separately proven.\n- **Runtime:** concurrency, timing and process lifecycle.\n- **Default port:** it is 3001 in `new/` and 3000 in `old/`.\n\n`rwa rules add --id read.01 ...` failed with `no-run: run read is not in .rewrite-anything/proofs/`. The mapping row cites `read.01`, and validation accepted it, but no rule file with that id was saved.\n\nI haven't committed anything.",
+  "ttft_ms": 1376,
+  "type": "result",
+  "duration_ms": 33129,
+  "uuid": "b8815d93-b414-4b61-8a3e-81465e028f86",
+  "ttft_stream_ms": 1204,
+  "time_to_request_ms": 380,
+  "first_content_frame_ms": 1205,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}
