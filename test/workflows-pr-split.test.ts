@@ -15,10 +15,15 @@ const files = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f));
 const text = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
 // biome-ignore lint/suspicious/noExplicitAny: parsed workflow YAML
 const parse = (f: string): any => YAML.parse(text(f));
-const SPLIT = { 'label.yml': 'label-record.yml', 'pr-evidence.yml': 'pr-evidence-record.yml', 'proof-request.yml': 'proof-request-record.yml' };
+const SPLIT = {
+  'label.yml': 'label-record.yml',
+  'pr-evidence.yml': 'pr-evidence-record.yml',
+  'proof-request.yml': 'proof-request-record.yml',
+};
 
 test('no workflow uses pull_request_target (GitHub blocks it on public repositories by default)', () => {
-  for (const f of files) assert.ok(!text(f).includes('pull_request_target'), `${f} mentions pull_request_target`);
+  for (const f of files)
+    assert.ok(!text(f).includes('pull_request_target'), `${f} mentions pull_request_target`);
 });
 
 test('every workflow_run trigger names a workflow that exists', () => {
@@ -26,7 +31,8 @@ test('every workflow_run trigger names a workflow that exists', () => {
   for (const f of files) {
     const wr = parse(f).on?.workflow_run;
     if (!wr) continue;
-    for (const n of wr.workflows) assert.ok(names.has(n), `${f} listens to "${n}", which no workflow is named`);
+    for (const n of wr.workflows)
+      assert.ok(names.has(n), `${f} listens to "${n}", which no workflow is named`);
   }
 });
 
@@ -54,12 +60,17 @@ test('privileged workflows never put event or artifact values straight into a sh
     const wf = parse(priv);
     for (const [name, job] of Object.entries<Record<string, unknown>>(wf.jobs)) {
       for (const step of (job.steps as { run?: string }[] | undefined) ?? [])
-        if (step.run) assert.ok(!step.run.includes('${{'), `${priv} ${name}: a run block interpolates an expression`);
+        if (step.run)
+          assert.ok(!step.run.includes('${{'), `${priv} ${name}: a run block interpolates an expression`);
     }
     assert.match(text(priv), /github\.event\.workflow_run\.event == 'pull_request'/, priv);
     assert.match(text(priv), /github\.event\.workflow_run\.conclusion == 'success'/, priv);
     assert.doesNotMatch(text(priv), /github\.event\.pull_request\./, `${priv} has no pull_request payload`);
-    assert.doesNotMatch(text(priv), /ref: \$\{\{\s*github\.event\.workflow_run\.head_branch/, `${priv} checks out a branch name`);
+    assert.doesNotMatch(
+      text(priv),
+      /ref: \$\{\{\s*github\.event\.workflow_run\.head_branch/,
+      `${priv} checks out a branch name`,
+    );
   }
 });
 
@@ -107,7 +118,10 @@ test('the pull request must be open and its head must be the recorded commit and
   assert.match(pr.checkPull({ ...good, state: 'closed' }, sha, 'x/fork'), /not open/);
   assert.match(pr.checkPull(good, 'c'.repeat(40), 'x/fork'), /head is not the commit/);
   assert.match(pr.checkPull(good, sha, 'y/other'), /repository does not match/);
-  assert.match(pr.checkPull({ ...good, head: { sha, repo: null } }, sha, 'x/fork'), /repository does not match/);
+  assert.match(
+    pr.checkPull({ ...good, head: { sha, repo: null } }, sha, 'x/fork'),
+    /repository does not match/,
+  );
   assert.match(pr.checkPull(good, '', 'x/fork'), /no head commit/);
 });
 
@@ -124,17 +138,30 @@ test('write, maintain and admin may start a proof; triage and read may not', () 
 test('run-proof consent: on the PR now, last added by a writer, who also triggered the recorded event', () => {
   const writers = new Set(['maint', 'admin2']);
   const canWriteUser = (u: string) => writers.has(u);
-  const ev = (actor: string, name = 'run-proof', event = 'labeled') => ({ event, label: { name }, actor: { login: actor } });
+  const ev = (actor: string, name = 'run-proof', event = 'labeled') => ({
+    event,
+    label: { name },
+    actor: { login: actor },
+  });
   const base = { labels: ['run-proof'], events: [ev('maint')], runActor: 'maint', triggeringActor: 'maint' };
   assert.deepEqual(pr.checkConsent(base, canWriteUser), { ok: true, labeller: 'maint', reason: '' });
   assert.match(pr.checkConsent({ ...base, labels: [] }, canWriteUser).reason, /not on the pull request/);
   // the author pushed while the label was on: the recorded event is the author's push, not the label
-  assert.match(pr.checkConsent({ ...base, runActor: 'author' }, canWriteUser).reason, /not started by the label/);
+  assert.match(
+    pr.checkConsent({ ...base, runActor: 'author' }, canWriteUser).reason,
+    /not started by the label/,
+  );
   // a triage member added it last
-  const triage = pr.checkConsent({ ...base, events: [ev('maint'), ev('maint', 'run-proof', 'unlabeled'), ev('tri')], runActor: 'tri' }, canWriteUser);
+  const triage = pr.checkConsent(
+    { ...base, events: [ev('maint'), ev('maint', 'run-proof', 'unlabeled'), ev('tri')], runActor: 'tri' },
+    canWriteUser,
+  );
   assert.match(triage.reason, /tri has no write access/);
   // another label added by a maintainer does not count as consent for run-proof
-  assert.match(pr.checkConsent({ ...base, events: [ev('maint', 'area:api')] }, canWriteUser).reason, /nobody is recorded/);
+  assert.match(
+    pr.checkConsent({ ...base, events: [ev('maint', 'area:api')] }, canWriteUser).reason,
+    /nobody is recorded/,
+  );
   // a re-run by someone without write access
   assert.match(pr.checkConsent({ ...base, triggeringActor: 'author' }, canWriteUser).reason, /re-run/);
   assert.ok(pr.checkConsent({ ...base, triggeringActor: 'admin2' }, canWriteUser).ok);
