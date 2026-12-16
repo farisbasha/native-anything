@@ -491,7 +491,7 @@ describe('a command normaliser inside a parity run', () => {
       env.tools['normaliser drop-email'],
       /test-norm 9 \(`node .*drop-email-run\.mjs`\), \d+ bodies/,
     );
-    assert.match(env.note ?? '', /can hide real differences.*drop-email/);
+    assert.match(env.note ?? '', /drop-email.*can hide real differences/);
     const raw = fs.readFileSync(path.join(dir, 'out/exchanges/new.jsonl'), 'utf8');
     assert.match(raw, /"email"/, 'the exchanges on disk keep the raw body');
   });
