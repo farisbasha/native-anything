@@ -3,6 +3,7 @@ import type { ApiConfig, CorpusRequest, Exchange, RunResult, Side } from '../typ
 import { SIDES } from '../types.js';
 import { type ExecOptions, execute, initialVars, type Vars } from './engine.js';
 import { type LifecycleEnv, reset, start, stop } from './lifecycle.js';
+import { loadVarsFile } from './vars-file.js';
 
 /** Extension points: sinks, DB snapshots and the permission matrix attach here. */
 export interface RunHooks {
@@ -115,11 +116,13 @@ export async function replayAll(
         started.push(s);
       }
     }
+    // read after `start`, so a rig that writes the file while it starts the sides is honoured
+    const fileVars = loadVarsFile(cfg);
     for (const plan of planRuns(cfg)) {
       info(
         `run ${plan.label}: ${main.length} requests + ${probes.length} probes against ${cfg[plan.side].name}`,
       );
-      results.push(await runCorpus(cfg, plan, main, probes, corpusVars, hooks));
+      results.push(await runCorpus(cfg, plan, main, probes, { ...corpusVars, ...fileVars }, hooks));
     }
   } finally {
     for (const s of started)

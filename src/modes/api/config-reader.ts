@@ -1,4 +1,5 @@
-import type { CommandSpec, RequestInput } from './types.js';
+import { isBase64 } from './replay/multipart.js';
+import type { CommandSpec, FormSpec, RequestInput, SideOverride } from './types.js';
 
 /** Small helpers the API config parser and the registered adapters use to read and validate JSON config. Internal. */
 export type Obj = Record<string, unknown>;
@@ -71,6 +72,97 @@ export class P {
   }
 }
 
+function unknownKeys(p: P, o: Obj, allowed: string[], at: string) {
+  for (const k of Object.keys(o))
+    if (!allowed.includes(k))
+      p.err(`${at}.${k}`, `is not a known field here (allowed: ${allowed.join(', ')})`);
+}
+
+const hasContentType = (h: Record<string, string> | undefined) =>
+  !!h && Object.keys(h).some((k) => k.toLowerCase() === 'content-type');
+
+/** `{ fields: {name: value}, files: [{field, filename, contentType?, text | base64}] }`: a multipart body (replay/multipart.ts). */
+export function formSpec(p: P, v: unknown, at: string): FormSpec | undefined {
+  if (!isObj(v)) {
+    p.err(at, 'must be an object {fields, files}');
+    return undefined;
+  }
+  unknownKeys(p, v, ['fields', 'files'], at);
+  const fields = p.rec(v, 'fields', at);
+  const files: NonNullable<FormSpec['files']> = [];
+  if (v.files !== undefined && !Array.isArray(v.files)) p.err(`${at}.files`, 'must be a list');
+  else
+    for (const [i, f] of (Array.isArray(v.files) ? v.files : []).entries()) {
+      const fa = `${at}.files[${i}]`;
+      if (!isObj(f)) {
+        p.err(fa, 'must be an object {field, filename, text | base64}');
+        continue;
+      }
+      unknownKeys(p, f, ['field', 'filename', 'contentType', 'text', 'base64'], fa);
+      const field = p.str(f, 'field', fa, true);
+      const filename = p.str(f, 'filename', fa, true);
+      const text = p.str(f, 'text', fa);
+      const base64 = p.str(f, 'base64', fa);
+      if ((text === undefined) === (base64 === undefined))
+        p.err(fa, 'needs exactly one of "text" (UTF-8 content) and "base64" (binary content)');
+      if (base64 !== undefined && !isBase64(base64)) p.err(`${fa}.base64`, 'is not valid base64');
+      if (field && filename)
+        files.push({ field, filename, contentType: p.str(f, 'contentType', fa), text, base64 });
+    }
+  if (!fields && files.length === 0) p.err(at, 'needs at least one entry in "fields" or "files"');
+  return { fields, files: files.length ? files : undefined };
+}
+
+function contentTypeOf(p: P, o: Obj, at: string): string | null | undefined {
+  if (o.contentType === null) return null;
+  return p.str(o, 'contentType', at);
+}
+
+/** Checks that a request has one kind of body, and a form brings its own Content-Type. */
+function bodyRules(p: P, o: Obj, headers: Record<string, string> | undefined, at: string) {
+  const kinds = ['json', 'body', 'form'].filter((k) => o[k] !== undefined);
+  if (kinds.length > 1) p.err(at, `has ${kinds.join(' and ')}: give only one of json, body, form`);
+  if (o.form !== undefined && hasContentType(headers))
+    p.err(`${at}.headers`, 'must not set Content-Type when "form" is used: the multipart boundary sets it');
+  if (o.form !== undefined && o.contentType !== undefined)
+    p.err(`${at}.contentType`, 'must not be set when "form" is used: the multipart boundary sets it');
+}
+
+function sideOverride(p: P, v: unknown, at: string): SideOverride | undefined {
+  if (!isObj(v)) {
+    p.err(at, 'must be an object');
+    return undefined;
+  }
+  unknownKeys(p, v, ['method', 'path', 'headers', 'json', 'body', 'contentType', 'form'], at);
+  const headers = p.rec(v, 'headers', at);
+  bodyRules(p, v, headers, at);
+  return {
+    method: p.str(v, 'method', at)?.toUpperCase(),
+    path: p.str(v, 'path', at),
+    headers,
+    json: v.json,
+    body: p.str(v, 'body', at),
+    contentType: contentTypeOf(p, v, at),
+    form: v.form !== undefined ? formSpec(p, v.form, `${at}.form`) : undefined,
+  };
+}
+
+function sidesOf(p: P, v: unknown, at: string): RequestInput['sides'] {
+  if (v === undefined) return undefined;
+  if (!isObj(v)) {
+    p.err(at, 'must be an object {old?, new?}');
+    return undefined;
+  }
+  unknownKeys(p, v, ['old', 'new'], at);
+  const out: NonNullable<RequestInput['sides']> = {};
+  for (const k of ['old', 'new'] as const)
+    if (v[k] !== undefined) {
+      const o = sideOverride(p, v[k], `${at}.${k}`);
+      if (o) out[k] = o;
+    }
+  return out;
+}
+
 export function requestInput(p: P, v: unknown, at: string): RequestInput | undefined {
   if (!isObj(v)) {
     p.err(at, 'must be an object');
@@ -82,13 +174,18 @@ export function requestInput(p: P, v: unknown, at: string): RequestInput | undef
   const caps = v.captures;
   if (caps !== undefined && (!Array.isArray(caps) || caps.some((c) => !isObj(c) || !c.var || !c.from)))
     p.err(`${at}.captures`, 'must be a list of {var, from}');
+  const headers = p.rec(v, 'headers', at);
+  bodyRules(p, v, headers, at);
   return {
     id: p.str(v, 'id', at),
     method: method.toUpperCase(),
     path: pth,
-    headers: p.rec(v, 'headers', at),
+    headers,
     json: v.json,
     body: p.str(v, 'body', at),
+    contentType: contentTypeOf(p, v, at),
+    form: v.form !== undefined ? formSpec(p, v.form, `${at}.form`) : undefined,
+    sides: sidesOf(p, v.sides, `${at}.sides`),
     captures: Array.isArray(caps) ? (caps as RequestInput['captures']) : undefined,
     expectStatus: p.num(v, 'expectStatus', at, 100),
   };

@@ -1,8 +1,15 @@
-import type { ApiConfig, CorpusRequest, Exchange, Side } from '../types.js';
+import type { ApiConfig, CorpusRequest, Exchange, FormSpec, Side } from '../types.js';
 import { asVarValue, dig, substitute } from '../vars.js';
 import { cookieValue, send, type WireRequest } from './http.js';
+import { buildMultipart } from './multipart.js';
 
 export interface ResolvedRequest extends WireRequest {
+  /** Text body. A multipart upload has no text body: its bytes are in `bytes`. */
+  body?: string;
+  /** The raw bytes to send instead of `body` (a multipart upload). */
+  bytes?: Uint8Array;
+  /** The body as reports show it (a multipart upload with its binary parts summarised). */
+  shown?: string;
   unresolved: string[];
 }
 
@@ -21,8 +28,31 @@ export function initialVars(cfg: ApiConfig, side: Side, corpusVars: Record<strin
 
 const isJsonType = (ct: string | undefined | null) => !ct || /json/i.test(ct);
 
-/** Substitutes variables into a corpus request. Missing variables are reported, not guessed. */
-export function resolve(req: CorpusRequest, vars: Vars, cfg: ApiConfig): ResolvedRequest {
+/** The request as one side sends it: shared fields, with the side's overrides replacing them (body parts replace as one). */
+export function forSide(req: CorpusRequest, side?: Side): CorpusRequest {
+  const o = side ? req.sides?.[side] : undefined;
+  if (!o) return req;
+  const bodyGiven = o.json !== undefined || o.body !== undefined || o.form !== undefined;
+  const out: CorpusRequest = {
+    ...req,
+    method: o.method?.toUpperCase() ?? req.method,
+    path: o.path ?? req.path,
+    headers: o.headers ?? req.headers,
+  };
+  if (bodyGiven) {
+    out.body = o.body ?? (o.json !== undefined ? JSON.stringify(o.json) : undefined);
+    out.form = o.form;
+    out.contentType = o.contentType;
+  } else if (o.contentType !== undefined) out.contentType = o.contentType;
+  return out;
+}
+
+/**
+ * Substitutes variables into a corpus request, as `side` sends it (the side's `sides` overrides first, then the
+ * `{{variables}}` of that side). Missing variables are reported, not guessed.
+ */
+export function resolve(shared: CorpusRequest, vars: Vars, cfg: ApiConfig, side?: Side): ResolvedRequest {
+  const req = forSide(shared, side);
   const unresolved = new Set<string>();
   const take = <T extends { unresolved: string[] }>(r: T): T => {
     for (const u of r.unresolved) unresolved.add(u);
@@ -33,9 +63,25 @@ export function resolve(req: CorpusRequest, vars: Vars, cfg: ApiConfig): Resolve
   const headers: Record<string, string> = {};
   for (const [k, v] of Object.entries(req.headers)) headers[k] = take(substitute(v, vars, 'raw')).text;
   let body: string | undefined;
-  if (req.body !== undefined) {
+  let bytes: Uint8Array | undefined;
+  let shown: string | undefined;
+  const dropCt = () => {
+    for (const k of Object.keys(headers)) if (k.toLowerCase() === 'content-type') delete headers[k];
+  };
+  if (req.form) {
+    const sub = (t: string) => take(substitute(t, vars, 'raw')).text;
+    const form: FormSpec = {
+      fields: Object.fromEntries(Object.entries(req.form.fields ?? {}).map(([k, v]) => [k, sub(v)])),
+      files: (req.form.files ?? []).map((f) => (f.text !== undefined ? { ...f, text: sub(f.text) } : f)),
+    };
+    const m = buildMultipart(form, req.id);
+    bytes = m.bytes;
+    shown = m.display;
+    dropCt();
+    headers['Content-Type'] = m.contentType;
+  } else if (req.body !== undefined) {
     const jsonBody = isJsonType(req.contentType ?? headers['Content-Type'] ?? headers['content-type']);
-    body = take(substitute(req.body, vars, jsonBody ? 'json' : 'raw')).text;
+    shown = body = take(substitute(req.body, vars, jsonBody ? 'json' : 'raw')).text;
     const has = Object.keys(headers).some((k) => k.toLowerCase() === 'content-type');
     if (!has && req.contentType !== null) headers['Content-Type'] = req.contentType ?? 'application/json';
   }
@@ -45,11 +91,20 @@ export function resolve(req: CorpusRequest, vars: Vars, cfg: ApiConfig): Resolve
   }
   if (cfg.determinism.clockHeader && cfg.determinism.clock)
     headers[cfg.determinism.clockHeader] = cfg.determinism.clock;
-  return { method: req.method, path: fixPath(p.text), headers, body, unresolved: [...unresolved] };
+  return {
+    method: req.method,
+    path: fixPath(p.text),
+    headers,
+    body,
+    bytes,
+    shown,
+    unresolved: [...unresolved],
+  };
 }
 
-/** `{{x}}` in the query part was URL-encoded already; nothing else to fix, but keep one normal form. */
-const fixPath = (p: string): string => (p.startsWith('/') || p.startsWith('?') ? p : `/${p}`);
+/** `{{x}}` in the query part was URL-encoded already; nothing else to fix, but keep one normal form. An absolute URL stays as written. */
+const fixPath = (p: string): string =>
+  p.startsWith('/') || p.startsWith('?') || /^https?:\/\//i.test(p) ? p : `/${p}`;
 
 /** BFS for the first key in `keys` holding a scalar. Shallowest match wins. */
 export function autoCapture(json: unknown, keys: string[]): Record<string, string> {
@@ -87,8 +142,8 @@ export async function execute(
   vars: Vars,
   opts: ExecOptions,
 ): Promise<Exchange> {
-  const r = resolve(req, vars, cfg);
-  const res = await send(cfg[side].baseUrl, r, opts.timeoutMs);
+  const r = resolve(req, vars, cfg, side);
+  const res = await send(cfg[side].baseUrl, { ...r, body: r.bytes ?? r.body }, opts.timeoutMs);
   const captured: Record<string, string> = {};
   if (res.status > 0) {
     const explicit = new Set<string>();
@@ -121,7 +176,7 @@ export async function execute(
     method: r.method,
     path: r.path,
     reqHeaders: r.headers,
-    reqBody: r.body,
+    reqBody: r.shown,
     status: res.status,
     headers: res.headers,
     bodyText: res.bodyText,

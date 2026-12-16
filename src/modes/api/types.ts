@@ -13,6 +13,37 @@ export interface Capture {
 
 export type CorpusSourceKind = 'bruno' | 'postman' | 'openapi' | 'probe' | 'config' | 'command';
 
+/** A multipart/form-data body, built byte for byte by `replay/multipart.ts`. `{{variables}}` work in field values and text files. */
+export interface FormSpec {
+  fields?: Record<string, string>;
+  files?: FormFile[];
+}
+
+export interface FormFile {
+  /** Form field name. */
+  field: string;
+  filename: string;
+  /** Default `application/octet-stream`. */
+  contentType?: string;
+  /** The file content as text (UTF-8). Exactly one of `text` and `base64`. */
+  text?: string;
+  /** The file content as base64 (binary). */
+  base64?: string;
+}
+
+/** What one side sends differently. Every field given replaces the shared one for that side only; the rest stays shared. */
+export interface SideOverride {
+  method?: string;
+  path?: string;
+  /** Replaces the shared headers (the config-level `headers` still apply). */
+  headers?: Record<string, string>;
+  /** `json`, `body` and `form` together replace the shared body as a whole. */
+  json?: unknown;
+  body?: string;
+  contentType?: string | null;
+  form?: FormSpec;
+}
+
 /** One request of the corpus. Paths, headers and body may contain `{{variables}}`. */
 export interface CorpusRequest {
   /** Unique id, `area/name`. Stable across runs and sides. */
@@ -29,6 +60,10 @@ export interface CorpusRequest {
   body?: string;
   /** `null` sends no Content-Type even with a body. Default: application/json when there is a body. */
   contentType?: string | null;
+  /** A multipart body; replaces `body`. Sets its own Content-Type. */
+  form?: FormSpec;
+  /** Per-side differences (a rewrite that moves a server action to an explicit route). Not probed. */
+  sides?: Partial<Record<Side, SideOverride>>;
   captures: Capture[];
   /** Status the source collection asserted (informational; the old side is the reference). */
   expectStatus?: number;
@@ -81,6 +116,9 @@ export interface RequestInput {
   /** JSON body as an object (serialised) or a raw string. */
   json?: unknown;
   body?: string;
+  contentType?: string | null;
+  form?: FormSpec;
+  sides?: Partial<Record<Side, SideOverride>>;
   captures?: Capture[];
   expectStatus?: number;
 }
@@ -98,6 +136,8 @@ export interface ChainConfig {
   autoCaptureKeys: string[];
   /** Extra variables available to every request. */
   vars: Record<string, string>;
+  /** JSON file (relative to the config) of variables, read once when the runs start (after `start`), below `vars`. */
+  varsFile?: string;
 }
 
 export interface DeterminismConfig {

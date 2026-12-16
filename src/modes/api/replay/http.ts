@@ -5,7 +5,8 @@ export interface WireRequest {
   /** Path and query, resolved. */
   path: string;
   headers: Record<string, string>;
-  body?: string;
+  /** Text, or raw bytes (a multipart upload). */
+  body?: string | Uint8Array;
 }
 
 export interface WireResponse {
@@ -23,14 +24,18 @@ export interface WireResponse {
 export async function send(baseUrl: string, req: WireRequest, timeoutMs: number): Promise<WireResponse> {
   const t0 = Date.now();
   try {
-    const url = new URL(req.path.startsWith('/') ? req.path : `/${req.path}`, `${baseUrl}/`);
+    // an absolute URL in `path` is sent as written (a port that lives on another host or port)
+    const url = /^https?:\/\//i.test(req.path)
+      ? new URL(req.path)
+      : new URL(req.path.startsWith('/') ? req.path : `/${req.path}`, `${baseUrl}/`);
     const init: RequestInit = {
       method: req.method,
       headers: req.headers,
       redirect: 'manual',
       signal: AbortSignal.timeout(timeoutMs),
     };
-    if (req.body !== undefined && req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
+    if (req.body !== undefined && req.method !== 'GET' && req.method !== 'HEAD')
+      init.body = req.body as BodyInit;
     const res = await fetch(url, init);
     const bodyText = await res.text();
     const headers: Record<string, string> = {};

@@ -130,16 +130,18 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     ] }
   ],
   "probes": { "enabled": true, "kinds": ["auth-missing", "field-missing"], "maxPerRequest": 12 },
-  "chain": { "autoCaptureKeys": ["id", "slug", "token"], "vars": { "tenant": "acme" } },
+  "chain": { "autoCaptureKeys": ["id", "slug", "token"], "vars": { "tenant": "acme" },
+             "varsFile": "rig-vars.json" },          // JSON file of variables written by the rig, read once after `start` (below `vars`)
   "determinism": {
     "runId": "r1",                                  // {{runId}} / {{uid}}, same on both sides and in noise runs
     "clockHeader": "X-Fake-Time", "clock": "2026-01-01T00:00:00Z",   // only if the app honours a header
     "env": { "TZ": "UTC", "SEED": "1" }             // extra env for start/reset (seed, frozen time, ...)
   },
   "normalise": {
-    "headers": ["content-type", "www-authenticate", "allow", "location"],
+    "headers": ["content-type", "www-authenticate", "allow", "location"],   // add "x-action-redirect" or "x-nextjs-*"-style names to compare them
     "body": {
       "ids": true, "timestamps": true, "tokens": true, "uuids": true, "captured": true,
+      "flight": false,                                // read text/x-component (React Flight) bodies as the JSON they carry, see below
       "mask": ["user.token"], "ignore": ["meta.*"],
       "sortArrays": [{ "path": "articles", "by": ["slug"] }],
       "floatTolerance": 1e-9, "nullEqualsMissing": false, "allowExtraFields": false
@@ -190,6 +192,64 @@ Database connections: `sqlite` (the `sqlite3` CLI, opened read-only), `postgres`
 `exec` is a prefix such as `docker exec -i <container>` so the CLI runs where the database is. Column
 treatments: `ignore`, `bcrypt-cost` (compare the cost, not the hash), `timestamp`, `presence`, `lower`, `trim`.
 Cells are compared as text, so make booleans and dates comparable in the SQL (`case when ... then 1 else 0 end`).
+
+## Server actions, per-side requests and uploads
+
+A port often moves a mutation to a different route: a Next.js server action is `POST <page path>` with a `Next-Action`
+header, a multipart or text body and a `text/x-component` answer; the port has `POST /api/files` taking multipart and
+answering JSON. The judge sends the two as **one logical request** (one corpus entry, one id, one finding stream). These
+features are generic, nothing in them is specific to Next.js.
+
+**Per-side override** (`sides`, on a `requests` entry): `method`, `path`, `headers`, `json`, `body`, `contentType`, `form`.
+A field given for a side replaces the shared field for that side only, after `{{variable}}` substitution. `headers` replace
+the shared headers as a whole (the config-level `headers` still apply), `json`/`body`/`form` replace the body as a whole.
+`path` may be an absolute URL (`http://127.0.0.1:4000/api/files`), sent as written. The exchange, the report and a finding's
+`repro` show what each side really got (`repro` is NEW's request, `repro.old` is OLD's).
+
+```jsonc
+{ "id": "files/upload", "method": "POST", "path": "/files",
+  "sides": {
+    "old": { "headers": { "Next-Action": "{{act_upload}}" },
+             "form": { "fields": { "1_title": "Report {{uid}}" },
+                       "files": [{ "field": "1_file", "filename": "a.txt", "contentType": "text/plain", "text": "hello {{uid}}" }] } },
+    "new": { "path": "/api/files",
+             "form": { "fields": { "title": "Report {{uid}}" },
+                       "files": [{ "field": "file", "filename": "a.txt", "contentType": "text/plain", "text": "hello {{uid}}" }] } } } }
+```
+
+**Multipart** (`form`, on a request or on a side): `{ fields: {name: value}, files: [{field, filename, contentType?, text | base64}] }`.
+The body is built as raw bytes: boundary derived from the request id (so every run sends identical bytes), CRLF exact, fields
+first and files after, in the order written; `base64` carries binary content. `{{variables}}` work in field values and text
+files (not in names or base64). A form sets its own `Content-Type`; giving one yourself, or `form` together with `json`/`body`,
+is a config error. Reports show binary parts as `<N bytes binary>`.
+
+**Probes:** requests with `sides` or `form` are excluded from probe generation (a field-by-field mutation of two different
+bodies cannot be kept correct); plain requests are probed as before. The access matrix does use them: role headers are applied
+to the shared and to each side's headers.
+
+**Flight decoder** (`normalise.body.flight: true`, off by default): a `text/x-component` body is read as rows
+(`<hex-id>:<json>`); row 0 of an action answer (`{"a":"$@1",...}`) points at the result row, which becomes the JSON that is
+compared, after the usual normalisers (ids, timestamps, ...). Tags: `$undefined` omitted (a result that is `undefined`, such as a
+redirect-only action, reads as `null`), `$D<iso>` the ISO string, `$n<digits>` a number when it is a safe integer and the digit
+string otherwise, `$$` a literal `$`, `$@<id>` / `$<id>` the referenced row, `$L...` and hint/import rows (`HL[`, `I[`) ignored,
+anything else kept as written. A decoded body counts as `application/json` in the content-type check, so Flight on one side and
+JSON on the other is comparable. A body that is not Flight is left alone. Not decoded: `Map`/`Set`/`FormData` tags and streamed
+(still open) rows; captures (`body.x`) still read real JSON bodies only. Headers of a server action (`x-action-redirect`,
+`x-action-revalidated`, `x-nextjs-*`) are compared only if you list them in `normalise.headers`.
+
+**`chain.varsFile`:** a JSON file (path relative to the config) of variables, read once when the runs start (after the `start`
+commands, so the rig may write it while starting the sides). It is merged below `chain.vars`. A missing or malformed file stops
+the run with a message naming the file. Rig contract: when the build produces ids that change per build (server-action ids,
+asset hashes), `rig.sh up` writes `$RIG_DIR/vars.json` as `{ "act_upload": "7f3a..." }` and the config says
+`"chain": { "varsFile": "vars.json" }` (use `{{act_upload}}` in the request).
+
+### Adding a body decoder
+
+`normalise.body.<id>` switches are registered normalisers (`normalisers/registry.ts`). Besides `string`/`number`/`text`, a
+normaliser may have `decode(text, mediaType, ctx)` returning `{ value }` to turn a non-JSON wire format into JSON; `flight` is
+the worked example (`normalisers/flight.ts`, test `test/api/flight.test.ts`). Copy the scaffold from
+`rwa new normaliser <id> --builtin`, add a `decode`, register it in `builtin.ts`, and keep a test where a changed field in the
+decoded body still produces a finding.
 
 ## Output
 
