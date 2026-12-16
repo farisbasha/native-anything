@@ -47,6 +47,35 @@ const EXPECTED: Record<string, Record<string, Row>> = {
     'text-node-split-link': ['pass', 'pass', 'fail'],
     'whitespace-lost': ['fail', 'fail', 'fail'],
   },
+  'react-vite-to-nextjs': {
+    'active-class-dropped': ['fail', 'fail', 'fail'],
+    // nothing on the screen changes: only the structural check, which reads declared states, can see it
+    'aria-current-dropped': ['fail', 'pass', 'pass'],
+    'block-shifted': ['fail', 'fail', 'fail'],
+    'colour-slightly-off': ['fail', 'fail', 'fail'],
+    'element-missing': ['fail', 'fail', 'fail'],
+    'hash-redirect-dropped': ['fail', 'fail', 'fail'],
+    'text-changed': ['fail', 'fail', 'fail'],
+    // the same text in one node instead of three, and here not one pixel moves: no check sees it
+    'text-node-split-counter': ['pass', 'pass', 'pass'],
+    'whitespace-lost': ['pass', 'fail', 'fail'],
+  },
+};
+/** Defects that change no pixel at all, so the strict budget cannot catch them either. */
+const NO_PIXEL: Record<string, string[]> = {
+  'react-vite-to-nextjs': ['aria-current-dropped', 'text-node-split-counter'],
+};
+
+/** Where a pack's recording differs from the list above. */
+const RECORDED_IN: Record<string, Record<string, string>> = {
+  'react-vite-to-nextjs': {
+    'colour-slightly-off': 'article,home',
+    'text-node-split-counter': 'article,home',
+    'whitespace-lost': 'article',
+    'active-class-dropped': 'home',
+    'aria-current-dropped': 'home',
+    'hash-redirect-dropped': 'article',
+  },
 };
 
 async function verdict(args: string[]): Promise<string> {
@@ -93,7 +122,7 @@ for (const [pack, defects] of Object.entries(EXPECTED)) {
     for (const [name, want] of Object.entries(defects)) {
       it(`${name}: structural, pixel (default thresholds), pixel strict = ${want.join(', ')}`, async () => {
         const port = path.join(dir, name);
-        const only = ['--state', RECORDED[name]];
+        const only = ['--state', RECORDED_IN[pack]?.[name] ?? RECORDED[name]];
         const got = [
           await verdict([ref, port, ...only]),
           await verdict([ref, port, ...only, '--pixel', '--device', 'desktop-1280', '--tolerant']),
@@ -103,8 +132,11 @@ for (const [pack, defects] of Object.entries(EXPECTED)) {
       });
     }
 
-    it('the strict budget catches all of them, and the default checks together all but the sub-pixel splits', () => {
-      assert.ok(Object.values(defects).every((r) => r[2] === 'fail'));
+    it('the strict budget catches all that move a pixel, and the default checks together all but the sub-pixel splits', () => {
+      assert.deepEqual(
+        Object.keys(defects).filter((n) => defects[n][2] === 'pass'),
+        NO_PIXEL[pack] ?? [],
+      );
       const missed = Object.entries(defects)
         .filter(([, r]) => r[0] === 'pass' && r[1] === 'pass')
         .map(([n]) => n);

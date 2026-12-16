@@ -17,6 +17,7 @@ export function listProofs(root) {
       out.push({
         id: p.id,
         pack: p.pack,
+        ...(p.app ? { app: p.app } : {}),
         dir: `packs/${pack}/examples/${d}`,
         portDir: p.portDir,
         buildOriginal: p.buildOriginal,

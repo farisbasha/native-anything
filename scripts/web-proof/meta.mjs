@@ -27,6 +27,7 @@ export function trees(portDir, matrixJson, run = spawnSync) {
 export function buildMeta(proof, f, stack) {
   return {
     pack: proof.pack ?? proof.id,
+    ...(proof.app ? { app: proof.app } : {}), // a second application of the pack (docs/proof-ledger.md)
     kind: f.kind,
     mode: 'web',
     judgeSha: f['judge-sha'],

@@ -17,6 +17,7 @@ import {
   WebSession,
 } from '../src/modes/app/drivers/web/capture.js';
 import { CdpConnection } from '../src/modes/app/drivers/web/cdp.js';
+import { captureFlow } from '../src/modes/app/drivers/web/flow.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const fixture = path.join(repo, 'test/fixtures/web');
@@ -279,6 +280,57 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     } finally {
       await srv.close();
       fs.rmSync(out, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('web driver: page checks (Chrome)', () => {
+  const haveChrome = (() => {
+    try {
+      return Boolean(findChrome());
+    } catch {
+      return false;
+    }
+  })();
+  it('records console errors and exceptions, the page without JavaScript, a click by selector and the clock of the flow', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 120_000,
+  }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-page-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><title>t</title><h1>From the server</h1><p id="x"></p><button class="icon" onclick="document.getElementById('x').textContent='year ' + new Date().getFullYear()"><svg width="20" height="20"></svg></button><script>document.getElementById('x').textContent = 'From a script'; console.error('bad news'); setTimeout(() => { throw new Error('too late'); }, 5);</script>`,
+    );
+    const out = path.join(dir, 'out');
+    try {
+      const trees = await captureFlow({
+        target: dir,
+        outDir: out,
+        device: 'desktop-1280',
+        console: true,
+        noJs: true,
+        flow: {
+          now: '2030-01-15T09:00:00Z',
+          states: [{ name: 'loaded' }, { name: 'clicked', actions: [{ click: 'button.icon' }] }],
+        },
+      });
+      const texts = (t: { items: { text: string }[] }) => t.items.map((i) => i.text).filter(Boolean);
+      assert.deepEqual(texts(trees.loaded), ['From the server', 'From a script']);
+      assert.ok(texts(trees.clicked).includes('year 2030'), 'the clock of the flow file reaches the page');
+      const noJs = JSON.parse(fs.readFileSync(path.join(out, 'no-js/loaded.tree.json'), 'utf8'));
+      assert.deepEqual(texts(noJs), ['From the server']);
+      assert.ok(fs.existsSync(path.join(out, 'no-js/loaded.png')));
+      const log = JSON.parse(fs.readFileSync(path.join(out, 'loaded.page.json'), 'utf8'));
+      assert.equal(log.address, '/');
+      assert.deepEqual(
+        log.messages.map((m: { kind: string; text: string }) => [m.kind, m.text.split('\n')[0]]),
+        [
+          ['console-error', 'bad news'],
+          ['exception', 'Error: too late'],
+        ],
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

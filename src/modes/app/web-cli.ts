@@ -22,16 +22,21 @@ import {
   type PixelBudget,
   resolvePixelBudget,
 } from './web-budget.js';
+import { consoleReport } from './web-console.js';
 import { comparePixelState, type WebPixelState } from './web-pixel.js';
-import { buildWebParityReport } from './web-report.js';
+import { buildWebParityReport, type WebReportInput } from './web-report.js';
 
 export const WEB_HELP = `rwa web: capture and compare web apps (headless Chrome, phone viewport)
 
 Usage
   rwa web capture <url|built-app-dir> --flow <flow.json> [--out <dir>] [--device galaxy-a22-5g|iphone-16]
                                           one screenshot + element tree per state in the flow
+      [--console]                               also <state>.page.json: console errors and uncaught exceptions of the pages it loaded
+      [--no-js]                                 also no-js/<state>.png + .tree.json: the same address with JavaScript off, i.e.
+                                                what a server-rendered page shows before any script runs
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
-Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
+      "now": "<ISO date>" (optional) sets the frozen clock; needed when a sign-in sets a cookie that expires after hours
+Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
 
   rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--flow <flow.json>] [--state a,b] [--out <file>] [--diff-dir <dir>]
                                           replica check for web-to-web pairs captured by the same browser: pixel match of
@@ -49,7 +54,7 @@ Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } 
 Exit code 0 = every state passes, 1 = at least one state fails. A state that the original, the port or a --noise folder did not
 capture FAILS, it is never skipped. --flow names the states that must be there; without it, every state either side has.
 
-  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--out proof-report.v0.json]
+  rwa web report <out-dir> --flow <flow.json> --title <text> --from <framework> --to <framework> [--tool name=version]... [--require console,no-js] [--out proof-report.v0.json]
                                           folds the structural and pixel results of every <out-dir>/<device>/ (written by
                                           the two compares above) into one proof report v0, the format of the proof ledger
 
@@ -80,6 +85,9 @@ export async function webCommand(argv: string[]): Promise<number> {
       from: { type: 'string' },
       to: { type: 'string' },
       tool: { type: 'string', multiple: true },
+      console: { type: 'boolean' },
+      'no-js': { type: 'boolean' },
+      require: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -105,21 +113,52 @@ export async function webCommand(argv: string[]): Promise<number> {
       outDir: out,
       device,
       determinism: values['no-deterministic'] ? false : undefined,
+      console: values.console,
+      noJs: values['no-js'],
     });
     for (const [name, t] of Object.entries(trees))
       info(`${c.green('captured')} ${name}: ${t.items.length} items -> ${path.join(out, name)}.png`);
     return 0;
   }
   if (sub === 'compare') return compareCommand(positionals.slice(1), values);
+  if (sub === 'console') return consoleCommand(positionals.slice(1), values);
   if (sub === 'report') return reportCommand(target, values);
   console.error(`unknown web command "${sub}"\n`);
   console.log(WEB_HELP);
   return 1;
 }
 
+function consoleCommand([refDir, ...portDirs]: string[], v: { flow?: string; out?: string }): number {
+  if (!refDir || portDirs.length === 0 || !v.flow) {
+    console.error('usage: rwa web console <original-dir> <port-dir>... --flow <flow.json> [--out <file>]');
+    return 1;
+  }
+  const report = consoleReport(
+    refDir,
+    portDirs,
+    loadFlow(v.flow).states.map((s) => s.name),
+  );
+  if (v.out) fs.writeFileSync(v.out, `${JSON.stringify(report, null, 2)}\n`);
+  let failed = 0;
+  for (const [k, r] of Object.entries(report.states)) {
+    if (r.verdict === 'fail') failed++;
+    info(`${r.verdict === 'pass' ? c.green('PASS') : c.red('FAIL')} ${k}  console`);
+    for (const x of r.reasons) info(`     ${x}`);
+  }
+  return failed === 0 ? 0 : 1;
+}
+
 function reportCommand(
   outDir: string | undefined,
-  v: { flow?: string; title?: string; from?: string; to?: string; tool?: string[]; out?: string },
+  v: {
+    require?: string;
+    flow?: string;
+    title?: string;
+    from?: string;
+    to?: string;
+    tool?: string[];
+    out?: string;
+  },
 ): number {
   if (!outDir || !v.flow || !v.title || !v.from || !v.to) {
     console.error(
@@ -141,6 +180,7 @@ function reportCommand(
     to: { framework: v.to },
     toolVersion: VERSION,
     tools,
+    require: v.require?.split(',').filter(Boolean) as WebReportInput['require'],
   });
   const text = `${JSON.stringify(report, null, 2)}\n`;
   if (v.out) fs.writeFileSync(v.out, text);
