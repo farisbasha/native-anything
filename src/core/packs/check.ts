@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-
+import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
 import type { Ledger } from '../ledger/ledger.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
@@ -375,6 +375,34 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       `no evidence link in mappings/README.md for: ${missingEvidence.join(', ')} (a parity run, a sample port or an upstream doc)`,
       'mappings/README.md',
     );
+
+  // 6b. rules: the rule format of docs/rules/STYLE.md (`rwa rules lint`) --------------------
+  const listed = m.rules?.files ?? [];
+  for (const f of listed)
+    if (!fs.existsSync(path.join(dir, f)))
+      add('error', 'rules-file', `rules.files lists ${f}, which does not exist`, 'pack.yaml');
+  const ruleRels = (
+    listed.length
+      ? listed
+      : ['mappings', 'checklists'].flatMap((sub) =>
+          fs.existsSync(path.join(dir, sub))
+            ? fs
+                .readdirSync(path.join(dir, sub))
+                .filter((f) => f.endsWith('.md'))
+                .map((f) => `${sub}/${f}`)
+            : [],
+        )
+  ).filter((f) => fs.existsSync(path.join(dir, f)));
+  // parsed as packs/<id>/... so ids get the pack namespace wherever the folder is
+  const parsedRules = ruleRels
+    .map((f) => parseRuleFile(fs.readFileSync(path.join(dir, f), 'utf8'), f, `packs/${m.id}/${f}`))
+    .filter((x): x is NonNullable<typeof x> => !!x);
+  // rule errors only: rule warnings (rwa rules lint) are advice and would fail --strict
+  for (const i of lintRules(parsedRules).filter((x) => x.severity === 'error'))
+    add('error', `rules:${i.code}`, `${i.rule ? `${i.rule}: ` : ''}${i.message}`, `${i.file}:${i.line}`);
+  for (const e of m.evals ?? [])
+    if (!fs.existsSync(path.resolve(root, e)) && !fs.existsSync(path.resolve(dir, e)))
+      add('warn', 'evals', `evals lists ${e}, which does not exist`, 'pack.yaml');
 
   // 7. examples licence -------------------------------------------------------------------
   const lic = m.examples.licence;

@@ -406,3 +406,37 @@ describe('schema validator additions', () => {
     assert.equal(checkPack(dir).ok, false);
   });
 });
+
+describe('pack check: rules (manifest version, rules, evals; docs/rules/STYLE.md)', () => {
+  it('a manifest with version, rules and evals validates', () => {
+    const dir = mk((m) => {
+      (m as Record<string, unknown>).version = '0.3.0';
+      (m as Record<string, unknown>).rules = { files: [] };
+      (m as Record<string, unknown>).evals = ['evals/none'];
+    });
+    const r = checkPack(dir);
+    assert.ok(!has(r, 'manifest-schema'), JSON.stringify(r.findings));
+  });
+
+  it('a duplicate rule id in a mapping table is an error', () => {
+    const dir = mk();
+    fs.mkdirSync(path.join(dir, 'mappings'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'mappings', 'query.md'),
+      '---\nwhen: phase=port, mode=api\nlevel: should\ncheck: review\nevidence: x\n---\n| id | A | B | Why |\n|---|---|---|---|\n| query.01 | a | b | c |\n| query.01 | a | b | c |\n',
+    );
+    const r = checkPack(dir);
+    assert.ok(has(r, 'rules:duplicate-id', 'error'), JSON.stringify(r.findings));
+  });
+
+  it('every pack in the repository has no rule errors', () => {
+    for (const id of fs.readdirSync(path.join(repo, 'packs'))) {
+      const r = checkPack(path.join(repo, 'packs', id));
+      assert.deepEqual(
+        r.findings.filter((f) => f.code.startsWith('rules:')),
+        [],
+        id,
+      );
+    }
+  });
+});

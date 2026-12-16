@@ -17,6 +17,8 @@ export interface PackManifest {
   schema_version: 0;
   id: string;
   title: string;
+  /** The pack's own version (semver), pinned by a migration with its rules. */
+  version?: string;
   mode: PackMode;
   from: PackSide;
   to: PackSide;
@@ -32,6 +34,10 @@ export interface PackManifest {
   commands?: { run: string; purpose: string }[];
   /** `report` and `board` link the committed showcase run. `reproduced_in_ci` and `ci_run` are ignored (the ledger decides). */
   proof?: { report?: string; board?: string; reproduced_in_ci?: boolean; ci_run?: string };
+  /** Rule files (default: mappings/ and checklists/). */
+  rules?: { files?: string[] };
+  /** Harness eval tasks that measure the pack's rules. */
+  evals?: string[];
 }
 
 export const PACK_SCHEMA_ID = 'rewrite-anything/pack@0';
