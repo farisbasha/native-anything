@@ -11,7 +11,7 @@ your own port instead and reports, for every Text, control, image and text input
 nested spans and their styles, `accessibilityRole` (link and button stay different), the accessible name, `testID`, colours.
 
 `rwa` turns the dump into the same neutral element tree as every other source, with
-`capabilities: { spans: true, roleGroups: [], headings: true, textStyle: true, boxes: false }`. The comparator then
+`capabilities: { spans: true, roleGroups: [], headings: true, textStyle: true, boxes: false, textBox: 'layout' }` (text frames are layout boxes; a view that only carries an `accessibilityLabel` is listed as a `label` node). The comparator then
 compares span styles (`span` finding), no longer folds a link into a button, and does not need the pixel-ink workaround for
 font sizes. `uiautomator` stays as the fallback: when the app does not answer, the capture keeps the `uiautomator` tree and
 says so (`source: android-uiautomator`).
@@ -37,7 +37,7 @@ says so (`source: android-uiautomator`).
 
 The module is only `require`d under `__DEV__ && EXPO_PUBLIC_RWA_TREE === '1'`. Metro folds `__DEV__` to `false` in a production
 bundle, so the file is not in it. Prove it on your own export: `node scripts/rn-tree-prod-check.mjs <app-dir>` runs
-`expo export` with the flag on and fails when a marker string of the module is in the output.
+`expo export` with the flag on and fails when a marker string of the module is in the output. `--control` also exports a dev bundle and requires the markers there, so the check cannot pass because the markers vanished. Run on the todomvc port (Hermes, SDK 58): production bundle clean, dev bundle holds the module ([evidence](../packs/react-web-to-expo/proof/todomvc/rerun/prod-check.txt)).
 
 ## What it does not see
 

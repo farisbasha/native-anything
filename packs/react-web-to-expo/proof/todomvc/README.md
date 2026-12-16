@@ -24,3 +24,20 @@ Setup: web in headless Chromium 1254 (mobile emulation 384 x 762 dp, 2.8125x, th
 ## Claim
 
 None. The web to Expo showcase stays out of the launch set; the pack stays experimental. The in-app tree source is useful for what it was built for (nested spans, declared colours, link versus button, no screenshot noise) but this run shows it is not yet a drop-in replacement for the `uiautomator` frames. Not measured: iOS, scrolling, adding, editing or deleting a todo, the router.
+
+## After the run: checker fix and re-run (report only, not independent)
+
+PR for the checker fix: text frames compared as layout boxes when both trees declare them (`capabilities.textBox`), visually hidden labels judged against accessibility labels only, the port padded by the top inset and naming its toggle-all label. The run above stays the verdict run and is not edited. Re-run on 16 Dec, same phone, same original (rebuilt from the same commit), web twice and Android twice, evidence in [rerun](rerun):
+
+| State | Layout boxes (default) | Drawn ink (`--text-box ink`) |
+|---|---|---|
+| empty | PASS, 3 of 3, worst position 0.1 dp, text size 2 % | PASS, text size 4 % |
+| todos | PASS, 13 of 13, 0.5 dp, 3 % | PASS, 12 % |
+| active | PASS, 11 of 11, 0.6 dp, 3 % | PASS, 10 % |
+| completed | PASS, 10 of 10, 0.5 dp, 3 % | PASS, 9 % |
+
+Noise (12 runs): 0 unmatched items, tolerances stayed at the floor. Ten planted defects plus a removed accessibility label are caught offline on these recorded phone trees (`test/structural-layout-mutations.test.ts`).
+
+Correction to the post-run analysis above: the "ink against layout" size failure was an artefact of applying the 23.1 dp shift to the trees offline while the screenshots stayed unshifted, so the ink regions were read at the wrong place. With the port fixed (real pixels in the right place) both modes pass. The layout mode is kept because it needs no screenshot for text and reads declared colours, so a screenshot cannot change a text verdict. The in-app source was not changed to report ink.
+
+Production bundle (the in-app tree source never ships): [rerun/prod-check.txt](rerun/prod-check.txt), `scripts/rn-tree-prod-check.mjs --control` on this port: the Hermes production export has no marker, the dev export of the same app does.
