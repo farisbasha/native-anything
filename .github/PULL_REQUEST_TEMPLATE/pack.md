@@ -16,7 +16,7 @@
 Proof path (which reference, driver and comparator):
 
 Hosted proof: backend packs get one from a maintainer, who adds the label `run-proof` after reading `rig/` and `port/`. Ask here:
-- [ ] Please run the hosted proof (my local run: report in `examples/api-<id>/results/`, numbers: )
+- [ ] Please run the hosted proof (my local run: report in `examples/api-<id>/results/`, numbers: <the MATCH line of your run>)
 
 What "green" means: the required check is **`ci-ok`**, which waits for every other CI job. It must be green to merge; the
 hosted proof is separate and never blocks the merge. The first pull request from a new contributor waits for a maintainer

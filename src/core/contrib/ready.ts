@@ -8,6 +8,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { parse as parseYaml } from 'yaml';
+
 import { syncAgents } from '../../agents/sync.js';
 import { c } from '../util/log.js';
 import {
@@ -17,6 +19,7 @@ import {
   fillCommand,
   isManual,
   loadTypes,
+  matchGlobs,
   templatePath,
 } from './types.js';
 
@@ -43,6 +46,8 @@ export interface PrReadyResult {
   scope: ReadyLine[];
   generated: ReadyLine[];
   changelog: ReadyLine[];
+  /** Is the branch behind main, and are the brand posters still current (when their inputs changed). */
+  branch: ReadyLine[];
   commands: CommandResult[];
   body: string;
   ready: boolean;
@@ -62,7 +67,18 @@ export interface PrReadyOptions {
   exec?: (command: string, root: string) => { status: number; output: string };
   /** Replace the generated-file check (tests): the stale files. */
   stale?: (root: string) => string[];
+  /** `git fetch` the base before counting how far behind it the branch is (the CLI does; default off). */
+  fetch?: boolean;
+  /** Replace the behind-main count (tests): commits of `base` that the branch does not have. */
+  behind?: (root: string, base: string) => number | undefined;
+  /** Replace the brand poster check (tests). */
+  brandCheck?: (root: string) => BrandCheck;
   types?: ContribTypes;
+}
+
+export interface BrandCheck {
+  state: 'pass' | 'fail' | 'no-deps';
+  tail?: string;
 }
 
 const git = (root: string, args: string[]): string | undefined => {
@@ -89,6 +105,43 @@ export function changedFiles(root: string, base: string): string[] {
     out.add(f.replace(/^"|"$/g, ''));
   }
   return [...out].sort();
+}
+
+/** How many commits of `base` the branch lacks; undefined when git cannot say (no such ref, not a repository). */
+export function commitsBehind(root: string, base: string): number | undefined {
+  const out = git(root, ['rev-list', '--count', `HEAD..${base}`]);
+  return out === undefined ? undefined : Number(out.trim());
+}
+
+/** Best effort: bring `origin/<branch>` up to date so "behind" is true. Offline or slow: ignore. */
+function fetchBase(root: string, base: string): void {
+  const m = /^origin\/(.+)$/.exec(base);
+  if (m)
+    spawnSync('git', ['fetch', '--quiet', 'origin', m[1]], { cwd: root, timeout: 15000, stdio: 'ignore' });
+}
+
+/** The paths whose change re-runs the brand check in CI (.github/workflows/brand.yml, pull_request.paths). */
+export function posterInputGlobs(root: string): string[] {
+  const f = path.join(root, '.github', 'workflows', 'brand.yml');
+  try {
+    const wf = parseYaml(fs.readFileSync(f, 'utf8')) as { on?: { pull_request?: { paths?: string[] } } };
+    const paths = wf.on?.pull_request?.paths;
+    if (Array.isArray(paths) && paths.length) return paths.filter((x) => !x.startsWith('.github/'));
+  } catch {
+    // no workflow file: the fixed list below
+  }
+  return ['brand/**', 'packs/**/pack.yaml', 'examples/**/proof-report.v0.json', 'examples/**/board.json'];
+}
+
+/** `node brand/build.mjs --check` (what the CI job "brand" runs): needs `npm ci` in brand/, no Chrome. */
+function defaultBrandCheck(root: string): BrandCheck {
+  const dir = path.join(root, 'brand');
+  if (!fs.existsSync(path.join(dir, 'node_modules'))) return { state: 'no-deps' };
+  const r = spawnSync(process.execPath, ['build.mjs', '--check'], { cwd: dir, encoding: 'utf8' });
+  return {
+    state: r.status === 0 ? 'pass' : 'fail',
+    tail: lastLines(`${r.stdout ?? ''}${r.stderr ?? ''}`, 2),
+  };
 }
 
 function defaultExec(command: string, root: string): { status: number; output: string } {
@@ -185,8 +238,45 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
     });
   }
 
+  const branch: ReadyLine[] = [];
+  if (o.fetch) fetchBase(root, base);
+  const behind = (o.behind ?? commitsBehind)(root, base);
+  if (behind !== undefined)
+    branch.push(
+      behind > 0
+        ? {
+            ok: false,
+            blocking: false,
+            label: `your branch is ${behind} commit(s) behind ${base}`,
+            fix: `git fetch origin && git rebase ${base}   then run rwa pr ready again (CI checks your change merged with main)`,
+          }
+        : { ok: true, blocking: false, label: `your branch has everything on ${base}` },
+    );
+  const posterGlobs = posterInputGlobs(root);
+  if (files.some((f) => matchGlobs(f, posterGlobs))) {
+    const b = (o.brandCheck ?? defaultBrandCheck)(root);
+    const rebase = behind ? ` (or rebase first: ${base} may already carry the fix)` : '';
+    branch.push(
+      b.state === 'pass'
+        ? { ok: true, blocking: false, label: 'brand posters match their inputs (the CI job "brand")' }
+        : b.state === 'no-deps'
+          ? {
+              ok: false,
+              blocking: false,
+              label: 'poster inputs changed, but brand/node_modules is missing: the poster check was not run',
+              fix: 'cd brand && npm ci && npm run check',
+            }
+          : {
+              ok: false,
+              blocking: true,
+              label: `brand posters are stale${b.tail ? `: ${b.tail}` : ''}`,
+              fix: `cd brand && npm ci && npm run build, then commit brand/posters${rebase}`,
+            },
+    );
+  }
+
   const commands: CommandResult[] = [];
-  const blockedSoFar = [...scope, ...generated, ...changelog].some((l) => !l.ok && l.blocking);
+  const blockedSoFar = [...scope, ...generated, ...changelog, ...branch].some((l) => !l.ok && l.blocking);
   for (const raw of type?.must_pass ?? []) {
     const filled = fillCommand(raw, cls.captures);
     const command = filled ?? raw;
@@ -207,7 +297,7 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
   }
 
   const ready =
-    [...scope, ...generated, ...changelog].every((l) => l.ok || !l.blocking) &&
+    [...scope, ...generated, ...changelog, ...branch].every((l) => l.ok || !l.blocking) &&
     commands.every((x) => x.state !== 'fail' && x.state !== 'skipped');
   const result: PrReadyResult = {
     base,
@@ -217,11 +307,12 @@ export function prReadiness(o: PrReadyOptions): PrReadyResult {
     scope,
     generated,
     changelog,
+    branch,
     commands,
     body: '',
     ready,
   };
-  result.body = prBody(root, t, result, fragments, o.noChangelog);
+  result.body = prBody(root, t, result, fragments, cls.captures, o.noChangelog);
   return result;
 }
 
@@ -236,9 +327,78 @@ const MARK: Record<CommandResult['state'], string> = {
 /** The checks as plain lines (for the pull request body and the terminal). */
 export function checkLines(r: PrReadyResult): string[] {
   const out: string[] = [];
-  for (const l of [...r.scope, ...r.generated, ...r.changelog])
+  for (const l of [...r.scope, ...r.generated, ...r.changelog, ...r.branch])
     out.push(`${l.ok ? 'done' : l.blocking ? 'TODO' : 'todo'}  ${l.label}`);
   for (const x of r.commands) out.push(`${MARK[x.state].padEnd(12)}  ${x.command}`);
+  return out;
+}
+
+const CHECKLIST = /(<!-- rwa:contrib:checklist:start -->\n)([\s\S]*?)(\n<!-- rwa:contrib:checklist:end -->)/;
+
+/** The numbers of a local proof run, as the line `rwa prove api` prints: `MATCH: 436/436 items pass; ...`. */
+export function proofNumbers(root: string, packId: string): string | undefined {
+  const candidates = [path.join(root, 'examples', `api-${packId}`, 'results')];
+  try {
+    const y = parseYaml(fs.readFileSync(path.join(root, 'packs', packId, 'pack.yaml'), 'utf8')) as {
+      proof?: { report?: string };
+    };
+    if (y?.proof?.report)
+      candidates.unshift(path.dirname(path.resolve(root, 'packs', packId, y.proof.report)));
+  } catch {
+    // no manifest yet
+  }
+  for (const dir of candidates) {
+    try {
+      const rep = JSON.parse(fs.readFileSync(path.join(dir, 'proof-report.v0.json'), 'utf8')) as {
+        summary?: { pass: number; total: number; verdict: string };
+        noiseFloor?: { status?: string; differing?: number; total?: number };
+      };
+      if (!rep.summary) continue;
+      const parts = [
+        `${rep.summary.verdict === 'pass' ? 'MATCH' : 'NO MATCH'}: ${rep.summary.pass}/${rep.summary.total} items pass`,
+      ];
+      try {
+        const f = JSON.parse(fs.readFileSync(path.join(dir, 'findings.json'), 'utf8')) as {
+          totals?: { findings?: { high?: number; medium?: number; low?: number } };
+        };
+        const t = f.totals?.findings ?? {};
+        parts.push(`${t.high ?? 0} high, ${t.medium ?? 0} medium, ${t.low ?? 0} low finding(s)`);
+      } catch {
+        // findings are optional
+      }
+      const nf = rep.noiseFloor;
+      if (nf?.status === 'measured') parts.push(`noise floor ${nf.differing}/${nf.total} differ`);
+      return parts.join('; ');
+    } catch {
+      // try the next place
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The pull request template as the body should show it: the checklist of the contributor's own type only, and no
+ * `<id>` or `{name}` placeholders where the pack is known (the proof numbers come from the committed report).
+ */
+function fillTemplate(
+  root: string,
+  template: string,
+  typeId: string | undefined,
+  captures: Record<string, string>,
+): string {
+  let out = template;
+  out = out.replace(CHECKLIST, (_m, head: string, body: string, tail: string) => {
+    const [intro, ...sections] = body.split(/\n\n/);
+    const own = sections.filter((x) => x.split('\n')[0].includes(`(\`${typeId}\`)`));
+    return `${head}${[intro, ...(own.length ? own : sections)].join('\n\n')}${tail}`;
+  });
+  for (const [k, v] of Object.entries(captures)) out = out.replaceAll(`{${k}}`, v);
+  const id = captures.name;
+  if (id && (typeId === 'pack' || typeId === 'pack-rule')) {
+    out = out.replaceAll('<id>', id);
+    const numbers = proofNumbers(root, id);
+    if (numbers) out = out.replace('<the MATCH line of your run>', numbers);
+  }
   return out;
 }
 
@@ -247,11 +407,15 @@ function prBody(
   t: ContribTypes,
   r: PrReadyResult,
   fragments: string[],
+  captures: Record<string, string>,
   noChangelog?: string,
 ): string {
   const type = t.types.find((x) => x.id === r.type);
   const tpl = type ? path.join(root, templatePath(type.pr_template)) : undefined;
-  const template = tpl && fs.existsSync(tpl) ? fs.readFileSync(tpl, 'utf8').trim() : '';
+  const template =
+    tpl && fs.existsSync(tpl)
+      ? fillTemplate(root, fs.readFileSync(tpl, 'utf8').trim(), type?.id, captures)
+      : '';
   const parts = [
     '## What and why',
     '',
@@ -307,6 +471,7 @@ export function renderPrReady(r: PrReadyResult): string {
   section('SCOPE', r.scope);
   section('GENERATED FILES', r.generated);
   section('CHANGELOG', r.changelog);
+  section('BRANCH', r.branch);
   if (r.commands.length) {
     out.push('', c.bold('CHECKS'));
     for (const x of r.commands) {

@@ -38,10 +38,14 @@ It:
    always out of scope unless the type is allowed (`judge path` only for `comparator`). A second pack in one branch is
    out of scope too.
 4. Checks the generated files and the changelog fragment.
-5. Runs the type's must-pass commands, only once the scope is clean. Commands with a `<value>` only the contributor knows
+5. Looks at the branch: it says how many commits it is behind `origin/main` (rebase, CI judges your change merged with
+   main), and when a file that feeds the brand posters changed (the paths of `.github/workflows/brand.yml`) it runs the
+   poster check CI runs (`node brand/build.mjs --check`, needs `npm ci` in `brand/`, no Chrome). A stale poster blocks.
+6. Runs the type's must-pass commands, only once the scope is clean. Commands with a `<value>` only the contributor knows
    (for example `rwa conformance <kind> -- <command>`) are listed as "run yourself".
-6. Prints a pull request body: what and why, the type, its own output, evidence, not tested, changelog, then the type's
-   template with its checklist.
+7. Prints a pull request body: what and why, the type, its own output, evidence, not tested, changelog, then the type's
+   template with its checklist for your type only. For a pack it writes the pack id into the template and, when the
+   pack has a committed proof report, the numbers (`MATCH: 436/436 items pass; ...`) into the hosted-proof line.
 
 It exits 1 while a TODO or FAIL line is left. `rwa pack ready <id>` stays: it is the pack-only view and the `pack` type
 runs it.
