@@ -144,27 +144,12 @@ export function claimRows(root, area, id, title, files) {
 
 // ---------------------------------------------------------------- offline checks
 
-/** The `nativeany` bin follows the deprecation policy: pass when gone, manual while the documented overlap runs, fail without a plan. */
+/** The old `nativeany` bin is gone (removed in 0.3.0-alpha.3): pass when absent, fail if it comes back. */
 export function binNativeany(root, bins) {
   const id = 'bin-nativeany';
-  const title = 'The package ships no `nativeany` bin (it belongs to the pointer package)';
+  const title = 'The package ships no `nativeany` bin';
   if (!('nativeany' in bins)) return row(id, 'Contracts', title, 'pass');
-  const missing = [
-    ['packages/native-anything/bin/nativeany.js', 'the pointer package source'],
-    ['src/nativeany.ts', 'the deprecation hint entry'],
-  ]
-    .filter(([p]) => !exists(root, p))
-    .map(([, what]) => what);
-  const policy = read(root, 'docs/policies/versioning.md');
-  if (!/Removal schedule/.test(policy)) missing.push('a removal schedule in docs/policies/versioning.md');
-  if (missing.length) return row(id, 'Contracts', title, 'fail', `still listed in package.json "bin"; missing: ${missing.join(', ')}`);
-  return row(
-    id,
-    'Contracts',
-    title,
-    'manual',
-    'still shipped during the deprecation overlap (hint on stderr, pointer package source ready); removal follows the schedule in docs/policies/versioning.md: needs the pointer release on npm, a later MINOR and 30 days',
-  );
+  return row(id, 'Contracts', title, 'fail', 'remove "nativeany" from package.json "bin" (removed in 0.3.0-alpha.3)');
 }
 
 function claims(root) {
