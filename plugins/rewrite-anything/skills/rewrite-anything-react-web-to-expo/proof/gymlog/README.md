@@ -30,6 +30,10 @@ All three are the port, read from the two trees:
 
 Two of these (title and description as inline siblings; a label wrapping an input) are shapes where the checker's text matching compares web inline siblings as separate texts while React Native nests them. That may be a checker design gap to look at, but it is a finding from this run, not a reason to re-judge it. Whether the port should have used two sibling `Text`s is the open question; the pack's mapping does not say.
 
+## Re-read after the run (lane expogate4, report only)
+
+The reading above of the lessons and workouts failures ("title and description joined into one Text") was wrong for the port: it nests. The failures were checker faults (a text with a comma inside a link was never owned by the link; a `<label>` wrapping an input counted as inside the input; relation and order used element boxes). With those fixed and the same Android trees, every text of all five states matches and the three failing states fail on geometry only. Details and numbers: [rerun-inline-runs](rerun-inline-runs/README.md). The verdict of the run itself (NO-GO) is unchanged.
+
 ## Claim
 
 None. The web to Expo showcase stays out of the launch set; the pack stays experimental. Passing home and records (13 and 20 matched items, no findings) shows the in-app line-box source and the driver agree on simple screens; the router, forms and lists are where the port fidelity broke. Not measured: iOS, scrolling, adding or editing a workout, the pager.
