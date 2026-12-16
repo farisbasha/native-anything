@@ -7,7 +7,7 @@ Why a sixth sample: the checker changed after the fifth sample was registered (P
 colours) and the fifth port was written before the pack had its text-structure, stacking and form rules. This sample is the first test of
 the new pack and the new checker together, on an app nobody has looked at.
 
-**Checker state frozen for this run: rewrite-anything commit `95bd785b0f3738e766b75372c1f5ed788db0c493` (main after PR #250).** No comparator,
+**Checker and workflow state frozen for this run: rewrite-anything commit `74e763b3d0f4877c367557a5f35b845080d8790c` (main after PR #265).** No comparator,
 adapter, driver, in-app tree source, tolerance, workflow or emulator setting change is allowed between this file and the verdict. The pack
 used by the porting agent is the one at the same commit.
 
@@ -25,6 +25,10 @@ used by the porting agent is the one at the same commit.
 - Requirements checked on the web side only (headless Chrome, 384 x 762 dp): **width**: the document is exactly 384 dp wide in all three
   states and nothing overflows; **content in the first viewport**: all three states show their heading and body text, and the new-shift
   state shows the whole form down to both buttons (y 574 to 622 of 762 dp).
+- Font note: Chrome on Linux resolves `system-ui` and `ui-sans-serif` (Tailwind's default stack) through fontconfig's generic sans
+  pattern, not through an alias of the CSS name; the pre-check showed it measuring 178 px where Android's Roboto measures 165 px. The
+  hosted workflow therefore prepends Roboto to sans, sans-serif and system-ui (PR #264). A Gradle plugin download failed once on a
+  runner, so the build step retries (PR #265). Both are environment fixes, no comparator, driver or tolerance change.
 - Colour note: the app is Tailwind 4, which writes colours in oklch(); the web driver could not read those before PR #256 (backgrounds came
   out white). That is a checker fault found by this pre-check, fixed in #256, and is the reason for the frozen commit above.
 
