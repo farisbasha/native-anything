@@ -45,6 +45,22 @@
         "approved": { "type": "integer", "minimum": 0 }
       }
     },
+    "relocks": {
+      "type": "array",
+      "description": "Every rwa judge relock: when, who, why, and what changed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at", "by_person", "reason"],
+        "properties": {
+          "at": { "type": "string" },
+          "by": { "type": "string" },
+          "by_person": { "type": "boolean" },
+          "reason": { "type": "string" },
+          "changes": { "type": "string" }
+        }
+      }
+    },
     "problems": {
       "type": "array",
       "description": "What rwa status --verify found: journal-broken, original-changed, judge-config-changed...",

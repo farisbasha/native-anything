@@ -158,6 +158,7 @@ const plan = {
 
 async function walk(
   drift: boolean,
+  then?: (root: string) => Promise<void>,
 ): Promise<{ root: string; phases: string[]; final: Record<string, unknown> }> {
   const oldApp = await startFixtureApp({ variant: 'old' });
   const newApp = await startFixtureApp({ variant: 'new', drift: drift ? { leakEmail: true } : {} });
@@ -200,7 +201,9 @@ async function walk(
       if (n.phase === 'fix' && n.unit.attempts >= 2) break;
       await rwa(root, 'prove', id);
     }
-    return { root, phases, final: await next(root) };
+    const final = await next(root);
+    if (then) await then(root);
+    return { root, phases, final };
   } finally {
     await oldApp.close();
     await newApp.close();
@@ -225,6 +228,40 @@ describe('harness walk (control loop)', () => {
     assert.equal(st.units.auth.state, 'passed');
     assert.equal(st.units.profile.state, 'passed');
     assert.deepEqual(st.verify, []);
+  });
+
+  it('signoff: refuses without COVERAGE.md and with a stale unit, then writes the hand-over', async () => {
+    let handover: Record<string, unknown> = {};
+    let md = '';
+    const r = await walk(false, async (root) => {
+      const a = await rwa(root, 'signoff');
+      assert.equal(a.status, 1);
+      assert.match(a.out, /FAIL G22/);
+      fs.writeFileSync(
+        path.join(root, '.rewrite-anything/COVERAGE.md'),
+        'The proof replays sign-up and profile reads against both servers with the same seed. It does not reach the mail sent on sign-up or rate limits; both were checked by hand.\n',
+      );
+      const shared = path.join(root, 'new/src/app.ts');
+      fs.appendFileSync(shared, '// later change\n');
+      const b = await rwa(root, 'signoff');
+      assert.equal(b.status, 1);
+      assert.match(b.out, /FAIL G18 .*stale/);
+      fs.writeFileSync(shared, 'export const app = 1;\n');
+      const c = await rwa(root, 'signoff');
+      assert.equal(c.status, 0, c.out + c.err);
+      for (const g of ['G18', 'G19', 'G20', 'G21', 'G22']) assert.match(c.out, new RegExp(`ok   ${g}`));
+      handover = JSON.parse(fs.readFileSync(path.join(root, '.rewrite-anything/handover.json'), 'utf8'));
+      md = fs.readFileSync(path.join(root, '.rewrite-anything/HANDOVER.md'), 'utf8');
+      assert.deepEqual(validateArtifact(handover, { root, file: root }).issues, []);
+      assert.equal((await next(root)).phase, 'done');
+    });
+    tmp.push(r.root);
+    const ho = handover.heldout as { visible: number; held_out: number; gap: number; probes: number };
+    assert.ok(ho.probes > 0);
+    assert.equal(ho.visible, 1);
+    assert.match(md, /Visible score 100%, held-out score [\d.]+%, gap/);
+    assert.match(md, /not approved by a person/);
+    assert.match(md, /does not reach the mail/);
   });
 
   it('with one planted drift the walk cannot reach signoff', async () => {

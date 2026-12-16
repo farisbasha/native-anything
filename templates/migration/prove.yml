@@ -1,0 +1,44 @@
+# rewrite-anything: prove a migration in CI with the judge from the base commit.
+# Copy to .github/workflows/rwa-prove.yml in the repository that holds the port and .rewrite-anything/.
+#
+# Why the base commit: the agent works in the pull request. If it loosens a threshold, adds a mask or edits the
+# original in the same pull request, this workflow ignores it: the judge config, judge.lock, plan.json and the
+# original come from the base commit, the port from the pull request. A judge change goes in its own pull request
+# that a person reviews first.
+name: rwa prove
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Judge and original from the base commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git show "$BASE:.rewrite-anything/plan.json" > /tmp/rwa-base-plan.json
+          node -e '
+            const p = require("/tmp/rwa-base-plan.json");
+            const cfg = p.config ?? { app: "rewrite-anything.config.json", api: "rewrite-anything.api.json", web: "rewrite-anything.flow.json" }[p.mode];
+            const out = [".rewrite-anything/plan.json", ".rewrite-anything/judge.lock", ".rewrite-anything/journal.jsonl", cfg, ...((p.original && p.original.dirs) || [])];
+            console.log(out.join("\n"));
+          ' > /tmp/rwa-base-paths
+          while IFS= read -r f; do
+            rm -rf -- "$f"
+            git checkout "$BASE" -- "$f"
+          done < /tmp/rwa-base-paths
+          git status --short
+      - name: Prove every unit on fresh captures
+        run: npx --yes rewrite-anything@latest prove --all
+      - name: Board
+        if: always()
+        run: npx --yes rewrite-anything@latest status --verify

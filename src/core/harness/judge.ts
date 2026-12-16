@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { justificationProblem } from '../waivers/audit.js';
 import { appendEvent } from './journal.js';
+import { describeChanges } from './judge-change.js';
 import { harnessFile } from './layout.js';
-import { HarnessError } from './loop.js';
+import { type ApprovalWho, approver, HarnessError } from './loop.js';
 import type { ModeRunner } from './prove.js';
 import { itemsOf } from './prove.js';
-import { currentJudge, loadContext, setupGates } from './state.js';
+import { currentJudge, judgeChange, loadContext, lockedJudge, setupGates } from './state.js';
 
 export interface LockFile {
   schema: 'rewrite-anything/judge-lock@0';
@@ -103,4 +105,61 @@ export async function lockJudge(root: string, runner: ModeRunner, by?: string): 
       detail: 'not locked: fix the gates above and run rwa judge lock again',
     });
   return gates;
+}
+
+/**
+ * A judge-config change of an allowed kind (a request, screen or state added; a tolerance tightened) needs no
+ * relock: `rwa prove` calls this first, which moves the lock and logs `judge-lock-updated`. Passed units become
+ * stale (they were proved against the old judge). Returns the changes, or undefined when nothing was updated.
+ */
+export function syncAllowedJudgeChange(root: string, by?: string): string | undefined {
+  const ctx = loadContext(root);
+  const jc = judgeChange(ctx);
+  if (!jc || jc.relock || !ctx.judgeConfigFile || ctx.journalProblems.length) return undefined;
+  const from = lockedJudge(ctx);
+  const lock = writeLock(root, ctx.judgeConfigFile);
+  const changes = describeChanges(jc.changes);
+  appendEvent(root, 'judge-lock-updated', { from, fingerprint: lock.fingerprint, changes }, { by });
+  return changes;
+}
+
+/**
+ * `rwa judge relock --reason "..."`: accepts a judge-config change that is not of an allowed kind (removed or edited
+ * items, a loosened threshold, a mask outside the waiver flow, another comparator). A decision like a plan approval:
+ * with approvals `human` only a person in a terminal. The event is printed on the board and in the hand-over, and
+ * every passed unit becomes stale.
+ */
+export function relockJudge(
+  root: string,
+  reason: string,
+  who: ApprovalWho,
+): { changes: string; by_person: boolean; fingerprint: string } {
+  const ctx = loadContext(root);
+  if (!ctx.events.length)
+    throw new HarnessError('no-migration', 'no migration here; start one with: rwa start');
+  if (ctx.journalProblems.length) throw new HarnessError('journal-broken', ctx.journalProblems[0]);
+  if (!lockedJudge(ctx))
+    throw new HarnessError('not-locked', 'the judge is not locked yet; run rwa judge lock (end of scaffold)');
+  const cfg = ctx.judgeConfigFile;
+  if (!cfg || !fs.existsSync(cfg))
+    throw new HarnessError('no-judge-config', 'the judge config file is missing');
+  const why = justificationProblem(reason);
+  if (why || reason.trim().length < 12)
+    throw new HarnessError(
+      'reason-needed',
+      `${why ?? 'the reason is too short'}: say what changed in the judge config and why it is right`,
+    );
+  const jc = judgeChange(ctx);
+  if (!jc)
+    throw new HarnessError('nothing-to-relock', 'the judge config matches judge.lock; nothing changed');
+  const a = approver(ctx, who);
+  const lock = writeLock(root, cfg);
+  const changes = describeChanges(jc.changes);
+  appendEvent(
+    root,
+    'judge-relocked',
+    { fingerprint: lock.fingerprint, reason: reason.trim(), by_person: a.by_person, changes },
+    { by: a.by },
+  );
+  return { changes, by_person: a.by_person, fingerprint: lock.fingerprint };
 }

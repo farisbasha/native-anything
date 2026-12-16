@@ -11,6 +11,7 @@ import {
   originalFingerprint,
 } from './fingerprint.js';
 import { type JournalEvent, lastOf, readJournal, sha256 } from './journal.js';
+import { describeChanges, diffJudge, type JudgeChange, needsRelock } from './judge-change.js';
 import { FILES, HARNESS_DIR, harnessFile, readJson } from './layout.js';
 import { loadPhases, type PhaseId, type PhaseTable, phase } from './phases.js';
 import { DEFAULT_CONFIG, loadPlan, type Plan, sharedGlobs, unitGlobs } from './plan.js';
@@ -46,6 +47,8 @@ export interface RunData {
   record_digest?: string;
   rules_digest?: string;
   out_of_scope_changes?: string[];
+  /** Why the run was made when not by `rwa prove` itself (e.g. `G19` for the sign-off re-run). */
+  purpose?: string;
 }
 
 export interface State {
@@ -57,6 +60,8 @@ export interface State {
   gates: Record<string, boolean>;
   units: Record<string, UnitStatus>;
   waivers: { pending: number; approved: number };
+  /** Every `rwa judge relock`: when, who, why (printed on the board and in the hand-over). */
+  relocks?: { at: string; by?: string; by_person: boolean; reason: string; changes: string }[];
   problems: string[];
   journal_head: string | null;
 }
@@ -153,10 +158,32 @@ export function loadContext(root: string, clock = new Date()): Context {
 const gatePassed = (ctx: Context, id: string, after = 0) =>
   ctx.events.some((e) => e.seq > after && e.type === 'gate-passed' && e.data.gate === id);
 
-/** The judge fingerprint the lock holds (last judge-locked or judge-relocked event), if any. */
+const LOCK_EVENTS = new Set(['judge-locked', 'judge-relocked', 'judge-lock-updated']);
+
+/** The judge fingerprint the lock holds (last judge-locked, judge-relocked or judge-lock-updated event), if any. */
 export function lockedJudge(ctx: Context): string | undefined {
-  const e = lastOf(ctx.events, (x) => x.type === 'judge-locked' || x.type === 'judge-relocked');
+  const e = lastOf(ctx.events, (x) => LOCK_EVENTS.has(x.type));
   return e?.data.fingerprint as string | undefined;
+}
+
+/**
+ * How the judge config changed since the lock, or undefined when it did not (or there is no lock). `relock` is true
+ * when a change is not of an allowed kind (judge-change.ts); then `rwa prove` refuses until `rwa judge relock`.
+ */
+export function judgeChange(ctx: Context): { changes: JudgeChange[]; relock: boolean } | undefined {
+  const lock = lockedJudge(ctx);
+  if (!lock || !ctx.now.judge || ctx.now.judge === lock) return undefined;
+  const f = harnessFile(ctx.root, 'judgeLock');
+  let view: Record<string, unknown> | undefined;
+  try {
+    view = (readJson(f) as { view?: Record<string, unknown> }).view;
+  } catch {
+    view = undefined;
+  }
+  if (!view || !ctx.judgeView) return { changes: [{ path: '', kind: 'edited' }], relock: true };
+  const changes = diffJudge(view, ctx.judgeView);
+  if (!changes.length) return { changes: [{ path: '', kind: 'edited' }], relock: true };
+  return { changes, relock: needsRelock(changes) };
 }
 
 /** The reference original fingerprint (recorded at gate G3). */
@@ -190,10 +217,16 @@ export function setupGates(ctx: Context): Record<string, boolean> {
   return g;
 }
 
-interface WaiverInfo {
+export interface WaiverInfo {
   id: string;
   unit?: string;
+  /** The finding it was proposed for, and what a later finding must match: the same item and summary (or `match`). */
+  finding?: string;
+  item?: string;
+  summary?: string;
+  match?: string;
   status: 'pending' | 'approved' | 'rejected';
+  proposed_by?: string;
   by?: string;
   by_person?: boolean;
   reason?: string;
@@ -207,7 +240,12 @@ export function waivers(ctx: Context): Map<string, WaiverInfo> {
       m.set(id, {
         id,
         unit: e.data.unit as string | undefined,
+        finding: e.data.finding as string | undefined,
+        item: e.data.item as string | undefined,
+        summary: e.data.summary as string | undefined,
+        match: e.data.match as string | undefined,
         status: 'pending',
+        proposed_by: e.by,
         reason: e.data.reason as string,
       });
     else if (e.type === 'waiver-approved' && m.has(id))
@@ -216,7 +254,8 @@ export function waivers(ctx: Context): Map<string, WaiverInfo> {
         by: e.by,
         by_person: e.data.by_person !== false,
       });
-    else if (e.type === 'waiver-rejected' && m.has(id)) (m.get(id) as WaiverInfo).status = 'rejected';
+    else if (e.type === 'waiver-rejected' && m.has(id))
+      Object.assign(m.get(id) as WaiverInfo, { status: 'rejected', by: e.by });
   }
   return m;
 }
@@ -270,7 +309,9 @@ export function unitStatus(ctx: Context, id: string): UnitStatus {
       r.fingerprints.unit === fp.unit &&
       r.fingerprints.shared === fp.shared &&
       r.fingerprints.judge === fp.judge &&
-      r.fingerprints.original === fp.original,
+      r.fingerprints.original === fp.original &&
+      // a waiver used by the pass and not by the failure is a change too (the waiver flow, not noise)
+      [...(r.waivers_used ?? [])].sort().join() === [...(last.waivers_used ?? [])].sort().join(),
   );
   if (sameInputs.length)
     return {
@@ -279,7 +320,8 @@ export function unitStatus(ctx: Context, id: string): UnitStatus {
       reason: `run ${sameInputs.at(-1)?.run} failed and run ${last.run} passed with no change to the port or the judge`,
     };
   const w = waivers(ctx);
-  const pending = (last.waivers_used ?? []).filter((x) => w.get(x)?.status !== 'approved');
+  // only harness waivers wait for a person; waivers in the locked judge config were part of the lock
+  const pending = (last.waivers_used ?? []).filter((x) => w.has(x) && w.get(x)?.status !== 'approved');
   if (pending.length)
     return { ...base, state: 'waiting', reason: `waiting for waiver ${pending.join(', ')}` };
   return { ...base, state: 'passed' };
@@ -291,10 +333,10 @@ export function problems(ctx: Context): string[] {
   const orig = recordedOriginal(ctx);
   if (orig && ctx.now.original && orig !== ctx.now.original)
     out.push('original-changed: the original differs from the fingerprint recorded at gate G3');
-  const lock = lockedJudge(ctx);
-  if (lock && ctx.now.judge !== lock)
+  const jc = judgeChange(ctx);
+  if (jc?.relock)
     out.push(
-      `judge-config-changed: ${path.relative(ctx.root, ctx.judgeConfigFile ?? '?')} no longer matches judge.lock`,
+      `judge-config-changed: ${path.relative(ctx.root, ctx.judgeConfigFile ?? '?')} no longer matches judge.lock (${describeChanges(jc.changes.filter((c) => c.kind !== 'added' && c.kind !== 'tightened'))}); undo it, or a person runs rwa judge relock --reason "..."`,
     );
   return out;
 }
@@ -335,6 +377,15 @@ export function deriveState(ctx: Context): State {
       pending: w.filter((x) => x.status === 'pending').length,
       approved: w.filter((x) => x.status === 'approved').length,
     },
+    relocks: ctx.events
+      .filter((e) => e.type === 'judge-relocked')
+      .map((e) => ({
+        at: e.at,
+        by: e.by,
+        by_person: e.data.by_person !== false,
+        reason: e.data.reason as string,
+        changes: (e.data.changes as string) ?? '',
+      })),
     problems: problems(ctx),
     journal_head: ctx.head,
   };

@@ -7,6 +7,7 @@ import type { Mode } from '../core/harness/plan.js';
 import type { ItemResult, ModeOutcome, ModeRunner, ProveFinding } from '../core/harness/prove.js';
 import { unitSelector } from '../core/harness/prove.js';
 import { loadApiConfig } from '../modes/api/config.js';
+import { PROBE_KINDS } from '../modes/api/corpus/probes.js';
 import { runApiParity } from '../modes/api/parity.js';
 import type { Waiver } from '../modes/api/types.js';
 
@@ -23,14 +24,51 @@ export const apiRunner: ModeRunner = async (a) => {
   const cfg = loadApiConfig(a.configFile);
   cfg.outDir = a.runDir;
   cfg.waivers = [...cfg.waivers, ...(a.waivers as unknown as Waiver[])];
+  let held: { seed: string; kinds: string[]; note?: string } | undefined;
+  if (a.heldout) {
+    const visible = new Set(cfg.probes.enabled ? (cfg.probes.kinds ?? PROBE_KINDS) : []);
+    const unseen = PROBE_KINDS.filter((k) => !visible.has(k));
+    const kinds = seededPick(unseen, Math.max(1, Math.ceil(unseen.length / 2)), a.heldout.seed);
+    held = {
+      seed: a.heldout.seed,
+      kinds,
+      note: unseen.length
+        ? undefined
+        : 'every probe kind is already in the visible corpus: no held-out probes',
+    };
+    if (kinds.length)
+      cfg.probes = {
+        ...cfg.probes,
+        enabled: true,
+        kinds,
+        maxPerRequest: Math.max(cfg.probes.maxPerRequest, 4),
+      };
+  }
   const out = await runApiParity(cfg, { toolVersion: VERSION, failOn: 'none', write: true });
-  const results = (out.report.results ?? []) as { id: string; status: string }[];
+  const all = (out.report.results ?? []) as { id: string; status: string }[];
+  const isProbe = (id: string) => id.startsWith('probe/');
+  // held-out probes are scored on their own and never count for a unit
+  const results = held ? all.filter((r) => !isProbe(r.id)) : all;
+  let heldout: ModeOutcome['heldout'];
+  if (held) {
+    const probes = all.filter((r) => isProbe(r.id));
+    const ratio = (xs: { status: string }[]) =>
+      xs.length ? xs.filter((x) => x.status === 'pass').length / xs.length : 1;
+    heldout = {
+      seed: held.seed,
+      probes: probes.length,
+      visible: ratio(results),
+      held_out: ratio(probes),
+      failing: probes.filter((p) => p.status !== 'pass').map((p) => p.id),
+      ...(held.note ? { note: held.note } : {}),
+    };
+  }
   const items: ItemResult[] = results.map((r) => ({
     id: r.id,
     status: r.status === 'pass' ? 'pass' : 'fail',
   }));
   const findings: ProveFinding[] = out.findings
-    .filter((f) => !f.noise)
+    .filter((f) => !f.noise && !(held && isProbe(f.step)))
     .map((f) => ({
       id: f.id,
       item: f.step,
@@ -56,8 +94,24 @@ export const apiRunner: ModeRunner = async (a) => {
           : 'set noiseRuns of at least 1 in the config so the original is compared with itself',
     },
   };
-  return { items, findings, fresh: true, report: path.join(a.runDir, 'parity-report.v0.json'), rig };
+  return { items, findings, fresh: true, report: path.join(a.runDir, 'parity-report.v0.json'), rig, heldout };
 };
+
+/** `n` items of `xs` chosen by `seed` (deterministic for one seed, unknowable before it is drawn). */
+function seededPick<T>(xs: readonly T[], n: number, seed: string): T[] {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const rnd = () => {
+    h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
+    return h / 2 ** 32;
+  };
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, n);
+}
 
 /** Last JSON array or object printed on stdout. */
 function lastJson(stdout: string): unknown {

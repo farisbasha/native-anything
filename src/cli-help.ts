@@ -32,12 +32,21 @@ Usage
                                           needs a terminal, auto is recorded as not approved by a person
   rwa judge lock                          end of scaffold: prove the rig on both sides (start, seed, one unit,
                                           noise floor; gates G8 G9 G10 G5), then lock the judge config (G6)
+  rwa judge relock --reason "<why>"       accept a judge-config change that removes, edits, loosens or masks (a person
+                                          decides, like the plan); logged, printed on the board, passed units go stale
+  rwa waiver propose --unit <u> --finding <id> --reason "<why>" [--match <text>]
+                                          ask to accept one difference; the unit waits until a person runs
+  rwa waiver approve|reject <id>          ... this; rwa waiver list shows every waiver with who decided (or auto)
   rwa prove <unit>...|--all               in a migration: prove plan units on fresh captures of both sides, refuse a
                                           changed original or judge config, record the run in the journal
-  rwa status [--verify] [--json] [--dir <root>]
+  rwa signoff [--json]                    the last phase: every unit passed and fresh or an exception, no pending
+                                          waiver, COVERAGE.md, a full fresh re-run, held-out probes (API, seed drawn
+                                          now); writes .rewrite-anything/handover.json and HANDOVER.md (G18-G22)
+  rwa status [--verify] [--json|--md|--html] [--dir <root>]
                                           where the migration stands: phase, gates, every unit's state, waivers,
                                           problems; derived from the journal (state.json is rebuilt). --verify
-                                          replays the hash chain and checks the prove records
+                                          replays the hash chain and checks the prove records; --md / --html
+                                          write the board to .rewrite-anything/BOARD.md / BOARD.html
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]

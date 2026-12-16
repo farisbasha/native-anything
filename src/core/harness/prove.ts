@@ -4,10 +4,12 @@ import path from 'node:path';
 
 import { hashFiles, listFiles } from './fingerprint.js';
 import { appendEvent, sha256 } from './journal.js';
+import { syncAllowedJudgeChange } from './judge.js';
 import { harnessDir, proofsDir } from './layout.js';
 import { type Mode, type Plan, type PlanUnit, sharedGlobs, unitGlobs } from './plan.js';
 import { matchesAny } from './routes.js';
 import { type Context, loadContext, problems, type RunData, setupGates } from './state.js';
+import { activeWaivers, applyWaivers } from './waiver-flow.js';
 
 /** One corpus item, screen or state as the mode's comparison judged it. */
 export interface ItemResult {
@@ -35,6 +37,15 @@ export interface ModeOutcome {
   error?: string;
   /** Rig facts for `rwa judge lock` (gates G9 and G5), when the runner was asked for them. */
   rig?: { seed: { ok: boolean; detail: string }; noise: { ok: boolean; detail: string } };
+  /** Held-out probes (`rwa signoff`, API mode): scores on the visible corpus and on probes the agent never saw. */
+  heldout?: {
+    seed: string;
+    probes: number;
+    visible: number;
+    held_out: number;
+    failing: string[];
+    note?: string;
+  };
 }
 
 export interface RunnerArgs {
@@ -48,6 +59,8 @@ export interface RunnerArgs {
   waivers: { id: string; [k: string]: unknown }[];
   /** `rwa judge lock`: also report the seed and noise-floor facts. */
   rig?: boolean;
+  /** `rwa signoff`: also replay held-out probes chosen by this seed (API mode; other modes ignore it). */
+  heldout?: { seed: string };
 }
 
 /** A mode runner: api, app or web. Lives in src/commands (core never imports modes). */
@@ -131,8 +144,21 @@ export async function proveUnits(
   root: string,
   unitIds: string[],
   runner: ModeRunner,
-  opts: { by?: string; waivers?: RunnerArgs['waivers']; usedWaivers?: (f: ProveFinding[]) => string[] } = {},
-): Promise<{ refused: string[]; verdicts: UnitVerdict[] }> {
+  opts: {
+    by?: string;
+    waivers?: RunnerArgs['waivers'];
+    heldout?: RunnerArgs['heldout'];
+    /** `rwa signoff`: the gate that asked for this run, recorded with it. */
+    purpose?: string;
+  } = {},
+): Promise<{
+  refused: string[];
+  verdicts: UnitVerdict[];
+  lockUpdated?: string;
+  heldout?: ModeOutcome['heldout'];
+}> {
+  // an allowed judge-config change (added items, a tightened tolerance) moves the lock first; others refuse below
+  const lockUpdated = syncAllowedJudgeChange(root, opts.by);
   const ctx = loadContext(root);
   const plan = ctx.plan;
   if (!plan) return { refused: ['no-plan: .rewrite-anything/plan.json is missing'], verdicts: [] };
@@ -140,7 +166,7 @@ export async function proveUnits(
   const units = unitIds.map((id) => plan.units.find((u) => u.id === id));
   const missing = unitIds.filter((_, i) => !units[i]);
   if (missing.length) refused.push(`unknown-unit: ${missing.join(', ')} not in plan.json`);
-  if (refused.length) return { refused, verdicts: [] };
+  if (refused.length) return { refused, verdicts: [], lockUpdated };
   const list = units as PlanUnit[];
   const firstRun = nextRunId(root);
   const runDir = path.join(proofsDir(root), firstRun);
@@ -154,9 +180,22 @@ export async function proveUnits(
       configFile: ctx.judgeConfigFile as string,
       runDir,
       waivers: opts.waivers ?? [],
+      heldout: opts.heldout,
     });
   } catch (e) {
     outcome = { items: [], findings: [], fresh: false, error: (e as Error).message };
+  }
+  // harness waivers (rwa waiver propose): a pending or approved waiver excuses its finding; an item whose every
+  // finding is excused passes, and the unit is `waiting` until a person approves the pending ones
+  const hw = activeWaivers(root);
+  if (hw.length) {
+    outcome.findings = applyWaivers(outcome.findings, hw);
+    outcome.items = outcome.items.map((it) => {
+      const fs_ = outcome.findings.filter((f) => f.item === it.id);
+      return it.status === 'fail' && fs_.length && fs_.every((f) => f.waiver)
+        ? { ...it, status: 'pass' }
+        : it;
+    });
   }
   // fingerprints after the run: what was judged
   const after = loadContext(root);
@@ -215,11 +254,12 @@ export async function proveUnits(
       waivers_used: used,
       record_digest: sha256(text),
       out_of_scope_changes: oos,
+      ...(opts.purpose ? { purpose: opts.purpose } : {}),
     };
     appendEvent(root, 'run-recorded', data as unknown as Record<string, unknown>, { by: opts.by });
     verdicts.push({ unit: u.id, run, verdict, items, findings, out_of_scope_changes: oos, reason });
   }
-  return { refused: [], verdicts };
+  return { refused: [], verdicts, lockUpdated, heldout: outcome.heldout };
 }
 
 export { hashFiles };

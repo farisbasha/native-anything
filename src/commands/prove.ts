@@ -30,6 +30,8 @@ export async function cmdProve(values: Values, rest: string[]): Promise<number> 
   if (!asUnits) return direct(values, rest);
   const ids = values.all ? [...unitIds] : rest;
   const r = await proveUnits(root, ids, RUNNERS[plan.mode], { by: who(values) });
+  if (r.lockUpdated)
+    console.log(`judge lock updated (allowed change: ${r.lockUpdated}); passed units are stale`);
   if (r.refused.length) {
     for (const x of r.refused) console.error(`refused: ${x}`);
     console.error('Next: rwa next');

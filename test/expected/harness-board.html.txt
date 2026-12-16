@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migration board</title>
+<style>
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;margin:0;color:#111;background:#fafaf8}
+main{max-width:1100px;margin:0 auto;padding:32px 24px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px;border-top:2px solid #111;padding-top:8px}
+.sum{color:#444}.phases{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.phases>li{border:1px solid #ccc;padding:8px;background:#fff}.phases>li.now{border:2px solid #111}
+.phases ul{list-style:none;padding:0;margin:6px 0 0;font-size:12px}.phases li.ok{color:#14683a}.phases li.open{color:#777}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+.pill{display:inline-block;padding:1px 8px;border-radius:9px;background:#eee;font-size:12px}.pill.ok{background:#d8f0df}.pill.bad{background:#f7d4d4}.pill.warn{background:#f8ecc8}
+.problems li{color:#a01818}small{color:#666}
+</style></head>
+<body><main>
+<h1>Migration board</h1>
+<p class="sum">Phase <b>signoff</b> &middot; waivers 0 approved, 1 pending &middot; approvals human &middot; journal <code>sha256:HASH</code></p>
+
+<h2>Phases</h2><ul class="phases"><li class=""><b>Discover the original</b><ul><li class="ok">&#10003; G1 discovery.json validates and its quotes resolve</li><li class="ok">&#10003; G2 the original starts and answers</li><li class="ok">&#10003; G3 original fingerprint recorded</li></ul></li>
+<li class=""><b>Plan the units</b><ul><li class="ok">&#10003; G4 plan.json validates; every route or screen is covered or out of scope</li><li class="ok">&#10003; G7 plan approved</li></ul></li>
+<li class=""><b>Scaffold the port and lock the judge</b><ul><li class="ok">&#10003; G8 both sides build and start</li><li class="ok">&#10003; G9 the same seed reaches both sides</li><li class="ok">&#10003; G10 one unit can be captured on both sides</li><li class="ok">&#10003; G5 noise floor measured (original against itself)</li><li class="ok">&#10003; G6 judge config locked</li></ul></li>
+<li class=""><b>Port one unit</b><ul><li class="ok">&#10003; G11 one unit in progress per claim</li><li class="ok">&#10003; G12 every original file of the unit has a mapping row and the targets exist</li></ul></li>
+<li class=""><b>Prove the unit</b><ul><li class="ok">&#10003; G13 original fingerprint unchanged</li><li class="ok">&#10003; G14 judge config matches the lock</li><li class="ok">&#10003; G15 fresh capture on both sides</li></ul></li>
+<li class=""><b>Fix the first finding</b><ul><li class="ok">&#10003; G16 only a PASS run marks a unit passed</li><li class="ok">&#10003; G17 attempt budget</li></ul></li>
+<li class="now"><b>Sign off</b><ul><li class="open">&#9675; G18 every unit passed and fresh, or listed as an exception</li><li class="open">&#9675; G19 full re-run from fresh captures</li><li class="open">&#9675; G20 held-out probes (API)</li><li class="open">&#9675; G21 waiver audit clean, no pending waiver</li><li class="open">&#9675; G22 coverage statement present</li></ul></li></ul>
+<h2>Units</h2><table><thead><tr><th>Unit</th><th>State</th><th>Attempts</th><th>Last run</th><th>Claimed by</th><th>Note</th></tr></thead><tbody>
+<tr><td><b>a</b></td><td><span class="pill ok">passed</span></td><td>0 of 20</td><td>0001</td><td></td><td><br><small>outside the unit: src/other.ts</small></td></tr>
+<tr><td><b>b</b></td><td><span class="pill bad">blocked</span></td><td>0 of 20</td><td></td><td></td><td>needs the payment sandbox, which has no test keys</td></tr>
+</tbody></table>
+<h2>Waivers</h2><ul><li><b>W-001</b> a: pending, waiting for a person. a/list: header date differs<br><small>Why: the Date header is set by the proxy in production, not by the app</small></li></ul>
+
+</main></body></html>

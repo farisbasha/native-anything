@@ -1,5 +1,5 @@
 import type { Values } from '../cli-options.js';
-import { lockJudge } from '../core/harness/judge.js';
+import { lockJudge, relockJudge } from '../core/harness/judge.js';
 import { HarnessError } from '../core/harness/loop.js';
 import { loadPlan } from '../core/harness/plan.js';
 import { harnessAction, rootOf, who } from './harness-util.js';
@@ -29,5 +29,15 @@ export async function cmdJudge(values: Values, rest: string[]): Promise<number> 
       });
     }
   }
-  throw new Error('usage: rwa judge lock');
+  if (sub === 'relock')
+    return harnessAction(() => {
+      if (!values.reason)
+        throw new Error('usage: rwa judge relock --reason "<what changed and why it is right>"');
+      const r = relockJudge(root, values.reason, { by: who(values), interactive: !!process.stdin.isTTY });
+      console.log(
+        `judge relocked${r.by_person ? ` by ${who(values)}` : ' (auto: not approved by a person)'}: ${r.changes}. Every passed unit is stale now. Next: rwa next`,
+      );
+      return 0;
+    });
+  throw new Error('usage: rwa judge lock | rwa judge relock --reason "<why>"');
 }

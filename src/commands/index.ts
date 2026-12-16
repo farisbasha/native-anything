@@ -13,9 +13,11 @@ import { cmdMatrix } from './matrix.js';
 import { cmdNext } from './next.js';
 import { cmdPr } from './pr.js';
 import { cmdProve } from './prove.js';
+import { cmdSignoff } from './signoff.js';
 import { cmdStart } from './start.js';
 import { cmdStatus } from './status.js';
 import { cmdValidate } from './validate.js';
+import { cmdWaiver } from './waiver.js';
 
 export type Handler = (values: Values, rest: string[]) => Promise<number> | number;
 
@@ -42,4 +44,6 @@ export const COMMANDS: Record<string, Handler> = {
   approve: cmdApprove,
   prove: cmdProve,
   judge: cmdJudge,
+  waiver: cmdWaiver,
+  signoff: cmdSignoff,
 };

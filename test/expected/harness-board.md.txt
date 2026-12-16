@@ -1,0 +1,36 @@
+# Migration board
+
+Phase: **signoff**. Units: 1 passed, 1 blocked. Waivers: 0 approved, 1 pending. Approvals: human.
+
+## Phases
+
+| Phase | Gates |
+|---|---|
+| Discover the original | [x] G1 discovery.json validates and its quotes resolve<br>[x] G2 the original starts and answers<br>[x] G3 original fingerprint recorded |
+| Plan the units | [x] G4 plan.json validates; every route or screen is covered or out of scope<br>[x] G7 plan approved |
+| Scaffold the port and lock the judge | [x] G8 both sides build and start<br>[x] G9 the same seed reaches both sides<br>[x] G10 one unit can be captured on both sides<br>[x] G5 noise floor measured (original against itself)<br>[x] G6 judge config locked |
+| Port one unit | [x] G11 one unit in progress per claim<br>[x] G12 every original file of the unit has a mapping row and the targets exist |
+| Prove the unit | [x] G13 original fingerprint unchanged<br>[x] G14 judge config matches the lock<br>[x] G15 fresh capture on both sides |
+| Fix the first finding | [x] G16 only a PASS run marks a unit passed<br>[x] G17 attempt budget |
+| **Sign off** (now) | [ ] G18 every unit passed and fresh, or listed as an exception<br>[ ] G19 full re-run from fresh captures<br>[ ] G20 held-out probes (API)<br>[ ] G21 waiver audit clean, no pending waiver<br>[ ] G22 coverage statement present |
+
+## Units
+
+| Unit | State | Attempts | Last run | Claimed by | Note |
+|---|---|---|---|---|---|
+| a | passed | 0 of 20 | 0001 |  |  |
+| b | blocked | 0 of 20 |  |  | needs the payment sandbox, which has no test keys |
+
+## Blocked (for you to decide)
+
+- b: needs the payment sandbox, which has no test keys
+
+## Waivers
+
+- W-001 (a) pending, waiting for a person: a/list: header date differs. Why: the Date header is set by the proxy in production, not by the app
+
+## Files changed outside their unit
+
+- a: src/other.ts
+
+Journal head: `sha256:HASH`

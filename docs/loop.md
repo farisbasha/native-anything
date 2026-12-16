@@ -57,3 +57,61 @@ hand-over say "not approved by a person".
 `rwa prove` and `rwa judge lock` call one runner per mode (`src/commands/prove-runners.ts`): a function that takes the
 units and the config and returns every item it judged, the findings and, for `judge lock`, the seed and noise-floor
 facts. A new mode is one runner plus its entry in `RUNNERS`; the harness core never imports a mode.
+
+## The judge lock
+
+`rwa judge lock` (end of scaffold) stores the parsed judge config in `.rewrite-anything/judge.lock`: thresholds,
+tolerances, masks, waivers, the corpus and a digest of every corpus file, everything but the keys that start the two
+sides. From then on `rwa prove` compares the config with the lock and decides by the direction of the change:
+
+| Change | Needs |
+|---|---|
+| Adding requests, screens, states or probes; tightening a tolerance or threshold | Nothing. `rwa prove` moves the lock and logs `judge-lock-updated` |
+| Removing or editing items; loosening; a mask, flat, ignore or waiver added in the config; another comparator | `rwa judge relock --reason "..."` |
+
+Until then `rwa prove` exits 1 with `judge-config-changed` and names each change (`loosened /compare/numberTolerance`).
+`rwa judge relock` is a decision like approving the plan: with approvals `human` only a person in a terminal runs it.
+The relock is in the journal, on the board (`rwa status`) and in the hand-over. Either way every passed unit becomes
+`stale`: it was proved against the old judge.
+
+## Waivers
+
+When a difference is acceptable (the port is right and the original is not, or the user wants the change), the agent
+does not edit the config. It proposes a waiver for one finding of the unit's last run:
+
+```
+rwa waiver propose --unit articles-read --finding F-0031 --reason "the Date header is set by the proxy in production"
+rwa waiver approve W-001     # the person (rwa waiver reject W-001 to refuse)
+rwa waiver list              # every waiver, its state and who decided
+```
+
+A waiver excuses later findings on the same item with the same summary (or containing `--match <text>`). A pending
+waiver does not count: the unit is `waiting`, not passed, until a person approves it. A rejected waiver excuses
+nothing. Approvals `auto` are recorded as "not approved by a person". `rwa waivers audit` lists the migration's waivers
+next to the config's, with who decided each.
+
+A unit that fails and then passes with nothing changed (no port change, no judge change, no new waiver) is `flaky`,
+not passed: find the nondeterminism.
+
+## Sign-off
+
+When every unit is passed or blocked, `rwa next` says `rwa signoff`. It checks, cheapest first:
+
+| Gate | What |
+|---|---|
+| G18 | every unit is passed and fresh, or blocked with a reason (an exception in the hand-over) |
+| G21 | no pending waiver; every approved waiver has a real reason |
+| G22 | `.rewrite-anything/COVERAGE.md`: what the proof checks, what it does not reach, how that was tested instead |
+| G19 | one full re-run of every passed unit on fresh captures of both sides |
+| G20 | API mode: held-out probes, edge-case requests of kinds the visible corpus does not use, chosen by a seed drawn at sign-off |
+
+Then it writes `.rewrite-anything/handover.json` (`rewrite-anything/handover@0`) and `HANDOVER.md`: units and their
+last runs, exceptions, waivers with who approved them, judge relocks, the visible score, the held-out score and the
+gap between them, the coverage statement, files changed outside their unit, and the proof tier. A gap means the port
+answers differently from the original on requests the agent never saw: the hand-over lists those probes.
+
+A local sign-off is tamper-evident, not attested: everything on your machine can be changed by the agent. For the
+attested tier, copy [`templates/migration/prove.yml`](../templates/migration/prove.yml) to
+`.github/workflows/rwa-prove.yml`. It takes the judge config, `judge.lock`, plan.json and the original from the pull
+request's base commit and the port from the pull request, so a threshold loosened in the same pull request has no
+effect.
