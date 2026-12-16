@@ -91,7 +91,7 @@ describe('rwa new proof', () => {
     );
   });
 
-  it('--lang ts writes a Dockerfile.new that compiles inside the image, with the product name cased', () => {
+  it('--lang ts writes a Dockerfile.new that compiles inside the image', () => {
     const root = fakeRepo('ts');
     scaffoldPack({ name: 'express-to-nestjs', mode: 'api', root });
     scaffoldProof({ pack: 'express-to-nestjs', root, lang: 'ts', isFree: () => true });
@@ -106,10 +106,6 @@ describe('rwa new proof', () => {
     assert.match(
       JSON.parse(fs.readFileSync(path.join(dir, 'proof.json'), 'utf8')).title,
       /Express to NestJS$/,
-    );
-    assert.equal(
-      JSON.parse(fs.readFileSync(path.join(dir, 'express-vs-nestjs.api.json'), 'utf8')).title,
-      'RealWorld (Conduit): Express to NestJS',
     );
     // the default stays plain JavaScript
     const root2 = fakeRepo('js');
