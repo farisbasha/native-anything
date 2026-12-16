@@ -31,8 +31,7 @@ class PageShell extends StatelessWidget {
               RoundButton('‹', () => Navigator.of(context).maybePop(), description: 'Back', glyphSize: 28),
               const SizedBox(width: Spacing.three),
               Expanded(
-                child: Center(
-                    child: title == null ? null : Txt(title!, variant: Ty.heading, maxLines: 1, align: TextAlign.center)),
+                child: title == null ? const SizedBox() : Txt(title!, variant: Ty.heading, maxLines: 1, align: TextAlign.center),
               ),
               const SizedBox(width: Spacing.three),
               ConstrainedBox(
@@ -150,8 +149,8 @@ class ProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     return Card(spacing: Spacing.two, children: [
-      Row(children: [
-        Expanded(child: Txt(label, variant: Ty.bodyStrong, maxLines: 1)),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Flexible(child: Txt(label, variant: Ty.bodyStrong, maxLines: 1)),
         const SizedBox(width: Spacing.two),
         Txt('$done/$due', variant: Ty.bodyStrong, color: p.textSecondary),
       ]),
@@ -444,10 +443,10 @@ class InfoRow extends StatelessWidget {
   const InfoRow(this.label, this.value, {super.key});
   final String label, value;
   @override
-  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Txt(label, color: pal(context).textSecondary),
         const SizedBox(width: Spacing.three),
-        Expanded(child: Txt(value, align: TextAlign.end, maxLines: 2)),
+        Flexible(child: Txt(value, align: TextAlign.end, maxLines: 2)),
       ]);
 }
 
@@ -573,6 +572,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                       child: Txt('${day.day}', variant: Ty.label, color: text, weight: key == widget.today ? 900 : null),
                     ),
                     onTap: () => widget.onToggleDay(key, state),
+                    label: '${day.day}',
                     enabled: state != DayState.future && state != DayState.before,
                   );
                 }),
@@ -839,7 +839,8 @@ class _FieldState extends State<Field> {
     return Semantics(
       container: true,
       textField: true,
-      label: c.text.isEmpty ? widget.placeholder : c.text,
+      // uiautomator (and so the original's element list) reports an empty EditText's hint as its text
+      value: c.text.isEmpty ? widget.placeholder : c.text,
       excludeSemantics: true,
       child: Container(
         height: 48,
