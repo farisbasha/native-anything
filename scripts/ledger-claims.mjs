@@ -13,14 +13,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { packBlock } from './readme-facts.mjs';
 
-/** The code that decides these checks: a pull request that changes it answers for every result. */
-export const CHECK_CODE = [
-  'scripts/check-proofs.mjs',
-  'scripts/ledger-claims.mjs',
-  'scripts/readme-facts.mjs',
-  'src/core/ledger/',
-  'src/core/packs/',
-];
+/**
+ * Code that can change what these checks find. The base is checked with the pull request's own code, so a pull request that changes
+ * any of it answers for every result. Wide on purpose: src/core must not import src/modes (lint), so a pull request that only
+ * touches a mode, a pack, docs or examples still gets the warning.
+ */
+export const CHECK_CODE = ['scripts/', 'src/core/', 'src/commands/', 'src/cli', 'package.json', 'package-lock.json', 'tsconfig.json'];
 
 /** A path ending in `/` or `-` is a prefix, any other is one file. */
 export const touches = (changed, paths) =>

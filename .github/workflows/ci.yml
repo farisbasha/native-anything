@@ -71,8 +71,12 @@ jobs:
         id: slow
         env:
           NODE: ${{ matrix.node }}
-      - name: Check every pack in packs/ (warnings are shown; the --strict check of verified packs is in the next step)
-        run: node dist/src/cli.js pack check --all
+      - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
+        run: |
+          node dist/src/cli.js pack check --all
+          for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
+            node dist/src/cli.js pack check "$d" --strict
+          done
       - name: Proofs of every pack validate, and the README, posters and reports claim only what the ledger backs
         # --pr: a disagreement this pull request neither brought nor touches is a warning (docs/ci.md#when-the-ledger-moves)
         run: node scripts/check-proofs.mjs ${{ github.event_name == 'pull_request' && '--pr' || '' }}

@@ -43,7 +43,10 @@ function main() {
   for (const a of plan(findings, open)) {
     console.log(`${args.includes('--dry-run') ? 'would ' : ''}${a.type} ${a.issue ? `#${a.issue}` : TITLE}`);
     if (args.includes('--dry-run')) continue;
-    if (a.type === 'open') gh('issue', 'create', '--title', TITLE, '--label', LABEL, '--body', a.body);
+    if (a.type === 'open') {
+      spawnSync('gh', ['label', 'create', LABEL, '--repo', repo, '--color', 'B60205', '--description', 'The proof ledger and the repository disagree'], { encoding: 'utf8' });
+      gh('issue', 'create', '--title', TITLE, '--label', LABEL, '--body', a.body);
+    }
     if (a.type === 'update') gh('issue', 'edit', String(a.issue), '--body', a.body);
     if (a.type === 'close') gh('issue', 'close', String(a.issue), '--comment', a.comment);
   }
