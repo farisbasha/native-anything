@@ -8,6 +8,7 @@
     "capture",
     "ci",
     "conformance",
+    "detect",
     "docs",
     "doctor",
     "flows",
@@ -46,6 +47,7 @@
     "cli": "string",
     "compare": "string",
     "config": "string",
+    "detector": "string[]",
     "device": "string",
     "dir": "string",
     "docs": "string",
@@ -119,6 +121,7 @@
     "workflow": "string"
   },
   "usage": [
+    "rwa detect [dir] [--json] [--detector <command>]",
     "rwa assess [dir] [--json|--md] [--svg <file>]",
     "rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]",
     "rwa doctor [--device <name|udid>]",
@@ -139,7 +142,7 @@
     "rwa flows run <flow.yaml...> [--config f] [--out dir] [--no-build] [--only original|native]",
     "rwa flows compare <dir> [--report <parity-report>] [--json]",
     "rwa a11y [dir] [--config f] [--report <parity-report>] [--out <dir>] [--json]",
-    "rwa conformance importer|db-adapter|sink|driver [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>",
+    "rwa conformance importer|db-adapter|sink|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>",
     "rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]",
     "rwa matrix plan|run|report [screen...] [--config f] [--variant id,id] [--report <parity-report>] [--out dir]",
     "rwa waivers audit [--config f] [--report f] [--strict] [--json|--md]",
@@ -159,7 +162,7 @@
     "rwa new proof <pack-id> [--from <examples folder>]",
     "rwa new web-proof <pack-id> <name>",
     "rwa new profile <framework> [--mode app|api]",
-    "rwa new importer|db-adapter|sink <id> [--builtin]",
+    "rwa new importer|db-adapter|sink|detector <id> [--builtin]",
     "rwa docs check [--dir <repo>] [--json]",
     "rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]",
     "rwa web capture <url|dir> --flow <f>",
@@ -186,6 +189,7 @@
       "title",
       "visible"
     ],
+    "detect.v0.json": ["detectors", "name", "notes", "schema", "stacks"],
     "pack.v0.json": ["examples", "from", "id", "maintainers", "mode", "schema_version", "title", "to"],
     "parity-report.v0.json": [
       "boundary",

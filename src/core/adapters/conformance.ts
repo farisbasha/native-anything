@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { AdapterError, AdapterSession, type CommandAdapterOptions } from './command.js';
 import { ADAPTER_PROTOCOL, type AdapterKind, OPTIONAL_OPS, REQUIRED_OPS } from './protocol.js';
 import { validateDef } from './schema.js';
@@ -35,9 +38,9 @@ export interface ConformanceOptions {
   cwd: string;
   /** Per-call timeout in ms (default 20 000: a conformance call is tiny). */
   timeoutMs?: number;
-  /** importer: a file or folder in the adapter's own format; without it only the input-error checks run. */
+  /** importer: a file or folder in the adapter's own format; detector: a sample project folder. Without it only the input-error checks run. */
   source?: string;
-  /** importer: the expected `requests` array; the output must equal it. */
+  /** importer: the expected `requests` array; the output must equal it. detector: the expected `[{dir, frameworkId}]`. */
   golden?: unknown;
   /** Free-form adapter settings (`params.options`): connection settings of a db-adapter, importer options... */
   options?: Record<string, unknown>;
@@ -123,7 +126,9 @@ export async function runAdapterConformance(o: ConformanceOptions): Promise<Conf
     'rejects a request with missing parameters as an error response, not a crash',
     async () => {
       const op = (
-        { importer: 'import', 'db-adapter': 'query', driver: 'open' } as Partial<Record<AdapterKind, string>>
+        { importer: 'import', 'db-adapter': 'query', driver: 'open', detector: 'detect' } as Partial<
+          Record<AdapterKind, string>
+        >
       )[o.kind];
       if (!op) skip('sink operations take no required input');
       const x = needSession();
@@ -144,7 +149,9 @@ export async function runAdapterConformance(o: ConformanceOptions): Promise<Conf
   if (o.kind === 'importer') await importerChecks(o, run, needSession);
   else if (o.kind === 'db-adapter') await dbChecks(o, run, needSession);
   else if (o.kind === 'sink') await sinkChecks(o, run, needSession);
-  else await driverChecks(run, needSession);
+  else if (o.kind === 'detector') await detectorChecks(o, run, needSession);
+  else if (o.kind === 'driver') await driverChecks(run, needSession);
+  else checks.push({ id: 'kind', title: `no checks for kind ${o.kind as string}`, status: 'fail' });
 
   let ended = false;
   await run('exits-on-eof', 'exits by itself when stdin closes (within 2 s)', async () => {
@@ -349,6 +356,91 @@ async function sinkChecks(o: ConformanceOptions, run: Run, sess: () => AdapterSe
   await run('stop', 'stop answers ok', async () => {
     if (!started) skip('start failed');
     await sess().call('stop');
+  });
+}
+
+/** Every file under `dir` with its size and mtime: a detector must leave the folder exactly as it was. */
+function snapshot(dir: string): string {
+  const out: string[] = [];
+  const walk = (d: string) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else {
+        const st = fs.lstatSync(p);
+        out.push(`${path.relative(dir, p)}:${st.size}:${st.mtimeMs}`);
+      }
+    }
+  };
+  walk(dir);
+  return out.join('\n');
+}
+
+async function detectorChecks(o: ConformanceOptions, run: Run, sess: () => AdapterSession): Promise<void> {
+  const detectOnce = async (root: string) => {
+    const r = await sess().call('detect', { root, options: o.options ?? {} });
+    const errs = validateDef(r, 'DetectorDetectResult');
+    must(errs.length === 0, `invalid result: ${errs[0]}`);
+    return (r as { stacks: { dir: string; frameworkId: string; evidence: { file: string }[] }[] }).stacks;
+  };
+  const source = o.source ? path.resolve(o.cwd, o.source) : undefined;
+  await run(
+    'missing-root',
+    'a root that does not exist is an error (not-found or invalid-input), not a crash',
+    async () => {
+      const r = await sess().callRaw('detect', { root: '/nonexistent/rwa-conformance-root' });
+      must(!r.ok, 'a missing folder was scanned as if it existed');
+      if (!r.ok)
+        must(
+          ['not-found', 'invalid-input'].includes(r.error.code),
+          `code was "${r.error.code}", expected not-found or invalid-input`,
+        );
+    },
+  );
+  await run(
+    'detect-valid',
+    'stacks match the schema; dirs stay inside the root; evidence files exist',
+    async () => {
+      if (!source) skip('no --source given: pass a sample project folder the detector recognises');
+      const stacks = await detectOnce(source as string);
+      must(stacks.length > 0, 'the sample produced no stack');
+      for (const [i, s] of stacks.entries()) {
+        const dir = path.posix.normalize(s.dir);
+        must(
+          !dir.startsWith('..') && !path.posix.isAbsolute(dir),
+          `stacks[${i}].dir "${s.dir}" leaves the root`,
+        );
+        for (const e of s.evidence)
+          must(
+            fs.existsSync(path.join(source as string, dir, e.file)),
+            `stacks[${i}] evidence "${e.file}" does not exist (paths are relative to the stack's dir)`,
+          );
+      }
+    },
+  );
+  await run(
+    'read-only',
+    'the sample folder is unchanged after detection (no file written or touched)',
+    async () => {
+      if (!source) skip('no --source given');
+      const before = snapshot(source as string);
+      await detectOnce(source as string);
+      must(snapshot(source as string) === before, 'the detector changed files in the scanned folder');
+    },
+  );
+  await run('detect-deterministic', 'detecting the same folder twice gives identical output', async () => {
+    if (!source) skip('no --source given');
+    must(same(await detectOnce(source as string), await detectOnce(source as string)), 'two runs differ');
+  });
+  await run('detect-golden', 'the stacks found equal the golden [{dir, frameworkId}]', async () => {
+    if (!source || o.golden === undefined) skip('needs --source and --golden');
+    const got = (await detectOnce(source as string))
+      .map((s) => ({ dir: path.posix.normalize(s.dir), frameworkId: s.frameworkId }))
+      .sort((a, b) => a.dir.localeCompare(b.dir) || a.frameworkId.localeCompare(b.frameworkId));
+    const want = [...(o.golden as { dir: string; frameworkId: string }[])].sort(
+      (a, b) => a.dir.localeCompare(b.dir) || a.frameworkId.localeCompare(b.frameworkId),
+    );
+    must(same(got, want), `got ${JSON.stringify(got)}`);
   });
 }
 

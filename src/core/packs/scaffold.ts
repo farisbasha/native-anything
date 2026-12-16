@@ -201,8 +201,13 @@ export function scaffoldComparator(o: ScaffoldComparatorOptions): ScaffoldResult
   };
 }
 
-export type AdapterScaffoldKind = 'importer' | 'db-adapter' | 'sink';
-export const ADAPTER_SCAFFOLD_KINDS: readonly AdapterScaffoldKind[] = ['importer', 'db-adapter', 'sink'];
+export type AdapterScaffoldKind = 'importer' | 'db-adapter' | 'sink' | 'detector';
+export const ADAPTER_SCAFFOLD_KINDS: readonly AdapterScaffoldKind[] = [
+  'importer',
+  'db-adapter',
+  'sink',
+  'detector',
+];
 
 export interface ScaffoldAdapterOptions {
   kind: AdapterScaffoldKind;
@@ -216,11 +221,27 @@ export interface ScaffoldAdapterOptions {
   year?: string;
 }
 
-/** Where a built-in adapter of each kind lives in the repository (folder under src/modes/api, test prefix, registry file). */
+/** Where a built-in adapter of each kind lives in the repository (source folder, test prefix, registry file). */
 const BUILTIN: Record<
   AdapterScaffoldKind,
-  { dir: string; testPrefix: string; registry: string; line: (v: Record<string, string>) => string }
+  {
+    dir: string;
+    testPrefix: string;
+    registry: string;
+    line: (v: Record<string, string>) => string;
+    /** Source folder (default src/modes/api/<dir>) and test folder (default test/api). */
+    srcDir?: string;
+    testDir?: string;
+  }
 > = {
+  detector: {
+    dir: 'detect',
+    srcDir: 'src/core/detect/detectors',
+    testDir: 'test/detect',
+    testPrefix: 'detector',
+    registry: 'src/core/detect/registry.ts',
+    line: (v) => `${v.camel},  // in the list, plus: import { ${v.camel} } from './detectors/${v.id}.js';`,
+  },
   importer: {
     dir: 'corpus',
     testPrefix: 'importer',
@@ -270,8 +291,10 @@ export function renderAdapter(o: ScaffoldAdapterOptions): {
   const b = BUILTIN[o.kind];
   const files = new Map<string, string>();
   for (const [k, v] of rendered) {
-    if (k === 'adapter.ts') files.set(`src/modes/api/${b.dir}/${id}.ts`, v);
-    else if (k === 'adapter.test.ts') files.set(`test/api/${b.testPrefix}-${id}.test.ts`, v);
+    if (k === 'adapter.ts') files.set(`${b.srcDir ?? `src/modes/api/${b.dir}`}/${id}.ts`, v);
+    else if (k === 'adapter.test.ts')
+      files.set(`${b.testDir ?? 'test/api'}/${b.testPrefix}-${id}.test.ts`, v);
+    else if (k === 'fixture/manifest') files.set(`test/fixtures/detect/${id}/${id}.manifest`, v);
     else files.set(k, v);
   }
   return { id, files, registryFile: b.registry, registryLine: b.line(vars) };

@@ -85,6 +85,7 @@ export const OPTIONS = {
   golden: { type: 'string' },
   queries: { type: 'string' },
   options: { type: 'string' },
+  detector: { type: 'string', multiple: true },
   json: { type: 'boolean' },
   quiet: { type: 'boolean', short: 'q' },
   help: { type: 'boolean', short: 'h' },

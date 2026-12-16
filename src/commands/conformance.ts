@@ -108,7 +108,7 @@ const readJson = (f: string | undefined, what: string): unknown => {
   }
 };
 
-/** `rwa conformance <importer|db-adapter|sink|driver> [--source f] [--golden f] [--options f] [--queries f] -- <command>` */
+/** `rwa conformance <importer|db-adapter|sink|driver|detector> [--source f] [--golden f] [--options f] [--queries f] -- <command>` */
 async function adapterConformance(values: Values, rest: string[]): Promise<number> {
   const kind = rest[0] as AdapterKind;
   const words = rest.slice(1);

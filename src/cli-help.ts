@@ -10,6 +10,10 @@ export const HELP = `rewrite-anything ${VERSION} (alias: rwa, nativeany): rewrit
 App mode (iOS, Android, web), API mode, upgrade checks and ParityBench (pre-release).
 
 Usage
+  rwa detect [dir] [--json] [--detector <command>]
+                                          every project in a folder: language, framework, kind (mobile/web/backend/
+                                          library), build/run/test commands, ports, database, auth, with evidence;
+                                          monorepos (workspaces, turbo/nx, compose) included. Reads files only
   rwa assess [dir] [--json|--md] [--svg <file>]
                                           zero-build portability card: framework, size, risks, effort, packs
   rwa routes [dir] [--json|--openapi|--requests] [--framework <id>]
@@ -48,7 +52,7 @@ ${BENCH_HELP}
                                           compare accessibility trees of original and port (labels, hints, states, tree
                                           order, hit targets, contrast); findings with fix hints; --report adds the
                                           optional a11y block; exit 2 when a screen has a regression
-  rwa conformance importer|db-adapter|sink|driver [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
+  rwa conformance importer|db-adapter|sink|driver|detector [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
                                           run an external command adapter against the fixtures, print a pass/fail table
                                           (exit 2 on a failure); protocol: docs/contributing/adapters.md
   rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
@@ -96,9 +100,10 @@ ${BENCH_HELP}
                                           scripts, flow, gate.sh, README (docs/web-proofs.md)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
-  rwa new importer|db-adapter|sink <id> [--builtin]
-                                          scaffold an API-mode adapter: a command adapter in ./<id>/ (any language, proven by
-                                          rwa conformance) or, with --builtin, a registered TypeScript one in the repo
+  rwa new importer|db-adapter|sink|detector <id> [--builtin]
+                                          scaffold an adapter (API-mode importer, database, sink; or a stack detector): a
+                                          command adapter in ./<id>/ (any language, proven by rwa conformance) or, with
+                                          --builtin, a registered TypeScript one in the repo
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
                                           poster of a pack (.svg or .png), numbers read from its proof report (needs a checkout + npm ci in brand/)

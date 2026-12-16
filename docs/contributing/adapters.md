@@ -1,4 +1,4 @@
-# Writing an adapter (importer, database adapter, sink)
+# Writing an adapter (importer, database adapter, sink, detector)
 
 Adapters are how API mode reads a corpus, reads database rows and catches side effects. There are two ways to add
 one. Pick by who runs it.
@@ -8,7 +8,7 @@ one. Pick by who runs it.
 | Lives | in your repository, any language | in this repository, TypeScript |
 | Loaded by | a command **you name in your config** | a registry line, compiled in |
 | Needs a pull request here | no | yes, reviewed like any code |
-| Start with | `rwa new importer\|db-adapter\|sink <id>` | `rwa new importer\|db-adapter\|sink <id> --builtin` |
+| Start with | `rwa new importer\|db-adapter\|sink\|detector <id>` | `rwa new importer\|db-adapter\|sink\|detector <id> --builtin` |
 | Prove it | `rwa conformance <kind> -- <command>` | `npm test` |
 
 rewrite-anything never loads code by package name and never discovers adapters on its own: "we do not run contributed
@@ -91,6 +91,13 @@ port's `start` and `reset` commands). `drain` returns `events` since the last ca
 produce one event so the kit can prove capture and "drain forgets".
 Config: `"sinks": { "commands": [{ "id": "outbox", "command": "...", "options": {} }] }`.
 
+### Detector (`kind: "detector"`, required operation `detect`)
+
+`detect` params: `root` (absolute folder), `options`; result `{ "stacks": [...] }`, each stack shaped like a stack of
+the detect report (`DetectorStack` in the schema: `dir`, `language`, `framework`, `frameworkId`, `kind`, `confidence`,
+`evidence` required). A detector only reads files under `root`. Used as `rwa detect <dir> --detector "<command>"`;
+never read from the scanned folder. Guide and example: [detect.md](../detect.md), `examples/adapters/deno/`.
+
 ### Driver (`kind: "driver"`, protocol only)
 
 Required operations: `doctor`, `open`, `capture`, `restore`, `shutdown` (optional `set-appearance`); payloads are in the
@@ -99,7 +106,7 @@ the app runner does not call it yet, and `rwa conformance driver` checks the pro
 
 ## What `rwa conformance` checks
 
-`rwa conformance <importer|db-adapter|sink|driver> [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>`
+`rwa conformance <importer|db-adapter|sink|driver|detector> [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>`
 starts the command, runs the checks, prints a table and exits 2 on any failure (`--json` prints
 `rewrite-anything/adapter-conformance@0`). Every kind: handshake, declared capabilities, unknown operation answered with
 `unsupported-op`, bad input answered as an error, exit on EOF, refusing a protocol version it does not speak.
@@ -110,6 +117,7 @@ starts the command, runs the checks, prints a table and exits 2 on any failure (
 | db-adapter | row shape, NULL, unicode, empty result, refusal of writes and multiple statements, SQL errors do not end the session; with `--queries` (`[{"sql","rows"}]`) a seeded database returns exactly the golden rows. `--options` is a JSON file of connection settings |
 | sink | `start` env names, nothing to drain after start, `selftest` events drained once, `stop` |
 | driver | `doctor` result |
+| detector | missing root is `not-found`/`invalid-input`; with `--source` (a sample project folder) stacks match the schema, stay inside the root and cite files that exist; the folder is unchanged afterwards; two runs are identical; with `--golden`, `[{dir, frameworkId}]` equals what was found |
 
 A `skip` is never a pass: it says what the kit could not check. Passing the kit proves the protocol, not that your
 adapter is correct for your data: keep your own golden files.
@@ -127,6 +135,7 @@ Fill the `TODO(adapter)` parts and add the one registry line the command prints:
 | Corpus importer | `src/modes/api/corpus/registry.ts` | `IMPORTERS.register({ id, describe, parse, load })` |
 | Database adapter | `src/modes/api/db/registry.ts` | `DB_ADAPTERS.register(myAdapter)` |
 | Sink | `src/modes/api/sinks/registry.ts` | `SINK_TYPES.register(mySinkType)` |
+| Detector | `src/core/detect/registry.ts` | one name in the list (see [detect.md](../detect.md)) |
 
 An unknown kind in a config is an error that lists the registered ones, and `parseApiConfig` reads required fields from
 the registry, so nothing else needs editing. Promotion of a command adapter into the repository goes through an RFC

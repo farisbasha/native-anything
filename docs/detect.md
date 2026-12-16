@@ -1,0 +1,168 @@
+# Stack detection (`rwa detect`)
+
+Point `rwa detect` at any folder and it tells you, for every project inside it, the language, framework and version,
+what kind of project it is (mobile app, web app, backend, library, or a shared package of a monorepo), how to build,
+run and test it, its ports, database and ORM, auth style and package manager, and **why** it thinks so: every guess
+comes with the file that proves it and a confidence between 0 and 1.
+
+```
+rwa detect                 # the current folder
+rwa detect path/to/repo --json
+```
+
+```
+shop: 3 projects (pnpm, turbo)
+
+apps/mobile  Expo (React Native) 52.0.0  mobile-app, TypeScript, 94% sure
+    build: npx expo prebuild  |  run: pnpm start
+    routes: rwa inventory apps/mobile (app)
+apps/web  Next.js 15.0.3  web-app, TypeScript, 89% sure
+    ...
+```
+
+It **only reads files**. It never runs the project, never installs anything, never uses the network, never follows a
+symbolic link out of the folder, and never reads `.env` (only `.env.example`, and only a driver name from it, never a
+value). Commands such as `run` and `test` are guesses from the manifests: check them before you rely on them.
+`rwa detect` exits 1 when nothing is recognised.
+
+## What it covers
+
+| Language | Detectors (id) |
+|---|---|
+| JavaScript / TypeScript | `expo`, `react-native`, `nextjs`, `nuxt`, `vue`, `angular`, `sveltekit`, `svelte`, `react-web` (Vite, CRA, webpack), `express`, `fastify`, `hono`, `nestjs`, `koa`, fallback `node` |
+| Python | `django`, `flask`, `fastapi`, fallback `python` |
+| PHP | `laravel`, `symfony`, fallback `php` |
+| Ruby | `rails` |
+| Java / Kotlin | `spring-boot` (Maven or Gradle), `android-views`, `jetpack-compose` |
+| Swift | `swiftui`, `uikit` (Xcode, XcodeGen, Tuist or a plain `Info.plist`), fallback `swift-package` |
+| Dart | `flutter` |
+| Go | `gin`, `echo`, `fiber`, fallback `go` |
+| C# | `aspnet-core` |
+| Rust | `axum`, `actix-web`, fallback `rust` |
+
+**Monorepos.** npm / yarn / bun workspaces, pnpm workspaces, Lerna, Turborepo, Nx, Rush, `go.work`, Cargo workspaces
+and docker-compose services are read; every app and service is listed with its folder. The workspace root's own
+`package.json` is glue, not a project; a shared package of a workspace has kind `monorepo-part`. A database image in a
+compose file (Postgres, MySQL/MariaDB, MongoDB, Redis, SQL Server) is given to the backend built from the same folder,
+or to the only backend.
+
+**How a folder is resolved.** Every detector whose manifest exists runs on the folder. A generic fallback (`node`,
+`python`, `go`...) loses to any framework. A detector loses to one that supersedes it (Next.js supersedes React,
+Nuxt supersedes Vue, NestJS supersedes Express, Laravel and Rails supersede a Vue or React `package.json` in the same
+folder). One stack per kind is kept per folder, so an Express server and a React client in the same `package.json`
+are both listed, while the losers show up in `also`. A package that only peer- or dev-depends on a framework and has no
+app entry (a React Native module, an Expo module, a React component kit) is a `library`, not an app. Sub-folders a
+stack owns (the `android/` and `ios/` of an Expo or Flutter app, the modules of a Gradle build) are not searched again;
+neither are `test`, `tests`, `fixtures`, `examples`, `docs` and `lib` folders unless a workspace or compose file points
+into them.
+
+## The report (`--json`)
+
+Schema: [`src/core/schema/detect.v0.json`](../src/core/schema/detect.v0.json) (`rewrite-anything/detect@0`). Within v0
+fields are only added. Each stack has `detector`, `dir` (relative to the scanned folder, `.` for itself), `language`,
+`framework`, `frameworkId` (the id packs use in `from.framework`), `version`, `kind`, `platforms`, `entrypoints`,
+`routes` (`source`: `rwa-routes`, `rwa-inventory`, `openapi`, `files` or `none`, with the files and the rwa command that
+lists them), `commands` (`install`, `build`, `run`, `test`, `reset`; run them from the stack's folder), `ports`,
+`database` (`engines`, `orm`, `urlEnv`: the NAME of the variable, never its value), `auth`, `packageManager`,
+`features`, `confidence`, `evidence` (`file` relative to the stack's folder, `reason`) and `also`. Reports never carry
+absolute paths.
+
+## Your own detector, without a pull request
+
+A stack rwa does not know (Phoenix, Deno, Remix...) can be detected by a command you write in any language, speaking
+the command-adapter protocol (`rwa.adapter/0`, kind `detector`, operation `detect`, see
+[contributing/adapters.md](contributing/adapters.md)):
+
+```
+rwa new detector deno                    # ./deno/: adapter.mjs, sample/, golden.json, README, LICENSE
+rwa conformance detector --source deno/sample --golden deno/golden.json -- node deno/adapter.mjs
+rwa detect path/to/repo --detector "node ./deno/adapter.mjs"
+```
+
+`examples/adapters/deno/` is exactly what the scaffold writes and passes the kit (a test keeps it that way). The kit
+checks the handshake, error answers, that stacks stay inside the root and cite files that exist, that two runs agree,
+and that **the sample folder is unchanged afterwards**. External detectors run only when you pass `--detector` on your
+own command line; rwa never takes one from the folder it scans. For the same folder and framework id, the more
+confident stack wins.
+
+## Adding a built-in detector (a pull request here)
+
+```
+rwa new detector phoenix --builtin
+```
+
+writes `src/core/detect/detectors/phoenix.ts`, `test/detect/detector-phoenix.test.ts` and a fixture
+`test/fixtures/detect/phoenix/`. Then:
+
+1. Fill the `TODO(adapter)` parts. Read files only, through the `DirView` you get (`text`, `json`, `yaml`, `pkg()`,
+   `py()`, `composer()`, `gradle()`, `find()`): bounded, cached, and it refuses paths outside the root. No
+   `child_process`, no network (a test greps for them).
+2. Add the detector to the list in `src/core/detect/registry.ts` (more specific detectors first) and list what it
+   `supersedes`.
+3. Make the fixture the smallest real manifest set (no copied third-party code), add one line to
+   `test/detect/cases.ts`, ideally with a confusable case next to it (the framework it is most often mistaken for).
+4. `UPDATE_DETECT_DOC=1 npm test` regenerates the table below; commit it with a `changes/` fragment.
+
+Checklist for reviewers: no file outside the root is read; no secret value can reach the report; the fixture is
+licence-clean; the commands are what the framework's own docs say; confidence is below 0.9 when the match rests on a
+dependency name alone.
+
+## Accuracy
+
+The fixtures are small, hand-written manifest sets made for this suite, one or more per detector plus confusable and
+negative cases; they say the detectors do what they claim on the layouts below, not how often they are right on real
+repositories. A real repository that is detected wrongly is the most useful issue you can open (attach the file list
+and manifests, not the code).
+
+<!-- accuracy:start (generated by test/detect/detect.test.ts from test/detect/cases.ts; do not edit) -->
+46/46 fixtures detected exactly (every stack, folder, framework id and kind; nothing extra).
+
+| Fixture | What it is | Expected | Exact |
+|---|---|---|---|
+| `expo` | Expo Router app with prebuilt android/ios | `. react-native-expo mobile-app` | yes |
+| `react-native` | bare React Native | `. react-native-expo mobile-app` | yes |
+| `nextjs` | Next.js App Router, Prisma, next-auth | `. nextjs web-app` | yes |
+| `next-pages-api` | Next.js Pages Router with API routes | `. nextjs web-app` | yes |
+| `nuxt` | Nuxt 3 | `. nuxt web-app` | yes |
+| `vue` | Vue 3 + Vite + vue-router | `. vue web-app` | yes |
+| `angular` | Angular standalone routes | `. angular web-app` | yes |
+| `sveltekit` | SvelteKit | `. sveltekit web-app` | yes |
+| `svelte` | Svelte + Vite (no Kit) | `. svelte web-app` | yes |
+| `react-vite` | React + Vite + React Router | `. react-web web-app` | yes |
+| `react-cra` | Create React App | `. react-web web-app` | yes |
+| `express` | Express + Mongoose + Passport | `. express backend` | yes |
+| `fastify` | Fastify + pg | `. fastify backend` | yes |
+| `hono` | Hono + Drizzle + SQLite | `. hono backend` | yes |
+| `nestjs` | NestJS on Express, TypeORM, MySQL | `. nestjs backend` | yes |
+| `koa` | Koa + @koa/router | `. koa backend` | yes |
+| `django` | Django + DRF + PostgreSQL | `. django backend` | yes |
+| `flask` | Flask + SQLAlchemy + flask-login | `. flask backend` | yes |
+| `fastapi` | FastAPI in a package, uv, SQLModel | `. fastapi backend` | yes |
+| `laravel` | Laravel + Sanctum, Vue in package.json | `. laravel backend` | yes |
+| `symfony` | Symfony + Doctrine | `. symfony backend` | yes |
+| `rails` | Rails + Devise + PostgreSQL | `. rails backend` | yes |
+| `spring-boot-maven` | Spring Boot (Maven, Java, JPA) | `. spring backend` | yes |
+| `spring-boot-gradle-kotlin` | Spring Boot (Gradle Kotlin DSL) | `. spring backend` | yes |
+| `android-views` | Android Views + Room | `. android-views mobile-app` | yes |
+| `android-compose` | Android Jetpack Compose + Navigation | `. jetpack-compose mobile-app` | yes |
+| `swiftui` | SwiftUI app (@main App) | `. swiftui mobile-app` | yes |
+| `uikit` | UIKit app (AppDelegate) | `. uikit mobile-app` | yes |
+| `flutter` | Flutter + go_router + Riverpod | `. flutter mobile-app` | yes |
+| `gin` | Gin + GORM | `. gin backend` | yes |
+| `echo` | Echo v4, main in cmd/ | `. echo backend` | yes |
+| `fiber` | Fiber v2 + MongoDB | `. fiber backend` | yes |
+| `aspnet-core` | ASP.NET Core minimal API + EF Core | `. aspnet-core backend` | yes |
+| `axum` | Axum + sqlx | `. axum backend` | yes |
+| `actix-web` | Actix Web + Diesel | `. actix-web backend` | yes |
+| `django-with-tailwind` | Django with a package.json for CSS only | `. django backend` | yes |
+| `fullstack-express-react` | Express server at the root, React client in client/ | `client react-web web-app`<br>`. express backend` | yes |
+| `react-native-library` | React Native library (peer dependency, no app entry) | `. react-native-expo library` | yes |
+| `expo-module` | Expo module (expo-module.config.json) | `. react-native-expo library` | yes |
+| `react-library` | React component library (no react-dom, no app) | `. node library` | yes |
+| `python-library` | Python package without a web framework | `. python library` | yes |
+| `go-library` | Go module without a web framework | `. go library` | yes |
+| `empty` | README only | nothing | yes |
+| `monorepo-turbo` | Turborepo: Expo + Next.js + NestJS + shared package | `apps/mobile react-native-expo mobile-app`<br>`apps/web nextjs web-app`<br>`apps/api nestjs backend`<br>`packages/ui node monorepo-part` | yes |
+| `monorepo-compose` | docker-compose: FastAPI + Vue + Postgres image | `web vue web-app`<br>`api fastapi backend` | yes |
+| `monorepo-pnpm-polyglot` | pnpm workspace: Hono + Gin services, Flutter app outside it | `mobile flutter mobile-app`<br>`services/billing gin backend`<br>`services/gateway hono backend` | yes |
+<!-- accuracy:end -->

@@ -2,9 +2,9 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "rewrite-anything/adapter-protocol@0",
   "title": "rewrite-anything command-adapter protocol v0",
-  "description": "Envelope and payloads of the JSON-lines protocol spoken between rwa and an extension command (importer, db-adapter, sink, driver). One request per line on stdin, one response per line on stdout. Receivers ignore unknown properties; senders never remove or retype a property within v0.",
+  "description": "Envelope and payloads of the JSON-lines protocol spoken between rwa and an extension command (importer, db-adapter, sink, driver, detector). One request per line on stdin, one response per line on stdout. Receivers ignore unknown properties; senders never remove or retype a property within v0.",
   "$defs": {
-    "Kind": { "type": "string", "enum": ["importer", "db-adapter", "sink", "driver"] },
+    "Kind": { "type": "string", "enum": ["importer", "db-adapter", "sink", "driver", "detector"] },
     "Request": {
       "type": "object",
       "required": ["protocol", "id", "kind", "op"],
@@ -206,6 +206,58 @@
         "screen": { "type": "string" },
         "tree": { "type": "string" }
       }
+    },
+    "DetectorDetectParams": {
+      "description": "root: absolute folder to look at. The detector reads files under it and must not write, run project code or use the network.",
+      "type": "object",
+      "required": ["root"],
+      "properties": {
+        "root": { "type": "string", "minLength": 1 },
+        "options": { "type": "object" }
+      }
+    },
+    "DetectorStack": {
+      "description": "One project found under root. Same fields as a stack of the detect report (src/core/schema/detect.v0.json); fields left out get defaults.",
+      "type": "object",
+      "required": ["dir", "language", "framework", "frameworkId", "kind", "confidence", "evidence"],
+      "properties": {
+        "dir": { "type": "string", "pattern": "^(\\.|[^/.][^:]*)$" },
+        "language": { "type": "string", "minLength": 1 },
+        "framework": { "type": "string", "minLength": 1 },
+        "frameworkId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+        "version": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["mobile-app", "web-app", "backend", "library", "monorepo-part"]
+        },
+        "platforms": { "type": "array", "items": { "type": "string" } },
+        "entrypoints": { "type": "array", "items": { "type": "string" } },
+        "routes": { "type": "object" },
+        "commands": { "type": "object", "additionalProperties": { "type": "string" } },
+        "ports": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 65535 } },
+        "database": { "type": "object" },
+        "auth": { "type": "array", "items": { "type": "string" } },
+        "packageManager": { "type": "string" },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "DetectorDetectResult": {
+      "type": "object",
+      "required": ["stacks"],
+      "properties": { "stacks": { "type": "array", "items": { "$ref": "#/$defs/DetectorStack" } } }
     }
   }
 }
