@@ -38,6 +38,7 @@ struct HistoryScreen: View {
                                         Feather(name: "eye", size: 14, color: theme.accent).padding(.trailing, 4)
                                         Txt(text: "Preview", size: 13, weight: .semibold, color: theme.accent)
                                     }.frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                                    .rnPressable("Preview snapshot")
                                 }
                                 .padding(.bottom, 10)
                                 Txt(text: v.title.isEmpty ? "Untitled Snapshot" : v.title, size: 16, weight: .bold,
@@ -51,6 +52,7 @@ struct HistoryScreen: View {
                                 }
                                 .frame(maxWidth: .infinity).frame(height: 40)
                                 .background(theme.accentMuted, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .rnPressable("Restore snapshot")
                                 .padding(.top, 12)
                             }
                         }

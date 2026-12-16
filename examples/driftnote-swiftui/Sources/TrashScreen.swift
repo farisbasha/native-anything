@@ -17,6 +17,7 @@ struct NavBar: View {
                         Txt(text: back, size: backSize, weight: backWeight, color: theme.textPrimary).padding(.leading, 4)
                     }
                     .frame(minWidth: 44, minHeight: 44)
+                    .rnPressable("\(featherChar("chevron-left")), \(back)")
                 }.buttonStyle(.plain)
                 Spacer(minLength: 0)
                 Txt(text: title, size: 17, weight: .bold, color: theme.textPrimary)

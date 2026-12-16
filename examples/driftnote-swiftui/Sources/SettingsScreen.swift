@@ -6,8 +6,12 @@ struct SectionTitle: View {
     @Environment(\.theme) private var theme
     let text: String
     var body: some View {
+        // RN reports the padded, full-width text box as the element: make the padded frame the accessible element
         Txt(text: text, size: 12, weight: .bold, color: theme.textMuted, kerning: 0.8)
-            .padding(.horizontal, 4).padding(.top, 18).padding(.bottom, 6)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .rnPressable(text)
+            .padding(.top, 18).padding(.bottom, 6)
     }
 }
 
@@ -39,6 +43,7 @@ struct SettingsRow: View {
 
 struct ActionRow<Label: View>: View {
     var spread = false   // label is icon + text as direct children of a space-between row
+    var a11y: String? = nil   // the Pressable's joined label (glyph, text)
     var chevron = false
     @ViewBuilder var label: Label
     @Environment(\.theme) private var theme
@@ -48,6 +53,14 @@ struct ActionRow<Label: View>: View {
             if chevron { Feather(name: "chevron-right", size: 18, color: theme.textMuted) }
         }
         .frame(minHeight: 44)
+        .modifier(OptionalPressable(label: a11y))
+    }
+}
+
+struct OptionalPressable: ViewModifier {
+    let label: String?
+    func body(content: Content) -> some View {
+        if let label { content.rnPressable(label) } else { content }
     }
 }
 
@@ -92,7 +105,7 @@ struct SettingsScreen: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             Hairline(color: theme.surfaceBorder).padding(.vertical, 12)
-                            ActionRow(spread: true) {
+                            ActionRow(spread: true, a11y: "\(featherChar("log-out")), Sign Out") {
                                 HStack(spacing: 0) {
                                     Feather(name: "log-out", size: 16, color: theme.danger).padding(.trailing, 10)
                                     Spacer(minLength: 0)
@@ -139,7 +152,7 @@ struct SettingsScreen: View {
                                 }
                             }.buttonStyle(.plain)
                             Hairline(color: theme.surfaceBorder).padding(.vertical, 12)
-                            ActionRow(spread: true) {
+                            ActionRow(spread: true, a11y: "\(featherChar("trash")), Empty Trash") {
                                 HStack(spacing: 0) {
                                     Feather(name: "trash", size: 16, color: theme.danger).padding(.trailing, 10)
                                     Spacer(minLength: 0)
@@ -147,7 +160,7 @@ struct SettingsScreen: View {
                                 }
                             }
                             Hairline(color: theme.surfaceBorder).padding(.vertical, 12)
-                            ActionRow(spread: true) {
+                            ActionRow(spread: true, a11y: "\(featherChar("alert-triangle")), Move All Active Notes to Trash") {
                                 HStack(spacing: 0) {
                                     Feather(name: "alert-triangle", size: 16, color: theme.danger).padding(.trailing, 10)
                                     Spacer(minLength: 0)

@@ -18,6 +18,5 @@ struct Feather: View {
         let ch = String(UnicodeScalar(featherGlyphs[name] ?? 0xF000) ?? " ")
         RNText(text: ch, font: FeatherFont.font(size), color: UIColor(color), numberOfLines: 1)
             .fixedSize()
-            .accessibilityHidden(true)
     }
 }

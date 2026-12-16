@@ -39,6 +39,7 @@ struct SyncScreen: View {
             }
             .frame(maxWidth: .infinity).frame(height: 52)
             .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .rnPressable("\(featherChar("refresh-cw")), Sync Now")
             .padding(.horizontal, 20).padding(.bottom, 20)
 
             Txt(text: "PENDING QUEUE (\(unsynced.count))", size: 13, weight: .bold, color: theme.textPrimary, kerning: 0.3)
@@ -74,6 +75,7 @@ struct SyncScreen: View {
                             }
                             .padding(.horizontal, 12).frame(minHeight: 44)
                             .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .rnPressable("Retry sync")
                         }
                         .padding(15)
                         .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

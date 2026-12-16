@@ -78,6 +78,7 @@ struct TabBar: View {
                         Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4)
                     }
                     .frame(maxWidth: .infinity)
+                    .rnPressable("\(label), tab, \(items.firstIndex { $0.0 == id }! + 1) of 4")
                 }
             }
             .frame(height: 60 - 1.0 / 3, alignment: .top)
@@ -86,3 +87,14 @@ struct TabBar: View {
         .background(theme.surface.ignoresSafeArea(edges: .bottom))
     }
 }
+
+/// An RN Pressable/TouchableOpacity is one accessibility element whose label is its accessibilityLabel,
+/// or its children's texts joined with ", " (icon glyphs included).
+extension View {
+    func rnPressable(_ label: String) -> some View {
+        accessibilityElement(children: .ignore).accessibilityLabel(label)
+    }
+}
+
+/// The private-use character `<Feather name>` renders (what RN reports as the glyph's label).
+func featherChar(_ name: String) -> String { String(UnicodeScalar(featherGlyphs[name] ?? 0xF000) ?? " ") }
