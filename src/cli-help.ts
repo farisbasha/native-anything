@@ -48,6 +48,9 @@ ${BENCH_HELP}
                                           compare accessibility trees of original and port (labels, hints, states, tree
                                           order, hit targets, contrast); findings with fix hints; --report adds the
                                           optional a11y block; exit 2 when a screen has a regression
+  rwa conformance importer|db-adapter|sink|driver [--source f] [--golden f] [--options f] [--queries f] [--json] -- <command>
+                                          run an external command adapter against the fixtures, print a pass/fail table
+                                          (exit 2 on a failure); protocol: docs/contributing/adapters.md
   rwa conformance [id...] [--fixture <dir>] [--out <dir>] [--compare <dir>] [--json|--md]
                                           plant defects in recorded inputs of each comparator (a11y, ...), report its
                                           catch and false-alarm rate; --compare checks the committed tables; exit 2 on drift
@@ -88,8 +91,14 @@ ${BENCH_HELP}
   rwa new proof <pack-id> [--from <examples folder>]
                                           scaffold examples/api-<id>/ for an API pack: copies the gold proof folder, rewrites
                                           container prefix, network, image, config name and picks two free host ports
+  rwa new web-proof <pack-id> <name>
+                                          scaffold packs/<pack-id>/examples/<name>/ for a web-to-web pair: manifest, build
+                                          scripts, flow, gate.sh, README (docs/web-proofs.md)
   rwa new profile <framework> [--mode app|api]
                                           scaffold a framework profile (code) in src/modes/
+  rwa new importer|db-adapter|sink <id> [--builtin]
+                                          scaffold an API-mode adapter: a command adapter in ./<id>/ (any language, proven by
+                                          rwa conformance) or, with --builtin, a registered TypeScript one in the repo
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]
                                           poster of a pack (.svg or .png), numbers read from its proof report (needs a checkout + npm ci in brand/)

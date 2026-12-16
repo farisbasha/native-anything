@@ -7,7 +7,7 @@ same browser**. The same Chrome, the same fonts, the same viewport, the same dat
 
 | Check | Command | What it reads | Use it for |
 |---|---|---|---|
-| Replica (pixel) | `rwa web compare <orig> <port> --pixel --device <profile>` | The screenshot of each state: ink match, largest diff cluster, flat-surface colour (the rule of the native replica mode) | The default. It sees a one-space gap, a 4 px shift and a slightly different green |
+| Replica (pixel) | `rwa web compare <orig> <port> --pixel --noise <a>,<b> --device <profile>` | The screenshot of each state: ink match, largest diff cluster, flat-surface colour (the rule of the native replica mode), and a budget of differing pixels = the original against itself (0 px when clean) | The default. It sees a one-space gap, a 4 px shift, a split text node and a slightly different green |
 | Structure | `rwa web compare <orig> <port> [--noise a,b]` | The element tree: texts, controls (name, role), order, frames, colours | Where pixels cannot match for a reason you can name, and for the findings with fix hints |
 
 Run replica first, structure second, and report them separately.
@@ -21,7 +21,7 @@ rwa web capture ./vue-dist --flow flow.json --device desktop-1280 --out out/desk
 # 2. port, build, capture the port with the same flow
 rwa web capture ./react-dist --flow flow.json --device desktop-1280 --out out/desktop/react
 # 3. compare
-rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --diff-dir out/desktop/diff
+rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --noise out/desktop/vue,out/desktop/vue-b --diff-dir out/desktop/diff
 rwa web compare out/desktop/vue out/desktop/react --noise out/desktop/vue,out/desktop/vue-b
 ```
 
@@ -36,7 +36,7 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 
 | Pack | Status | Proof |
 |---|---|---|
-| [`vue-to-react`](../packs/vue-to-react) | experimental | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
+| [`vue-to-react`](../packs/vue-to-react) | verified (ledger entry from the hosted run 49682185037, 16 Dec 2026) | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
 | [`angular-to-react`](../packs/angular-to-react) | experimental | None. Mappings with evidence, a pinned sample and a list of what a proof needs |
 
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)
@@ -44,28 +44,51 @@ and names the pack that covers the pair, or says there is none. Svelte has no pa
 
 ## Strict or default thresholds?
 
-**Recommendation: strict (`--max-diff-px 0`) should become the default for same-browser pairs, once the noise floor is measured as 0 px
-for the original.** On the Conduit sample the default thresholds missed a one-word text change and a lost space that strict mode
-caught, and the original differs from itself by 0 px, so a differing pixel is a real signal. It is **not applied yet**: strict
-mode fails one state of the proven pair (`article`, 4 px of antialiasing at both sizes, cause unknown) and the default is a
-verdict rule shared with the native replica mode. Next step: find the 4 px, then make `--pixel` derive its budget from `--noise`
-pairs (0 when the noise runs are clean) with the explicit flag as an override. Until then `gate.sh` reports both columns.
+**Strict is the default for same-browser pairs.** Both sides run in one browser, so the original captured twice differs from itself
+by exactly 0 px, and `rwa web compare --pixel` takes the number of differing pixels it allows from that measurement:
+
+```bash
+rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 --noise out/desktop/vue,out/desktop/vue-b
+```
+
+- The budget is the worst difference between the two captures of the **original**, over every state. A clean original means a
+  budget of **0 px**: any differing pixel in the port fails. It only ever tightens the default thresholds (ink match, cluster size,
+  flat-surface colour), it never replaces them.
+- A noisy original (a canvas clock, an animation that was not frozen) widens the budget to exactly its own noise, and the report
+  says so (`budget.source: noise-floor`). Better: mask or freeze what moves.
+- **Without `--noise` the floor is not measured**, the default thresholds judge and the report and the console say so. That is not a
+  proof; capture the original twice.
+- `--tolerant` is the old rule on purpose (default thresholds only), kept to show what strict adds: on the Conduit sample the default
+  thresholds missed a one-word text change, a lost space and two text-node splits that strict mode caught.
+- **Explicit override.** `--max-diff-px <n>` replaces the derived budget. A number looser than the measured floor (or above 0 when
+  nothing was measured) is refused unless it carries `--justification "<why>"`, checked like every other waiver (a placeholder or a
+  one-liner fails). In a config file the same override is `{"web": {"pixelBudget": {"maxDiffPx": 5}}}` plus a waiver entry with the id
+  `web-pixel-budget` (`kind: "threshold"`, a justification and what it could hide); `rwa waivers audit --config <file>` fails when the
+  entry is missing or unjustified, and a justified override is listed in the report's `waivers`.
+- The comparator itself is measured: `rwa conformance web-pixel` plants 7 kinds of defect in recorded Conduit screenshots
+  (a changed glyph, a missing line, a shifted block, a brand colour 5 to 10 levels off, a lost space, a 1 px shift, one pixel over the
+  budget) and 2 benign probes; table in [docs/trust/comparator-web-pixel.md](trust/comparator-web-pixel.md). It is a judge change
+  and ships with the committed table; a first version of the colour case missed because it shifted white, see the limits there.
+
+The 4 px that `article` differed by in the first strict runs were found and fixed in the port (Vue and JSX build different text nodes
+for the same words, see [what the check sees](../packs/vue-to-react/mappings/what-the-check-sees.md)); strict passes 22 of 22 states.
 
 ## Reproduce in CI
 
-The [web-proof workflow](../.github/workflows/web-proof.yml) builds both apps with the pair's `gate.sh` on a hosted Ubuntu runner,
-using the Chrome on the image, runs both checks, prints a table to the job summary and uploads the captures. It takes the gate
-path as an input, so a new pair needs a `gate.sh` and nothing else:
+The [web-proof workflow](../.github/workflows/web-proof.yml) runs the proof of a pair on a hosted Ubuntu runner with the Chrome on
+the image, in four jobs: it builds the port in a job with no token, loads the built port in Chrome in a second job with no token,
+then judges screenshots and element trees (data) in the judge job from the judge commit, which also builds the original from its
+pinned commit. It prints a table to the job summary, uploads the captures and writes **one parity report v0** (the structural and
+the pixel result folded together). A pair is a folder with a `web-proof.json`, so a new pair needs that and its two build scripts
+and nothing else:
 
 ```bash
-gh workflow run web-proof.yml -f gate=packs/vue-to-react/examples/conduit/gate.sh
+gh workflow run web-proof.yml -f pair=vue-to-react-conduit
 ```
 
-Dispatch it only for refs a maintainer has read: the gate runs the port's own build.
-
-**It does not write the proof ledger yet.** The ledger ([proof-ledger.md](proof-ledger.md)) takes only `parity-report.v0.json` from a
-judge job that is separate from the port build. This workflow builds and judges in one job and emits web report formats, so a
-run is evidence for the pack's README, not a ledger entry; see the web row in [proof-requirements.md](proof-requirements.md).
+A run started by a maintainer writes the proof ledger ([proof-ledger.md](proof-ledger.md)), so a passing strict run makes the pack
+`verified`; the full description (folder contract, jobs, trust split, the `run-proof` label for pull requests, adding a pair) is
+[web-proofs.md](web-proofs.md). Dispatch it only for refs a maintainer has read.
 
 ## Contributing a pair
 
@@ -73,10 +96,12 @@ Any `<framework>-to-react` (or `<framework>-to-<framework>`) pair that runs in a
 
 1. `rwa new pack` and pick the web driver; folder name `<from>-to-<to>`.
 2. Pick an MIT (or other permissive) sample with a real router and a deterministic data source; pin the commit.
-3. Write the flow file and a `gate.sh` modelled on [`conduit/gate.sh`](../packs/vue-to-react/examples/conduit/gate.sh).
+3. `rwa new web-proof <pack-id> <name>` writes the folder ([web-proofs.md](web-proofs.md)); fill the flow file and the two build
+   scripts, modelled on [`conduit`](../packs/vue-to-react/examples/conduit).
 4. Port, capture, compare. Report every state, including the failing ones. Add seeded defects
    ([`mutants.sh`](../packs/vue-to-react/examples/conduit/mutants.sh)).
-5. Dispatch the workflow and link the run in `pack.yaml` (`proof.ci_run`) to move toward `verified`.
+5. Open the pull request and ask a maintainer for the `run-proof` label (a preview), then for a dispatched run from `main` (the ledger
+   entry that makes the pack `verified`).
 
 **Open call: prove `angular-to-react`.** The mappings exist; nobody has ported an Angular app with them. The Angular RealWorld
 app (MIT, pinned in the pack) is the natural first proof, and the data fixtures for it already ship in the Vue example. Svelte to

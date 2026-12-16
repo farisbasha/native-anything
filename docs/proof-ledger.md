@@ -28,7 +28,7 @@ Without a ledger, `rwa pack check` says so and counts every pack as `experimenta
 
 ## How an entry gets in
 
-1. A maintainer starts **API proof (hosted)** (Actions tab) with a pack id, optionally `port_ref` (a pull request's
+1. A maintainer starts **API proof (hosted)** or **Web proof (hosted)** (Actions tab; web proofs: [web-proofs.md](web-proofs.md)) with a pack id, optionally `port_ref` (a pull request's
    commit), `pr` (a number to comment on) and `kind`. The `build-port` job builds the contributor's port with no token.
    The `judge` job runs from the judge commit, builds `rwa`, builds the original from its pinned commit, runs the proof,
    and uploads the report with a small `proof-meta.json` ([API proofs](api-proofs.md)).

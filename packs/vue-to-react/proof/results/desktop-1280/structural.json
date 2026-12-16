@@ -23,9 +23,9 @@
         "extra": 0
       },
       "worst": {
-        "position": 0.03125,
+        "position": 0,
         "textSize": 0,
-        "boxSize": 0.0661930900871811,
+        "boxSize": 0,
         "color": 0,
         "typeScale": 0
       },

@@ -1,0 +1,397 @@
+{
+  "schema": "rwa.structural-report.v0",
+  "tolerances": {
+    "position": 8,
+    "textSize": 0.15,
+    "boxSize": 0.1,
+    "sizeSlack": 4,
+    "color": 14,
+    "typeScale": 0.12
+  },
+  "noise": "not-measured",
+  "states": {
+    "dashboard": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 30,
+        "cand": 30,
+        "matched": 30,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.400825988567182,
+        "textSize": 0.032258064516129004,
+        "boxSize": 0.03167848699763598,
+        "color": 0.66733391754945,
+        "typeScale": 0.032258064516129004
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "habit-detail": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 48,
+        "cand": 48,
+        "matched": 48,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.577777777777783,
+        "textSize": 0.08333333333333326,
+        "boxSize": 0.2666666666666666,
+        "color": 3.981752633320858,
+        "typeScale": 0.08333333333333326
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 5,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "new-habit": {
+      "verdict": "fail",
+      "coverage": 1,
+      "counts": {
+        "ref": 42,
+        "cand": 42,
+        "matched": 42,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 3.400825988567182,
+        "textSize": 18,
+        "boxSize": 0.03167848699763598,
+        "color": 0.9179624507093054,
+        "typeScale": 18
+      },
+      "findings": [
+        {
+          "kind": "size",
+          "severity": "error",
+          "message": "\"15 minutes of Spanish practice on Duo...\" is 307x20 dp, original 302x1 dp (+2% wide, +1800% tall)",
+          "hint": "Different line count or line height: check numberOfLines, width of the container and lineHeight.",
+          "ref": {
+            "id": "n33",
+            "role": "text",
+            "label": "15 minutes of Spanish practice on Duolingo",
+            "rect": {
+              "x": 40,
+              "y": 514,
+              "w": 307,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n37",
+            "role": "text",
+            "label": "15 minutes of Spanish practice on Duolingo",
+            "rect": {
+              "x": 39.82222222222222,
+              "y": 515.2,
+              "w": 307.2,
+              "h": 20.266666666666666
+            }
+          },
+          "value": 18,
+          "tolerance": 0.15
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "rewards": {
+      "verdict": "fail",
+      "coverage": 0.88,
+      "counts": {
+        "ref": 25,
+        "cand": 24,
+        "matched": 22,
+        "missing": 3,
+        "extra": 2
+      },
+      "worst": {
+        "position": 1.667995166417733,
+        "textSize": 0.03846153846153855,
+        "boxSize": 0.03167848699763598,
+        "color": 31.688783310122908,
+        "typeScale": 0.03846153846153855
+      },
+      "findings": [
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"11 days\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=360 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n23",
+            "role": "text",
+            "label": "11 days",
+            "rect": {
+              "x": 297.921875,
+              "y": 360,
+              "w": 49.078125,
+              "h": 16
+            }
+          }
+        },
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"Gold\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=409 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n25",
+            "role": "text",
+            "label": "Gold",
+            "rect": {
+              "x": 208.578125,
+              "y": 409,
+              "w": 24.890625,
+              "h": 14
+            }
+          }
+        },
+        {
+          "kind": "missing",
+          "severity": "error",
+          "message": "text \"Bronze · 0 d Silver · 7 d Gold · 21 d...\" is in the original but not in the port",
+          "hint": "Render this exact string in a <Text> near y=440 (check it is not clipped, hidden or split differently).",
+          "ref": {
+            "id": "n26",
+            "role": "text",
+            "label": "Bronze · 0 d Silver · 7 d Gold · 21 d Platinum · 50 d",
+            "rect": {
+              "x": 37,
+              "y": 440,
+              "w": 290.59375,
+              "h": 16
+            }
+          }
+        },
+        {
+          "kind": "extra",
+          "severity": "error",
+          "message": "text \"Bronze · 0d Silver · 7d\" is in the port but not in the original",
+          "hint": "Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).",
+          "cand": {
+            "id": "n19",
+            "role": "text",
+            "label": "Bronze · 0d Silver · 7d",
+            "rect": {
+              "x": 36.977777777777774,
+              "y": 439.82222222222225,
+              "w": 127.64444444444443,
+              "h": 16
+            }
+          }
+        },
+        {
+          "kind": "extra",
+          "severity": "error",
+          "message": "text \"Gold · 21d Platinum · 50d\" is in the port but not in the original",
+          "hint": "Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).",
+          "cand": {
+            "id": "n21",
+            "role": "text",
+            "label": "Gold · 21d Platinum · 50d",
+            "rect": {
+              "x": 180.62222222222223,
+              "y": 439.82222222222225,
+              "w": 146.8444444444444,
+              "h": 16
+            }
+          }
+        },
+        {
+          "kind": "text",
+          "severity": "error",
+          "message": "text differs: original \"Best streak:\", port \"Best streak: 11 days\"",
+          "hint": "Use the original string exactly (copy from the web source or i18n file).",
+          "ref": {
+            "id": "n22",
+            "role": "text",
+            "label": "Best streak:",
+            "rect": {
+              "x": 221.078125,
+              "y": 358,
+              "w": 125.921875,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n17",
+            "role": "text",
+            "label": "Best streak: 11 days",
+            "rect": {
+              "x": 218.66666666666666,
+              "y": 357.6888888888889,
+              "w": 128,
+              "h": 20.266666666666666
+            }
+          }
+        },
+        {
+          "kind": "color",
+          "severity": "error",
+          "message": "\"Best streak:\" text colour #6b7280 vs #1f2937 in the original (dE 32)",
+          "hint": "Use color: '#1f2937'.",
+          "ref": {
+            "id": "n22",
+            "role": "text",
+            "label": "Best streak:",
+            "rect": {
+              "x": 221.078125,
+              "y": 358,
+              "w": 125.921875,
+              "h": 20
+            }
+          },
+          "cand": {
+            "id": "n17",
+            "role": "text",
+            "label": "Best streak: 11 days",
+            "rect": {
+              "x": 218.66666666666666,
+              "y": 357.6888888888889,
+              "w": 128,
+              "h": 20.266666666666666
+            }
+          },
+          "value": 31.688783310122908,
+          "tolerance": 14
+        },
+        {
+          "kind": "text",
+          "severity": "error",
+          "message": "text differs: original \"10 more day s of streak to reach\", port \"10 more days of streak to reach Gold\"",
+          "hint": "Use the original string exactly (copy from the web source or i18n file).",
+          "ref": {
+            "id": "n24",
+            "role": "text",
+            "label": "10 more day s of streak to reach",
+            "rect": {
+              "x": 37,
+              "y": 408,
+              "w": 310,
+              "h": 16
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "text",
+            "label": "10 more days of streak to reach Gold",
+            "rect": {
+              "x": 36.977777777777774,
+              "y": 407.82222222222225,
+              "w": 310.0444444444444,
+              "h": 16
+            }
+          }
+        },
+        {
+          "kind": "color",
+          "severity": "error",
+          "message": "\"10 more day s of streak to reach\" text colour #6b7280 vs #374151 in the original (dE 21)",
+          "hint": "Use color: '#374151'.",
+          "ref": {
+            "id": "n24",
+            "role": "text",
+            "label": "10 more day s of streak to reach",
+            "rect": {
+              "x": 37,
+              "y": 408,
+              "w": 310,
+              "h": 16
+            }
+          },
+          "cand": {
+            "id": "n18",
+            "role": "text",
+            "label": "10 more days of streak to reach Gold",
+            "rect": {
+              "x": 36.977777777777774,
+              "y": 407.82222222222225,
+              "w": 310.0444444444444,
+              "h": 16
+            }
+          },
+          "value": 20.78061304025626,
+          "tolerance": 14
+        }
+      ],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    },
+    "stats": {
+      "verdict": "pass",
+      "coverage": 1,
+      "counts": {
+        "ref": 19,
+        "cand": 19,
+        "matched": 19,
+        "missing": 0,
+        "extra": 0
+      },
+      "worst": {
+        "position": 2.1627600107726925,
+        "textSize": 0.031249999999999778,
+        "boxSize": 0.03167848699763598,
+        "color": 0,
+        "typeScale": 0.031249999999999778
+      },
+      "findings": [],
+      "notes": [
+        {
+          "kind": "role-precision",
+          "severity": "info",
+          "message": "Role precision limited by platform: link/button cannot be told apart in this tree, so controls were compared as one actionable family. A link that became a button (or the reverse) is not detectable here.",
+          "count": 4,
+          "roles": [
+            "link/button"
+          ]
+        }
+      ]
+    }
+  }
+}

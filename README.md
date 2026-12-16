@@ -14,10 +14,9 @@
   </picture>
 </p>
 
-> **Pre-release, not announced yet.** `rewrite-anything` is the new name of `native-anything`
-> (renamed 15 Dec 2026). What exists today is *app mode* for one direction, React Native / Expo to
-> SwiftUI on iOS. Everything else is alpha or experimental, marked in the roadmap below. Interfaces and the report
-> format may still change (`0.2.0-alpha`).
+> **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and ParityBench are
+> alpha. A pack is experimental unless the proof ledger marks it verified (see the roadmap below). Interfaces and the
+> report format may still change (`0.3.0-alpha.2`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
@@ -48,7 +47,7 @@ Every card links to the committed report it is drawn from. Numbers are read from
 <table>
 <tr>
 <td width="50%"><a href="examples/streakly-swiftui/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="React Native to SwiftUI: 5 of 5 screens pass on the Streakly sample"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/parity/parity-report.v0.json">report</a></sub></td>
-<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="React Native to Jetpack Compose: 0 of 5 screens pass on a real phone"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 0 of 5 pass on a real phone; published red on purpose. <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="React Native to Jetpack Compose: 5 of 5 screens pass on a real phone"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 5 of 5 pass on a real phone (Galaxy A22). <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
 </tr>
 <tr>
 <td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/showcase-api-matrix-dark.png"><img src="brand/posters/showcase/showcase-api-matrix-light.png" alt="Identical backends that are not: Gin against Express and Flask"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/parity-report.v0.json">report</a></sub></td>
@@ -90,8 +89,9 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
 - **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
   size in headless Chrome (frozen clock, seeded random) and reads its element tree; `rwa web compare` judges a
   port by what a user sees (texts, controls, order, frames, colours), not by pixels. Measured once: 5 states of
-  one sample app, Chrome against an Expo app on one Android phone, 10 of 10 seeded defects caught. iOS and Mobile
-  Safari are not measured. See [docs/web-to-expo.md](docs/web-to-expo.md).
+  one sample app, Chrome against an Expo app on one Android phone, 10 of 10 seeded defects caught. Two later apps
+  did not pass (links read as buttons, then two failures on a third app run with the comparator unchanged), so it is
+  not part of the launch claims. iOS and Mobile Safari are not measured. See [docs/web-to-expo.md](docs/web-to-expo.md).
 - **A portability card, no build needed**: `npx rewrite-anything assess [dir]` detects the framework,
   counts screens or routes, lists risky native modules with their SwiftUI equivalents, gives a rough effort
   range per target and the packs that exist. `--json`, `--md` and `--svg card.svg` for sharing. Rough
@@ -100,8 +100,7 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   and a generated catalog (`rwa pack catalog`; see [PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
 - **A report format, v0**: `rwa report validate <file>` checks a parity report against the
   [JSON Schema](src/core/schema/parity-report.v0.json).
-- **A CLI**: `rewrite-anything`, short alias `rwa`; the old `nativeany` command still works, and
-  `nativeany.config.json` files still load.
+- **A CLI**: `rewrite-anything`, short alias `rwa`.
 
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
 `rwa parity` says **PASS**.
@@ -122,7 +121,7 @@ plugin from this repo's marketplace.
 What is proven: `npm run smoke:mcp` (in CI) runs the real server and calls every tool on fixtures, and Claude Code
 was run live against it. Codex, Cursor and Copilot files are written to their documented formats but have **not**
 been run end to end. Per-agent snippets, the check table and how to run the checks: [docs/agents.md](docs/agents.md).
-`rwa mcp` and `rwa init` arrive with the next npm release; use a checkout until then.
+`rwa mcp` and `rwa init` ship in the npm package since 0.3.0-alpha.1.
 
 ## Trust card
 
@@ -191,7 +190,7 @@ FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how
 | Parity report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor measured live on a hosted macOS runner (light mode, see [docs/trust.md](docs/trust.md)) |
 | Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, 5 of 5 screens at parity; emulator and CI not done |
-| Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android; iOS planned |
+| Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android, a third app run with the comparator unchanged did not pass (3 of 5 states); iOS planned |
 | API mode (HTTP corpus replay against old and new backend) | alpha: two RealWorld backend pairs proven in Docker; Express to Fastify reproduced in hosted CI (see above) |
 | More packs (contributed migrations in one fixed shape, see [PACKS.md](PACKS.md)) | kit works today (scaffolder, checker, catalog); one pack, experimental |
 | MCP server, GitHub Action with PR report | in review (open pull requests), not released |
@@ -205,6 +204,7 @@ parity board reproduced in CI.
 React Native 0.88, Expo Router, Reanimated 4). All five screens were ported to SwiftUI with the
 skill: [`examples/streakly-swiftui`](examples/streakly-swiftui).
 
+<!-- readme:streakly:start -->
 | Screen | Route | First run ink | Final ink | Elements: within 2 pt + text-box rule | Runs | Status |
 |---|---|---|---|---|---|---|
 | Settings | `/settings` | 89.25% | 98.94% | 9 + 5 of 14 | 5 | PASS |
@@ -212,6 +212,9 @@ skill: [`examples/streakly-swiftui`](examples/streakly-swiftui).
 | Edit habit | `/edit/h1` | 94.71% | 99.82% | 36 + 5 of 41 | 6 | PASS |
 | Today (3 seeded habits) | `/` | 96.43% | 98.93% | 7 + 2 of 9 | 7 | PASS |
 | Habit detail (stats, weekly chart, top of calendar) | `/habit/h1` | 99.56% | 99.67% | 33 + 8 of 41 | 5 | PASS |
+<!-- readme:streakly:end -->
+
+Source of every number in the table: [parity-report.v0.json](examples/streakly-swiftui/parity/parity-report.v0.json) and [board.json](examples/streakly-swiftui/parity/board.json) (the table is generated from `board.json` by `node scripts/readme-facts.mjs --write`).
 
 Runs include re-checks (the last run of every screen is a fresh recapture of both apps). Text-box
 rule: RN reports a stretched text box, SwiftUI the glyph box; same origin (or centre / trailing
@@ -332,6 +335,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
   [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
 - [Use it with your agent](docs/agents.md): MCP tools, `rwa init`, per-agent setup, the checks
 - [Web to Expo: what is proven and how to run it](docs/web-to-expo.md)
+- [Next.js to Expo: what is proven and how to run it](docs/nextjs-to-expo.md)
 - [Next.js and React web discovery: `rwa routes`, `rwa assess`, how to add a framework](docs/assess-frameworks.md)
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)

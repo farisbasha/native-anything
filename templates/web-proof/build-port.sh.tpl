@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Builds the {{toTitle}} port. Usage: build-port.sh <port-source-dir> <out-dir>   (leaves the built app in <out-dir>)
+# Runs in an unprivileged job (no token, no secrets): the only step that executes the port's own npm scripts. The script comes
+# from the judge checkout, never from the port. Adapt the two build lines to your toolchain and keep the output a plain folder.
+set -euo pipefail
+src="$(cd "${1:?port source dir}" && pwd)"
+out="$(mkdir -p "${2:?out dir}" && cd "$2" && pwd)"
+export WEB_PROOF_API="${WEB_PROOF_API:-http://127.0.0.1:18095}"
+(cd "$src" && npm ci --silent && npm run build --silent)
+rm -rf "$out" && mkdir -p "$out" && cp -R "$src/dist/." "$out/"

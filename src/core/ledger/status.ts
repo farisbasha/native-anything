@@ -96,20 +96,33 @@ export function ladderFromProof(
  * pack and the port folder). Undefined when git or the folder is not available (tests, npm installs).
  */
 export function currentPortTree(root: string, pack: string): string | undefined {
+  const tree = (rel: string): string | undefined => {
+    const r = spawnSync('git', ['rev-parse', `HEAD:${rel}`], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10_000,
+    });
+    return r.status === 0 ? r.stdout.trim() : undefined;
+  };
   const ex = path.join(root, 'examples');
-  if (!fs.existsSync(ex)) return undefined;
-  for (const d of fs.readdirSync(ex)) {
+  for (const d of fs.existsSync(ex) ? fs.readdirSync(ex) : []) {
     const f = path.join(ex, d, 'proof.json');
     if (!fs.existsSync(f)) continue;
     try {
       const p = JSON.parse(fs.readFileSync(f, 'utf8')) as { pack?: string; id?: string; portDir?: string };
       if ((p.pack ?? p.id) !== pack || !p.portDir) continue;
-      const r = spawnSync('git', ['rev-parse', `HEAD:examples/${d}/${p.portDir}`], {
-        cwd: root,
-        encoding: 'utf8',
-        timeout: 10_000,
-      });
-      return r.status === 0 ? r.stdout.trim() : undefined;
+      return tree(`examples/${d}/${p.portDir}`);
+    } catch {}
+  }
+  // web proofs live next to their pack: packs/<pack>/examples/<name>/web-proof.json
+  const wx = path.join(root, 'packs', pack, 'examples');
+  for (const d of fs.existsSync(wx) ? fs.readdirSync(wx) : []) {
+    const f = path.join(wx, d, 'web-proof.json');
+    if (!fs.existsSync(f)) continue;
+    try {
+      const p = JSON.parse(fs.readFileSync(f, 'utf8')) as { pack?: string; portDir?: string };
+      if ((p.pack ?? pack) !== pack || !p.portDir) continue;
+      return tree(`packs/${pack}/examples/${d}/${p.portDir}`);
     } catch {}
   }
   return undefined;

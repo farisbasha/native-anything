@@ -162,6 +162,23 @@
         "note": { "type": "string" }
       }
     },
+    "comparators": {
+      "type": "array",
+      "description": "Optional: the comparators that together produced each result, when more than one decides (web to web: structure and replica pixel). `comparator` stays the combined comparator older readers know; readers that do not know `comparators` ignore it. Never changes summary.verdict.",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "thresholds"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "thresholds": {
+            "type": "object",
+            "additionalProperties": { "type": ["number", "string", "boolean"] }
+          }
+        }
+      }
+    },
     "comparator": {
       "type": "object",
       "required": ["id", "description", "thresholds"],

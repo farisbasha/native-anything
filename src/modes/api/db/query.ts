@@ -1,5 +1,5 @@
-import { sh } from '../../../core/util/exec.js';
 import type { DbConnection } from '../types.js';
+import { DB_ADAPTERS } from './registry.js';
 
 export type Row = Record<string, unknown>;
 
@@ -66,18 +66,15 @@ export function parseRows(kind: DbConnection['kind'], stdout: string): Row[] {
   return j as Row[];
 }
 
-/** Runs one read-only query. Throws DbError with the command's stderr on failure. */
+/** Runs one read-only query through the adapter registered for `c.kind`. Throws DbError on failure. */
 export async function runSql(
   c: DbConnection,
   sql: string,
   cwd: string,
   env?: NodeJS.ProcessEnv,
 ): Promise<Row[]> {
-  const { line, wrap } = commandFor(c);
-  const r = await sh(line, { cwd, env, input: wrap(assertReadOnly(sql)), timeoutMs: 120_000 });
-  if (r.code !== 0)
-    throw new DbError(
-      `database command failed (exit ${r.code}): ${(r.stderr || r.stdout).trim().slice(0, 400)}`,
-    );
-  return parseRows(c.kind, r.stdout);
+  const adapter = DB_ADAPTERS.find(c.kind);
+  if (!adapter)
+    throw new DbError(`unknown database kind "${c.kind}" (known: ${DB_ADAPTERS.ids().join(', ')})`);
+  return adapter.run(c, assertReadOnly(sql), { cwd, env });
 }

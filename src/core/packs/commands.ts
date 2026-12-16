@@ -8,7 +8,13 @@ import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { scaffoldProof } from './proof-scaffold.js';
 import { packReady, staleGenerated } from './ready.js';
-import { scaffoldComparator, scaffoldPack, scaffoldProfile } from './scaffold.js';
+import {
+  scaffoldAdapter,
+  scaffoldComparator,
+  scaffoldPack,
+  scaffoldProfile,
+  scaffoldWebProof,
+} from './scaffold.js';
 
 export interface PackFlags {
   out?: string;
@@ -114,6 +120,8 @@ export interface NewFlags {
   dir?: string;
   /** `new proof`: the examples/ folder to copy (default: the gold proof). */
   from?: string;
+  /** `new importer|db-adapter|sink`: an in-repository adapter with a registry line instead of an external command adapter. */
+  builtin?: boolean;
 }
 
 /** `rwa new pack <from>-to-<to>` and `rwa new profile <framework>`. */
@@ -158,6 +166,22 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     );
     return 0;
   }
+  if (kind === 'web-proof' && name) {
+    const proofName = rest[2];
+    if (!proofName)
+      throw new Error(
+        'usage: rwa new web-proof <pack-id> <name>   (the folder packs/<pack-id>/examples/<name>)',
+      );
+    const r = scaffoldWebProof({ pack: name, name: proofName, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    console.log(
+      `\nNext: pin the original in build-original.sh, write the port in ${path.relative(process.cwd(), path.join(r.dir, 'port'))}/, fill every TODO(proof), then run gate.sh (docs/web-proofs.md). \`node scripts/web-proof/check.mjs ${path.relative(process.cwd(), r.dir)}\` validates the folder.`,
+    );
+    return 0;
+  }
   if (kind === 'profile' && name) {
     const r = scaffoldProfile({
       framework: name,
@@ -183,8 +207,28 @@ export function newCommand(rest: string[], flags: NewFlags): number {
     console.log('Guide: docs/contributing/comparator.md');
     return 0;
   }
+  if ((kind === 'importer' || kind === 'db-adapter' || kind === 'sink') && name) {
+    const r = scaffoldAdapter({ kind, id: name, builtin: flags.builtin, root: flags.dir });
+    console.log(
+      `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
+    );
+    console.log(r.files.map((f) => `  ${f}`).join('\n'));
+    if (flags.builtin) {
+      console.log(
+        `\nNext: fill every TODO(adapter), then add the registry line to ${r.registryFile}:\n  ${r.registryLine}`,
+      );
+      console.log('Then: npm test (runs the new test and the registry tests).');
+    } else {
+      const sample = kind === 'importer' ? ` --source ${name}/sample.txt --golden ${name}/golden.json` : '';
+      console.log(
+        `\nNext: ${c.bold(`rwa conformance ${kind}${sample} -- node ${name}/adapter.mjs`)} (all PASS out of the box), then replace the TODO(adapter) parts and run it again.`,
+      );
+    }
+    console.log('Guide: docs/contributing/adapters.md');
+    return 0;
+  }
   throw new Error(
-    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>',
+    'usage: rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]\n       rwa new proof <pack-id> [--from <examples folder>]\n       rwa new web-proof <pack-id> <name>\n       rwa new profile <framework> [--mode app|api]\n       rwa new comparator <id>\n       rwa new importer|db-adapter|sink <id> [--builtin]',
   );
 }
 

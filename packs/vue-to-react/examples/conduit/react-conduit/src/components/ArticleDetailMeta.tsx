@@ -35,8 +35,8 @@ export default function ArticleDetailMeta({ article, onUpdate }: { article: Arti
           disabled={followProcessGoing}
           onClick={() => toggleFollow()}
         >
-          <i className={`ion-plus-round ${styles.space}`} />{' '}
-          {article.author.following ? 'Unfollow' : 'Follow'} {article.author.username}
+          <i className={`ion-plus-round ${styles.space}`} />
+          {` ${article.author.following ? 'Unfollow' : 'Follow'} ${article.author.username} `}
         </button>
       )}
       <button
@@ -46,12 +46,14 @@ export default function ArticleDetailMeta({ article, onUpdate }: { article: Arti
         disabled={favoriteProcessGoing}
         onClick={() => favoriteArticle()}
       >
-        <i className={`ion-heart ${styles.space}`} />{' '}
-        {article.favorited ? 'Unfavorite' : 'Favorite'} Article <span className="counter">({article.favoritesCount})</span>
+        <i className={`ion-heart ${styles.space}`} />
+        {` ${article.favorited ? 'Unfavorite' : 'Favorite'} Article `}
+        <span className="counter">{`(${article.favoritesCount})`}</span>
       </button>
       {displayEditButton && (
         <AppLink className={`btn btn-outline-secondary btn-sm ${styles.space}`} aria-label="Edit article" name="edit-article" params={{ slug: article.slug }}>
-          <i className={`ion-edit ${styles.space}`} /> Edit Article
+          <i className={`ion-edit ${styles.space}`} />
+          {' Edit Article '}
         </AppLink>
       )}
       {displayEditButton && (
@@ -63,7 +65,8 @@ export default function ArticleDetailMeta({ article, onUpdate }: { article: Arti
             navigate('/');
           }}
         >
-          <i className="ion-trash-a" /> Delete Article
+          <i className="ion-trash-a" />
+          {' Delete Article '}
         </button>
       )}
     </div>

@@ -93,6 +93,12 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
 - **Waivers**: a finding is excused only by a listed waiver (area, step glob, category, text). Waivers are
   in the report, and waivers that match nothing are reported as stale.
 
+## Adding an importer, database adapter or sink
+
+Importers, database adapters and sinks are extension points: a `command` corpus source, a `"kind": "adapter"` database
+connection and `sinks.commands` run a program you name in the config, in any language, over a small JSON-lines protocol.
+Built-ins sit in registries. See [contributing/adapters.md](contributing/adapters.md).
+
 ## Config reference (`rewrite-anything.api.json`, or an `api` section in `rewrite-anything.config.json`)
 
 String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve against the config file.
@@ -116,6 +122,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     { "kind": "bruno", "path": "spec/specs/api/bruno" },
     { "kind": "openapi", "path": "openapi.yml" },
     { "kind": "postman", "path": "collection.json", "environment": "env.json" },
+    { "kind": "command", "command": "node ./importers/har.mjs", "source": "traffic.har" },
     { "kind": "requests", "requests": [
       { "id": "health", "method": "GET", "path": "/health", "expectStatus": 200 },
       { "method": "POST", "path": "/api/users", "json": { "user": { "email": "{{uid}}@x.com" } },
@@ -157,7 +164,7 @@ String values can use `${ENV}` and `${ENV:-default}`. Relative paths resolve aga
     },
     "checks": { "orphan_tags": { "description": "tags on no live article" } }
   },
-  "sinks": { "smtp": {}, "http": {}, "settleMs": 50 },
+  "sinks": { "smtp": {}, "http": {}, "commands": [{ "id": "outbox", "command": "node ./sinks/outbox.mjs" }], "settleMs": 50 },
   "roles": [
     { "name": "bob",
       "setup": [{ "method": "POST", "path": "/api/users", "json": { "user": { "username": "bob{{uid}}", "email": "bob{{uid}}@x.com", "password": "pw" } },

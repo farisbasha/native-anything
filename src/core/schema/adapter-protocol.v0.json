@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rewrite-anything/adapter-protocol@0",
+  "title": "rewrite-anything command-adapter protocol v0",
+  "description": "Envelope and payloads of the JSON-lines protocol spoken between rwa and an extension command (importer, db-adapter, sink, driver). One request per line on stdin, one response per line on stdout. Receivers ignore unknown properties; senders never remove or retype a property within v0.",
+  "$defs": {
+    "Kind": { "type": "string", "enum": ["importer", "db-adapter", "sink", "driver"] },
+    "Request": {
+      "type": "object",
+      "required": ["protocol", "id", "kind", "op"],
+      "properties": {
+        "protocol": { "type": "string", "const": "rwa.adapter/0" },
+        "id": { "type": "integer", "minimum": 0 },
+        "kind": { "$ref": "#/$defs/Kind" },
+        "op": { "type": "string", "minLength": 1 },
+        "params": { "type": "object" }
+      }
+    },
+    "Response": {
+      "description": "ok=true needs `result` (an object); ok=false needs `error`. The two are checked in code because the schema subset has no conditionals.",
+      "type": "object",
+      "required": ["protocol", "id", "ok"],
+      "properties": {
+        "protocol": { "type": "string", "const": "rwa.adapter/0" },
+        "id": { "type": "integer", "minimum": 0 },
+        "ok": { "type": "boolean" },
+        "result": { "type": "object" },
+        "error": { "$ref": "#/$defs/Error" }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "HandshakeParams": {
+      "type": "object",
+      "required": ["protocols", "client"],
+      "properties": {
+        "protocols": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "client": {
+          "type": "object",
+          "required": ["name", "version"],
+          "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+        }
+      }
+    },
+    "HandshakeResult": {
+      "type": "object",
+      "required": ["protocol", "kind", "name", "version", "capabilities"],
+      "properties": {
+        "protocol": { "type": "string", "const": "rwa.adapter/0" },
+        "kind": { "$ref": "#/$defs/Kind" },
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "capabilities": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "CorpusRequest": {
+      "description": "One request of the corpus. Only method and path are required; rwa fills id, area, name, headers and captures when missing.",
+      "type": "object",
+      "required": ["method", "path"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "area": { "type": "string" },
+        "name": { "type": "string" },
+        "method": { "type": "string", "pattern": "^[A-Za-z]+$" },
+        "path": { "type": "string", "pattern": "^[/?]" },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "body": { "type": "string" },
+        "contentType": { "type": ["string", "null"] },
+        "captures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["var", "from"],
+            "properties": {
+              "var": { "type": "string", "minLength": 1 },
+              "from": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "expectStatus": { "type": "integer", "minimum": 100, "maximum": 599 }
+      }
+    },
+    "ImporterImportParams": {
+      "type": "object",
+      "required": ["source", "root", "options"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Absolute path of the file or folder to import, resolved by rwa. Empty when the config gave none."
+        },
+        "root": {
+          "type": "string",
+          "description": "Absolute path of the folder the config was loaded from."
+        },
+        "options": { "type": "object" }
+      }
+    },
+    "ImporterImportResult": {
+      "type": "object",
+      "required": ["requests"],
+      "properties": {
+        "requests": { "type": "array", "items": { "$ref": "#/$defs/CorpusRequest" } },
+        "vars": { "type": "object", "additionalProperties": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "DbQueryParams": {
+      "type": "object",
+      "required": ["sql", "readOnly", "options"],
+      "properties": {
+        "sql": { "type": "string", "minLength": 1 },
+        "readOnly": { "type": "boolean", "const": true },
+        "options": { "type": "object" }
+      }
+    },
+    "DbQueryResult": {
+      "type": "object",
+      "required": ["rows"],
+      "properties": { "rows": { "type": "array", "items": { "type": "object" } } }
+    },
+
+    "SinkStartParams": {
+      "type": "object",
+      "required": ["host", "options"],
+      "properties": { "host": { "type": "string" }, "options": { "type": "object" } }
+    },
+    "SinkStartResult": {
+      "type": "object",
+      "required": ["env"],
+      "properties": {
+        "env": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Variables the application under test needs (where to send emails, webhooks, ...). Names must start with RWA_."
+        }
+      }
+    },
+    "SinkEvent": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "email and http are built in; any other string is compared by kind, label and body."
+        },
+        "label": { "type": "string" },
+        "to": { "type": "array", "items": { "type": "string" } },
+        "from": { "type": "string" },
+        "subject": { "type": "string" },
+        "path": { "type": "string" },
+        "method": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "SinkDrainResult": {
+      "type": "object",
+      "required": ["events"],
+      "properties": { "events": { "type": "array", "items": { "$ref": "#/$defs/SinkEvent" } } }
+    },
+
+    "DriverDoctorResult": {
+      "type": "object",
+      "required": ["ok", "checks"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "ok"],
+            "properties": {
+              "name": { "type": "string" },
+              "ok": { "type": "boolean" },
+              "detail": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "DriverOpenParams": {
+      "type": "object",
+      "required": ["target"],
+      "properties": {
+        "target": { "type": "string", "enum": ["original", "port"] },
+        "route": { "type": "string" },
+        "flow": { "type": "string" },
+        "options": { "type": "object" }
+      }
+    },
+    "DriverCaptureResult": {
+      "description": "Files are paths relative to params.outDir. The bundle layout is capture.json + screen.png + tree.json.",
+      "type": "object",
+      "required": ["capture", "screen"],
+      "properties": {
+        "capture": { "type": "string" },
+        "screen": { "type": "string" },
+        "tree": { "type": "string" }
+      }
+    }
+  }
+}

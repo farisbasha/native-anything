@@ -73,3 +73,42 @@ test('the workflow runs no pull request code and the label exists', () => {
   assert.doesNotMatch(wf, /^\s+secrets:/m);
   assert.match(fs.readFileSync(path.join(root, '.github/labels.yml'), 'utf8'), /name: "run-proof"/);
 });
+
+const web = (await import(path.join(root, 'scripts', 'proof-request.mjs'))) as {
+  planWebProofs(
+    files: string[],
+    isWeb: (d: string) => boolean,
+    onBase: (d: string) => boolean,
+    base: string,
+    head: string,
+  ): { pair: string; judge: string; port: string }[];
+};
+
+test('web proofs: a folder with a web-proof.json on the base is judged by the base, a new one by its head', () => {
+  const files = [
+    'packs/vue-to-react/examples/conduit/react-conduit/src/App.tsx',
+    'packs/vue-to-react/examples/conduit/flow.json',
+    'packs/angular-to-react/examples/realworld/web-proof.json',
+    'packs/vue-to-react/pack.yaml',
+    'examples/api-express-to-fastify/port/a.js',
+  ];
+  const isWeb = (d: string) => d.startsWith('packs/');
+  const onBase = (d: string) => d === 'packs/vue-to-react/examples/conduit';
+  assert.deepEqual(web.planWebProofs(files, isWeb, onBase, 'BASE', 'HEAD'), [
+    { pair: 'packs/angular-to-react/examples/realworld', judge: 'HEAD', port: 'HEAD' },
+    { pair: 'packs/vue-to-react/examples/conduit', judge: 'BASE', port: 'HEAD' },
+  ]);
+});
+
+test('web proofs: a pack example folder without a web-proof.json is not a proof, API folders are not web proofs', () => {
+  assert.deepEqual(
+    web.planWebProofs(
+      ['packs/x/examples/y/a.txt', 'examples/api-z/port/a.js'],
+      () => false,
+      () => true,
+      'B',
+      'H',
+    ),
+    [],
+  );
+});

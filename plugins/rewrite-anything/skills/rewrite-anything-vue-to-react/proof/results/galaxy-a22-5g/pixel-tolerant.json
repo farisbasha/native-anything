@@ -1,0 +1,152 @@
+{
+  "schema": "rwa.web-pixel-report.v0",
+  "device": "galaxy-a22-5g",
+  "budget": {
+    "source": "default-thresholds"
+  },
+  "states": {
+    "article": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "editor": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "home": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "home-signed-in": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "home-tag": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "login": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "not-found": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "profile": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "profile-favorites": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "register": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    },
+    "settings": {
+      "verdict": "pass",
+      "reasons": [],
+      "pixel": {
+        "width": 1080,
+        "height": 2143,
+        "rawMatch": 100,
+        "inkMatch": 100,
+        "diffPx": 0,
+        "largestClusterPx": 0,
+        "surfaceClusterPx": 0
+      }
+    }
+  }
+}

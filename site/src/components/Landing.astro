@@ -10,7 +10,7 @@ const today = co.items.find((i) => i.id === 'today');
 const pct = (n: number) => `${n.toFixed(2)}%`;
 const tiles = [
   { tone: 'ok', big: `${sw.pass} of ${sw.total}`, label: 'SwiftUI screens pass', note: `Streakly, React Native to SwiftUI, iPhone 16 simulator. First run ${pct(Math.min(...sw.items.map((i) => i.firstInk)))} ink at worst, final ${pct(Math.min(...sw.items.map((i) => i.ink)))} at worst.`, href: `${b}/boards/streakly-swiftui/`, cta: 'Open the board' },
-  { tone: 'bad', big: `${co.pass} of ${co.total}`, label: 'Compose screens pass', note: `Same app on a real Android phone. Today is close (${pct(today.ink)}). Published red on purpose.`, href: `${b}/boards/streakly-compose/`, cta: 'Open the board' },
+  { tone: co.pass === co.total ? 'ok' : 'bad', big: `${co.pass} of ${co.total}`, label: 'Compose screens pass', note: `Same app on a real Android phone. Today ${today.status === 'pass' ? 'passes' : 'is ' + today.status} (${pct(today.ink)} ink).`, href: `${b}/boards/streakly-compose/`, cta: 'Open the board' },
   { tone: 'neutral', big: `${facts.ginExpress.pass} of ${facts.ginExpress.total}`, label: 'requests identical', note: `Two RealWorld backends that claim to be the same API (Gin and Express). Noise floor: ${facts.ginExpress.noise.differing} of ${facts.ginExpress.noise.total} differ between two runs of the original.`, href: `${b}/boards/gin-vs-express/`, cta: 'Open the report' },
   { tone: 'ok', big: `${t.planted.catchRate}%`, label: 'planted defects caught', note: `${t.planted.caught} of ${t.planted.trials} defects we planted on purpose. ${t.benign.falseAlarms} of ${t.benign.trials} benign probes flagged. Misses are listed.`, href: `${b}/trust/`, cta: 'How the judge is tested' },
 ];
@@ -23,7 +23,7 @@ const claim = [
 ];
 const showcase = [
   { id: 'pack-expo-to-swiftui', alt: 'React Native to SwiftUI poster: 5 of 5 screens pass', href: `${b}/packs/` },
-  { id: 'pack-expo-to-compose', alt: 'React Native to Jetpack Compose poster: 0 of 5 screens pass', href: `${b}/app-mode/android/` },
+  { id: 'pack-expo-to-compose', alt: 'React Native to Jetpack Compose poster: 5 of 5 screens pass', href: `${b}/app-mode/android/` },
   { id: 'showcase-api-matrix', alt: 'Identical backends that are not: 42 and 18 of 385 requests identical', href: `${b}/api-mode/` },
   { id: 'trust-card', alt: 'Trust card: 71.3 percent of planted defects caught', href: `${b}/trust/` },
 ];

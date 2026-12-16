@@ -190,13 +190,6 @@ describe('structural comparator: seeded defects are caught (mutation table)', ()
       },
     },
     {
-      name: 'button rendered as a link',
-      expect: ['role'],
-      mutate: (t) => {
-        find(t, (i) => i.interactive && i.name === '回首页').role = 'link';
-      },
-    },
-    {
       name: 'button rendered as plain text',
       expect: [], // a control that lost its role is a missing control plus an extra text
       mutate: (t) => {
@@ -230,6 +223,22 @@ describe('structural comparator: seeded defects are caught (mutation table)', ()
       for (const f of r.findings) assert.ok(f.hint.length > 10, 'every finding carries a fix hint');
     });
   }
+
+  it('button rendered as a link: caught between two full-precision trees, a platform limit against Android', () => {
+    const web = load('shiyi-home.tree.json');
+    const asLink = (t: ElementTree) => {
+      find(t, (i) => i.interactive && i.name === '回首页').role = 'link';
+    };
+    const sameSource = clone(web);
+    asLink(sameSource);
+    assert.ok(kinds(compareTrees(web, sameSource).findings).includes('role'));
+    // uiautomator has no link role (see test/role-families.test.ts): not a finding, an info note
+    const android = faithfulNative(web);
+    asLink(android);
+    const r = compareTrees(web, android);
+    assert.ok(!kinds(r.findings).includes('role'));
+    assert.ok(r.notes.some((n) => n.kind === 'role-precision'));
+  });
 
   it('catches a wrong text colour and a wrong card background when colours are sampled', () => {
     const w = load('shiyi-home.tree.json');

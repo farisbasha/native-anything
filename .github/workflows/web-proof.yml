@@ -1,67 +1,264 @@
 name: Web proof (hosted)
 
-# Reproduces a web-to-web pair (Vue to React, Angular to React, ...) on a GitHub-hosted ubuntu runner with the Chrome that
-# ships on the image: the same browser captures the original and the port, so the structural compare and the pixel
-# (replica) compare both run. A pair is a folder with a gate.sh (see packs/vue-to-react/examples/conduit/gate.sh).
+# Reproduces web-to-web proofs (Vue to React, Angular to React, ...) on GitHub-hosted ubuntu runners with the Chrome that ships on
+# the image: the same browser captures the original and the port, so the structural compare and the pixel (replica) compare both
+# run, and their results are folded into one parity report v0, the format of the proof ledger. A proof is a folder
+# packs/<pack>/examples/<name>/ with a web-proof.json (docs/web-proofs.md); `pair: all` runs every one of them.
 #
-# Trust: the gate builds the port with its own npm scripts. Dispatch it for refs a maintainer has read, never for an
-# unreviewed fork. Reusable: other workflows call it with `uses: ./.github/workflows/web-proof.yml`.
+# Trust split (the same as api-proof.yml, REVIEW-FABLE-COMMUNITY 5.1): the port is built in an unprivileged job (no token, no
+# secrets) from `port_ref` with the build script of `judge_ref`; its built files are loaded in Chrome in a SECOND unprivileged job
+# that uploads only screenshots and element trees (data); the judge job checks out `judge_ref` only, builds the original from its
+# pinned commit and judges the two sets of captures. No port code runs in the job that has a token, and a pull request cannot
+# change how it is judged. A run started by workflow_dispatch or the schedule writes the proof ledger (prove-publish.yml).
 on:
   workflow_dispatch:
     inputs:
-      gate:
-        description: 'Path of the pair gate script, relative to the repository root'
-        default: packs/vue-to-react/examples/conduit/gate.sh
-      allow_fail:
-        description: 'Report failing states without failing the job'
-        type: boolean
-        default: true
+      pair:
+        description: 'Proof id or folder name under packs/*/examples/ (or all)'
+        default: all
+      port_ref:
+        description: 'Git ref whose port folder is built (default: the dispatched ref)'
+        default: ''
+      judge_ref:
+        description: 'Git ref that supplies rwa, the flow, the build scripts and the pins (default: the dispatched ref)'
+        default: ''
+      fail_on:
+        description: 'Override the web-proof.json failOn: any or none'
+        default: ''
+      kind:
+        description: 'What this run is for the ledger: prove (maintainer proof), repro (locked inputs) or fresh (newest stack versions)'
+        default: prove
+      pr:
+        description: 'Pull request number whose port is judged (the publish workflow comments the result there)'
+        default: ''
   workflow_call:
     inputs:
-      gate:
+      pair:
         type: string
-        default: packs/vue-to-react/examples/conduit/gate.sh
-      allow_fail:
-        type: boolean
-        default: true
+        default: all
+      port_ref:
+        type: string
+        default: ''
+      judge_ref:
+        type: string
+        default: ''
+      fail_on:
+        type: string
+        default: ''
+      kind:
+        type: string
+        default: prove
+      pr:
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
+env:
+  # the address the mock API of a pair listens on; build scripts bake it into both apps
+  WEB_PROOF_API: http://127.0.0.1:18095
+
 jobs:
-  web-proof:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.ports.outputs.matrix }}
+      judge: ${{ steps.refs.outputs.judge }}
+      port: ${{ steps.refs.outputs.port }}
+      judge_sha: ${{ steps.sha.outputs.judge_sha }}
+    steps:
+      - id: refs
+        env:
+          JUDGE: ${{ inputs.judge_ref || github.sha }}
+          PORT_REF: ${{ inputs.port_ref || github.sha }}
+        run: |
+          echo "judge=$JUDGE" >> "$GITHUB_OUTPUT"
+          echo "port=$PORT_REF" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.refs.outputs.judge }}
+          persist-credentials: false
+      - id: sha
+        run: echo "judge_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: plan
+        env:
+          PAIR: ${{ inputs.pair || 'all' }}
+        run: echo "matrix=$(node scripts/web-proof/plan.mjs "$PAIR")" >> "$GITHUB_OUTPUT"
+      # Port commit and the git tree of each port folder, for the ledger. Git only: no port code runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.refs.outputs.port }}
+          path: port-src
+          persist-credentials: false
+      - id: ports
+        env:
+          MATRIX: ${{ steps.plan.outputs.matrix }}
+        run: echo "matrix=$(node scripts/web-proof/meta.mjs trees port-src "$MATRIX")" >> "$GITHUB_OUTPUT"
+
+  build-port:
+    # Untrusted code builds here and nowhere else. Output: the built app, plain files.
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.plan.outputs.judge }}
+          path: judge
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.plan.outputs.port }}
+          path: port-src
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Build the port (script from the judge checkout, sources from the port checkout)
+        env:
+          DIR: ${{ matrix.proof.dir }}
+          SCRIPT: ${{ matrix.proof.buildPort }}
+          PORT_DIR: ${{ matrix.proof.portDir }}
+        run: bash "judge/$DIR/$SCRIPT" "$PWD/port-src/$DIR/$PORT_DIR" "$RUNNER_TEMP/port-dist"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wp-dist-${{ matrix.proof.id }}
+          path: ${{ runner.temp }}/port-dist
+          retention-days: 3
+
+  capture-port:
+    # The port's built files run in Chrome here, in a job with no token and no secrets. Output: screenshots and element
+    # trees, which the judge reads as data.
+    needs: [plan, build-port]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       CHROME_BIN: /usr/bin/google-chrome
       CI: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.plan.outputs.judge }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
-      - name: Build rwa
-        run: npm ci && npm run build
-      - name: Chrome version
-        run: google-chrome --version
-      - name: Capture both sides and compare
+      - run: npm ci --ignore-scripts && npm run build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: wp-dist-${{ matrix.proof.id }}
+          path: ${{ runner.temp }}/port-dist
+      - name: Capture the port, twice per viewport
         env:
-          GATE: ${{ inputs.gate }}
+          DIR: ${{ matrix.proof.dir }}
+        run: RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/capture.sh "$DIR" "$RUNNER_TEMP/port-dist" port "$RUNNER_TEMP/port-captures"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wp-captures-${{ matrix.proof.id }}
+          path: ${{ runner.temp }}/port-captures
+          retention-days: 3
+
+  judge:
+    needs: [plan, capture-port]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.plan.outputs.judge }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Build and capture the original (from its pinned commit)
+        env:
+          DIR: ${{ matrix.proof.dir }}
+          SCRIPT: ${{ matrix.proof.buildOriginal }}
         run: |
           corepack enable
-          RWA="$PWD/dist/src/cli.js" bash "$GATE" "$RUNNER_TEMP/web-proof"
-      - name: Summary
+          bash "$DIR/$SCRIPT" "$RUNNER_TEMP/original-dist"
+          RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/capture.sh "$DIR" "$RUNNER_TEMP/original-dist" original "$RUNNER_TEMP/original-captures"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: wp-captures-${{ matrix.proof.id }}
+          path: ${{ runner.temp }}/port-captures
+      - name: Judge the two sets of captures (data only) and write the parity report
+        env:
+          DIR: ${{ matrix.proof.dir }}
+        run: |
+          chrome="$($CHROME_BIN --version | head -1 | sed 's/ *$//')"
+          RWA="$PWD/dist/src/cli.js" bash scripts/web-proof/compare.sh "$DIR" "$RUNNER_TEMP/original-captures" "$RUNNER_TEMP/port-captures" "$RUNNER_TEMP/out" \
+            --tool "chrome=$chrome" --tool "node=$(node --version)" --tool "runner=$ImageOS $ImageVersion"
+          echo "$chrome" > "$RUNNER_TEMP/chrome-version"
+      - name: Validate, summarise and gate on the verdict
+        id: verdict
         if: always()
         env:
-          ALLOW_FAIL: ${{ inputs.allow_fail }}
+          FAIL_ON_INPUT: ${{ inputs.fail_on }}
+          FAIL_ON_PROOF: ${{ matrix.proof.failOn }}
+          PROOF_ID: ${{ matrix.proof.id }}
+          JUDGE_REF: ${{ needs.plan.outputs.judge }}
+          PORT_REF: ${{ needs.plan.outputs.port }}
         run: |
-          flags=--markdown
-          [ "$ALLOW_FAIL" = "true" ] && flags="$flags --allow-fail"
-          node scripts/web-proof-summary.mjs "$RUNNER_TEMP/web-proof/out" $flags
+          REPORT="$RUNNER_TEMP/out/parity-report.v0.json"
+          [ -f "$REPORT" ] || { echo "no report was written" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          node dist/src/cli.js report validate "$REPORT"
+          echo "### ${PROOF_ID} (judge ${JUDGE_REF}, port ${PORT_REF})" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/web-proof-summary.mjs "$RUNNER_TEMP/out" --markdown --allow-fail > /dev/null
+          node scripts/web-proof/verdict.mjs "$REPORT" "${FAIL_ON_INPUT:-$FAIL_ON_PROOF}" || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: Proof metadata for the ledger (data only, the publish workflow recomputes the verdict)
+        if: always()
+        env:
+          KIND: ${{ inputs.kind || 'prove' }}
+          JUDGE_SHA: ${{ needs.plan.outputs.judge_sha }}
+          PORT_SHA: ${{ matrix.proof.portSha }}
+          PORT_TREE: ${{ matrix.proof.portTree }}
+          DIR: ${{ matrix.proof.dir }}
+          PR: ${{ inputs.pr }}
+        run: |
+          # versions of what the judge itself used (the port contributes no entry); labels of the two stacks come from web-proof.json
+          node -e '
+            const fs = require("node:fs");
+            const p = JSON.parse(fs.readFileSync(process.env.DIR + "/web-proof.json", "utf8"));
+            const chrome = fs.readFileSync(process.env.RUNNER_TEMP + "/chrome-version", "utf8").trim();
+            const stack = [...(p.stack ?? []), { id: "chrome", version: chrome }, { id: "node", version: process.version }, { id: "runner", version: process.env.ImageOS + " " + process.env.ImageVersion }];
+            fs.writeFileSync(process.env.RUNNER_TEMP + "/stack.json", JSON.stringify(stack));
+          ' || echo '[]' > "$RUNNER_TEMP/stack.json"
+          node scripts/web-proof/meta.mjs write --proof "$DIR" --out "$RUNNER_TEMP/out" --kind "$KIND" \
+            --judge-sha "$JUDGE_SHA" --port-sha "$PORT_SHA" --port-tree "$PORT_TREE" --pr "$PR" --stack-file "$RUNNER_TEMP/stack.json"
+      - name: Keep the captures next to the report
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/captures"
+          cp -R "$RUNNER_TEMP/original-captures" "$RUNNER_TEMP/out/captures/original" || true
+          cp -R "$RUNNER_TEMP/port-captures" "$RUNNER_TEMP/out/captures/port" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: web-proof
-          path: ${{ runner.temp }}/web-proof/out
-          retention-days: 14
+          name: web-proof-${{ matrix.proof.id }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+      - name: Fail on the verdict
+        if: steps.verdict.outputs.failed == '1'
+        run: exit 2

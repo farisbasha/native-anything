@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
+import type { PNG } from 'pngjs';
 import { DEFAULT_THRESHOLDS, judge } from '../../core/scoring.js';
 import type { PixelResult } from '../../core/types.js';
 import { readPng, writePng } from '../../core/util/png.js';
@@ -26,11 +26,18 @@ export function comparePixelState(
   candPng: string,
   opts: { device: string; diffOut?: string; maxDiffPx?: number },
 ): WebPixelState {
+  return comparePixelPngs(readPng(refPng), readPng(candPng), opts);
+}
+
+/** The same check on decoded images (the conformance kit plants its defects in memory). */
+export function comparePixelPngs(
+  a: PNG,
+  b: PNG,
+  opts: { device: string; diffOut?: string; maxDiffPx?: number },
+): WebPixelState {
   const profile = PROFILES[opts.device];
   if (!profile)
     throw new Error(`unknown device "${opts.device}". Known: ${Object.keys(PROFILES).join(', ')}`);
-  const a = readPng(refPng);
-  const b = readPng(candPng);
   if (a.width !== b.width || a.height !== b.height)
     return {
       verdict: 'fail',

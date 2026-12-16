@@ -11,7 +11,6 @@ to:
   framework: hono
   tested_versions: ["Hono 4.x", "@hono/node-server 1.x", "Node 22", "Sequelize 6.37", "Postgres 17"]
 profiles: []
-status: experimental   # experimental -> verified -> stable; see docs/packs/STYLE.md
 maintainers:
   - farisbasha
 targets_schema:
@@ -31,4 +30,3 @@ commands:
 proof:
   report: ../../examples/api-express-to-hono/results/parity-report.v0.json
   board: ../../examples/api-express-to-hono/results/report.html
-  reproduced_in_ci: false

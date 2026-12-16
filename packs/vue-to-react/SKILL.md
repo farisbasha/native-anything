@@ -8,8 +8,9 @@ description: Port a Vue 3 app to React one route at a time and check each state 
 You port routes. The `rwa` CLI checks them. Both apps run in the same headless Chrome at the same viewport with the same data,
 so two checks are possible:
 
-- **Replica** (`rwa web compare --pixel`): pixel match of each state's screenshot. It catches spacing, whitespace, colour and
-  font differences that a structural check tolerates.
+- **Replica** (`rwa web compare --pixel --noise <orig-a>,<orig-b>`): pixel match of each state's screenshot, with the number of
+  differing pixels allowed taken from the original against itself (0 px when it is clean). It catches spacing, whitespace, colour,
+  text-node and font differences that a structural check tolerates.
 - **Structure** (`rwa web compare`): the two element trees, matched by content and reading order: texts, controls (name, role),
   order, positions, sizes, colours. It survives small layout differences a different text engine would cause.
 

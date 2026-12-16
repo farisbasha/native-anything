@@ -1,0 +1,133 @@
+FAIL dashboard  coverage 93%  matched 28/30  worst: position 9.8 dp, text size 29%, colour dE 70
+     missing: text "Learning 3×/week 🔥 1 week" is in the original but not in the port
+     missing: textbox "" is in the original but not in the port
+     extra: text "Learning" is in the port but not in the original
+     extra: text "3×/week" is in the port but not in the original
+     extra: text "🔥 1 week" is in the port but not in the original
+     extra: text "Check in with family members" is in the port but not in the original
+     extra: button "Newest first" is in the port but not in the original
+     extra: textbox "Newest first" is in the port but not in the original
+     size: "1 / 3 this week" is 71x10 dp, original 100x10 dp (-29% wide, +0% tall)
+     background: control "✅" background #fefefe vs #7cb342 in the original (dE 70)
+     position: "Other" is right by 10.6 dp than in the original
+FAIL habit-detail  coverage 98%  matched 47/48  worst: position 3.6 dp, text size 8%, colour dE 70
+     missing: text "Learning 3×/week 🔥 1 week" is in the original but not in the port
+     extra: text "Learning" is in the port but not in the original
+     extra: text "3×/week" is in the port but not in the original
+     extra: text "🔥 1 week" is in the port but not in the original
+     extra: text "‹" is in the port but not in the original
+     extra: text "›" is in the port but not in the original
+     background: control "✅" background #fefefe vs #7cb342 in the original (dE 70)
+FAIL new-habit  coverage 93%  matched 39/42  worst: position 19.8 dp, text size 500%, colour dE 101
+     missing: text "Category How often?" is in the original but not in the port
+     missing: text "Learning 3×/week 🔥 1 week" is in the original but not in the port
+     missing: textbox "" is in the original but not in the port
+     extra: text "Category" is in the port but not in the original
+     extra: text "How often?" is in the port but not in the original
+     extra: text "Learning" is in the port but not in the original
+     extra: text "3×/week" is in the port but not in the original
+     extra: text "🔥 1 week" is in the port but not in the original
+     extra: text "Check in with family members" is in the port but not in the original
+     extra: button "Newest first" is in the port but not in the original
+     extra: textbox "Newest first" is in the port but not in the original
+     extra: button "Health" is in the port but not in the original
+     extra: button "Every day" is in the port but not in the original
+     position: "15 minutes of Spanish practice on Duo..." is right by 99.9 dp than in the original
+     size: "15 minutes of Spanish practice on Duo..." is 108x6 dp, original 302x1 dp (-64% wide, +500% tall)
+     color: "15 minutes of Spanish practice on Duo..." text colour #4f46e5 vs #d1d5db in the original (dE 101)
+     size: "1 / 3 this week" is 71x10 dp, original 100x13 dp (-29% wide, -24% tall)
+     background: control "✅" background #989898 vs #4a6b27 in the original (dE 47)
+     position: "Other" is right by 10.6 dp than in the original
+     order: "Practice Spanish" appears in a different reading order
+     order: "Mark today incomplete" appears in a different reading order
+FAIL rewards  coverage 32%  matched 8/25  worst: position 577.7 dp, text size 0%, colour dE 70
+     missing: text "Rewards" is in the original but not in the port
+     missing: text "Earn Consistency Coins from check-ins..." is in the original but not in the port
+     missing: text "Balance" is in the original but not in the port
+     missing: text "3,613" is in the original but not in the port
+     missing: text "Demo feature — brands and codes are f..." is in the original but not in the port
+     missing: text "Your tier Silver" is in the original but not in the port
+     missing: text "Best streak:" is in the original but not in the port
+     missing: text "11 days" is in the original but not in the port
+     missing: text "10 more day s of streak to reach" is in the original but not in the port
+     missing: text "Gold" is in the original but not in the port
+     missing: text "Bronze · 0 d Silver · 7 d Gold · 21 d..." is in the original but not in the port
+     missing: text "Coins earned" is in the original but not in the port
+     missing: text "3,613" is in the original but not in the port
+     missing: text "+ 5 per check-in, plus streak & miles..." is in the original but not in the port
+     missing: text "Coins spent" is in the original but not in the port
+     missing: text "0" is in the original but not in the port
+     missing: text "0 coupon s claimed" is in the original but not in the port
+     extra: text "Dashboard" is in the port but not in the original
+     extra: text "8 habits · 401 check-ins all time" is in the port but not in the original
+     extra: text "Today" is in the port but not in the original
+     extra: text "5 of 8 done" is in the port but not in the original
+     extra: text "15 minutes of Spanish practice on Duo..." is in the port but not in the original
+     extra: text "Learning" is in the port but not in the original
+     extra: text "3×/week" is in the port but not in the original
+     extra: text "🔥 1 week" is in the port but not in the original
+     extra: text "1/3 this week" is in the port but not in the original
+     extra: text "Check in with family members" is in the port but not in the original
+     extra: button "+ New habit" is in the port but not in the original
+     extra: button "All" is in the port but not in the original
+     extra: button "Health" is in the port but not in the original
+     extra: button "Fitness" is in the port but not in the original
+     extra: button "Productivity" is in the port but not in the original
+     extra: button "Learning" is in the port but not in the original
+     extra: button "Mindfulness" is in the port but not in the original
+     extra: button "Social" is in the port but not in the original
+     extra: button "Other" is in the port but not in the original
+     extra: textbox "Search habits..." is in the port but not in the original
+     extra: button "Newest first" is in the port but not in the original
+     extra: textbox "Newest first" is in the port but not in the original
+     extra: button "Practice Spanish" is in the port but not in the original
+     extra: button "Mark today incomplete" is in the port but not in the original
+     extra: button "Call Family" is in the port but not in the original
+     extra: button "Mark today complete" is in the port but not in the original
+     background: control "✅" background #fefefe vs #7cb342 in the original (dE 70)
+     position: "image" is right by 280.1 dp than in the original
+     position: "image" is lower by 504 dp than in the original
+FAIL stats  coverage 37%  matched 7/19  worst: position 31.2 dp, text size 0%, colour dE 70
+     missing: text "Stats" is in the original but not in the port
+     missing: text "Total habits" is in the original but not in the port
+     missing: text "Total check-ins" is in the original but not in the port
+     missing: text "8" is in the original but not in the port
+     missing: text "401" is in the original but not in the port
+     missing: text "Avg completion (30d)" is in the original but not in the port
+     missing: text "Longest streak" is in the original but not in the port
+     missing: text "53 days" is in the original but not in the port
+     missing: text "81%" is in the original but not in the port
+     missing: text "Check-ins over time" is in the original but not in the port
+     missing: text "30 active days" is in the original but not in the port
+     missing: textbox "" is in the original but not in the port
+     extra: text "Dashboard" is in the port but not in the original
+     extra: text "8 habits · 401 check-ins all time" is in the port but not in the original
+     extra: text "Today" is in the port but not in the original
+     extra: text "5 of 8 done" is in the port but not in the original
+     extra: text "15 minutes of Spanish practice on Duo..." is in the port but not in the original
+     extra: text "Learning" is in the port but not in the original
+     extra: text "3×/week" is in the port but not in the original
+     extra: text "🔥 1 week" is in the port but not in the original
+     extra: text "1/3 this week" is in the port but not in the original
+     extra: text "Check in with family members" is in the port but not in the original
+     extra: button "+ New habit" is in the port but not in the original
+     extra: button "All" is in the port but not in the original
+     extra: button "Health" is in the port but not in the original
+     extra: button "Fitness" is in the port but not in the original
+     extra: button "Productivity" is in the port but not in the original
+     extra: button "Learning" is in the port but not in the original
+     extra: button "Mindfulness" is in the port but not in the original
+     extra: button "Social" is in the port but not in the original
+     extra: button "Other" is in the port but not in the original
+     extra: textbox "Search habits..." is in the port but not in the original
+     extra: button "Newest first" is in the port but not in the original
+     extra: textbox "Newest first" is in the port but not in the original
+     extra: button "Practice Spanish" is in the port but not in the original
+     extra: button "Mark today incomplete" is in the port but not in the original
+     extra: button "Call Family" is in the port but not in the original
+     extra: button "Mark today complete" is in the port but not in the original
+     extra: image is in the port but not in the original
+     background: control "✅" background #fefefe vs #7cb342 in the original (dE 70)
+     position: "image" is right by 135.1 dp than in the original
+     size: "image" is 20x20 dp, original 310x240 dp (-94% wide, -92% tall)
+5 of 5 states fail

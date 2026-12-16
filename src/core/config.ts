@@ -96,6 +96,11 @@ export interface NativeAnyConfig {
   matrix?: MatrixConfig;
   /** Ledger of every waiver, mask, offset and tolerance this project relies on (`rwa waivers audit`). */
   waivers?: WaiverEntry[];
+  /**
+   * Web-to-web pairs (`rwa web compare --pixel --config`): an explicit pixel budget replaces the one derived from the
+   * noise floor. A budget looser than the floor needs a `web-pixel-budget` entry in `waivers`.
+   */
+  web?: { pixelBudget?: { maxDiffPx: number } };
   /** Noise floor settings (original captured N times, compared with itself). */
   noiseFloor?: Partial<{ captures: number; unstableInk: number; inkMargin: number; clusterFactor: number }>;
 }
@@ -178,6 +183,33 @@ export function parseConfig(raw: unknown, root: string): NativeAnyConfig {
     ...(c.noiseFloor ? { noiseFloor: c.noiseFloor } : {}),
     ...(c.matrix && typeof c.matrix === 'object' ? { matrix: c.matrix as MatrixConfig } : {}),
     ...(Array.isArray(c.waivers) ? { waivers: c.waivers } : {}),
+    ...(c.web && typeof c.web === 'object' ? { web: c.web as NativeAnyConfig['web'] } : {}),
+  };
+}
+
+/**
+ * A web-to-web pair has no app to launch, so its config is only `web` and `waivers`. This gives the waiver audit
+ * the shape it reads, with every native field at its default.
+ */
+export function parseWebConfig(raw: Record<string, unknown>, root: string): NativeAnyConfig {
+  return {
+    title: (raw.title as string | undefined) || path.basename(root),
+    platform: 'ios',
+    device: '',
+    appearance: 'light',
+    original: { bundleId: '', scheme: '' },
+    native: { bundleId: '', app: '' },
+    screens: [],
+    thresholds: { ...DEFAULT_THRESHOLDS },
+    scale: 1,
+    statusBarPt: 0,
+    homeIndicatorPt: 0,
+    flats: [],
+    outDir: root,
+    root,
+    settleTimeout: 25,
+    ...(Array.isArray(raw.waivers) ? { waivers: raw.waivers as WaiverEntry[] } : {}),
+    ...(raw.web && typeof raw.web === 'object' ? { web: raw.web as NativeAnyConfig['web'] } : {}),
   };
 }
 
@@ -188,6 +220,7 @@ export function loadConfig(file?: string): NativeAnyConfig {
       `no ${CONFIG_FILE_NEW} or ${CONFIG_FILE} found (run \`rwa inventory --init\` or pass --config)`,
     );
   const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (raw && typeof raw === 'object' && raw.web && !raw.original) return parseWebConfig(raw, path.dirname(f));
   return parseConfig(raw, path.dirname(f));
 }
 

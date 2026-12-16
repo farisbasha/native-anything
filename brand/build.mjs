@@ -19,15 +19,17 @@ const run = (n) => only.length === 0 || only.includes(n);
 const d = loadData();
 
 const INPUTS = ['examples/streakly-swiftui/parity/parity-report.v0.json', 'examples/streakly-swiftui/parity/board.json', 'examples/streakly-compose/parity/parity-report.v0.json', 'examples/streakly-compose/parity/board.json', 'examples/api-realworld/results/gin-vs-express/parity-report.v0.json', 'examples/api-realworld/results/gin-vs-flask/parity-report.v0.json', 'docs/trust/selftest.json', 'packs/react-web-to-expo/proof/README.md', 'packs/expo-to-swiftui/pack.yaml', 'packs/expo-to-compose/pack.yaml', 'packs/react-web-to-expo/pack.yaml', 'brand/tech/allowlist.json', 'brand/posters/og-pages.json'];
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 16);
+// A release bump rewrites toolVersion / tool.version in the committed reports; that alone changes nothing a poster shows.
+const stripVersion = (t) => t.replace(/^\s*"toolVersion": "[^"]*",?\n/m, '');
+const sha = (f) => crypto.createHash('sha256').update(stripVersion(fs.readFileSync(path.join(ROOT, f), 'utf8'))).digest('hex').slice(0, 16);
 const manifest = () => ({ schema: 'rewrite-anything/poster-manifest@1', note: 'Posters are generated from these committed inputs. Run `npm run build` in brand/ after any of them changes.', inputs: Object.fromEntries(INPUTS.map((f) => [f, sha(f)])) });
 
 // ---- poster list (name, builder, themes, scale) ----
 const POSTERS = [
   { name: 'hero', dir: 'hero', themes: ['dark', 'light'], scale: 2, make: (t) => heroInner(t, d, { animate: false }) },
-  { name: 'pack-expo-to-swiftui', dir: 'packs', themes: ['dark'], scale: 2, make: (t) => packCard(t, d, 'expo-to-swiftui') },
-  { name: 'pack-expo-to-compose', dir: 'packs', themes: ['dark'], scale: 2, make: (t) => packCard(t, d, 'expo-to-compose') },
-  { name: 'pack-react-web-to-expo', dir: 'packs', themes: ['dark'], scale: 2, make: (t) => packCard(t, d, 'react-web-to-expo') },
+  { name: 'pack-expo-to-swiftui', dir: 'packs', themes: ['dark', 'light'], scale: 2, make: (t) => packCard(t, d, 'expo-to-swiftui') },
+  { name: 'pack-expo-to-compose', dir: 'packs', themes: ['dark', 'light'], scale: 2, make: (t) => packCard(t, d, 'expo-to-compose') },
+  { name: 'pack-react-web-to-expo', dir: 'packs', themes: ['dark', 'light'], scale: 2, make: (t) => packCard(t, d, 'react-web-to-expo') },
   { name: 'showcase-both-natives', dir: 'showcase', themes: ['dark'], scale: 2, make: (t) => bothNatives(t, d) },
   { name: 'showcase-stacks', dir: 'showcase', themes: ['dark', 'light'], scale: 2, make: (t) => stacksCard(t) },
   { name: 'showcase-web-to-expo', dir: 'showcase', themes: ['dark'], scale: 2, make: (t) => webToExpo(t, d) },

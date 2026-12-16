@@ -33,7 +33,7 @@ export function packCard(theme, d, packId) {
     const b = d.android;
     const best = [...b.screens].sort((a, c) => c.ink - a.ink)[0];
     stats = [
-      { big: `${b.summary.pass}/${b.summary.total}`, label: 'screens PASS', sub: b.deviceName.replace(/^Samsung /, ''), col: p.red },
+      { big: `${b.summary.pass}/${b.summary.total}`, label: 'screens PASS', sub: b.deviceName.replace(/^Samsung /, ''), col: b.summary.pass === b.summary.total ? p.g : p.red },
       { big: `${b.summary.close}`, label: 'close', sub: `${best.route === '/' ? 'Today' : best.route} at ${best.ink.toFixed(1)}% ink` },
       { big: `${Math.min(...b.screens.map((s) => s.ink)).toFixed(1)}%`, label: 'lowest ink match', sub: `threshold ${b.thresholds.inkMatch}%` },
     ];
