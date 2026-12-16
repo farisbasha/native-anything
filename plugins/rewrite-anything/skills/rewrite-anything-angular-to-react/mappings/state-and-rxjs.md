@@ -6,6 +6,9 @@ evidence: https://github.com/gothinkster/angular-realworld-example-app/blob/a7a1
 ---
 # State, services and RxJS
 
+Checked on the Conduit port ([proof](../proof/README.md)): the `UserService` subjects became one React context, the HTTP services and the
+three interceptors became one small fetch module. The compare reads the page after load, so the streams' timing is not part of the proof.
+
 | id | Angular | React | Why |
 |---|---|---|---|
 | state.01 | `count = signal(0)`; `count.set(1)`; `count()` | `const [count, setCount] = useState(0)` | A signal read is a call; state is a plain value. |
@@ -25,3 +28,5 @@ evidence: https://github.com/gothinkster/angular-realworld-example-app/blob/a7a1
 | state.15 | NgRx store (`createReducer`, `createEffect`, selectors) | Redux Toolkit: `createSlice`, `createAsyncThunk` or RTK Query, selectors | The concepts line up one to one. `@ngrx/signals` maps to Zustand. |
 | state.16 | `localStorage` token service (the sample's `JwtService`) | Same key, same shape | The port reads sessions written by the original. |
 | state.17 | Retry with backoff in a service | A small loop in an action, or TanStack Query `retry` | |
+| state.18 | `UserService` with `BehaviorSubject`s for the user and the auth state (`loading`, `authenticated`, `unauthenticated`, `unavailable`) and `provideAppInitializer` | A context provider holding both values; it renders nothing while a stored token is being checked | See check.09. The retry timer of the `unavailable` state was ported but is outside what the proof captures. |
+| state.19 | `HttpInterceptorFn` for the API prefix, the `Authorization: Token` header and error normalisation (`{ errors, status }`) | One `request()` function doing the same three things | The API host is a build-time variable; the proof points both builds at one mock. |
