@@ -25,7 +25,8 @@ env:
   OUT: ${{ github.workspace }}/expo-dev-proof-out
   API_LEVEL: '34'
   EMU_TARGET: google_apis
-  EMU_PROFILE: pixel_6
+  # no camera cutout: the top inset is the 24 dp status bar, like the phones the proof stands for
+  EMU_PROFILE: pixel_2
   EMU_ARCH: x86_64
 
 jobs:

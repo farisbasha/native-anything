@@ -33,10 +33,7 @@ case "$CMD" in
   run)
     export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
     adb shell wm size "$(cfg device.width)x$(cfg device.height)"; adb shell wm density "$(cfg device.density)"
-    # The Pixel 6 profile has a camera cutout, which makes the top inset 45 dp; the phones the proof stands for have a 24 dp status bar only.
-    adb shell cmd overlay enable com.android.internal.display.cutout.emulation.none || true
-    sleep 3
-    adb shell wm size; adb shell dumpsys window | grep -m3 -iE "statusBars|displayCutout" || true
+    adb shell wm size; adb shell wm density
     adb install -r "$OUT/port-debug.apk"
     cd "$PORT_DIR"
     # Metro in the foreground of this step's lifetime; only the PID we started is ever stopped
