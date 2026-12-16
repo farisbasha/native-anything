@@ -30,6 +30,8 @@ describe('web-proof plan.mjs and check.mjs', () => {
   it('finds a proof by folder name and fails on an unknown one', () => {
     assert.equal(node('plan.mjs', 'conduit').status, 0);
     assert.notEqual(node('plan.mjs', 'nope').status, 0);
+    assert.equal(node('plan.mjs', 'vue-to-react').status, 0, 'a pack name works too');
+    assert.match(node('plan.mjs', 'nope').stderr, /Known: .*vue-to-react/);
   });
 
   it('check.mjs accepts the shipped proof folder', () => {
