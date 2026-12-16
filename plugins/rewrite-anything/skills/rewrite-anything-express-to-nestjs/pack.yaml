@@ -1,0 +1,32 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready express-to-nestjs` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: express-to-nestjs
+title: Express to NestJS
+mode: api
+from:
+  framework: express
+  tested_versions: ["Express 5.2", "Sequelize 6.37", "Node 22", "Postgres 17"]
+to:
+  framework: nestjs
+  tested_versions: ["NestJS 11.x", "Node 22", "Sequelize 6.37", "Postgres 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/TonyMckes/conduit-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof:
+  report: ../../examples/api-express-to-nestjs/results/proof-report.v0.json
+  board: ../../examples/api-express-to-nestjs/results/report.html
