@@ -30,7 +30,6 @@ private class RNLineHeightSpan(height: Float) : LineHeightSpan {
 /**
  * Small platform channels (the Flutter twin of a React Native native module):
  *  - `textBox`: the line box and baseline React Native gives a text (StaticLayout, as RN does), in px
- *  - `metrics`: Paint.fontMetricsInt of a size and weight (kept for reference; the port uses `textBox`)
  *  - `filesDir`: where the seed hook writes habits.json (same path as the other ports)
  * The route comes from `am start --es RwaRoute /habit/h1` (the proof harness) or habitsapp://habit/h1.
  */
@@ -45,21 +44,6 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "filesDir" -> result.success(filesDir.absolutePath)
-                    "metrics" -> {
-                        val size = (call.argument<Double>("sizePx") ?: 14.0).toFloat()
-                        val weight = call.argument<Int>("weight") ?: 400
-                        val p = Paint()
-                        p.typeface = if (Build.VERSION.SDK_INT >= 28) {
-                            Typeface.create(Typeface.DEFAULT, weight, false)
-                        } else {
-                            Typeface.DEFAULT
-                        }
-                        p.textSize = size
-                        p.isSubpixelText = true // the flags RN's CustomStyleSpan sets: metrics are those of unhinted text
-                        p.isLinearText = true
-                        val fm = p.fontMetricsInt
-                        result.success(listOf(fm.top, fm.ascent, fm.descent, fm.bottom))
-                    }
                     "textBox" -> {
                         // the box and baseline of one line as RN lays it out: android.text.StaticLayout with RN's settings,
                         // `lineHeightPx` > 0 through CustomLineHeightSpan (fallback fonts grow the line the same way)

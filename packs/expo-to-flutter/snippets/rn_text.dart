@@ -1,5 +1,6 @@
 // RN text and Pressable semantics in Flutter (from examples/streakly-flutter/lib/ui.dart).
-// Needs `Ty`/`TypeStyle`/`pal` from your theme file (examples/streakly-flutter/lib/theme.dart) and MainActivity.kt's `metrics` and `textBox` channels.
+// Needs `Ty`/`TypeStyle`/`pal` from your theme file (examples/streakly-flutter/lib/theme.dart) and MainActivity.kt's `textBox` channel.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -7,17 +8,20 @@ import 'theme.dart';
 
 const platform = MethodChannel('dev.rewriteanything/platform');
 
-/// Android's own line box for a font size and weight (`Paint.fontMetricsInt`), asked once per style over a platform
-/// channel. React Native lays text out in that box; Flutter uses the font's ascent and descent, which differ by a few
-/// pixels. Until the answer arrives (one frame) text uses Flutter's natural box and the tree rebuilds once.
+/// The box React Native gives one line of text, asked from Android itself: `android.text.StaticLayout` with RN's
+/// settings and `CustomLineHeightSpan` (see `textBox` in MainActivity.kt) returns the line height and the baseline in px.
+/// Flutter uses the font's ascent and descent, which differ by a few pixels, and it does not know the fallback fonts of
+/// emoji and symbols. The box of a plain string only depends on the font size, weight and `lineHeight`, so Latin text
+/// asks once per style with a probe string; a string with emoji or symbols asks with itself. Until the answer arrives
+/// (one frame) text uses Flutter's natural box and rebuilds when it does (`version`).
 class RNMetrics {
-  static final _cache = <(int, int), List<int>>{};
-  static final _pending = <(int, int)>{};
+  static final _cache = <(String, int, int, int), List<int>>{};
+  static final _pending = <(String, int, int, int)>{};
   static final version = ValueNotifier<int>(0);
 
-  /// [top, ascent, descent, bottom] in px, or null while the platform has not answered yet.
-  static List<int>? lookup(int sizePx, int weight) {
-    final k = (sizePx, weight);
+  /// [height, baseline] in px, or null while the platform has not answered yet.
+  static List<int>? lookup(String probe, int sizePx, int weight, int lineHeightPx) {
+    final k = (probe, sizePx, weight, lineHeightPx);
     final v = _cache[k];
     if (v == null && _pending.add(k)) {
       _fetch(k);
@@ -25,37 +29,16 @@ class RNMetrics {
     return v;
   }
 
-  static Future<void> _fetch((int, int) k) async {
+  static Future<void> _fetch((String, int, int, int) k) async {
     try {
-      final r = await platform.invokeListMethod<int>('metrics', {'sizePx': k.$1.toDouble(), 'weight': k.$2});
-      if (r != null && r.length == 4) {
-        _cache[k] = r;
-        version.value++;
-      }
-    } on MissingPluginException {
-      // not on Android (tests): keep Flutter's natural box
-    }
-  }
-
-  // Exact RN box of a string with emoji or symbols (android.text.StaticLayout, fallback fonts grow the line):
-  // [height, baseline] in px.
-  static final _textCache = <(String, int, int), List<int>>{};
-  static final _textPending = <(String, int, int)>{};
-
-  static List<int>? lookupText(String text, int sizePx, int weight) {
-    final k = (text, sizePx, weight);
-    final v = _textCache[k];
-    if (v == null && _textPending.add(k)) {
-      _fetchText(k);
-    }
-    return v;
-  }
-
-  static Future<void> _fetchText((String, int, int) k) async {
-    try {
-      final r = await platform.invokeListMethod<int>('textBox', {'text': k.$1, 'sizePx': k.$2.toDouble(), 'weight': k.$3});
+      final r = await platform.invokeListMethod<int>('textBox', {
+        'text': k.$1,
+        'sizePx': k.$2.toDouble(),
+        'weight': k.$3,
+        'lineHeightPx': k.$4.toDouble(),
+      });
       if (r != null && r.length == 2) {
-        _textCache[k] = r;
+        _cache[k] = r;
         version.value++;
       }
     } on MissingPluginException {
@@ -65,7 +48,7 @@ class RNMetrics {
 
   static Future<void> preload(double dpr) async {
     await Future.wait([
-      for (final t in Ty.all) _fetch(((t.size * dpr).ceil(), t.weight)),
+      for (final t in Ty.all) _fetch(('A', (t.size * dpr).ceil(), t.weight, 0)),
     ]);
   }
 }
@@ -122,7 +105,6 @@ class Txt extends StatelessWidget {
     // RN rounds the font size up to a whole pixel (ReactBaseTextShadowNode: ceil(toPixelFromSP)).
     final sizePx = (scaler.scale(size ?? variant.size) * dpr).ceil();
     final fs = sizePx / dpr;
-    final m = RNMetrics.lookup(sizePx, w);
     final fw = FontWeight.values[(w ~/ 100) - 1];
     final base = TextStyle(
       color: color ?? pal(context).text,
@@ -155,50 +137,25 @@ class Txt extends StatelessWidget {
                   forceStrutHeight: true,
                 ),
         );
-    if (m == null) return _leaf(shown, label(base));
-    final top = m[0], ascent = m[1], descent = m[2], bottom = m[3];
-    // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line (RN does the same):
-    // keep the natural line, but never shorter than the font's RN line box.
-    final natural = lineHeight == null && text.runes.any((r) => r > 0x2000);
-    final int box;
-    final int baseline; // px from the top of the line box to the baseline, as RN (CustomLineHeightSpan) places it
-    if (lineHeight != null) {
-      box = (lineHeight! * dpr).ceil();
-      if (descent > box) {
-        baseline = box - descent;
-      } else if (-ascent + descent > box) {
-        baseline = box - descent;
-      } else if (-top + bottom > box) {
-        baseline = -ascent;
-      } else if (-top + descent > box) {
-        baseline = box - bottom;
-      } else {
-        baseline = -top + ((box - (bottom - top)) / 2).ceil();
-      }
-    } else if (natural) {
-      // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line: ask Android for the real box.
-      final t = RNMetrics.lookupText(text, sizePx, w);
-      if (t == null) return _leaf(shown, ConstrainedBox(constraints: BoxConstraints(minHeight: (bottom - top) / dpr), child: label(base)));
-      box = t[0];
-      baseline = t[1];
-    } else {
-      box = bottom - top;
-      baseline = -top;
-    }
-    final (a, d) = natural ? _naturalOf(shown, base) : _natural(fs, w);
-    final styled = natural
-        ? base
-        : base.copyWith(height: (box / dpr) / fs, leadingDistribution: TextLeadingDistribution.even);
-    // Flutter puts the baseline at (box - (a + d)) / 2 + a (own line) or at `a` (natural line); RN wants `baseline`.
-    final flutterBaseline = natural ? a : ((box / dpr) - (a + d)) / 2 + a;
+    // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line (RN does the same): measure the
+    // string itself; plain text only depends on size, weight and lineHeight.
+    final symbols = text.runes.any((r) => r > 0x2000);
+    final lineHeightPx = lineHeight == null ? 0 : (lineHeight! * dpr).ceil();
+    final t = RNMetrics.lookup(symbols ? shown : 'A', sizePx, w, lineHeightPx);
+    if (t == null) return _leaf(shown, label(base));
+    final box = t[0]; // px
+    final baseline = t[1]; // px from the top of the line box to the baseline, as RN places it
+    final (a, d) = _natural(fs, w);
+    final styled = base.copyWith(height: (box / dpr) / fs, leadingDistribution: TextLeadingDistribution.even);
+    // Flutter puts the baseline at (box - (a + d)) / 2 + a; RN wants `baseline`: shift the paint, not the layout.
+    final flutterBaseline = ((box / dpr) - (a + d)) / 2 + a;
     var shift = baseline / dpr - flutterBaseline;
     if (!shift.isFinite) {
       // never feed a NaN into a transform: the layer is rejected and the whole page disappears
       debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
       shift = 0;
     }
-    final shifted = Transform.translate(offset: Offset(0, shift), child: label(styled));
-    return _leaf(shown, natural ? SizedBox(height: box / dpr, child: shifted) : shifted);
+    return _leaf(shown, Transform.translate(offset: Offset(0, shift), child: Snapped(child: label(styled))));
   }
 
   /// One accessibility element per text, framed like the RN Text view (outside the paint shift).
@@ -206,13 +163,32 @@ class Txt extends StatelessWidget {
       Semantics(container: true, label: shown, excludeSemantics: true, child: child);
 }
 
-/// Flutter's own ascent and descent (logical px) of a given string and style (fallback fonts included).
-(double, double) _naturalOf(String text, TextStyle style) {
-  final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, textScaler: TextScaler.noScaling)
-    ..layout();
-  final m = tp.computeLineMetrics().first;
-  tp.dispose();
-  return (m.ascent, m.descent);
+/// Paints its child with its origin moved to a whole device pixel. Yoga rounds every box to the pixel grid; Flutter lays
+/// out in fractional dp, and text drawn at a fractional pixel is rasterised differently from RN's. Layout and semantics
+/// bounds keep their fractional values: only the paint moves (half a pixel at most).
+class Snapped extends SingleChildRenderObjectWidget {
+  const Snapped({super.key, super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderSnapped(MediaQuery.devicePixelRatioOf(context));
+  @override
+  void updateRenderObject(BuildContext context, _RenderSnapped renderObject) =>
+      renderObject.dpr = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderSnapped extends RenderProxyBox {
+  _RenderSnapped(this.dpr);
+  double dpr;
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final c = child;
+    if (c == null) return;
+    // global coordinates are logical px, or device px when the root transform is included: normalise either way
+    final t = getTransformTo(null);
+    final g = MatrixUtils.transformPoint(t, Offset.zero);
+    final px = g * (dpr / t.getMaxScaleOnAxis());
+    final adj = Offset(px.dx.roundToDouble() - px.dx, px.dy.roundToDouble() - px.dy) / dpr;
+    context.paintChild(c, offset + adj);
+  }
 }
 
 /// Tappable without feedback (RN Pressable has none unless styled). `label`: an accessible RN Pressable is exposed as
