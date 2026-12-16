@@ -4,7 +4,7 @@ Fixture: Driftnote RN (original) vs SwiftUI port, iPhone 16 simulator on a hoste
 
 **Catch rate: 86/128 planted defects caught (67.2%)** across 27 defect types; 15 types caught in every screen. **False alarms: 4/17 benign probes + 0/6 clean pairs.** Real earlier defects caught: 0/0.
 
-Noise floor: not-measured. Live simulator noise-floor run pending: the original has not been captured repeatedly (rwa parity --noise-floor).
+Noise floor: not-measured. Live simulator noise-floor run pending: the original has not been captured repeatedly (rwa prove --noise-floor).
 
 Thresholds: ink >= 98.5%, no solid diff cluster > 150 px², element frames within 2 pt.
 
