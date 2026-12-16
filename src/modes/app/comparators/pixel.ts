@@ -26,6 +26,17 @@ export interface PixelOptions {
   autoFlatMinShare?: number;
   /** Diff pixels closer than this (px, Chebyshev) belong to the same cluster. */
   clusterGapPx?: number;
+  /**
+   * Edge band (px, default 0 = off, the judge as before). A counted diff pixel is excused when, within this many px
+   * (Chebyshev) of it, the OTHER capture holds a pixel that matches it at the pixelmatch threshold, in both
+   * directions. It is a 1-px position tolerance for glyph and shape edges, not a colour tolerance: a pixel whose
+   * colour appears nowhere near it in the other capture is still counted. See docs/trust/aa-tolerance.md.
+   */
+  edgeBandPx?: number;
+  /** `box` (default): every pixel within the band; `cross`: only the four axis neighbours (and the pixel itself) at each distance. */
+  edgeBandShape?: 'box' | 'cross';
+  /** Colour match for the band as a share of the pixelmatch threshold (default 1 = the same threshold). */
+  edgeMatchShare?: number;
 }
 
 const DEFAULTS = {
@@ -91,7 +102,16 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
 
   const raw = pixelmatch(a.data, b.data, null, w, h, { threshold: o.threshold });
   const diff = new PNG({ width: w, height: h });
-  const masked = pixelmatch(a.data, b.data, diff.data, w, h, { threshold: o.threshold, ignoreMask: ignore });
+  let masked = pixelmatch(a.data, b.data, diff.data, w, h, { threshold: o.threshold, ignoreMask: ignore });
+  if ((o.edgeBandPx ?? 0) > 0)
+    masked -= excuseEdgePixels(
+      a,
+      b,
+      diff,
+      o.edgeBandPx as number,
+      o.threshold * (o.edgeMatchShare ?? 1),
+      o.edgeBandShape ?? 'box',
+    );
 
   const flatHex =
     o.flats === 'auto' || o.flats === undefined
@@ -138,6 +158,61 @@ export function comparePngs(a: PNG, b: PNG, opts: PixelOptions): { result: Pixel
     surfaceClusterPx: surface[0]?.pixels ?? 0,
   };
   return { result, diff };
+}
+
+/** pixelmatch's colour distance (YIQ, opaque pixels), compared with its maximum `35215 * t^2`. */
+function yiqDelta(d1: Buffer, i: number, d2: Buffer, j: number): number {
+  const r1 = d1[i];
+  const g1 = d1[i + 1];
+  const b1 = d1[i + 2];
+  const r2 = d2[j];
+  const g2 = d2[j + 1];
+  const b2 = d2[j + 2];
+  const dy = (r1 - r2) * 0.29889531 + (g1 - g2) * 0.58662247 + (b1 - b2) * 0.11448223;
+  const di = (r1 - r2) * 0.59597799 - (g1 - g2) * 0.2741761 - (b1 - b2) * 0.32180189;
+  const dq = (r1 - r2) * 0.21147017 - (g1 - g2) * 0.52261711 + (b1 - b2) * 0.31114694;
+  return 0.5053 * dy * dy + 0.299 * di * di + 0.1957 * dq * dq;
+}
+
+/**
+ * Edge band: recolours (orange) the counted diff pixels that are excused and returns how many. A counted pixel is
+ * excused when `b` has a pixel within `r` px that matches `a` here AND `a` has a pixel within `r` px that matches
+ * `b` here. A shifted, heavier or lighter glyph edge passes; a missing, recoloured or misplaced element does not.
+ */
+export function excuseEdgePixels(
+  a: PNG,
+  b: PNG,
+  diff: PNG,
+  r: number,
+  threshold: number,
+  shape: 'box' | 'cross' = 'box',
+): number {
+  const { width: w, height: h } = a;
+  const maxD = 35215 * threshold * threshold;
+  const hits: number[] = [];
+  for (let p = 0; p < w * h; p++) {
+    const i = p * 4;
+    if (!(diff.data[i] === 255 && diff.data[i + 1] === 0 && diff.data[i + 2] === 0)) continue;
+    const x = p % w;
+    const y = (p - x) / w;
+    let ab = false;
+    let ba = false;
+    for (let dy = -r; dy <= r && !(ab && ba); dy++) {
+      const yy = y + dy;
+      if (yy < 0 || yy >= h) continue;
+      for (let dx = -r; dx <= r; dx++) {
+        const xx = x + dx;
+        if (xx < 0 || xx >= w) continue;
+        if (shape === 'cross' && dx !== 0 && dy !== 0) continue;
+        const j = (yy * w + xx) * 4;
+        if (!ab && yiqDelta(a.data, i, b.data, j) <= maxD) ab = true;
+        if (!ba && yiqDelta(b.data, i, a.data, j) <= maxD) ba = true;
+      }
+    }
+    if (ab && ba) hits.push(p);
+  }
+  for (const p of hits) diff.data[p * 4 + 1] = 165;
+  return hits.length;
 }
 
 /** True when every pixel within `r` px of (x, y) is within `t` of the centre pixel on all channels. */

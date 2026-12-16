@@ -11,6 +11,10 @@ export interface PairContext {
   homeIndicatorPt: number;
   flats: string[] | 'auto';
   thresholds: Thresholds;
+  /** Edge band in px (judge option, 0 = off). */
+  edgeBandPx?: number;
+  edgeBandShape?: 'box' | 'cross';
+  edgeMatchShare?: number;
 }
 
 /** The checks of the judge that can fire. */
@@ -43,6 +47,9 @@ export function judgePair(
     bottomMaskPt: ctx.homeIndicatorPt,
     masks: extraMasks,
     flats: ctx.flats,
+    edgeBandPx: ctx.edgeBandPx,
+    edgeBandShape: ctx.edgeBandShape,
+    edgeMatchShare: ctx.edgeMatchShare,
   });
   const frames =
     originalEls && nativeEls ? compareFrames(originalEls, nativeEls, ctx.thresholds.framePt) : null;

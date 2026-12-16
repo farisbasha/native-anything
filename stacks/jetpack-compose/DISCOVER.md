@@ -4,6 +4,8 @@ evidence: test/fixtures/detect/android-compose
 ---
 # Jetpack Compose: discover
 
+> Quotes: copy every `quote` from the file you read in the project you are porting, and give its `file` and `line`. The examples here quote other projects' files: they show the shape, never copy them. `rwa validate` opens each cited file at that line; a quote it cannot find is an invented fact.
+
 One `stacks[]` entry of `.rewrite-anything/discovery.json` per Android application module (`com.android.application`).
 
 ## run.01 Take build from the Gradle wrapper and run from the launcher activity

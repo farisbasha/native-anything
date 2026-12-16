@@ -56,6 +56,61 @@ export async function stableShot(
   return { file: out, captures: n, stable: false, ms: Date.now() - start };
 }
 
+/** True when two PNG files hold the same pixels (the encoder may differ). */
+export function pngPixelsEqual(a: string, b: string): boolean {
+  const x = PNG.sync.read(fs.readFileSync(a));
+  const y = PNG.sync.read(fs.readFileSync(b));
+  return x.width === y.width && x.height === y.height && Buffer.compare(x.data, y.data) === 0;
+}
+
+export interface ConfirmedShot {
+  /** The frame changed between the first capture and the one taken after the hierarchy (splash, transition). */
+  replaced: boolean;
+  attempts: number;
+}
+
+/**
+ * The first screenshot is taken as soon as the frame is stable, which a launch or splash screen also is.
+ * Call this AFTER the hierarchy was read (the target screen is up by then): it retakes the screenshot and
+ * compares it with `out`. A different frame replaces `out` and is confirmed again, with a growing pause, until
+ * two consecutive stable shots agree. Throws if it never settles.
+ */
+export async function confirmShotAfterHierarchy(
+  udid: string,
+  out: string,
+  opts: {
+    attempts?: number;
+    backoffMs?: number;
+    timeoutS?: number;
+    shoot?: (udid: string, file: string, timeoutS: number) => Promise<StableShot>;
+  } = {},
+): Promise<ConfirmedShot> {
+  const attempts = opts.attempts ?? 4;
+  const shoot = opts.shoot ?? ((u, f, t) => stableShot(u, f, t));
+  const tmp = `${out}.confirm.png`;
+  let replaced = false;
+  try {
+    for (let i = 1; i <= attempts; i++) {
+      const shot = await shoot(udid, tmp, opts.timeoutS ?? 25);
+      if (shot.stable && pngPixelsEqual(out, tmp)) return { replaced, attempts: i };
+      if (shot.stable) {
+        fs.copyFileSync(tmp, out);
+        replaced = true;
+        warn(
+          'the screen changed while the hierarchy was read (launch or splash frame?): using the later frame',
+        );
+      }
+      await sleep((opts.backoffMs ?? 1500) * i);
+    }
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+  throw new Error(
+    `${path.basename(path.dirname(out))}: the screen never settled after the hierarchy was read (${attempts} attempts); ` +
+      'the app may be stuck on a splash or loading screen',
+  );
+}
+
 export const routeUrl = (scheme: string, route: string) => `${scheme}://${route.replace(/^\/+/, '')}`;
 
 /** Makes sure `<scheme>://` opens without the system prompt (one Maestro accept, remembered by iOS). */

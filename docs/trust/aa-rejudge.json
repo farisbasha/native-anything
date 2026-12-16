@@ -1,0 +1,1214 @@
+{
+  "bands": [
+    0,
+    1,
+    2
+  ],
+  "rows": [
+    {
+      "set": "swiftui-local-ios26.4",
+      "screen": "settings",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 98.94, got 93.88"
+      },
+      "per": {
+        "0": {
+          "ink": 93.88,
+          "diffPx": 511,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.34,
+          "diffPx": 139,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 99.56,
+          "diffPx": 37,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-local-ios26.4",
+      "screen": "new",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 99.83, got 99.36"
+      },
+      "per": {
+        "0": {
+          "ink": 99.36,
+          "diffPx": 92,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.78,
+          "diffPx": 31,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.97,
+          "diffPx": 5,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-local-ios26.4",
+      "screen": "edit",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 99.82, got 99.36"
+      },
+      "per": {
+        "0": {
+          "ink": 99.36,
+          "diffPx": 92,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.78,
+          "diffPx": 31,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.97,
+          "diffPx": 5,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-local-ios26.4",
+      "screen": "today",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 98.93, got 98.5"
+      },
+      "per": {
+        "0": {
+          "ink": 98.5,
+          "diffPx": 272,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.81,
+          "diffPx": 35,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.98,
+          "diffPx": 3,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-local-ios26.4",
+      "screen": "habit",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 99.67, got 99.1"
+      },
+      "per": {
+        "0": {
+          "ink": 99.1,
+          "diffPx": 248,
+          "cluster": 1,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.7,
+          "diffPx": 82,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.89,
+          "diffPx": 30,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-hosted-dark-ios26.5",
+      "screen": "settings",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 99.85, got 99.87"
+      },
+      "per": {
+        "0": {
+          "ink": 99.87,
+          "diffPx": 296,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.95,
+          "diffPx": 104,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.99,
+          "diffPx": 23,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-hosted-dark-ios26.5",
+      "screen": "new",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "reproduces recorded ink"
+      },
+      "per": {
+        "0": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-hosted-dark-ios26.5",
+      "screen": "edit",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "reproduces recorded ink"
+      },
+      "per": {
+        "0": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-hosted-dark-ios26.5",
+      "screen": "today",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "recorded 99.93, got 99.9"
+      },
+      "per": {
+        "0": {
+          "ink": 99.9,
+          "diffPx": 213,
+          "cluster": 4,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.97,
+          "diffPx": 61,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.99,
+          "diffPx": 22,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "swiftui-hosted-dark-ios26.5",
+      "screen": "habit",
+      "recorded": "pass",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "reproduces recorded ink"
+      },
+      "per": {
+        "0": {
+          "ink": 99.98,
+          "diffPx": 55,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.99,
+          "diffPx": 17,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 1,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-a22",
+      "screen": "settings",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.38000000000000966,
+        "scale": 3,
+        "top": 24,
+        "bottom": 0,
+        "calibrated": "recorded 99.49, got 99.87"
+      },
+      "per": {
+        "0": {
+          "ink": 99.87,
+          "diffPx": 13,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-a22",
+      "screen": "new",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.38000000000000966,
+        "scale": 3,
+        "top": 24,
+        "bottom": 0,
+        "calibrated": "recorded 98.64, got 99.58"
+      },
+      "per": {
+        "0": {
+          "ink": 99.58,
+          "diffPx": 114,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.99,
+          "diffPx": 4,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-a22",
+      "screen": "edit",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.38000000000000966,
+        "scale": 3,
+        "top": 24,
+        "bottom": 0,
+        "calibrated": "recorded 98.87, got 97.72"
+      },
+      "per": {
+        "0": {
+          "ink": 97.72,
+          "diffPx": 612,
+          "cluster": 3,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 99.03,
+          "diffPx": 260,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.75,
+          "diffPx": 67,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-a22",
+      "screen": "today",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.38000000000000966,
+        "scale": 3,
+        "top": 24,
+        "bottom": 0,
+        "calibrated": "recorded 99.95, got 99.96"
+      },
+      "per": {
+        "0": {
+          "ink": 99.96,
+          "diffPx": 9,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-a22",
+      "screen": "habit",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.38000000000000966,
+        "scale": 3,
+        "top": 24,
+        "bottom": 0,
+        "calibrated": "recorded 99.8, got 99.85"
+      },
+      "per": {
+        "0": {
+          "ink": 99.85,
+          "diffPx": 59,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.97,
+          "diffPx": 10,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 1,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-emulator",
+      "screen": "settings",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.3500000000000085,
+        "scale": 3,
+        "top": 28,
+        "bottom": 16,
+        "calibrated": "recorded 99.46, got 99.81"
+      },
+      "per": {
+        "0": {
+          "ink": 99.81,
+          "diffPx": 17,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.89,
+          "diffPx": 10,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.92,
+          "diffPx": 7,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-emulator",
+      "screen": "new",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.3500000000000085,
+        "scale": 3,
+        "top": 28,
+        "bottom": 16,
+        "calibrated": "recorded 99.96, got 99.98"
+      },
+      "per": {
+        "0": {
+          "ink": 99.98,
+          "diffPx": 4,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-emulator",
+      "screen": "edit",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.3500000000000085,
+        "scale": 3,
+        "top": 28,
+        "bottom": 16,
+        "calibrated": "recorded 99.93, got 99.15"
+      },
+      "per": {
+        "0": {
+          "ink": 99.15,
+          "diffPx": 200,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.64,
+          "diffPx": 84,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.91,
+          "diffPx": 22,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-emulator",
+      "screen": "today",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.3500000000000085,
+        "scale": 3,
+        "top": 28,
+        "bottom": 16,
+        "calibrated": "recorded 99.78, got 100"
+      },
+      "per": {
+        "0": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "compose-emulator",
+      "screen": "habit",
+      "recorded": "pass",
+      "ctx": {
+        "d": 0.3500000000000085,
+        "scale": 3,
+        "top": 28,
+        "bottom": 16,
+        "calibrated": "recorded 99.81, got 100"
+      },
+      "per": {
+        "0": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-android",
+      "screen": "settings",
+      "recorded": "",
+      "ctx": {
+        "d": 0,
+        "scale": 3,
+        "top": 0,
+        "bottom": 0,
+        "calibrated": "unverified (no recorded number)"
+      },
+      "per": {
+        "0": {
+          "ink": 97.15,
+          "diffPx": 316,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 97.27,
+          "diffPx": 303,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 97.27,
+          "diffPx": 303,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": false
+        }
+      }
+    },
+    {
+      "set": "both-natives-android",
+      "screen": "new",
+      "recorded": "",
+      "ctx": {
+        "d": 0,
+        "scale": 3,
+        "top": 0,
+        "bottom": 0,
+        "calibrated": "unverified (no recorded number)"
+      },
+      "per": {
+        "0": {
+          "ink": 98.52,
+          "diffPx": 418,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 98.91,
+          "diffPx": 308,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 98.92,
+          "diffPx": 304,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-android",
+      "screen": "edit",
+      "recorded": "",
+      "ctx": {
+        "d": 0,
+        "scale": 3,
+        "top": 0,
+        "bottom": 0,
+        "calibrated": "unverified (no recorded number)"
+      },
+      "per": {
+        "0": {
+          "ink": 96.75,
+          "diffPx": 910,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.01,
+          "diffPx": 558,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 98.7,
+          "diffPx": 365,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-android",
+      "screen": "today",
+      "recorded": "",
+      "ctx": {
+        "d": 0,
+        "scale": 3,
+        "top": 0,
+        "bottom": 0,
+        "calibrated": "unverified (no recorded number)"
+      },
+      "per": {
+        "0": {
+          "ink": 98.63,
+          "diffPx": 307,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 98.67,
+          "diffPx": 298,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 98.67,
+          "diffPx": 298,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-android",
+      "screen": "habit",
+      "recorded": "",
+      "ctx": {
+        "d": 0,
+        "scale": 3,
+        "top": 0,
+        "bottom": 0,
+        "calibrated": "unverified (no recorded number)"
+      },
+      "per": {
+        "0": {
+          "ink": 99.16,
+          "diffPx": 353,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.28,
+          "diffPx": 304,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.3,
+          "diffPx": 295,
+          "cluster": 33,
+          "surface": 1,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-ios",
+      "screen": "settings",
+      "recorded": "",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 93.88,
+          "diffPx": 511,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.34,
+          "diffPx": 139,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "2": {
+          "ink": 99.56,
+          "diffPx": 37,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-ios",
+      "screen": "new",
+      "recorded": "",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.36,
+          "diffPx": 92,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.78,
+          "diffPx": 31,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.97,
+          "diffPx": 5,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-ios",
+      "screen": "edit",
+      "recorded": "",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.36,
+          "diffPx": 92,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.78,
+          "diffPx": 31,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.97,
+          "diffPx": 5,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-ios",
+      "screen": "today",
+      "recorded": "",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 98.5,
+          "diffPx": 272,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.81,
+          "diffPx": 35,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.98,
+          "diffPx": 3,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "both-natives-ios",
+      "screen": "habit",
+      "recorded": "",
+      "ctx": {
+        "scale": 3,
+        "top": 62,
+        "bottom": 34,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.1,
+          "diffPx": 248,
+          "cluster": 1,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.7,
+          "diffPx": 82,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.89,
+          "diffPx": 30,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "flutter-emulator-49854046830",
+      "screen": "settings",
+      "recorded": "",
+      "ctx": {
+        "scale": 2.625,
+        "top": 32,
+        "bottom": 0,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 97.4,
+          "diffPx": 1687,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": false
+        },
+        "1": {
+          "ink": 98.79,
+          "diffPx": 788,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.89,
+          "diffPx": 71,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "flutter-emulator-49854046830",
+      "screen": "new",
+      "recorded": "",
+      "ctx": {
+        "scale": 2.625,
+        "top": 32,
+        "bottom": 0,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.62,
+          "diffPx": 627,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.96,
+          "diffPx": 63,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 3,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "flutter-emulator-49854046830",
+      "screen": "edit",
+      "recorded": "",
+      "ctx": {
+        "scale": 2.625,
+        "top": 32,
+        "bottom": 0,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.33,
+          "diffPx": 1114,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.75,
+          "diffPx": 409,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.98,
+          "diffPx": 32,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "flutter-emulator-49854046830",
+      "screen": "today",
+      "recorded": "",
+      "ctx": {
+        "scale": 2.625,
+        "top": 32,
+        "bottom": 0,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.08,
+          "diffPx": 1239,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.6,
+          "diffPx": 541,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.99,
+          "diffPx": 11,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "flutter-emulator-49854046830",
+      "screen": "habit",
+      "recorded": "",
+      "ctx": {
+        "scale": 2.625,
+        "top": 32,
+        "bottom": 0,
+        "calibrated": "given"
+      },
+      "per": {
+        "0": {
+          "ink": 99.17,
+          "diffPx": 2573,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.74,
+          "diffPx": 798,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 99.99,
+          "diffPx": 21,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        }
+      }
+    }
+  ]
+}

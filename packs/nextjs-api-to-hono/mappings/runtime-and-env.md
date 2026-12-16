@@ -2,7 +2,7 @@
 when: phase=scaffold|port|fix, mode=api
 level: should
 check: review
-evidence: examples/nextjs-realworld-express/rig/rig.sh
+evidence: examples/api-nextjs-api-to-express/rig/rig.sh
 ---
 # Runtime, environment, middleware, uploads
 
@@ -20,4 +20,4 @@ evidence: examples/nextjs-realworld-express/rig/rig.sh
 
 A path outside `/api` is served by the frontend. The sample answers an unknown path such as `/rwa-unknown-route`
 with 200 and a page (a catch-all route). The Hono service does not serve pages. The probe is waived in
-`rewrite-anything.api.json` with that reason; no other waiver is used.
+`nextjs-vs-hono.api.json` with that reason; no other waiver is used.

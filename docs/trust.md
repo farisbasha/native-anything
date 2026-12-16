@@ -121,6 +121,8 @@ Full table with the check that fired and the screens missed: [docs/trust/selftes
   calibrated offsets in [`MAPPING.md`](../examples/streakly-swiftui/MAPPING.md)), so whether it is a false alarm is
   a judgement call. It was drafted as a benign probe and moved after the first run; that is disclosed here.
 
+Anti-aliasing: a 1 px edge tolerance for the pixel comparator was implemented and measured (it loses planted defects the judge catches today), so it is not adopted: [docs/trust/aa-tolerance.md](trust/aa-tolerance.md).
+
 ## Noise floor
 
 A threshold tighter than the original's own run-to-run variation would fail a perfect port at random. The noise

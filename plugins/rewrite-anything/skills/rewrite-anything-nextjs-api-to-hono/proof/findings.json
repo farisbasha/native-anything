@@ -1,15 +1,15 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-15T20:56:09.303Z",
+  "generated": "2026-12-16T17:29:53.716Z",
   "title": "Next.js app to Hono: likui628/next-fullstack-realworld-app",
   "verdict": "pass",
   "old": {
     "name": "nextjs",
-    "baseUrl": "http://127.0.0.1:18091"
+    "baseUrl": "http://127.0.0.1:18093"
   },
   "new": {
     "name": "hono",
-    "baseUrl": "http://127.0.0.1:18092"
+    "baseUrl": "http://127.0.0.1:18094"
   },
   "totals": {
     "requests": 154,
@@ -23,7 +23,7 @@
     "waived": 1
   },
   "noiseFloor": {
-    "runs": 2,
+    "runs": 1,
     "total": 154,
     "differing": 0,
     "steps": [],

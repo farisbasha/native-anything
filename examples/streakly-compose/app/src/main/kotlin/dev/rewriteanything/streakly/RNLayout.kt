@@ -21,7 +21,8 @@ package dev.rewriteanything.streakly
 // Limits (documented, not hidden): a child's int size is round(float size), not
 // round(absRight) - round(absLeft) as in Yoga, so a background can differ by one pixel from RN's; row
 // `stretch` is treated as `start`; no shrink, no absolute positioning, no min/max except `minWidth`;
-// the scroll offset is a whole number of pixels (only the first viewport is compared).
+// the scroll offset is a whole number of pixels (only the first viewport is compared). Borders are drawn inside the
+// box but only take layout space when `LocalRNBorderInset` provides true (RN: padding + borderWidth).
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -101,6 +102,9 @@ private class RNData(val node: RNNode) : ParentDataModifier {
 
 private val LocalInRN = compositionLocalOf { false }
 
+/** Opt in (provide `true` at the root) when borders must take layout space like RN's: padding + borderWidth. Off by default. */
+val LocalRNBorderInset = compositionLocalOf { false }
+
 /**
  * Makes a plain composable (a text, an `AndroidView`) a leaf of an `RNView`: its measured pixel size is
  * its float size. `text = true` marks an RN `<Text>` (offsets round down). `flex` is RN `flex: n`, `alignSelf` RN `alignSelf`.
@@ -170,10 +174,12 @@ fun RNView(
     node.fixedW = if (width == Dp.Unspecified) Float.NaN else width.value * sc
     node.fixedH = if (height == Dp.Unspecified) Float.NaN else height.value * sc
     val minW = if (minWidth == Dp.Unspecified) 0f else minWidth.value * sc
-    val padL = pad.start.value * sc
-    val padT = pad.top.value * sc
-    val padR = pad.end.value * sc
-    val padB = pad.bottom.value * sc
+    // RN borders sit inside the box and take layout space: they add to the padding (Yoga: padding + border).
+    val bw = if (border > 0.dp && LocalRNBorderInset.current) border.value * sc else 0f
+    val padL = pad.start.value * sc + bw
+    val padT = pad.top.value * sc + bw
+    val padR = pad.end.value * sc + bw
+    val padB = pad.bottom.value * sc + bw
     val gapPx = gap.value * sc
 
     var scrollPx by remember { mutableIntStateOf(0) }

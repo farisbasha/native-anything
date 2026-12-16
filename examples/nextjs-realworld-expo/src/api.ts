@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 import type { ArticleItem, ArticlesResp, CommentItem, CurrentUser, TagItem } from './types';
 
 /**
- * Client for the Express API (examples/nextjs-realworld-express).
+ * Client for the Express API (examples/api-nextjs-api-to-express).
  *
  * Auth: the API keeps the NextAuth v4 contract, so login is the same three calls the browser makes:
  * GET /api/auth/csrf (sets the csrf cookie, returns the token), POST /api/auth/callback/credentials with the

@@ -1,0 +1,335 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-16 14:47",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.1"
+  },
+  "title": "Driftnote: React Native to Jetpack Compose",
+  "mode": "app",
+  "direction": {
+    "from": {
+      "framework": "react-native-expo"
+    },
+    "to": {
+      "framework": "jetpack-compose"
+    }
+  },
+  "boundary": {
+    "unit": "screen, first viewport, still frame",
+    "covers": [
+      "Pixel \"ink\" match: pixels that are not a flat surface colour, status bar and navigation bar masked",
+      "Solid diff clusters (missing or moved elements)",
+      "Labelled element frames (x, y, height) from the accessibility tree"
+    ],
+    "excludes": [
+      "Anything below the first viewport (scrolling content)",
+      "Dark mode, Dynamic Type, RTL, other locales and other device sizes",
+      "Animations, gestures and any behaviour (still frames only)",
+      "Network, storage and side effects"
+    ]
+  },
+  "corpus": {
+    "kind": "routes",
+    "count": 7,
+    "items": [
+      {
+        "id": "notes",
+        "locator": "/(tabs)",
+        "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
+      },
+      {
+        "id": "search",
+        "locator": "/search",
+        "note": "Search tab, empty query, two recent searches"
+      },
+      {
+        "id": "sync",
+        "locator": "/sync",
+        "note": "Sync tab with 2 pending notes"
+      },
+      {
+        "id": "settings",
+        "locator": "/settings",
+        "note": "Settings tab (first viewport)"
+      },
+      {
+        "id": "editor",
+        "locator": "/editor?id=n1",
+        "note": "Editor with the pinned seeded note"
+      },
+      {
+        "id": "history",
+        "locator": "/history?id=n1",
+        "note": "Version history, 3 snapshots"
+      },
+      {
+        "id": "trash",
+        "locator": "/trash",
+        "note": "Trash with 2 notes"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "Each original state captured 3 times; all 3 pair(s) per screen compared with the same pixel and frame comparators as the judge.",
+    "mode": "light",
+    "runs": 3,
+    "captures": 3,
+    "pairs": 3,
+    "worstInkMatch": 100,
+    "worstClusterPx": 0,
+    "worstFrameDeltaPt": 0,
+    "unstable": [],
+    "items": [
+      {
+        "id": "notes",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "search",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "sync",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "settings",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "editor",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "history",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      },
+      {
+        "id": "trash",
+        "worstInkMatch": 100,
+        "worstClusterPx": 0,
+        "worstFrameDeltaPt": 0
+      }
+    ],
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "note": "The defaults already clear the floor; thresholds unchanged."
+  },
+  "comparator": {
+    "id": "replica",
+    "description": "Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.",
+    "thresholds": {
+      "inkMatch": 98.5,
+      "framePt": 2,
+      "maxClusterPx": 150,
+      "closeInkMatch": 96.5,
+      "closeFrameShare": 0.8
+    },
+    "flats": [
+      "#F8FAFC",
+      "#FFFFFF",
+      "#E2E8F0"
+    ]
+  },
+  "results": [
+    {
+      "id": "notes",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 91.76,
+        "firstInkMatch": 91.76,
+        "contentMatch": 93.47,
+        "rawMatch": 99.36,
+        "largestClusterPx": 35,
+        "frames": {
+          "rnElements": 38,
+          "nativeElements": 46,
+          "matched": 38,
+          "missing": 0,
+          "withinPt": 38,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:45:39.188Z"
+    },
+    {
+      "id": "search",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 87.91,
+        "firstInkMatch": 87.91,
+        "contentMatch": 90.62,
+        "rawMatch": 99.15,
+        "largestClusterPx": 26,
+        "frames": {
+          "rnElements": 36,
+          "nativeElements": 45,
+          "matched": 36,
+          "missing": 0,
+          "withinPt": 36,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:45:56.783Z"
+    },
+    {
+      "id": "sync",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 98.83,
+        "firstInkMatch": 98.83,
+        "contentMatch": 98.86,
+        "rawMatch": 99.79,
+        "largestClusterPx": 29,
+        "frames": {
+          "rnElements": 18,
+          "nativeElements": 26,
+          "matched": 18,
+          "missing": 0,
+          "withinPt": 18,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:46:14.245Z"
+    },
+    {
+      "id": "settings",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 97.4,
+        "firstInkMatch": 97.4,
+        "contentMatch": 97.97,
+        "rawMatch": 99.89,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 24,
+          "nativeElements": 32,
+          "matched": 24,
+          "missing": 0,
+          "withinPt": 24,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:46:31.929Z"
+    },
+    {
+      "id": "editor",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 97.92,
+        "firstInkMatch": 97.92,
+        "contentMatch": 98.03,
+        "rawMatch": 99.96,
+        "largestClusterPx": 2,
+        "frames": {
+          "rnElements": 32,
+          "nativeElements": 33,
+          "matched": 31,
+          "missing": 1,
+          "withinPt": 31,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:46:49.185Z"
+    },
+    {
+      "id": "history",
+      "status": "close",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 97.56,
+        "firstInkMatch": 97.56,
+        "contentMatch": 97.74,
+        "rawMatch": 99.62,
+        "largestClusterPx": 23,
+        "frames": {
+          "rnElements": 36,
+          "nativeElements": 36,
+          "matched": 36,
+          "missing": 0,
+          "withinPt": 36,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:47:06.783Z"
+    },
+    {
+      "id": "trash",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 89.13,
+        "firstInkMatch": 89.13,
+        "contentMatch": 91.28,
+        "rawMatch": 99.65,
+        "largestClusterPx": 25,
+        "frames": {
+          "rnElements": 23,
+          "nativeElements": 23,
+          "matched": 23,
+          "missing": 0,
+          "withinPt": 23,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-16T14:47:24.051Z"
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "pass": 1,
+    "candidate": 0,
+    "close": 3,
+    "fail": 3,
+    "verdict": "fail"
+  },
+  "waivers": [
+    {
+      "id": "text-box-rule",
+      "scope": "all",
+      "rule": "An element passes when its origin (or centre or trailing edge) and height match.",
+      "reason": "React Native reports a stretched text box, SwiftUI the glyph box, so widths differ by design; counted separately as textBox."
+    }
+  ],
+  "environment": {
+    "device": "emulator-5554",
+    "appearance": "light",
+    "tools": {
+      "runner": "ubuntu-latest",
+      "emulator": "api34-google_apis-x86_64",
+      "profile": "pixel_6",
+      "appearance": "light"
+    }
+  }
+}

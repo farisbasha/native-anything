@@ -1,8 +1,7 @@
 # Example
 
-The reference port for this pack is [`examples/nextjs-realworld-hono`](../../../examples/nextjs-realworld-hono):
-the same Next.js 14 backend as the Express pack, extracted into Hono (TypeScript, Node adapter). It shares the
-database mapping, the corpus and the rig with [`nextjs-realworld-express`](../../../examples/nextjs-realworld-express);
-only `new/` differs. `rig.sh` takes `NEW_SRC=<dir>` to run another port.
+The reference port for this pack is [`examples/api-nextjs-api-to-hono`](../../../examples/api-nextjs-api-to-hono):
+the same Next.js 14 backend as the Express pack, extracted into Hono (TypeScript, Node adapter). It has its own proof folder (`proof.json`, `pins.env`, `rig/`) in the same shape as the Express one, and the same
+corpus and database mapping; only `port/` differs.
 
 Licence: see [LICENSE.md](LICENSE.md).

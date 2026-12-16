@@ -47,6 +47,21 @@ on:
       extra_args:
         description: Extra arguments appended to `rwa prove` (for example --frames)
         default: '--frames'
+      source_repo:
+        description: Original app repository (https URL), for original=build
+        default: https://github.com/TanturliMatteo/streakly
+      source_sha:
+        description: Pinned commit of the original app
+        default: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+      android_package:
+        description: android.package to add to app.json before prebuild (empty = the original already has one)
+        default: ''
+      env_prefix:
+        description: Prefix of the config variables (STREAKLY gives STREAKLY_APK and STREAKLY_DIR)
+        default: STREAKLY
+      install_cmd:
+        description: Dependency install command in the original app
+        default: npm ci
       probe:
         description: Noise probe instead of a proof (scripts/android-noise-probe.sh, screens = the screens to probe, empty = today habit)
         default: false
@@ -67,7 +82,11 @@ on:
 env:
   CONFIG: ${{ inputs.config || 'examples/streakly-flutter/rewrite-anything.config.json' }}
   APPEARANCE: ${{ inputs.appearance || 'light' }}
-  STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+  SOURCE_REPO: ${{ inputs.source_repo || 'https://github.com/TanturliMatteo/streakly' }}
+  SOURCE_SHA: ${{ inputs.source_sha || '06649b9d8825689981075a2c4b6c1f1d6608a83a' }}
+  ANDROID_PACKAGE: ${{ inputs.android_package }}
+  PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
+  INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
   FLUTTER_VERSION: '3.50.3'
   LEDGER_COMPOSE_CONFIG: examples/streakly-compose/rewrite-anything.config.json
   LEDGER_FLUTTER_CONFIG: examples/streakly-flutter/rewrite-anything.config.json
@@ -136,7 +155,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/orig
-          key: android-original-${{ env.STREAKLY_SHA }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}
+          key: android-original-${{ env.SOURCE_SHA }}-x86_64-${{ hashFiles('packs/expo-to-compose/snippets/debuggable-release.gradle') }}
 
       - name: Original APK (x86_64, debuggable Release, bundle embedded)
         id: orig
@@ -145,11 +164,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/orig"
           case "${{ inputs.original || 'build' }}" in
             build)
-              git clone --quiet https://github.com/TanturliMatteo/streakly "$RUNNER_TEMP/streakly"
-              git -C "$RUNNER_TEMP/streakly" checkout --quiet "$STREAKLY_SHA"
+              git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
+              git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
               mkdir -p ~/.gradle/init.d
               cp packs/expo-to-compose/snippets/debuggable-release.gradle ~/.gradle/init.d/rwa-debuggable.gradle
-              cd "$RUNNER_TEMP/streakly" && npm ci && npx expo prebuild -p android --no-install
+              cd "$RUNNER_TEMP/streakly"
+              if [ -n "$ANDROID_PACKAGE" ]; then
+                node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.android={...j.expo.android,package:process.env.ANDROID_PACKAGE};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+              fi
+              $INSTALL_CMD && npx expo prebuild -p android --no-install
               cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -q
               cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/orig/original.apk" ;;
             run:*)
@@ -169,8 +192,8 @@ jobs:
 
       - name: Point the config at the original
         run: |
-          echo "STREAKLY_APK=$RUNNER_TEMP/orig/original.apk" >> "$GITHUB_ENV"
-          echo "STREAKLY_DIR=$RUNNER_TEMP/streakly" >> "$GITHUB_ENV"
+          echo "${PFX}_APK=$RUNNER_TEMP/orig/original.apk" >> "$GITHUB_ENV"
+          echo "${PFX}_DIR=$RUNNER_TEMP/streakly" >> "$GITHUB_ENV"
 
       - name: Build the port (x86_64)
         working-directory: ${{ env.CI_DIR }}
@@ -233,7 +256,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ledger-out"
           cp "$RWA_OUT/report/proof-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
           export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
-          export UP="https://raw.githubusercontent.com/TanturliMatteo/streakly/$STREAKLY_SHA/package.json"
+          export UP="https://raw.githubusercontent.com/TanturliMatteo/streakly/$SOURCE_SHA/package.json"
           curl -fsSL "$UP" -o "$RUNNER_TEMP/streakly-package.json" || echo '{}' > "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
           node -e '

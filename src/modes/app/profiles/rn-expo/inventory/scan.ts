@@ -21,6 +21,8 @@ export interface RouteInfo {
   dynamic: string[];
   /** True when the screen needs seed data (a real id) to render. */
   needsFixture: boolean;
+  /** Query-string parameters the screen reads (`useLocalSearchParams`); a trailing `?` marks an optional one. */
+  query: string[];
   /** `scheme://habit/<id>` with placeholders; absent without a scheme. */
   exampleUrl?: string;
   /** Whether a deep link can open this screen (react-navigation: only with a `linking` path). */
@@ -55,6 +57,8 @@ export interface ModuleUse {
 
 export interface PortStep {
   route: string;
+  /** Query-string parameters of the screen (`id?` = optional), see RouteInfo.query. */
+  query?: string[];
   stage: Stage;
   difficulty: number;
   lines: number;
@@ -397,6 +401,33 @@ interface FileFacts {
   lines: number;
   imports: ImportRef[];
   rnCore: string[];
+  query: string[];
+}
+
+/**
+ * Query-string parameters read through expo-router's `useLocalSearchParams<{ id?: string }>()`
+ * (typed generic) or `const { id } = useLocalSearchParams()`. Optional ones end with `?`.
+ */
+export function queryParamsOf(text: string): string[] {
+  const out = new Set<string>();
+  const re = /\buse(?:Local|Global)?SearchParams\s*(?:<\s*\{([^}]*)\}\s*>)?\s*\(/g;
+  for (const m of text.matchAll(re)) {
+    if (m[1]) {
+      for (const part of m[1].split(/[;,]/)) {
+        const k = /^\s*([A-Za-z_$][\w$]*)(\??)\s*:/.exec(part);
+        if (k) out.add(k[1] + k[2]);
+      }
+    } else {
+      const before = text.slice(Math.max(0, (m.index ?? 0) - 160), m.index);
+      const d = /\{([^}]*)\}\s*=\s*$/.exec(before);
+      if (d)
+        for (const name of d[1].split(',')) {
+          const k = /^\s*([A-Za-z_$][\w$]*)/.exec(name);
+          if (k) out.add(k[1]);
+        }
+    }
+  }
+  return [...out];
 }
 
 export interface Reach {
@@ -406,6 +437,7 @@ export interface Reach {
   packages: Set<string>;
   rnCore: Set<string>;
   lines: number;
+  query: Set<string>;
 }
 
 const CORE_PKGS = new Set(['react', 'react-native', 'react-dom']);
@@ -423,6 +455,7 @@ class Analyzer {
         lines: text === '' ? 0 : text.split('\n').length,
         imports,
         rnCore: reactNativeNames(imports).filter((n) => RN_CORE_OF_INTEREST.has(n)),
+        query: queryParamsOf(text),
       };
       this.cache.set(file, f);
     }
@@ -435,6 +468,7 @@ class Analyzer {
     const queue = [entry];
     const packages = new Set<string>();
     const rnCore = new Set<string>();
+    const query = new Set<string>();
     const byFile: Reach['byFile'] = new Map();
     let lines = 0;
     while (queue.length) {
@@ -444,6 +478,7 @@ class Analyzer {
       byFile.set(file, own);
       lines += f.lines;
       for (const n of f.rnCore) rnCore.add(n);
+      for (const q of f.query) query.add(q);
       for (const imp of f.imports) {
         const res = resolveImport(imp.spec, file, this.resolver);
         if (res.kind === 'file' && !seen.has(res.file)) {
@@ -455,7 +490,7 @@ class Analyzer {
         }
       }
     }
-    return { files: [...seen], byFile, packages, rnCore, lines };
+    return { files: [...seen], byFile, packages, rnCore, lines, query };
   }
 }
 
@@ -700,13 +735,14 @@ function nearestLayout(layouts: Map<string, string>, dir: string): string | unde
   }
 }
 
-function exampleUrl(scheme: string | undefined, route: string): string | undefined {
+function exampleUrl(scheme: string | undefined, route: string, query: string[] = []): string | undefined {
   if (!scheme) return undefined;
   const path = route
     .replace(/\[\[?(?:\.\.\.)?([^\]]+)\]\]?/g, '<$1>')
     .replace(/:([A-Za-z0-9_]+)\??/g, '<$1>')
     .replace(/^\//, '');
-  return `${scheme}://${path}`;
+  const qs = query.map((k) => `${k.replace(/\?$/, '')}=<${k.replace(/\?$/, '')}>`).join('&');
+  return `${scheme}://${path}${qs ? `?${qs}` : ''}`;
 }
 
 function findRoutesDir(root: string, expoConfig: Record<string, unknown>): string | undefined {
@@ -1020,7 +1056,9 @@ function classify(r: RouteInfo): { stage: Stage; reason: string } {
   if (r.needsFixture)
     return {
       stage: 'detail',
-      reason: `dynamic route (${r.dynamic.join(', ')}): needs a seed fixture, port after the screen that links to it`,
+      reason: r.dynamic.length
+        ? `dynamic route (${r.dynamic.join(', ')}): needs a seed fixture, port after the screen that links to it`
+        : `reads query parameter(s) ${r.query.join(', ')}: needs a seed fixture, port after the screen that links to it`,
     };
   if (lists.length) return { stage: 'list', reason: `list screen (${lists.join(', ')}), ${n} components` };
   if (forms.length)
@@ -1046,6 +1084,7 @@ export function buildPortOrder(routes: RouteInfo[]): PortStep[] {
     )
     .map(({ r, stage, reason }) => ({
       route: r.route,
+      query: r.query.length ? r.query : undefined,
       stage,
       difficulty: r.difficulty,
       lines: r.lines,
@@ -1127,8 +1166,9 @@ export function scanProject(root: string): Inventory {
         route: p.route,
         file: rel(p.entry),
         dynamic: p.dynamic,
-        needsFixture: p.dynamic.length > 0,
-        exampleUrl: exampleUrl(scheme, p.route),
+        query: [...reach.query].sort(),
+        needsFixture: p.dynamic.length > 0 || [...reach.query].some((k) => !k.endsWith('?')),
+        exampleUrl: exampleUrl(scheme, p.route, [...reach.query]),
         deepLinkable: true,
         components: reach.files
           .filter((f) => f !== p.entry)
@@ -1305,8 +1345,12 @@ export function starterConfig(
     const n = (used.get(name) ?? 0) + 1;
     used.set(name, n);
     if (n > 1) name = `${name}-${n}`;
-    const screen: Record<string, unknown> = { name, route: fillPlaceholders(step.route) };
-    if (/\[|:/.test(step.route))
+    const query = (step.query ?? []).map((k) => `${k.replace(/\?$/, '')}=${PLACEHOLDER_ID}`).join('&');
+    const screen: Record<string, unknown> = {
+      name,
+      route: fillPlaceholders(step.route) + (query ? `?${query}` : ''),
+    };
+    if (/\[|:/.test(step.route) || query)
       screen.note = `needs a seed: replace ${PLACEHOLDER_ID} with an id that exists in both apps`;
     return screen;
   });

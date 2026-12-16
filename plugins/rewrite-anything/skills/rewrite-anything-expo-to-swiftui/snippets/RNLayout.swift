@@ -117,6 +117,28 @@ struct RNText: UIViewRepresentable {
     }
 }
 
+/// A RN column sized by its content: as wide as its widest child, and every child is laid out at that width
+/// (Yoga `alignItems: stretch`). Children that should fill the column use `Txt(fill: true)`. Use with `.fixedSize()`
+/// inside rows so the column is measured at its ideal width.
+struct RNColumn: Layout {
+    private func widest(_ proposal: ProposedViewSize, _ subviews: Subviews) -> CGFloat {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).width }.max() ?? 0
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = widest(proposal, subviews)
+        let h = subviews.map { $0.sizeThatFits(ProposedViewSize(width: w, height: nil)).height }.reduce(0, +)
+        return CGSize(width: w, height: h)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for s in subviews {
+            let h = s.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
+            s.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: h))
+            y += h
+        }
+    }
+}
+
 extension View {
     /// RN draws a 22 pt emoji centred in a 44 pt circle 1/3 pt (one pixel) further left and 1/3 pt higher than
     /// SwiftUI does, even with `RNText` drawing through the same TextKit path. Calibrated, not derived: on the hosted

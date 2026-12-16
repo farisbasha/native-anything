@@ -20,7 +20,7 @@ read for Android Views). The map is `PLAYBOOK_FOR` in `src/core/discover/playboo
 ## Adding a playbook
 
 1. Copy `templates/stack/` to `stacks/<id>/` and replace every `TODO`.
-2. Each file is at most 60 lines; each rule has an id (`run.01`), a `level`, a `check` (a gate or `review`); a `must`
+2. Each file is at most 60 lines (`DISCOVER.md` 62: it starts with the two-line quoting note from the template, keep it); each rule has an id (`run.01`), a `level`, a `check` (a gate or `review`); a `must`
    rule has a gate, a `Do:` and a `Don't:` line. `DISCOVER.md` has `run`, `auth`, `routes` or `screens`, and `seed` or
    `reset` rules, each with a quoted example, from a reference app in this repository where one exists, and ends with
    the `rwa validate` step.

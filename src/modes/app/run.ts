@@ -17,7 +17,7 @@ import {
   formatFrames,
 } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
-import { captureScreen, nativeAppPath } from './drivers/ios/capture.js';
+import { captureScreen, confirmShotAfterHierarchy, nativeAppPath } from './drivers/ios/capture.js';
 import { hierarchy } from './drivers/ios/maestro.js';
 import {
   appDataContainer,
@@ -151,6 +151,8 @@ export async function reference(
       step('reading original element hierarchy (maestro, ~30 s)');
       fs.writeFileSync(hierFile, JSON.stringify(await hierarchy(device.udid)));
       hasHierarchy = true;
+      // The hierarchy is only read once the target screen is up: confirm the screenshot is not a splash frame.
+      await confirmShotAfterHierarchy(device.udid, png);
     }
     const m: ReferenceMeta = {
       screen: screen.name,

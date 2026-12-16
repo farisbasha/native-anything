@@ -15,7 +15,10 @@ from the repository's own files. No model scores anything.
 What is scored (`src/core/discover/score.ts`): stacks found (recall, precision by folder); framework, kind, run
 command and auth kind (field accuracy); routes as `METHOD /path` with parameter names ignored (precision; recall
 where the truth is complete); and the `rwa validate` errors of the file, where `quote-not-found` counts an invented
-fact.
+fact. The row score is the mean of those facts, 0-100; a file that fails `rwa validate` (any error: schema, an invented
+quote, a secret, an undefined variable) is capped at 50, because the harness would not accept it (`rowScore` in
+`src/core/discover/score.ts`; `rawScore` is the mean without the cap). `scripts/discover-rescore.mjs` scores a committed
+report again offline with the current rule.
 
 ## Re-run it
 

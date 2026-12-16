@@ -79,6 +79,18 @@ Until then `rwa prove` exits 1 with `judge-config-changed` and names each change
 The relock is in the journal, on the board (`rwa status`) and in the hand-over. Either way every passed unit becomes
 `stale`: it was proved against the old judge.
 
+### A plan change after the lock
+
+If `plan.json` changes after `rwa judge lock`, the lock is for the old plan: gate G6 reopens once the new plan is
+validated and approved, and `rwa next` says `rwa judge relock --reason "<what changed in the plan>"` (`rwa judge lock`
+answers `plan-changed-after-lock`; `already-locked` only when the plan is the one the lock was made for). The relock
+proves the rig again for the new plan (G8, G9, G10, G5: both sides start, same seed, one unit captured, noise floor,
+every judged item owned by a unit) and renews the lock. The plan approval was the person's decision, and nothing in
+the judge config was loosened, so no second person step is needed (`by_person` is false on this event). If the same
+change also loosened the judge config, the usual person-only relock applies. The event is `judge-relocked` with
+`kind: "plan-changed"` and the plan digest; it shows on the board and in the hand-over. A passed unit stays passed
+when neither its files nor the judge config changed (prove it again if the plan moved its proof items).
+
 ## Waivers
 
 When a difference is acceptable (the port is right and the original is not, or the user wants the change), the agent

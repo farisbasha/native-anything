@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "nextjs-api-to-fastify",
+  "title": "Next.js app (route handlers, NextAuth, Prisma) to Fastify 5",
+  "pack": "nextjs-api-to-fastify",
+  "config": "nextjs-vs-fastify.api.json",
+  "newImage": "rwa-nx-fastify-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "fastify", "version": "5.x", "probe": "node -p \"require('fastify/package.json').version\"" },
+    { "id": "prisma-client", "version": "5.x", "probe": "node -p \"require('@prisma/client/package.json').version\"" }
+  ]
+}

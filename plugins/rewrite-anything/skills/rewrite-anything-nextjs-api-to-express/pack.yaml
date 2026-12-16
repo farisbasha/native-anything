@@ -24,9 +24,9 @@ examples:
 commands:
   - run: npx rewrite-anything assess <next-app-dir>
     purpose: List pages, API routes, server actions, middleware and the database layer of the Next.js app before porting.
-  - run: npx rewrite-anything prove api --plan --config rewrite-anything.api.json
+  - run: npx rewrite-anything prove api --plan --config nextjs-vs-express.api.json
     purpose: Show what would be replayed against the original and the Express service, touching nothing.
-  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+  - run: npx rewrite-anything prove api --config nextjs-vs-express.api.json
     purpose: Replay the same requests against both services, diff responses, database state and access, write the report.
   - run: npx rewrite-anything report validate results/proof-report.v0.json
     purpose: Check the report against the proof report schema.

@@ -38,7 +38,11 @@
           "maxLength": 200,
           "description": "A short exact excerpt of the file (one line is best). Whitespace runs may differ."
         },
-        "line": { "type": "integer", "minimum": 1 }
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based line of the file where the quote starts. Always give it: `rwa validate` checks the quote is there (quote-wrong-line) and warns without it (quote-no-line)."
+        }
       }
     },
     "Command": {

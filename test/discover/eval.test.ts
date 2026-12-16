@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { DETECTORS } from '../../src/core/detect/registry.js';
-import { type DiscoverTruth, scoreDiscovery } from '../../src/core/discover/score.js';
+import { type DiscoverTruth, INVALID_CAP, rowScore, scoreDiscovery } from '../../src/core/discover/score.js';
 import { validateDiscovery } from '../../src/core/discover/validate.js';
 
 const repo = path.resolve(import.meta.dirname, '../../..');
@@ -61,6 +61,7 @@ describe('discover eval: scoring with scripts only', () => {
       routePrecision: 1,
       routeRecall: 1,
       inventedQuotes: 0,
+      rawScore: 100,
     });
   });
 
@@ -73,6 +74,38 @@ describe('discover eval: scoring with scripts only', () => {
     assert.equal(s.perStack[0].auth, false);
     assert.equal(s.perStack[0].run, true);
     assert.deepEqual(s.routes, { precision: 0.8, recall: 0.8 });
+    // the file fails `rwa validate`, so the score is capped; rawScore is the mean without the cap
+    assert.ok(rows[0].score <= INVALID_CAP);
+    assert.ok(rows[0].metrics.rawScore > rows[0].score);
+  });
+
+  it('a file that fails rwa validate cannot score above the cap, however right its facts are', () => {
+    const doc = json(path.join(shop, '.rewrite-anything/discovery.json'));
+    assert.equal(rowScore(scoreDiscovery(doc, truth, validateDiscovery(doc, shop)), true).score, 100);
+    for (const [name, mutate] of [
+      ['invented quote', (d: any) => (d.stacks[0].run.evidence.quote = '"start": "nodemon"')],
+      ['schema error', (d: any) => (d.stacks[0].runn = {})],
+    ] as const) {
+      const bad = structuredClone(doc);
+      mutate(bad);
+      const s = scoreDiscovery(bad, truth, validateDiscovery(bad, shop));
+      assert.equal(s.valid, false, name);
+      const r = rowScore(s, true);
+      assert.equal(r.raw, 100, `${name}: the facts are all right`);
+      assert.equal(r.score, INVALID_CAP, name);
+      assert.equal(r.capped, true, name);
+    }
+  });
+
+  it('a valid file is not capped, no file scores zero, and a low raw score is not raised by the cap', () => {
+    const doc = json(path.join(shop, '.rewrite-anything/discovery.json'));
+    const s = scoreDiscovery(doc, truth, validateDiscovery(doc, shop));
+    assert.equal(s.valid, true);
+    assert.equal(rowScore(s, true).score, 100);
+    assert.equal(rowScore(s, false).score, 0);
+    const low = { ...s, valid: false, fieldAccuracy: 0, stacks: { ...s.stacks, recall: 0, precision: 0 } };
+    assert.ok(rowScore(low, true).score < INVALID_CAP);
+    assert.equal(rowScore(low, true).capped, false);
   });
 
   it('no file at all scores zero recall', () => {

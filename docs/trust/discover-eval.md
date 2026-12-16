@@ -5,10 +5,10 @@
 
 | Agent / arm | Valid runs | Score: mean (min-max, sd) | Round means | Cost (USD) | Minutes |
 |---|---|---|---|---|---|
-| claude-code / playbook | 75 | 96.6 (92-100, sd 3.3) | 96.5, 96.7, 95.5, 97.5, 96.7 | 17.93 | 55 |
-| claude-code / bare | 75 | 96 (83-100, sd 4.4) | 96, 95.3, 96.1, 96.9, 95.7 | 16.29 | 49 |
+| claude-code / playbook | 75 | 85.1 (50-100, sd 19.9) | 80.5, 83.9, 86.1, 84.7, 90.2 | 17.93 | 55 |
+| claude-code / bare | 75 | 84.9 (50-100, sd 20) | 86.7, 89.5, 83.6, 84.6, 80.3 | 16.29 | 49 |
 
-playbook minus bare, per round: 0.5, 1.4, -0.6, 0.6, 1 (mean 0.6; the sign changes between rounds: no consistent effect).
+playbook minus bare, per round: -6.2, -5.6, 2.5, 0.1, 9.9 (mean 0.1; the sign changes between rounds: no consistent effect).
 
 | Check | playbook | bare |
 |---|---|---|
@@ -20,6 +20,7 @@ playbook minus bare, per round: 0.5, 1.4, -0.6, 0.6, 1 (mean 0.6; the sign chang
 |---|---|---|
 | fieldAccuracy | 0.851 (0.667-1, sd 0.141) | 0.827 (0.333-1, sd 0.177) |
 | inventedQuotes | 0.107 (0-2, sd 0.386) | 0.053 (0-2, sd 0.322) |
+| rawScore | 96.573 (92-100, sd 3.315) | 95.987 (83-100, sd 4.386) |
 | routePrecision | 0.999 (0.95-1, sd 0.008) | 0.997 (0.95-1, sd 0.011) |
 | routeRecall | 0.999 (0.95-1, sd 0.008) | 1 (1-1, sd 0) |
 | stackPrecision | 1 (1-1, sd 0) | 1 (1-1, sd 0) |
@@ -27,21 +28,21 @@ playbook minus bare, per round: 0.5, 1.4, -0.6, 0.6, 1 (mean 0.6; the sign chang
 
 | Task | playbook | bare |
 |---|---|---|
-| aspnetcore-realworld | 100 (100-100, sd 0) [100 100 100 100 100] | 98 (95-100, sd 2.4) [95 100 100 95 100] |
-| conduit-express-react | 98 (96-100, sd 1.7) [100 97 96 100 97] | 100 (100-100, sd 0) [100 100 100 100 100] |
+| aspnetcore-realworld | 60 (50-100, sd 20) [50 50 50 50 100] | 60 (50-100, sd 20) [50 100 50 50 50] |
+| conduit-express-react | 50 (50-50, sd 0) [50 50 50 50 50] | 70 (50-100, sd 24.5) [100 50 50 50 100] |
 | django-ninja-realworld | 94 (94-94, sd 0) [94 94 94 94 94] | 94 (94-94, sd 0) [94 94 94 94 94] |
-| fastapi-realworld | 98 (95-100, sd 2.4) [95 100 95 100 100] | 95 (95-95, sd 0) [95 95 95 95 95] |
-| fastify-demo | 100 (100-100, sd 0) [100 100 100 100 100] | 94 (94-94, sd 0) [94 94 94 94 94] |
+| fastapi-realworld | 80 (50-100, sd 24.5) [50 100 50 100 100] | 77 (50-95, sd 22) [95 95 50 95 50] |
+| fastify-demo | 60 (50-100, sd 20) [50 50 100 50 50] | 67.6 (50-94, sd 21.6) [50 94 94 50 50] |
 | flask-realworld | 99 (95-100, sd 2) [100 100 95 100 100] | 100 (100-100, sd 0) [100 100 100 100 100] |
 | gin-realworld | 100 (100-100, sd 0) [100 100 100 100 100] | 100 (100-100, sd 0) [100 100 100 100 100] |
-| habit-tracker-vite | 93.6 (92-100, sd 3.2) [92 92 92 100 92] | 100 (100-100, sd 0) [100 100 100 100 100] |
+| habit-tracker-vite | 93.6 (92-100, sd 3.2) [92 92 92 100 92] | 90 (50-100, sd 20) [100 100 100 100 50] |
 | hono-cats | 95 (95-95, sd 0) [95 95 95 95 95] | 95 (95-95, sd 0) [95 95 95 95 95] |
-| laravel-realworld | 95 (95-95, sd 0) [95 95 95 95 95] | 96 (95-100, sd 2) [95 95 100 95 95] |
+| laravel-realworld | 77 (50-95, sd 22) [50 50 95 95 95] | 87 (50-100, sd 18.6) [95 95 100 50 95] |
 | nestjs-realworld | 100 (100-100, sd 0) [100 100 100 100 100] | 96 (95-100, sd 2) [95 95 95 100 95] |
-| next-real-world | 92 (92-92, sd 0) [92 92 92 92 92] | 100 (100-100, sd 0) [100 100 100 100 100] |
-| spring-boot-realworld | 93.6 (93-94, sd 0.5) [93 94 94 94 93] | 91.8 (86-94, sd 2.9) [94 86 93 93 93] |
+| next-real-world | 83.6 (50-92, sd 16.8) [92 92 92 50 92] | 90 (50-100, sd 20) [50 100 100 100 100] |
+| spring-boot-realworld | 93.6 (93-94, sd 0.5) [93 94 94 94 93] | 76 (50-94, sd 21.2) [94 50 93 93 50] |
 | streakly-expo | 92 (92-92, sd 0) [92 92 92 92 92] | 84.8 (83-92, sd 3.6) [83 83 83 92 83] |
-| vue-realworld | 98.4 (92-100, sd 3.2) [100 100 92 100 100] | 95.2 (92-100, sd 3.9) [100 92 92 100 92] |
+| vue-realworld | 98.4 (92-100, sd 3.2) [100 100 92 100 100] | 86.8 (50-100, sd 18.7) [100 92 50 100 92] |
 
 Limits:
 
@@ -49,5 +50,6 @@ Limits:
 - Run commands are matched against a short list of accepted forms; read the rows, not only the mean.
 - Most repositories implement the public RealWorld spec, which models have seen.
 - Repositories with `overlap` in repos.json are quoted by some playbooks: the playbook arm may get hints there.
-- Score = mean of stack recall, stack precision, field accuracy, route precision and (where the truth is complete) route recall; each is also reported on its own.
+- Score = mean of stack recall, stack precision, field accuracy, route precision and (where the truth is complete) route recall; a file that fails `rwa validate` is capped at 50 (rawScore is the mean without the cap); each metric is also reported on its own.
 - Run on 16 Dec 2026 on one Mac, one task at a time, isolated claude -p sessions; base commit 974f843; canary passed first.
+- Scored again offline after the run, with no new runs (scripts/discover-rescore.mjs): the first report scored a file that fails rwa validate like any other, so 36 of the 150 runs that had one scored up to 100. They are now capped at 50; rawScore is the earlier mean. The facts the agents wrote are unchanged.

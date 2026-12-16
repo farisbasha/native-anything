@@ -48,7 +48,7 @@ card in [`harness/phases/`](../harness/phases).
 | G3 | The original's fingerprint is recorded |
 | G4 | Every discovered route or endpoint is in a unit or in `out_of_scope` with a reason |
 | G5 | The noise floor is measured (the original against itself) |
-| G6 | The judge config is locked, once the config and corpus exist |
+| G6 | The judge config is locked for the approved plan (a plan change after the lock reopens it: `rwa judge relock`) |
 | G7 | The plan is approved by a person (or recorded as `auto`) |
 | G8 | Both sides build and start |
 | G9 | The same seed reaches both sides |
@@ -111,7 +111,7 @@ The harness commands. The existing commands they call (`detect`, `inventory`, `r
 | `rwa approve plan` | The person approves the plan (G7) |
 | `rwa waiver propose`, `rwa waiver approve <id>` | A waiver proposal and its approval by a person |
 | `rwa judge lock` | End of scaffold: prove the rig on both sides, measure the noise floor, lock the judge config (G8 to G10, G5, G6) |
-| `rwa judge relock --reason "..."` | Accept a judge config change; logged, printed in the report, makes passed units stale |
+| `rwa judge relock --reason "..."` | Accept a judge config change, or prove the rig again after a plan change; logged, printed in the report; a config change makes passed units stale |
 | `rwa claim <unit> [--as <name>]`, `rwa release <unit>` | Several agents in parallel; a claim has an owner and expires |
 | `rwa prove <unit>` or `--all` | Checks G13 to G15, runs the mode's comparison, writes a run record |
 | `rwa block <unit> --reason "..."` | The honest exit for a unit that cannot pass |

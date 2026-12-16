@@ -1,0 +1,72 @@
+{
+  "title": "Driftnote: React Native to Jetpack Compose",
+  "device": "${ANDROID_SERIAL}",
+  "appearance": "light",
+  "original": {
+    "bundleId": "dev.rewriteanything.gate.driftnote",
+    "scheme": "driftnote",
+    "project": "${DRIFTNOTE_DIR}",
+    "app": "${DRIFTNOTE_APK}"
+  },
+  "native": {
+    "bundleId": "dev.rewriteanything.driftnote.compose",
+    "app": "app/build/outputs/apk/release/app-release.apk",
+    "build": "./build.sh",
+    "routeMode": "launch-arg"
+  },
+  "seed": "node seed/seed.mjs",
+  "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+  ],
+  "screens": [
+    {
+      "name": "notes",
+      "route": "/(tabs)",
+      "nativeRoute": "/",
+      "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
+    },
+    {
+      "name": "search",
+      "route": "/search",
+      "note": "Search tab, empty query, two recent searches"
+    },
+    {
+      "name": "sync",
+      "route": "/sync",
+      "note": "Sync tab with 2 pending notes"
+    },
+    {
+      "name": "settings",
+      "route": "/settings",
+      "note": "Settings tab (first viewport)"
+    },
+    {
+      "name": "editor",
+      "route": "/editor?id=n1",
+      "note": "Editor with the pinned seeded note"
+    },
+    {
+      "name": "history",
+      "route": "/history?id=n1",
+      "note": "Version history, 3 snapshots"
+    },
+    {
+      "name": "trash",
+      "route": "/trash",
+      "note": "Trash with 2 notes"
+    }
+  ],
+  "waivers": [
+    {
+      "id": "flats",
+      "kind": "flats",
+      "scope": "all screens",
+      "what": "#F8FAFC, #FFFFFF and #E2E8F0 are excluded from the ink score (page background, card fill, hairline).",
+      "justification": "Flat surfaces are the same in both apps by construction and would inflate the match; the surface colours themselves are guarded by the flat-surface check.",
+      "risk": "A surface in the wrong colour does not lower the ink score; only the flat-surface check sees it."
+    }
+  ],
+  "platform": "android"
+}

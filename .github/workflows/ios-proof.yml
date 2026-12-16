@@ -46,6 +46,24 @@ on:
       matrix:
         description: Appearance matrix (rwa matrix run). Variant ids separated by commas (see `rwa matrix plan`), or "all" for the default matrix. Empty = off.
         default: ''
+      source_repo:
+        description: Original app repository (https URL)
+        default: https://github.com/TanturliMatteo/streakly
+      source_sha:
+        description: Pinned commit of the original app
+        default: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+      bundle_id:
+        description: ios.bundleIdentifier to add to app.json before prebuild
+        default: dev.rewriteanything.gate.streakly
+      app_name:
+        description: Built .app name (Xcode scheme)
+        default: Streakly
+      env_prefix:
+        description: Prefix of the config variables (STREAKLY gives STREAKLY_DIR, STREAKLY_APP, STREAKLY_DERIVED_DATA)
+        default: STREAKLY
+      install_cmd:
+        description: Dependency install command in the original app
+        default: npm ci
   pull_request:
     paths:
       - '.github/workflows/ios-proof.yml'
@@ -71,7 +89,12 @@ env:
   FLOWS: ${{ inputs.flows }}
   MATRIX: ${{ inputs.matrix }}
   LEDGER_PACK_CONFIG: examples/streakly-swiftui/rewrite-anything.config.json
-  STREAKLY_SHA: 06649b9d8825689981075a2c4b6c1f1d6608a83a
+  SOURCE_REPO: ${{ inputs.source_repo || 'https://github.com/TanturliMatteo/streakly' }}
+  SOURCE_SHA: ${{ inputs.source_sha || '06649b9d8825689981075a2c4b6c1f1d6608a83a' }}
+  BUNDLE_ID: ${{ inputs.bundle_id || 'dev.rewriteanything.gate.streakly' }}
+  APP_NAME: ${{ inputs.app_name || 'Streakly' }}
+  PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
+  INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
   RWA_DEVICE: 'RWA CI iPhone 16'
 
 jobs:
@@ -106,14 +129,14 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Streakly at the pinned commit
+      - name: The original app at the pinned commit
         run: |
-          git clone --quiet https://github.com/TanturliMatteo/streakly "$RUNNER_TEMP/streakly"
-          git -C "$RUNNER_TEMP/streakly" checkout --quiet "$STREAKLY_SHA"
+          git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
+          git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
           cd "$RUNNER_TEMP/streakly"
-          node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:"dev.rewriteanything.gate.streakly"};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
-          echo "STREAKLY_DIR=$PWD" >> "$GITHUB_ENV"
-          echo "STREAKLY_DERIVED_DATA=$RUNNER_TEMP/streakly-dd" >> "$GITHUB_ENV"
+          BUNDLE_ID="$BUNDLE_ID" node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.ios={...j.expo.ios,bundleIdentifier:process.env.BUNDLE_ID};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+          echo "${PFX}_DIR=$PWD" >> "$GITHUB_ENV"
+          echo "${PFX}_DERIVED_DATA=$RUNNER_TEMP/streakly-dd" >> "$GITHUB_ENV"
           echo "REWRITE_ANYTHING_OUT_DIR=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
 
       - name: Prepare the config (appearance override, written next to the original)
@@ -128,16 +151,16 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/streakly-app
-          key: streakly-app-${{ env.STREAKLY_SHA }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/ios-proof.yml') }}-${{ steps.sim.outputs.ios }}
+          key: streakly-app-${{ env.APP_NAME }}-${{ env.SOURCE_SHA }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/ios-proof.yml') }}-${{ steps.sim.outputs.ios }}
 
       - name: Build the original (expo prebuild, pods, xcodebuild Release)
         if: steps.appcache.outputs.cache-hit != 'true'
         run: |
-          cd "$STREAKLY_DIR" && npm ci && npx expo prebuild -p ios --no-install && (cd ios && pod install)
+          cd "$(printenv ${PFX}_DIR)" && $INSTALL_CMD && npx expo prebuild -p ios --no-install && (cd ios && pod install)
           cd "$CI_DIR"
           node "$GITHUB_WORKSPACE/dist/src/cli.js" capture --build --config "$CI_CONFIG" --no-frames Nonexistent-screen-name-just-build 2>/dev/null || true
           mkdir -p "$RUNNER_TEMP/streakly-app"
-          cp -R "$STREAKLY_DERIVED_DATA/Build/Products/Release-iphonesimulator/Streakly.app" "$RUNNER_TEMP/streakly-app/"
+          cp -R "$(printenv ${PFX}_DERIVED_DATA)/Build/Products/Release-iphonesimulator/$APP_NAME.app" "$RUNNER_TEMP/streakly-app/"
 
       - name: Save the built original to the cache
         if: steps.appcache.outputs.cache-hit != 'true'
@@ -149,14 +172,14 @@ jobs:
       - name: Capture the original
         run: |
           cd "$CI_DIR"
-          STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app" node "$GITHUB_WORKSPACE/dist/src/cli.js" capture --config "$CI_CONFIG"
+          env "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app" node "$GITHUB_WORKSPACE/dist/src/cli.js" capture --config "$CI_CONFIG"
 
       - name: Noise floor (optional), prove, board, report
         id: prove
         run: |
           cd "$CI_DIR"
           RWA="node $GITHUB_WORKSPACE/dist/src/cli.js"
-          export STREAKLY_APP="$RUNNER_TEMP/streakly-app/Streakly.app"
+          export "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app"
           TARGET="${SCREENS:---all}"; [ -n "$SCREENS" ] || TARGET="--all"
           if [ "$NOISE_FLOOR" = "true" ]; then
             $RWA prove --noise-floor $TARGET --captures "$CAPTURES" --config "$CI_CONFIG" || echo "noise floor exit $?"

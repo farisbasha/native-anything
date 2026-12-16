@@ -13,7 +13,7 @@ const ROOT = path.resolve(HERE, '..', '..');
 const dist = (p) => path.join(ROOT, 'dist', 'src', p);
 const { detectStacks } = await import(dist('core/detect/engine.js'));
 const { validateDiscovery } = await import(dist('core/discover/validate.js'));
-const { scoreDiscovery } = await import(dist('core/discover/score.js'));
+const { rowScore, scoreDiscovery } = await import(dist('core/discover/score.js'));
 const { playbookFor, readPlaybook } = await import(dist('core/discover/playbooks.js'));
 
 /** Clones are cached here between runs (RWA_EVAL_WORK to move it). */
@@ -74,22 +74,24 @@ export function prompt(clone, arm) {
     .join('\n\n');
 }
 
-const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-
-/** The row's score: the mean of stack recall and precision, field accuracy, route precision (and recall where the truth is complete), 0-100. */
+/**
+ * The row's score, 0-100: the mean of stack recall and precision, field accuracy, route precision (and recall where the
+ * truth is complete); 0 when nothing was written; at most 50 when the file fails `rwa validate` (rowScore in
+ * src/core/discover/score.ts). `rawScore` is the mean without the cap.
+ */
 export function scoreRow(s, wrote) {
-  const parts = [s.stacks.recall, s.stacks.precision, s.fieldAccuracy, s.routes.precision];
-  if (s.routes.recall !== undefined) parts.push(s.routes.recall);
+  const { score, raw } = rowScore(s, wrote);
   const metrics = {
     stackRecall: s.stacks.recall,
     stackPrecision: s.stacks.precision,
     fieldAccuracy: s.fieldAccuracy,
     routePrecision: s.routes.precision,
     inventedQuotes: s.inventedQuotes,
+    rawScore: wrote ? raw : 0,
   };
   if (s.routes.recall !== undefined) metrics.routeRecall = s.routes.recall;
   return {
-    score: wrote ? Math.round(100 * mean(parts)) : 0,
+    score,
     metrics,
     checks: [
       { name: 'wrote-discovery', pass: wrote },
@@ -111,7 +113,7 @@ export default {
     'Run commands are matched against a short list of accepted forms; read the rows, not only the mean.',
     'Most repositories implement the public RealWorld spec, which models have seen.',
     'Repositories with `overlap` in repos.json are quoted by some playbooks: the playbook arm may get hints there.',
-    'Score = mean of stack recall, stack precision, field accuracy, route precision and (where the truth is complete) route recall; each is also reported on its own.',
+    'Score = mean of stack recall, stack precision, field accuracy, route precision and (where the truth is complete) route recall; a file that fails `rwa validate` is capped at 50 (rawScore is the mean without the cap); each metric is also reported on its own.',
   ],
   listTasks: () => load('repos.json'),
   fixtureTasks: () => load('fixtures.json'),

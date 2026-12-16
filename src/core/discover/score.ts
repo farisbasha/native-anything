@@ -136,3 +136,21 @@ export function scoreDiscovery(
     valid: Object.keys(errors).length === 0,
   };
 }
+
+/** A discovery that fails `rwa validate` is capped here: the harness would not accept it (gate G1), so it cannot be more than half right. */
+export const INVALID_CAP = 50;
+
+/**
+ * The 0-100 row score of the discover eval: the mean of stack recall, stack precision, field accuracy, route precision
+ * and (where the truth is complete) route recall, times 100; 0 when no file was written; at most INVALID_CAP when the
+ * file fails `rwa validate` (an error of any code: schema, quote-not-found, secret-value, var-undefined...).
+ * `raw` is the mean without the cap.
+ */
+export function rowScore(s: DiscoverScore, wrote: boolean): { score: number; raw: number; capped: boolean } {
+  const parts = [s.stacks.recall, s.stacks.precision, s.fieldAccuracy, s.routes.precision];
+  if (s.routes.recall !== undefined) parts.push(s.routes.recall);
+  const raw = Math.round((100 * parts.reduce((a, b) => a + b, 0)) / parts.length);
+  if (!wrote) return { score: 0, raw: 0, capped: false };
+  const capped = !s.valid && raw > INVALID_CAP;
+  return { score: capped ? INVALID_CAP : raw, raw, capped };
+}

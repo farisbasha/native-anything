@@ -40,7 +40,7 @@ rwa eval report --check docs/trust/contributor-eval.json
 | Suite | Report | Runs | Result |
 |---|---|---|---|
 | `contrib` | [contributor-eval.md](trust/contributor-eval.md) | 5 per task and arm, Claude Code 2.1.348, Sonnet | with the agent files 100 (30 of 30 runs), without 72.9; the difference held in every round. Scope, refusals and the pull request body differ; the change itself passed its hidden test in both arms |
-| `discover` | [discover-eval.md](trust/discover-eval.md) | 5 per task and arm (15 repositories), Claude Code 2.1.348, Sonnet | with the stack playbooks 96.6, without 96.0; the difference changes sign between rounds, so no effect is shown. Both arms are near the top of the scale on these repositories |
+| `discover` | [discover-eval.md](trust/discover-eval.md) | 5 per task and arm (15 repositories), Claude Code 2.1.348, Sonnet | with the stack playbooks 85.1, without 84.9; the difference changes sign between rounds, so no effect is shown. A file that fails `rwa validate` is capped at 50 (18 of 75 files per arm fail it; first scored without the cap: 96.6 and 96.0). Runs with an invented quote: playbook 6, bare 2 |
 | `harness` | not run with a model yet | | the task set is checked with scripted agents in CI |
 
 ## Claims

@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=data
 level: should
 check: review
-evidence: examples/nextjs-realworld-express/new/src/lib/queries.ts
+evidence: examples/api-nextjs-api-to-express/port/src/lib/queries.ts
 ---
 # Data layer: Prisma, server components, server actions, revalidation
 
@@ -20,6 +20,6 @@ evidence: examples/nextjs-realworld-express/new/src/lib/queries.ts
 ## Database comparison
 
 Both services use the same schema, so one query per logical table serves both sides
-(`examples/nextjs-realworld-express/rewrite-anything.api.json`, key `db`). Choose natural keys that do not
+(`examples/api-nextjs-api-to-express/nextjs-vs-express.api.json`, key `db`). Choose natural keys that do not
 depend on generated ids (author + title, article + tag). The comparison reads the **end state** after each
 run, so a row created and deleted in the same run is invisible. Add checks for such cases if they matter.
