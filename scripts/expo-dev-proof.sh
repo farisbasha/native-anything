@@ -41,7 +41,8 @@ start_metro() {
   cd "$PORT_DIR"
   export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
   # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
-  nohup npx expo start --port 8081 > "$1" 2>&1 &
+  # a session of its own: npx starts a shell, the shell starts Metro, and Metro its workers. Stopping the group stops them all.
+  setsid npx expo start --port 8081 > "$1" 2>&1 &
   METRO_PID=$!
   trap 'stop_metro' EXIT
   for _ in $(seq 1 120); do grep -q "Waiting on" "$1" && break; sleep 1; done
@@ -51,10 +52,14 @@ start_metro() {
 }
 stop_metro() {
   [ -n "${METRO_PID:-}" ] || return 0
-  # npx starts Metro as a child: stop the children of the PID we started, then the PID itself, and wait for the port
-  for p in $(ps -o pid= --ppid "$METRO_PID" 2>/dev/null); do kill "$p" 2>/dev/null || true; done
-  kill "$METRO_PID" 2>/dev/null || true; wait "$METRO_PID" 2>/dev/null || true; METRO_PID=
-  for _ in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/8081) 2>/dev/null || return 0; sleep 1; done
+  # only the process group we started (its id is the PID of setsid), then wait for the port
+  local g=$METRO_PID; METRO_PID=
+  kill -TERM -- "-$g" 2>/dev/null || true
+  for i in $(seq 1 30); do
+    (exec 3<>/dev/tcp/127.0.0.1/8081) 2>/dev/null || return 0
+    [ "$i" != 10 ] || kill -KILL -- "-$g" 2>/dev/null || true
+    sleep 1
+  done
   echo "Metro still holds port 8081"; return 1
 }
 CAPTURE="$ROOT/packs/react-web-to-expo/snippets/capture-android.mjs"
@@ -74,8 +79,11 @@ case "$CMD" in
     CI=1 npx expo prebuild -p android --no-install
     # Gradle resolves plugins from the public plugin portals; a failed download is retried (the build itself is deterministic)
     cd android
+    # Gradle remembers "not found", so a plain retry fails again at once: a retry asks the portals again
+    refresh=
     for try in 1 2 3; do
-      ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q && break
+      ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q $refresh && break
+      refresh=--refresh-dependencies
       [ "$try" = 3 ] && { echo "gradle failed 3 times"; exit 1; }
       echo "gradle failed (try $try), retrying in 20 s"; sleep 20
     done
