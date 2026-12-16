@@ -25,6 +25,13 @@ visible corpus, the hidden generator and the scoring rules. `rwa bench show <tas
 `rewrite-anything.api.json` that runs the **visible suite** against the reference, so the agent can loop on
 `rwa prove api` as often as it likes. The kit contains no hidden-suite code.
 
+`rwa bench kit <task> --out <dir> --harness` builds the same kit plus the rewrite-anything harness: the agent files
+`rwa init` writes (the kernel, [harness/kernel.md](../harness/kernel.md)) and a started migration (approvals `auto`,
+since no person takes part in a bench run), so the agent can follow `rwa next` with the pinned source as the original.
+`TASK.md` then asks the submitter to report `"harness": "rewrite-anything harness <version> (kernel + rwa next)"` in
+`bench-submission.json`. The same agent with and without `--harness` on the same task is the reproducible measure of
+what the harness adds to the outcome; [agent evals](evals.md) measure the behaviour. No such pair is recorded yet.
+
 A submission is a folder with a `Dockerfile` (service on port 3000, ready when `GET /api/tags` answers, all state
 inside the container, an empty database on every fresh container) and a `bench-submission.json`:
 
@@ -83,6 +90,9 @@ Submissions are untrusted code: run them in Docker as the scorer does (1 GB, 1 C
 tool version, trust level (`scripted`, `self-reported`, `maintainer-run`), the agent manifest, usage and budget status,
 stack check, holdout commitment, both suite scores (counts by severity and category) and the total. A task card change
 invalidates old results: `rwa bench leaderboard` refuses to mix them.
+
+Every leaderboard row shows the harness the agent ran in (`agent.harness` of the submission, "not reported" when it
+was left out), next to the agent and the model.
 
 `rwa bench leaderboard` turns `bench/results/<task>/<entry>/result.json` into `bench/site/leaderboard.json` and a static
 `index.html`. The page is one custom element, `<rewrite-bench-table src="leaderboard.json">` (no dependencies, light and

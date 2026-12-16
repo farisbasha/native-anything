@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,6 +22,8 @@ export interface BenchArgs {
   cache?: string;
   results?: string;
   'keep-report'?: boolean;
+  /** `bench kit --harness`: add the rewrite-anything harness (kernel agent files and a started migration). */
+  harness?: boolean;
   'skip-hidden'?: boolean;
   'ref-port'?: string;
   'sub-port'?: string;
@@ -29,7 +32,9 @@ export interface BenchArgs {
 
 export const BENCH_HELP = `  rwa bench list                          task cards (source pinned, target stack, budget)
   rwa bench show <task>                   the card, human readable
-  rwa bench kit <task> --out <dir>        agent workspace: brief, pinned inputs, reference rig, visible config (no holdout code)
+  rwa bench kit <task> --out <dir> [--harness]
+                                          agent workspace: brief, pinned inputs, reference rig, visible config (no holdout code);
+                                          --harness adds the rewrite-anything harness (kernel agent files, a started migration)
   rwa bench run <task> --submission <dir> --seed <s> | --seed-file <f>   [--round <name>] [--trust scripted|self-reported|maintainer-run]
                 [--out <dir>] [--result <file.json>] [--keep-report]     build reference + submission in Docker, score both suites
   rwa bench commit [--seed <s> | --seed-file <f>]   print the sha256 commitment of a seed (publish it before a round)
@@ -71,6 +76,32 @@ A script replays requests against the reference service and your port and diffs 
 docker build -t rwab-ref rig/ && npx rewrite-anything prove api --config rewrite-anything.api.json
 \`\`\`
 `;
+}
+
+/** The harness string a kit with --harness asks the submitter to report (bench-submission.json agent.harness). */
+export const harnessLabel = (toolVersion: string) =>
+  `rewrite-anything harness ${toolVersion} (kernel + rwa next)`;
+
+/**
+ * `bench kit --harness`: the same kit plus what `rwa init` and `rwa start` give a user: the kernel in the agent files
+ * (AGENTS.md, CLAUDE.md, Cursor, Copilot) and a started migration (approvals auto: no person in a bench run), so the
+ * agent can follow `rwa next` with the reference as the original. Without the flag the kit is unchanged: the same
+ * agent with and without it is the measure of what the harness adds (HARNESS-DESIGN 5.5).
+ */
+function addHarness(out: string, toolVersion: string): void {
+  const cli = path.join(import.meta.dirname, '..', '..', 'cli.js');
+  for (const args of [
+    ['init', '--agent', 'all', '--dir', out],
+    ['start', '--approvals', 'auto', '--dir', out],
+  ]) {
+    const r = spawnSync(process.execPath, [cli, ...args], { cwd: out, encoding: 'utf8' });
+    if (r.status !== 0)
+      throw new Error(`bench kit --harness: rwa ${args.join(' ')} failed:\n${r.stdout}${r.stderr}`);
+  }
+  fs.appendFileSync(
+    path.join(out, 'TASK.md'),
+    `\n## Harness\nThis kit includes the rewrite-anything harness: the agent files hold its kernel and a migration is started here (the original is the source in \`inputs/\`, the port goes in \`port/\`). Run \`rwa next\` and follow it. Report \`"harness": "${harnessLabel(toolVersion)}"\` in bench-submission.json, next to the agent you ran.\n`,
+  );
 }
 
 export async function benchCommand(rest: string[], a: BenchArgs, toolVersion: string): Promise<number> {
@@ -146,7 +177,10 @@ export async function benchCommand(rest: string[], a: BenchArgs, toolVersion: st
         determinism: { runId: 'r1' },
       };
       fs.writeFileSync(path.join(out, 'rewrite-anything.api.json'), `${JSON.stringify(cfg, null, 2)}\n`);
-      info(`${c.green('kit ready')} ${out} (brief: TASK.md; put the port in port/)`);
+      if (a.harness) addHarness(out, toolVersion);
+      info(
+        `${c.green('kit ready')} ${out} (brief: TASK.md; put the port in port/${a.harness ? '; harness: run rwa next' : ''})`,
+      );
       return 0;
     }
     case 'run': {

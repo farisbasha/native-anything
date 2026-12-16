@@ -115,6 +115,7 @@ export const OPTIONS = {
   suite: { type: 'string' },
   keep: { type: 'boolean' },
   unverified: { type: 'boolean' },
+  harness: { type: 'boolean' },
   json: { type: 'boolean' },
   quiet: { type: 'boolean', short: 'q' },
   help: { type: 'boolean', short: 'h' },

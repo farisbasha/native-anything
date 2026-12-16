@@ -3,7 +3,7 @@
   "generated": "after the latest run, 2026-12-15",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.2.0-alpha.1"
+    "version": "0.3.0-alpha.2"
   },
   "notes": [
     "Every row is a recorded run. Scripted baselines have no model; agent rows are only listed when the run was really executed.",
@@ -38,6 +38,7 @@
             "harness": "Claude Code",
             "note": "Reference run by the benchmark's author, not an independent entry. The port was written from the Gin source and the visible proof findings; the hidden generator is public in this repository and round 0 uses a public seed."
           },
+          "harness": "Claude Code",
           "trust": "self-reported",
           "date": "2026-12-15T19:30:22.298Z",
           "target": "express",
@@ -78,6 +79,7 @@
             "version": "1",
             "note": "Scripted: Naive stand-in: right empty envelopes for lists, echoes request bodies, no state, auth or validation. No model, no port."
           },
+          "harness": "not reported",
           "trust": "scripted",
           "date": "2026-12-15T19:27:26.422Z",
           "target": "express",
@@ -118,6 +120,7 @@
             "version": "1",
             "note": "Scripted: 404 for every request. No model, no port."
           },
+          "harness": "not reported",
           "trust": "scripted",
           "date": "2026-12-15T19:26:53.094Z",
           "target": "express",

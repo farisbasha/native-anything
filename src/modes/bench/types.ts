@@ -119,6 +119,8 @@ export interface BenchResult {
 export interface LeaderboardEntry {
   rank: number;
   agent: AgentInfo;
+  /** What the agent ran inside (agent.harness as submitted, e.g. "Claude Code + rewrite-anything harness"), or "not reported". */
+  harness: string;
   trust: TrustLevel;
   date: string;
   target: string;

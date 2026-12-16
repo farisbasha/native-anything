@@ -65,6 +65,7 @@ export function buildLeaderboard(
     const entries: LeaderboardEntry[] = sorted.map(({ file, result: r }, i) => ({
       rank: i + 1,
       agent: r.agent,
+      harness: r.agent.harness ?? 'not reported',
       trust: r.run.trust,
       date: r.run.date,
       target: r.task.target,
