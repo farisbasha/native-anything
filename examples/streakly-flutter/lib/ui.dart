@@ -291,7 +291,9 @@ class CheckButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
-    return tap(
+    // iOS: RN's accessible card hides its children, so the check is part of the card's label (HabitCard), not an element
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final button = tap(
       TweenAnimationBuilder<Color?>(
         tween: ColorTween(end: done ? color : p.textMuted),
         duration: const Duration(milliseconds: 200),
@@ -308,8 +310,9 @@ class CheckButton extends StatelessWidget {
             : null,
       ),
       onTap: onPress,
-      label: done ? '✓' : null,
+      label: done && !ios ? '✓' : null,
     );
+    return ios ? ExcludeSemantics(child: button) : button;
   }
 }
 

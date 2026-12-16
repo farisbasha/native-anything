@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'model.dart';
@@ -295,6 +296,8 @@ class HabitCard extends StatelessWidget {
       h.icon,
       h.name,
       subtitle,
+      // iOS: the accessible card swallows the check button, whose "✓" text is part of the label
+      if (defaultTargetPlatform == TargetPlatform.iOS && state == DayState.done) '✓',
       for (var i = 0; i < 7; i++) weekdayLetter[jsDay(addDays(start, i - 6))],
     ].join(', ');
     return Opacity(
@@ -1179,6 +1182,9 @@ class Field extends StatefulWidget {
   State<Field> createState() => _FieldState();
 }
 
+bool _tkValue(TextEditingController c, FocusNode f) =>
+    defaultTargetPlatform == TargetPlatform.iOS && !f.hasFocus && c.text.isNotEmpty;
+
 class _FieldState extends State<Field> {
   final focus = FocusNode();
   @override
@@ -1223,17 +1229,28 @@ class _FieldState extends State<Field> {
                       )
                     : const SizedBox(),
               ),
-              EditableText(
-                controller: c,
-                focusNode: focus,
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: (16 * dpr).ceil() / dpr,
+              // iOS: while the field is not being edited its value is drawn by RNText (TextKit, as the original's UITextField
+              // draws it); EditableText stays underneath for the input and the caret
+              ListenableBuilder(
+                listenable: Listenable.merge([c, focus]),
+                builder: (_, _) => _tkValue(c, focus)
+                    ? Txt(c.text, color: p.text, size: 16, weight: 400)
+                    : const SizedBox(),
+              ),
+              ListenableBuilder(
+                listenable: focus,
+                builder: (_, _) => EditableText(
+                  controller: c,
+                  focusNode: focus,
+                  style: TextStyle(
+                    color: _tkValue(c, focus) ? const Color(0x00000000) : p.text,
+                    fontSize: (16 * dpr).ceil() / dpr,
+                  ),
+                  cursorColor: p.tint,
+                  backgroundCursorColor: p.textMuted,
+                  maxLines: 1,
+                  onChanged: (_) => widget.onChanged(),
                 ),
-                cursorColor: p.tint,
-                backgroundCursorColor: p.textMuted,
-                maxLines: 1,
-                onChanged: (_) => widget.onChanged(),
               ),
             ],
           ),

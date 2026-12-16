@@ -67,8 +67,8 @@ enum RwaText {
         return (storage, manager, container)
     }
 
-    /// Pixel ceil, like `rnCeil` in the SwiftUI pack's RNLayout.swift.
-    static func ceilPx(_ v: CGFloat) -> Int { Int((v * scale - 0.001).rounded(.up)) }
+    /// RN's `RCTCeilPixelValue` after measuring: ceil(value * scale), no tolerance.
+    static func ceilPx(_ v: CGFloat) -> Int { Int((v * scale).rounded(.up)) }
 
     /// [height, baseline] in device pixels of the first line.
     static func box(text: String, sizePx: CGFloat, weight: Int, lineHeightPx: CGFloat) -> [Int] {
