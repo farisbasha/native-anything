@@ -113,8 +113,12 @@ class Txt extends StatelessWidget {
   final int? weight;
   final bool? upper;
 
+  // A `const Txt` is never rebuilt by its parents: listen for the platform's answers itself.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<int>(valueListenable: RNMetrics.version, builder: (context, _, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final scaler = MediaQuery.textScalerOf(context);
     final w = weight ?? variant.weight;
@@ -143,6 +147,16 @@ class Txt extends StatelessWidget {
           overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
           textScaler: TextScaler.noScaling,
           textHeightBehavior: const TextHeightBehavior(),
+          // a fixed line box, whatever fallback font a glyph comes from (RN's CustomLineHeightSpan does the same)
+          strutStyle: s.height == null
+              ? null
+              : StrutStyle(
+                  fontSize: s.fontSize,
+                  fontWeight: s.fontWeight,
+                  height: s.height,
+                  leadingDistribution: TextLeadingDistribution.even,
+                  forceStrutHeight: true,
+                ),
         );
     if (m == null) return _leaf(shown, label(base));
     final top = m[0], ascent = m[1], descent = m[2], bottom = m[3];

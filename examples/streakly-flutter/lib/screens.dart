@@ -394,6 +394,7 @@ class HabitDetailScreen extends StatelessWidget {
           child: Txt('Edit', variant: Ty.bodyStrong, color: accent),
         ),
         onTap: () => Navigator.of(context).pushNamed('/edit/${h.id}'),
+        label: 'Edit',
       ),
       child: PageScroll(children: [
         Padding(
