@@ -599,11 +599,17 @@
   "capabilities": {
     "boxes": false,
     "headings": false,
-    "textStyle": false
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ]
   },
   "meta": {
     "device": "R9WR60EPVAJ",
-    "variant": "r6a",
+    "variant": "faithful",
     "flowState": "profile"
   }
 }

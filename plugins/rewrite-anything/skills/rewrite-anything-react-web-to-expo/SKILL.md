@@ -12,8 +12,9 @@ A state is done only when `rwa web compare` prints **PASS** for it. Never edit t
 state pass.
 
 Status: experimental. Measured on two samples (a five-state single-page app and a five-route router app) with
-headless Chrome against an Expo app on one Android phone. On the router sample every state still fails on `role`:
-the Android tree has no link role, so an anchor shows as a button (see `mappings/routing.md`). Report it, do not
+headless Chrome against an Expo app on one Android phone. On the router sample every state first failed on `role`:
+the Android tree has no link role, so an anchor shows as a button (see `mappings/routing.md`). The comparator now compares
+link and button as one family against Android and prints an info note; a link turning into a button is not detectable there. Report that limit, do not
 hide it. Not measured: Mobile Safari, iOS, scrolling beyond the first
 viewport, dark mode, animations, behaviour. Say so in your report.
 

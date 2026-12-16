@@ -14,58 +14,64 @@ Experimental. What was measured, once, on one sample. Written 16 December 2026.
 
 ## Verdict
 
-**None of the 12 states passes, and the reason is one finding kind: `role`.** Every link of the original is a `link` in the web tree; the Android tree
-(`uiautomator`) has no link role (a pressable with `accessibilityRole="link"` is a clickable `android.view.View`, read as a button), so every state carries one
-`role` finding per link (6 to 12 per state). Nothing in the port can change that; this is the same limit the second `react-web-to-expo` sample found. The state is
-therefore reported FAIL, and the table also shows the findings that are not `role`.
+**4 of 12 states pass (home, home-feed, home-tag, profile); 8 fail.** The failures are two things, and neither is a layout, text or colour difference of the port:
 
-Apart from `role`: 4 states are clean (home, home-feed, home-tag, profile: 0 other findings), 7 have one or two `relation` findings from the footer,
-and `article` has nine (see below). Coverage 100 % in 11 of 12 states (26 of 28 items in `article`). Worst position 14.1 dp (article), otherwise at most 4.3 dp; worst text size 11 %;
-colours within dE 1.
+- **7 states: one or two `relation` findings on the footer** (the sentence "An interactive learning project from conduit. Code & design licensed ... Thinkster" with two links). On the web the sentence is a
+  two-line text frame 44 px high with a link on each line; a link's centre is 11.0 px from the frame's centre, exactly the comparator's limit (half the smaller height). Android
+  paints the same 22 dp lines on whole device pixels (44 dp = 123.75 px, drawn as 124 px, 44.09 dp), so the same distance is 11.02 dp and the check says "below" instead of "beside". The port's lines, wrap and
+  positions are right (positions within 4.3 dp); this is the comparator's relation rule sitting on its own threshold, not something the port can fix without fitting a one-pixel clip to the rounding. Not changed.
+- **`article` only: `early` missing and "text differs"**. The markdown `**early**` is its own text node on the web; in React Native a bold run inside a `Text` is a span of one `TextView`, so
+  the Android tree has no separate node. A limit of the Android tree.
 
-## Result (port against original)
+Coverage 100 % in 11 of 12 states (27 of 28 items in `article`). Worst position 4.3 dp, worst text size 11 %, colours within dE 1. Link versus button is no longer a finding: it is an info note ("role precision limited by platform") in every state, see below.
 
-| State | Verdict | Matched | Worst position | Worst text size | Worst colour | Findings without role | Finding kinds |
+The comparator was changed after this port first failed (role capability model, see [docs/web-to-expo.md](../../../docs/web-to-expo.md)), so **this port is not an independent test of the comparator any more**.
+
+## Result (port against original, 16 December re-capture)
+
+| State | Verdict | Matched | Worst position | Worst text size | Worst colour | Findings | Finding kinds |
 |---|---|---|---|---|---|---|---|
-| article | FAIL | 27 of 28 | 14.1 dp | 2 % | 0 | 9 | missing 1, position 3, text 1, role 12, relation 4 |
-| article-in | FAIL | 28 of 28 | 3.8 dp | 11 % | 0 | 2 | role 11, relation 2 |
-| editor | FAIL | 15 of 15 | 3.4 dp | 11 % | 0 | 1 | role 7, relation 1 |
-| home | FAIL | 21 of 21 | 2.5 dp | 10 % | 0 | 0 | role 10 |
-| home-feed | FAIL | 22 of 22 | 2.6 dp | 1 % | 0 | 0 | role 12 |
-| home-tag | FAIL | 21 of 21 | 2.5 dp | 1 % | 0 | 0 | role 11 |
-| login | FAIL | 13 of 13 | 1.6 dp | 11 % | 0 | 1 | role 7, relation 1 |
-| login-filled | FAIL | 13 of 13 | 1.6 dp | 11 % | 0 | 1 | role 7, relation 1 |
-| not-found | FAIL | 11 of 11 | 1.1 dp | 1 % | 0 | 2 | role 6, relation 2 |
-| profile | FAIL | 22 of 22 | 1.6 dp | 1 % | 0 | 0 | role 11 |
-| register | FAIL | 14 of 14 | 1.4 dp | 1 % | 0 | 1 | role 7, relation 1 |
-| settings | FAIL | 18 of 18 | 4.3 dp | 1 % | 0 | 1 | role 7, relation 1 |
+| article | FAIL | 27 of 28 | 3.8 dp | 2 % | 0 | 6 | missing 1, text 1, relation 4 |
+| article-in | FAIL | 28 of 28 | 3.8 dp | 11 % | 0 | 2 | relation 2 |
+| editor | FAIL | 15 of 15 | 3.4 dp | 11 % | 0 | 1 | relation 1 |
+| home | PASS | 21 of 21 | 2.5 dp | 10 % | 0 | 0 | |
+| home-feed | PASS | 22 of 22 | 2.6 dp | 1 % | 0 | 0 | |
+| home-tag | PASS | 21 of 21 | 2.5 dp | 1 % | 0 | 0 | |
+| login | FAIL | 13 of 13 | 1.6 dp | 11 % | 0 | 1 | relation 1 |
+| login-filled | FAIL | 13 of 13 | 1.6 dp | 11 % | 0 | 1 | relation 1 |
+| not-found | FAIL | 11 of 11 | 1.1 dp | 1 % | 0 | 2 | relation 2 |
+| profile | PASS | 22 of 22 | 1.6 dp | 1 % | 0 | 0 | |
+| register | FAIL | 14 of 14 | 1.4 dp | 1 % | 0 | 1 | relation 1 |
+| settings | FAIL | 18 of 18 | 4.3 dp | 1 % | 0 | 1 | relation 1 |
 
 Raw output: [compare.txt](compare.txt), [compare-with-noise.json](compare-with-noise.json) (schema `rwa.structural-report.v0`), element trees of both sides in [captures](captures).
 Screenshots are not committed (size); `rwa web capture` and `gate/capture-android.mjs` regenerate them.
 
 ### What the remaining findings are
 
-| Finding | States | Cause | Fixable in the port? |
+| Finding | States | Cause | Port or comparator? |
 |---|---|---|---|
-| `role`: "link in the original and a button in the port" | all 12 | The Android tree has no link role | No |
-| `relation` on the footer text | 7 | The footer is one sentence with two links inside it. On the web its text frame spans two lines (44 dp) and the links sit at 11.0 dp from its centre, exactly at the tolerance; Android rounds a 22 dp line to 22.04 dp and the same distance becomes 11.05 dp | Not without fitting the port to a rounding error |
-| `article` only: `early` missing, text differs | article | Markdown `**early**` is a separate text node on the web and part of one `TextView` on Android | No (spans of one `Text` are one node) |
-| `article` only: position 14.1 dp for the footer and relation findings | article | The logged-out comment prompt ("Sign in or Sign up to add comments") wraps its second line differently: the web continues the sentence on line one, the port places "to add comments on this article." on line two | Partly; the sentence is built from a measured gap (`src/prose.tsx`) and still differs by one wrap |
+| `role` link vs button | none (info note only) | The Android tree has no link role | Comparator: capability model; a link that turns into a button is not detectable here |
+| `relation` on the footer sentence (and on "Sign in or Sign up to add comments") | 8 | Two-line frame 44 px, links 11.0 px from its centre, tolerance 11.0; Android 11.02 dp (device pixel rounding) | Comparator edge (threshold equality); the port is laid out correctly. A rounding slack in the relation rule would remove them, not applied here |
+| `article`: `early` missing, text differs | article | Markdown bold is one `TextView` span | Android tree limit |
 
-The inline-link sentence was first built as separate texts and links in a row (findings: one missing text and two extra texts per state); `src/prose.tsx` then held the
-sentence in one `Text` with a gap for each link and the links as real pressables over the gaps, which removed those findings.
+### What was a real port bug (fixed in this re-capture)
+
+On the logged-out `article` page the original keeps the 16 px bottom margin of the "Sign in or Sign up to add comments" paragraph before the footer; the port had only the top margin, so the footer sat 16 dp too high
+(position findings 14.1 dp on three items, one missing gap). `app/(browse)/article/[slug].tsx` now keeps both margins; the three position findings are gone (article worst position 14.1 dp to 3.8 dp).
+The inline-link sentences of `src/prose.tsx` stay as they were.
 
 ## Noise floor
 
-- Web captured three times (the first two, `web-a` and `web-b`, with `--noise`; a third to check): 12 of 12 states identical, 0 difference.
-- Android captured twice from the same build: 12 of 12 states identical, 0 difference (position 0.0 dp, text size 0 %).
+- Web captured three times in the first run (`web-a`, `web-b`, a third to check) and twice again in the 16 December re-capture: 12 of 12 states identical each time, 0 difference.
+- Android captured twice from the same build, in both runs: 12 of 12 states identical, 0 difference (position 0.0 dp, text size 0 %). The re-capture used a freshly built rig (same pinned commit, same seed) and the same phone and fonts.
 - Tolerances stayed at their defaults. An earlier web run in the session was cut short by a Chrome flake of the driver ("Inspected target navigated or closed", fixed in
   another branch) and by a process kill on the shared box; its output was discarded and the capture repeated.
 
 ## Seeded defects
 
 Five defects, one at a time, built into the port (`EXPO_PUBLIC_RWA_DEFECT`, `src/rwa-defects.ts`) and captured on the phone (home state). A defect counts as caught only by a finding
-that is not `role` (every state has `role` findings anyway).
+that is not `role` (every state had `role` findings then). They were run on the first port build; the later fix touches only the logged-out `article` page, which the home-state defects do not use, so they were not repeated.
 
 | Defect | Caught | Finding kinds (without role) |
 |---|---|---|
@@ -100,10 +106,3 @@ states once; the fields now disable autofill.
 - Ionicons glyphs are not drawn in the port (width only); the check cannot see them.
 - iOS, WebKit, Pages Router, other component libraries and Tailwind-styled originals are not measured.
 - The `role` limit makes a PASS impossible for any app with links until the comparator or adapter treats link and button as one family when the Android side cannot tell them apart. Proposal (not applied: the rule for this run was no comparator changes).
-
-## After this run: role precision
-
-The comparator was later given a role capability model (link and button are one actionable family when a tree cannot tell them apart; an info note
-records it). The captures above, re-judged with real screenshots and no new capture: **4 of 12 states pass** (home, home-feed, home-tag, profile); the other 8 fail on
-`relation` findings from the footer (7) and the article page (see the table above). The comparator was changed after this port failed, so this port is not
-an independent test of it.

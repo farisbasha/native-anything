@@ -108,7 +108,8 @@ function Comments({ slug }: { slug: string }) {
 
   if (!currentUser)
     return (
-      <View style={{ marginTop: 16 }}>
+      // the <p> keeps its 16 px margins: 16 above (collapsed with the meta line) and 16 before the footer
+      <View style={{ marginTop: 16, marginBottom: 16 }}>
         <Prose
           pieces={[
             { link: t('Auth.sign-in'), href: '/login' },

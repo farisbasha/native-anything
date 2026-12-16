@@ -27,7 +27,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "article-in": {
       "verdict": "pass",
@@ -46,7 +47,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "editor": {
       "verdict": "pass",
@@ -65,7 +67,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "home": {
       "verdict": "pass",
@@ -80,11 +83,12 @@
       "worst": {
         "position": 0,
         "textSize": 0,
-        "boxSize": 0,
+        "boxSize": 0.04761904761904767,
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "home-feed": {
       "verdict": "pass",
@@ -103,7 +107,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "home-tag": {
       "verdict": "pass",
@@ -122,7 +127,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "login": {
       "verdict": "pass",
@@ -141,7 +147,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "login-filled": {
       "verdict": "pass",
@@ -160,7 +167,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "not-found": {
       "verdict": "pass",
@@ -179,7 +187,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "profile": {
       "verdict": "pass",
@@ -198,7 +207,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "register": {
       "verdict": "pass",
@@ -217,7 +227,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     },
     "settings": {
       "verdict": "pass",
@@ -236,7 +247,8 @@
         "color": 0,
         "typeScale": 0
       },
-      "findings": []
+      "findings": [],
+      "notes": []
     }
   }
 }

@@ -757,8 +757,8 @@ Read `../react-web-to-expo/SKILL.md` for the method and the layout rules; this p
   happens after the first frame are invisible to it.
 - It cannot see SSR, streaming, caching, metadata, or what a server action does. A state passing says the screen looks
   the same, not that a button writes the same row. Test behaviour against the API (`rwa parity api` covers the API side).
-- The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. A web link is always "a link in the original and a
-  button in the port": expect `role` findings in every state of a page with links, and report them as the known limit, not as a defect of the port.
+- The Android tree comes from `uiautomator`: no painted boxes, font sizes, headings or **link roles**. The comparator therefore treats link and button as one
+  "actionable" family against Android and prints an info note ("role precision limited by platform"); a link that turns into a button is not detectable there. Roles it can see (text, text box, a missing control) are still checked.
 - Dump with `--compressed` (`RWA_COMPRESSED=1` in the sample's capture script) so decorative text you hide with `importantForAccessibility` stays out of the tree.
 - Point the capture browser at the phone's own fonts (a fontconfig file mapping serif, monospace and sans-serif to the phone's Noto Serif, Droid Sans Mono and Roboto);
   otherwise the font difference alone moves headings by 17 %.
@@ -776,8 +776,9 @@ A state is done only when `rwa web compare` prints **PASS** for it. Never edit t
 state pass.
 
 Status: experimental. Measured on two samples (a five-state single-page app and a five-route router app) with
-headless Chrome against an Expo app on one Android phone. On the router sample every state still fails on `role`:
-the Android tree has no link role, so an anchor shows as a button (see `mappings/routing.md`). Report it, do not
+headless Chrome against an Expo app on one Android phone. On the router sample every state first failed on `role`:
+the Android tree has no link role, so an anchor shows as a button (see `mappings/routing.md`). The comparator now compares
+link and button as one family against Android and prints an info note; a link turning into a button is not detectable there. Report that limit, do not
 hide it. Not measured: Mobile Safari, iOS, scrolling beyond the first
 viewport, dark mode, animations, behaviour. Say so in your report.
 
