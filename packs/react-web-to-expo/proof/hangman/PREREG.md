@@ -1,5 +1,9 @@
 # Fourth sample: pre-registration (run once)
 
+> **Amendment, 16 Dec 2026, before any port and before any native capture.** The first candidate below (hangman) was dropped after its *web* side was captured once (no port, no phone): the page is 409 dp wide on a 384 dp phone (it overflows), the keyboard starts at y = 791, below the first viewport, and the word letters are hidden by CSS, so the first viewport holds one text and nothing else. That cannot test the check, so it is replaced. The replacement is [mahito1594/todomvc-react-router-v7](https://github.com/mahito1594/todomvc-react-router-v7) pinned at `ad10150536a148c17f18a13c3e603c545a2fa600` (MIT, copyright 2025 Mahito Tanno; React 19, React Router 7 SPA mode, `localStorage`, TodoMVC CSS; text, checkboxes, a text input, filter buttons). It was one of the candidates listed in the third sample's pre-registration, so it is not a new idea. Checker state frozen for this run: the commit that carries this amendment. The drop of hangman is disclosed here because it was decided after looking at one web capture. **The TodoMVC run has not been done** (see GATE.md).
+
+The rest of this file is the original text for hangman and is kept for the record.
+
 Written 16 December 2026, **before the port exists and before any native (Android) capture**. The web original was only read (source) and its licence checked; it has not been captured.
 
 Why a fourth sample: the first three are not independent tests any more (comparator corrections after sample 1; role capability model after samples 2 and the Next.js port; the third sample failed on two things the `uiautomator` tree cannot say). Since then the structural check gained an in-app tree source for the port (`rwa-rn-tree`, docs/rn-tree.md: nested text spans, link versus button, font sizes, declared colours). This run is the test of that change on an app nobody tuned anything on.
