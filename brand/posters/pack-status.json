@@ -1,0 +1,5 @@
+{
+  "schema": "rewrite-anything/poster-pack-status@1",
+  "note": "Packs the proof ledger counts as verified, for the packs that have a poster. A poster may claim a verdict only for these. scripts/check-proofs.mjs fails when this file and the ledger disagree; update it in the PR that changes a status.",
+  "verified": ["expo-to-compose", "expo-to-swiftui", "vue-to-react"]
+}

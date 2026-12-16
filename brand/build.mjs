@@ -42,6 +42,9 @@ const INPUTS = [
   'packs/vue-to-react/proof/results/proof-report.v0.json',
   'docs/trust/selftest.json',
   'packs/react-web-to-expo/proof/README.md',
+  'packs/react-web-to-expo/proof/habit-tracker/README.md',
+  'packs/react-web-to-expo/proof/todomvc/README.md',
+  'brand/posters/pack-status.json',
   'packs/expo-to-swiftui/pack.yaml',
   'packs/expo-to-compose/pack.yaml',
   'packs/react-web-to-expo/pack.yaml',
@@ -88,6 +91,25 @@ function compositions() {
   return list;
 }
 
+/**
+ * A pack poster may claim a verdict (a "match" figure, a band, the "=" sign) only when the pack is verified in the proof
+ * ledger (brand/posters/pack-status.json, kept equal to the ledger by scripts/check-proofs.mjs). Any other pack poster
+ * must say what it is (experimental) and carry no verdict wording.
+ */
+const VERDICT_WORDS = /\b(match(es)?|looks? the same|identical|same pages)\b/i;
+function checkPackClaims(c, P) {
+  if (!P.pack) return [];
+  const verified = d.verified.includes(P.pack);
+  const out = [];
+  if (!verified && P.verdict) out.push(`${c.file}: claims a verdict but ${P.pack} is not verified in the proof ledger (brand/posters/pack-status.json)`);
+  if (!verified && P.allPass === true) out.push(`${c.file}: draws "=" but ${P.pack} is not verified in the proof ledger`);
+  if (!verified) {
+    const words = [...(c.scene?.els ?? []).filter((e) => e.kind === 'text').map((e) => e.str), ...(P.headline ?? []), P.sub ?? ''].filter((t) => VERDICT_WORDS.test(t));
+    for (const t of words) out.push(`${c.file}: "${t}" is a verdict claim on a pack that is not verified in the proof ledger`);
+  }
+  return out;
+}
+
 /** The poster rules of BRAND-SWISS.md section 6 (B5, B6), run on every composition. */
 function checkPosters(list) {
   const inputs = new Set(INPUTS);
@@ -97,6 +119,7 @@ function checkPosters(list) {
     const u = c.w / 1280;
     problems.push(...checkScene(c.scene, { allPass: P.allPass ?? null, difference: !!P.difference, inputs, renderScale: (c.w === 1280 && c.h === 640 ? c.scale : 1) * u }).map((p) => `${c.file}: ${p}`));
     // both phones of a pair carry the same bands (what the checker leaves out is covered on both sides, or on neither)
+    problems.push(...checkPackClaims(c, P));
     const phones = c.scene.els.filter((e) => e.device?.startsWith('phone'));
     if (new Set(phones.map((e) => e.bandPx.join('/'))).size > 1) problems.push(`${c.file}: the phones of one pair have different status/home bands`);
     if (c.arrangement === 'banner') {

@@ -4,6 +4,8 @@
 //  - every ledger entry of the pack is intact (report hash matches) and, with GH_TOKEN, `migrated` entries name a green run
 //    of this repository; with --attest, attested entries also pass `gh attestation verify`
 //  - a pack the ledger counts as verified or stable passes `rwa pack check --strict`
+//  - brand/posters/pack-status.json (the packs a poster may claim a verdict for) equals the packs that have a poster and
+//    that the ledger counts as verified or stable
 // The ledger is the `proofs` branch (rwa ledger pull). Without it the ledger checks are skipped with a warning.
 // Usage: node scripts/check-proofs.mjs [--attest] [pack-id ...]   (default: every pack)
 import { spawnSync } from 'node:child_process';
@@ -62,5 +64,18 @@ for (const id of packs) {
     if (r.status !== 0) fail(id, `pack check --strict\n${r.stdout}${r.stderr}`);
   }
   console.log(`${bad ? '' : 'ok   '}${id} (${res.effective}${res.flags.length ? `, ${res.flags.join(', ')}` : ''})`);
+}
+if (ledger.root && only.length === 0) {
+  const posterPacks = fs
+    .readdirSync(path.join(root, 'brand/posters/packs'))
+    .map((f) => /^pack-(.+)-light\.png$/.exec(f)?.[1])
+    .filter(Boolean);
+  const want = posterPacks.filter((id) => {
+    const eff = checkPack(path.join(root, 'packs', id), { ledger }).effective;
+    return eff === 'verified' || eff === 'stable';
+  });
+  const have = JSON.parse(fs.readFileSync(path.join(root, 'brand/posters/pack-status.json'), 'utf8')).verified;
+  if ([...want].sort().join() !== [...have].sort().join())
+    fail('posters', `brand/posters/pack-status.json lists [${have}] but the ledger counts [${want}] as verified among the packs with a poster. Fix the file, then rebuild the posters (npm run build in brand/): a poster may claim a verdict only for a verified pack`);
 }
 process.exit(bad ? 1 : 0);
