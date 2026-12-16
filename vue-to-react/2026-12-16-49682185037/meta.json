@@ -1,0 +1,48 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "vue-to-react",
+  "kind": "prove",
+  "mode": "web",
+  "recorded": "2026-12-16T00:24:26.132Z",
+  "result": "pass",
+  "run": {
+    "id": "49682185037",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "c2d690304605a146897ee3d2c20c88f25a231046"
+  },
+  "port": {
+    "sha": "c2d690304605a146897ee3d2c20c88f25a231046",
+    "tree": "477c96eba01afaddb014fe457e52587222978abb"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "7761a2b952c61b805e04e7099d0e533d47913a33f49596f3934f9c33ce612b5a",
+    "verdict": "pass",
+    "generated": "2026-12-16T00:23:56.420Z"
+  },
+  "stack": [
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:7761a2b952c61b805e04e7099d0e533d47913a33f49596f3934f9c33ce612b5a"
+  },
+  "waivers": 0
+}
