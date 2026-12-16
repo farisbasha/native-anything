@@ -45,7 +45,11 @@ export function contribBody(root: string, t: ContribTypes): string {
   const kernel = fs.readFileSync(path.join(root, KERNEL_FILE), 'utf8').trim();
   const rows = t.types.map((ty) => {
     const read = [ty.card, ty.guide].filter(Boolean).map((x) => code(x as string));
-    return `| ${code(ty.id)} | ${ty.title} | ${read.join(', ') || '-'} | ${ty.scaffold ? code(ty.scaffold) : '-'} | ${talk(ty)} |`;
+    const start = ty.scaffold ? code(ty.scaffold) : '-';
+    const api = ty.scaffold_api?.length
+      ? `<br>backend: ${ty.scaffold_api.map(code).join('; ')}; ask a maintainer for the \`run-proof\` label`
+      : '';
+    return `| ${code(ty.id)} | ${ty.title} | ${read.join(', ') || '-'} | ${start}${api} | ${talk(ty)} |`;
   });
   return [
     'Instructions for coding agents working on this repository (the `rwa` CLI, packs, docs). To use',
@@ -66,7 +70,7 @@ export function contribBody(root: string, t: ContribTypes): string {
     '',
     '```sh',
     'npm ci                      # once; never add a dependency',
-    'npm run build               # then `rwa` below means `node dist/src/cli.js`',
+    'npm run build               # then `rwa <args>` below is `npm run rwa -- <args>` (or `npm link`, then `rwa <args>`)',
     'npm run lint && npm run typecheck && npm test',
     'rwa pr ready                # type, scope, generated files, changelog, checks, pull request body',
     'rwa agents sync             # after editing harness/contrib, packs, templates/agents, llms.txt or docs/agents.md',

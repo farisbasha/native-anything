@@ -16,7 +16,7 @@ const cards = [
   ...types.types.map((t) => ({
     id: t.id,
     file: t.card as string,
-    allowed: [...t.must_pass, t.scaffold ?? ''],
+    allowed: [...t.must_pass, t.scaffold ?? '', ...(t.scaffold_api ?? [])],
   })),
   { id: 'pull-request', file: 'harness/contrib/pull-request.md', allowed: [] as string[] },
 ];

@@ -131,16 +131,19 @@ Eight commands from nothing to a pull request (replace `express-to-hono` with yo
 above and a checkout with `npm ci && npm run build`.
 
 ```bash
-RWA="node dist/src/cli.js"
-$RWA new pack express-to-hono --mode api --maintainer <your-github-handle>   # 1. the pack (knowledge)
-$RWA new proof express-to-hono                                               # 2. examples/api-express-to-hono/ (the proof folder)
+npm run rwa -- new pack express-to-hono --mode api --maintainer <your-github-handle>   # 1. the pack (knowledge)
+npm run rwa -- new proof express-to-hono                                               # 2. examples/api-express-to-hono/ (the proof folder)
 # 3. write the port in examples/api-express-to-hono/port/ (see below)
-scripts/api-proof/run.sh examples/api-express-to-hono out                    # 4. the proof, locally: report, board, logs in ./out
+scripts/api-proof/run.sh examples/api-express-to-hono out                              # 4. the proof, locally: report, board, logs in ./out
 # 5. fill the pack (SKILL.md, mappings, checklists, proof/README.md), see WRITING-A-PACK
-$RWA report validate out/proof-report.v0.json                               # 6. the report is valid schema v0
-$RWA pack ready express-to-hono                                              # 7. everything else a pull request needs
-node scripts/api-proof/check.mjs examples/api-express-to-hono                # 8. the proof folder follows the contract
+npm run rwa -- report validate out/proof-report.v0.json                                # 6. the report is valid schema v0
+npm run rwa -- pack ready express-to-hono                                              # 7. everything else a pull request needs
+node scripts/api-proof/check.mjs examples/api-express-to-hono                          # 8. the proof folder follows the contract
 ```
+
+`npm run rwa -- <args>` runs the CLI you just built (`node dist/src/cli.js <args>`); it works in bash and zsh. Prefer a
+plain `rwa`? Run `npm link` once in the checkout, then `rwa <args>` works from any folder (`npx rwa <args>` also finds it).
+Do not put the command in a variable (`RWA="node dist/src/cli.js"; $RWA ...`): zsh, the macOS default, does not split it.
 
 What each step does and what to know:
 
