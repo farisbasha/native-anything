@@ -10,7 +10,7 @@ traps are the defaults, and what each engine does with fractions.
 
 | React Native | Flutter | Why / trap |
 |---|---|---|
-| `View` (column by default) | `Column` with `crossAxisAlignment: CrossAxisAlignment.stretch` | Yoga's default `alignItems` is `stretch`; Flutter's `Column` default is `center`. Without `stretch`, text boxes shrink to their text and centre, and the frame check reports `OFF` on x. [RN flexbox](https://reactnative.dev/docs/flexbox), [Flutter Column](https://api.flutter.dev/flutter/widgets/Column-class.html). |
+| `View` (column by default) | `RNView` ([pixel-snapping.md](pixel-snapping.md)); a plain `Column` needs `crossAxisAlignment: CrossAxisAlignment.stretch` | Yoga's default `alignItems` is `stretch`; Flutter's `Column` default is `center`. Without `stretch`, text boxes shrink to their text and centre, and the frame check reports `OFF` on x. [RN flexbox](https://reactnative.dev/docs/flexbox), [Flutter Column](https://api.flutter.dev/flutter/widgets/Column-class.html). |
 | `flexDirection: 'row'` | `Row` | Same trap on the vertical axis: pass `crossAxisAlignment` explicitly (`center` when RN says `alignItems: 'center'`). |
 | `flex: 1` | `Expanded` | `flex: 1` in RN is grow 1, shrink 1, basis 0, so `Expanded` (tight) is right. A child with `flexGrow` that may stay smaller is `Flexible(fit: FlexFit.loose)`. |
 | `justifyContent: 'space-between'` | `mainAxisAlignment: MainAxisAlignment.spaceBetween` | Same. |
@@ -31,11 +31,8 @@ traps are the defaults, and what each engine does with fractions.
 
 ## Pixel grid
 
-React Native snaps every absolute edge to whole device pixels. Flutter paints at fractional positions and lets the
-rasteriser anti-alias the edge, so the same dp values give edges that differ by one anti-aliased pixel row at
-fractional densities (2.8125 px per dp on the test phone). The frame check cannot see this; the ink match does
-(see the numbers in [`proof/README.md`](../proof/README.md)). Rounding sizes to whole pixels in code is possible
-but was not enough on its own in the sample; do not calibrate until text boxes are right.
+Yoga rounds every box to whole device pixels and Flutter does not: port views with `RNView` and texts with `RNText`
+([pixel-snapping.md](pixel-snapping.md)).
 
 ## Accessibility labels (what the frame check reads)
 

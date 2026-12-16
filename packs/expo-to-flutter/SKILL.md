@@ -48,7 +48,7 @@ the APK, or `FLUTTER_BUILD_HOST=user@host ./build.sh` to build on a box you cont
 4. **Capture references.** `rwa capture` opens every route in the original app and saves a screenshot plus the
    uiautomator element list (cached per day).
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders. Translate layout with
-   `mappings/layout-rules.md` and text with `snippets/rn_text.dart`. Port the data logic too.
+   `RNView` (`snippets/rn_view.dart`, rules in `mappings/layout-rules.md`) and text with `RNText` (`snippets/rn_text.dart`). Port the data logic too.
 6. **Build and check.** Push the branch (or run the workflow by hand), download the artifact to the path the config names,
    then `rwa prove <screen> --no-build`. Read the cluster lines: each says where (dp) and by how much the Flutter
    content is off. Fix one cause per iteration. A Flutter CI build is minutes, not seconds: batch several fixes per
@@ -73,4 +73,4 @@ Details: `checklists/prove-loop.md`, thresholds and their evidence: `checklists/
 - `mappings/native-modules.md`: Expo modules and their Flutter counterparts; platform channels.
 - `mappings/theming-and-assets.md`: tokens, dark mode, fonts, images, icons.
 - `checklists/`: pre-port, per-screen, fixtures, proof loop, thresholds, done-when.
-- `snippets/`: `MainActivity.kt`, `rn_text.dart`, `build.sh`, `flutter-build.yml`.
+- `snippets/`: `MainActivity.kt`, `rn_view.dart`, `rn_text.dart`, `build.sh`, `flutter-build.yml`.
