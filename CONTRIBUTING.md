@@ -123,7 +123,8 @@ a setting on your fork; the project's workflows are written for pull requests fr
    Merging needs `ci-ok` green and a maintainer's approval.
 6. **A hosted proof** (API or web proofs of a pack): you cannot start workflows here. Run the proof on your machine, commit the
    report, and write `run-proof please` in the pull request body. A maintainer reads `rig/` and `port/` and adds the label
-   `run-proof`; the run is pinned to the commit the label was added to, so after a newer push ask again.
+   `run-proof`; the run is pinned to the commit the label was added to, so after a newer push ask again. On a first pull request the
+   maintainer also approves the run the label starts, so allow a little longer.
 7. **Dependabot or security banners** that GitHub shows after a push are about the project's `main`, not about your change. The open
    alerts are in frozen fixtures (eval inputs, example apps) that are never deployed, and the maintainers dismiss them with that reason; ignore the banner.
 

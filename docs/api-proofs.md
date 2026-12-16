@@ -122,6 +122,10 @@ maintainer reads `rig/` and the Dockerfiles before labelling. The workflow comme
 removes the label (new commits need a new look), and never writes the proof ledger. A preview never makes a pack
 `verified`: after the merge a maintainer runs the proof from `main` (next section).
 
+For a pull request from a first-time contributor's fork, GitHub also holds the run that the label starts ("Proof request
+(record)", event `pull_request`, shown as "action required"): a maintainer presses "Approve and run" on it (pull request, Checks, or
+the Actions tab) after adding the label; the proof starts when that run has finished. The label stays until then. Verified on a real fork pull request.
+
 ## What makes a pack `verified`
 
 The status ladder ([STYLE](packs/STYLE.md)) is computed from the [proof ledger](proof-ledger.md), not typed in the pack.
