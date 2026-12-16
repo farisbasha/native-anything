@@ -1,0 +1,47 @@
+# All app containers use the host network so they can reach the sinks that `rwa parity api` opens on 127.0.0.1.
+name: rwa3
+services:
+  rwa3-pg:
+    image: postgres:17-alpine
+    container_name: rwa3-pg
+    environment: {POSTGRES_PASSWORD: rwa3-pg-pass}
+    command: ["postgres", "-c", "port=15433", "-c", "fsync=off"]
+    network_mode: host
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -p 15433 -U postgres"]
+      interval: 2s
+      retries: 30
+  rwa3-django:
+    image: rwa3-django
+    container_name: rwa3-django
+    build: {context: .., dockerfile: rig/Dockerfile.django}
+    network_mode: host
+    depends_on: {rwa3-pg: {condition: service_healthy}}
+    environment:
+      PORT: "18103"
+      DATABASE_URL: postgresql://postgres:rwa3-pg-pass@127.0.0.1:15433/django
+      ALLOWED_HOSTS: "127.0.0.1;localhost"
+      # the project's JWT_NINJA settings dict is not read by jwtninja 1.1.0 (default 300 s); the documented
+      # JWT_* environment variable gives the 7 days the dict was written for, so a long run does not outlive its tokens
+      JWT_ACCESS_TOKEN_EXPIRE_SECONDS: "604800"
+      MAIL_HOST: ${RWA_SMTP_HOST:-127.0.0.1}
+      MAIL_PORT: ${RWA_SMTP_PORT:-2525}
+      MAIL_FROM: Conduit <conduit@example.test>
+      WEBHOOK_URL: ${RWA_HTTP_SINK_URL:-}
+  rwa3-express:
+    image: rwa3-express
+    container_name: rwa3-express
+    build: {context: .., dockerfile: rig/Dockerfile.express, args: {PLANT: "${PLANT:-}"}}
+    network_mode: host
+    depends_on: {rwa3-pg: {condition: service_healthy}}
+    environment:
+      PORT: "18104"
+      DATABASE_URL: postgres://postgres:rwa3-pg-pass@127.0.0.1:15433/express
+      # the Django app signs with its SECRET_KEY (config/settings.py); the same value keeps issued tokens valid
+      JWT_SECRET: "django-insecure-2jr-1j1%i(%pqej_8ujp9l2n1vl%^i9y390o^n&nj_(z8!+ke"
+      JWT_ACCESS_TOKEN_EXPIRE_SECONDS: "604800"
+      MAIL_HOST: ${RWA_SMTP_HOST:-127.0.0.1}
+      MAIL_PORT: ${RWA_SMTP_PORT:-2525}
+      MAIL_FROM: Conduit <conduit@example.test>
+      WEBHOOK_URL: ${RWA_HTTP_SINK_URL:-}

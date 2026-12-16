@@ -1,0 +1,37 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: django-to-express
+title: Django to Express
+mode: api
+from:
+  framework: django
+  tested_versions: ["Django 5.2.1 with django-ninja 1.4.1 and jwtninja 1.1.0 (c4ffein/realworld-django-ninja 33b88f1)", "Python 3.12", "PostgreSQL 17"]
+to:
+  framework: express
+  tested_versions: ["Express 5.1", "Node 22", "Knex 3.1", "TypeScript 5.7"]
+profiles: []
+status: experimental   # experimental -> verified -> stable; verified needs a proof reproduced in CI
+maintainers:
+  - farisbasha
+targets_schema:
+  parity_report: 0
+entry:
+  skill: SKILL.md
+  agents_snippet: AGENTS.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/c4ffein/realworld-django-ninja
+commands:
+  - run: npx rewrite-anything assess
+    purpose: Size the service before the port.
+  - run: npx rewrite-anything parity api --plan
+    purpose: Show which requests would run on both backends, without sending any.
+  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+    purpose: Replay the corpus on the Django and Express services and diff responses, database, mail and access.
+  - run: npx rewrite-anything report validate proof/parity-report.v0.json
+    purpose: Check that the report matches the parity report schema.
+proof:
+  report: proof/parity-report.v0.json
+  board: ../../examples/api-django-express/results/django-vs-express/report.html
+  reproduced_in_ci: false   # TODO: reproduce in CI (needs Docker; the full run takes about 70 minutes)
