@@ -40,8 +40,15 @@ export function initCommand(o: {
   dryRun?: boolean;
   force?: boolean;
   json?: boolean;
+  guard?: boolean;
+  original?: string;
 }): number {
   const res = initAgents({
+    guard: o.guard,
+    original: o.original
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
     dir: o.dir ?? process.cwd(),
     agents: parseAgents(o.agent),
     packs: o.pack

@@ -34,7 +34,7 @@ Don't: rely on `public/404.html` or the default JSON error when the original ans
 
 Use `ActionController::API` for a token API; it has no CSRF check and no cookies. Use `ActionController::Base` only when the original uses sessions.
 
-## routes.01 Write routes.rb at the original's full paths
+## serve.01 Write routes.rb at the original's full paths
 - level: must
 - check: G16
 
@@ -42,7 +42,7 @@ Use `namespace` or `scope` for each original prefix and `only:` for the actions 
 Do: `namespace :api do resources :articles, only: [:index, :show, :create], param: :slug end` for `/api/articles/{slug}`.
 Don't: keep `resources` actions the original does not route; the port then answers where the original answers 404.
 
-## routes.02 Keep parameter wrapping on
+## serve.02 Keep parameter wrapping on
 - level: should
 - check: review
 

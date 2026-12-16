@@ -1,4 +1,4 @@
-// Reads the route `rwa parity` passes (`am start ... --es RwaRoute /habit/h1`), or a real
+// Reads the route `rwa prove` passes (`am start ... --es RwaRoute /habit/h1`), or a real
 // deep link (`<scheme>://habit/h1`), and navigates to it once, after the start destination.
 // In MainActivity.onCreate, before setContent:
 //

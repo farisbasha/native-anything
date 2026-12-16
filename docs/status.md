@@ -58,3 +58,14 @@ The derivation is in `src/core/harness/state.ts` and reads only the journal and 
 type goes into `src/core/schema/journal.v0.json` (enum) and `EventType` in `src/core/harness/journal.ts`. A new gate
 gets a row in `harness/phases.yaml` and a check in `setupGates` or in the command that records it. Tests:
 `npm run build && node --test dist/test/harness/state.test.js`; `test/harness/project.ts` builds a throwaway project.
+
+## The board
+
+```
+rwa status --md      # writes .rewrite-anything/BOARD.md
+rwa status --html    # writes .rewrite-anything/BOARD.html (one page, no scripts, no network requests)
+```
+
+Both show the same: the phases with their gates ticked, every unit with its state, attempts, last run, who claimed it
+and why it is not passed, files changed outside a unit's paths, waivers with who decided them, judge relocks, blocked
+units for you to decide on, and the problems that stop the work.

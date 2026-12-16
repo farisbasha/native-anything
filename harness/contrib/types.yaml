@@ -122,7 +122,7 @@ types:
     pr_template: pack.md
     changelog: required
     talk_first: false
-    time: an hour, plus the proof run (`rwa parity`) that is the evidence
+    time: an hour, plus the proof run (`rwa prove`) that is the evidence
     needs: Node 20
 
   - id: pack
@@ -152,6 +152,7 @@ types:
     paths: ["stacks/{name}/**"]
     must_pass:
       - rwa docs check
+      - npm test -- stacks
     pr_template: docs.md
     changelog: optional
     talk_first: false
@@ -231,7 +232,7 @@ types:
       - evals/**
       - bench/tasks/**
       - docs/trust/contributor-eval.*
-    guide: docs/parity-bench.md
+    guide: docs/rewrite-bench.md
     must_pass:
       - rwa docs check
       - npm test

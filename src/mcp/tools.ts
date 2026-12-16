@@ -51,7 +51,7 @@ function parseJson(s: string): unknown {
 
 const lastLines = (s: string, n = 12): string => s.trim().split('\n').slice(-n).join('\n');
 
-/** findings.json of the newest parity_api run in this server session (config may live anywhere). */
+/** findings.json of the newest prove_api run in this server session (config may live anywhere). */
 const session: { lastFindings?: string } = {};
 
 export function buildTools(): ToolDef[] {
@@ -186,8 +186,8 @@ export function buildTools(): ToolDef[] {
       },
     },
     {
-      name: 'parity_app',
-      title: 'Parity check for app screens',
+      name: 'prove_app',
+      title: 'Check that app screens match',
       description:
         'Builds the native screen, captures it and the original, and diffs them (pixel ink match, solid diff clusters, element frames). Needs the simulator or an Android device and a config. Slow (about a minute per screen): sends progress per screen and can be cancelled. Returns PASS/CLOSE/FAIL per screen with fix hints. A screen is done only when its status is pass; never edit thresholds, masks or flats to get there.',
       inputSchema: {
@@ -232,8 +232,8 @@ export function buildTools(): ToolDef[] {
         let built = false;
         for (const [i, name] of names.entries()) {
           if (ctx.signal.aborted) break;
-          ctx.progress(i, names.length, `parity ${name} (${i + 1}/${names.length})`);
-          const a = ['parity', name, '--json', ...cfgArgs];
+          ctx.progress(i, names.length, `prove ${name} (${i + 1}/${names.length})`);
+          const a = ['prove', name, '--json', ...cfgArgs];
           if (args.noBuild || built) a.push('--no-build');
           if (args.refresh) a.push('--refresh');
           if (args.frames === 'always') a.push('--frames');
@@ -271,13 +271,13 @@ export function buildTools(): ToolDef[] {
           next:
             pass === results.length
               ? 'All requested screens PASS.'
-              : 'Call report_summary for ordered fix hints, fix the native screen, then call parity_app again for it.',
+              : 'Call report_summary for ordered fix hints, fix the native screen, then call prove_app again for it.',
         });
       },
     },
     {
-      name: 'parity_api',
-      title: 'Parity check for a backend rewrite',
+      name: 'prove_api',
+      title: 'Check that a rewritten backend works the same',
       description:
         'Replays one request corpus against the OLD and the NEW backend and diffs responses, database state, side effects (mail, HTTP) and access rules. Needs both backends running and an api config. Returns findings sorted by severity with a fix hint each; a finding keeps its id until fixed. Never edit OLD. Slow: progress notifications, cancellable. Use plan=true to see what would run.',
       inputSchema: {
@@ -305,13 +305,13 @@ export function buildTools(): ToolDef[] {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       async handler(args, ctx) {
         const cwd = resolveCwd(args);
-        const a = ['parity', 'api', '--json'];
+        const a = ['prove', 'api', '--json'];
         if (args.config) a.push('--config', args.config);
         if (args.failOn) a.push('--fail-on', args.failOn);
         if (args.noProbes) a.push('--no-probes');
         if (args.noiseRuns !== undefined) a.push('--noise-runs', String(args.noiseRuns));
         if (args.plan) a.push('--plan');
-        ctx.progress(0, 1, 'starting api parity');
+        ctx.progress(0, 1, 'starting API check');
         let n = 0;
         const r = await runCli(a, {
           cwd,
@@ -321,7 +321,7 @@ export function buildTools(): ToolDef[] {
         if (r.cancelled) return text('Cancelled.', undefined, true);
         const out = parseJson(r.stdout) as Record<string, any> | undefined;
         if (!out || (r.code !== 0 && r.code !== 2))
-          return text(`parity api failed (exit ${r.code}):\n${lastLines(r.stderr)}`, undefined, true);
+          return text(`prove api failed (exit ${r.code}):\n${lastLines(r.stderr)}`, undefined, true);
         ctx.progress(1, 1, 'done');
         if (args.plan) return json(out);
         const wrote = /wrote (\S*findings\.json)/.exec(r.stderr);
@@ -351,7 +351,7 @@ export function buildTools(): ToolDef[] {
       name: 'report_summary',
       title: 'Compact findings of the latest report',
       description:
-        'Compact list of what is still wrong, highest severity first, each with a fix hint. Reads the latest app run records or API findings.json of the project (or a given parity-report.v0.json / findings.json). Cheap and read-only: call it after every parity run instead of reading the HTML board.',
+        'Compact list of what is still wrong, highest severity first, each with a fix hint. Reads the latest app run records or API findings.json of the project (or a given proof-report.v0.json / findings.json). Cheap and read-only: call it after every proof run instead of reading the HTML board.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -359,7 +359,7 @@ export function buildTools(): ToolDef[] {
           config: configProp,
           report: {
             type: 'string',
-            description: 'A specific parity-report.v0.json or API findings.json (relative to cwd).',
+            description: 'A specific proof-report.v0.json or API findings.json (relative to cwd).',
           },
           limit: { type: 'integer', description: 'Findings to return. Default 15.' },
         },
@@ -432,7 +432,7 @@ export function buildTools(): ToolDef[] {
           report: {
             type: 'string',
             description:
-              'Parity report to cross-check (default parity/parity-report.v0.json next to the config).',
+              'Proof report to cross-check (default proof/proof-report.v0.json next to the config).',
           },
           strict: { type: 'boolean' },
         },
@@ -458,7 +458,7 @@ export function buildResources(cwd: string): ResourceDef[] {
     {
       uri: 'rwa://report/latest',
       name: 'Latest report summary',
-      description: 'Compact findings of the newest parity run in the server folder, highest severity first.',
+      description: 'Compact findings of the newest proof run in the server folder, highest severity first.',
       mimeType: 'application/json',
       read: () => {
         try {

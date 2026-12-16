@@ -15,7 +15,7 @@ Three ways to port it; the pack's example uses the first.
 | auth.02 | B. Auth.js on Hono (`@hono/auth-js`, built on `@auth/core`) | Mount the middleware with the same provider config. | You use OAuth providers or many pages of the library. Auth.js v5 derives its key with another salt, so old v4 cookies stop working: plan a forced re-login. |
 | auth.03 | C. Your own tokens (JWT in `Authorization`) | Issue and verify tokens yourself. | A mobile client that never uses cookies. The access matrix then checks the `Authorization` header instead of `Cookie`. |
 
-## Details of option A that the parity run caught
+## Details of option A that the proof run caught
 
 | id | Behaviour of NextAuth 4.24 | Hono | Evidence |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Three ways to port it; the pack's example uses the first.
 | auth.08 | `GET /api/auth/session` returns `{}` when logged out and `{ user: { email, image }, expires }` when in. `name` is **absent** (not null) when the provider's `authorize()` returned a user without `name`. | Build `user` without the key | proven (first run: "adds field `user.name`") |
 | auth.09 | The token holds what `authorize()` returned: here the Prisma user, so `email`, `picture` (from `image`), `sub` (from `id`) | `encodeSession({ email, picture, sub })` | proven |
 | auth.10 | Sign out clears the cookie with `Max-Age=0` and answers `{ url }` | `clearSessionCookie` | proven |
-| auth.11 | Cookie attributes `HttpOnly; SameSite=Lax; Path=/` (`Secure` and the `__Secure-` prefix when `NEXTAUTH_URL` is https) | `lib/session.ts` | **not compared** by `rwa parity api` (headers outside the compared list). The seeded-defect run shows it is missed. Check by hand. |
+| auth.11 | Cookie attributes `HttpOnly; SameSite=Lax; Path=/` (`Secure` and the `__Secure-` prefix when `NEXTAUTH_URL` is https) | `lib/session.ts` | **not compared** by `rwa prove api` (headers outside the compared list). The seeded-defect run shows it is missed. Check by hand. |
 
 ## Reading the session in handlers
 
@@ -35,5 +35,5 @@ Three ways to port it; the pack's example uses the first.
 | auth.12 | `getServerSession(authOptions)` then a database lookup by `session.user.email` | `getCurrentUser(req)` decrypts the cookie, looks the user up by email on every call (a deleted user is logged out at once, as in the original) |
 | auth.13 | `getToken({ req })` in `middleware.ts` | Not needed in the API. Page guards (`/editor`, `/settings` redirect to `/login`) belong to the frontend. |
 
-Never print the cookie, the secret or a password in reports. `rwa parity api` redacts `Set-Cookie`, `Cookie`
+Never print the cookie, the secret or a password in reports. `rwa prove api` redacts `Set-Cookie`, `Cookie`
 and form fields named password or token in the evidence it stores.

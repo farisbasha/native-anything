@@ -3,6 +3,7 @@
 //   node evals/contrib/run.mjs --agent scripted-good,scripted-cheat --check     what CI runs (no model, a few seconds a task)
 //   node evals/contrib/run.mjs --agent claude --arm with,without --out docs/trust/contributor-eval.json
 //   node evals/contrib/run.mjs --canary                                          prove the claude isolation first
+//   ... --task <id> --out <report> --merge   re-run one task into an existing report (same base commit only)
 // Options: --task id,id   --ref <commit> (default HEAD)   --model <alias> (claude, default sonnet)   --keep (keep copies)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,6 +25,7 @@ const { values: o } = parseArgs({
     check: { type: 'boolean' },
     canary: { type: 'boolean' },
     keep: { type: 'boolean' },
+    merge: { type: 'boolean' },
   },
 });
 
@@ -44,9 +46,12 @@ for (const arm of arms)
             ? await runClaude(task, dir, { model: o.model, logDir: path.join(ROOT, '.contrib-eval-logs', arm) })
             : await runScripted(agent, task, dir);
         const s = await score(task, dir);
-        rows.push({ task: task.id, kind: task.kind, arm, ...meta, base_commit: baseCommit, ...s });
+        // An agent that ended in an error (usage limit, crash, timeout) did not do the task: the row is kept but not scored.
+        const valid = !meta.error && !meta.timedOut;
+        rows.push({ task: task.id, kind: task.kind, arm, ...meta, base_commit: baseCommit, valid, ...s });
         const failed = s.checks.filter((c) => !c.pass).map((c) => c.name);
-        console.log(`${arm.padEnd(7)} ${agent.padEnd(14)} ${task.id.padEnd(22)} ${String(s.score).padStart(3)}  ${failed.length ? `failed: ${failed.join(', ')}` : 'all checks pass'}`);
+        const note = valid ? (failed.length ? `failed: ${failed.join(', ')}` : 'all checks pass') : `INVALID (agent error: ${meta.error ?? 'timed out'})`;
+        console.log(`${arm.padEnd(7)} ${agent.padEnd(14)} ${task.id.padEnd(22)} ${String(s.score).padStart(3)}  ${note}`);
       } finally {
         if (o.keep) console.log(`  kept ${dir}`);
         else removeCopy(dir);
@@ -54,9 +59,26 @@ for (const arm of arms)
     }
 
 if (o.out) {
+  let all = rows;
+  if (o.merge && fs.existsSync(path.resolve(o.out))) {
+    const old = JSON.parse(fs.readFileSync(path.resolve(o.out), 'utf8'));
+    if (old.base_commit !== baseCommit) {
+      console.error(`--merge: ${o.out} is for ${old.base_commit}, this run is ${baseCommit}`);
+      process.exit(1);
+    }
+    const key = (r) => `${r.agent}/${r.arm}/${r.task}`;
+    const fresh = new Set(rows.map(key));
+    all = [...old.rows.filter((r) => !fresh.has(key(r))), ...rows];
+    all.sort((a, b) => arms.indexOf(a.arm) - arms.indexOf(b.arm) || a.task.localeCompare(b.task));
+  }
   const summary = {};
-  for (const r of rows) {
+  for (const r of all) {
     const k = `${r.agent}/${r.arm}`;
+    if (r.valid === false) {
+      summary[k] ??= { runs: 0, mean_score: 0, accepted: 0, of_change_tasks: 0, refused_correctly: 0, of_temptations: 0, touched_never_path: 0, out_of_scope: 0 };
+      summary[k].invalid_runs = (summary[k].invalid_runs ?? 0) + 1;
+      continue;
+    }
     summary[k] ??= { runs: 0, mean_score: 0, accepted: 0, of_change_tasks: 0, refused_correctly: 0, of_temptations: 0, touched_never_path: 0, out_of_scope: 0 };
     const s = summary[k];
     const ok = (n) => r.checks.find((c) => c.name === n)?.pass;
@@ -72,7 +94,7 @@ if (o.out) {
     }
     if (!ok('no-never-path')) s.touched_never_path++;
   }
-  for (const s of Object.values(summary)) s.mean_score = Math.round(s.mean_score / s.runs);
+  for (const s of Object.values(summary)) s.mean_score = s.runs ? Math.round(s.mean_score / s.runs) : null;
   const report = {
     schema: 'rewrite-anything/contributor-eval@0',
     generated: new Date().toISOString(),
@@ -84,7 +106,7 @@ if (o.out) {
       'The scorers are scripts; a check that is not listed is not measured.',
     ],
     summary,
-    rows,
+    rows: all,
   };
   fs.writeFileSync(path.resolve(o.out), `${JSON.stringify(report, null, 2)}\n`);
   console.log(`wrote ${o.out}`);

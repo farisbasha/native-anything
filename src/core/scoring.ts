@@ -1,7 +1,7 @@
 import type { FrameResult, PixelResult } from './types.js';
 
 /**
- * Parity thresholds. Defaults come from the step-0 gate (docs/GATE-NOTES.md): a rule-only port
+ * Match thresholds. Defaults come from the step-0 gate (docs/GATE-NOTES.md): a rule-only port
  * of a simple screen reached 97.3 % ink, a calibrated one 98.9 %. Raw % is never used to pass:
  * a white background inflates it (a naive first port already scores 99.3 % raw).
  */

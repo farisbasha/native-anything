@@ -9,7 +9,7 @@ evidence: https://github.com/farisbasha/rewrite-anything/actions/runs/4963374656
 Each row is something the original does that looks wrong. The port reproduces it so the report can reach a pass; change
 it later as a separate, intended difference. Evidence: the request ids are in the exchanges of the
 [passing run](https://github.com/farisbasha/rewrite-anything/actions/runs/49640709534) (artifact `api-proof-flask-to-fastapi`,
-`exchanges/old.jsonl`) and the committed [report](../../../examples/api-flask-to-fastapi/results/parity-report.v0.json).
+`exchanges/old.jsonl`) and the committed [report](../../../examples/api-flask-to-fastapi/results/proof-report.v0.json).
 The first run, against a stub, was used to read what the original answers
 ([run](https://github.com/farisbasha/rewrite-anything/actions/runs/49633746564)).
 

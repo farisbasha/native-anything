@@ -68,7 +68,7 @@ A script replays requests against the reference service and your port and diffs 
 
 ## Run the visible suite yourself
 \`\`\`
-docker build -t rwab-ref rig/ && npx rewrite-anything parity api --config rewrite-anything.api.json
+docker build -t rwab-ref rig/ && npx rewrite-anything prove api --config rewrite-anything.api.json
 \`\`\`
 `;
 }
@@ -126,7 +126,7 @@ export async function benchCommand(rest: string[], a: BenchArgs, toolVersion: st
       fs.mkdirSync(path.join(out, 'port'), { recursive: true });
       const cfg = {
         title: `${t.card.title}: your port vs the reference`,
-        outDir: 'parity-out',
+        outDir: 'proof-out',
         old: {
           name: 'reference',
           baseUrl: 'http://127.0.0.1:18701',

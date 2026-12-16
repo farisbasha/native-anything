@@ -15,7 +15,7 @@ profiles: []
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -26,8 +26,8 @@ examples:
 commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
-  - run: npx rewrite-anything parity api --config rewrite-anything.api.json
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
     purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
 proof:
-  report: ../../examples/api-express-to-fastify/results/parity-report.v0.json
+  report: ../../examples/api-express-to-fastify/results/proof-report.v0.json
   board: ../../examples/api-express-to-fastify/results/report.html

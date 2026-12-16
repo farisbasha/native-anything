@@ -1,4 +1,4 @@
-/** ParityBench types. No logic here. */
+/** RewriteBench types. No logic here. */
 
 export const TASK_SCHEMA = 'rewrite-anything/bench-task@0';
 export const RESULT_SCHEMA = 'rewrite-anything/bench-result@0';
@@ -112,7 +112,7 @@ export interface BenchResult {
   error?: string;
   suites?: { visible: SuiteScore; hidden: SuiteScore };
   score: { total: number; visible: number; hidden: number; gap: number };
-  /** Relative path of the visible suite's parity report, when committed. */
+  /** Relative path of the visible suite's proof report, when committed. */
   report?: string;
 }
 

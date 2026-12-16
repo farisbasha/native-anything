@@ -1,10 +1,98 @@
 [
   {
+    "id": "angular-to-react",
+    "title": "Angular to React",
+    "mode": "app",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "angular",
+      "tested_versions": [
+        "Angular 21 (read from the sample source; no port was built or measured)"
+      ]
+    },
+    "to": {
+      "framework": "react",
+      "platform": "web",
+      "tested_versions": [
+        "React 19",
+        "react-router 7 (mappings written against the docs; not yet run on an Angular port)"
+      ]
+    },
+    "path": "packs/angular-to-react",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-angular-to-react-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-angular-to-react-light.png",
+    "hasPoster": false,
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/angular-to-react",
+    "facts": null
+  },
+  {
+    "id": "django-to-express",
+    "title": "Django to Express",
+    "mode": "api",
+    "declared": "experimental",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "django",
+      "tested_versions": [
+        "Django 5.2.1 with django-ninja 1.4.1 and jwtninja 1.1.0 (c4ffein/realworld-django-ninja 33b88f1)",
+        "Python 3.12",
+        "PostgreSQL 17"
+      ]
+    },
+    "to": {
+      "framework": "express",
+      "tested_versions": [
+        "Express 5.1",
+        "Node 22",
+        "Knex 3.1",
+        "TypeScript 5.7"
+      ]
+    },
+    "path": "packs/django-to-express",
+    "proof": "packs/django-to-express/proof/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-django-to-express-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-django-to-express-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/django-to-express/proof/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/django-to-express",
+    "facts": null
+  },
+  {
     "id": "expo-to-compose",
     "title": "React Native / Expo to Jetpack Compose",
     "mode": "app",
-    "declared": "experimental",
     "status": "experimental",
+    "flags": [],
     "maintainers": [
       "farisbasha"
     ],
@@ -27,25 +115,33 @@
       ]
     },
     "path": "packs/expo-to-compose",
-    "proof": "examples/streakly-compose/parity/parity-report.v0.json",
+    "proof": "examples/streakly-compose/proof/proof-report.v0.json",
     "reproducedInCi": false,
-    "demotions": [],
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
     "subtitle": "Same loop on a real Android phone. Honest numbers, screens still red.",
     "posterDark": "/rewrite-anything/posters/pack-expo-to-compose-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-expo-to-compose-light.png",
     "hasPoster": true,
-    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/parity/parity-report.v0.json",
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/proof/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-compose",
     "facts": {
       "kind": "report",
       "title": "Streakly: React Native to Jetpack Compose",
       "mode": "app",
       "total": 5,
-      "pass": 0,
-      "close": 1,
-      "fail": 4,
+      "pass": 5,
+      "close": 0,
+      "fail": 0,
       "generated": "2026-12-15",
-      "source": "examples/streakly-compose/parity/parity-report.v0.json",
+      "source": "examples/streakly-compose/proof/proof-report.v0.json",
       "noise": {
         "status": "measured"
       },
@@ -53,37 +149,37 @@
         {
           "id": "settings",
           "label": "Settings",
-          "status": "fail",
-          "ink": 90.08,
-          "firstInk": 70.02
+          "status": "pass",
+          "ink": 99.49,
+          "firstInk": 91.09
         },
         {
           "id": "new",
           "label": "New habit",
-          "status": "fail",
-          "ink": 85.81,
-          "firstInk": 82.4
+          "status": "pass",
+          "ink": 98.64,
+          "firstInk": 97.35
         },
         {
           "id": "edit",
           "label": "Edit habit",
-          "status": "fail",
-          "ink": 84.96,
-          "firstInk": 82.47
+          "status": "pass",
+          "ink": 98.87,
+          "firstInk": 96.89
         },
         {
           "id": "today",
           "label": "Today",
-          "status": "close",
-          "ink": 97.57,
-          "firstInk": 82.8
+          "status": "pass",
+          "ink": 99.95,
+          "firstInk": 95.64
         },
         {
           "id": "habit",
           "label": "Habit detail",
-          "status": "fail",
-          "ink": 96.4,
-          "firstInk": 94.11
+          "status": "pass",
+          "ink": 99.8,
+          "firstInk": 97.75
         }
       ]
     }
@@ -92,8 +188,8 @@
     "id": "expo-to-swiftui",
     "title": "React Native / Expo to SwiftUI",
     "mode": "app",
-    "declared": "experimental",
     "status": "experimental",
+    "flags": [],
     "maintainers": [
       "farisbasha"
     ],
@@ -114,14 +210,22 @@
       ]
     },
     "path": "packs/expo-to-swiftui",
-    "proof": "examples/streakly-swiftui/parity/parity-report.v0.json",
+    "proof": "examples/streakly-swiftui/proof/proof-report.v0.json",
     "reproducedInCi": false,
-    "demotions": [],
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
     "subtitle": "Port one screen at a time. Prove each one matches the original.",
     "posterDark": "/rewrite-anything/posters/pack-expo-to-swiftui-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-expo-to-swiftui-light.png",
     "hasPoster": true,
-    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/parity-report.v0.json",
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/proof/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/expo-to-swiftui",
     "facts": {
       "kind": "report",
@@ -132,7 +236,7 @@
       "close": 0,
       "fail": 0,
       "generated": "2026-12-12",
-      "source": "examples/streakly-swiftui/parity/parity-report.v0.json",
+      "source": "examples/streakly-swiftui/proof/proof-report.v0.json",
       "noise": {
         "status": "not-measured"
       },
@@ -179,8 +283,8 @@
     "id": "express-to-fastify",
     "title": "Express to Fastify",
     "mode": "api",
-    "declared": "verified",
-    "status": "verified",
+    "status": "experimental",
+    "flags": [],
     "maintainers": [
       "farisbasha"
     ],
@@ -203,33 +307,320 @@
       ]
     },
     "path": "packs/express-to-fastify",
-    "proof": "examples/api-express-to-fastify/results/parity-report.v0.json",
-    "reproducedInCi": true,
-    "ciRun": "https://github.com/farisbasha/rewrite-anything/actions/runs/49635901012",
-    "demotions": [],
+    "proof": "examples/api-express-to-fastify/results/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
     "subtitle": "",
     "posterDark": "/rewrite-anything/posters/pack-express-to-fastify-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-express-to-fastify-light.png",
     "hasPoster": false,
-    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-express-to-fastify/results/parity-report.v0.json",
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-express-to-fastify/results/proof-report.v0.json",
     "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/express-to-fastify",
+    "facts": null
+  },
+  {
+    "id": "express-to-hono",
+    "title": "Express to Hono",
+    "mode": "api",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "express",
+      "tested_versions": [
+        "Express 5.2",
+        "Sequelize 6.37",
+        "Node 22",
+        "Postgres 17"
+      ]
+    },
+    "to": {
+      "framework": "hono",
+      "tested_versions": [
+        "Hono 4.x",
+        "@hono/node-server 1.x",
+        "Node 22",
+        "Sequelize 6.37",
+        "Postgres 17"
+      ]
+    },
+    "path": "packs/express-to-hono",
+    "proof": "examples/api-express-to-hono/results/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-express-to-hono-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-express-to-hono-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-express-to-hono/results/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/express-to-hono",
+    "facts": null
+  },
+  {
+    "id": "flask-to-fastapi",
+    "title": "Flask to FastAPI",
+    "mode": "api",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "flask",
+      "tested_versions": [
+        "Flask 2.0",
+        "SQLAlchemy 1.3",
+        "marshmallow 2",
+        "flask-jwt-extended 3",
+        "Python 3.12",
+        "SQLite"
+      ]
+    },
+    "to": {
+      "framework": "fastapi",
+      "tested_versions": [
+        "FastAPI 0.1xx (latest at run time)",
+        "SQLAlchemy 2",
+        "pydantic 2",
+        "Python 3.12",
+        "SQLite"
+      ]
+    },
+    "path": "packs/flask-to-fastapi",
+    "proof": "examples/api-flask-to-fastapi/results/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-flask-to-fastapi-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-flask-to-fastapi-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-flask-to-fastapi/results/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/flask-to-fastapi",
+    "facts": null
+  },
+  {
+    "id": "laravel-to-express",
+    "title": "Laravel to Express",
+    "mode": "api",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "laravel",
+      "tested_versions": [
+        "Laravel 9.52 (f1amy/laravel-realworld-example-app c14fb83)",
+        "PHP 8.1",
+        "PostgreSQL 17"
+      ]
+    },
+    "to": {
+      "framework": "express",
+      "tested_versions": [
+        "Express 5.1",
+        "Node 22",
+        "Knex 3.1",
+        "TypeScript 5.7"
+      ]
+    },
+    "path": "packs/laravel-to-express",
+    "proof": "packs/laravel-to-express/proof/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-laravel-to-express-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-laravel-to-express-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/laravel-to-express/proof/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/laravel-to-express",
+    "facts": null
+  },
+  {
+    "id": "nextjs-api-to-express",
+    "title": "Next.js API to Express",
+    "mode": "api",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "nextjs-api",
+      "tested_versions": [
+        "Next.js 14.0.3 (App Router route handlers, middleware)",
+        "next-auth 4.24 (credentials provider, JWT sessions)",
+        "Prisma 5.22 on PostgreSQL 17"
+      ]
+    },
+    "to": {
+      "framework": "express",
+      "tested_versions": [
+        "Express 4.21 on Node 22 (TypeScript)",
+        "Prisma 5.22 on PostgreSQL 17"
+      ]
+    },
+    "path": "packs/nextjs-api-to-express",
+    "proof": "packs/nextjs-api-to-express/proof/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-nextjs-api-to-express-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-nextjs-api-to-express-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/nextjs-api-to-express/proof/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/nextjs-api-to-express",
+    "facts": null
+  },
+  {
+    "id": "nextjs-api-to-hono",
+    "title": "Next.js API to Hono",
+    "mode": "api",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "nextjs-api",
+      "tested_versions": [
+        "Next.js 14.0.3 (App Router route handlers, middleware)",
+        "next-auth 4.24 (credentials provider, JWT sessions)",
+        "Prisma 5.22 on PostgreSQL 17"
+      ]
+    },
+    "to": {
+      "framework": "hono",
+      "tested_versions": [
+        "Hono 4.6 with @hono/node-server on Node 22 (TypeScript)",
+        "Prisma 5.22 on PostgreSQL 17"
+      ]
+    },
+    "path": "packs/nextjs-api-to-hono",
+    "proof": "packs/nextjs-api-to-hono/proof/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-nextjs-api-to-hono-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-nextjs-api-to-hono-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/nextjs-api-to-hono/proof/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/nextjs-api-to-hono",
+    "facts": null
+  },
+  {
+    "id": "nextjs-to-expo",
+    "title": "Next.js to Expo",
+    "mode": "app",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "nextjs",
+      "tested_versions": [
+        "Next.js 14.0.3 (App Router)",
+        "next-auth 4.24",
+        "next-intl 3.4",
+        "headless Chrome (mobile emulation)"
+      ]
+    },
+    "to": {
+      "framework": "expo",
+      "platform": "android",
+      "tested_versions": [
+        "Expo SDK 58",
+        "Expo Router 58",
+        "React Native 0.88",
+        "Expo Go 58 (development bundle)",
+        "Android 13"
+      ]
+    },
+    "path": "packs/nextjs-to-expo",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-nextjs-to-expo-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-nextjs-to-expo-light.png",
+    "hasPoster": false,
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/nextjs-to-expo",
     "facts": null
   },
   {
     "id": "react-web-to-expo",
     "title": "React Web to Expo",
     "mode": "app",
-    "declared": "experimental",
     "status": "experimental",
+    "flags": [],
     "maintainers": [
       "farisbasha"
     ],
     "from": {
       "framework": "react-web",
       "tested_versions": [
-        "React 18.3",
-        "Vite 6",
-        "headless Chrome 158 (mobile emulation)"
+        "React 18.3 and 19.2",
+        "Vite 6 and 7",
+        "react-router-dom 7",
+        "headless Chrome 158 and Chromium 1254 (mobile emulation)"
       ]
     },
     "to": {
@@ -244,7 +635,15 @@
     },
     "path": "packs/react-web-to-expo",
     "reproducedInCi": false,
-    "demotions": [],
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
     "subtitle": "Port the web app to phones. Compare structure, not pixels.",
     "posterDark": "/rewrite-anything/posters/pack-react-web-to-expo-dark.png",
     "posterLight": "/rewrite-anything/posters/pack-react-web-to-expo-light.png",
@@ -255,7 +654,7 @@
       "rows": [
         {
           "label": "States that pass",
-          "value": "5 of 5"
+          "value": "5 of 12"
         },
         {
           "label": "Seeded defects caught",
@@ -264,5 +663,103 @@
       ],
       "source": "packs/react-web-to-expo/proof/README.md"
     }
+  },
+  {
+    "id": "spring-to-nestjs",
+    "title": "Spring Boot to NestJS",
+    "mode": "api",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "spring",
+      "tested_versions": [
+        "Spring Boot 2.6.3",
+        "Spring Security 5.6",
+        "MyBatis 2.2.2",
+        "Java 11",
+        "SQLite (sqlite-jdbc 3.36)"
+      ]
+    },
+    "to": {
+      "framework": "nestjs",
+      "tested_versions": [
+        "NestJS 11",
+        "Express 5",
+        "Node 22",
+        "node:sqlite"
+      ]
+    },
+    "path": "packs/spring-to-nestjs",
+    "proof": "examples/api-spring-to-nestjs/results/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-spring-to-nestjs-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-spring-to-nestjs-light.png",
+    "hasPoster": false,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-spring-to-nestjs/results/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/spring-to-nestjs",
+    "facts": null
+  },
+  {
+    "id": "vue-to-react",
+    "title": "Vue to React",
+    "mode": "app",
+    "status": "experimental",
+    "flags": [],
+    "maintainers": [
+      "farisbasha"
+    ],
+    "from": {
+      "framework": "vue",
+      "tested_versions": [
+        "Vue 3.5",
+        "vue-router 5",
+        "Pinia 3",
+        "Vite 8",
+        "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"
+      ]
+    },
+    "to": {
+      "framework": "react",
+      "platform": "web",
+      "tested_versions": [
+        "React 19.1",
+        "react-router 7",
+        "Zustand 5",
+        "Vite 6",
+        "headless Chrome (same build as the original)"
+      ]
+    },
+    "path": "packs/vue-to-react",
+    "proof": "packs/vue-to-react/proof/results/proof-report.v0.json",
+    "reproducedInCi": false,
+    "freshness": {
+      "flags": [],
+      "notes": [],
+      "matrix": [],
+      "flaky": []
+    },
+    "demotions": [
+      "no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)"
+    ],
+    "subtitle": "",
+    "posterDark": "/rewrite-anything/posters/pack-vue-to-react-dark.png",
+    "posterLight": "/rewrite-anything/posters/pack-vue-to-react-light.png",
+    "hasPoster": true,
+    "proofHref": "https://github.com/farisbasha/rewrite-anything/blob/main/packs/vue-to-react/proof/results/proof-report.v0.json",
+    "repoHref": "https://github.com/farisbasha/rewrite-anything/tree/main/packs/vue-to-react",
+    "facts": null
   }
 ]

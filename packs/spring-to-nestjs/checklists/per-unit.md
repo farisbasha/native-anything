@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api
 level: should
 check: review
-evidence: examples/api-spring-to-nestjs/results/parity-report.v0.json
+evidence: examples/api-spring-to-nestjs/results/proof-report.v0.json
 ---
 # Per unit
 
@@ -11,7 +11,7 @@ evidence: examples/api-spring-to-nestjs/results/parity-report.v0.json
 - per-unit.02 Port the method with the statements in the same order: argument resolution (path, principal, body validation) runs
   before the method body.
 - per-unit.03 Copy the mapper SQL as it is, including joins and a missing `order by`.
-- per-unit.04 Run `rwa parity api` and fix one cause per run.
+- per-unit.04 Run `rwa prove api` and fix one cause per run.
 - per-unit.05 Note every rule you used in `MAPPING.md`.
 - per-unit.06 Check the database table the endpoint writes: rows equal on both sides.
 - per-unit.07 Check the access matrix row of the endpoint: no door opened.

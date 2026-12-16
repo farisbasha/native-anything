@@ -25,7 +25,7 @@ export interface PairEvaluation {
 }
 
 /**
- * One judged pair, exactly as `rwa parity` judges it (same comparators, same `judge`), with the
+ * One judged pair, exactly as `rwa prove` judges it (same comparators, same `judge`), with the
  * element frames always checked so a selftest never depends on the "frames only after pixels pass"
  * shortcut. `nativeEls` null = no hierarchy for this capture (pixels only).
  */

@@ -14,19 +14,19 @@
   </picture>
 </p>
 
-> **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and ParityBench are
+> **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
 > alpha. A pack is experimental unless the proof ledger marks it verified (see the roadmap below). Interfaces and the
 > report format may still change (`0.3.0-alpha.2`).
 
 <p align="center">
-  <a href="examples/streakly-swiftui"><img src="docs/badges/parity-ios.svg" alt="parity iOS: 5/5 PASS"></a>
-  <a href="examples/streakly-compose"><img src="docs/badges/parity-android.svg" alt="parity android: 5/5 PASS"></a>
-  <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="api parity: 42/385"></a>
-  <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="api parity express to fastify: 436/436"></a>
+  <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
+  <a href="examples/streakly-compose"><img src="docs/badges/match-android.svg" alt="Android: 5/5 match ✓"></a>
+  <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="API check: 42/385"></a>
+  <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="API check express to fastify: 436/436"></a>
 </p>
 
 <p align="center">
-  <img src="examples/streakly-swiftui/parity/parity.gif" alt="Parity board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
+  <img src="examples/streakly-swiftui/proof/proof.gif" alt="Proof board: five Streakly screens go from red to green as the SwiftUI port converges on the React Native original" width="100%">
 </p>
 
 ## Try it in five minutes
@@ -36,8 +36,8 @@ npx rewrite-anything assess ../my-expo-app   # no build: framework, screens, ris
 ```
 
 That prints a portability card for a React Native / Expo or React web project (nothing is built or run; estimates are
-rough). To see what a finished proof looks like, open the [Streakly board](examples/streakly-swiftui/parity/index.html).
-To run the loop on your own app: [Install](#install), then ask your agent to port one screen and run `rwa parity <screen>`
+rough). To see what a finished proof looks like, open the [Streakly board](examples/streakly-swiftui/proof/index.html).
+To run the loop on your own app: [Install](#install), then ask your agent to port one screen and run `rwa prove <screen>`
 until it prints PASS. Longer walk-through: [docs/agents.md](docs/agents.md) and the [pack](packs/expo-to-swiftui/SKILL.md).
 
 ## Zero setup
@@ -64,16 +64,16 @@ Every card links to the committed report it is drawn from. Numbers are read from
 
 <table>
 <tr>
-<td width="50%"><a href="examples/streakly-swiftui/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="Expo app and its SwiftUI rewrite side by side: 5 of 5 screens match"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/parity/parity-report.v0.json">report</a></sub></td>
-<td width="50%"><a href="examples/streakly-compose/parity/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="Expo app and its Jetpack Compose rewrite on a real Android phone: 5 of 5 screens match"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 5 of 5 pass on a real phone (Galaxy A22). <a href="examples/streakly-compose/parity/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-swiftui-dark.png"><img src="brand/posters/packs/pack-expo-to-swiftui-light.png" alt="Expo app and its SwiftUI rewrite side by side: 5 of 5 screens match"></picture></a><br><sub><b>React Native to SwiftUI.</b> 5 of 5 screens pass, iOS simulator. <a href="examples/streakly-swiftui/proof/proof-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/streakly-compose/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/packs/pack-expo-to-compose-dark.png"><img src="brand/posters/packs/pack-expo-to-compose-light.png" alt="Expo app and its Jetpack Compose rewrite on a real Android phone: 5 of 5 screens match"></picture></a><br><sub><b>React Native to Jetpack Compose.</b> 5 of 5 pass on a real phone (Galaxy A22). <a href="examples/streakly-compose/proof/proof-report.v0.json">report</a></sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-finding-dark.png"><img src="brand/posters/showcase/backend-finding-light.png" alt="Same request, different answer: the Gin server says 200 OK, the Express server fails with a 500"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/api-realworld"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-finding-dark.png"><img src="brand/posters/showcase/backend-finding-light.png" alt="Same request, different answer: the Gin server says 200 OK, the Express server fails with a 500"></picture></a><br><sub><b>Identical backends that are not.</b> Three RealWorld backends, 42 and 18 of 385 requests identical. <a href="examples/api-realworld/results/gin-vs-express/proof-report.v0.json">report</a></sub></td>
 <td width="50%"><a href="docs/trust.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/trust-card-dark.png"><img src="brand/posters/showcase/trust-card-light.png" alt="We test the checker too: real and planted mistakes caught, false alarms counted"></picture></a><br><sub><b>Trust card.</b> How many planted defects the judge catches, with the misses listed. <a href="docs/trust/selftest.json">result</a></sub></td>
 </tr>
 <tr>
 <td width="50%"><a href="examples/streakly-swiftui/MAPPING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/caught-difference-dark.png"><img src="brand/posters/showcase/caught-difference-light.png" alt="Caught a difference: on the first try a switch sat 3 pt too low; caught and fixed"></picture></a><br><sub><b>Caught a difference.</b> A first-try mistake, the exact spot, fixed on the next run. <a href="examples/streakly-swiftui/MAPPING.md">mapping notes</a></sub></td>
-<td width="50%"><a href="examples/nextjs-realworld-express"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-match-dark.png"><img src="brand/posters/showcase/backend-match-light.png" alt="Backend rewritten, nothing changed: Next.js API to Express, 171 of 171 checks match"></picture></a><br><sub><b>Backend rewritten, nothing changed.</b> Next.js API to Express, 171 of 171 checks match. <a href="examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json">report</a></sub></td>
+<td width="50%"><a href="examples/nextjs-realworld-express"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/showcase/backend-match-dark.png"><img src="brand/posters/showcase/backend-match-light.png" alt="Backend rewritten, nothing changed: Next.js API to Express, 171 of 171 checks match"></picture></a><br><sub><b>Backend rewritten, nothing changed.</b> Next.js API to Express, 171 of 171 checks match. <a href="examples/nextjs-realworld-express/results/nextjs-vs-express/proof-report.v0.json">report</a></sub></td>
 </tr>
 </table>
 
@@ -87,7 +87,7 @@ agent does), it measures whether the rewrite behaves like the original and tells
 to fix. A script decides PASS or FAIL, never the model.
 
 Every claim names its boundary, corpus, noise floor, comparator and waivers (see the
-[parity report format](src/core/schema/parity-report.v0.json)).
+[proof report format](src/core/schema/proof-report.v0.json)).
 
 ## What works today
 
@@ -102,12 +102,12 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   viewport; emulators are untested.
 - **One Expo app, both natives**: [the SwiftUI and Compose ports side by side](examples/streakly-both-natives/index.html),
   each measured on its own platform against the original running there.
-- **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a parity report on every
+- **A GitHub Action and badges** ([docs/ci.md](docs/ci.md)): `uses: farisbasha/rewrite-anything@main` checks a proof report on every
   pull request, keeps one sticky comment with the worst findings and fix hints, uploads the board and fails the check
   at the level you choose (`fail-on`). `rwa badge <report>` writes the badges above from the committed reports.
   It runs on this repository's own reports in CI.
 - **An agent skill pack** ([`packs/expo-to-swiftui`](packs/expo-to-swiftui)) for Claude Code,
-  Codex, Cursor and others: the method, layout rules learned from real parity runs, Swift helpers.
+  Codex, Cursor and others: the method, layout rules learned from real proof runs, Swift helpers.
 - **Web to Expo, structural check (experimental).** `rwa web capture` photographs a React web app at phone
   size in headless Chrome (frozen clock, seeded random) and reads its element tree; `rwa web compare` judges a
   port by what a user sees (texts, controls, order, frames, colours), not by pixels. Measured once: 5 states of
@@ -120,12 +120,12 @@ Every claim names its boundary, corpus, noise floor, comparator and waivers (see
   estimates, never a promise; effort is only estimated for Expo/React Native and React web.
 - **A pack kit** so anyone can add a migration: `rwa new pack <from>-to-<to>`, `rwa pack check`, a style guide
   and a generated catalog (`rwa pack catalog`; see [PACKS.md](PACKS.md)). Start with [docs/packs/WRITING-A-PACK.md](docs/packs/WRITING-A-PACK.md).
-- **A report format, v0**: `rwa report validate <file>` checks a parity report against the
-  [JSON Schema](src/core/schema/parity-report.v0.json).
+- **A report format, v0**: `rwa report validate <file>` checks a proof report against the
+  [JSON Schema](src/core/schema/proof-report.v0.json).
 - **A CLI**: `rewrite-anything`, short alias `rwa`.
 
 The agent writes the SwiftUI. The CLI decides whether it matches. A screen is only done when
-`rwa parity` says **PASS**.
+`rwa prove` says **PASS**.
 
 ## Use it with your agent
 
@@ -135,9 +135,9 @@ Your coding agent writes the port; rewrite-anything runs the checks through an M
 npx rewrite-anything init --agent claude      # or cursor | codex | copilot | all
 ```
 
-That writes instructions, the `rwa-loop` skill (port a screen, run parity, read the findings, fix, repeat until
+That writes instructions, the `rwa-loop` skill (port a screen, run the proof, read the findings, fix, repeat until
 PASS) and the MCP config into your project, without overwriting your files. Tools: `detect`, `plan`, `init_auto`,
-`assess`, `inventory`, `parity_app`, `parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`. Claude Code can also install the
+`assess`, `inventory`, `prove_app`, `prove_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit`. Claude Code can also install the
 plugin from this repo's marketplace.
 
 What is proven: `npm run smoke:mcp` (in CI) runs the real server and calls every tool on fixtures, and Claude Code
@@ -171,7 +171,7 @@ waiver and calibrated offset with `rwa waivers audit`.
 
 ## API mode (alpha)
 
-`rwa parity api` replays one corpus (Bruno, Postman, OpenAPI or your own requests, plus generated edge probes)
+`rwa prove api` replays one corpus (Bruno, Postman, OpenAPI or your own requests, plus generated edge probes)
 against your OLD and NEW backends, each from a clean reset, and reports what differs in **responses, database
 state, outbound side effects and access** (who may call what), with a fix hint per finding in a report an agent
 can loop on. Response diffing alone is not new (Diffy, Keploy, GoReplay); the DB-state diff through a logical
@@ -187,7 +187,7 @@ CI** on a hosted runner: [Express to Fastify](examples/api-express-to-fastify), 
 real server, side-effect capture against a real app (unit-tested only). Details and limits:
 [docs/api-mode.md](docs/api-mode.md).
 
-## Upgrade parity (alpha, API)
+## Upgrade check (alpha, API)
 
 `rwa upgrade` runs the same service before and after a framework upgrade through API mode (OLD = before, NEW = after) and
 puts both versions in the report. Proven on one toy service: Express 4.21.2 to 5.1.0, a bare `npm install express@5`
@@ -195,21 +195,21 @@ passes 43 of 74 items (20 high, 27 medium findings: removed `req.param`, `req.bo
 parser defaults), the migrated service passes 74 of 74, original against itself 0 of 74 differ
 ([examples/upgrade-express](examples/upgrade-express), [docs/upgrade.md](docs/upgrade.md)). Not built: app-mode upgrades (Expo SDK, React Native).
 
-## ParityBench (v1, API tasks)
+## RewriteBench (v1, API tasks)
 
 `rwa bench` scores a port of a reference service on a visible suite and a hidden suite generated from a seed at scoring
 time, in Docker on Linux, with no model in the scorer. Two task cards (RealWorld Gin to Express and to FastAPI), a
 run manifest, a leaderboard JSON and a static page. The table today has two scripted baselines (a server answering 404
 to everything scores 2.4; an echo stub 3.3) and one run by the benchmark's author (96.9, the hidden suite found a Gin
 quirk the visible corpus misses). **No independent agent has been run yet**, the one seed used so far is public, and
-FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how leakage is limited and what is not.
+FastAPI has no entries: see [docs/rewrite-bench.md](docs/rewrite-bench.md) for how leakage is limited and what is not.
 
 ## Roadmap (honest)
 
 | Area | Status |
 |---|---|
 | App mode, iOS (simulator): RN/Expo to SwiftUI | works today (5 screens of one sample app proven) |
-| Parity report format v0 + validator | alpha, in this release |
+| Proof report format v0 + validator | alpha, in this release |
 | Noise floor (capture each original twice) and mutation self-test of the judge | mutation self-test works on recorded Streakly captures (see [docs/trust.md](docs/trust.md)); noise floor measured live on a hosted macOS runner (light mode, see [docs/trust.md](docs/trust.md)) |
 | Android driver (device over adb) + Jetpack Compose pack | alpha: one device, one sample app, 5 of 5 screens match on the phone. A hosted-emulator workflow ([android-proof.yml](.github/workflows/android-proof.yml), see [docs/ci.md](docs/ci.md)) runs the Android proof in CI; its first sample, Streakly in Flutter ([docs/flutter.md](docs/flutter.md)), passes 0 of 5 screens on the emulator |
 | Web driver (headless Chrome), structural compare, web to Expo | experimental: one sample proven on Android, a third app run with the comparator unchanged did not pass (3 of 5 states); iOS planned |
@@ -218,7 +218,7 @@ FastAPI has no entries: see [docs/parity-bench.md](docs/parity-bench.md) for how
 | MCP server, GitHub Action with PR report | in review (open pull requests), not released |
 
 Nothing marked "planned" or "in review" is claimed to work. A direction becomes "supported" only with a published
-parity board reproduced in CI.
+proof board reproduced in CI.
 
 ## Example: Streakly
 
@@ -236,7 +236,7 @@ skill: [`examples/streakly-swiftui`](examples/streakly-swiftui).
 | Habit detail (stats, weekly chart, top of calendar) | `/habit/h1` | 99.56% | 99.67% | 33 + 8 of 41 | 5 | PASS |
 <!-- readme:streakly:end -->
 
-Source of every number in the table: [parity-report.v0.json](examples/streakly-swiftui/parity/parity-report.v0.json) and [board.json](examples/streakly-swiftui/parity/board.json) (the table is generated from `board.json` by `node scripts/readme-facts.mjs --write`).
+Source of every number in the table: [proof-report.v0.json](examples/streakly-swiftui/proof/proof-report.v0.json) and [board.json](examples/streakly-swiftui/proof/board.json) (the table is generated from `board.json` by `node scripts/readme-facts.mjs --write`).
 
 Runs include re-checks (the last run of every screen is a fresh recapture of both apps). Text-box
 rule: RN reports a stretched text box, SwiftUI the glyph box; same origin (or centre / trailing
@@ -257,11 +257,11 @@ and Today drop to 95.7% and Habit detail to 97.2%; New and Edit stay at 99.6%.
 rwa inventory ../my-expo-app --init   # routes, deep links, native modules -> SwiftUI, port order
 rwa capture --build                   # Release build of the original, capture every route
 # the agent ports one screen to SwiftUI
-rwa parity settings                   # build, open the same route, diff, PASS / CLOSE / FAIL
-rwa report                            # HTML board + parity.gif
+rwa prove settings                   # build, open the same route, diff, PASS / CLOSE / FAIL
+rwa report                            # HTML board + proof.gif
 ```
 
-`rwa parity` output tells the agent what to fix:
+`rwa prove` output tells the agent what to fix:
 
 ```
 FAIL today #4  ink 97.19%  content 99.31%  raw 99.82%  largest cluster 121 px²
@@ -344,7 +344,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 - iOS only for now (see the roadmap).
 - It compares still frames of the first viewport. Animations, gestures, scrolling content and
   behaviour still need your tests.
-- Parity is measured on the simulator, light mode by default. Thresholds come from light,
+- Matching is measured on the simulator, light mode by default. Thresholds come from light,
   system-font screens; image-heavy or dark screens may need their own `flats`.
 
 ## Docs
@@ -353,7 +353,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 - [Skill and method](packs/expo-to-swiftui/SKILL.md)
 - [Layout rules](packs/expo-to-swiftui/mappings/layout-rules.md),
   [navigation and state](packs/expo-to-swiftui/mappings/navigation-and-state.md),
-  [parity loop](packs/expo-to-swiftui/checklists/parity-loop.md),
+  [check loop](packs/expo-to-swiftui/checklists/prove-loop.md),
   [thresholds](packs/expo-to-swiftui/checklists/thresholds.md)
 - [Use it with your agent](docs/agents.md): MCP tools, `rwa init`, per-agent setup, the checks
 - [Web to Expo: what is proven and how to run it](docs/web-to-expo.md)
@@ -362,7 +362,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 - [Contributing](CONTRIBUTING.md), [good first issues](docs/good-first-issues.md),
   [security](SECURITY.md), [changelog](CHANGELOG.md)
 - [How the judge is tested](docs/trust.md): catch rate, noise floor, waiver audit, limits
-- [ParityBench](docs/parity-bench.md) and [upgrade parity](docs/upgrade.md)
+- [RewriteBench](docs/rewrite-bench.md) and [upgrade check](docs/upgrade.md)
 
 ## Legal
 

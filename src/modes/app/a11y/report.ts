@@ -6,7 +6,7 @@ import type { ComparatorResult } from '../comparators/kit.js';
 import { type A11yInput, compareA11y } from './compare.js';
 import { maestroToTree } from './extract.js';
 
-/** Optional `a11y` block of a parity report (v0-compatible: readers that do not know it ignore it). */
+/** Optional `a11y` block of a proof report (v0-compatible: readers that do not know it ignore it). */
 export const A11Y_BLOCK_SCHEMA = 'rewrite-anything/a11y@0';
 
 export interface A11yScreenResult {

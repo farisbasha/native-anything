@@ -6,7 +6,7 @@ sidebar:
   order: 0
 ---
 
-"It still works the same" is not a claim anyone can check. rewrite-anything only says something when it can say **what was compared, on which inputs, how noisy the measure is, how it was judged and what was excused**. Those are five fields in every [parity report](/rewrite-anything/reference/report-schema/).
+"It still works the same" is not a claim anyone can check. rewrite-anything only says something when it can say **what was compared, on which inputs, how noisy the measure is, how it was judged and what was excused**. Those are five fields in every [proof report](/rewrite-anything/reference/report-schema/).
 
 | Part | Question it answers | Report field |
 | --- | --- | --- |

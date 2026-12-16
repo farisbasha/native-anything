@@ -8,7 +8,7 @@ Add an eval or bench task. Paths and checks: type `eval-task` in `harness/contri
 - level: must
 - check: review
 
-Read `docs/parity-bench.md` and one task folder under `bench/tasks/` or `evals/`.
+Read `docs/rewrite-bench.md` and one task folder under `bench/tasks/` or `evals/`.
 Do:    copy the layout of the nearest task.
 Don't: invent a new task format.
 Why:   the runners read one format.

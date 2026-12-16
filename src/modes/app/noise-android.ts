@@ -15,7 +15,7 @@ import {
   seedAndroid,
 } from './run-android.js';
 
-/** `rwa parity --noise-floor` on an Android device: capture the original N times per screen and derive thresholds. */
+/** `rwa prove --noise-floor` on an Android device: capture the original N times per screen and derive thresholds. */
 export async function noiseFloorAndroid(
   cfg: RwaConfig,
   names: string[],

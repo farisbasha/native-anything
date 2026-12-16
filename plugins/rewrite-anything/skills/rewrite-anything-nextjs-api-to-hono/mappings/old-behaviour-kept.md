@@ -2,13 +2,13 @@
 when: phase=port|fix, mode=api
 level: should
 check: review
-evidence: packs/nextjs-api-to-hono/proof/parity-report.v0.json
+evidence: packs/nextjs-api-to-hono/proof/proof-report.v0.json
 ---
 # Behaviour of the original that the port keeps
 
-Parity means the same behaviour, including the behaviour you would not have written. These were found by
+Working the same means the same behaviour, including the behaviour you would not have written. These were found by
 reading the sample's handlers and confirmed by the corpus (both services answer the same). Report them to the
-owner; fix them as a separate, switchable change after parity.
+owner; fix them as a separate, switchable change after the port matches.
 
 | id | Behaviour | Request that shows it | Why it matters |
 |---|---|---|---|

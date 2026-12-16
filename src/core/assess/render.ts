@@ -200,7 +200,7 @@ export function renderMarkdown(r: AssessReport): string {
     out.push(
       '## Rewrite paths',
       '',
-      'No path below is proven on a real app yet: "proven" needs a committed, CI-reproduced parity report.',
+      'No path below is proven on a real app yet: "proven" needs a committed, CI-reproduced proof report.',
       '',
     );
     out.push('| Path | Side | Pack | Check with | Note |', '| --- | --- | --- | --- | --- |');

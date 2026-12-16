@@ -20,7 +20,7 @@ It is also built for the docs site.
 ## Status is computed, not taken on trust
 
 - **experimental**: structurally valid. Not shipped in the npm package; read it in this repository.
-- **verified**: a valid parity report, reproduced in this project's CI.
+- **verified**: a valid proof report, reproduced in this project's CI.
 - **stable**: verified, two or more maintainers, and a report from the last 180 days.
 
 Want a pack that is not here? Ask in [Discussions](https://github.com/farisbasha/rewrite-anything/discussions) (category

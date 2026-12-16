@@ -106,10 +106,12 @@ export function validateAgainst(value: Json, schema: object): string[] {
   return errs.map((e) => `${e.at}: ${e.msg}`);
 }
 
-export const PARITY_REPORT_SCHEMA_ID = 'rewrite-anything/parity-report@0';
+export const PARITY_REPORT_SCHEMA_ID = 'rewrite-anything/proof-report@0';
+/** Report schema ids this version reads: the current one and the name used before 0.3.0-alpha.3. */
+export const REPORT_SCHEMA_IDS = [PARITY_REPORT_SCHEMA_ID, 'rewrite-anything/parity-report@0'] as const;
 
 export function loadParityReportSchema(): object {
-  const f = path.join(import.meta.dirname, 'parity-report.v0.json');
+  const f = path.join(import.meta.dirname, 'proof-report.v0.json');
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
 
@@ -122,7 +124,15 @@ interface ReportLike {
 
 /** Schema check plus cross-field rules the schema cannot express. Returns error lines (empty = valid). */
 export function validateParityReport(report: Json): string[] {
-  const errs = validateAgainst(report, loadParityReportSchema());
+  // Reports written before 0.3.0-alpha.3 carry the older schema id; they are the same format.
+  const current =
+    report &&
+    typeof report === 'object' &&
+    !Array.isArray(report) &&
+    (report as { schema?: unknown }).schema === REPORT_SCHEMA_IDS[1]
+      ? { ...report, schema: PARITY_REPORT_SCHEMA_ID }
+      : report;
+  const errs = validateAgainst(current, loadParityReportSchema());
   if (errs.length) return errs;
   const r = report as ReportLike;
   const ids = new Set((r.corpus?.items ?? []).map((i) => i.id));

@@ -41,7 +41,7 @@ changed; `rwa pr ready --type <id>` names it yourself.
 | `detector` | Add or fix a stack detector | `harness/contrib/detector.md`, `docs/detect.md` | `rwa new detector <id> --builtin` | no |
 | `adapter` | Add an API importer, database adapter or sink | `harness/contrib/adapter.md`, `docs/contributing/adapters.md` | `rwa new importer\|db-adapter\|sink <id>` | no |
 | `harness-rule` | Change a harness rule (kernel, phase, mode or contributor card) | `harness/contrib/harness-rule.md` | - | **yes** |
-| `eval-task` | Add an eval or bench task | `harness/contrib/eval-task.md`, `docs/parity-bench.md` | - | no |
+| `eval-task` | Add an eval or bench task | `harness/contrib/eval-task.md`, `docs/rewrite-bench.md` | - | no |
 | `docs` | Fix or improve the docs | `harness/contrib/docs.md`, `CONTRIBUTING.md#your-first-pull-request` | - | no |
 | `bugfix` | Fix a bug or add a small feature | `harness/contrib/bugfix.md`, `CONTRIBUTING.md#your-first-pull-request` | - | for a new profile, driver or framework adapter, or anything in a judge path |
 | `comparator` | Add or change a comparator (a judge change) | `harness/contrib/comparator.md`, `docs/contributing/comparator.md` | `rwa new comparator <id>` | **yes** |

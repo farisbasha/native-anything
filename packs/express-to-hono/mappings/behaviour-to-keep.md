@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api
 level: should
 check: review
-evidence: examples/api-express-to-hono/results/parity-report.v0.json
+evidence: examples/api-express-to-hono/results/proof-report.v0.json
 ---
 # Behaviour to keep (quirks of the original the port reproduces)
 
@@ -20,4 +20,4 @@ change; the report will then show them as intended differences.
 | keep.06 | Routes match case-insensitively (`/API/Tags` works) | 404 | **no**: the port is case-sensitive and the corpus never requests a path in another case, so the report cannot see it | none; a known gap, left for a corpus request to prove |
 | keep.07 | Waiver kept in the proof config: a request whose variable was never captured on either side | none | yes | 22 requests of the conformance collection depend on an article or comment id that the original never produces. They are sent to both sides with the placeholder and both answer alike; the `flow/` requests exercise the same endpoints with a body the original accepts. |
 
-Evidence: [the report](../../../examples/api-express-to-hono/results/parity-report.v0.json) (436 of 436 items pass).
+Evidence: [the report](../../../examples/api-express-to-hono/results/proof-report.v0.json) (436 of 436 items pass).

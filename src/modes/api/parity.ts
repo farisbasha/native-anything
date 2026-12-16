@@ -25,7 +25,7 @@ export interface ParityOptions {
   failOn?: FailOn;
   /** Write files to cfg.outDir. */
   write?: boolean;
-  /** Overrides the report's `direction` (upgrade parity names the framework and both versions). */
+  /** Overrides the report's `direction` (upgrade check names the framework and both versions). */
   direction?: { from: { framework: string; version?: string }; to: { framework: string; version?: string } };
 }
 
@@ -95,7 +95,7 @@ function exchangeLines(r: RunResult): string {
     .join('\n')}\n`;
 }
 
-/** Everything `rwa parity api` does: corpus, three-plus runs, comparators, report files, exit code. */
+/** Everything `rwa prove api` does: corpus, three-plus runs, comparators, report files, exit code. */
 export async function runApiParity(
   cfg: ApiConfig,
   opts: ParityOptions,
@@ -191,7 +191,7 @@ export async function runApiParity(
       fs.writeFileSync(f, text);
       files.push(f);
     };
-    put('parity-report.v0.json', `${JSON.stringify(report, null, 2)}\n`);
+    put('proof-report.v0.json', `${JSON.stringify(report, null, 2)}\n`);
     put('findings.json', `${JSON.stringify(agent, null, 2)}\n`);
     put('report.html', html);
     for (const r of runs) put(path.join('exchanges', `${r.label}.jsonl`), exchangeLines(r));

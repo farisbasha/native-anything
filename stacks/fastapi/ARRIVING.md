@@ -34,7 +34,7 @@ Don't: let `{"detail": ...}` or a 422 list reach a client of an original that an
 
 A pydantic body model answers 422 for problems the original may answer with 400 or 500. Read the raw body in a dependency when they differ (packs/flask-to-fastapi/mappings/concepts.md, request loading).
 
-## routes.01 Keep the original's paths without redirects
+## serve.01 Keep the original's paths without redirects
 - level: must
 - check: G16
 
@@ -42,13 +42,13 @@ Mount `APIRouter(prefix=...)` at the original's full paths. Turn off the 307 sla
 Do: `FastAPI(redirect_slashes=False, docs_url=None, redoc_url=None, openapi_url=None)`, or the slash middleware in `port/app/main.py`.
 Don't: leave `/docs` answering 200 where the original answers 404.
 
-## routes.02 Add HEAD and OPTIONS when the original answers them
+## serve.02 Add HEAD and OPTIONS when the original answers them
 - level: should
 - check: review
 
 `@router.get` adds no `HEAD` and FastAPI has no automatic `OPTIONS`. Use `api_route(path, methods=["GET", "HEAD"])` and a middleware, as the flask-to-fastapi port does.
 
-## routes.03 Set the status of every create
+## serve.03 Set the status of every create
 - level: should
 - check: review
 

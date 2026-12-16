@@ -3,14 +3,14 @@
 A Jetpack Compose port of [Streakly](https://github.com/TanturliMatteo/streakly), a habit tracker built
 with Expo SDK 58, React Native 0.88 and Expo Router (MIT, Copyright (c) 2026 Matteo Tanturli, see
 [LICENSE-streakly](LICENSE-streakly)). It was ported screen by screen with the
-[`expo-to-compose`](../../packs/expo-to-compose) pack and checked with `rwa parity` on a physical Android device.
+[`expo-to-compose`](../../packs/expo-to-compose) pack and checked with `rwa prove` on a physical Android device.
 The same app has a SwiftUI port: [`examples/streakly-swiftui`](../streakly-swiftui). Both side by side:
 [`examples/streakly-both-natives`](../streakly-both-natives/index.html).
 
-![parity board](parity/parity.gif)
+![proof board](proof/proof.gif)
 
-Board: [parity/index.html](parity/index.html). Mapping, rules used, calibrated values and what is not ported:
-[MAPPING.md](MAPPING.md). Report (schema v0): [parity/parity-report.v0.json](parity/parity-report.v0.json).
+Board: [proof/index.html](proof/index.html). Mapping, rules used, calibrated values and what is not ported:
+[MAPPING.md](MAPPING.md). Report (schema v0): [proof/proof-report.v0.json](proof/proof-report.v0.json).
 
 ## Results (honest)
 
@@ -48,7 +48,7 @@ npm ci && npx expo prebuild -p android --no-install
 cd /path/to/rewrite-anything/examples/streakly-compose
 export STREAKLY_APK=/path/to/app-release.apk ANDROID_SERIAL=<adb serial> ANDROID_BUILD_HOST=user@linux-box
 npx rewrite-anything doctor --platform android
-npx rewrite-anything parity --all          # builds the Compose APK with ./build.sh, installs both, captures, diffs
+npx rewrite-anything prove --all          # builds the Compose APK with ./build.sh, installs both, captures, diffs
 npx rewrite-anything report
 npx rewrite-anything shutdown              # restores night mode, font scale, demo mode on the device
 ```

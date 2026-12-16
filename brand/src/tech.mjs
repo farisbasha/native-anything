@@ -8,7 +8,20 @@ import { BRAND, out, write, readJson, textPath, tokens } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const si = require('simple-icons');
-const T = tokens().color;
+const K = tokens().color;
+// Chip and tile colours on the Swiss palette: square, black and white, the hairline as the border.
+const T = {
+  ink: K.light.ink,
+  'ink-on-dark': K.dark.ink,
+  'panel-light': K.light.paper,
+  'panel-dark': K.dark.paper,
+  'panel-border-light': K.light.ink,
+  'panel-border-dark': K.dark.ink,
+  'bg-light': '#F2F2F2',
+  'grid-dark': '#1A1A1A',
+  'muted-light': K.light.mute,
+  'muted-dark': K.dark.mute,
+};
 export const allow = readJson(out('tech', 'allowlist.json'));
 export const entries = Object.fromEntries(allow.entries.map((e) => [e.id, e]));
 const siKey = (slug) => `si${slug[0].toUpperCase()}${slug.slice(1)}`;
@@ -55,7 +68,7 @@ export function logoMark(id, { size = 44, x = 0, y = 0, plate = true } = {}) {
   const a = artwork(id);
   const inner = size * (a.ratio > 1.5 ? 0.84 : 0.62);
   const o = (size - inner) / 2;
-  return `<g transform="translate(${x} ${y})">${plate ? `<rect width="${size}" height="${size}" rx="${(size * 0.27).toFixed(1)}" fill="#fff" stroke="${T['panel-border-light']}" stroke-width="1"/>` : ''}<svg x="${o}" y="${o}" width="${inner}" height="${inner}" viewBox="${a.vb}" preserveAspectRatio="xMidYMid meet"><title>${a.title} logo</title>${a.inner}</svg></g>`;
+  return `<g transform="translate(${x} ${y})">${plate ? `<rect width="${size}" height="${size}" fill="#fff" stroke="${T['panel-border-light']}" stroke-width="1"/>` : ''}<svg x="${o}" y="${o}" width="${inner}" height="${inner}" viewBox="${a.vb}" preserveAspectRatio="xMidYMid meet"><title>${a.title} logo</title>${a.inner}</svg></g>`;
 }
 
 /** A chip: icon slot + name. Returns { svg, width, height }. theme: 'light' | 'dark'. */
@@ -64,18 +77,18 @@ export function chip(id, { theme = 'light', h = 44, size = 15 } = {}) {
   if (!e) throw new Error(`unknown tech id ${id}`);
   const dark = theme === 'dark';
   const slot = h;
-  const name = textPath(e.name, { fontKey: 'brico-500', size, x: slot + 4, y: h / 2 + size * 0.36 });
+  const name = textPath(e.name, { fontKey: 'archivo-500', size, x: slot + 4, y: h / 2 + size * 0.36 });
   const w = Math.round(slot + 4 + name.width + 16);
   const fill = dark ? T['panel-dark'] : T['panel-light'];
   const border = dark ? T['panel-border-dark'] : T['panel-border-light'];
   const txt = dark ? T['ink-on-dark'] : T.ink;
   const icon = isLogo(id)
     ? logoMark(id, { size: h - 8, x: 4, y: 4 })
-    : `<rect x="4" y="4" width="${h - 8}" height="${h - 8}" rx="${((h - 8) * 0.27).toFixed(1)}" fill="${dark ? T['grid-dark'] : T['bg-light']}"/>${glyph(e.category, { size: (h - 8) * 0.6, x: 4 + (h - 8) * 0.2, y: 4 + (h - 8) * 0.2, stroke: dark ? T['muted-dark'] : T['muted-light'] })}`;
+    : `<rect x="4" y="4" width="${h - 8}" height="${h - 8}" fill="${dark ? T['grid-dark'] : T['bg-light']}"/>${glyph(e.category, { size: (h - 8) * 0.6, x: 4 + (h - 8) * 0.2, y: 4 + (h - 8) * 0.2, stroke: dark ? T['muted-dark'] : T['muted-light'] })}`;
   return {
     width: w,
     height: h,
-    svg: `<g><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${h / 2 - 0.5}" fill="${fill}" stroke="${border}"/>${icon}<path fill="${txt}" d="${name.d}"/></g>`,
+    svg: `<g><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" fill="${fill}" stroke="${border}"/>${icon}<path fill="${txt}" d="${name.d}"/></g>`,
   };
 }
 
@@ -88,10 +101,10 @@ export function tile(id, { theme = 'dark', size = 120, label = id } = {}) {
   const border = dark ? T['panel-border-dark'] : T['panel-border-light'];
   const mute = dark ? T['muted-dark'] : T['muted-light'];
   const txt = dark ? T['ink-on-dark'] : T.ink;
-  if (size < 64) return `<g><rect x=".5" y=".5" width="${size - 1}" height="${size - 1}" rx="${(size * 0.24).toFixed(1)}" fill="${fill}" stroke="${border}"/>${glyph(e.category, { size: size * 0.52, x: size * 0.24, y: size * 0.24, stroke: txt })}</g>`;
+  if (size < 64) return `<g><rect x=".5" y=".5" width="${size - 1}" height="${size - 1}" fill="${fill}" stroke="${border}"/>${glyph(e.category, { size: size * 0.52, x: size * 0.24, y: size * 0.24, stroke: txt })}</g>`;
   const fs = Math.max(9, e.name.length > 10 ? size * 0.12 : size * 0.15);
-  const nm = textPath(e.name, { fontKey: 'brico-700', size: fs, x: size / 2, y: size * 0.84, anchor: 'middle' });
-  return `<g><rect x=".5" y=".5" width="${size - 1}" height="${size - 1}" rx="${(size * 0.22).toFixed(1)}" fill="${fill}" stroke="${border}"/>${glyph(e.category, { size: size * 0.36, x: size * 0.32, y: size * 0.2, stroke: mute })}<path fill="${txt}" d="${nm.d}"/></g>`;
+  const nm = textPath(e.name, { fontKey: 'archivo-700', size: fs, x: size / 2, y: size * 0.84, anchor: 'middle' });
+  return `<g><rect x=".5" y=".5" width="${size - 1}" height="${size - 1}" fill="${fill}" stroke="${border}"/>${glyph(e.category, { size: size * 0.36, x: size * 0.32, y: size * 0.2, stroke: mute })}<path fill="${txt}" d="${nm.d}"/></g>`;
 }
 
 export const wrapSvg = (w, h, body, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : ''}${body}</svg>`;

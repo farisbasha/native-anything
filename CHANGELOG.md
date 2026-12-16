@@ -166,7 +166,7 @@
   (`rwa bench commit`), run manifest (agent, model, usage, budget status, trust level), `bench/site/leaderboard.json`,
   a static page and a dependency-free `<parity-bench-table>` element. Committed entries: two scripted baselines (noop 2.4,
   echo stub 3.3) and one run by the author (96.9, visible 100, hidden 94.8, public seed). No independent agent run
-  yet. Docs: `docs/parity-bench.md`. Found while building it: excluding cascaded findings made a 404-everything server
+  yet. Docs: `docs/rewrite-bench.md`. Found while building it: excluding cascaded findings made a 404-everything server
   score 74, so cascades now cost the whole request.
 - **`rwa upgrade`** (alpha, API mode): the same service before and after a framework upgrade, reports carry
   `direction.from/to.version`. Real example `examples/upgrade-express`: Express 4.21.2 to 5.1.0 bare bump 43 of 74 items
@@ -247,7 +247,7 @@ Renamed to **rewrite-anything** (commands `rewrite-anything`, `rwa`; the previou
 - Repo restructured: `src/core` (config, scoring, run records, report, schema), `src/modes/app`
   (iOS driver, RN/Expo and SwiftUI profiles, comparators). Behaviour unchanged.
 - `rewrite-anything.config.json` is accepted next to the config file name used before the rename.
-- Parity report schema v0 (`src/core/schema/parity-report.v0.json`), `rwa report validate <file>`,
+- Parity report schema v0 (`src/core/schema/proof-report.v0.json`), `rwa report validate <file>`,
   `rwa report convert <board.json>`; the Streakly example ships a v0 report, validated in CI.
 - The agent skill is now the pack `packs/expo-to-swiftui` (pack.yaml, mappings, checklists, snippets).
 - npm: the package under its previous name (0.1.1) forwards the previous command to this package.
@@ -272,7 +272,7 @@ First release.
   fail. Every run is kept.
 - `rwa seed`: runs the config's seed hook (same fixture in both apps).
 - `rwa report`: HTML parity board (original / native / diff per screen, history) and a
-  red-to-green `parity.gif`.
+  red-to-green `proof.gif`.
 - Agent skill `packs/expo-to-swiftui`: method, layout rules with evidence, navigation and
   state mapping, fixtures, thresholds, mapping-file template, Swift snippets (`RNText`,
   `RNTextInput`, `RNSwitch`, `rnRound`, route hook, swiftc build script).

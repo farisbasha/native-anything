@@ -8,7 +8,7 @@
     "close": 0,
     "fail": 0,
     "generated": "2026-12-12",
-    "source": "examples/streakly-swiftui/parity/parity-report.v0.json",
+    "source": "examples/streakly-swiftui/proof/proof-report.v0.json",
     "noise": {
       "status": "not-measured"
     },
@@ -55,11 +55,11 @@
     "title": "Streakly: React Native to Jetpack Compose",
     "mode": "app",
     "total": 5,
-    "pass": 0,
-    "close": 1,
-    "fail": 4,
+    "pass": 5,
+    "close": 0,
+    "fail": 0,
     "generated": "2026-12-15",
-    "source": "examples/streakly-compose/parity/parity-report.v0.json",
+    "source": "examples/streakly-compose/proof/proof-report.v0.json",
     "noise": {
       "status": "measured"
     },
@@ -67,37 +67,37 @@
       {
         "id": "settings",
         "label": "Settings",
-        "status": "fail",
-        "ink": 90.08,
-        "firstInk": 70.02
+        "status": "pass",
+        "ink": 99.49,
+        "firstInk": 91.09
       },
       {
         "id": "new",
         "label": "New habit",
-        "status": "fail",
-        "ink": 85.81,
-        "firstInk": 82.4
+        "status": "pass",
+        "ink": 98.64,
+        "firstInk": 97.35
       },
       {
         "id": "edit",
         "label": "Edit habit",
-        "status": "fail",
-        "ink": 84.96,
-        "firstInk": 82.47
+        "status": "pass",
+        "ink": 98.87,
+        "firstInk": 96.89
       },
       {
         "id": "today",
         "label": "Today",
-        "status": "close",
-        "ink": 97.57,
-        "firstInk": 82.8
+        "status": "pass",
+        "ink": 99.95,
+        "firstInk": 95.64
       },
       {
         "id": "habit",
         "label": "Habit detail",
-        "status": "fail",
-        "ink": 96.4,
-        "firstInk": 94.11
+        "status": "pass",
+        "ink": 99.8,
+        "firstInk": 97.75
       }
     ]
   },
@@ -110,7 +110,7 @@
     "close": 3,
     "fail": 318,
     "generated": "2026-12-15",
-    "source": "examples/api-realworld/results/gin-vs-express/parity-report.v0.json",
+    "source": "examples/api-realworld/results/gin-vs-express/proof-report.v0.json",
     "noise": {
       "status": "measured",
       "total": 369,
@@ -2053,7 +2053,7 @@
     "close": 0,
     "fail": 366,
     "generated": "2026-12-15",
-    "source": "examples/api-realworld/results/gin-vs-flask/parity-report.v0.json",
+    "source": "examples/api-realworld/results/gin-vs-flask/proof-report.v0.json",
     "noise": {
       "status": "measured",
       "total": 369,
@@ -4010,7 +4010,7 @@
       "caught": 6
     }
   },
-  "version": "0.2.0-alpha.2",
+  "version": "0.3.0-alpha.2",
   "repo": "https://github.com/farisbasha/rewrite-anything",
   "base": "/rewrite-anything"
 }

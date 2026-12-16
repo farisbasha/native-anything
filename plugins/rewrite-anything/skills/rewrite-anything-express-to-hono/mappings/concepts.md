@@ -39,6 +39,6 @@ pitfall that matters for a port. All rows were exercised by the RealWorld port i
 | handlers.09 | headers set after the handler | `await next(); c.res.headers.set(...)` | `c.header()` before `next()` is lost when a handler returns a new `Response`. Set the header after `next()`. |
 | handlers.10 | listen after `sequelize.sync()` was fire-and-forget | `await sync()` then `serve(...)` | The port is ready only when the tables exist; the readiness probe depends on it. |
 
-Evidence: [the proof report](../../../examples/api-express-to-hono/results/parity-report.v0.json), the port in
+Evidence: [the proof report](../../../examples/api-express-to-hono/results/proof-report.v0.json), the port in
 [examples/api-express-to-hono/port](../../../examples/api-express-to-hono/port). Versions: Express 5.2, Hono 4.x,
 `@hono/node-server` 1.x, Node 22, Sequelize 6 (**calibrated**: the rows describe these versions).

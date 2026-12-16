@@ -93,5 +93,5 @@
     "hidden": 2,
     "gap": 1
   },
-  "report": "visible/parity-report.v0.json"
+  "report": "visible/proof-report.v0.json"
 }

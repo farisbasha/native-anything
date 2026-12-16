@@ -1,7 +1,7 @@
 import type { Finding } from '../comparators/kit.js';
 import type { CheckpointResult, FlowResult } from './compare.js';
 
-/** Optional `flows` block of a parity report (v0-compatible: readers that do not know it ignore it). */
+/** Optional `flows` block of a proof report (v0-compatible: readers that do not know it ignore it). */
 export const FLOWS_BLOCK_SCHEMA = 'rewrite-anything/flows@0';
 
 export interface FlowBlockResult {
@@ -17,7 +17,7 @@ export interface FlowBlockResult {
 export interface FlowsBlock {
   schema: typeof FLOWS_BLOCK_SCHEMA;
   comparator: { id: 'flow'; description: string };
-  /** "Flow parity": flows that passed on every checkpoint, out of all flows. */
+  /** "Flow match": flows that passed on every checkpoint, out of all flows. */
   summary: {
     flows: number;
     pass: number;
@@ -25,7 +25,7 @@ export interface FlowsBlock {
     invalid: number;
     checkpoints: number;
     checkpointsPass: number;
-    flowParity: string;
+    flowsMatched: string;
     verdict: 'pass' | 'fail';
   };
   results: FlowBlockResult[];
@@ -67,7 +67,7 @@ export function buildFlowsBlock(
       invalid: results.filter((r) => r.verdict === 'invalid').length,
       checkpoints: cps.length,
       checkpointsPass: cps.filter((c) => c.status === 'pass').length,
-      flowParity: `${pass}/${results.length}`,
+      flowsMatched: `${pass}/${results.length}`,
       verdict: results.length > 0 && pass === results.length ? 'pass' : 'fail',
     },
     results,
@@ -89,7 +89,7 @@ export function formatFlows(b: FlowsBlock): string {
   }
   lines.push(
     '',
-    `flow parity: ${b.summary.flowParity} flows, ${b.summary.checkpointsPass}/${b.summary.checkpoints} checkpoints${b.summary.invalid ? `, ${b.summary.invalid} invalid` : ''}`,
+    `flow match: ${b.summary.flowsMatched} flows, ${b.summary.checkpointsPass}/${b.summary.checkpoints} checkpoints${b.summary.invalid ? `, ${b.summary.invalid} invalid` : ''}`,
   );
   return lines.join('\n');
 }

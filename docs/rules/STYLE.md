@@ -150,6 +150,11 @@ always-loaded text, so it is the only place that uses "never".
 | `undeclared-command` | A backticked `rwa` command that does not exist |
 | `over-cap` | A file or rule is longer than its cap |
 | `relaxes-kernel` | Pack or playbook text tells the agent to edit thresholds, skip a proof or change the original, outside a `Don't:` line |
-| `style` | Em dash, emoji, hidden characters, a pipe into a shell, the pre-rename name |
+| `style` | Em dash, hidden characters, a download piped into a shell, text aimed at the agent's own instructions, the pre-rename name |
+| `bad-when` | An unknown `when` key or phase |
+| `missing-evidence` | A pack or stack rule with no `evidence` |
+| `no-rules` (warning) | A rule file with no rule ids |
 
-Until `rwa rules lint` ships, a reviewer checks these by hand.
+Errors fail CI (`rwa rules lint harness stacks packs` runs in `npm test`); warnings are printed. Contributor cards
+(`harness/contrib/`) may name their type's `must_pass` commands as a check; `must-needs-gate` is a warning there.
+Run it yourself: `rwa rules lint stacks/<id>` or `rwa rules lint packs/<id>`.

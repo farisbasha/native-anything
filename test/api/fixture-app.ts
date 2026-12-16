@@ -7,6 +7,8 @@ import type { AddressInfo } from 'node:net';
  */
 export interface FixtureOptions {
   variant: 'old' | 'new';
+  /** Fixed port (default: any free port). */
+  port?: number;
   /** Extra drift switches for individual tests. */
   drift?: Partial<{
     /** wrong password on login returns 422 instead of 401 */
@@ -178,7 +180,7 @@ export async function startFixtureApp(o: FixtureOptions): Promise<FixtureApp> {
       json(res, 404, { errors: { route: ['not found'] } });
     }
   };
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  await new Promise<void>((r) => server.listen(o.port ?? 0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return Object.assign(app, {
     url,

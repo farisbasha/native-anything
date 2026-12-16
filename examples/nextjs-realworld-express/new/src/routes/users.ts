@@ -26,7 +26,7 @@ users.post(
   }),
 );
 
-// app/api/user/route.ts. KNOWN OLD DEFECT kept for parity: no session check, the user is picked by `body.user.id`.
+// app/api/user/route.ts. KNOWN OLD DEFECT kept so the port works the same: no session check, the user is picked by `body.user.id`.
 // Set STRICT_AUTH=1 to require that the id is the logged-in user's (changes behaviour on purpose, see README).
 users.put(
   '/api/user',

@@ -16,7 +16,7 @@ Three questions, three tests:
 |---|---|---|
 | Does it pass a good port? | the 5 recorded Streakly pairs, re-judged on every CI run | 5 of 5 pass, numbers identical to the live run |
 | Does it catch a bad port? | `rwa selftest`: planted defects on recorded captures | numbers below |
-| Is the original stable enough to judge at all? | `rwa parity --noise-floor`: the original compared with itself | measured on a hosted macOS runner, see below |
+| Is the original stable enough to judge at all? | `rwa prove --noise-floor`: the original compared with itself | measured on a hosted macOS runner, see below |
 
 ## The self-test (`rwa selftest`)
 
@@ -134,27 +134,27 @@ floor measures that variation: each original state is captured N times (default 
 with the judge's own pixel and frame comparators.
 
 ```sh
-rwa parity --noise-floor --all           # captures the original 3 times per screen (simulator), compares, writes noise-floor.json
-rwa parity --noise-floor --offline       # same, from recorded captures in <out>/noise/<mode>/<screen>/<nn>/
+rwa prove --noise-floor --all           # captures the original 3 times per screen (simulator), compares, writes noise-floor.json
+rwa prove --noise-floor --offline       # same, from recorded captures in <out>/noise/<mode>/<screen>/<nn>/
 rwa report convert board.json --noise <out>/noise/light/noise-floor.json   # fills noiseFloor in the v0 report
 ```
 
 Per-mode thresholds are derived with fixed rules: the defaults are **never tightened**, only loosened as far as
 the floor requires (ink: floor minus a 0.25 margin; cluster: worst noise cluster x 1.5; frames: the worst offset
 rounded up to whole points). An original that scores under 95% ink against itself is **unstable**: the defaults
-stay, the screen is listed, and it needs a mask. `rwa parity` applies a measured floor automatically and prints
+stay, the screen is listed, and it needs a mask. `rwa prove` applies a measured floor automatically and prints
 every threshold that moved.
 
 **Status: measured live, light mode** on a GitHub-hosted runner (`macos-26`, iOS 26.5, Xcode 26.6, iPhone 16,
 workflow run 49715778179, summary committed in
 [`examples/streakly-swiftui/trust/noise-floor-hosted.json`](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/trust/noise-floor-hosted.json),
-full reports in [`examples/streakly-swiftui/parity-hosted/light`](https://github.com/farisbasha/rewrite-anything/tree/main/examples/streakly-swiftui/parity-hosted/light)).
+full reports in [`examples/streakly-swiftui/proof-hosted/light`](https://github.com/farisbasha/rewrite-anything/tree/main/examples/streakly-swiftui/proof-hosted/light)).
 Each original state was captured 3 times (3 pairs per screen): every pair is **identical** (ink 100%, no diff
 cluster, frame delta 0 pt) on all 5 screens, so no threshold moved. The Release build of the original is
 deterministic at the pixel level on the simulator, so capture-to-capture noise is not what makes a pass fragile.
 
 What the noise floor does **not** say: the same run reproduced 5 of 5 verdicts of the committed local proof
-([reproduction.md](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity-hosted/light/reproduction.md)), with ink numbers within 0.05
+([reproduction.md](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/proof-hosted/light/reproduction.md)), with ink numbers within 0.05
 of the committed ones. **Today** has the smallest margin: ink 98.89% against the 98.5% limit. An earlier hosted run on
 the same runtime (before the iOS driver and TextKit changes) had Today at `close`, its largest diff cluster 151 px²
 against the 150 px² limit; the committed local pass (iOS 26.4) sits near that limit, so runtime-to-runtime rendering

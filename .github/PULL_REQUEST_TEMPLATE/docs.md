@@ -13,6 +13,7 @@ Translate a docs page (`translation`):
 
 Add or fix a stack playbook (`stack`):
 - [ ] `rwa docs check`
+- [ ] `npm test -- stacks`
 
 Fix or improve the docs (`docs`):
 - [ ] `rwa docs check`

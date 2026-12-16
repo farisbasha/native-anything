@@ -14,6 +14,7 @@ export type EventType =
   | 'run-recorded'
   | 'judge-locked'
   | 'judge-relocked'
+  | 'judge-lock-updated'
   | 'waiver-proposed'
   | 'waiver-approved'
   | 'waiver-rejected'

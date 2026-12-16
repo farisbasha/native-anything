@@ -1,6 +1,6 @@
-name: rewrite-anything parity
+name: rewrite-anything prove
 description: >-
-  Run rewrite-anything parity (app or api mode), or validate a committed parity report, and post one sticky
+  Run rewrite-anything prove (app or api mode), or validate a committed proof report, and post one sticky
   pull request comment with the summary, the worst findings and a link to the HTML board.
 author: farisbasha
 branding:
@@ -10,8 +10,8 @@ branding:
 inputs:
   mode:
     description: >-
-      report (default): check a committed parity report v0, nothing is run.
-      api: run `rwa parity api --config <config>` first. app: run `rwa parity --all --config <config>`, then write the board
+      report (default): check a committed proof report v0, nothing is run.
+      api: run `rwa prove api --config <config>` first. app: run `rwa prove --all --config <config>`, then write the board
       and the report (needs a macOS runner with Xcode and a simulator, or an Android device).
     default: report
   config:
@@ -19,12 +19,12 @@ inputs:
     default: ''
   report:
     description: >-
-      Parity report v0 to check. Required in mode report. In mode api/app it is where the run wrote it
+      Proof report v0 to check. Required in mode report. In mode api/app it is where the run wrote it
       (default for api and app: the file the action chooses and exposes as the `report` output).
     default: ''
   board:
     description: >-
-      HTML board to upload as an artifact: a file or a directory (for example examples/streakly-swiftui/parity).
+      HTML board to upload as an artifact: a file or a directory (for example examples/streakly-swiftui/proof).
       Default: the folder of the report.
     default: ''
   fail-on:
@@ -71,7 +71,7 @@ outputs:
     description: 'true when the report fails the fail-on threshold.'
     value: ${{ steps.check.outputs.failed }}
   report:
-    description: Path of the parity report that was checked.
+    description: Path of the proof report that was checked.
     value: ${{ steps.run.outputs.report }}
   artifact-url:
     description: URL of the uploaded board artifact.
@@ -84,7 +84,7 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    - name: Run parity (modes api and app) and locate the report
+    - name: Run the proof (modes api and app) and locate the report
       id: run
       shell: bash
       working-directory: ${{ inputs.working-directory }}
@@ -107,15 +107,15 @@ runs:
           api)
             [ -n "$CONFIG" ] || { echo "::error::mode api needs the config input"; exit 1; }
             # exit 2 means "differences found": the check step decides, not this one
-            $CMD parity api --config "$CONFIG" --out "$OUT" --fail-on none || { c=$?; [ "$c" -eq 2 ] || exit "$c"; }
-            REPORT="${REPORT:-$OUT/parity-report.v0.json}"
+            $CMD prove api --config "$CONFIG" --out "$OUT" --fail-on none || { c=$?; [ "$c" -eq 2 ] || exit "$c"; }
+            REPORT="${REPORT:-$OUT/proof-report.v0.json}"
             BOARD="${BOARD:-$OUT/report.html}" ;;
           app)
             [ -n "$CONFIG" ] || { echo "::error::mode app needs the config input"; exit 1; }
             export REWRITE_ANYTHING_OUT_DIR="$OUT"
-            $CMD parity --all --config "$CONFIG" || { c=$?; [ "$c" -eq 2 ] || exit "$c"; }
+            $CMD prove --all --config "$CONFIG" || { c=$?; [ "$c" -eq 2 ] || exit "$c"; }
             $CMD report --no-gif --config "$CONFIG" || exit $?
-            REPORT="${REPORT:-$OUT/report/parity-report.v0.json}"
+            REPORT="${REPORT:-$OUT/report/proof-report.v0.json}"
             $CMD report convert "$OUT/report/board.json" --config "$CONFIG" --out "$REPORT" || exit $?
             BOARD="${BOARD:-$OUT/report}" ;;
           *) echo "::error::mode must be report, api or app"; exit 1 ;;
@@ -138,7 +138,7 @@ runs:
         set -uo pipefail
         $CMD ci check "$REPORT" --fail-on "$FAIL_ON" --tag "$TAG" --out "$RUNNER_TEMP/rwa-comment.md" --json > "$RUNNER_TEMP/rwa-summary.json"
         code=$?
-        if [ "$code" -eq 1 ]; then echo "::error::the report is not a valid parity report (see the log above)"; exit 1; fi
+        if [ "$code" -eq 1 ]; then echo "::error::the report is not a valid proof report (see the log above)"; exit 1; fi
         node -e '
           const s = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/rwa-summary.json", "utf8"));
           const o = (k, v) => require("fs").appendFileSync(process.env.GITHUB_OUTPUT, k + "=" + v + "\n");
@@ -172,8 +172,9 @@ runs:
       run: |
         set -uo pipefail
         $CMD ci check "$REPORT" --fail-on "$FAIL_ON" --tag "$TAG" --board-url "$BOARD_URL" --out "$RUNNER_TEMP/rwa-comment.md" > /dev/null 2>&1
-        MARK="<!-- rewrite-anything-parity:${TAG} -->"
-        id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" 2>/dev/null | head -n1)"
+        # The sticky comment starts with <!-- rewrite-anything-<kind>:<tag> -->; any kind matches, so comments
+        # written by earlier versions of this action are updated instead of duplicated.
+        id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"<!-- rewrite-anything-\") and (split(\" -->\")[0] | endswith(\":$TAG\"))) | .id" 2>/dev/null | head -n1)"
         if [ -n "$id" ]; then
           gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$RUNNER_TEMP/rwa-comment.md" > /dev/null \
             && echo "updated comment $id" || echo "::warning::could not update the pull request comment (read-only token, for example on a fork)"
@@ -206,5 +207,5 @@ runs:
         HEADLINE: ${{ steps.check.outputs.headline }}
         FAIL_ON: ${{ inputs.fail-on }}
       run: |
-        echo "::error::Parity check failed (${HEADLINE}, fail-on ${FAIL_ON}). See the pull request comment or the job summary."
+        echo "::error::Proof check failed (${HEADLINE}, fail-on ${FAIL_ON}). See the pull request comment or the job summary."
         exit 1

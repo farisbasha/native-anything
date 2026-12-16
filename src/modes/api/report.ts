@@ -62,7 +62,7 @@ function itemFindings(all: Finding[], id: string): Finding[] {
   return all.filter((f) => (f.area === 'response' || f.area === 'sink') && f.step === id);
 }
 
-/** Builds the parity report (schema v0, boundary "api") and the richer findings file for agents. */
+/** Builds the proof report (schema v0, boundary "api") and the richer findings file for agents. */
 export function buildReports(
   d: ApiParityData,
   toolVersion: string,

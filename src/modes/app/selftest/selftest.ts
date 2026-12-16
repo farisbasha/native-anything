@@ -240,7 +240,7 @@ export function runSelftest(
     },
     noiseFloor: noise ?? {
       status: 'not-measured',
-      note: 'Live simulator noise-floor run pending: the original has not been captured repeatedly (rwa parity --noise-floor).',
+      note: 'Live simulator noise-floor run pending: the original has not been captured repeatedly (rwa prove --noise-floor).',
     },
     limits: LIMITS,
   };
@@ -457,7 +457,7 @@ export function summaryBlock(r: SelftestResult): string {
   const nf =
     r.noiseFloor.status === 'measured'
       ? `**Noise floor: measured** on ${r.noiseFloor.environment ?? 'a live simulator'}: each original state captured ${r.noiseFloor.captures} times (${r.noiseFloor.screens} screens), worst run-to-run ink match ${r.noiseFloor.worstInkMatch}%, largest diff cluster ${r.noiseFloor.worstClusterPx} px², worst frame delta ${r.noiseFloor.worstFrameDeltaPt} pt.`
-      : '**Noise floor: pending.** The live simulator run that captures each original state several times has not been done yet (`rwa parity --noise-floor`).';
+      : '**Noise floor: pending.** The live simulator run that captures each original state several times has not been done yet (`rwa prove --noise-floor`).';
   return [
     `**${s.planted.caught} of ${s.planted.trials} planted defects caught (${s.planted.catchRate}%)** across ${s.planted.mutations} defect types (${s.fullyCaught} types caught on every screen they apply to).`,
     `False alarms: ${s.benign.falseAlarms} of ${s.benign.trials} benign probes${falseProbes.length ? ` (${falseProbes.map((i) => `\`${i}\``).join(', ')})` : ''} and ${s.clean.falseAlarms} of ${s.clean.pairs} clean pairs.`,

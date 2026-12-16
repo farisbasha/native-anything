@@ -2,11 +2,11 @@
 when: phase=prove|signoff, mode=api
 level: must
 check: G18
-evidence: examples/api-spring-to-nestjs/results/parity-report.v0.json
+evidence: examples/api-spring-to-nestjs/results/proof-report.v0.json
 ---
 # Done when
 
-- done-when.01 `rwa parity api` on a fresh container run reports verdict `pass`, with the noise floor measured (`noiseRuns` 1 or more).
+- done-when.01 `rwa prove api` on a fresh container run reports verdict `pass`, with the noise floor measured (`noiseRuns` 1 or more).
 - done-when.02 Every waiver in the config has a reason a reader can verify and none hides a difference between the sides.
 - done-when.03 Every normalisation in the config (sorted arrays, masks) names the cause in the original that makes the raw values
   differ, and is scoped to the path that needs it.

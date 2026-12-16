@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "label": "api parity",
-  "message": "436/436 PASS",
+  "label": "API check",
+  "message": "436/436 match ✓",
   "color": "brightgreen"
 }

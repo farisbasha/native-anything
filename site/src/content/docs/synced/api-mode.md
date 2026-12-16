@@ -6,14 +6,14 @@ sidebar:
   order: 1
 ---
 
-`rwa parity api` answers one question about a backend rewrite: **does NEW behave like OLD**, measured by
+`rwa prove api` answers one question about a backend rewrite: **does NEW behave like OLD**, measured by
 replaying the same requests against both and diffing what comes back, **what ended up in the database** and
 **what left the process** (emails, webhooks), in a report an agent can loop on.
 
 Diffing responses alone is not new: [Diffy](https://github.com/opendiffy/diffy), Keploy and GoReplay do
 versions of it. What this adds is the combination: a DB-state diff through a logical mapping, side-effect
 capture, an access matrix ("did the rewrite open a door?"), a noise floor, and fix hints per finding in an
-open report format (`rewrite-anything/parity-report@0`, boundary `api`).
+open report format (`rewrite-anything/proof-report@0`, boundary `api`).
 
 Status: alpha. Proven so far on the RealWorld/Conduit backends, see [examples/api-realworld](https://github.com/farisbasha/rewrite-anything/tree/main/examples/api-realworld).
 Read [Limits](#limits-honestly) before you trust a green result.
@@ -27,20 +27,20 @@ Read [Limits](#limits-honestly) before you trust a green result.
    responses, so a rewrite that makes different slugs still gets correlated.
 3. After every run, snapshot the database through the per-side logical mapping.
 4. Compare. Findings that also differ between the two OLD runs are marked **noise** and not counted.
-5. Write `parity-report.v0.json`, `findings.json`, `report.html` and the raw `exchanges/*.jsonl`.
+5. Write `proof-report.v0.json`, `findings.json`, `report.html` and the raw `exchanges/*.jsonl`.
 
 OLD is always the reference. A spec (OpenAPI, the collection's own assertions) only breaks ties: a rewrite
 that matches the spec but not OLD is reported, and you waive it deliberately.
 
-Exit codes: `0` parity, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
+Exit codes: `0` everything matches, `2` differences at or above `--fail-on` (default `low`), `1` the tool could not run
 (bad config, a backend that never came up).
 
 ```bash
-rwa parity api --config rewrite-anything.api.json            # run
-rwa parity api --plan                                        # show what would run, touch nothing
-rwa parity api --fail-on high                                # only high findings fail CI
-rwa parity api --no-probes --noise-runs 0 --out ./out        # fast loop while fixing
-rwa parity api --json                                        # findings.json on stdout
+rwa prove api --config rewrite-anything.api.json            # run
+rwa prove api --plan                                        # show what would run, touch nothing
+rwa prove api --fail-on high                                # only high findings fail CI
+rwa prove api --no-probes --noise-runs 0 --out ./out        # fast loop while fixing
+rwa prove api --json                                        # findings.json on stdout
 ```
 
 Run it on Linux or in CI, in containers. Never point it at production: it sends writes and, with the access
@@ -199,7 +199,7 @@ Cells are compared as text, so make booleans and dates comparable in the SQL (`c
 
 ## Output
 
-- `parity-report.v0.json`: [schema v0](https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/parity-report.v0.json), boundary `api`. One result
+- `proof-report.v0.json`: [schema v0](https://github.com/farisbasha/rewrite-anything/blob/main/src/core/schema/proof-report.v0.json), boundary `api`. One result
   per corpus request, logical table (`db:<table>`, `db:checks`) and endpoint (`permission:<METHOD path>`);
   `reasons` are the fix hints; `metrics.findings` lists the findings. Validate with `rwa report validate`.
 - `findings.json`: `rewrite-anything/api-findings@0`. Everything above plus `nextActions` (top fixes in order),

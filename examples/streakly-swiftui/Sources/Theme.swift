@@ -125,6 +125,41 @@ enum TypeVariant {
     var kerning: CGFloat { self == .overline ? 0.4 : 0 }
 }
 
+extension Font.Weight {
+    var ui: UIFont.Weight {
+        switch self {
+        case .ultraLight: .ultraLight
+        case .thin: .thin
+        case .light: .light
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        case .black: .black
+        default: .regular
+        }
+    }
+}
+
+extension TextAlignment {
+    var nsAlignment: NSTextAlignment {
+        switch self {
+        case .leading: .natural
+        case .center: .center
+        case .trailing: .right
+        }
+    }
+}
+
+extension TypeVariant {
+    /// The UIKit font of the variant (RN `fontWeight`, `fontVariant: ['tabular-nums']`).
+    func uiFont(weight override: Font.Weight? = nil) -> UIFont {
+        let w = override?.ui ?? uiWeight
+        return tabular ? .monospacedDigitSystemFont(ofSize: size, weight: w) : .systemFont(ofSize: size, weight: w)
+    }
+}
+
 extension Text {
     /// RN `<Txt variant=… />` typography.
     func variant(_ v: TypeVariant, weight: Font.Weight? = nil, kerning: CGFloat? = nil) -> Text {

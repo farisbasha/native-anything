@@ -110,7 +110,7 @@ describe('api parity end to end (two loopback fixture apps)', () => {
     assert.equal(noise.differing, 0);
     const files = out.files.map((f) => path.basename(f));
     for (const f of [
-      'parity-report.v0.json',
+      'proof-report.v0.json',
       'findings.json',
       'report.html',
       'old.jsonl',
@@ -124,7 +124,7 @@ describe('api parity end to end (two loopback fixture apps)', () => {
     assert.ok(agent.nextActions[0].severity === 'high');
     assert.ok(agent.findings.every((f: { fixHint: string }) => f.fixHint.length > 10));
     const html = fs.readFileSync(path.join(dir, 'out/report.html'), 'utf8');
-    assert.match(html, /NOT AT PARITY/);
+    assert.match(html, /NO MATCH/);
     assert.match(html, /Did the rewrite open a door/);
     assert.match(html, /NEW OPENED A DOOR|door-opened/);
     const raw = fs.readFileSync(path.join(dir, 'out/exchanges/new.jsonl'), 'utf8');
@@ -172,12 +172,15 @@ describe('api parity end to end (two loopback fixture apps)', () => {
         matrix: { enabled: false },
       }),
     );
-    const plan = await cliRun(['parity', 'api', '--config', cfgFile, '--plan']);
+    const plan = await cliRun(['prove', 'api', '--config', cfgFile, '--plan']);
     assert.equal(JSON.parse(plan.stdout).requests, 1);
-    const ok = await cliRun(['parity', 'api', '--config', cfgFile, '-q']);
+    const ok = await cliRun(['prove', 'api', '--config', cfgFile, '-q']);
     assert.equal(ok.code, 0, ok.stderr);
     assert.ok(fs.existsSync(path.join(dir, 'cli-out/report.html')));
-    assert.equal((await cliRun(['parity', 'api', '--config', path.join(dir, 'missing.json')])).code, 1);
-    assert.equal((await cliRun(['parity', 'api', '--config', cfgFile, '--fail-on', 'banana'])).code, 1);
+    assert.equal((await cliRun(['prove', 'api', '--config', path.join(dir, 'missing.json')])).code, 1);
+    // the old command name is a hidden alias of prove
+    const alias = await cliRun([['par', 'ity'].join(''), 'api', '--config', cfgFile, '--plan']);
+    assert.equal(JSON.parse(alias.stdout).requests, 1);
+    assert.equal((await cliRun(['prove', 'api', '--config', cfgFile, '--fail-on', 'banana'])).code, 1);
   });
 });

@@ -22,18 +22,18 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - name: Validate the committed Streakly parity report (schema v0)
-        run: node dist/src/cli.js report validate examples/streakly-swiftui/parity/parity-report.v0.json
+      - name: Validate the committed Streakly proof report (schema v0)
+        run: node dist/src/cli.js report validate examples/streakly-swiftui/proof/proof-report.v0.json
       - name: Judge self-test (planted defects on recorded captures; committed result must be current)
         run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,docs/trust.md
       - name: Waiver audit (every waiver, mask, offset and tolerance of the Streakly proof must be justified)
         run: node dist/src/cli.js waivers audit --config examples/streakly-swiftui/rewrite-anything.config.json
       - name: Validate the committed API-mode reports (schema v0)
         run: |
-          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/parity-report.v0.json
-          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/parity-report.v0.json
-          node dist/src/cli.js report validate examples/nextjs-realworld-express/results/nextjs-vs-express/parity-report.v0.json
-          node dist/src/cli.js report validate examples/nextjs-realworld-hono/results/nextjs-vs-hono/parity-report.v0.json
+          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-express/proof-report.v0.json
+          node dist/src/cli.js report validate examples/api-realworld/results/gin-vs-flask/proof-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-express/results/nextjs-vs-express/proof-report.v0.json
+          node dist/src/cli.js report validate examples/nextjs-realworld-hono/results/nextjs-vs-hono/proof-report.v0.json
       - name: MCP smoke (spawns `rwa mcp`, calls every tool on fixtures)
         run: npm run smoke:mcp
       - name: API proof folders follow the contract (proof.json, pins, rig commands)
@@ -53,7 +53,7 @@ jobs:
         run: node scripts/check-proofs.mjs
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Committed parity badges are current
+      - name: Committed match badges are current
         run: node scripts/badges.mjs --check
       - name: Docs are true (Markdown links, anchors, repo paths)
         run: node dist/src/cli.js docs check
@@ -132,18 +132,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
-      - name: Streakly (SwiftUI) must stay at parity
+      - name: Streakly (SwiftUI) must stay match
         uses: ./
         with:
-          report: examples/streakly-swiftui/parity/parity-report.v0.json
-          board: examples/streakly-swiftui/parity
+          report: examples/streakly-swiftui/proof/proof-report.v0.json
+          board: examples/streakly-swiftui/proof
           command: node dist/src/cli.js
           fail-on: any
           tag: streakly-swiftui
       - name: "Gin vs Express (a known-failing report, shown but never fails the job)"
         uses: ./
         with:
-          report: examples/api-realworld/results/gin-vs-express/parity-report.v0.json
+          report: examples/api-realworld/results/gin-vs-express/proof-report.v0.json
           board: examples/api-realworld/results/gin-vs-express/report.html
           command: node dist/src/cli.js
           fail-on: none

@@ -10,10 +10,10 @@ import { commentMarker, failsOn, renderComment, summarize } from '../src/core/ci
 
 const root = path.resolve(import.meta.dirname, '../..');
 const load = (f: string) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-const swift = () => load('examples/streakly-swiftui/parity/parity-report.v0.json');
+const swift = () => load('examples/streakly-swiftui/proof/proof-report.v0.json');
 // A failing app report: the Streakly Compose run from before the layout helpers (0 of 5 screens passed).
 const compose = () => load('test/fixtures/ci/failing-app-report.v0.json');
-const api = () => load('examples/api-realworld/results/gin-vs-express/parity-report.v0.json');
+const api = () => load('examples/api-realworld/results/gin-vs-express/proof-report.v0.json');
 const cli = path.join(root, 'dist/src/cli.js');
 
 test('summary: passing app report', () => {
@@ -63,7 +63,8 @@ test('fail-on thresholds differ', () => {
 test('comment carries the sticky marker, the table and the worst findings', () => {
   const md = renderComment(summarize(compose()), { tag: 'android', failOn: 'high', boardUrl: 'https://x/y' });
   assert.ok(md.startsWith(commentMarker('android')));
-  assert.match(md, /NOT AT PARITY/);
+  assert.match(md, /NO MATCH/);
+  assert.match(md, /### Proof:/);
   assert.match(md, /Worst findings/);
   assert.match(md, /\*\*fails\*\*/);
   assert.match(md, /https:\/\/x\/y/);
@@ -74,16 +75,16 @@ test('comment carries the sticky marker, the table and the worst findings', () =
 
 test('badge text, colour, svg and endpoint json', () => {
   const g = badgeFor(summarize(swift()));
-  assert.deepEqual([g.label, g.message], ['parity', '5/5 PASS']);
+  assert.deepEqual([g.label, g.message], ['proof', '5/5 match ✓']);
   const a = badgeFor(summarize(api()));
-  assert.deepEqual([a.label, a.message], ['api parity', '42/385']);
+  assert.deepEqual([a.label, a.message], ['API check', '42/385 match']);
   const svg = renderBadgeSvg(g);
   assert.match(svg, /^<svg /);
-  assert.match(svg, /5\/5 PASS/);
+  assert.match(svg, /5\/5 match ✓/);
   assert.deepEqual(shieldsEndpoint(a), {
     schemaVersion: 1,
-    label: 'api parity',
-    message: '42/385',
+    label: 'API check',
+    message: '42/385 match',
     color: 'red',
   });
   assert.equal(shieldsEndpoint(g).color, 'brightgreen');
@@ -99,7 +100,7 @@ test('cli: rwa ci check exit codes, comment file; rwa badge writes both files', 
     });
     assert.equal(bad.status, 2);
     assert.equal(JSON.parse(bad.stdout).failed, true);
-    assert.ok(fs.readFileSync(out, 'utf8').includes('rewrite-anything-parity'));
+    assert.ok(fs.readFileSync(out, 'utf8').includes('rewrite-anything-proof'));
     const none = spawnSync('node', [cli, 'ci', 'check', rep, '--fail-on', 'none'], { encoding: 'utf8' });
     assert.equal(none.status, 0);
     const invalid = path.join(dir, 'x.json');

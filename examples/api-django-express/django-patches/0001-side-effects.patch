@@ -1,0 +1,187 @@
+diff --git a/apps/accounts/api.py b/apps/accounts/api.py
+index 470a770..5333ba9 100644
+--- a/apps/accounts/api.py
++++ b/apps/accounts/api.py
+@@ -18,6 +18,7 @@ from accounts.schemas import (
+     UserPartialUpdateInSchema,
+     UserPartialUpdateOutSchema,
+ )
++from helpers import effects
+ from helpers.exceptions import clean_integrity_error, get_or_404
+ from helpers.jwt_utils import AuthedRequest, TokenAuth, create_jwt_token
+ 
+@@ -99,6 +100,7 @@ def follow_profile(request: AuthedRequest, username: str) -> tuple[int, None] |
+     if profile.followers.filter(pk=request.user.id).exists():
+         return 409, None
+     profile.followers.add(request.user)
++    effects.author_followed(profile, request.user)
+     return ProfileOutSchema.model_construct(profile=ProfileSchema.from_orm(profile, context={"request": request}))
+ 
+ 
+diff --git a/apps/articles/api.py b/apps/articles/api.py
+index 327e76a..bb533a0 100644
+--- a/apps/articles/api.py
++++ b/apps/articles/api.py
+@@ -8,6 +8,7 @@ from ninja.errors import AuthorizationError
+ 
+ from articles.models import Article, Tag
+ from articles.schemas import ArticleCreateSchema, ArticleListOutSchema, ArticleOutSchema, ArticlePartialUpdateSchema
++from helpers import effects
+ from helpers.empty import EMPTY
+ from helpers.exceptions import clean_integrity_error, get_or_404
+ from helpers.jwt_utils import AuthedRequest, TokenAuth
+@@ -87,6 +88,7 @@ def create_article(request: AuthedRequest, data: ArticleCreateSchema) -> tuple[i
+         if tag_objs:
+             article.tags.set(tag_objs)
+     article = get_or_404(Article.objects.with_favorites(request.user), "article", id=article.id)
++    effects.article_published(article)
+     return 201, {"article": ArticleOutSchema.from_orm(article, context={"request": request})}
+ 
+ 
+diff --git a/apps/comments/api.py b/apps/comments/api.py
+index e855647..0b1e295 100644
+--- a/apps/comments/api.py
++++ b/apps/comments/api.py
+@@ -12,6 +12,7 @@ from comments.schemas import (
+     CommentOutSchema,
+     CommentsListOutSchema,
+ )
++from helpers import effects
+ from helpers.exceptions import get_or_404
+ from helpers.jwt_utils import AuthedRequest, TokenAuth
+ 
+@@ -50,6 +51,7 @@ def create_comment(
+         author=request.user,
+         content=data.comment.body,
+     )
++    effects.comment_posted(comment)
+     # For newly created comment, user is the author so they don't follow themselves
+     comment.author.following = False
+ 
+diff --git a/apps/comments/migrations/0002_comment_deleted_at.py b/apps/comments/migrations/0002_comment_deleted_at.py
+new file mode 100644
+index 0000000..6e190b5
+--- /dev/null
++++ b/apps/comments/migrations/0002_comment_deleted_at.py
+@@ -0,0 +1,13 @@
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++    dependencies = [("comments", "0001_initial")]
++
++    operations = [
++        migrations.AddField(
++            model_name="comment",
++            name="deleted_at",
++            field=models.DateTimeField(blank=True, null=True),
++        ),
++    ]
+diff --git a/apps/comments/models.py b/apps/comments/models.py
+index 60e4969..1e6efc9 100644
+--- a/apps/comments/models.py
++++ b/apps/comments/models.py
+@@ -1,6 +1,14 @@
+ from articles.models import Article
+ from django.conf import settings
+ from django.db import models
++from django.utils import timezone
++
++
++class LiveCommentManager(models.Manager):
++    """Soft-deleted comments are invisible to normal queries."""
++
++    def get_queryset(self):
++        return super().get_queryset().filter(deleted_at__isnull=True)
+ 
+ 
+ class Comment(models.Model):
+@@ -9,3 +17,12 @@ class Comment(models.Model):
+     content = models.TextField()
+     created = models.DateTimeField(auto_now_add=True)
+     updated = models.DateTimeField(auto_now=True)
++    deleted_at = models.DateTimeField(null=True, blank=True)
++
++    objects = LiveCommentManager()
++    all_objects = models.Manager()
++
++    def delete(self, *args, **kwargs):
++        """Retention fixture: deleting a comment keeps the row and stamps `deleted_at`."""
++        self.deleted_at = timezone.now()
++        self.save(update_fields=["deleted_at"])
+diff --git a/config/settings.py b/config/settings.py
+index 6c02792..0d68f0b 100644
+--- a/config/settings.py
++++ b/config/settings.py
+@@ -128,6 +128,13 @@ if USE_FAST_HASHER:
+     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+ 
+ 
++# rewrite-anything fixture: outbound side effects, configured from the environment
++EMAIL_HOST = getenv("MAIL_HOST", "127.0.0.1")
++EMAIL_PORT = int(getenv("MAIL_PORT", "25"))
++DEFAULT_FROM_EMAIL = getenv("MAIL_FROM", "Conduit <conduit@example.test>")
++WEBHOOK_URL = getenv("WEBHOOK_URL", "")
++
++
+ # Internationalization
+ # https://docs.djangoproject.com/en/5.0/topics/i18n/
+ LANGUAGE_CODE = "en-us"
+diff --git a/helpers/effects.py b/helpers/effects.py
+new file mode 100644
+index 0000000..4bf84b8
+--- /dev/null
++++ b/helpers/effects.py
+@@ -0,0 +1,52 @@
++"""Side effects added by the rewrite-anything fixture patch: mail over SMTP and a webhook POST.
++
++They run synchronously inside the request. An exception propagates and the request fails with a 500,
++as the Laravel fixture of the other example does.
++"""
++
++import json
++import urllib.request
++
++from django.conf import settings
++from django.core.mail import send_mail
++
++
++def author_followed(author, follower) -> None:
++    send_mail(
++        f"{follower.username} is now following you",
++        f"Hi {author.username},\n\n{follower.username} is now following you.\n",
++        None,
++        [author.email],
++    )
++
++
++def comment_posted(comment) -> None:
++    owner = comment.article.author
++    # authors are not told about their own comments
++    if owner.pk == comment.author_id:
++        return
++    send_mail(
++        f'New comment on "{comment.article.title}"',
++        f'Hi {owner.username},\n\n{comment.author.username} commented on "{comment.article.title}":\n\n{comment.content}',
++        None,
++        [owner.email],
++    )
++
++
++def article_published(article) -> None:
++    url = settings.WEBHOOK_URL
++    if not url:
++        return
++    payload = {
++        "event": "article.published",
++        "slug": article.slug,
++        "title": article.title,
++        "author": article.author.username,
++    }
++    request = urllib.request.Request(
++        url,
++        data=json.dumps(payload).encode(),
++        headers={"Content-Type": "application/json", "Accept": "application/json"},
++        method="POST",
++    )
++    urllib.request.urlopen(request, timeout=3).read()

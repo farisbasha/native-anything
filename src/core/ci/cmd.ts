@@ -23,10 +23,10 @@ export interface CiOptions {
 }
 
 function readReport(file: string | undefined): Record<string, unknown> {
-  if (!file) throw new Error('name a parity report (v0) file');
+  if (!file) throw new Error('name a proof report (v0) file');
   const report = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8'));
   const errs = validateParityReport(report);
-  if (errs.length) throw new Error(`${file} is not a valid parity report:\n  - ${errs.join('\n  - ')}`);
+  if (errs.length) throw new Error(`${file} is not a valid proof report:\n  - ${errs.join('\n  - ')}`);
   return report;
 }
 
@@ -45,7 +45,7 @@ export function ciCommand(rest: string[], o: CiOptions): number {
   if (sub === 'evidence') return evidenceCommand(o);
   if (sub !== 'check')
     throw new Error(
-      'usage: rwa ci check <parity-report.json> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]\n       rwa ci evidence --base <dir> --head <dir> [--out comment.md] [--ledger <dir>] [--json]',
+      'usage: rwa ci check <proof-report.json> [--fail-on high|medium|any|none] [--out comment.md] [--tag t] [--board-url u] [--json]\n       rwa ci evidence --base <dir> --head <dir> [--out comment.md] [--ledger <dir>] [--json]',
     );
   const failOn = failOnOf(o.failOn);
   const sum = summarize(readReport(file));
@@ -54,7 +54,7 @@ export function ciCommand(rest: string[], o: CiOptions): number {
     fs.writeFileSync(path.resolve(o.out), renderComment(sum, { tag: o.tag, failOn, boardUrl: o.boardUrl }));
   if (o.json) console.log(JSON.stringify({ ...sum, failOn, failed }, null, 2));
   info(
-    `${sum.verdict === 'pass' ? c.green('PARITY') : c.red('NOT AT PARITY')}: ${sum.headline}; ${sum.high} high, ${sum.medium} medium, ${sum.low} low; ${failed ? c.red(`fails --fail-on ${failOn}`) : c.green(`ok for --fail-on ${failOn}`)}`,
+    `${sum.verdict === 'pass' ? c.green('MATCH') : c.red('NO MATCH')}: ${sum.headline}; ${sum.high} high, ${sum.medium} medium, ${sum.low} low; ${failed ? c.red(`fails --fail-on ${failOn}`) : c.green(`ok for --fail-on ${failOn}`)}`,
   );
   return failed ? 2 : 0;
 }
@@ -85,7 +85,7 @@ export function badgeCommand(rest: string[], o: CiOptions): number {
   if (o.label) badge.label = o.label;
   const dir = path.resolve(o.out ?? '.');
   fs.mkdirSync(dir, { recursive: true });
-  const base = o.name ?? (sum.mode === 'api' ? 'api-parity' : 'parity');
+  const base = o.name ?? (sum.mode === 'api' ? 'api-match' : 'match');
   const svg = path.join(dir, `${base}.svg`);
   const json = path.join(dir, `${base}.json`);
   fs.writeFileSync(svg, renderBadgeSvg(badge));

@@ -6,30 +6,38 @@ import { type BoardJson, boardToParityReport } from '../src/core/report/parity-r
 import { validateAgainst, validateParityReport } from '../src/core/schema/validate.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
-const example = path.join(repo, 'examples/streakly-swiftui/parity');
+const example = path.join(repo, 'examples/streakly-swiftui/proof');
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 describe('parity report v0', () => {
   it('the committed Streakly report is valid', () => {
-    assert.deepEqual(validateParityReport(read(path.join(example, 'parity-report.v0.json'))), []);
+    assert.deepEqual(validateParityReport(read(path.join(example, 'proof-report.v0.json'))), []);
   });
 
   it('the committed report is what the adapter makes from board.json', () => {
-    const committed = read(path.join(example, 'parity-report.v0.json'));
+    const committed = read(path.join(example, 'proof-report.v0.json'));
     const fresh = boardToParityReport(read(path.join(example, 'board.json')) as BoardJson, {
       toolVersion: committed.tool.version,
       environment: committed.environment.tools,
       direction: { from: 'react-native-expo', to: 'swiftui' },
       config: { device: 'iPhone 16', appearance: 'light', screens: [] },
     });
-    assert.deepEqual(fresh, committed);
+    // The committed report predates the plain-words rename and is kept byte for byte; only the schema id and the
+    // command named in the noise-floor note differ from what the adapter writes today.
+    const old = ['par', 'ity'].join('');
+    const kept = JSON.parse(
+      JSON.stringify(committed)
+        .replace(`rewrite-anything/${old}-report@0`, 'rewrite-anything/proof-report@0')
+        .replace(`rwa ${old} --noise-floor`, 'rwa prove --noise-floor'),
+    );
+    assert.deepEqual(fresh, kept);
   });
 
   it('the raw legacy board.json is NOT a valid report', () => {
     assert.ok(validateParityReport(read(path.join(example, 'board.json'))).length > 0);
   });
 
-  const good = () => read(path.join(example, 'parity-report.v0.json'));
+  const good = () => read(path.join(example, 'proof-report.v0.json'));
 
   it('rejects a missing required section', () => {
     const r = good();

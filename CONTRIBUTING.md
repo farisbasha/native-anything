@@ -16,7 +16,7 @@ Agents read the same table in the root AGENTS.md; both come from `harness/contri
 | You want to | Type | Read first | Time | Needs | Talk first |
 | --- | --- | --- | --- | --- | --- |
 | Translate a docs page | `translation` | [translation.md](harness/contrib/translation.md) | an hour per page | Node 20 | no |
-| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [pack-rule.md](harness/contrib/pack-rule.md) | an hour, plus the proof run (`rwa parity`) that is the evidence | Node 20 | no |
+| Add or fix one rule, mapping or checklist line in an existing pack | `pack-rule` | [pack-rule.md](harness/contrib/pack-rule.md) | an hour, plus the proof run (`rwa prove`) that is the evidence | Node 20 | no |
 | Add a migration pair (a pack) | `pack` | [pack.md](harness/contrib/pack.md) | an afternoon to a day; about two hours with an agent for a backend pair | Node 20; for a backend pair Docker, git, curl | no |
 | Write how to discover, leave or arrive at one framework (a stack playbook) | `stack` | [stack.md](harness/contrib/stack.md) | an hour or two | Node 20 | no |
 | Teach `rwa detect` a framework it does not know, or fix a wrong guess | `detector` | [detector.md](harness/contrib/detector.md) | an hour | Node 20 | no |
@@ -58,7 +58,7 @@ What it runs, per type:
 | `translation` | `rwa docs check` |
 | `pack-rule` | `rwa pack check packs/{name} --strict`<br>`rwa agents sync --check`<br>`rwa docs check` |
 | `pack` | `rwa pack ready {name}`<br>`rwa pack check packs/{name} --strict`<br>`rwa agents sync --check`<br>`rwa docs check` |
-| `stack` | `rwa docs check` |
+| `stack` | `rwa docs check`<br>`npm test -- stacks` |
 | `detector` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`UPDATE_DETECT_DOC=1 npm test -- detect` |
 | `adapter` | `rwa conformance <kind> -- <command>`<br>`npm run lint`<br>`npm run typecheck`<br>`npm test` |
 | `harness-rule` | `rwa agents sync`<br>`rwa agents sync --check`<br>`rwa docs check`<br>`npm test -- contrib` |
@@ -68,7 +68,7 @@ What it runs, per type:
 | `comparator` | `npm run lint`<br>`npm run typecheck`<br>`npm test`<br>`rwa conformance <id> --out docs/trust`<br>`rwa selftest --compare docs/trust/selftest.json` |
 <!-- rwa:contrib:checks:end -->
 
-Unit tests run on any OS. Features that drive the simulator (`capture`, `parity`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
+Unit tests run on any OS. Features that drive the simulator (`capture`, `prove`, `seed`) need macOS, Xcode, Maestro and ffmpeg. Run `rwa doctor` to see what is missing.
 
 ## Your first pull request
 
@@ -117,7 +117,7 @@ node dist/src/cli.js pack ready <pack-id>   # checker + stale generated files + 
 node dist/src/cli.js agents sync            # regenerate plugins/ and llms-full.txt, then commit what it wrote (CI fails if you forget)
 node dist/src/cli.js pack check --all       # every pack in packs/
 node scripts/api-proof/check.mjs            # backend packs: proof folders follow the contract
-node dist/src/cli.js report validate <examples/.../parity-report.v0.json>   # the report your pack links
+node dist/src/cli.js report validate <examples/.../proof-report.v0.json>   # the report your pack links
 node dist/src/cli.js docs check             # links and paths in Markdown
 npm run lint && npm run typecheck && npm test
 ```
@@ -147,7 +147,7 @@ and [docs/packs/STYLE.md](docs/packs/STYLE.md). `rwa new pack <from>-to-<to>` sc
 `rwa new profile <framework>` scaffolds a profile.
 
 **We never run contributed code on maintainer machines.** `rwa pack check` only reads files. A pack
-is judged on what it says, and on a parity report reproduced in this project's own CI on a reference
+is judged on what it says, and on a proof report reproduced in this project's own CI on a reference
 app that the project owns. If your pack needs a build script or a seed hook, declare it under
 `commands` in `pack.yaml` so reviewers can read it; it is never run for you.
 
@@ -157,7 +157,7 @@ Maintainers and co-reviewers tick these before merging:
 
 - [ ] `rwa pack check --all` is green in CI and the catalog builds.
 - [ ] I read `SKILL.md`, `AGENTS.md` and every command in `pack.yaml` `commands`: nothing asks an agent to download and run unknown code, read secrets, or touch files outside the project.
-- [ ] Every mapping has evidence I opened (a parity run, a sample port or an upstream doc).
+- [ ] Every mapping has evidence I opened (a proof run, a sample port or an upstream doc).
 - [ ] The sample licence is permissive and matches the licence file kept in the pack's `examples/` folder; no third-party logos or private screenshots.
 - [ ] The status is honest: `experimental` unless the proof was reproduced in this repository's CI.
 - [ ] The maintainer is reachable (a GitHub handle that will answer when a new version breaks the pack).
@@ -172,7 +172,7 @@ listed in [PACKS.md](PACKS.md).
 | --- | --- |
 | `src/cli.ts` | Command-line entry. |
 | `src/core/` | Engine-neutral parts: config, scoring, run records, report, schemas (`schema/`), pack tools (`packs/`). |
-| `src/modes/app/` | App mode: parity run, comparators (pixel, element frames), drivers (`drivers/ios/`), profiles (`profiles/rn-expo/`, `profiles/swiftui/`). |
+| `src/modes/app/` | App mode: proof run, comparators (pixel, element frames), drivers (`drivers/ios/`), profiles (`profiles/rn-expo/`, `profiles/swiftui/`). |
 | `packs/` | Community packs. `packs/expo-to-swiftui/` is the gold pack to copy. |
 | `templates/` | What `rwa new pack` and `rwa new profile` copy. |
 | `docs/packs/` | Pack style guide and the step-by-step guide. |
@@ -180,7 +180,7 @@ listed in [PACKS.md](PACKS.md).
 | `src/modes/api/{corpus,db,sinks}/registry.ts` | API-mode registries: one line adds a corpus importer, database adapter or sink. Guide: [docs/contributing/adapters.md](docs/contributing/adapters.md). |
 | `examples/adapters/` | Tiny command adapters (importer, database adapter, sink), MIT, proven by `rwa conformance`. |
 | `PACKS.md` | Short page about packs. The catalog itself is generated (`rwa pack catalog`), never committed. |
-| `examples/streakly-swiftui/` | Sample port with its parity results. |
+| `examples/streakly-swiftui/` | Sample port with its proof results. |
 | `test/` | Unit tests, fixtures and expected trees (`test/expected/`). |
 
 ## Rules per contribution type

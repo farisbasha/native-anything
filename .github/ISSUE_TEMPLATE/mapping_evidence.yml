@@ -27,7 +27,7 @@ body:
     id: numbers
     attributes:
       label: Evidence
-      description: A parity report or numbers before and after the rule. A rule without evidence will not be merged.
+      description: A proof report or numbers before and after the rule. A rule without evidence will not be merged.
     validations:
       required: true
   - type: input

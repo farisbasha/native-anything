@@ -1,9 +1,9 @@
 # Example: {{title}}
 
-A {{toTitle}} port of {{fromWithArticle}} backend, checked with `rwa parity api`. Pack: [packs/{{id}}](../../packs/{{id}}).
+A {{toTitle}} port of {{fromWithArticle}} backend, checked with `rwa prove api`. Pack: [packs/{{id}}](../../packs/{{id}}).
 
 Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/parity-report.v0.json`.
+(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network an
 and the host ports are {{portOld}} (original) and {{portNew}} (port).
 For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
 
-When the run is green: copy `out/parity-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
+When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
 set `proof.report` and `proof.board` in `packs/{{id}}/pack.yaml`, and run `rwa report validate` on the report.
 
 ## Limits and licences

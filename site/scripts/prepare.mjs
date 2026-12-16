@@ -117,8 +117,8 @@ function webFacts() {
   return { kind: 'prose', rows, source: rel };
 }
 const packFacts = {
-  'expo-to-swiftui': () => reportFacts('examples/streakly-swiftui/parity/parity-report.v0.json'),
-  'expo-to-compose': () => reportFacts('examples/streakly-compose/parity/parity-report.v0.json'),
+  'expo-to-swiftui': () => reportFacts('examples/streakly-swiftui/proof/proof-report.v0.json'),
+  'expo-to-compose': () => reportFacts('examples/streakly-compose/proof/proof-report.v0.json'),
   'react-web-to-expo': webFacts,
 };
 const catalog = buildCatalog(root);
@@ -143,10 +143,10 @@ write(path.join(gen, 'packs.json'), JSON.stringify(packs, null, 2));
 
 const st = readJson('docs/trust/selftest.json');
 const facts = {
-  swiftui: reportFacts('examples/streakly-swiftui/parity/parity-report.v0.json'),
-  compose: reportFacts('examples/streakly-compose/parity/parity-report.v0.json'),
-  ginExpress: reportFacts('examples/api-realworld/results/gin-vs-express/parity-report.v0.json'),
-  ginFlask: reportFacts('examples/api-realworld/results/gin-vs-flask/parity-report.v0.json'),
+  swiftui: reportFacts('examples/streakly-swiftui/proof/proof-report.v0.json'),
+  compose: reportFacts('examples/streakly-compose/proof/proof-report.v0.json'),
+  ginExpress: reportFacts('examples/api-realworld/results/gin-vs-express/proof-report.v0.json'),
+  ginFlask: reportFacts('examples/api-realworld/results/gin-vs-flask/proof-report.v0.json'),
   trust: { planted: st.summary.planted, benign: st.summary.benign, clean: st.summary.clean, real: st.summary.real },
   version: readJson('package.json').version,
   repo: REPO,
@@ -186,7 +186,7 @@ const cliPage = [
   '',
   '## Exit codes',
   '',
-  '`0` pass or parity, `1` error or failed check, `2` differences found (`rwa parity api`, `rwa selftest`). Pack and docs checks exit `1` on problems.',
+  '`0` pass (everything matches), `1` error or failed check, `2` differences found (`rwa prove api`, `rwa selftest`). Pack and docs checks exit `1` on problems.',
   '',
 ].join('\n');
 write(path.join(synced, 'reference/cli.md'), cliPage);
@@ -202,22 +202,22 @@ function schemaTable(schema, intro) {
   return `${intro}\n\n| Field | Type | Required | Meaning |\n| --- | --- | --- | --- |\n${rows.join('\n')}\n`;
 }
 const sdir = path.join(root, 'src/core/schema');
-const rep = JSON.parse(fs.readFileSync(path.join(sdir, 'parity-report.v0.json'), 'utf8'));
+const rep = JSON.parse(fs.readFileSync(path.join(sdir, 'proof-report.v0.json'), 'utf8'));
 const pk = JSON.parse(fs.readFileSync(path.join(sdir, 'pack.v0.json'), 'utf8'));
-const example = JSON.parse(fs.readFileSync(path.join(root, 'examples/api-realworld/results/gin-vs-express/parity-report.v0.json'), 'utf8'));
+const example = JSON.parse(fs.readFileSync(path.join(root, 'examples/api-realworld/results/gin-vs-express/proof-report.v0.json'), 'utf8'));
 const trim = { ...example, corpus: { ...example.corpus, items: example.corpus.items.slice(0, 2) }, results: example.results.slice(0, 2) };
 write(
   path.join(synced, 'reference/report-schema.md'),
   [
     '---',
-    'title: Parity report schema',
+    'title: Proof report schema',
     'slug: reference/report-schema',
-    'description: "The v0 parity report format: boundary, corpus, noise floor, comparator, results, waivers. Generated from the JSON Schema."',
+    'description: "The v0 proof report format: boundary, corpus, noise floor, comparator, results, waivers. Generated from the JSON Schema."',
     'sidebar:',
     '  order: 2',
     '---',
     '',
-    'Every run of rewrite-anything can write one **parity report**: a JSON file that says what was compared, how noisy the measurement is, how it was judged and what happened. Check a file with `rwa report validate <file>`. This is **schema v0 (alpha)**: it may change before 0.2.0 final.',
+    'Every run of rewrite-anything can write one **proof report**: a JSON file that says what was compared, how noisy the measurement is, how it was judged and what happened. Check a file with `rwa report validate <file>`. This is **schema v0 (alpha)**: it may change before 0.2.0 final.',
     '',
     schemaTable(rep, `Schema id: \`${rep.$id}\`. Top-level fields:`),
     '## A real report, shortened',
@@ -252,13 +252,13 @@ write(
 
 /* ---------------- public: boards, reports, posters ---------------- */
 const pub = path.join(site, 'public');
-cp(path.join(root, 'examples/streakly-swiftui/parity'), path.join(pub, 'boards/streakly-swiftui'));
-cp(path.join(root, 'examples/streakly-compose/parity'), path.join(pub, 'boards/streakly-compose'));
+cp(path.join(root, 'examples/streakly-swiftui/proof'), path.join(pub, 'boards/streakly-swiftui'));
+cp(path.join(root, 'examples/streakly-compose/proof'), path.join(pub, 'boards/streakly-compose'));
 cp(path.join(root, 'examples/streakly-both-natives'), path.join(pub, 'boards/streakly-both-natives'));
 for (const n of ['gin-vs-express', 'gin-vs-flask']) cp(path.join(root, `examples/api-realworld/results/${n}/report.html`), path.join(pub, `boards/${n}/index.html`));
-cp(path.join(root, 'examples/streakly-swiftui/parity/parity-report.v0.json'), path.join(pub, 'reports/streakly-swiftui.json'));
-cp(path.join(root, 'examples/streakly-compose/parity/parity-report.v0.json'), path.join(pub, 'reports/streakly-compose.json'));
-for (const n of ['gin-vs-express', 'gin-vs-flask']) cp(path.join(root, `examples/api-realworld/results/${n}/parity-report.v0.json`), path.join(pub, `reports/${n}.json`));
+cp(path.join(root, 'examples/streakly-swiftui/proof/proof-report.v0.json'), path.join(pub, 'reports/streakly-swiftui.json'));
+cp(path.join(root, 'examples/streakly-compose/proof/proof-report.v0.json'), path.join(pub, 'reports/streakly-compose.json'));
+for (const n of ['gin-vs-express', 'gin-vs-flask']) cp(path.join(root, `examples/api-realworld/results/${n}/proof-report.v0.json`), path.join(pub, `reports/${n}.json`));
 cp(path.join(root, 'docs/trust/selftest.json'), path.join(pub, 'reports/selftest.json'));
 const bp = path.join(root, 'brand/posters');
 for (const d of ['packs', 'showcase']) for (const f of fs.readdirSync(path.join(bp, d))) cp(path.join(bp, d, f), path.join(pub, 'posters', f));

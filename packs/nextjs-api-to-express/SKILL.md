@@ -1,12 +1,12 @@
 ---
 name: rewrite-anything-nextjs-api-to-express
-description: Extract the backend of a Next.js app (route handlers in app/api, pages/api, server actions, middleware, Auth.js sessions) into a standalone Express service in TypeScript and prove it behaves the same with `rwa parity api` (responses, database state, access matrix). Use when asked to move a Next.js app's API to Express, split the backend from a Next.js app, or serve a mobile client from a Next.js backend.
+description: Extract the backend of a Next.js app (route handlers in app/api, pages/api, server actions, middleware, Auth.js sessions) into a standalone Express service in TypeScript and prove it behaves the same with `rwa prove api` (responses, database state, access matrix). Use when asked to move a Next.js app's API to Express, split the backend from a Next.js app, or serve a mobile client from a Next.js backend.
 ---
 
 # rewrite-anything pack: Next.js API to Express
 
 You move the server half of a Next.js app into an Express service. The original keeps running as the reference.
-`rwa parity api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
+`rwa prove api` replays one request list against both, then compares status, headers, JSON bodies, what ended up
 in the database and who may call what. An endpoint is done when the report shows no finding for it.
 
 Status: experimental. Proven on one sample app (see `proof/README.md`). Not proven: server actions that return
@@ -45,7 +45,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    endpoint and report what is left.
 8. **Prove the check can fail.** Plant defects in the port (`examples/` has a script) and confirm the run catches
    them; list the ones it cannot catch.
-9. **Report.** Keep `parity-report.v0.json`, `findings.json` and the list of waivers with the port.
+9. **Report.** Keep `proof-report.v0.json`, `findings.json` and the list of waivers with the port.
 
 ## Rules in this pack
 

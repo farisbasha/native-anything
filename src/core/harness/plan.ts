@@ -26,6 +26,7 @@ export interface Plan {
   config?: string;
   original?: { dirs: string[] };
   port: { dir: string };
+  targets?: { original?: string; port?: string };
   units: PlanUnit[];
   shared_paths?: string[];
   out_of_scope?: { what: string; reason: string; routes?: string[] }[];

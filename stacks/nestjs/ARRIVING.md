@@ -46,7 +46,7 @@ The `reset` command drops the port's database, runs its migrations and loads the
 Do: run the migrations before `app.listen`, so ready means tables exist.
 Don't: use TypeORM `synchronize: true` when the original has migrations.
 
-## routes.01 Reproduce the original's prefixes and auth order
+## serve.01 Reproduce the original's prefixes and auth order
 - level: should
 - check: review
 

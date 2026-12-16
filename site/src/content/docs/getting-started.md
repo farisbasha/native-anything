@@ -1,6 +1,6 @@
 ---
 title: Get started in five minutes
-description: Run npx rewrite-anything assess on an app, then read a real parity report. No build needed for the first result.
+description: Run npx rewrite-anything assess on an app, then read a real proof report. No build needed for the first result.
 sidebar:
   order: 1
 ---
@@ -55,7 +55,7 @@ Then ask your agent: *"Port the settings screen of ../my-expo-app to SwiftUI wit
 
 ```sh
 rwa capture --build        # capture the original app's screens
-rwa parity settings        # build the port, open the same route, diff, print PASS / CLOSE / FAIL
+rwa prove settings        # build the port, open the same route, diff, print PASS / CLOSE / FAIL
 rwa report                 # HTML board and a red-to-green GIF
 ```
 

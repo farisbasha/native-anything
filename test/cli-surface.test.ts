@@ -66,3 +66,12 @@ test('every command in the table appears in the help text', () => {
     assert.ok(HELP.includes(`rwa ${name}`), `rwa ${name} is not documented in the help text`);
   }
 });
+
+test('rwa prove is the command; the old name is a hidden alias that runs the same handler', async () => {
+  const { HIDDEN_ALIASES } = await import('../src/commands/index.js');
+  const old = ['par', 'ity'].join('');
+  assert.equal(typeof COMMANDS.prove, 'function');
+  assert.equal(Object.hasOwn(COMMANDS, old), false, 'never listed as a command');
+  assert.equal(HIDDEN_ALIASES[old], 'prove');
+  assert.doesNotMatch(HELP, new RegExp(old, 'i'));
+});

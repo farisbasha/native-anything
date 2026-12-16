@@ -9,6 +9,9 @@ const scan = (await import(path.join(repo, 'scripts/old-name-scan.mjs'))) as {
   OLD_NAME: RegExp;
   ALLOW: string[];
   scanOldName: (root: string) => { file: string; line: number; text: string }[];
+  JARGON: RegExp;
+  jargonExempt: (file: string) => boolean;
+  scanJargon: (root: string) => { file: string; line: number; text: string }[];
 };
 
 test('no tracked file carries the pre-rename name', () => {
@@ -42,4 +45,33 @@ test('the pattern catches every spelling and leaves the new names alone', async 
   ])
     assert.doesNotMatch(s, scan.OLD_NAME);
   assert.deepEqual(scan.ALLOW, []);
+});
+
+test('no user-facing file says "parity" (say prove, proof report, match)', () => {
+  const hits = scan.scanJargon(repo);
+  assert.deepEqual(
+    hits.map((h) => `${h.file}:${h.line}: ${h.text}`),
+    [],
+    'reword these: rwa prove, proof report, match, looks the same / works the same',
+  );
+});
+
+test('the jargon scan covers help, snapshots, docs and packs, and skips code and kept evidence', () => {
+  for (const f of [
+    'README.md',
+    'docs/ci.md',
+    'packs/x/SKILL.md',
+    'src/cli-help.ts',
+    'test/expected/cli-surface.json',
+    'action.yml',
+  ])
+    assert.equal(scan.jargonExempt(f), false, f);
+  for (const f of [
+    'src/commands/index.ts',
+    'test/ci.test.ts',
+    'CHANGELOG.md',
+    'examples/a/proof/proof-report.v0.json',
+  ])
+    assert.equal(scan.jargonExempt(f), true, f);
+  assert.match('Parity', scan.JARGON);
 });

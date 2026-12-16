@@ -57,22 +57,43 @@ The plugin (`plugins/rewrite-anything`) holds the `rwa-loop` skill, one skill pe
 | `init_auto` | writes `rewrite-anything.config.json` + agent files for the confirmed stack and target; `dryRun` to preview; keeps user edits | no |
 | `assess` | zero-build portability card: framework, size, risky modules, effort, packs | no |
 | `inventory` | routes, deep links, native modules with equivalents, port order (React Native / Expo) | no |
-| `parity_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
-| `parity_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
+| `prove_app` | build + capture + diff one screen or all (`screens`, `all`) | progress per screen, cancellable |
+| `prove_api` | replay a corpus on OLD and NEW, diff responses, DB, side effects, access (`plan` to preview) | progress, cancellable |
 | `report_summary` | what is still wrong, highest severity first, with fix hints (compact) | no |
 | `pack_list` / `pack_show` | the migration packs; one pack's method, mappings, checklists | no |
 | `waivers_audit` | every waiver, mask and offset the proof leans on, flagged when unjustified | no |
 
-Resources: `rwa://report/latest` (compact findings of the newest run) and `rwa://packs` (the catalog).
+In a migration (docs/loop.md) the same server mirrors the harness:
+
+| Tool | What it does | Long run |
+|---|---|---|
+| `next_step` | the step to do now, its rules, the file to produce and the check; the same JSON as `rwa next --json` | no |
+| `rules_for` | the rule bundle for the step, or one rule by `id` | no |
+| `validate_artifact` | `rwa validate <file>`: schema, quotes, coverage; recorded on success | no |
+| `prove` | `rwa prove <unit>...`: fresh captures of both sides, recorded; returns the next step | yes |
+| `status` | the migration state (`rewrite-anything/state@0`), `verify` replays the journal | no |
+
+Prompts: `rwa-start`, `rwa-resume`, `rwa-port-unit` (a first message that says "call next_step"; some clients do not
+show prompts).
+
+Resources: `rwa://report/latest` (compact findings of the newest run), `rwa://packs` (the catalog), `rwa://state`
+(the migration state), and the templates `rwa://rules/{id}` and `rwa://phase/{id}`.
 Long runs go through the CLI as a child process, so the server and the command line cannot disagree; cancelling
 (`notifications/cancelled`) stops the child. Tools take `cwd` (project folder) and `config`.
 
 ## The loop the agent follows
 
-`rwa-loop` (skill, rule and AGENTS.md section say the same): `assess`, `pack_show` the pair, `inventory`, port ONE
-screen or endpoint group, `parity_app` / `parity_api`, `report_summary`, fix the first finding, repeat until PASS,
-`waivers_audit`, next. The agent never edits the original or OLD, and never edits thresholds, masks or waivers to
-get a pass.
+`rwa init` writes one text into AGENTS.md, CLAUDE.md, the Cursor rule, the Copilot instructions and the `rwa-loop`
+skill: the kernel, [`harness/kernel.md`](https://github.com/farisbasha/rewrite-anything/blob/main/harness/kernel.md), ten rules that start with "run `rwa next`". Everything
+else (the phase and mode cards, the stack playbooks, the pack, local rules) reaches the agent through `rwa next` or
+the `next_step` tool, one step at a time (docs/loop.md). `rwa agents sync` regenerates `templates/agents/` and the
+plugin's `rwa-loop` skill from the kernel, so there is one source.
+
+**Guard (Claude Code).** `rwa init --agent claude --guard [--original <dir>]` adds deny rules to
+`.claude/settings.json` for edits to the original's folders (from `--original`, plan.json or discovery.json),
+`.rewrite-anything/judge.lock` and `.rewrite-anything/journal.jsonl`. It makes kernel rules K2 and K4 harder to
+ignore; it is not an attested guarantee (the proof run in CI from the base commit is, docs/loop.md). Not yet checked
+against a live Claude Code session: until a version is recorded here, treat it as untested.
 
 ## Checking it yourself ("works with agents" is a test, not a claim)
 
@@ -84,8 +105,8 @@ node scripts/live-agent-check.mjs codex
 ```
 
 `smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
-`inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, `report_summary` on a committed
-findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
+`inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, the harness tools, prompts and resource templates on a started migration (`next_step` must equal `rwa next --json`), `report_summary` on a committed
+findings file, `prove_app` down its error path (no simulator in CI), and a real `prove_api` run against two
 loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but
 protocol messages reaches stdout. `live-agent-check` makes a real agent call `pack_list` through the server and
 prints PASS/FAIL with the agent version; record a PASS (agent, version, date) in the table above.

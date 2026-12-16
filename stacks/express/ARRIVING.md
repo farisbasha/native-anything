@@ -39,7 +39,7 @@ The `reset` command drops the port's database, runs its migrations and loads the
 Do: `"reset": "npm run db:drop && npm run migrate && node seed.js"`, with the seed file the original uses.
 Don't: seed the port with its own fixtures; G9 compares the rows both sides start from.
 
-## routes.01 Mount routers at the original's full paths
+## serve.01 Mount routers at the original's full paths
 - level: should
 - check: review
 

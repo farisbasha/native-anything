@@ -22,7 +22,7 @@ users.post('/api/users', async (c) => {
   }
 });
 
-// app/api/user/route.ts. KNOWN OLD DEFECT kept for parity: no session check, the user is picked by `body.user.id`.
+// app/api/user/route.ts. KNOWN OLD DEFECT kept so the port works the same: no session check, the user is picked by `body.user.id`.
 users.put('/api/user', async (c) => {
   const body = await c.req.json();
   const data: Record<string, unknown> = {};

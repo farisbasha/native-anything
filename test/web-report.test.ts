@@ -178,7 +178,7 @@ describe('web parity report', () => {
     const dir = out();
     const flowFile = path.join(dir, 'flow.json');
     fs.writeFileSync(flowFile, JSON.stringify(flow));
-    const file = path.join(dir, 'parity-report.v0.json');
+    const file = path.join(dir, 'proof-report.v0.json');
     const log = console.log;
     console.log = () => undefined;
     try {

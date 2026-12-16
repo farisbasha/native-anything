@@ -36,7 +36,7 @@ export interface RunOptions {
   toolVersion: string;
   refPort?: number;
   subPort?: number;
-  /** Keep the parity report files of the visible suite (the hidden suite never writes any). */
+  /** Keep the proof report files of the visible suite (the hidden suite never writes any). */
   keepReport?: boolean;
   /** Skip the hidden suite (development only; the result is then not comparable and is marked). */
   skipHidden?: boolean;
@@ -263,7 +263,7 @@ export async function runBench(o: RunOptions): Promise<BenchResult> {
       suites: { visible: vscore, hidden: hscore },
       score,
       ...(o.skipHidden ? { error: 'hidden suite skipped (development run, not comparable)' } : {}),
-      ...(o.keepReport ? { report: 'visible/parity-report.v0.json' } : {}),
+      ...(o.keepReport ? { report: 'visible/proof-report.v0.json' } : {}),
     };
     return res;
   } catch (e) {

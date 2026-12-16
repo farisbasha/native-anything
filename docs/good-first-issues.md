@@ -26,7 +26,7 @@ Comment "I'll take this" before you start, so two people do not do the same one.
 Some work is being built by maintainers right now, or needs a design decision first. These are not labelled
 "good first issue" and a pull request for them will be asked to wait:
 
-- Dark-mode parity (#7) and scrolled-content parity (#6): in progress.
+- Dark-mode match (#7) and scrolled-content match (#6): in progress.
 - A warm XCUITest runner (#9): needs a macOS machine and a design discussion.
 - New comparators or any change to default thresholds: see [docs/trust.md](trust.md) and
   [judge changes](policies/judge-changes.md). A new comparator starts from `rwa new comparator` and

@@ -2,7 +2,7 @@
 when: phase=port|fix, mode=api, area=validation|forms
 level: should
 check: review
-evidence: examples/api-laravel-express/express/src/validation.ts
+evidence: examples/api-laravel-express/port/src/validation.ts
 ---
 # Validation: FormRequest to Express
 
@@ -23,6 +23,6 @@ constraints. The sample port wrote a small validator for this (about 200 lines).
 | validation.09 | `email`, `url` | A pattern and `URL` parsing | Not identical to Laravel's libraries. The generated probes show differences. |
 | validation.10 | Order of checks in a controller | Auth, then validation, then lookup (404), then policy (403) | Validation runs before the lookup, so an invalid body on a missing article is 422, not 404. |
 
-Evidence: [validator](../../../examples/api-laravel-express/express/src/validation.ts),
-[unit tests with Laravel's messages](../../../examples/api-laravel-express/express/test/port.test.ts),
+Evidence: [validator](../../../examples/api-laravel-express/port/src/validation.ts),
+[unit tests with Laravel's messages](../../../examples/api-laravel-express/port/test/port.test.ts),
 [the finding that led to the stop rule](../../../examples/api-laravel-express/results/laravel-vs-express/findings.json).

@@ -119,7 +119,9 @@ export function packReadiness(
       });
     }
     if (fs.existsSync(path.join(proofDir, 'proof.json'))) {
-      const reported = fs.existsSync(path.join(proofDir, 'results', 'parity-report.v0.json'));
+      const reported = ['proof-report.v0.json', 'parity-report.v0.json'].some((n) =>
+        fs.existsSync(path.join(proofDir, 'results', n)),
+      );
       items.push({
         ok: reported && !!res.manifest.proof?.report,
         blocking: false,
@@ -132,7 +134,7 @@ export function packReadiness(
           reported && res.manifest.proof?.report
             ? undefined
             : reported
-              ? `set proof.report and proof.board in packs/${id}/pack.yaml, then rwa report validate examples/api-${id}/results/parity-report.v0.json`
+              ? `set proof.report and proof.board in packs/${id}/pack.yaml, then rwa report validate examples/api-${id}/results/proof-report.v0.json`
               : `scripts/api-proof/run.sh examples/api-${id} out   (needs Docker, see docs/api-proofs.md)`,
       });
     }

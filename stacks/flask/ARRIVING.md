@@ -34,7 +34,7 @@ Don't: keep Werkzeug's HTML pages when the original answers JSON.
 
 Use `request.get_json(silent=True)` and decide the status yourself. Without `silent`, Flask answers a non-JSON content type or bad JSON with its own 4xx page.
 
-## routes.01 Mount blueprints at the original's full paths
+## serve.01 Mount blueprints at the original's full paths
 - level: must
 - check: G16
 
@@ -42,7 +42,7 @@ Use one blueprint per original prefix with `url_prefix`, and write each rule exa
 Do: `app.register_blueprint(articles, url_prefix="/api/articles")` with `@articles.get("/<slug>")`.
 Don't: end a rule with `/` when the original path has none; Flask then redirects or answers 404.
 
-## routes.02 Match the original's trailing slash handling
+## serve.02 Match the original's trailing slash handling
 - level: should
 - check: review
 

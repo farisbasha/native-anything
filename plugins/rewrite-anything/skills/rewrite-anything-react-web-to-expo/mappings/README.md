@@ -1,6 +1,6 @@
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a parity run, a sample port, or an upstream doc.
+Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc.
 A mapping without evidence is a guess and does not belong here. Rows come from two sample
 ports (a five-state single-page app and a five-route router app), checked on one Android phone. See [proof/README.md](../proof/README.md).
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
 const summary = (dir: string) =>
-  JSON.parse(read(`examples/${dir}/parity/parity-report.v0.json`)).summary as { pass: number; total: number };
+  JSON.parse(read(`examples/${dir}/proof/proof-report.v0.json`)).summary as { pass: number; total: number };
 
 // The site pages that state the app-mode screen counts, and the committed report each row must name.
 const pages = ['site/src/content/docs/app-mode/index.md', 'site/src/content/docs/roadmap.md'];
@@ -29,7 +29,7 @@ for (const page of pages)
         `row should say "${s.pass} of ${s.total}": ${line}`,
       );
       assert.ok(
-        line.includes(`examples/${dir}/parity/parity-report.v0.json`),
+        line.includes(`examples/${dir}/proof/proof-report.v0.json`),
         `row should link the ${dir} report`,
       );
     });

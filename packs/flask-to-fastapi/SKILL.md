@@ -1,11 +1,11 @@
 ---
 name: rewrite-anything-flask-to-fastapi
-description: Port a Flask API to FastAPI one endpoint at a time and check every response and every database row against the original with `rwa parity api`. Use when asked to rewrite, migrate or port a Flask service (or some of its endpoints) to FastAPI.
+description: Port a Flask API to FastAPI one endpoint at a time and check every response and every database row against the original with `rwa prove api`. Use when asked to rewrite, migrate or port a Flask service (or some of its endpoints) to FastAPI.
 ---
 
 # Flask to FastAPI
 
-You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa parity api` replays one
+You port a running Flask service to FastAPI. The original keeps running as the reference; `rwa prove api` replays one
 request corpus against both and compares status, headers, body, database rows and the permission matrix. An endpoint
 is done when the same request returns the same response from both services, the rows each side stored are the same, and
 the access matrix shows no new open door.
@@ -37,7 +37,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    (`mappings/concepts.md`).
 5. **Port one endpoint.** Read the handler and everything its decorators do, then the body loading and the dump. Keep the
    statement order: it decides which error a bad request produces.
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. One cause per run. `--no-probes --noise-runs 0` for a
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. One cause per run. `--no-probes --noise-runs 0` for a
    fast loop, the full run for the proof. When the original crashes, read its log for the exception and reproduce the
    status, not the stack trace.
 7. **Report.** Keep the report, board and exchanges with the port. Say what the corpus does not reach.

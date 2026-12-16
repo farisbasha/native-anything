@@ -45,7 +45,7 @@ Don't: seed the port from a different fixture file.
 When the original sends an empty 405, 500 or redirect without a content type, mark the response and drop the header
 in `server.ts`, as examples/nextjs-realworld-hono/new/src/server.ts does.
 
-## routes.01 Mount routers at the original's full paths and rules
+## serve.01 Mount routers at the original's full paths and rules
 - level: should
 - check: review
 

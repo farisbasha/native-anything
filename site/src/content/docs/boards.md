@@ -1,23 +1,23 @@
 ---
 title: Proof boards
-description: The real parity boards and reports, embedded. Every one is a committed file you can reproduce.
+description: The real proof boards and reports, embedded. Every one is a committed file you can reproduce.
 sidebar:
   order: 2
 ---
 
-These are the actual boards written by `rwa report` and `rwa parity api`, committed in the repository and copied here when the site is built.
+These are the actual boards written by `rwa report` and `rwa prove api`, committed in the repository and copied here when the site is built.
 
 ## Streakly: React Native to SwiftUI (iOS simulator)
 
-<iframe class="board" title="Parity board: Streakly React Native to SwiftUI" src="/rewrite-anything/boards/streakly-swiftui/" loading="lazy"></iframe>
+<iframe class="board" title="Proof board: Streakly React Native to SwiftUI" src="/rewrite-anything/boards/streakly-swiftui/" loading="lazy"></iframe>
 
-[Open full board](/rewrite-anything/boards/streakly-swiftui/) · [Report JSON](/rewrite-anything/reports/streakly-swiftui.json) · [committed report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/parity/parity-report.v0.json): 5 of 5 screens pass.
+[Open full board](/rewrite-anything/boards/streakly-swiftui/) · [Report JSON](/rewrite-anything/reports/streakly-swiftui.json) · [committed report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/proof/proof-report.v0.json): 5 of 5 screens pass.
 
 ## Streakly: React Native to Jetpack Compose (real phone)
 
-<iframe class="board" title="Parity board: Streakly React Native to Jetpack Compose" src="/rewrite-anything/boards/streakly-compose/" loading="lazy"></iframe>
+<iframe class="board" title="Proof board: Streakly React Native to Jetpack Compose" src="/rewrite-anything/boards/streakly-compose/" loading="lazy"></iframe>
 
-[Open full board](/rewrite-anything/boards/streakly-compose/) · [Report JSON](/rewrite-anything/reports/streakly-compose.json) · [committed report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/parity/parity-report.v0.json): 5 of 5 screens pass on a Samsung Galaxy A22.
+[Open full board](/rewrite-anything/boards/streakly-compose/) · [Report JSON](/rewrite-anything/reports/streakly-compose.json) · [committed report](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-compose/proof/proof-report.v0.json): 5 of 5 screens pass on a Samsung Galaxy A22.
 
 ## One app, both natives
 
@@ -29,7 +29,7 @@ These are the actual boards written by `rwa report` and `rwa parity api`, commit
 
 Gin against Express, and Gin against Flask (committed reports: [Gin to Express](https://github.com/farisbasha/rewrite-anything/blob/main/examples/api-realworld), [badge data](https://github.com/farisbasha/rewrite-anything/blob/main/docs/badges/api-gin-vs-express.json)): [Gin to Express report](/rewrite-anything/boards/gin-vs-express/) ([JSON](/rewrite-anything/reports/gin-vs-express.json)) and [Gin to Flask report](/rewrite-anything/boards/gin-vs-flask/) ([JSON](/rewrite-anything/reports/gin-vs-flask.json)).
 
-<iframe class="board" title="API parity report: Gin to Express" src="/rewrite-anything/boards/gin-vs-express/" loading="lazy"></iframe>
+<iframe class="board" title="API proof report: Gin to Express" src="/rewrite-anything/boards/gin-vs-express/" loading="lazy"></iframe>
 
 ## The trust card
 

@@ -11,7 +11,7 @@ The original is not copied here. [conduit/build-original.sh](conduit/build-origi
 | [conduit/mock-api](conduit/mock-api) | Offline, deterministic API that both apps read (fixtures from the original's own test suite) |
 | [conduit/flow.json](conduit/flow.json) | The 11 states captured |
 | [conduit/web-proof.json](conduit/web-proof.json) | The manifest of the web proof ([docs/web-proofs.md](../../../docs/web-proofs.md)) |
-| [conduit/gate.sh](conduit/gate.sh) | Builds both apps, captures them at phone and desktop size, runs the structural and the pixel compare, writes the parity report |
+| [conduit/gate.sh](conduit/gate.sh) | Builds both apps, captures them at phone and desktop size, runs the structural and the pixel compare, writes the proof report |
 
 ## Reproduce
 
@@ -22,5 +22,5 @@ the repository root:
 RWA=$PWD/dist/src/cli.js packs/vue-to-react/examples/conduit/gate.sh /tmp/conduit-work
 ```
 
-Reports land in `/tmp/conduit-work/out/<device>/` (`structural.json`, `pixel.json`, diff images) and `/tmp/conduit-work/out/parity-report.v0.json`. The same steps run in CI with
+Reports land in `/tmp/conduit-work/out/<device>/` (`structural.json`, `pixel.json`, diff images) and `/tmp/conduit-work/out/proof-report.v0.json`. The same steps run in CI with
 the [web-proof workflow](../../../.github/workflows/web-proof.yml).

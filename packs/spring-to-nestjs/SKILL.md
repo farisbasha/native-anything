@@ -1,11 +1,11 @@
 ---
 name: rewrite-anything-spring-to-nestjs
-description: Port a Spring Boot REST backend to NestJS one endpoint at a time and check every response and every database row against the original with `rwa parity api`. Use when asked to rewrite, migrate or port a Spring Boot (Spring MVC, Spring Security, MyBatis or JPA) service to NestJS.
+description: Port a Spring Boot REST backend to NestJS one endpoint at a time and check every response and every database row against the original with `rwa prove api`. Use when asked to rewrite, migrate or port a Spring Boot (Spring MVC, Spring Security, MyBatis or JPA) service to NestJS.
 ---
 
 # Spring Boot to NestJS
 
-You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa parity api`
+You port a running Spring Boot service to NestJS. The original keeps running as the reference; `rwa prove api`
 replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
 An endpoint is done when the same request returns the same response from both services, the rows each side stored
 are the same, and the access matrix shows no new open door.
@@ -42,7 +42,7 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 5. **Port one endpoint.** Move the controller method, then the query it calls. Keep the SQL of the mapper as it is:
    joins, missing `order by` and `limit` over joined rows are behaviour. Keep the statement order: it decides which
    error a malformed request produces (body validation runs before the 404 lookup).
-6. **Compare.** `npx rewrite-anything parity api --config <config>`. Each finding names the request, what differs
+6. **Compare.** `npx rewrite-anything prove api --config <config>`. Each finding names the request, what differs
    and a fix hint. Fix one cause per run. Use `--no-probes --noise-runs 0` for a fast loop, and the full run for the
    proof.
 7. **Report.** Keep the report, the board and the exchanges with the port. Say what the corpus does not reach.

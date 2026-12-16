@@ -6,7 +6,7 @@ evidence: examples/api-flask-to-fastapi/port
 ---
 # Flask to FastAPI: concepts
 
-How the constructs of this Flask stack map to FastAPI, with the pitfall the parity run showed. All rows were exercised by
+How the constructs of this Flask stack map to FastAPI, with the pitfall the proof run showed. All rows were exercised by
 the RealWorld port in `examples/api-flask-to-fastapi/port`.
 
 ## Server and routing
@@ -51,7 +51,7 @@ the RealWorld port in `examples/api-flask-to-fastapi/port`.
 | data.02 | `db.session.commit()` per request, rollback on error | one `Connection` per request (`get_conn`), explicit `commit()` | Writes made before an unhandled exception stay committed in the original at the points where it committed; keep the same commit points. |
 | data.03 | `IntegrityError` caught in one place only | catch exactly there; elsewhere return the 500 page | Registering a duplicate is a 422 JSON; renaming to a taken username is a 500. |
 
-Evidence: [the proof report](../../../examples/api-flask-to-fastapi/results/parity-report.v0.json) and the port in
+Evidence: [the proof report](../../../examples/api-flask-to-fastapi/results/proof-report.v0.json) and the port in
 [examples/api-flask-to-fastapi/port](../../../examples/api-flask-to-fastapi/port). Versions: Flask 2.0, marshmallow 2.21,
 webargs 5.5, flask-jwt-extended 3.25, FastAPI current at run time, SQLAlchemy 2, Python 3.12 (**calibrated**: the rows
 describe these versions).

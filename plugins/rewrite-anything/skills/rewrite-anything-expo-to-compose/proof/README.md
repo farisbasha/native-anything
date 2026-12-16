@@ -1,9 +1,9 @@
 # Proof
 
-The parity report that backs this pack:
+The proof report that backs this pack:
 
-- Report (schema v0): [`examples/streakly-compose/parity/parity-report.v0.json`](../../../examples/streakly-compose/parity/parity-report.v0.json)
-- Board (HTML): [`examples/streakly-compose/parity/index.html`](../../../examples/streakly-compose/parity/index.html)
+- Report (schema v0): [`examples/streakly-compose/proof/proof-report.v0.json`](../../../examples/streakly-compose/proof/proof-report.v0.json)
+- Board (HTML): [`examples/streakly-compose/proof/index.html`](../../../examples/streakly-compose/proof/index.html)
 - Both natives side by side: [`examples/streakly-both-natives/index.html`](../../../examples/streakly-both-natives/index.html)
 
 Result (16 Dec 2026, Samsung Galaxy A22 5G, Android 13, light mode, first viewport, final run of six):

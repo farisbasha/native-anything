@@ -8,17 +8,17 @@
 - [llms-full.txt](https://github.com/farisbasha/rewrite-anything/blob/main/llms-full.txt): the agent instructions, the rwa-loop skill and every pack's method in one file
 
 - [README](https://github.com/farisbasha/rewrite-anything/blob/main/README.md): what it does, install, quick start, honest limits
-- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, parity loop, next)
+- [Pack: expo-to-swiftui](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/pack.yaml): the step-by-step method for agents (inventory, scaffold, port one screen, check loop, next)
 - [Layout rules](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/layout-rules.md): React Native to SwiftUI layout and typography rules with evidence
 - [Thresholds](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/thresholds.md): what pass, close and fail mean
-- [Parity loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/parity-loop.md): commands, outputs, timings, common failures
+- [Check loop](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/prove-loop.md): commands, outputs, timings, common failures
 - [Fixtures](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/checklists/fixtures.md): same data in both apps
 - [Navigation and state](https://github.com/farisbasha/rewrite-anything/blob/main/packs/expo-to-swiftui/mappings/navigation-and-state.md)
 - [Gate notes](https://github.com/farisbasha/rewrite-anything/blob/main/docs/GATE-NOTES.md): why the thresholds are what they are
 
 ## Example
 
-- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, parity board and GIF
+- [Streakly SwiftUI port](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/README.md): five screens ported, proof board and GIF
 - [Mapping file](https://github.com/farisbasha/rewrite-anything/blob/main/examples/streakly-swiftui/MAPPING.md)
 
 ## Commands
@@ -26,7 +26,7 @@
 - `rwa doctor`: check Xcode, simulator, Maestro, ffmpeg
 - `rwa inventory <app> [--init]`: routes, deep links, native modules with SwiftUI equivalents, port order
 - `rwa capture [--build]`: capture the original screens
-- `rwa parity <screen|--all> [--frames]`: build, capture and diff the native screen
-- `rwa report`: HTML parity board and red-to-green GIF
-- `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, parity_app, parity_api, report_summary, pack_list, pack_show, waivers_audit)
+- `rwa prove <screen|--all> [--frames]`: build, capture and diff the native screen
+- `rwa report`: HTML proof board and red-to-green GIF
+- `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, prove_app, prove_api, report_summary, pack_list, pack_show, waivers_audit)
 - `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project

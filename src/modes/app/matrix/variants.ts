@@ -82,6 +82,6 @@ export function expandMatrix(
   return out;
 }
 
-/** True for the variant that equals a plain parity run (light, default size, English). */
+/** True for the variant that equals a plain proof run (light, default size, English). */
 export const isBase = (v: Variant) =>
   v.appearance === 'light' && v.fontScale === 1 && v.locale.toLowerCase().startsWith('en');

@@ -14,7 +14,9 @@ export const FILES = {
   handover: 'handover.json',
   handoverMd: 'HANDOVER.md',
   board: 'BOARD.md',
+  boardHtml: 'BOARD.html',
   waivers: 'waivers.json',
+  coverage: 'COVERAGE.md',
 } as const;
 
 export type HarnessFile = keyof typeof FILES;

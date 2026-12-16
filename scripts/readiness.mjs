@@ -90,7 +90,7 @@ function numberCorpus(abs) {
     let t = fs.readFileSync(f, 'utf8');
     if (t.length > 3_000_000) t = t.slice(0, 3_000_000);
     text += `\n${t}`;
-    if (/parity-report/.test(f))
+    if (/(proof|parity)-report/.test(f))
       try {
         const s = JSON.parse(t).summary ?? {};
         text += `\n${s.pass}/${s.total} ${s.pass} of ${s.total} ${s.total} ${s.pass} ${s.fail}`;
@@ -200,7 +200,7 @@ function showcases(root) {
   rows.push(row('readme-links', 'Showcases', 'Every file the README links or embeds exists', missing.length ? 'fail' : 'pass', missing.slice(0, 10).join('\n')));
   const dirs = [...new Set(links.filter((p) => /\/examples\/[^/]+/.test(p)).map((p) => /^(.*\/examples\/[^/]+)/.exec(p)[1]))];
   const noReport = dirs.filter(
-    (d) => fs.existsSync(d) && walk(d, (p) => /(parity-report.*\.json|report\.json|index\.html)$/.test(p), [], 4).length === 0,
+    (d) => fs.existsSync(d) && walk(d, (p) => /((proof|parity)-report.*\.json|report\.json|index\.html)$/.test(p), [], 4).length === 0,
   );
   rows.push(
     row(
@@ -247,7 +247,7 @@ function packsVsLedger(root) {
 }
 
 function apps(root) {
-  const reports = walk(path.join(root, 'examples'), (p) => /parity-report.*\.json$/.test(p));
+  const reports = walk(path.join(root, 'examples'), (p) => /(proof|parity)-report.*\.json$/.test(p));
   const appDirs = new Set();
   for (const f of reports)
     try {
@@ -265,7 +265,7 @@ function tools(root) {
   const docs = sh(root, process.execPath, [cli, 'docs', 'check']);
   rows.push(row('docs-check', 'Docs', 'rwa docs check passes (links, anchors, repo paths)', docs.status === 0 ? 'pass' : 'fail', (docs.stdout + docs.stderr).trim().split('\n').slice(0, 6).join('\n')));
   const badges = sh(root, process.execPath, ['scripts/badges.mjs', '--check']);
-  rows.push(row('badges-current', 'Claims', 'Committed parity badges are current (regenerated from the reports they show)', badges.status === 0 ? 'pass' : 'fail', (badges.stdout + badges.stderr).trim().split('\n').slice(0, 4).join('\n')));
+  rows.push(row('badges-current', 'Claims', 'Committed match badges are current (regenerated from the reports they show)', badges.status === 0 ? 'pass' : 'fail', (badges.stdout + badges.stderr).trim().split('\n').slice(0, 4).join('\n')));
   const agents = sh(root, process.execPath, [cli, 'agents', 'sync', '--check']);
   rows.push(row('agents-sync', 'Agents', 'Plugin, marketplace and llms-full.txt are up to date', agents.status === 0 ? 'pass' : 'fail', (agents.stdout + agents.stderr).trim().split('\n').slice(0, 4).join('\n')));
   const trust = sh(root, process.execPath, [cli, 'selftest', '--compare', 'docs/trust/selftest.json', '--min-catch', '70', '--docs', 'README.md,docs/trust.md']);
@@ -295,7 +295,7 @@ function community(root) {
     ['comparator', 'templates/comparator', 'docs/contributing/comparator.md', 'test/comparator-conformance.test.ts'],
     ['framework adapter', 'templates/framework-adapter', 'docs/assess-frameworks.md', 'test/frameworks.test.ts'],
     ['proof folder', 'templates/proof', 'docs/api-proofs.md', 'test/proof-scaffold.test.ts'],
-    ['bench task', 'templates/bench-task', 'docs/parity-bench.md', 'test/bench.test.ts'],
+    ['bench task', 'templates/bench-task', 'docs/rewrite-bench.md', 'test/bench.test.ts'],
     ['driver', 'templates/driver', 'docs/contributing/driver.md', 'test/drivers.test.ts'],
     ['API normaliser / sink', 'templates/api-adapter', 'docs/contributing/api-adapter.md', 'test/api-adapter.test.ts'],
     ['command adapter', 'templates/command-adapter', 'docs/contributing/command-adapter.md', 'test/command-adapter.test.ts'],
@@ -324,7 +324,7 @@ function platform(root) {
   const agents = ['claude', 'cursor', 'codex'].filter((a) => fs.existsSync(path.join(root, 'src/agents')) && walk(path.join(root, 'src/agents'), (p) => new RegExp(a, 'i').test(fs.readFileSync(p, 'utf8'))).length);
   rows.push(row('three-agents', 'PLAN 6', 'Works with at least 3 agents (Claude Code, Codex, Cursor): written by `rwa init`, live-run status stated in docs/agents.md', agents.length >= 3 && exists(root, 'docs/agents.md') ? 'pass' : 'fail', `init knows: ${agents.join(', ')}`));
   rows.push(row('docs-site', 'PLAN 6', 'Docs site sources and deploy workflow exist', exists(root, 'site/astro.config.mjs') && exists(root, '.github/workflows/docs.yml') ? 'pass' : 'fail'));
-  const trust = exists(root, 'docs/trust/selftest.json') && /noiseFloor/.test(read(root, 'examples/streakly-swiftui/parity/parity-report.v0.json'));
+  const trust = exists(root, 'docs/trust/selftest.json') && /noiseFloor/.test(read(root, 'examples/streakly-swiftui/proof/proof-report.v0.json'));
   rows.push(row('trust-published', 'PLAN 6', 'Noise floor and mutation catch rate are committed', trust ? 'pass' : 'fail', 'docs/trust/selftest.json and the noiseFloor block of the Streakly report'));
   rows.push(row('ci-ok', 'PLAN 6', 'CI has one required aggregate check (`ci-ok`)', /ci-ok:/.test(wf('ci.yml')) ? 'pass' : 'fail'));
   return rows;

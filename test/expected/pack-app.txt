@@ -66,14 +66,14 @@ Mark measured numbers as **calibrated** and say which versions you measured on.
 ===== mappings/README.md =====
 # Mappings and their evidence
 
-Every mapping in this pack must point at evidence: a parity run, a sample port, or an upstream doc.
+Every mapping in this pack must point at evidence: a proof run, a sample port, or an upstream doc.
 A mapping without evidence is a guess and does not belong here. List each mapping file below with its
 evidence. `rwa pack check` warns about a file with no evidence link, and the pack cannot be
 `verified` until every file has one.
 
 | Mapping | What it covers | Evidence |
 |---|---|---|
-| [concepts.md](concepts.md) | TODO(pack): what the file covers | TODO(pack): link a parity run, a sample port or an upstream doc |
+| [concepts.md](concepts.md) | TODO(pack): what the file covers | TODO(pack): link a proof run, a sample port or an upstream doc |
 
 ===== pack.yaml =====
 # Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
@@ -92,7 +92,7 @@ profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs
 maintainers:
   - octocat
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -104,7 +104,7 @@ commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # TODO(pack): optional: report: proof/parity-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
+proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
 
 ===== poster.json =====
 {
@@ -118,7 +118,7 @@ proof: {}   # TODO(pack): optional: report: proof/parity-report.v0.json (your ow
 ===== proof/README.md =====
 # Proof
 
-TODO(pack): link the parity report that backs this pack (schema v0, check it with
+TODO(pack): link the proof report that backs this pack (schema v0, check it with
 `rwa report validate <file>`) and say where and when it was produced.
 
 Status: experimental until the report is reproduced in this project's CI. See
@@ -138,7 +138,7 @@ is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
 ## Guardrails
 
 - Do not change the original app. It is the reference.
-- A screen is done only when `rwa parity <screen>` prints PASS. Never edit thresholds to make it pass.
+- A screen is done only when `rwa prove <screen>` prints PASS. Never edit thresholds to make it pass.
 - Keep a `MAPPING.md` next to the new app: every original file, the new file, every rule used.
 - TODO(pack): add the guardrails that are specific to Alpha and Beta.
 
@@ -148,7 +148,7 @@ is done. Copy the shape of `packs/expo-to-swiftui/SKILL.md`.
 2. **Build the original once.** TODO(pack): the exact commands, and the traps you hit.
 3. **Scaffold the Beta app.** TODO(pack): what to create, and which `snippets/` to copy.
 4. **Port one screen.** TODO(pack): read the original screen and everything it renders, then use `mappings/`.
-5. **Parity loop.** Run `rwa parity <screen>`, fix one cause per iteration, rerun.
+5. **Check loop.** Run `rwa prove <screen>`, fix one cause per iteration, rerun.
 6. **Report.** Run `rwa report` and `rwa report convert` to keep the proof with the port.
 
 ===== snippets/README.md =====

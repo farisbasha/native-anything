@@ -16,7 +16,7 @@ comparator: structural
 maintainers:
   - farisbasha
 targets_schema:
-  parity_report: 0
+  proof_report: 0
 entry:
   skill: SKILL.md
   agents_snippet: AGENTS.md
@@ -32,4 +32,4 @@ commands:
   - run: npx rewrite-anything web compare web-ref native-out
     purpose: Compare the original with the capture of the port, state by state, and print findings with fix hints.
 proof: {}
-  # No parity report yet: the structural comparator has its own report shape (rwa.structural-report.v0).
+  # No proof report yet: the structural comparator has its own report shape (rwa.structural-report.v0).

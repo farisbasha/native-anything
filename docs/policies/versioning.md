@@ -12,7 +12,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 |---|---|---|
 | CLI: command names, flags, exit codes, `--json` output of documented commands | [test/expected/cli-surface.json](../../test/expected/cli-surface.json), checked by `test/cli-surface.test.ts` | package version |
 | Config file: `rewrite-anything.config.json` (the pre-rename file name is still read) | the config loader tests (`test/config-compat.test.ts`) | package version |
-| Parity report format | [parity-report schema](../../src/core/schema/parity-report.v0.json), `rwa report validate` | `schema` field, currently `v0` |
+| Proof report format | [proof report schema](../../src/core/schema/proof-report.v0.json), `rwa report validate` | `schema` field, currently `v0` |
 | Pack format (`pack.yaml`, folder layout, SKILL/AGENTS files) | [pack schema](../../src/core/schema/pack.v0.json), `rwa pack check` | `schema` field, currently `v0` |
 | Bench task cards | [bench-task schema](../../src/core/schema/bench-task.v0.json) | `schema` field, currently `v0` |
 | Proof ledger entries (the `proofs` branch) | `rwa ledger verify`, [docs/proof-ledger.md](../proof-ledger.md) | the report schema it carries |
@@ -33,7 +33,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 
 ## Schemas
 
-- Schemas are versioned by name (`parity-report.v0.json`, later `v1`). A **v1** schema is frozen once the
+- Schemas are versioned by name (`proof-report.v0.json`, later `v1`). A **v1** schema is frozen once the
   outsider gate has passed ([docs/readiness.md](../readiness.md)); until then `v0` can still change.
 - Adding an optional field is not breaking. Removing a field, changing a type, or making a field required is.
 - A new schema version is added next to the old one, and the tools read both for at least one MINOR release. `rwa report validate`
@@ -68,7 +68,7 @@ scripts, the `rwa mcp` internals beyond its tool list) is internal and can chang
 | Pre-rename config file name | `rewrite-anything.config.json` | **Renamed** in 0.3.0-alpha.3. `inventory --init` writes only the new name; a config with the old name is still found and read (silently) until the next MAJOR release |
 | Pre-rename app-mode work folder | `.rewrite-anything/` (shared with API mode and installed packs) | **Renamed** in 0.3.0-alpha.3. New results go to `.rewrite-anything/`; a project whose old folder already holds captures (`ref/`, `runs/`) keeps using it until the new folder has its own |
 | Pre-rename environment variables | `RWA_*` (`RWA_OUT_DIR`, `RWA_BUILD_LOCK`, `RWA_NO_PREAPPROVE`; seed scripts get `RWA_UDID`, `RWA_ORIGINAL_DATA`, `RWA_NATIVE_DATA` on iOS and `RWA_SERIAL`, `RWA_ORIGINAL_PKG`, `RWA_NATIVE_PKG` on Android). `REWRITE_ANYTHING_OUT_DIR` keeps working | **Renamed** in 0.3.0-alpha.3. The old prefix is still read, and seed scripts still receive it next to `RWA_*`, until the next MAJOR release |
-| Pre-rename route key and helper names in the packs | `RwaRoute` (iOS launch argument `-RwaRoute <route>`, Android intent extra `RwaRoute`), snippets `RwaRoute.swift` / `RwaRoute.kt`, `RwaConfig` | **Renamed** in 0.3.0-alpha.3. `rwa parity` sends the old key as well, so apps ported earlier keep opening the right screen; new ports read only `RwaRoute` |
+| Pre-rename route key and helper names in the packs | `RwaRoute` (iOS launch argument `-RwaRoute <route>`, Android intent extra `RwaRoute`), snippets `RwaRoute.swift` / `RwaRoute.kt`, `RwaConfig` | **Renamed** in 0.3.0-alpha.3. `rwa prove` sends the old key as well, so apps ported earlier keep opening the right screen; new ports read only `RwaRoute` |
 | `status` typed in a `pack.yaml` | status computed from the proof ledger | Done: the field is ignored |
 
 Entries that this project has not yet implemented the replacement for are announced here first so nobody is surprised; the

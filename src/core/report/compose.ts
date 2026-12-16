@@ -65,7 +65,7 @@ export function boardFrame(title: string, panels: PanelInput[], panelW = 216): P
   const img = createImage(W, H, [250, 250, 252]);
   drawText(img, title, margin, 24, 3, INK);
   const passed = panels.filter((p) => p.status === 'pass').length;
-  const right = `${passed}/${panels.length} AT PARITY`;
+  const right = `${passed}/${panels.length} MATCH`;
   drawText(
     img,
     right,

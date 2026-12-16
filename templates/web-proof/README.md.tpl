@@ -4,7 +4,7 @@ A {{toTitle}} port of a {{fromTitle}} app, checked with `rwa web compare` in the
 The contract of this folder is [docs/web-proofs.md](../../../../docs/web-proofs.md).
 
 Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran (your
-machine, or the hosted workflow). Never write a number that is not in the parity report.
+machine, or the hosted workflow). Never write a number that is not in the proof report.
 
 | Viewport | States | Structure | Replica (budget from the noise floor) |
 |---|---|---|---|

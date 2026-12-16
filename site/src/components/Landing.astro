@@ -32,7 +32,7 @@ const showcase = [
 <div class="rwa">
   <section class="hero">
     <div class="copy">
-      <p class="eyebrow"><span class="dot"></span>Pre-release · {facts.version}</p>
+      <p class="eyebrow">Pre-release · {facts.version}</p>
       <p class="h" role="presentation">Rewrite any app.<br />Prove nothing changed.</p>
       <p class="lede">
         Move an app or backend to a new framework. rewrite-anything runs the old and the new side by side, checks
@@ -129,8 +129,9 @@ const showcase = [
 </div>
 
 <style>
+  /* Swiss grid: black and white, Archivo, radius 0, 3 px rules instead of panels. A pass is ink; red only for a fail. */
   .rwa {
-    --w: 76rem;
+    --w: 72rem;
     margin-inline: auto;
     max-width: var(--w);
     display: grid;
@@ -150,46 +151,37 @@ const showcase = [
   }
   @media (min-width: 64rem) {
     .hero {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     }
   }
   .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-family: var(--sl-font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--sl-color-accent-high);
+    font-family: var(--rwa-font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    color: var(--rwa-ink);
     margin: 0;
-  }
-  .dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--rwa-green);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--rwa-green) 25%, transparent);
   }
   .h {
     margin: 0.9rem 0 0;
-    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
-    font-weight: 800;
-    color: var(--sl-color-white);
+    font-family: var(--rwa-font-display);
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    font-weight: 900;
+    color: var(--rwa-ink);
+    overflow-wrap: anywhere;
   }
-  .g {
-    color: var(--rwa-green);
-  }
-  :global(:root[data-theme='light']) .g {
-    color: #0b7f4f;
+  @media (min-width: 64rem) {
+    .h {
+      font-size: clamp(3rem, 5vw, 5rem);
+    }
   }
   .lede {
     margin: 1.3rem 0 0;
     font-size: 1.15rem;
-    line-height: 1.6;
-    color: var(--sl-color-gray-2);
+    line-height: 1.5;
+    color: var(--rwa-ink);
     max-width: 34rem;
   }
   .cta {
@@ -199,217 +191,200 @@ const showcase = [
     margin-top: 1.6rem;
   }
   .btn {
-    display: inline-block;
-    padding: 0.7rem 1.2rem;
-    border-radius: 999px;
-    border: 1.5px solid var(--rwa-border);
-    color: var(--sl-color-white);
-    font-weight: 600;
-    font-size: 0.95rem;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .btn:hover {
-    border-color: var(--sl-color-accent-high);
-  }
-  .btn.primary {
-    background: var(--rwa-green);
-    border-color: var(--rwa-green);
-    color: #04210f;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border-radius: 0;
+    border: 2px solid var(--rwa-ink);
+    color: var(--rwa-ink);
     font-weight: 700;
+    font-size: 0.95rem;
   }
-  :global(:root[data-theme='light']) .btn.primary {
-    background: #0b7f4f;
-    border-color: #0b7f4f;
-    color: #fff;
+  .btn:hover,
+  .btn.primary {
+    background: var(--rwa-ink);
+    color: var(--rwa-paper);
+  }
+  .btn.primary:hover {
+    background: var(--rwa-paper);
+    color: var(--rwa-ink);
   }
   .btn.ghost {
     border-color: transparent;
-    color: var(--sl-color-gray-2);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
   pre.term,
   pre.out {
     margin: 1.4rem 0 0;
     padding: 1rem 1.2rem;
-    border-radius: 14px;
-    background: var(--rwa-panel);
-    border: 1px solid var(--rwa-border);
+    border-radius: 0;
+    background: var(--rwa-ink);
+    border: 0;
     font-family: var(--sl-font-mono);
     font-size: 0.88rem;
-    line-height: 1.7;
+    line-height: 1.6;
     overflow-x: auto;
-    color: var(--sl-color-gray-1);
+    color: var(--rwa-paper);
   }
   pre.out {
     margin-top: 1.5rem;
     font-size: 0.82rem;
   }
   .p {
-    color: var(--rwa-green);
     user-select: none;
   }
   .ok {
-    color: var(--rwa-ok);
     font-weight: 700;
   }
   .bad {
-    color: var(--rwa-bad);
+    color: #ff4a36;
     font-weight: 700;
   }
   .art img {
     width: 100%;
     height: auto;
-    border-radius: 18px;
-    border: 1px solid var(--rwa-border);
+    border-radius: 0;
   }
   .sec {
     margin: 0 0 1.4rem;
-    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+    padding-top: 0.6em;
+    border-top: 3px solid var(--rwa-ink);
+    font-family: var(--rwa-font-display);
+    font-weight: 900;
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
     letter-spacing: -0.03em;
-    color: var(--sl-color-white);
-    border: 0;
+    line-height: 1.05;
+    color: var(--rwa-ink);
   }
   .tiles {
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   }
   .tile {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 1.4rem;
-    border-radius: var(--rwa-radius);
-    background: var(--rwa-panel);
-    border: 1.5px solid var(--rwa-border);
-    color: var(--sl-color-gray-2);
-    transition: transform 0.15s, border-color 0.15s;
-  }
-  .tile:hover {
-    transform: translateY(-2px);
-    border-color: var(--sl-color-accent-high);
+    padding: 0.8rem 0 0;
+    border-top: 3px solid var(--rwa-ink);
+    color: var(--rwa-ink);
   }
   .big {
-    font-size: 2.7rem;
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    font-family: var(--rwa-font-display);
+    font-size: 3.2rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
     line-height: 1;
-    color: var(--sl-color-white);
-  }
-  .tile.ok .big {
-    color: var(--rwa-ok);
+    color: var(--rwa-ink);
   }
   .tile.bad .big {
     color: var(--rwa-bad);
   }
   .lab {
     font-weight: 700;
-    color: var(--sl-color-white);
   }
   .note {
     font-size: 0.88rem;
     line-height: 1.5;
     flex: 1;
+    color: var(--rwa-mute);
   }
   .go {
-    margin-top: 0.7rem;
-    font-family: var(--sl-font-mono);
-    font-size: 0.78rem;
-    color: var(--sl-color-accent-high);
+    margin-top: 0.5rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .tile:hover .go {
+    background: var(--rwa-ink);
+    color: var(--rwa-paper);
   }
   .fine {
     font-size: 0.85rem;
-    color: var(--sl-color-gray-3);
+    color: var(--rwa-mute);
     margin-top: 1rem;
   }
   .steps {
     display: grid;
-    gap: 1rem;
+    gap: 1.5rem;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   }
   .step {
-    padding: 1.3rem 1.4rem;
-    border-radius: var(--rwa-radius);
-    border: 1px solid var(--rwa-border);
-    background: color-mix(in srgb, var(--rwa-panel) 70%, transparent);
+    padding: 0.6rem 0 0;
+    border-top: 3px solid var(--rwa-ink);
   }
   .step h3 {
-    margin: 0.6rem 0 0.3rem;
-    font-size: 1.1rem;
-    color: var(--sl-color-white);
+    margin: 0.4rem 0 0.3rem;
+    font-size: 1.3rem;
+    color: var(--rwa-ink);
   }
   .step p {
     margin: 0;
-    color: var(--sl-color-gray-2);
+    color: var(--rwa-ink);
     font-size: 0.95rem;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .n {
-    display: inline-grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 50%;
-    background: var(--rwa-green);
-    color: #04210f;
-    font-weight: 800;
-    font-size: 0.9rem;
+    display: block;
+    font-family: var(--rwa-font-display);
+    font-size: 4.5rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--rwa-ink);
   }
   .claim {
     display: grid;
-    gap: 0.8rem;
+    gap: 1.2rem;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   }
   .claim a {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    padding: 1rem 1.1rem;
-    border-radius: 14px;
-    border: 1px solid var(--rwa-border);
-    background: var(--rwa-panel);
-    color: var(--sl-color-gray-2);
+    min-height: 44px;
+    padding: 0.6rem 0 0;
+    border-top: 3px solid var(--rwa-ink);
+    color: var(--rwa-mute);
     font-size: 0.9rem;
-    transition: border-color 0.15s;
   }
-  .claim a:hover {
-    border-color: var(--sl-color-accent-high);
+  .claim a:hover strong {
+    background: var(--rwa-ink);
+    color: var(--rwa-paper);
   }
   .claim strong {
-    color: var(--sl-color-white);
-    font-size: 1rem;
+    color: var(--rwa-ink);
+    font-size: 1.05rem;
   }
   .posters {
     display: grid;
-    gap: 1.1rem;
-    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   }
   .posters img {
     width: 100%;
     height: auto;
-    border-radius: 14px;
-    border: 1px solid var(--rwa-border);
-    transition: transform 0.15s;
+    border-radius: 0;
+    outline: 1px solid var(--sl-color-hairline);
   }
   .posters a:hover img {
-    transform: translateY(-2px);
+    outline: 2px solid var(--rwa-ink);
   }
   .packs p {
     max-width: 40rem;
-    color: var(--sl-color-gray-2);
+    color: var(--rwa-ink);
     line-height: 1.6;
   }
   .limits ul {
     margin: 0;
     padding-left: 1.2rem;
-    color: var(--sl-color-gray-2);
+    color: var(--rwa-ink);
     line-height: 1.8;
     max-width: 48rem;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tile,
-    .posters img,
-    .btn {
-      transition: none;
-    }
   }
 </style>

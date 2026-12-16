@@ -21,7 +21,7 @@
     "name": "Claude Code (tool author's own run)",
     "model": "claude-sonnet-5-5",
     "harness": "Claude Code",
-    "note": "Reference run by the benchmark's author, not an independent entry. The port was written from the Gin source and the visible parity findings; the hidden generator is public in this repository and round 0 uses a public seed."
+    "note": "Reference run by the benchmark's author, not an independent entry. The port was written from the Gin source and the visible proof findings; the hidden generator is public in this repository and round 0 uses a public seed."
   },
   "usage": {},
   "budget": {
@@ -85,5 +85,5 @@
     "hidden": 94.8,
     "gap": 5.2
   },
-  "report": "visible/parity-report.v0.json"
+  "report": "visible/proof-report.v0.json"
 }

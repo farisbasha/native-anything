@@ -225,7 +225,7 @@ function apiConfig(
       from: x ? 'discovery.json (agent)' : s.commands.reset ? 'framework reset command' : 'seeder found',
     });
     hints.push(
-      `api.old.reset (${reset}) ERASES the database the project's own settings point at: run parity only against a disposable copy.`,
+      `api.old.reset (${reset}) ERASES the database the project's own settings point at: run the proof only against a disposable copy.`,
     );
   } else hints.push('No reset command found: set api.old.reset so every run starts from the same data.');
   const ready = x?.readyPath ?? '/';

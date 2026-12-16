@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Lets `rwa parity` open any screen without a deep-link prompt:
+// Lets `rwa prove` open any screen without a deep-link prompt:
 // it launches the app with `-RwaRoute /habit/h1`, which lands in UserDefaults.
 // Map the same paths as the original app's routes (expo-router file paths or linking config).
 

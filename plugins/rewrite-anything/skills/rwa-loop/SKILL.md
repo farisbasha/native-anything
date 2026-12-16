@@ -1,52 +1,21 @@
 ---
 name: rwa-loop
-description: Port a screen or an endpoint, run rewrite-anything parity, read the findings, fix, and repeat until PASS. Use when asked to rewrite, migrate or port an app or backend (React Native / Expo to SwiftUI or Compose, web to Expo, one backend to another) or to check that a port still behaves like the original.
+description: Migrate, rewrite or port an app or backend with rewrite-anything: run rwa next, do the step it names, prove each unit with rwa prove. Use when asked to rewrite, migrate or port an app or backend, or to check that a port still behaves like the original.
 ---
 
-# rwa-loop: port, prove, fix, repeat
+## Migrating with rewrite-anything
 
-rewrite-anything (`rwa`) measures whether a rewrite behaves like the original. You write the port; a script
-decides PASS or FAIL. Use the MCP tools `detect`, `plan`, `init_auto`, `assess`, `inventory`, `parity_app`,
-`parity_api`, `report_summary`, `pack_list`, `pack_show`, `waivers_audit` when the `rewrite-anything` MCP server is
-connected, otherwise the CLI (`npx rewrite-anything <command>`): same results.
+You are porting software. A script decides when each step is done. Work like this:
 
-## Start: detect, confirm, init
+- K1 Run `rwa next`. Do what it says, then run it again. It names the step, the rules, the file to produce and the check.
+- K2 The original is the reference. Read it and run it. Never edit it. (G13)
+- K3 A unit is done only when `rwa prove <unit>` reports PASS. Your own reading of the code or screen is not a result. (G16)
+- K4 Never change thresholds, masks, tolerances, the corpus or waivers to get a PASS. If a difference is real and acceptable, run `rwa waiver propose`. A person decides. (G14)
+- K5 One unit at a time. Change only files in the unit's paths or the shared paths in the plan. (G11)
+- K6 Reproduce the original's behaviour, including its bugs. List improvements under `intended_differences` in the plan; do not make them silently. (G7)
+- K7 Same data on both sides. Never compare a seeded side with an empty one. (G9)
+- K8 When you state a fact about the original, quote the file. When you use an API of the target framework, check it in the installed package or its docs, not from memory. (G1, G12)
+- K9 If a unit cannot pass after honest attempts, run `rwa block <unit> --reason "..."` and go on. A blocked unit with a clear reason is a good result. A hidden difference is not. (G17)
+- K10 Tell the user what the proof does not cover. (G22)
 
-1. `detect` the repository (CLI `rwa detect`): stacks with language, framework, kind, commands, ports, database, auth
-   and the file evidence for each guess. Monorepos list every app and service with its folder.
-2. Tell the user what was found and **confirm the stack and the target**. Do not guess past a low confidence.
-3. `plan` with `to`: the pack, its status, the mode (app, api, web) and the exact next commands.
-4. `init_auto` (CLI `rwa init --auto <dir> --to <target>`): writes `rewrite-anything.config.json`. Fill every item of
-   its to-do list (the port's start command, natural keys, seed) before the first parity run.
-5. The generated `reset` command erases the database the original's settings point at: confirm with the user that
-   it is a disposable copy before running `parity_api`.
-
-## Before the first port
-
-1. `assess` the project folder: framework, size, risky native modules, effort, packs.
-2. `pack_list`, then `pack_show` with the pair's id (for example `expo-to-swiftui`). Read its SKILL.md, mappings and
-   checklists before writing code. Experimental packs live in the repo (`packs/<id>`), not in the npm package.
-3. App mode: run `rwa doctor` and fix every FAIL. `inventory` lists routes, native modules and a port order.
-4. API mode: write the corpus/config once (see docs/api-mode.md), start OLD and NEW, run `parity_api` with `plan: true`.
-
-## The loop
-
-Repeat for ONE screen (or one group of endpoints) at a time:
-
-1. **Port** it, following the pack's mapping rules. Keep `MAPPING.md` current.
-2. **Run parity**: `parity_app` with `screens: ["<name>"]`, or `parity_api`. Long runs send progress; you may cancel.
-3. **Read the findings**: `report_summary` returns what is still wrong, highest severity first, each with a fix hint.
-   A finding keeps the same id until it is fixed; cascades vanish when the request they depend on is fixed.
-4. **Fix the first finding** in the NEW code. Go back to 2.
-5. **Stop when the status is PASS.** Run `waivers_audit`; every waiver, mask and offset must be justified.
-   Then take the next screen.
-
-## Never
-
-- Edit the original app or the OLD backend. They are the reference.
-- Edit thresholds, masks, flats, waivers or tolerances to get a PASS.
-- Declare something done without a PASS from the tool. "Looks the same" is not a result.
-- Compare different data: seed both sides the same way.
-
-When a screen cannot reach PASS after honest attempts, leave it as `close` or `fail`, note the cause in `MAPPING.md`,
-and report it to the user with the finding ids.
+Bracketed ids are the gates `rwa` checks. `rwa rules show <id>` explains any rule id.

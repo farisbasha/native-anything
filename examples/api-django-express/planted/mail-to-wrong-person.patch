@@ -1,0 +1,11 @@
+--- a/src/events.ts
++++ b/src/events.ts
+@@ -31,7 +31,7 @@
+     // effects.author_followed
+     async authorFollowed(author, follower) {
+       await mailer.send(
+-        author.email,
++        follower.email,
+         `${follower.username} is now following you`,
+         `Hi ${author.username},\n\n${follower.username} is now following you.\n`,
+       );

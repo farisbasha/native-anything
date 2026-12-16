@@ -16,7 +16,7 @@ export interface UpgradeInfo {
 
 /**
  * An upgrade config is an API config (OLD = the service before, NEW = the same service after) plus an `upgrade`
- * block naming what changed. Everything else (corpus, probes, DB mapping, sinks, waivers) works as in `rwa parity api`.
+ * block naming what changed. Everything else (corpus, probes, DB mapping, sinks, waivers) works as in `rwa prove api`.
  */
 export function loadUpgradeConfig(
   file?: string,
@@ -37,7 +37,7 @@ export function loadUpgradeConfig(
     if (typeof u[k] !== 'string' || !u[k]) throw new Error(`${f}: upgrade.${k} must be a non-empty string`);
   if (u.mode !== undefined && u.mode !== 'api')
     throw new Error(
-      `${f}: upgrade.mode "${u.mode}" is not implemented. Only "api" is: app-mode upgrade parity is on the roadmap (docs/upgrade.md)`,
+      `${f}: upgrade.mode "${u.mode}" is not implemented. Only "api" is: app-mode upgrade check is on the roadmap (docs/upgrade.md)`,
     );
   const { upgrade: _drop, ...rest } = json;
   const cfg = parseApiConfig(rest, path.dirname(f));

@@ -3,11 +3,11 @@
 A SwiftUI port of [Streakly](https://github.com/TanturliMatteo/streakly), a habit tracker
 built with Expo SDK 58, React Native 0.88 and Expo Router (MIT, Copyright (c) 2026 Matteo
 Tanturli, see [LICENSE-streakly](LICENSE-streakly)). It was ported screen by screen with the
-rewrite-anything skill, and every screen was checked with `rwa parity`.
+rewrite-anything skill, and every screen was checked with `rwa prove`.
 
-![parity board](parity/parity.gif)
+![proof board](proof/proof.gif)
 
-Board: [parity/index.html](parity/index.html) (open it locally). Mapping, rules used and
+Board: [proof/index.html](proof/index.html) (open it locally). Mapping, rules used and
 calibrated offsets: [MAPPING.md](MAPPING.md).
 
 ## Results
@@ -44,7 +44,7 @@ npm ci && npx expo prebuild -p ios && (cd ios && pod install)
 cd /path/to/rewrite-anything/examples/streakly-swiftui
 export STREAKLY_DIR=/path/to/streakly RWA_DEVICE="iPhone 16"
 npx rewrite-anything capture --build     # Release build of the RN app (about 10-20 min cold)
-npx rewrite-anything parity --all
+npx rewrite-anything prove --all
 npx rewrite-anything report
 ```
 

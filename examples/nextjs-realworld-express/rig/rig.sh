@@ -1,5 +1,5 @@
 #!/bin/bash
-# Parity rig for "Next.js app vs its Express extraction". Linux + Docker only. No image builds: the two apps run in
+# Proof rig for "Next.js app vs its Express extraction". Linux + Docker only. No image builds: the two apps run in
 # stock node:22 containers with their folders bind-mounted (NEW_SRC=<dir> swaps in another port, e.g. the Hono one), the database is one postgres:17 with a database per side.
 #   rig.sh fetch-old     clone the MIT original at the pinned commit into $ROOT/old
 #   rig.sh up            start postgres, install + build both apps, start both (first run takes minutes)

@@ -21,7 +21,7 @@ packs/<from>-to-<to>/
   checklists/      pre-port, per-unit, done-when
   snippets/        optional code the agent copies (the only place besides examples/ for scripts)
   examples/        LICENSE.md for the sample + a README that points at it
-  proof/           README.md that links the parity report
+  proof/           README.md that links the proof report
 ```
 
 - Folder name = `id` = `<from>-to-<to>`, lower case, words joined with `-`.
@@ -30,7 +30,10 @@ packs/<from>-to-<to>/
 
 ## Voice
 
-- Write to the agent, in the imperative: "Run `rwa parity home`", "Keep the route paths".
+Rule text (mapping rows, checklist lines, rule blocks) follows the [rule style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/rules/STYLE.md): ids, `when`,
+`level`, `check`, a Do and a Don't for every `must`. The short version:
+
+- Write to the agent, in the imperative: "Run `rwa prove home`", "Keep the route paths".
 - Short sentences, plain words. Say what a thing does, not how good it is.
 - No em dashes, no emoji, no exclamation marks.
 - Avoid filler and hype: simply, obviously, seamless, leverage, robust, blazing, effortless, magical,
@@ -47,7 +50,7 @@ packs/<from>-to-<to>/
 A mapping says: when the source looks like this, write the target like that, and here is why.
 
 1. Use a table: source pattern, target pattern, why (the pitfall).
-2. Every mapping file needs evidence: a parity run, a sample port in this repo, or an upstream doc.
+2. Every mapping file needs evidence: a proof run, a sample port in this repo, or an upstream doc.
    List it in the evidence column of the index table in `mappings/README.md`, next to a link to the
    mapping file. A mapping without evidence is a guess; the checker warns and the pack cannot be
    `verified`.

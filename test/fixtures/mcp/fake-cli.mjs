@@ -1,7 +1,7 @@
 // Stand-in for the rwa CLI in MCP tests: scripted output, no simulator.
 const a = process.argv.slice(2);
 const log = (s) => process.stderr.write(`${s}\n`);
-if (a[0] === 'parity' && a[1] === 'api') {
+if (a[0] === 'prove' && a[1] === 'api') {
   log('replaying corpus');
   console.log(
     JSON.stringify({
@@ -17,7 +17,7 @@ if (a[0] === 'parity' && a[1] === 'api') {
     }),
   );
   process.exit(2);
-} else if (a[0] === 'parity') {
+} else if (a[0] === 'prove') {
   const screen = a[1];
   if (screen === 'slow') {
     log('capturing');

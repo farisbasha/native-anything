@@ -27,8 +27,8 @@ describe('pack check: the gold pack', () => {
     );
     assert.equal(r.ok, true);
     assert.equal(r.effective, 'experimental');
-    assert.equal(r.mappings.total, 2);
-    assert.equal(r.mappings.withEvidence, 2);
+    assert.equal(r.mappings.total, 3);
+    assert.equal(r.mappings.withEvidence, 3);
   });
 
   it('the CLI exits 0 on the gold pack and prints JSON', () => {
@@ -261,7 +261,7 @@ describe('pack check: status comes from the proof ledger', () => {
       mk((m) => {
         m.status = 'stable';
         m.proof = {
-          report: 'proof/parity-report.v0.json',
+          report: 'proof/proof-report.v0.json',
           reproduced_in_ci: true,
           ci_run: 'https://github.com/farisbasha/rewrite-anything/actions/runs/1',
         };
@@ -404,5 +404,39 @@ describe('schema validator additions', () => {
   it('ci_run is still schema-checked while it is tolerated', () => {
     const dir = mk((m) => (m.proof = { reproduced_in_ci: true, ci_run: 'https://example.com/run/1' }));
     assert.equal(checkPack(dir).ok, false);
+  });
+});
+
+describe('pack check: rules (manifest version, rules, evals; docs/rules/STYLE.md)', () => {
+  it('a manifest with version, rules and evals validates', () => {
+    const dir = mk((m) => {
+      (m as Record<string, unknown>).version = '0.3.0';
+      (m as Record<string, unknown>).rules = { files: [] };
+      (m as Record<string, unknown>).evals = ['evals/none'];
+    });
+    const r = checkPack(dir);
+    assert.ok(!has(r, 'manifest-schema'), JSON.stringify(r.findings));
+  });
+
+  it('a duplicate rule id in a mapping table is an error', () => {
+    const dir = mk();
+    fs.mkdirSync(path.join(dir, 'mappings'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'mappings', 'query.md'),
+      '---\nwhen: phase=port, mode=api\nlevel: should\ncheck: review\nevidence: x\n---\n| id | A | B | Why |\n|---|---|---|---|\n| query.01 | a | b | c |\n| query.01 | a | b | c |\n',
+    );
+    const r = checkPack(dir);
+    assert.ok(has(r, 'rules:duplicate-id', 'error'), JSON.stringify(r.findings));
+  });
+
+  it('every pack in the repository has no rule errors', () => {
+    for (const id of fs.readdirSync(path.join(repo, 'packs'))) {
+      const r = checkPack(path.join(repo, 'packs', id));
+      assert.deepEqual(
+        r.findings.filter((f) => f.code.startsWith('rules:')),
+        [],
+        id,
+      );
+    }
   });
 });

@@ -2,12 +2,12 @@
 when: phase=port|fix, mode=api, area=data
 level: should
 check: review
-evidence: examples/api-laravel-express/express/src/routes/articles.ts
+evidence: examples/api-laravel-express/port/src/routes/articles.ts
 ---
 # Eloquent to Knex
 
 Models, relations and scopes become query-builder calls. Keep the schema first and the ORM second: when the
-Express service uses the same tables, `rwa parity api` can compare the database with one SQL text per table
+Express service uses the same tables, `rwa prove api` can compare the database with one SQL text per table
 and any difference is a behaviour difference, not a naming difference.
 
 | id | Laravel | Express (Knex, PostgreSQL) | Why |
@@ -25,6 +25,6 @@ and any difference is a behaviour difference, not a naming difference.
 | data.11 | No `DB::transaction` in the controller | Keep it that way first, note it in `MAPPING.md` | A rewrite that adds a transaction changes what survives a failing listener. Decide on purpose. |
 | data.12 | `Carbon` JSON dates | Print `YYYY-MM-DDTHH:mm:ss.000000Z` in UTC from one formatter | Compare against a real response. The first sample port printed `+00.000000Z` and the report caught it. |
 
-Evidence: [migration](../../../examples/api-laravel-express/express/migrations/20260101000000_create_tables.ts),
-[queries](../../../examples/api-laravel-express/express/src/routes/articles.ts),
-[logical table mapping in the parity config](../../../examples/api-laravel-express/laravel-vs-express.api.json).
+Evidence: [migration](../../../examples/api-laravel-express/port/migrations/20260101000000_create_tables.ts),
+[queries](../../../examples/api-laravel-express/port/src/routes/articles.ts),
+[logical table mapping in the proof config](../../../examples/api-laravel-express/laravel-vs-express.api.json).
