@@ -18,7 +18,8 @@ compares the two apps as element trees:
    `relation`, `position`, `size`, `color`, `background`. Exit code 1 when any state fails.
 
 Tolerances start from a platform floor (position 8 dp by edge, text size 15 %, control size 10 %, +4 dp,
-colour distance 14). A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
+colour distance 14). A state that one side (or a noise folder) did not capture fails; `--flow flow.json` names the states that
+must be there. A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
 Colours and text frames are read from the screenshots, the same way on both sides.
 
 ## What is proven
@@ -69,6 +70,16 @@ text, shifted block, smaller control) catches every planted defect in every stat
 
 [training-gear/gymlog-react](https://github.com/training-gear/gymlog-react) (MIT, pinned at `b729f3364bbb9dd747f444395d0470811fa3ecca`, mock mode, five routes), ported with the pack ([gymlog-expo](../packs/react-web-to-expo/examples/gymlog-expo)), pre-registered before the port and any Android capture ([PREREG](../packs/react-web-to-expo/proof/gymlog/PREREG.md)), run once with the line-box checker of the fourth-sample fix, web twice and Android twice. Result: **2 of 5 states pass** (home, records); workouts, workout-detail and lessons fail, read from the trees as port fidelity (title and description joined in one text, name and muscle side by side instead of stacked) plus one possible checker design gap (inline siblings versus nested text). The first compare crashed on an emoji in a styled run and was fixed with tests (#236) before the same captures were judged. The criterion (every state) is not met: **NO-GO**, no claim, the pack stays experimental. [proof](../packs/react-web-to-expo/proof/gymlog/README.md).
 
+### Sixth sample: guarita-log (GO, 3 of 3 states)
+
+[joaoaquino-dev/guarita-log](https://github.com/joaoaquino-dev/guarita-log) (MIT, pinned at `95ae2cdb36581f5d9dec592198331c8f79436f62`,
+React 19, Tailwind 4, three routes), pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/guarita-log/PREREG.md)) before the port
+existed, ported by a fresh agent that followed only the pack, run **once** on the hosted emulator with the checker and workflow frozen at
+`74e763b`: home, new-shift and history all PASS, 100 % coverage, 0 findings, worst position 2.0 dp, worst text size 1 %, colour dE 0
+([the run](../packs/react-web-to-expo/proof/guarita-log/run/README.md)). Limits: one small app, static first-viewport states, an emulator, Chrome
+against Android. The pre-check of this sample found two faults in the checker's environment that were fixed before the freeze (colours in
+oklch(), which Tailwind 4 uses and the web driver could not read: PR #256; `system-ui` drawn in a wider Linux font: PR #264).
+
 ### How text frames are measured (since the fourth sample)
 
 The neutral tree can say where a text is (`textRect`, declared by `capabilities.textBox: 'lines'`): the bounding box of its laid-out
@@ -104,6 +115,36 @@ a block that has no text of its own: they flow and wrap as one line, which is wh
 - No tolerance moved. Recorded trees of the earlier samples compare as before; the fixtures and tests are `test/structural-inline-runs.test.ts`
   and `test/fixtures/web/inline-runs.html`. Rules for agents: `mappings/text-structure.md`, `stacking.md`, `forms.md` and
   `checklists/fidelity.md` in the pack.
+
+### Hosted emulator: no phone needed (`expo-dev-proof.yml`)
+
+`.github/workflows/expo-dev-proof.yml` runs the structural check for an Expo port on a GitHub-hosted runner: the web original at a pinned
+commit in headless Chrome (twice), the port as a **debug APK** (`expo prebuild`, `gradlew assembleDebug`, x86_64) on the hosted emulator
+sized to the 384 dp test phone (`wm size 1080x2408`, `wm density 450`), loading its development bundle from Metro with the in-app tree
+source on (docs/rn-tree.md), captured twice, then `rwa web compare` with the noise runs. Steps are in `scripts/expo-dev-proof.sh`;
+the capture script is `packs/react-web-to-expo/snippets/capture-android.mjs` (the same script drives Expo Go on a phone when
+`RWA_APP_PACKAGE` is not set). Dispatch it with the `sample` input.
+
+A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
+
+```json
+{
+  "web": { "repo": "https://github.com/...", "sha": "<40 hex>", "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist" },
+  "flow": "packs/react-web-to-expo/examples/<port>/flows/flow.json",
+  "port": "packs/react-web-to-expo/examples/<port>",
+  "androidPackage": "dev.rewriteanything.<port>", "scheme": "<expo scheme>",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": { "<css selector>": "<accessible name>" }
+}
+```
+
+Emulator captures are recorded as emulator captures (runner image, API 34 google_apis x86_64, software rendering) and are never mixed with
+the captures of a physical phone in one comparison. Two settings keep the two sides comparable: the emulator profile is `pixel_2` (the
+Pixel 6 profile has a camera cutout, which makes the top inset 45 dp instead of the 24 dp status bar), and the web original is drawn in
+Roboto (Android's sans-serif and system-ui; a Linux runner would use DejaVu or Noto, 10-20% wider, so lines would break differently for
+a reason that has nothing to do with the port). First run on gymlog, unchanged port: 4 of 5 states pass (home, workouts, records,
+lessons), workout-detail fails on the known name-and-tag wrapping fault ([`proof/gymlog/hosted-emulator`](../packs/react-web-to-expo/proof/gymlog/hosted-emulator)). The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
+`ci.json`; `test/expo-dev-proof.test.ts` checks the file against the repository.
 
 ## The pack
 

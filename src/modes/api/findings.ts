@@ -18,7 +18,14 @@ export interface Finding {
   /** What each side showed (small, redacted). */
   evidence: { old?: unknown; new?: unknown };
   /** The request that shows it, with credentials removed. */
-  repro?: { method: string; path: string; headers?: Record<string, string>; body?: string };
+  repro?: {
+    method: string;
+    path: string;
+    headers?: Record<string, string>;
+    body?: string;
+    /** Only for a request that differs per side (`sides`): what OLD was sent; the fields above are what NEW was sent. */
+    old?: { method: string; path: string; headers?: Record<string, string>; body?: string };
+  };
   /** The same difference appeared between two runs of OLD: not attributable to the rewrite. */
   noise?: boolean;
   /** NEW or OLD lacked a value an earlier step should have captured. Fix the earlier step first. */

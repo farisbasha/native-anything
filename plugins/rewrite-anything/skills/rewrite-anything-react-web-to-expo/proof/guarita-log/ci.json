@@ -1,0 +1,16 @@
+{
+  "name": "guarita-log",
+  "note": "Sixth sample, pre-registered in PREREG.md. The first run of this file on the finished port is the verdict.",
+  "web": {
+    "repo": "https://github.com/joaoaquino-dev/guarita-log",
+    "sha": "95ae2cdb36581f5d9dec592198331c8f79436f62",
+    "install": "npm install --ignore-scripts --no-audit --no-fund",
+    "build": "npx vite build",
+    "dist": "dist"
+  },
+  "flow": "packs/react-web-to-expo/examples/guarita-log-expo/flows/flow.json",
+  "port": "packs/react-web-to-expo/examples/guarita-log-expo",
+  "androidPackage": "dev.rewriteanything.guaritalog",
+  "scheme": "guarita-log-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 }
+}

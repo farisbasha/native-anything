@@ -1,0 +1,22 @@
+---
+when: phase=prove|fix, mode=web
+level: should
+check: review
+evidence: packs/react-vite-to-nextjs/proof/README.md
+---
+# What the check sees
+
+`rwa web compare` reads text, controls (accessible name and role), reading order, frames and colours; `--pixel` reads the
+screenshots. Both sides here are React, so the text-node and whitespace habits of the Vue and Angular packs do not come up unless
+a component is rewritten. These are the Vite-to-Next.js differences the checks read, and what the proof says about each one.
+
+| id | Difference | What the port must do | How it shows |
+|---|---|---|---|
+| check.01 | A deep link (`/login`, `/article/x`) on a static export is its own file; the SPA has one `index.html`. A server that only falls back to `index.html` shows the home page for every path. | Serve the export like a static host: `<path>.html`, `<path>/index.html`, then `404.html` with status 404. `rwa web capture` does since the change that came with this pack. | Found by a spike before the port existed: four deep links all captured the home page. With the old server every state but `home` would fail. |
+| check.02 | The original's addresses are hash addresses. The flow file has one `start` per state and both sides use it. | Redirect `/#/x` to `/x` before React starts (`routing.07`). One flow file then serves both sides. | All 9 states that start at a hash address pass at 0 px on both sides; the redirect is finished by the time the capture settles. No run measured a version without the script. |
+| check.03 | `NavLink` sets `aria-current="page"` on the active link; `next/link` does not. | The `NavLink` of this pack sets it (`routing.09`). | Not seen: the seeded defect `aria-current-dropped` passed every check (see the proof). Keep the rule, review it by hand. |
+| check.04 | The original mounts into `<div id="root">`. Next.js has no such element. | Keep it in the root layout (`render.03`). | Read from the original's `index.html`; the port keeps it and passes at 0 px. No run measured the alternative. |
+| check.05 | The export's first HTML is the loading state; the data arrives after hydration. | Nothing: the captures wait until the page settled, so the compared state is the loaded one on both sides. | A state captured too early would show "Loading articles list...". None did. |
+| check.06 | `import img from "./a.jpeg"` is a URL in Vite and an object in Next.js. | `img.src` (`render.06`). | The sample's default avatar is never on screen in these states (the mock gives every user an avatar), so no run measured it. |
+| check.07 | The user menu is a `div` with a click handler. The flow's `tap` finds links, buttons, inputs and `[onclick]` attributes only. | Nothing in the port. In the flow, set the old hash address after signing in (`{ "goto": "/#/settings" }`); the `hashchange` listener of `routing.07` follows it. | `nothing to tap with text "plumrx"` on the original: found by the first run. |
+| check.08 | Session read after mount (`state.04`): a signed-in page opened directly paints signed out first. | Nothing the check can see: the flow reaches every signed-in state through the sign-in form. | Not covered. Test a direct load of a signed-in page another way. |

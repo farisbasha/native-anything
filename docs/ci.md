@@ -28,6 +28,8 @@ it when there is nothing to say. It lists:
 - for a **judge change** (scoring, built-in waivers, comparators, the API comparison): the self-test table before and
   after (planted defects caught, false alarms), or a reminder to regenerate `docs/trust/selftest.json`.
 
+Committed evidence: every capture set that backs a recorded report must reproduce its numbers offline (`scripts/trust/check-captures.mjs`; two screens per set on every pull request in `ci.yml`, every screen of every set weekly and on changes to the judge in `capture-repro.yml`). See [docs/trust/reproducing-captures.md](trust/reproducing-captures.md).
+
 Trust rule: GitHub's recommended split, so it also comments on fork pull requests. `pr-evidence-record.yml` runs on
 `pull_request` with no token permissions and records only the pull request number; `pr-evidence.yml` starts on
 `workflow_run` when it finishes and runs only the default branch's code (`rwa ci evidence`) in a job with a read-only

@@ -33,18 +33,18 @@ fun NoteCard(note: Note, store: Store) {
             RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
                 RNView(row = true, align = RNAlign.Center, flex = 1f, margin = RNPad(end = 10.dp)) {
                     if (note.isPinned) Feather("bookmark", 13f, p.accent, margin = RNPad(end = 6.dp))
-                    Txt(note.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, kerning = -0.3f, maxLines = 1, flex = 1f, typeface = MediumFace)
+                    Txt(note.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, kerning = -0.3f, maxLines = 1, flex = 1f, fontFamily = MediumFamily)
                 }
                 SyncDot(note.isSynced, store.isOnline, 8.dp)
             }
-            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, weight = 500, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), typeface = MediumFace)
+            Txt(note.body.ifEmpty { "Empty note..." }, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp), fontFamily = MediumFamily)
             RNView(row = true, align = RNAlign.Center, justify = RNJustify.SpaceBetween) {
-                Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, typeface = MediumFace)
+                Txt(formatRelativeTime(note.updatedAt), 12f, p.textMuted, weight = 500, fontFamily = MediumFamily)
                 RNView(row = true, align = RNAlign.Center, gap = 8.dp) {
-                    Txt(words, 12f, p.textMuted, weight = 500, typeface = MediumFace)
+                    Txt(words, 12f, p.textMuted, fontFamily = MediumFamily)
                     if (note.versions.isNotEmpty()) {
                         RNView(shape = RoundedCornerShape(6.dp), background = p.accentMuted) {
-                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), typeface = MediumFace, padInside = true)
+                            Txt("v${note.versions.size}", 10f, p.accent, weight = 700, pad = RNPad(6.dp, 2.dp, 6.dp, 2.dp), fontFamily = MediumFamily, padInside = true)
                         }
                     }
                 }
@@ -137,7 +137,7 @@ fun SearchScreen(store: Store) {
         RNView(flex = 1f, scroll = true) {
             RNView(gap = 10.dp, pad = rnPad(h = 16.dp)) {
                 store.notes.forEach { n ->
-                    RNView(Modifier.tap(n.title.ifEmpty { "Untitled Note" } + ", " + n.body.ifEmpty { "Empty note..." }), pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder, snap = true) {
+                    RNView(Modifier.tap(n.title.ifEmpty { "Untitled Note" } + ", " + n.body.ifEmpty { "Empty note..." }), pad = rnPad(14.dp), shape = RoundedCornerShape(12.dp), background = p.surface, border = 1.dp, borderColor = p.surfaceBorder) {
                         RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 6.dp)) {
                             Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
                             SyncDot(n.isSynced, store.isOnline, 7.dp)
@@ -379,21 +379,20 @@ fun TrashScreen(store: Store) {
             RNView(flex = 1f, scroll = true) {
                 RNView(gap = 12.dp, pad = rnPad(16.dp)) {
                     store.trash.forEach { n ->
-                        CardBox(radius = 12.dp, padding = 16.dp, snap = true) {
-                            RNView {
-                                RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 8.dp)) {
-                                    Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
-                                    Txt(formatTrashDate(n.updatedAt), 12f, p.textMuted)
+                        // RN has no wrapper view inside the card, so none here: an extra RNView rounds the offsets twice (text.15)
+                        CardBox(radius = 12.dp, padding = 16.dp) {
+                            RNView(row = true, align = RNAlign.Center, margin = RNPad(bottom = 8.dp)) {
+                                Txt(n.title.ifEmpty { "Untitled Note" }, 16f, p.textPrimary, weight = 700, maxLines = 1, flex = 1f, margin = RNPad(end = 8.dp))
+                                Txt(formatTrashDate(n.updatedAt), 12f, p.textMuted)
+                            }
+                            if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
+                            Hair(p.surfaceBorder)
+                            RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, gap = 16.dp, pad = RNPad(top = 12.dp)) {
+                                RNView(Modifier.tap(glyph("rotate-ccw") + ", Restore"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                    Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
                                 }
-                                if (n.body.isNotEmpty()) Txt(n.body, 14f, p.textSecondary, lineHeight = 20f, maxLines = 2, margin = RNPad(bottom = 12.dp))
-                                Hair(p.surfaceBorder)
-                                RNView(row = true, align = RNAlign.Center, justify = RNJustify.End, gap = 16.dp, pad = RNPad(top = 12.dp)) {
-                                    RNView(Modifier.tap(glyph("rotate-ccw") + ", Restore"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
-                                        Feather("rotate-ccw", 14f, p.accent); Txt("Restore", 13f, p.accent, weight = 600)
-                                    }
-                                    RNView(Modifier.tap(glyph("trash-2") + ", Delete Permanently"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
-                                        Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
-                                    }
+                                RNView(Modifier.tap(glyph("trash-2") + ", Delete Permanently"), row = true, align = RNAlign.Center, gap = 6.dp, height = 44.dp, pad = rnPad(h = 8.dp)) {
+                                    Feather("trash-2", 14f, p.danger); Txt("Delete Permanently", 13f, p.danger, weight = 600)
                                 }
                             }
                         }
@@ -499,7 +498,7 @@ fun EditorScreen(store: Store, id: String?) {
             Hair(p.surfaceBorder)
             RNView(row = true, align = RNAlign.Center, gap = 4.dp, pad = rnPad(h = 12.dp), flex = 1f) {
                 listOf("bold", "italic", "H1", "H2", "check-square", "list", "”", "code", "minus").forEach { t ->
-                    val l = when (t) { "bold" -> "Bold"; "italic" -> "Italic"; "H1" -> "Heading 1"; "H2" -> "Heading 2"; "check-square" -> "Checklist"; "list" -> "Bullet list"; "”" -> "Quote"; "code" -> "Code block"; else -> null }
+                    val l = when (t) { "bold" -> "Bold"; "italic" -> "Italic"; "H1" -> "Heading 1"; "H2" -> "Heading 2"; "check-square" -> "Checklist"; "list" -> "Bullet list"; "”" -> "Quote"; "code" -> "Code block"; "minus" -> "Divider"; else -> null }
                     RNView(if (l != null) Modifier.tap(l) else Modifier, width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center) {
                         when (t) {
                             "H1", "H2" -> Txt(t, 14f, p.textPrimary, weight = 800)

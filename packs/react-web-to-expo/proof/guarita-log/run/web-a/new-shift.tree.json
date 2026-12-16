@@ -1,0 +1,559 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "container",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 762
+      },
+      "id": "n0",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#101828",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "div"
+    },
+    {
+      "role": "heading",
+      "name": "Nova Ocorrência",
+      "text": "Nova Ocorrência",
+      "rect": {
+        "x": 57.515625,
+        "y": 16,
+        "w": 268.96875,
+        "h": 40
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#101828",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1",
+      "textRect": {
+        "x": 57.515625,
+        "y": 16,
+        "w": 268.96875,
+        "h": 40
+      }
+    },
+    {
+      "role": "textbox",
+      "name": "Seu nome",
+      "text": "",
+      "rect": {
+        "x": 70,
+        "y": 64,
+        "w": 244,
+        "h": 48
+      },
+      "id": "n2",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#364153",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 71.53125,
+        "y": 128,
+        "w": 240.9375,
+        "h": 312
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#000000",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "ul"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Revólveres cal.38 (3)",
+      "rect": {
+        "x": 87.53125,
+        "y": 144,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n4",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 151.5,
+        "w": 148.1875,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 157.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n5",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Munições (32)",
+      "rect": {
+        "x": 87.53125,
+        "y": 184,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n6",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 191.5,
+        "w": 102.765625,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 197.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n7",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Placas balísticas (3 pares)",
+      "rect": {
+        "x": 87.53125,
+        "y": 224,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n8",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 231.5,
+        "w": 187.9375,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 237.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n9",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Tonfas (3)",
+      "rect": {
+        "x": 87.53125,
+        "y": 264,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n10",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 271.5,
+        "w": 73.265625,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 277.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n11",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Lanterna (1)",
+      "rect": {
+        "x": 87.53125,
+        "y": 304,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n12",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 311.5,
+        "w": 86.84375,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 317.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n13",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Livro de ocorrências (1)",
+      "rect": {
+        "x": 87.53125,
+        "y": 344,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n14",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 351.5,
+        "w": 167.96875,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 357.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n15",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "Celular corporativo (1)",
+      "rect": {
+        "x": 87.53125,
+        "y": 384,
+        "w": 208.9375,
+        "h": 40
+      },
+      "id": "n16",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "li",
+      "textRect": {
+        "x": 108.53125,
+        "y": 391.5,
+        "w": 158.328125,
+        "h": 24
+      }
+    },
+    {
+      "role": "checkbox",
+      "name": "on",
+      "text": "on",
+      "rect": {
+        "x": 87.53125,
+        "y": 397.5,
+        "w": 13,
+        "h": 13
+      },
+      "id": "n17",
+      "depth": 6,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#1e2939",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "textbox",
+      "name": "Ocorrências/Observações",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 456,
+        "w": 352,
+        "h": 96
+      },
+      "id": "n18",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#364153",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "textarea"
+    },
+    {
+      "role": "button",
+      "name": "Voltar",
+      "text": "Voltar",
+      "rect": {
+        "x": 16,
+        "y": 575,
+        "w": 125.328125,
+        "h": 48
+      },
+      "id": "n19",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#4a5565",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar",
+      "text": "Confirmar",
+      "rect": {
+        "x": 149.328125,
+        "y": 575,
+        "w": 218.671875,
+        "h": 48
+      },
+      "id": "n20",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "bg": "#155dfc",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "button"
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines"
+  },
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

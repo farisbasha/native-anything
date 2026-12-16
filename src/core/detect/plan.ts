@@ -40,7 +40,7 @@ export interface DetectPlan {
 export const PACK_ALIASES: Record<string, string[]> = {
   'react-native-expo': ['react-native-expo', 'expo', 'react-native'],
   nextjs: ['nextjs', 'next'],
-  'react-web': ['react-web', 'react'],
+  'react-web': ['react-web', 'react', 'react-vite'],
   vue: ['vue'],
   nuxt: ['nuxt'],
   angular: ['angular'],

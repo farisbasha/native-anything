@@ -12,16 +12,17 @@ out="$(mkdir -p "${4:?out dir}" && cd "$4" && pwd)"
 shift 4
 RWA="${RWA:?set RWA to dist/src/cli.js}"
 cfg() { node -e 'const p=JSON.parse(require("fs").readFileSync(process.argv[1]+"/web-proof.json","utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],p);console.log(Array.isArray(v)?v.join(" "):v??"")' "$pair" "$1"; }
+flow="$pair/$(cfg flow)"
 for device in $(cfg devices); do
   o="$orig/$device"; p="$port/$device"; d="$out/$device"; mkdir -p "$d"
   # structure: the element trees, tolerances from the noise pairs of both sides
-  node "$RWA" web compare "$o/original-a" "$p/port-a" \
+  node "$RWA" web compare "$o/original-a" "$p/port-a" --flow "$flow" \
     --noise "$o/original-a,$o/original-b" --noise "$p/port-a,$p/port-b" --out "$d/structural.json" || true
   # replica: the budget of differing pixels is how far the original is from a second capture of itself
-  node "$RWA" web compare "$o/original-a" "$p/port-a" --pixel --device "$device" \
+  node "$RWA" web compare "$o/original-a" "$p/port-a" --flow "$flow" --pixel --device "$device" \
     --noise "$o/original-a,$o/original-b" --diff-dir "$d/diff" --out "$d/pixel.json" || true
-  node "$RWA" web compare "$o/original-a" "$p/port-a" --pixel --device "$device" --tolerant --out "$d/pixel-tolerant.json" >/dev/null || true
-  node "$RWA" web compare "$o/original-a" "$o/original-b" --pixel --device "$device" --tolerant --out "$d/pixel-noise-original.json" >/dev/null || true
+  node "$RWA" web compare "$o/original-a" "$p/port-a" --flow "$flow" --pixel --device "$device" --tolerant --out "$d/pixel-tolerant.json" >/dev/null || true
+  node "$RWA" web compare "$o/original-a" "$o/original-b" --flow "$flow" --pixel --device "$device" --tolerant --out "$d/pixel-noise-original.json" >/dev/null || true
 done
 node "$RWA" web report "$out" --flow "$pair/$(cfg flow)" --title "$(cfg title)" \
   --from "$(cfg from.framework)" --to "$(cfg to.framework)" "$@" --out "$out/proof-report.v0.json"

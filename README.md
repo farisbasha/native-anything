@@ -12,7 +12,7 @@
   </picture>
 </p>
 
-<p align="center"><b>Rewrite any app. Prove nothing changed.</b></p>
+<p align="center"><b>Rewrite any application. Prove nothing changed.</b></p>
 
 <p align="center">A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a
 deterministic judge that decides when a step is done.</p>
@@ -25,7 +25,7 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.3`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.4`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
@@ -156,7 +156,9 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 <!-- readme:packs:start -->
 | Pack | Mode | Status | Proven on | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- |
+| [Angular to React](packs/angular-to-react) | app | verified | 2026-12-16 | [report](packs/angular-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49887974216) | none |
 | [Django to Express](packs/django-to-express) | api | verified | 2026-12-16 | [report](packs/django-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
+| [Django to FastAPI](packs/django-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-django-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49886609476) | none |
 | [React Native / Expo to Jetpack Compose](packs/expo-to-compose) | app | verified | 2026-12-16 | [report](packs/expo-to-compose/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49827054399) | none |
 | [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-16 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49778233481) | hosted macOS simulator, run as the runner user |
 | [Express to Fastify](packs/express-to-fastify) | api | verified | 2026-12-16 | [report](examples/api-express-to-fastify/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
@@ -167,11 +169,12 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Next.js API to Express](packs/nextjs-api-to-express) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871251314) | none |
 | [Next.js API to Fastify](packs/nextjs-api-to-fastify) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-fastify/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49877551612) | none |
 | [Next.js API to Hono](packs/nextjs-api-to-hono) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-hono/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871268162) | none |
+| [React (Vite) to Next.js](packs/react-vite-to-nextjs) | app | verified | 2026-12-16 | [report](packs/react-vite-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674) | none |
 | [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) | none |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.3`). Experimental packs (web to Expo, Next.js to Expo and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.4`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ## Proof, by showcase

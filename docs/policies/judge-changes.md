@@ -5,7 +5,7 @@ normalisation defaults. Its behaviour is governed even though its code is not a 
 depends on it, so a change to it carries more evidence than other changes.
 
 This applies to a change in any of: `src/modes/app/comparators/`, `src/modes/app/structural/`,
-`src/modes/api/compare/`, `src/core/scoring.ts`, `src/core/waivers/`, or the defaults in `src/core/config.ts`.
+`src/modes/app/web-pixel.ts` and `web-pixel-local.ts` (the web-to-web pixel check), `src/modes/api/compare/`, `src/core/scoring.ts`, `src/core/waivers/`, or the defaults in `src/core/config.ts`.
 
 ## Rules
 

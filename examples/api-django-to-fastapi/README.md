@@ -51,7 +51,7 @@ The original, the corpus, the fixture patch and the numbers are the same as in
 
 [planted/](planted) holds four small patches against the port (mail to the wrong person, webhook without slug, comment
 hard delete, article delete without an owner check). `PLANT=<names> rig/rig.sh build-new` seeds them into the port
-image; the planted-defect report is committed next to the main one when its run is done.
+image; the report is in [results/planted-bugs](results/planted-bugs) (see the note there).
 
 ## Reproduce
 

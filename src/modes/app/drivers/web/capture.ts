@@ -316,7 +316,7 @@ export class WebSession {
       contentTop: 0,
       contentBottom: raw.viewport.h,
       items: raw.items,
-      capabilities: { textBox: 'lines' },
+      capabilities: { textBox: 'lines', state: true },
       meta: { doc: raw.doc, profile: this.opts.profile },
     };
   }
@@ -335,11 +335,16 @@ export class WebSession {
   }
 }
 
-/** Static file server for a built web app (SPA fallback to index.html). Returns the base URL. */
+/**
+ * Static file server for a built web app. Returns the base URL. A path is looked up the way a static host does it: the file
+ * itself, then `<path>.html` and `<path>/index.html` (a multi-page export, e.g. Next.js `output: 'export'`), then the
+ * export's own `404.html` (served with status 404) when the build has one, then the SPA fallback: the root index.html.
+ */
 export function serveStatic(dir: string): Promise<{ url: string; close: () => Promise<void> }> {
   const root = path.resolve(dir);
   const types: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
+    '.txt': 'text/plain; charset=utf-8',
     '.js': 'text/javascript',
     '.css': 'text/css',
     '.json': 'application/json',
@@ -356,8 +361,21 @@ export function serveStatic(dir: string): Promise<{ url: string; close: () => Pr
       res.writeHead(403).end();
       return;
     }
-    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(root, 'index.html');
-    res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
+    const isFile = (f: string) =>
+      f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile();
+    let status = 200;
+    if (!isFile(file)) {
+      const bare = file.replace(/[\\/]+$/, '');
+      const rootPage = pathname === '/' || bare === root;
+      const found = rootPage ? undefined : [`${bare}.html`, path.join(bare, 'index.html')].find(isFile);
+      const notFound = path.join(root, '404.html');
+      if (found) file = found;
+      else if (!rootPage && isFile(notFound)) {
+        file = notFound;
+        status = 404;
+      } else file = path.join(root, 'index.html');
+    }
+    res.writeHead(status, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => {

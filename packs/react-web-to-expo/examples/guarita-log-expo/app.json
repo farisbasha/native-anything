@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "GuaritaLog",
+    "slug": "guarita-log-expo",
+    "version": "1.0.0",
+    "scheme": "guarita-log-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "android": { "predictiveBackGestureEnabled": false }
+  }
+}

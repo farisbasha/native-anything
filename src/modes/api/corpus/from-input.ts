@@ -13,6 +13,9 @@ export function fromInput(r: RequestInput, i: number, area = 'config'): CorpusRe
     path: r.path,
     headers: r.headers ?? {},
     body,
+    contentType: r.contentType,
+    ...(r.form ? { form: r.form } : {}),
+    ...(r.sides ? { sides: r.sides } : {}),
     captures: r.captures ?? [],
     expectStatus: r.expectStatus,
   };

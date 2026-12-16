@@ -123,7 +123,7 @@ retry before a failure counts. A run started by `workflow_dispatch` or the sched
 validates the report as data, recomputes the verdict, attests the report and appends an entry for the pack, exactly as for API proofs
 ([how an entry gets in](proof-ledger.md#how-an-entry-gets-in)). `proof-meta.json` carries `mode: web`, the judge commit, the port commit
 and git tree, and the stack versions the judge itself used (Chrome, node, the runner image; the two framework labels come from
-`web-proof.json`). Check it with `rwa ledger pull && rwa ledger show <pack>` and `rwa ledger verify --attest`. First entry: `vue-to-react`, run 49682185037, attestation verified.
+`web-proof.json`). Check it with `rwa ledger pull && rwa ledger show <pack>` and `rwa ledger verify --attest`. First entry: `vue-to-react`, run 49682185037, attestation verified. Second: `angular-to-react`, run 49887974216. Third: `react-vite-to-nextjs`, run 49910092674.
 
 ```bash
 gh workflow run web-proof.yml -f pair=vue-to-react-conduit
@@ -155,6 +155,6 @@ A `run-proof` label on a pull request runs the same workflow as a preview for th
 
 ## Limits
 
-Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the
+The capture serves the built folder the way a static host does: the file, then `<path>.html`, `<path>/index.html`, the export's `404.html` (status 404), then the single-page fallback `index.html`, so a multi-page export such as Next.js `output: 'export'` can be proven. Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the
 first paint, scrolling, hover and focus, animations, dark mode and server rendering are not covered
 ([what is not proven](web-to-web.md#what-is-not-proven)). The port's JavaScript runs unsandboxed in a token-less job (above).

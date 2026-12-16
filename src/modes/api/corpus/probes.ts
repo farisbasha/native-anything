@@ -261,6 +261,8 @@ export function generateProbes(requests: CorpusRequest[], opts: ProbeOptions): C
   const seenTemplates = new Set<string>();
   for (const r of requests) {
     if (r.source === 'probe') continue;
+    // a request that differs per side or sends a multipart form cannot be mutated field by field: no probes for it
+    if (r.sides || r.form) continue;
     const tmpl = `${r.method} ${r.path.split('?')[0]}`;
     const first = !seenTemplates.has(tmpl);
     seenTemplates.add(tmpl);

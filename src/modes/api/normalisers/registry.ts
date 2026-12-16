@@ -29,6 +29,12 @@ export interface ValueNormaliser {
   string?(value: string, key: string, ctx: NormaliseContext): string | undefined;
   /** A number value of a JSON body. */
   number?(value: number, key: string, ctx: NormaliseContext): string | undefined;
+  /**
+   * A whole response body that is not JSON (a framework's wire format) turned into the JSON it stands for, which is then
+   * compared like any JSON body (and counts as `application/json` for the content-type check). `undefined`: not mine.
+   * Gets the media type without parameters, lower-case.
+   */
+  decode?(text: string, mediaType: string, ctx: NormaliseContext): { value: unknown } | undefined;
   /** A plain text body or a header value. Returns the text (unchanged when nothing matched). */
   text?(text: string, ctx: NormaliseContext): string;
 }
@@ -43,3 +49,19 @@ export function isOn(n: ValueNormaliser, opts: BodyNormalise): boolean {
 }
 
 export { maskCaptured };
+
+/** The JSON a switched-on decoder makes of a non-JSON response body, if one of them knows the format. */
+export function decodeBody(
+  text: string,
+  headers: Record<string, string>,
+  ctx: NormaliseContext,
+): { value: unknown } | undefined {
+  if (!text) return undefined;
+  const media = (headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  for (const n of NORMALISERS.list()) {
+    if (!n.decode || !isOn(n, ctx.opts)) continue;
+    const r = n.decode(text, media, ctx);
+    if (r) return r;
+  }
+  return undefined;
+}

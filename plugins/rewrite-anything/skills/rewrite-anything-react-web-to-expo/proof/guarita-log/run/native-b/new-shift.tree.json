@@ -1,0 +1,557 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "rn-tree",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "heading",
+      "name": "",
+      "text": "Nova Ocorrência",
+      "rect": {
+        "x": 56.5333251953125,
+        "y": 40.177764892578125,
+        "w": 270.9333190917969,
+        "h": 40.17779541015625
+      },
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Nova Ocorrência",
+          "fg": "#ffffff",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 56.5333251953125,
+        "y": 40.177764892578125,
+        "w": 270.7194519042969,
+        "h": 40.17777633666992
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n1",
+      "role": "textbox",
+      "name": "Seu nome",
+      "text": "",
+      "rect": {
+        "x": 70.04444122314453,
+        "y": 88.53335571289062,
+        "w": 244.62222290039062,
+        "h": 48
+      },
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "kind": "AndroidTextInput"
+    },
+    {
+      "id": "n2",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 182.04446411132812,
+        "w": 13.155555725097656,
+        "h": 12.79998779296875
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "",
+      "text": "Revólveres cal.38 (3)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 176.35556030273438,
+        "w": 148.26666259765625,
+        "h": 24.177780151367188
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Revólveres cal.38 (3)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 176.35556030273438,
+        "w": 148.15415954589844,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n4",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 222.22222900390625,
+        "w": 13.155555725097656,
+        "h": 12.800003051757812
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "",
+      "text": "Munições (32)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 216.53334045410156,
+        "w": 102.75556182861328,
+        "h": 24.177780151367188
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Munições (32)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 216.53334045410156,
+        "w": 102.75555419921875,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n6",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 262.3999938964844,
+        "w": 13.155555725097656,
+        "h": 12.800018310546875
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "",
+      "text": "Placas balísticas (3 pares)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 256.7110900878906,
+        "w": 186.66668701171875,
+        "h": 24.177764892578125
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Placas balísticas (3 pares)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 256.7110900878906,
+        "w": 186.51805114746094,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n8",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 302.5777893066406,
+        "w": 13.155555725097656,
+        "h": 12.79998779296875
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "",
+      "text": "Tonfas (3)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 296.8888854980469,
+        "w": 73.24443817138672,
+        "h": 24.17779541015625
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Tonfas (3)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 296.8888854980469,
+        "w": 73.18194580078125,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n10",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 342.7555236816406,
+        "w": 13.155555725097656,
+        "h": 12.79998779296875
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "",
+      "text": "Lanterna (1)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 337.066650390625,
+        "w": 86.4000015258789,
+        "h": 24.177764892578125
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Lanterna (1)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 337.066650390625,
+        "w": 86.4000015258789,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n12",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 382.9333190917969,
+        "w": 13.155555725097656,
+        "h": 12.79998779296875
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "",
+      "text": "Livro de ocorrências (1)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 377.2444152832031,
+        "w": 168.17779541015625,
+        "h": 24.17779541015625
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Livro de ocorrências (1)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 377.2444152832031,
+        "w": 167.8736114501953,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n14",
+      "role": "checkbox",
+      "name": "on",
+      "text": "",
+      "rect": {
+        "x": 88.17778015136719,
+        "y": 423.1111145019531,
+        "w": 13.155555725097656,
+        "h": 12.79998779296875
+      },
+      "depth": 9,
+      "interactive": true,
+      "checked": false,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "",
+      "text": "Celular corporativo (1)",
+      "rect": {
+        "x": 109.15555572509766,
+        "y": 417.4222412109375,
+        "w": 158.22222900390625,
+        "h": 24.177764892578125
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Celular corporativo (1)",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 109.15555572509766,
+        "y": 417.4222412109375,
+        "w": 158.1486053466797,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n16",
+      "role": "textbox",
+      "name": "Ocorrências/Observações",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 481.77777099609375,
+        "w": 352,
+        "h": 95.99993896484375
+      },
+      "depth": 8,
+      "interactive": true,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "kind": "AndroidTextInput"
+    },
+    {
+      "id": "n17",
+      "role": "button",
+      "name": "Voltar",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 600.5333251953125,
+        "w": 125.5111083984375,
+        "h": 48.35552978515625
+      },
+      "depth": 8,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "",
+      "text": "Voltar",
+      "rect": {
+        "x": 32,
+        "y": 612.2666625976562,
+        "w": 93.5111083984375,
+        "h": 24.17779541015625
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Voltar",
+          "fg": "#ffffff",
+          "fontWeight": 400
+        }
+      ],
+      "textRect": {
+        "x": 57.60000038146973,
+        "y": 612.2666625976562,
+        "w": 42.30694580078125,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    },
+    {
+      "id": "n19",
+      "role": "button",
+      "name": "Confirmar",
+      "text": "",
+      "rect": {
+        "x": 149.3333282470703,
+        "y": 600.5333251953125,
+        "w": 218.6666717529297,
+        "h": 48.35552978515625
+      },
+      "depth": 8,
+      "interactive": true,
+      "kind": "RCTView"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "",
+      "text": "Confirmar",
+      "rect": {
+        "x": 165.3333282470703,
+        "y": 612.2666625976562,
+        "w": 186.6666717529297,
+        "h": 24.17779541015625
+      },
+      "depth": 9,
+      "interactive": false,
+      "style": {
+        "fg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "source": "css"
+      },
+      "spans": [
+        {
+          "text": "Confirmar",
+          "fg": "#ffffff",
+          "fontWeight": 700
+        }
+      ],
+      "textRect": {
+        "x": 222.22221755981445,
+        "y": 612.2666625976562,
+        "w": 72.36111450195312,
+        "h": 24.177778244018555
+      },
+      "kind": "RCTText"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": true,
+    "textStyle": true,
+    "roleGroups": [],
+    "spans": true,
+    "textBox": "lines"
+  },
+  "meta": {
+    "producer": {
+      "name": "rwa-rn-tree",
+      "reactNative": "0.88.2",
+      "textLayout": true
+    },
+    "window": {
+      "w": 384,
+      "h": 856.1777777777778,
+      "scale": 2.8125,
+      "fontScale": 1
+    },
+    "origin": {
+      "x": 0,
+      "y": 0,
+      "samples": 10
+    },
+    "device": "emulator-5554",
+    "variant": "b",
+    "flowState": "new-shift",
+    "originSamples": 10
+  }
+}

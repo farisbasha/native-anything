@@ -28,6 +28,7 @@ const proofLine = (p: (typeof packs)[number]) => {
         <dl>
           <dt>Proof</dt>
           <dd>{p.proofHref ? <a href={p.proofHref}>{proofLine(p)}</a> : proofLine(p)}</dd>
+          {p.applicationsLine && <><dt>Applications</dt><dd>{p.applicationsLine}</dd></>}
           <dt>Maintainers</dt>
           <dd>{p.maintainers.map((m, i) => (<><a href={`https://github.com/${m}`}>@{m}</a>{i < p.maintainers.length - 1 ? ', ' : ''}</>))}</dd>
           <dt>Tested on</dt>
