@@ -250,10 +250,12 @@ export function normalise(
     if (r.w <= 0 || r.h <= 0) continue;
     const cy = r.y + r.h / 2;
     const cx = r.x + r.w / 2;
-    const top = r.y - tree.contentTop;
     if (cy < tree.contentTop || cx < 0 || cx >= viewport.w) continue;
     // Items that reach past the shared visible height are clipped differently on each side: skip them.
-    if (cy - tree.contentTop >= limit || top + r.h >= limit - 1) continue;
+    // A text is clipped by where its text is (line boxes), not by its element: a <label> that wraps an input reaches past the bottom
+    // while its own line is fully visible.
+    const seen = useLines && item.textRect && !item.interactive ? item.textRect : r;
+    if (cy - tree.contentTop >= limit || seen.y - tree.contentTop + seen.h >= limit - 1) continue;
     const text = normText(
       foldSpans && item.spans?.length ? item.spans.map((x) => x.text).join('') : item.text,
     );
