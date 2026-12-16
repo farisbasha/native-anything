@@ -151,17 +151,18 @@ describe('inline runs: the port must keep the web text-node structure', () => {
 
   it('block siblings on the web, two <Text> in a column in the port: match', () => {
     const web = tree(
-      [item('n1', 'Overhead Press', R(100, 140)), item('n2', 'SHOULDERS', R(124, 90))],
+      [item('n1', 'Overhead Press', R(100, 140)), item('n2', 'SHOULDERS', R(124, 90), { style: { fg: '#6b7280', fontSize: 16, source: 'css' } })],
       'web',
     );
     const port = tree(
       [
         withRect(item('p1', 'Overhead Press', R(100, 140), { spans: [BOLD] }), R(100, 140)),
-        withRect(item('p2', 'SHOULDERS', R(124, 90), { spans: [{ ...GREY, text: 'SHOULDERS' }] }), R(124, 90)),
+        withRect(item('p2', 'SHOULDERS', R(124, 90), { spans: [{ ...GREY, text: 'SHOULDERS' }], style: { fg: '#6b7280', fontSize: 16, source: 'css' } }), R(124, 90)),
       ],
       'rn-tree',
     );
-    assert.equal(compareTrees(web, port).verdict, 'pass');
+    const r = compareTrees(web, port);
+    assert.equal(r.verdict, 'pass', JSON.stringify(r.findings));
   });
 
   it('a source without spans (uiautomator) drops the synthetic run and compares the siblings as before', () => {
