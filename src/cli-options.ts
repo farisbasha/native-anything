@@ -32,6 +32,8 @@ export const OPTIONS = {
   finding: { type: 'string' },
   match: { type: 'string' },
   'for-step': { type: 'boolean' },
+  guard: { type: 'boolean' },
+  original: { type: 'string' },
   run: { type: 'string' },
   text: { type: 'string' },
   level: { type: 'string' },

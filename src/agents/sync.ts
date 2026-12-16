@@ -3,7 +3,8 @@ import path from 'node:path';
 
 import { listPackDirs } from '../core/packs/manifest.js';
 import { contribOutputs } from './contrib.js';
-import { packFileSkip, readTemplate, walk } from './files.js';
+import { packFileSkip, walk } from './files.js';
+import { kernelText, loopSkill } from './kernel.js';
 
 // Generated agent files that live in the repository: the Claude Code plugin + marketplace and llms-full.txt.
 // `rwa agents sync` writes them; `rwa agents sync --check` (CI) fails when they are stale.
@@ -59,7 +60,10 @@ export function buildOutputs(root: string): Out {
       mcpServers: { 'rewrite-anything': { command: 'npx', args: ['-y', 'rewrite-anything', 'mcp'] } },
     }),
   );
-  out.set(`${PLUGIN}/skills/rwa-loop/SKILL.md`, readTemplate('skills/rwa-loop/SKILL.md', root));
+  // the user's agent files: generated from harness/kernel.md (src/agents/kernel.ts)
+  out.set('templates/agents/core.md', kernelText(root));
+  out.set('templates/agents/skills/rwa-loop/SKILL.md', loopSkill(root));
+  out.set(`${PLUGIN}/skills/rwa-loop/SKILL.md`, loopSkill(root));
 
   const packBlocks: string[] = [];
   for (const dir of listPackDirs(root)) {
@@ -75,8 +79,7 @@ export function buildOutputs(root: string): Out {
   const docs = path.join(root, 'docs/agents.md');
   out.set(
     'llms-full.txt',
-    `${intro}\n\n---\n\n# Agent instructions (the block \`rwa init\` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)\n\n${readTemplate('core.md', root).trim()}\n\n---\n\n# Skill: rwa-loop\n\n${readTemplate(
-      'skills/rwa-loop/SKILL.md',
+    `${intro}\n\n---\n\n# Agent instructions (the block \`rwa init\` writes into AGENTS.md / CLAUDE.md / Cursor rules / Copilot instructions)\n\n${kernelText(root).trim()}\n\n---\n\n# Skill: rwa-loop\n\n${loopSkill(
       root,
     )
       .replace(/^---\n[\s\S]*?\n---\n/, '')

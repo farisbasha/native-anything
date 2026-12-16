@@ -151,7 +151,10 @@ ${BENCH_HELP}
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project
-                                          (never overwrites your files: marked sections, merged JSON)
+                                          (never overwrites your files: marked sections, merged JSON); the
+                                          instructions are the kernel (harness/kernel.md), the rest comes from rwa next
+  rwa init --agent claude --guard [--original <dir,...>]
+                                          Claude Code: deny edits to the original, judge.lock and the journal
   rwa init --auto [stack-dir] [--to <target>] [--from-discovery <file>] [--agent ...] [--dir <project>] [--dry-run] [--force] [--json]
                                           zero setup: detect the stack, write rewrite-anything.config.json for it (api:
                                           start/reset/ports, corpus, database skeleton; app: screens; web: flow file) and

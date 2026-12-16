@@ -37,7 +37,7 @@ describe('rwa init', () => {
     assert.equal(JSON.parse(read(d, '.vscode/mcp.json')).servers['rewrite-anything'].type, 'stdio');
     const mdc = read(d, '.cursor/rules/rewrite-anything.mdc');
     assert.match(mdc, /^---\ndescription: .+\nalwaysApply: false\n---\n/);
-    assert.match(read(d, 'AGENTS.md'), /parity_app/);
+    assert.match(read(d, 'AGENTS.md'), /K1 Run `rwa next`/);
   });
 
   it('is idempotent and never overwrites what the user wrote', () => {
@@ -112,10 +112,6 @@ describe('rwa init', () => {
     assert.ok(fs.existsSync(path.join(d, skill, 'checklists/thresholds.md')));
     assert.ok(!fs.existsSync(path.join(d, skill, 'poster.json')));
     assert.ok(fs.existsSync(path.join(d, '.rewrite-anything/packs/expo-to-swiftui/SKILL.md')));
-    assert.match(
-      read(d, '.cursor/rules/rewrite-anything.mdc'),
-      /\.rewrite-anything\/packs\/expo-to-swiftui\/SKILL\.md/,
-    );
     assert.throws(() => initAgents({ dir: tmp(), agents: ['claude'], packs: ['nope'] }), /not available/);
   });
 
@@ -174,18 +170,43 @@ describe('generated agent files in the repo', () => {
     assert.match(t, /report_summary/);
   });
 
-  it('the instructions only name tools the MCP server really has', async () => {
-    const { buildTools } = await import('../src/mcp/tools.js');
-    const names = new Set(buildTools().map((x) => x.name));
-    const text =
-      read(repo, 'templates/agents/core.md') + read(repo, 'templates/agents/skills/rwa-loop/SKILL.md');
-    const mentioned = new Set(
-      [
-        ...text.matchAll(
-          /\b(detect|plan|init_auto|assess|inventory|parity_app|parity_api|report_summary|pack_list|pack_show|waivers_audit)\b/g,
-        ),
-      ].map((m) => m[1]),
+  it('the agent files hold no text that is not in harness/kernel.md (rwa init --agent all)', () => {
+    const d = tmp();
+    const r = initAgents({ dir: d, agents: ['claude', 'cursor', 'codex', 'copilot'] });
+    const kernel = new Set(
+      read(repo, 'harness/kernel.md')
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean),
     );
-    for (const n of names) assert.ok(mentioned.has(n), `${n} is not mentioned`);
+    const md = r.actions.map((a) => a.file).filter((f) => /\.(md|mdc)$/.test(f));
+    assert.ok(md.length >= 5, md.join(', '));
+    for (const f of md) {
+      const body = read(d, f).replace(/^---\n[\s\S]*?\n---\n/, '');
+      for (const l of body.split('\n').map((x) => x.trim()))
+        if (l && !l.startsWith('<!--'))
+          assert.ok(kernel.has(l), `${f}: "${l.slice(0, 60)}" is not in harness/kernel.md`);
+    }
+  });
+
+  it('--guard denies Claude Code edits to the original, judge.lock and the journal, keeping other settings', () => {
+    const d = tmp();
+    fs.mkdirSync(path.join(d, '.claude'));
+    fs.writeFileSync(
+      path.join(d, '.claude/settings.json'),
+      JSON.stringify({ model: 'x', permissions: { deny: ['Bash(rm:*)'] } }),
+    );
+    initAgents({ dir: d, agents: ['claude'], guard: true, original: ['old'] });
+    const s = JSON.parse(read(d, '.claude/settings.json'));
+    assert.equal(s.model, 'x');
+    for (const rule of [
+      'Bash(rm:*)',
+      'Edit(./old/**)',
+      'Write(./old/**)',
+      'Edit(./.rewrite-anything/judge.lock)',
+    ])
+      assert.ok(s.permissions.deny.includes(rule), rule);
+    const again = initAgents({ dir: d, agents: ['claude'], guard: true, original: ['old'] });
+    assert.ok(again.actions.some((a) => a.file === '.claude/settings.json' && a.kind === 'unchanged'));
   });
 });

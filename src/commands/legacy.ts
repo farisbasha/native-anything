@@ -390,6 +390,8 @@ async function cmdInit(values: Values, rest: string[]): Promise<number> {
     dryRun: values['dry-run'],
     force: values.force,
     json: values.json,
+    guard: values.guard,
+    original: values.original,
   });
 }
 

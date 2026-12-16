@@ -31,7 +31,11 @@ export function migrationRuleFiles(root: string, pack?: string): RuleFile[] {
   const pkg = packageRoot();
   const files: RuleFile[] = [];
   files.push(...loadRuleFiles([path.join(harnessDir(root), 'rules')], root));
-  const pinned = path.join(harnessDir(root), 'pack');
+  // a pinned copy: `rwa start --pack` (.rewrite-anything/pack/) or `rwa init --pack` (.rewrite-anything/packs/<id>/)
+  const pinned =
+    [path.join(harnessDir(root), 'pack'), path.join(harnessDir(root), 'packs', pack ?? '-')].find((d) =>
+      fs.existsSync(path.join(d, 'pack.yaml')),
+    ) ?? path.join(harnessDir(root), 'pack');
   if (pack && fs.existsSync(path.join(pinned, 'pack.yaml'))) {
     for (const sub of ['mappings', 'checklists']) {
       const d = path.join(pinned, sub);
