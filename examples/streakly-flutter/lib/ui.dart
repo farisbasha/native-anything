@@ -557,8 +557,10 @@ class _IosSwitchState extends State<_IosSwitch> {
     children: [
       RNItem(
         absolute: true,
-        left: 0,
-        top: 0,
+        // calibrated on the original (iPhone 16, 3x, iOS 26.5, Settings): RN draws the UISwitch 2 pt right of the box's left edge
+        // and 11 px (11 / 3 pt) above where the row centres it
+        left: 2,
+        top: -11 / 3,
         width: 63,
         height: 28,
         child: UiKitView(

@@ -34,7 +34,7 @@ Strings with emoji or symbols (the gear, the flame, every habit icon): Flutter r
 (the gear is a colour emoji in Flutter and a monochrome symbol in Android: 29.7 dp wide against 22.9 dp) and rasterises and positions
 colour glyphs about one pixel differently. `RNText` draws such a line with Android's own text renderer: the `renderText` channel
 in `MainActivity.kt` draws the same `StaticLayout` as `textBox` on a bitmap and Flutter paints it pixel for pixel
-(`androidRaster`, on by default for strings with symbols; off in tests, where Flutter draws the text). Plain Latin text stays
+(`nativeRaster`, on by default for strings with symbols; off in tests, where Flutter draws the text). Plain Latin text stays
 Flutter text. RN's Android `Switch` is an AppCompat `SwitchCompat`: `RNSwitch` in the sample draws it with the geometry
 measured from the original's pixels (track 14 dp, thumb 20 dp, 46.5 x 31 dp view).
 

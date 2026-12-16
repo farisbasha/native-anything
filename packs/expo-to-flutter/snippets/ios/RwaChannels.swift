@@ -1,5 +1,4 @@
 import Flutter
-import CoreText
 import UIKit
 
 // The iOS twin of MainActivity.kt: the small platform channel the Flutter port asks for what React Native's iOS text does.
@@ -20,7 +19,7 @@ import UIKit
 enum RwaText {
     static var scale: CGFloat { UIScreen.main.scale }
 
-    static func font(sizePt: CGFloat, weight: Int, tabular: Bool) -> UIFont {
+    static func systemFont(sizePt: CGFloat, weight: Int, tabular: Bool) -> UIFont {
         let w: UIFont.Weight
         switch weight {
         case ..<150: w = .ultraLight
@@ -33,22 +32,13 @@ enum RwaText {
         case ..<850: w = .heavy
         default: w = .black
         }
-        var f = UIFont.systemFont(ofSize: sizePt, weight: w)
-        if tabular {
-            // RN `fontVariant: ['tabular-nums']`
-            let d = f.fontDescriptor.addingAttributes([
-                .featureSettings: [[
-                    UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
-                    UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
-                ]],
-            ])
-            f = UIFont(descriptor: d, size: sizePt)
-        }
-        return f
+        // RN `fontVariant: ['tabular-nums']` is the monospaced-digits feature of the system font
+        return tabular ? UIFont.monospacedDigitSystemFont(ofSize: sizePt, weight: w) : UIFont.systemFont(ofSize: sizePt, weight: w)
     }
 
-    static func attributed(_ text: String, font: UIFont, color: UIColor, lineHeightPt: CGFloat, kernPt: CGFloat) -> (NSAttributedString, CGFloat) {
+    static func attributed(_ text: String, font: UIFont, color: UIColor, lineHeightPt: CGFloat, kernPt: CGFloat, alignment: NSTextAlignment = .natural) -> (NSAttributedString, CGFloat) {
         let p = NSMutableParagraphStyle()
+        p.alignment = alignment
         p.lineBreakStrategy = []
         var attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: p]
         if kernPt != 0 { attrs[.kern] = kernPt }
@@ -82,7 +72,7 @@ enum RwaText {
 
     /// [height, baseline] in device pixels of the first line.
     static func box(text: String, sizePx: CGFloat, weight: Int, lineHeightPx: CGFloat) -> [Int] {
-        let font = font(sizePt: sizePx / scale, weight: weight, tabular: false)
+        let font = systemFont(sizePt: sizePx / scale, weight: weight, tabular: false)
         let (a, off) = attributed(text, font: font, color: .black, lineHeightPt: lineHeightPx / scale, kernPt: 0)
         let (storage, manager, container) = layout(a, width: .greatestFiniteMagnitude)
         return withExtendedLifetime(storage) {
@@ -97,17 +87,21 @@ enum RwaText {
     }
 
     /// The line drawn by TextKit at the origin of a bitmap as wide as the line (rounded up to a pixel) and as high as its box.
-    static func render(text: String, sizePx: CGFloat, weight: Int, lineHeightPx: CGFloat, letterSpacingPx: CGFloat, tabular: Bool, color: UInt32) -> Data? {
-        let font = font(sizePt: sizePx / scale, weight: weight, tabular: tabular)
+    /// With `widthPx` the line sits in a container that wide and `align` ("center" or "right") places it, like a text view wider
+    /// than its text.
+    static func render(text: String, sizePx: CGFloat, weight: Int, lineHeightPx: CGFloat, letterSpacingPx: CGFloat, tabular: Bool, color: UInt32, widthPx: CGFloat = 0, align: String = "") -> Data? {
+        let font = systemFont(sizePt: sizePx / scale, weight: weight, tabular: tabular)
         let ui = UIColor(
             red: CGFloat((color >> 16) & 0xFF) / 255, green: CGFloat((color >> 8) & 0xFF) / 255,
             blue: CGFloat(color & 0xFF) / 255, alpha: CGFloat((color >> 24) & 0xFF) / 255)
-        let (a, _) = attributed(text, font: font, color: ui, lineHeightPt: lineHeightPx / scale, kernPt: letterSpacingPx / scale)
-        let (storage, manager, container) = layout(a, width: .greatestFiniteMagnitude)
+        let alignment: NSTextAlignment = align == "center" ? .center : (align == "right" ? .right : .natural)
+        let boxW: CGFloat = widthPx > 0 ? widthPx / scale : .greatestFiniteMagnitude
+        let (a, _) = attributed(text, font: font, color: ui, lineHeightPt: lineHeightPx / scale, kernPt: letterSpacingPx / scale, alignment: alignment)
+        let (storage, manager, container) = layout(a, width: boxW)
         return withExtendedLifetime(storage) {
             manager.ensureLayout(for: container)
             let used = manager.usedRect(for: container)
-            let size = CGSize(width: CGFloat(ceilPx(used.width)) / scale, height: CGFloat(ceilPx(used.height)) / scale)
+            let size = CGSize(width: widthPx > 0 ? widthPx / scale : CGFloat(ceilPx(used.width)) / scale, height: CGFloat(ceilPx(used.height)) / scale)
             guard size.width > 0, size.height > 0 else { return nil }
             let fmt = UIGraphicsImageRendererFormat()
             fmt.scale = scale
@@ -139,7 +133,8 @@ enum RwaChannels {
                 let png = RwaText.render(
                     text: a["text"] as? String ?? "", sizePx: num("sizePx", 14), weight: (a["weight"] as? NSNumber)?.intValue ?? 400,
                     lineHeightPx: num("lineHeightPx"), letterSpacingPx: num("letterSpacingPx"), tabular: (a["tnum"] as? Bool) ?? false,
-                    color: UInt32(truncatingIfNeeded: (a["color"] as? NSNumber)?.int64Value ?? 0xFF00_0000))
+                    color: UInt32(truncatingIfNeeded: (a["color"] as? NSNumber)?.int64Value ?? 0xFF00_0000),
+                    widthPx: num("widthPx"), align: a["align"] as? String ?? "")
                 result(png.map { FlutterStandardTypedData(bytes: $0) })
             default:
                 result(FlutterMethodNotImplemented)
