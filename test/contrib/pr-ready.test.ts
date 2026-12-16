@@ -180,7 +180,7 @@ test('a pack body names the pack, shows only the checklist of its type and the n
     'MATCH: 436/436 items pass; 0 high, 0 medium, 0 low finding(s); noise floor 0/419 differ',
   );
   // a pack without a report keeps the hint, never an empty field
-  const none = ready(['packs/angular-to-react/pack.yaml', 'changes/x.md']);
+  const none = ready(['packs/flutter-to-expo/pack.yaml', 'changes/x.md']);
   assert.match(none.body, /numbers: <the MATCH line of your run>\)/);
 });
 
