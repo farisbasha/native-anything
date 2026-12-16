@@ -36,6 +36,20 @@ export interface CatalogEntry {
   provenOn?: string;
   freshness?: Freshness;
   demotions: string[];
+  /** The newest proof of each application the ledger has for this pack (primary first). Failing ones are listed too. */
+  applications: { name: string; result: string; run: string; provenOn: string }[];
+  /** "proven on 2 applications", or what is wrong: "1 of 2 applications pass (driftnote does not)". Empty without a proof. */
+  applicationsLine: string;
+}
+
+/** The wording is the claim: a failing application is named, and one application is "proven on 1 application", not hidden. */
+export function applicationsLine(apps: CatalogEntry['applications']): string {
+  if (apps.length === 0) return '';
+  const ok = apps.filter((a) => a.result === 'pass');
+  const noun = (n: number) => `${n} application${n === 1 ? '' : 's'}`;
+  if (ok.length === apps.length) return `proven on ${noun(apps.length)}`;
+  const bad = apps.filter((a) => a.result !== 'pass').map((a) => a.name);
+  return `${ok.length} of ${noun(apps.length)} pass (${bad.join(', ')} ${bad.length === 1 ? 'does' : 'do'} not)`;
 }
 
 export interface CatalogOptions {
@@ -45,6 +59,15 @@ export interface CatalogOptions {
 }
 
 const posix = (p: string): string => p.split(path.sep).join('/');
+
+function applications(r: PackCheckResult): CatalogEntry['applications'] {
+  return (r.proof?.applications ?? []).map((a) => ({
+    name: a.app || 'first application',
+    result: a.result,
+    run: a.run,
+    provenOn: a.recorded.slice(0, 10),
+  }));
+}
 
 function entryOf(root: string, r: PackCheckResult): CatalogEntry {
   const m = r.manifest;
@@ -75,6 +98,8 @@ function entryOf(root: string, r: PackCheckResult): CatalogEntry {
     provenOn: r.proof?.recorded.slice(0, 10),
     freshness: r.freshness,
     demotions: r.demotions,
+    applications: applications(r),
+    applicationsLine: applicationsLine(applications(r)),
   };
 }
 
@@ -139,7 +164,8 @@ export function renderCatalog(entries: CatalogEntry[]): string {
     ].join(', ');
     const how = e.provenance === 'migrated' ? 'reproduced in CI, not yet attested' : 'attested proof run';
     const run = e.reproducedInCi && e.ciRun ? `[${how}](${e.ciRun})` : 'no ledger entry';
-    const proof = e.proof ? `[report](${e.proof}), ${run}` : e.reproducedInCi ? run : 'none yet';
+    const base = e.proof ? `[report](${e.proof}), ${run}` : e.reproducedInCi ? run : 'none yet';
+    const proof = e.applicationsLine ? `${base}; ${e.applicationsLine}` : base;
     return `| [${e.id}](${e.path}) | ${e.mode} | ${status} | ${e.maintainers
       .map((m) => `[@${m}](https://github.com/${m})`)
       .join(', ')} | ${cell(`${side(e.from)}; ${side(e.to)}`)} | ${proof} |`;

@@ -3,16 +3,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { validateParityReport } from '../schema/validate.js';
-import { decidingEntries, type Ledger, type LedgerEntry } from './ledger.js';
+import { decidingEntries, entryApp, type Ledger, type LedgerEntry, PRIMARY_APP } from './ledger.js';
 
 export const STABLE_MAX_AGE_DAYS = 180;
 export const STABLE_MIN_STREAK = 3;
+
+/** The newest deciding proof of one application. */
+export interface AppProof {
+  /** The slug; `PRIMARY_APP` ('') for entries without an `app` field (the pack's first reference application). */
+  app: string;
+  entry: LedgerEntry;
+  passing: boolean;
+}
 
 export interface ProofStatus {
   /** True when a ledger folder was read at all (an empty ledger is still a read ledger). */
   ledgerRead: boolean;
   /** The newest entry that counts (`prove` or `repro`). */
   entry?: LedgerEntry;
+  /** The newest deciding proof of each application, primary first. `verified` needs every one of them to pass. */
+  apps: AppProof[];
   /** Consecutive passing entries, newest first. */
   streak: number;
   /** How many of those passing entries were scheduled re-proofs. */
@@ -35,6 +45,7 @@ export function proofStatus(
 ): ProofStatus {
   const st: ProofStatus = {
     ledgerRead: !!ledger?.root,
+    apps: [],
     streak: 0,
     repros: 0,
     reasons: [],
@@ -57,20 +68,43 @@ export function proofStatus(
   }
   const latest = entries[0];
   st.entry = latest;
-  for (const e of entries) {
+  // Newest proof per application. A later pass on another application never hides an application that fails: the ladder
+  // reads every one of them, so adding an application can only make `verified` harder to keep, never easier.
+  const newest = new Map<string, LedgerEntry>();
+  for (const e of entries) if (!newest.has(entryApp(e))) newest.set(entryApp(e), e);
+  st.apps = [...newest.entries()]
+    .map(([app, entry]) => ({ app, entry, passing: entry.meta.result === 'pass' }))
+    .sort((a, b) =>
+      a.app === b.app
+        ? 0
+        : a.app === PRIMARY_APP
+          ? -1
+          : b.app === PRIMARY_APP
+            ? 1
+            : a.app.localeCompare(b.app),
+    );
+  for (const a of st.apps) {
+    const of = a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`;
+    if (!a.passing)
+      st.reasons.push(
+        `the latest proof${of} ${a.entry.meta.result === 'fail' ? 'failed' : 'could not run'} (${a.entry.meta.run.url})`,
+      );
+    const errs = validateParityReport(a.entry.report as never);
+    if (errs.length) st.reasons.push(`the latest report${of} is not a valid proof report: ${errs[0]}`);
+  }
+  // `stable` counts one application's runs in a row (the first application's, else the newest one's), so a pass on a second
+  // application never stands in for a missing re-proof; and the proof is as old as the OLDEST application's newest proof.
+  const streakApp = newest.has(PRIMARY_APP) ? PRIMARY_APP : entryApp(latest);
+  for (const e of entries.filter((x) => entryApp(x) === streakApp)) {
     if (e.meta.result !== 'pass') break;
     st.streak++;
     if (e.meta.kind === 'repro') st.repros++;
   }
-  if (latest.meta.result !== 'pass')
-    st.reasons.push(
-      `the latest proof ${latest.meta.result === 'fail' ? 'failed' : 'could not run'} (${latest.meta.run.url})`,
-    );
-  const errs = validateParityReport(latest.report as never);
-  if (errs.length) st.reasons.push(`the latest report is not a valid proof report: ${errs[0]}`);
-  const t = Date.parse(latest.meta.recorded);
-  if (!Number.isNaN(t)) st.ageDays = (now.getTime() - t) / day;
-  if (portTree && latest.meta.port.tree && portTree !== latest.meta.port.tree) st.portChanged = true;
+  const times = st.apps.map((a) => Date.parse(a.entry.meta.recorded)).filter((x) => !Number.isNaN(x));
+  if (times.length === st.apps.length) st.ageDays = (now.getTime() - Math.min(...times)) / day;
+  // The port folder in the checkout is the first application's (examples/*/proof.json); compare it with that proof.
+  const primary = newest.get(PRIMARY_APP) ?? (newest.size === 1 ? latest : undefined);
+  if (portTree && primary?.meta.port.tree && portTree !== primary.meta.port.tree) st.portChanged = true;
   return st;
 }
 
