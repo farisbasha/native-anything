@@ -86,6 +86,7 @@ const pr = (await import(path.join(root, 'scripts', 'pr-run.mjs'))) as {
   readNumber(d: string): number;
   checkPull(pull: unknown, headSha: string, headRepo: string): string;
   canWrite(a: unknown): boolean;
+  shouldConsume(o: { bad: string; labels: string[]; runActor: string; labeller: string }): boolean;
   checkConsent(
     o: { labels: string[]; events: unknown[]; runActor: string; triggeringActor: string },
     canWriteUser: (login: string) => boolean,
@@ -165,4 +166,13 @@ test('run-proof consent: on the PR now, last added by a writer, who also trigger
   // a re-run by someone without write access
   assert.match(pr.checkConsent({ ...base, triggeringActor: 'author' }, canWriteUser).reason, /re-run/);
   assert.ok(pr.checkConsent({ ...base, triggeringActor: 'admin2' }, canWriteUser).ok);
+});
+
+test('the label is consumed only on a pull request bound to the run, by the run its adding started', () => {
+  const o = { bad: '', labels: ['run-proof'], runActor: 'maint', labeller: 'maint' };
+  assert.ok(pr.shouldConsume(o));
+  assert.ok(!pr.shouldConsume({ ...o, bad: 'the pull request head is not the commit this run was recorded for' }));
+  assert.ok(!pr.shouldConsume({ ...o, runActor: 'author' }));
+  assert.ok(!pr.shouldConsume({ ...o, labels: [] }));
+  assert.ok(!pr.shouldConsume({ ...o, labeller: '', runActor: '' }));
 });

@@ -64,6 +64,11 @@ export function checkConsent({ labels, events, runActor, triggeringActor }, canW
   return { ok: true, labeller, reason: '' };
 }
 
+/** Whether this run may remove the label (and say why it did not run): only for a pull request bound to the run, by the labelling run. */
+export function shouldConsume({ bad, labels, runActor, labeller }) {
+  return !bad && labels.includes(PROOF_LABEL) && !!labeller && runActor === labeller;
+}
+
 function gh(args) {
   return execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
@@ -116,8 +121,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     canWriteUser,
   );
   const reason = bad || c.reason;
-  // The label is consumed by the run its own adding started, before any proof starts: new commits need a new look.
-  if (labels.includes(PROOF_LABEL) && process.env.RUN_ACTOR === c.labeller) {
+  // The label is consumed by the run its own adding started, before any proof starts: new commits need a new look. Nothing is
+  // written unless the number is bound to this run (open, same head commit and repository), so a doctored artifact cannot
+  // touch another pull request.
+  if (shouldConsume({ bad, labels, runActor: process.env.RUN_ACTOR ?? '', labeller: c.labeller })) {
     gh(['api', '-X', 'DELETE', `repos/${repo}/issues/${n}/labels/${PROOF_LABEL}`, '--silent']);
     if (reason)
       gh([
