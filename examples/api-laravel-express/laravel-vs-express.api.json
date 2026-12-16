@@ -174,7 +174,7 @@
   "probes": {
     "maxPerRequest": 8
   },
-  "noiseRuns": 1,
+  "noiseRuns": 3,
   "timeoutMs": 20000,
   "determinism": {
     "runId": "r1"
