@@ -57,7 +57,9 @@ function diff(a: unknown, b: unknown, at: string, excused: boolean, out: JudgeCh
     typeof a === 'number' && typeof b === 'number' && DIRECTION.find(([r]) => r.test(shape(at)))?.[1];
   if (dir)
     return void out.push({ path: at, kind: (dir === 'up' ? b > a : b < a) ? 'tightened' : 'loosened' });
-  if (excused) return void out.push({ path: at, kind: 'masked' });
+  const isObj = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v);
+  // inside an excuse block, walk objects so a known number (floatTolerance) is still judged by its direction
+  if (excused && !(isObj(a) && isObj(b))) return void out.push({ path: at, kind: 'masked' });
   if (Array.isArray(a) && Array.isArray(b)) {
     const left = new Map<string, number>();
     for (const x of a) left.set(canon(x), (left.get(canon(x)) ?? 0) + 1);
@@ -83,7 +85,7 @@ function diff(a: unknown, b: unknown, at: string, excused: boolean, out: JudgeCh
     const bo = b as Record<string, unknown>;
     for (const k of [...new Set([...Object.keys(ao), ...Object.keys(bo)])].sort()) {
       const p = `${at}/${esc(k)}`;
-      const ex = EXCUSE.test(k);
+      const ex = excused || EXCUSE.test(k);
       if (!(k in bo)) out.push({ path: p, kind: ex ? 'masked' : 'removed' });
       else if (!(k in ao))
         out.push({
