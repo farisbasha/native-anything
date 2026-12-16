@@ -7,7 +7,7 @@ struct SectionTitle: View {
     let text: String
     var body: some View {
         // RN reports the padded, full-width text box as the element: make the padded frame the accessible element
-        Txt(text: text, size: 12, weight: .bold, color: theme.textMuted, kerning: 0.8)
+        Txt(text: text, size: 12, weight: .bold, color: theme.textMuted, kerning: 0.8, fill: true)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .rnPressable(text)
@@ -26,9 +26,9 @@ struct SettingsRow: View {
                 .overlay(alignment: .leading) {
                     HStack(spacing: 0) {
                         Feather(name: icon, size: 18, color: theme.accent).padding(.trailing, 10)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Txt(text: title, size: 15, weight: .semibold, color: theme.textPrimary)
-                            Txt(text: sub, size: 12, color: theme.textMuted).padding(.top, 2)
+                        RNColumn {
+                            Txt(text: title, size: 15, weight: .semibold, color: theme.textPrimary, fill: true)
+                            Txt(text: sub, size: 12, color: theme.textMuted, fill: true).padding(.top, 2)
                         }
                         .fixedSize()
                     }
@@ -85,7 +85,7 @@ struct SettingsScreen: View {
     var body: some View {
         @Bindable var store = store
         VStack(spacing: 0) {
-            Txt(text: "Settings", size: 28, weight: .heavy, color: theme.textPrimary, kerning: -0.6)
+            Txt(text: "Settings", size: 28, weight: .heavy, color: theme.textPrimary, kerning: -0.6, fill: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
             ScrollView {
@@ -99,8 +99,8 @@ struct SettingsScreen: View {
                                                  size: 18, weight: .heavy, color: theme.accent))
                                     .padding(.trailing, 12)
                                 VStack(alignment: .leading, spacing: 0) {
-                                    Txt(text: store.user?.name ?? "Guest User", size: 16, weight: .bold, color: theme.textPrimary)
-                                    Txt(text: store.user?.email ?? "guest@local.driftnote", size: 13, color: theme.textMuted).padding(.top, 2)
+                                    Txt(text: store.user?.name ?? "Guest User", size: 16, weight: .bold, color: theme.textPrimary, fill: true)
+                                    Txt(text: store.user?.email ?? "guest@local.driftnote", size: 13, color: theme.textMuted, fill: true).padding(.top, 2)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }

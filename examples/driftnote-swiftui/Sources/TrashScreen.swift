@@ -16,7 +16,7 @@ struct NavBar: View {
                         Feather(name: "chevron-left", size: 22, color: theme.textPrimary)
                         Txt(text: back, size: backSize, weight: backWeight, color: theme.textPrimary).padding(.leading, 4)
                     }
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                     .rnPressable("\(featherChar("chevron-left")), \(back)")
                 }.buttonStyle(.plain)
                 Spacer(minLength: 0)
@@ -38,7 +38,8 @@ struct TrashScreen: View {
         VStack(spacing: 0) {
             NavBar(back: "Back", title: "Trash", trailing: AnyView(
                 Txt(text: "Empty", size: 15, weight: .semibold, color: theme.danger)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing).opacity(store.trash.isEmpty ? 0.4 : 1)))
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing).opacity(store.trash.isEmpty ? 0.4 : 1)
+                    .rnPressable("Empty")))
             if store.trash.isEmpty {
                 VStack(spacing: 0) {
                     Feather(name: "trash-2", size: 28, color: theme.textMuted)
@@ -71,10 +72,12 @@ struct TrashScreen: View {
                                             Feather(name: "rotate-ccw", size: 14, color: theme.accent)
                                             Txt(text: "Restore", size: 13, weight: .semibold, color: theme.accent)
                                         }.padding(.horizontal, 8).frame(minHeight: 44)
+                                        .rnPressable("\(featherChar("rotate-ccw")), Restore")
                                         HStack(spacing: 6) {
                                             Feather(name: "trash-2", size: 14, color: theme.danger)
                                             Txt(text: "Delete Permanently", size: 13, weight: .semibold, color: theme.danger)
                                         }.padding(.horizontal, 8).frame(minHeight: 44)
+                                        .rnPressable("\(featherChar("trash-2")), Delete Permanently")
                                     }
                                     .padding(.top, 12)
                                 }

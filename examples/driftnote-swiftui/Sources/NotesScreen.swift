@@ -53,22 +53,24 @@ struct NotesScreen: View {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 0) {
+                        RNColumn {
                             Txt(text: "Driftnote", size: 22, weight: .heavy, color: theme.textPrimary, kerning: -0.5)
                             Txt(text: "\(store.notes.count) \(store.notes.count == 1 ? "Note" : "Notes")", size: 12, weight: .medium,
-                                color: theme.textMuted).padding(.top, 2)
-                        }
+                                color: theme.textMuted, fill: true).padding(.top, 2)
+                        }.fixedSize()
                         Spacer(minLength: 0)
                         HStack(spacing: 8) {
                             Feather(name: store.layoutMode == "list" ? "grid" : "list", size: 18, color: theme.textPrimary)
                                 .frame(width: 44, height: 44)
                                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.surfaceBorder, lineWidth: 1))
+                                .rnPressable("Toggle list and grid layout")
                             HStack(spacing: 0) {
                                 SyncDot(isSynced: store.syncStatus == "Synced", isOnline: store.isOnline, size: 7)
                                 Txt(text: store.syncStatus, size: 12, weight: .semibold, color: theme.textSecondary).padding(.leading, 6)
                             }
                             .padding(.horizontal, 12).frame(height: 36)
                             .background(theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .rnPressable(store.syncStatus)
                         }
                     }
                     .padding(.horizontal, 20).padding(.vertical, 14)
@@ -101,6 +103,7 @@ struct NotesScreen: View {
                 .frame(width: 56, height: 56)
                 .background(theme.accent, in: Circle())
                 .shadow(color: .black.opacity(0.25), radius: 4, x: 0, y: 4)
+                .rnPressable("Create note")
                 .padding(.trailing, 20).padding(.bottom, 34 + 20)   // max(insets.bottom + 20, 24)
         }
     }

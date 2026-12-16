@@ -21,7 +21,7 @@ struct SearchScreen: View {
             }
         }
         VStack(spacing: 0) {
-            Txt(text: "Search", size: 28, weight: .heavy, color: theme.textPrimary, kerning: -0.6)
+            Txt(text: "Search", size: 28, weight: .heavy, color: theme.textPrimary, kerning: -0.6, fill: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 10)
             HStack(spacing: 0) {
@@ -45,6 +45,7 @@ struct SearchScreen: View {
                         .padding(.horizontal, 15).frame(height: 36)
                         .background(sel ? theme.accent : theme.surface, in: Capsule())
                         .overlay(Capsule().strokeBorder(sel ? theme.accent : theme.surfaceBorder, lineWidth: 1))
+                        .rnPressable(f)
                 }
                 Spacer(minLength: 0)
             }
@@ -55,7 +56,7 @@ struct SearchScreen: View {
                     HStack {
                         Txt(text: "RECENT SEARCHES", size: 13, weight: .bold, color: theme.textMuted, kerning: 0.3)
                         Spacer(minLength: 0)
-                        Txt(text: "Clear", size: 13, weight: .semibold, color: theme.accent).frame(minHeight: 32)
+                        Txt(text: "Clear", size: 13, weight: .semibold, color: theme.accent).frame(minHeight: 32).rnPressable("Clear")
                     }
                     .padding(.bottom, 8)
                     HStack(spacing: 8) {
@@ -67,6 +68,7 @@ struct SearchScreen: View {
                             .padding(.horizontal, 13).frame(height: 34)
                             .background(theme.surface, in: Capsule())
                             .overlay(Capsule().strokeBorder(theme.surfaceBorder, lineWidth: 1))
+                            .rnPressable("\(featherChar("clock")), \(s)")
                         }
                         Spacer(minLength: 0)
                     }
@@ -89,6 +91,7 @@ struct SearchScreen: View {
                                     lineHeight: 20, lines: 2, fill: true)
                             }
                         }
+                        .rnPressable("\(n.title.isEmpty ? "Untitled Note" : n.title), \(n.body.isEmpty ? "Empty note..." : n.body)")
                     }
                 }
                 .padding(.horizontal, 16)

@@ -16,7 +16,7 @@ struct HistoryScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 Txt(text: (note?.title.isEmpty ?? true) ? "Untitled Note" : note!.title, size: 20, weight: .heavy,
                     color: theme.textPrimary, kerning: -0.4, lines: 1, fill: true).padding(.bottom, 4)
-                Txt(text: "\(versions.count) immutable snapshot(s) in local SQLite", size: 13, weight: .medium, color: theme.textMuted)
+                Txt(text: "\(versions.count) immutable snapshot(s) in local SQLite", size: 13, weight: .medium, color: theme.textMuted, fill: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 14)
             ScrollView {

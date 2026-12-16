@@ -12,7 +12,7 @@ struct SyncScreen: View {
         let tone = !online ? theme.offline : (!unsynced.isEmpty ? theme.pending : theme.accent)
         let toneBg = !online ? theme.offlineMuted : (!unsynced.isEmpty ? theme.pendingMuted : theme.accentMuted)
         VStack(spacing: 0) {
-            Txt(text: "Sync Status", size: 28, weight: .heavy, color: theme.textPrimary, kerning: -0.6)
+            Txt(text: "Sync Status", size: 28, weight: .heavy, color: theme.textPrimary, kerning: -0.6, fill: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
             VStack(alignment: .leading, spacing: 0) {
@@ -42,7 +42,7 @@ struct SyncScreen: View {
             .rnPressable("\(featherChar("refresh-cw")), Sync Now")
             .padding(.horizontal, 20).padding(.bottom, 20)
 
-            Txt(text: "PENDING QUEUE (\(unsynced.count))", size: 13, weight: .bold, color: theme.textPrimary, kerning: 0.3)
+            Txt(text: "PENDING QUEUE (\(unsynced.count))", size: 13, weight: .bold, color: theme.textPrimary, kerning: 0.3, fill: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.bottom, 12)
 
@@ -66,7 +66,7 @@ struct SyncScreen: View {
                                     Txt(text: n.title.isEmpty ? "Untitled Note" : n.title, size: 15, weight: .bold, color: theme.textPrimary, lines: 1, fill: true)
                                 }
                                 .padding(.bottom, 4)
-                                Txt(text: "Updated \(formatRelativeTime(n.updated_at))", size: 12, color: theme.textMuted)
+                                Txt(text: "Updated \(formatRelativeTime(n.updated_at))", size: 12, color: theme.textMuted, fill: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 12)
                             HStack(spacing: 0) {

@@ -74,13 +74,14 @@ struct TabBar: View {
                 ForEach(items, id: \.0) { id, label, icon in
                     let c = id == active ? theme.accent : theme.textMuted
                     VStack(spacing: 0) {
-                        Feather(name: icon, size: 20, color: c).padding(.top, 14.67)
+                        Feather(name: icon, size: 20, color: c).padding(.top, 8.67)
                         Txt(text: label, size: 12, weight: .semibold, color: c).padding(.top, 4)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity).frame(height: 46, alignment: .top)
                     .rnPressable("\(label), tab, \(items.firstIndex { $0.0 == id }! + 1) of 4")
                 }
             }
+            .padding(.top, 6)
             .frame(height: 60 - 1.0 / 3, alignment: .top)
         }
         .frame(height: 60)
@@ -91,8 +92,11 @@ struct TabBar: View {
 /// An RN Pressable/TouchableOpacity is one accessibility element whose label is its accessibilityLabel,
 /// or its children's texts joined with ", " (icon glyphs included).
 extension View {
+    /// The element's frame is this view's whole frame (padding, minimum size, background), as RN reports a Pressable:
+    /// the content is hidden and an overlay of exactly the same size carries the label.
     func rnPressable(_ label: String) -> some View {
-        accessibilityElement(children: .ignore).accessibilityLabel(label)
+        accessibilityHidden(true)
+            .overlay(Color.clear.accessibilityElement(children: .ignore).accessibilityLabel(label))
     }
 }
 
