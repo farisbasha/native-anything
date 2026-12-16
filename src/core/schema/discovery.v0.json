@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "rewrite-anything/discovery@0",
   "title": "rewrite-anything discovery v0 (phase 1 artifact, written by the agent)",
-  "description": "What the agent found after reading a repository with the stack playbooks (stacks/<id>/DISCOVER.md), starting from `rwa detect --json`: for every app or service, how to run, reset and seed it, its auth, its external services and its surface (routes or screens), each claim with the file and a short quote that proves it. `rwa validate` checks the schema, that every quote is in its file (G1), that paths stay inside the repository, that no credential value is written, and that every path parameter has a sample. Within v0 properties are only added.",
+  "description": "What the agent found after reading a repository with the stack playbooks (stacks/<id>/DISCOVER.md), starting from `rwa detect --json`: for every app or service, how to run, reset and seed it, its auth, its external services and its surface (routes or screens), each claim with the file and a short quote that proves it. The validator checks the schema, that every quote is in its file (G1), that paths stay inside the repository, that no credential value is written, and that every path parameter has a sample. Within v0 properties are only added.",
   "type": "object",
   "required": ["schema", "stacks"],
   "additionalProperties": false,

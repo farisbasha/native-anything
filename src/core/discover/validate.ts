@@ -2,8 +2,8 @@
  * The deterministic gate for `discovery.json` (`rewrite-anything/discovery@0`, phase 1): the agent reads the
  * repository with the stack playbooks and writes what it found; this checks it. Schema first, then what a schema
  * cannot see: every quoted claim is really in its file (G1), paths stay inside the project, no credential value is
- * written, every path parameter has a sample, no route or stack is listed twice. `rwa validate` calls it (registry in
- * src/core/harness/artifacts.ts). Public, versioned interface.
+ * written, every path parameter has a sample, no route or stack is listed twice. The harness artifact validator and
+ * `rwa init --auto --from-discovery` call it. Public, versioned interface.
  */
 import fs from 'node:fs';
 import path from 'node:path';

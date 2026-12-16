@@ -102,7 +102,7 @@ export function discoveryReport(
   }
   const issues = validateDiscovery(doc, root);
   if (issues.some((i) => i.severity === 'error'))
-    throw new Error(`${renderIssues(issues, file)}fix these, then run again (rwa validate ${file})`);
+    throw new Error(`${renderIssues(issues, file)}fix these in ${file}, then run rwa init --auto --from-discovery again`);
   const d = doc as DiscoveryDoc;
   const extras = new Map<string, DiscoveryExtras>();
   const rel = (dir: string, f: string) => (dir === '.' ? f : path.posix.relative(dir, f) || f);

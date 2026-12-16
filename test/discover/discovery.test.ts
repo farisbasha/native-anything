@@ -199,7 +199,7 @@ describe('init --auto --from-discovery', () => {
     fs.writeFileSync(path.join(root, DISC), JSON.stringify(d));
     assert.throws(
       () => initAuto({ root, fromDiscovery: path.join(root, DISC), dryRun: true }),
-      /\[quote-not-found\][\s\S]*rwa validate/,
+      /\[quote-not-found\][\s\S]*--from-discovery again/,
     );
     fs.rmSync(root, { recursive: true, force: true });
   });
