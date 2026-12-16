@@ -30,7 +30,7 @@ struct HistoryScreen: View {
                                         Txt(text: cur ? "Current" : "v\(versions.count - i)", size: 11, weight: .bold,
                                             color: cur ? theme.accent : theme.textSecondary)
                                             .padding(.horizontal, 8).padding(.vertical, 3)
-                                            .background(cur ? theme.accentMuted : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                            .background(cur ? theme.accentMuted : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 6, style: .circular))
                                         Txt(text: formatRelativeTime(v.timestamp), size: 12, weight: .medium, color: theme.textMuted)
                                     }
                                     Spacer(minLength: 0)
@@ -51,7 +51,7 @@ struct HistoryScreen: View {
                                     Txt(text: "Restore this snapshot", size: 13, weight: .bold, color: theme.accent)
                                 }
                                 .frame(maxWidth: .infinity).frame(height: 40)
-                                .background(theme.accentMuted, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .background(theme.accentMuted, in: RoundedRectangle(cornerRadius: 10, style: .circular))
                                 .rnPressable("Restore snapshot")
                                 .padding(.top, 12)
                             }

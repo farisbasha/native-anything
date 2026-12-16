@@ -34,8 +34,8 @@ struct SearchScreen: View {
                 }
             }
             .padding(.horizontal, 13).frame(height: 48)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.surfaceBorder, lineWidth: 1))
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .circular))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .circular).strokeBorder(theme.surfaceBorder, lineWidth: 1))
             .padding(.horizontal, 16).padding(.bottom, 12)
 
             HStack(spacing: 8) {

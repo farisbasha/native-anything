@@ -51,8 +51,8 @@ struct CardBox<Content: View>: View {
     var body: some View {
         content
             .padding(padding + 1)   // RN borders sit inside the box and take layout space
-            .background(fill ?? theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .background(fill ?? theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .circular))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .circular)
                 .strokeBorder(border ?? theme.surfaceBorder, lineWidth: 1))
     }
 }

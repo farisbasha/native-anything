@@ -14,7 +14,7 @@ struct StatusPill: View {
             Txt(text: status, size: 12, weight: .semibold, color: fg)
         }
         .padding(.horizontal, 10).padding(.vertical, 4)
-        .background(bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(bg, in: RoundedRectangle(cornerRadius: 12, style: .circular))
     }
 }
 

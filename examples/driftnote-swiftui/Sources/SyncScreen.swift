@@ -29,8 +29,8 @@ struct SyncScreen: View {
             }
             .padding(19)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(toneBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(tone, lineWidth: 1))
+            .background(toneBg, in: RoundedRectangle(cornerRadius: 16, style: .circular))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .circular).strokeBorder(tone, lineWidth: 1))
             .padding(.horizontal, 20).padding(.bottom, 16)
 
             HStack(spacing: 0) {
@@ -38,7 +38,7 @@ struct SyncScreen: View {
                 Txt(text: "Sync Now", size: 16, weight: .bold, color: online ? .white : theme.textMuted)
             }
             .frame(maxWidth: .infinity).frame(height: 52)
-            .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 14, style: .circular))
             .rnPressable("\(featherChar("refresh-cw")), Sync Now")
             .padding(.horizontal, 20).padding(.bottom, 20)
 
@@ -74,12 +74,12 @@ struct SyncScreen: View {
                                 Txt(text: "Retry", size: 13, weight: .bold, color: online ? .white : theme.textMuted)
                             }
                             .padding(.horizontal, 12).frame(minHeight: 44)
-                            .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .background(online ? theme.accent : theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 10, style: .circular))
                             .rnPressable("Retry sync")
                         }
                         .padding(15)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(theme.surfaceBorder, lineWidth: 1))
+                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .circular))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .circular).strokeBorder(theme.surfaceBorder, lineWidth: 1))
                         .padding(.bottom, 10)
                     }
                 }

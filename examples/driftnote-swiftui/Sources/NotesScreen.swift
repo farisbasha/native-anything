@@ -31,7 +31,7 @@ struct NoteCard: View {
                         if !note.version_history.isEmpty {
                             Txt(text: "v\(note.version_history.count)", size: 10, weight: .bold, color: theme.accent)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(theme.accentMuted, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                .background(theme.accentMuted, in: RoundedRectangle(cornerRadius: 6, style: .circular))
                         }
                     }
                 }
@@ -62,14 +62,14 @@ struct NotesScreen: View {
                         HStack(spacing: 8) {
                             Feather(name: store.layoutMode == "list" ? "grid" : "list", size: 18, color: theme.textPrimary)
                                 .frame(width: 44, height: 44)
-                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.surfaceBorder, lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .circular).strokeBorder(theme.surfaceBorder, lineWidth: 1))
                                 .rnPressable("Toggle list and grid layout")
                             HStack(spacing: 0) {
                                 SyncDot(isSynced: store.syncStatus == "Synced", isOnline: store.isOnline, size: 7)
                                 Txt(text: store.syncStatus, size: 12, weight: .semibold, color: theme.textSecondary).padding(.leading, 6)
                             }
                             .padding(.horizontal, 12).frame(height: 36)
-                            .background(theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .background(theme.surfaceBorder, in: RoundedRectangle(cornerRadius: 12, style: .circular))
                             .rnPressable(store.syncStatus)
                         }
                     }
