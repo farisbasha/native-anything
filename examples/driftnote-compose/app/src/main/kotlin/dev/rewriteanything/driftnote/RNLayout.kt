@@ -334,8 +334,6 @@ fun RNView(
                 for (i in 0 until n) {
                     val f = nodes[i]?.flex ?: 0f
                     if (f > 0f) {
-                        // every earlier sibling is measured by now (non-flex first, then shrink, then flex in order)
-                        nodes[i]?.absY = if (useAbs && !row) myAbsY + padT + (0 until i).sumOf { fm[it].toDouble() }.toFloat() + gapPx * i + (nodes[i]?.mT ?: 0f) else Float.NaN
                         measureKid(i, if (mainFixed.isNaN()) Float.NaN else remaining * f / flexTotal, crossFixed)
                         used += fm[i]
                     }
