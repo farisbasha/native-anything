@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 20:06",
+  "generated": "2026-12-16 21:49",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.3"
+    "version": "0.4.0-alpha.4"
   },
   "title": "Driftnote: React Native to Jetpack Compose",
   "mode": "app",
@@ -111,7 +111,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:04:47.028Z"
+      "at": "2026-12-16T21:46:57.007Z"
     },
     {
       "id": "search",
@@ -133,16 +133,16 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:05:07.256Z"
+      "at": "2026-12-16T21:47:17.240Z"
     },
     {
       "id": "sync",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.58,
-        "firstInkMatch": 99.58,
-        "contentMatch": 99.59,
+        "inkMatch": 99.6,
+        "firstInkMatch": 99.6,
+        "contentMatch": 99.61,
         "rawMatch": 99.93,
         "largestClusterPx": 0,
         "frames": {
@@ -155,16 +155,16 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:05:26.748Z"
+      "at": "2026-12-16T21:47:37.047Z"
     },
     {
       "id": "settings",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.29,
-        "firstInkMatch": 99.29,
-        "contentMatch": 99.44,
+        "inkMatch": 99.38,
+        "firstInkMatch": 99.38,
+        "contentMatch": 99.51,
         "rawMatch": 99.97,
         "largestClusterPx": 0,
         "frames": {
@@ -177,7 +177,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:05:46.227Z"
+      "at": "2026-12-16T21:47:56.774Z"
     },
     {
       "id": "editor",
@@ -199,17 +199,17 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:06:05.695Z"
+      "at": "2026-12-16T21:48:17.447Z"
     },
     {
       "id": "history",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.47,
-        "firstInkMatch": 99.47,
-        "contentMatch": 99.51,
-        "rawMatch": 99.92,
+        "inkMatch": 99.51,
+        "firstInkMatch": 99.51,
+        "contentMatch": 99.54,
+        "rawMatch": 99.93,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 36,
@@ -221,17 +221,17 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:06:25.333Z"
+      "at": "2026-12-16T21:48:37.908Z"
     },
     {
       "id": "trash",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 97.54,
-        "firstInkMatch": 97.54,
-        "contentMatch": 98.02,
-        "rawMatch": 99.86,
+        "inkMatch": 99.97,
+        "firstInkMatch": 99.97,
+        "contentMatch": 99.97,
+        "rawMatch": 99.92,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 23,
@@ -243,16 +243,16 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T20:06:44.439Z"
+      "at": "2026-12-16T21:48:57.950Z"
     }
   ],
   "summary": {
     "total": 7,
-    "pass": 6,
+    "pass": 7,
     "candidate": 0,
-    "close": 1,
+    "close": 0,
     "fail": 0,
-    "verdict": "fail"
+    "verdict": "pass"
   },
   "waivers": [
     {

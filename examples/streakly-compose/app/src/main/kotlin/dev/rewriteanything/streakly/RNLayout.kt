@@ -24,7 +24,7 @@ package dev.rewriteanything.streakly
 // (`dp * density` in double), a text leaf is as large as its measured lines plus padding in dp, and `borderStroke` draws the
 // exact-width border stroke. Provide it once at the root:
 // `CompositionLocalProvider(LocalRNLayoutRules provides RNLayoutRules(floatDp = true, borderStroke = true))`.
-// mappings/layout-rules.md (text.13, text.14, box.13) has the evidence and says when to switch it on.
+// mappings/layout-rules.md (text.13 to text.15) has the evidence and says when to switch it on.
 //
 // Limits (documented, not hidden): a child's int size is round(float size), not
 // round(absRight) - round(absLeft) as in Yoga, so a background can differ by one pixel from RN's; row

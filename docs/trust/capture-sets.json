@@ -105,9 +105,9 @@
     },
     {
       "id": "driftnote-compose-emulator",
-      "what": "Driftnote Compose port, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 49890869549. Six of seven pass, trash is close.",
+      "what": "Driftnote Compose port, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 49910156763. All seven screens pass.",
       "report": "examples/driftnote-compose/proof-hosted-emulator/proof-report.v0.json",
-      "judgeVersion": "0.4.0-alpha.3",
+      "judgeVersion": "0.4.0-alpha.4",
       "captures": {
         "original": "examples/driftnote-compose/proof-hosted-emulator/captures/{screen}/original.png",
         "native": "examples/driftnote-compose/proof-hosted-emulator/captures/{screen}/native.png"

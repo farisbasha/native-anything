@@ -757,6 +757,36 @@
     },
     {
       "set": "driftnote-swiftui-hosted-light",
+      "screen": "notes",
+      "recorded": "pass",
+      "recordedInk": 99.9,
+      "reproduces": true,
+      "per": {
+        "0": {
+          "ink": 99.9,
+          "diffPx": 172,
+          "cluster": 0,
+          "surface": 38,
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 38,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 0,
+          "cluster": 0,
+          "surface": 38,
+          "pixelPass": true
+        }
+      }
+    },
+    {
+      "set": "driftnote-swiftui-hosted-light",
       "screen": "search",
       "recorded": "pass",
       "recordedInk": 99.79,
@@ -938,60 +968,60 @@
     {
       "set": "driftnote-compose-emulator",
       "screen": "notes",
-      "recorded": "fail",
-      "recordedInk": 91.76,
+      "recorded": "pass",
+      "recordedInk": 99.49,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 91.76,
-          "diffPx": 16693,
-          "cluster": 35,
+          "ink": 99.49,
+          "diffPx": 980,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "1": {
-          "ink": 92.56,
-          "diffPx": 15066,
-          "cluster": 34,
+          "ink": 99.97,
+          "diffPx": 52,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "2": {
-          "ink": 98,
-          "diffPx": 4053,
-          "cluster": 17,
+          "ink": 99.99,
+          "diffPx": 24,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         }
       }
     },
     {
       "set": "driftnote-compose-emulator",
       "screen": "search",
-      "recorded": "fail",
-      "recordedInk": 87.91,
+      "recorded": "pass",
+      "recordedInk": 99.35,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 87.91,
-          "diffPx": 22057,
-          "cluster": 26,
+          "ink": 99.35,
+          "diffPx": 1026,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "1": {
-          "ink": 89.79,
-          "diffPx": 18622,
-          "cluster": 26,
+          "ink": 99.58,
+          "diffPx": 664,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "2": {
-          "ink": 97.93,
-          "diffPx": 3780,
-          "cluster": 26,
+          "ink": 99.99,
+          "diffPx": 9,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         }
       }
     },
@@ -999,27 +1029,27 @@
       "set": "driftnote-compose-emulator",
       "screen": "sync",
       "recorded": "pass",
-      "recordedInk": 98.83,
+      "recordedInk": 99.6,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 98.83,
-          "diffPx": 5445,
-          "cluster": 29,
+          "ink": 99.6,
+          "diffPx": 1859,
+          "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "1": {
-          "ink": 99.36,
-          "diffPx": 2989,
-          "cluster": 29,
+          "ink": 100,
+          "diffPx": 19,
+          "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.77,
-          "diffPx": 1079,
-          "cluster": 26,
+          "ink": 100,
+          "diffPx": 3,
+          "cluster": 0,
           "surface": 0,
           "pixelPass": true
         }
@@ -1028,27 +1058,27 @@
     {
       "set": "driftnote-compose-emulator",
       "screen": "settings",
-      "recorded": "close",
-      "recordedInk": 97.4,
+      "recorded": "pass",
+      "recordedInk": 99.38,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 97.4,
-          "diffPx": 2854,
+          "ink": 99.38,
+          "diffPx": 660,
           "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "1": {
-          "ink": 98.81,
-          "diffPx": 1301,
+          "ink": 99.97,
+          "diffPx": 30,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.87,
-          "diffPx": 147,
+          "ink": 99.99,
+          "diffPx": 8,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -1058,27 +1088,27 @@
     {
       "set": "driftnote-compose-emulator",
       "screen": "editor",
-      "recorded": "close",
-      "recordedInk": 97.92,
+      "recorded": "pass",
+      "recordedInk": 99.74,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 97.92,
-          "diffPx": 1007,
-          "cluster": 2,
+          "ink": 99.74,
+          "diffPx": 122,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "1": {
-          "ink": 98.53,
-          "diffPx": 712,
+          "ink": 99.99,
+          "diffPx": 3,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
         },
         "2": {
-          "ink": 99.89,
-          "diffPx": 53,
+          "ink": 100,
+          "diffPx": 0,
           "cluster": 0,
           "surface": 0,
           "pixelPass": true
@@ -1088,28 +1118,28 @@
     {
       "set": "driftnote-compose-emulator",
       "screen": "history",
-      "recorded": "close",
-      "recordedInk": 97.56,
+      "recorded": "pass",
+      "recordedInk": 99.51,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 97.56,
-          "diffPx": 9745,
-          "cluster": 23,
+          "ink": 99.51,
+          "diffPx": 1941,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "1": {
-          "ink": 98.11,
-          "diffPx": 7561,
-          "cluster": 23,
+          "ink": 99.95,
+          "diffPx": 215,
+          "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
         },
         "2": {
-          "ink": 99.18,
-          "diffPx": 3264,
-          "cluster": 23,
+          "ink": 99.99,
+          "diffPx": 30,
+          "cluster": 0,
           "surface": 0,
           "pixelPass": true
         }
@@ -1118,30 +1148,30 @@
     {
       "set": "driftnote-compose-emulator",
       "screen": "trash",
-      "recorded": "fail",
-      "recordedInk": 89.13,
+      "recorded": "pass",
+      "recordedInk": 99.97,
       "reproduces": true,
       "per": {
         "0": {
-          "ink": 89.13,
-          "diffPx": 7009,
-          "cluster": 25,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "1": {
-          "ink": 91.32,
-          "diffPx": 5598,
-          "cluster": 25,
-          "surface": 0,
-          "pixelPass": false
-        },
-        "2": {
-          "ink": 98.26,
-          "diffPx": 1125,
+          "ink": 99.97,
+          "diffPx": 19,
           "cluster": 0,
           "surface": 0,
-          "pixelPass": false
+          "pixelPass": true
+        },
+        "1": {
+          "ink": 99.99,
+          "diffPx": 6,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
+        },
+        "2": {
+          "ink": 100,
+          "diffPx": 1,
+          "cluster": 0,
+          "surface": 0,
+          "pixelPass": true
         }
       }
     }

@@ -43,7 +43,8 @@ Without a ledger, `rwa pack check` says so and counts every pack as `experimenta
    `gh attestation verify report.json --repo farisbasha/rewrite-anything`.
 
 `meta.json` records: pack, kind, result, run (id, URL), judge commit, the port's git tree hash and commit, the stack
-versions actually used (probed inside the port image), waiver count, and provenance (`attested` or `migrated`).
+versions actually used (probed inside the port image), waiver count, provenance (`attested` or `migrated`) and,
+when the proof ran on another application than the pack's first reference, `app` (a slug such as `driftnote`).
 
 ## How the status is computed
 
@@ -56,11 +57,33 @@ the same function (`checkPack`, with the ledger):
 | `verified` | The newest entry of kind `prove` or `repro` is a `pass`, intact (hash matches) and well formed (trusted repository, attestation block); the pack passes its structural checks; evidence for every mapping; no `TODO(pack)`; the examples licence is decided. |
 | `stable` | Verified, two or more maintainers, three passing proofs in a row (at least two of them scheduled `repro` runs), the newest from the last 180 days. |
 
-A newer failing entry demotes the pack; a newer passing one restores it. Entries of kind `fresh` (monthly run on the
+A newer failing entry demotes the pack; a newer passing one restores it, **for the same application**. Entries of kind `fresh` (monthly run on the
 newest stack versions) never decide the status;; the monthly run exists to show where the ecosystem moved.
 
 `port-changed` is shown next to the status when the port folder in the checkout is not the tree that was proven.
 It does not demote by itself; re-run the proof.
+
+### More than one application
+
+A pack proven on one application is weaker than one proven on two. Entries carry an optional `app` slug (written by
+the publish workflow from the config that ran, never typed by a contributor); an entry without it is the pack's first
+reference application (Streakly for the two Expo packs). The rules:
+
+- `verified` needs the **newest** proof of **every** application to pass. A failing second application demotes the pack
+  and is named in the reason (`the latest proof of application "driftnote" failed (run url)`); a later pass on another
+  application never restores it, only a pass of that application does.
+- `stable` counts one application's passes in a row (the first application's), and the age of the proof is the age of the
+  oldest application's newest proof, so a second application can neither stand in for a missing re-proof nor freshen an
+  old one.
+- Nothing gets easier: a pack with one application behaves exactly as before, and adding an application can only add
+  conditions. Entries written before the field existed are read as the first application.
+- The catalog and the site's pack page say it plainly: `proven on 2 applications`, `proven on 1 application`, or
+  `1 of 2 applications pass (driftnote does not)`. A failing application is listed, never dropped.
+- A second application is recorded only for its pinned source (repository and commit are fixed in the workflow, so a
+  run against another commit of the same app is not recorded): `android-proof.yml` and `ios-proof.yml` map
+  `examples/driftnote-compose|swiftui/rewrite-anything.config.json` to `app: driftnote` of `expo-to-compose` and
+  `expo-to-swiftui`. To add an application: a config under `examples/`, its pinned `LEDGER_<APP>_*` values and one case in
+  the "Which application this run is a ledger proof for" step.
 
 ### Migrated entries
 

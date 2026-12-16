@@ -114,6 +114,8 @@ const entry = (id: string, status: CatalogEntry['status'], o: Partial<CatalogEnt
   path: `packs/${id}`,
   reproducedInCi: status !== 'experimental',
   demotions: [],
+  applications: [],
+  applicationsLine: '',
   ...o,
 });
 
