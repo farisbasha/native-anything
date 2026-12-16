@@ -18,4 +18,4 @@ evidence: examples/api-laravel-express/port/src/jwt.ts
 
 Evidence: [token code](../../../examples/api-laravel-express/port/src/jwt.ts),
 [guard](../../../examples/api-laravel-express/port/src/http/auth.ts),
-[access matrix in the parity report](../../../examples/api-laravel-express/results/laravel-vs-express/report.html).
+[access matrix in the proof report](../../../examples/api-laravel-express/results/laravel-vs-express/report.html).
