@@ -43,15 +43,16 @@ const SAMPLES = values.run
   ['todomvc', 'todomvc/captures/web-a', 'todomvc/captures/and-a', 'todomvc/captures/web-b', 'todomvc/captures/and-b'],
   ['todomvc rerun', 'todomvc/rerun/web-a', 'todomvc/rerun/and-a', 'todomvc/rerun/web-b', 'todomvc/rerun/and-b'],
   ['gymlog', 'gymlog/run/web-a', 'gymlog/run/and-a', 'gymlog/run/web-b', 'gymlog/run/and-b'],
-  ['gymlog hosted', 'gymlog/hosted-emulator/web-a', 'gymlog/hosted-emulator/native-a', 'gymlog/hosted-emulator/web-b', 'gymlog/hosted-emulator/native-b'],
+  ['gymlog hosted', 'examples:gymlog-hosted/web-a', 'examples:gymlog-hosted/native-a', 'examples:gymlog-hosted/web-b', 'examples:gymlog-hosted/native-b'],
   ['guarita-log', 'guarita-log/run/web-a', 'guarita-log/run/native-a', 'guarita-log/run/web-b', 'guarita-log/run/native-b'],
 ];
+const at = (d) => (d.startsWith('examples:') ? path.join(root, 'examples/expo-trust', d.slice(9)) : path.resolve(P, d));
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-rejudge-'));
 
 /** The port's folder, with its trees placed again by the current code where the raw recording is there. */
-function placed(dir) {
-  const raw = fs.existsSync(path.join(dir, 'raw')) ? path.join(dir, 'raw') : dir;
+function placed(dir, keptRaw) {
+  const raw = [keptRaw, path.join(dir, 'raw')].find((d) => d && fs.existsSync(d)) ?? dir;
   if (values.origin === 'recorded' || !fs.readdirSync(raw).some((f) => f.endsWith('.rn-dump.json'))) return { dir, how: 'as recorded' };
   const out = fs.mkdtempSync(path.join(tmp, 'port-'));
   fs.cpSync(dir, out, { recursive: true });
@@ -73,18 +74,22 @@ function placed(dir) {
   return { dir: out, how: 'measured again' };
 }
 
+/** guarita-log keeps its raw files outside the pack (examples/expo-trust), the placed trees inside. */
+const rawOf = (sample, run) =>
+  sample === 'guarita-log' ? path.join(root, `examples/expo-trust/guarita-log/native-${run}/raw`) : undefined;
+
 const all = {};
 console.log('| Sample | State | Verdict | Matched | Worst position | Worst text size | Worst colour | Findings |');
 console.log('|---|---|---|---|---|---|---|---|');
 for (const [sample, ...dirs] of SAMPLES) {
   if (values.only && sample !== values.only) continue;
-  const [web, port, web2, port2] = dirs.map((d) => path.resolve(P, d));
+  const [web, port, web2, port2] = dirs.map(at);
   if (!fs.existsSync(web) || !fs.existsSync(port)) {
     console.error(`${sample}: no recording in the repository`);
     continue;
   }
-  const a = placed(port).dir;
-  const noise = web2 ? ['--noise', `${web},${web2}`, '--noise', `${a},${placed(port2).dir}`] : [];
+  const a = placed(port, rawOf(sample, 'a')).dir;
+  const noise = web2 ? ['--noise', `${web},${web2}`, '--noise', `${a},${placed(port2, rawOf(sample, 'b')).dir}`] : [];
   const r = spawnSync(process.execPath, [rwa, 'web', 'compare', web, a, ...noise, '--json'], {
     encoding: 'utf8',
     maxBuffer: 1 << 28,

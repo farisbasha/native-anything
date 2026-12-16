@@ -10,7 +10,7 @@ and before any recording was judged again.
 
 ## Before and after
 
-`node scripts/rejudge-expo.mjs`, before = the checker of main before the change. The committed recordings have no screenshots, so
+`node scripts/rejudge-expo.mjs`, before = the checker of main before the change. The raw files are in `examples/expo-trust`. The committed recordings have no screenshots, so
 painted colours are not part of these rows. The two hosted runs were also judged from their full artifacts, with screenshots: same
 verdicts, same numbers.
 
