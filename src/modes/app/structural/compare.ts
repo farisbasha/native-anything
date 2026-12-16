@@ -288,7 +288,7 @@ interface CharStyle {
 }
 
 /** Per-character style of a text item, over its text without whitespace. */
-function charStyles(n: Norm): { chars: string; styles: CharStyle[]; distinct: number } {
+function charStyles(n: Norm): { chars: string[]; styles: CharStyle[]; distinct: number } {
   const item = n.item;
   const spans: TextSpan[] = item.spans?.length
     ? item.spans
@@ -310,7 +310,7 @@ function charStyles(n: Norm): { chars: string; styles: CharStyle[]; distinct: nu
     }
     if (t) keys.add(`${st.bold}${st.italic}${st.link}${st.fg ?? ''}`);
   }
-  return { chars: chars.join(''), styles, distinct: keys.size };
+  return { chars, styles, distinct: keys.size };
 }
 
 const describe = (s: CharStyle) =>
@@ -320,7 +320,7 @@ const describe = (s: CharStyle) =>
 function spanFindings(r: Norm, c: Norm, tol: Tolerances): Finding[] {
   const a = charStyles(r);
   const b = charStyles(c);
-  if (a.chars !== b.chars || a.chars.length === 0) return []; // different text: already a `text` finding
+  if (a.chars.join('') !== b.chars.join('') || a.chars.length === 0) return []; // different text: already a `text` finding
   const colours = a.distinct > 1 || b.distinct > 1;
   const out: Finding[] = [];
   let i = 0;
@@ -339,7 +339,7 @@ function spanFindings(r: Norm, c: Norm, tol: Tolerances): Finding[] {
     }
     let j = i + 1;
     while (j < a.chars.length && diff(j) === kind) j++;
-    const part = a.chars.slice(i, j);
+    const part = a.chars.slice(i, j).join('');
     const x = a.styles[i];
     const y = b.styles[i];
     const what =

@@ -332,3 +332,27 @@ describe('web driver reports line boxes', { skip: chrome ? false : 'Chrome not i
     }
   });
 });
+
+describe('styled runs with characters outside the BMP', () => {
+  const rect = { x: 20, y: 100, w: 200, h: 24 };
+  const label = '\u{1F3CB}\uFE0F Gymlog';
+  const web = () =>
+    tree(
+      [item('t', label, rect, { style: { fg: '#222222', fontSize: 24, fontWeight: 700, source: 'css' } })],
+      'web',
+    );
+  const port = (weight: number) =>
+    tree([item('t', label, rect, { spans: [{ text: label, fontWeight: weight }] })], 'rn-tree');
+
+  it('compares a bold emoji heading without crashing', () => {
+    const r = compareTrees(web(), port(700));
+    assert.equal(r.findings.filter((f) => f.kind === 'span').length, 0);
+  });
+
+  it('still reports a run whose weight differs', () => {
+    const r = compareTrees(web(), port(400));
+    const spans = r.findings.filter((f) => f.kind === 'span');
+    assert.equal(spans.length, 1);
+    assert.match(spans[0].message, /Gymlog/);
+  });
+});
