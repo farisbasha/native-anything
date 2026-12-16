@@ -1,0 +1,37 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: react-vite-to-nextjs
+title: React (Vite) to Next.js
+mode: app
+from:
+  framework: react-vite
+  tested_versions: ["React 19.2", "Vite 7", "react-router-dom 7 (HashRouter)", "axios 1.13", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
+to:
+  framework: nextjs
+  platform: web
+  tested_versions: ["Next.js 16.5 (App Router, output: export)", "React 19", "headless Chrome (same build as the original)"]
+profiles: []
+driver: web
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/TonyMckes/conduit-realworld-example-app
+commands:
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device desktop-1280 --out out/desktop/original
+    purpose: Capture the Vite original in headless Chrome at desktop size, one screenshot and one element tree per state.
+  - run: npx rewrite-anything web capture <url|built-app-dir> --flow flow.json --device galaxy-a22-5g --out out/phone/original
+    purpose: Capture the original at phone size (384 x 762 dp, touch emulation).
+  - run: npx rewrite-anything web compare out/desktop/original out/desktop/next --pixel --device desktop-1280 --noise out/desktop/original,out/desktop/original-b --diff-dir out/desktop/diff
+    purpose: Replica check, same browser on both sides - pixel match per state with the budget measured from the original against itself (0 px when clean), diff images for the failures.
+  - run: npx rewrite-anything web compare out/desktop/original out/desktop/next --noise out/desktop/original,out/desktop/original-b
+    purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof:
+  report: proof/results/proof-report.v0.json   # the committed run (Linux box); the ledger entry comes from the hosted web proof

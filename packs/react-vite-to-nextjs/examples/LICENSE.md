@@ -1,0 +1,18 @@
+# Licences of the proof material
+
+- The Vite original (fetched at build time, not copied): https://github.com/TonyMckes/conduit-realworld-example-app, MIT,
+  (c) 2021 RealWorld, pinned at commit 5e127d8569b300e0a21dc2c20ea680da4967b1aa
+  (https://github.com/TonyMckes/conduit-realworld-example-app/blob/5e127d8569b300e0a21dc2c20ea680da4967b1aa/LICENSE).
+- `conduit/port/public/` and `conduit/port/src/styles.css`, `src/assets/`: copies of the original's static files (icons, manifest,
+  stylesheet, avatar). They are not ours; the port needs them byte for byte.
+- `conduit/mock-api/fixtures/*.json`: the fixtures of mutoe/vue3-realworld-example-app, MIT, (c) 2021 Dongsen (see
+  `packs/vue-to-react/examples/LICENSE.md`).
+- `conduit/port/src/` otherwise: a port of the original written for this pack, derived from it, so MIT with the same notice:
+
+MIT License. Copyright (c) 2021 RealWorld. Copyright (c) 2026 rewrite-anything contributors.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions: the above copyright notice and this permission notice
+shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY
+OF ANY KIND, EXPRESS OR IMPLIED.

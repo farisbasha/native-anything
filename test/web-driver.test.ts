@@ -135,6 +135,52 @@ describe('web driver: static server', () => {
   });
 });
 
+describe('web driver: static server, multi-page export', () => {
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-export-'));
+  const write = (f: string, body: string) => {
+    fs.mkdirSync(path.dirname(path.join(site, f)), { recursive: true });
+    fs.writeFileSync(path.join(site, f), body);
+  };
+  write('index.html', 'HOME');
+  write('login.html', 'LOGIN');
+  write('login.txt', 'LOGIN-PAYLOAD');
+  write('article/aa.html', 'ARTICLE-AA');
+  write('docs/index.html', 'DOCS');
+  write('404.html', 'NOT-FOUND');
+
+  it('serves <path>.html, <path>/index.html and the export 404 page with status 404', async () => {
+    const srv = await serveStatic(site);
+    try {
+      const get = async (p: string) => {
+        const r = await fetch(`${srv.url}${p}`);
+        return [r.status, await r.text()];
+      };
+      assert.deepEqual(await get('/'), [200, 'HOME']);
+      assert.deepEqual(await get('/login'), [200, 'LOGIN']);
+      assert.deepEqual(await get('/login/'), [200, 'LOGIN']);
+      assert.deepEqual(await get('/article/aa'), [200, 'ARTICLE-AA']);
+      assert.deepEqual(await get('/docs'), [200, 'DOCS']);
+      assert.deepEqual(await get('/nope'), [404, 'NOT-FOUND']);
+      assert.deepEqual(await get('/article/zz'), [404, 'NOT-FOUND']);
+      const payload = await fetch(`${srv.url}/login.txt`);
+      assert.match(payload.headers.get('content-type') ?? '', /^text\/plain/);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('keeps the single-page fallback when the build has no 404.html', async () => {
+    fs.rmSync(path.join(site, '404.html'));
+    const srv = await serveStatic(site);
+    try {
+      const r = await fetch(`${srv.url}/nope`);
+      assert.deepEqual([r.status, await r.text()], [200, 'HOME']);
+    } finally {
+      await srv.close();
+    }
+  });
+});
+
 const chrome = (() => {
   try {
     return findChrome();

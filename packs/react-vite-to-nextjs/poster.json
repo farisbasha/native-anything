@@ -1,0 +1,11 @@
+{
+  "title": "React (Vite) to Next.js",
+  "subtitle": "Same browser on both sides. Needs its first proof.",
+  "from": {
+    "label": "React (Vite)"
+  },
+  "to": {
+    "label": "Next.js"
+  },
+  "example": "Conduit"
+}
