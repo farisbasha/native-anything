@@ -37,6 +37,8 @@ class MainActivity : FlutterActivity() {
                             Typeface.DEFAULT
                         }
                         p.textSize = size
+                        p.isSubpixelText = true // the flags RN's CustomStyleSpan sets: metrics are those of unhinted text
+                        p.isLinearText = true
                         val fm = p.fontMetricsInt
                         result.success(listOf(fm.top, fm.ascent, fm.descent, fm.bottom))
                     }
