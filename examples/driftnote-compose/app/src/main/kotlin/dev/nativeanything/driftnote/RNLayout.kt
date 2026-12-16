@@ -292,12 +292,17 @@ fun RNView(
                 // Children with a fixed or content size first, then the flex children share what is left.
                 var used = 0f
                 var flexTotal = 0f
+                // Yoga: a content-sized column of text children is as wide as its widest child, and all of them stretch to it.
+                // (Intrinsic widths: Compose allows only one measure() per child.)
+                val crossEff = if (restretch && !row && crossFixed.isNaN() && n > 1 && nodes.all { it?.text == true && it.flex <= 0f }) {
+                    (0 until n).maxOf { measurables[it].maxIntrinsicWidth(Int.MAX_VALUE) + ((nodes[it]?.mL ?: 0f) + (nodes[it]?.mR ?: 0f)).toInt() }.toFloat()
+                } else crossFixed
                 for (i in 0 until n) {
                     val f = nodes[i]?.flex ?: 0f
                     if (f > 0f) {
                         flexTotal += f
                     } else if (nodes[i]?.shrink != true) {
-                        measureKid(i, Float.NaN, crossFixed)
+                        measureKid(i, Float.NaN, crossEff)
                         used += fm[i]
                     }
                 }
@@ -316,18 +321,6 @@ fun RNView(
                         measureKid(i, if (mainFixed.isNaN()) Float.NaN else remaining * f / flexTotal, crossFixed)
                         used += fm[i]
                     }
-                }
-                if (restretch && !row && crossFixed.isNaN()) {
-                    // Yoga: a column sized by its content is as wide as its widest child, and stretched children take that width
-                    val widest = fc.maxOrNull() ?: 0f
-                    for (i in 0 until n) {
-                        val kn = nodes[i] ?: continue
-                        val a = kn.selfAlign ?: align
-                        if (a == RNAlign.Stretch && kn.flex <= 0f && kn.fixedW.isNaN() && fc[i] < widest - 0.5f) {
-                            measureKid(i, Float.NaN, widest)
-                        }
-                    }
-                    used = fm.sum()
                 }
                 val contentMain = used + gaps
                 val contentCross = fc.maxOrNull() ?: 0f

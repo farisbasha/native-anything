@@ -31,7 +31,14 @@ class MainActivity : ComponentActivity() {
             ?: intent.data?.let { "/" + (it.host ?: "") + (it.path ?: "") + (it.query?.let { q -> "?$q" } ?: "") }
             ?: "/"
         setContent {
-            androidx.compose.runtime.CompositionLocalProvider(LocalRNBorderInset provides true, LocalRNRestretch provides true) {
+            val vc = androidx.compose.ui.platform.LocalViewConfiguration.current
+            // RN reports the Pressable's own frame; Compose would widen click targets to 48 dp in the accessibility tree
+            val vcNoTarget = androidx.compose.runtime.remember(vc) {
+                object : androidx.compose.ui.platform.ViewConfiguration by vc {
+                    override val minimumTouchTargetSize get() = androidx.compose.ui.unit.DpSize.Zero
+                }
+            }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides vcNoTarget, LocalRNBorderInset provides true, LocalRNRestretch provides true) {
             AppTheme(store.themeMode == "dark") {
                 val p = LocalPalette.current
                 val route by remember { mutableStateOf(raw) }
