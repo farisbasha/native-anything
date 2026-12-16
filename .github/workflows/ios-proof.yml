@@ -217,7 +217,7 @@ jobs:
           IOS: ${{ steps.sim.outputs.ios }}
         run: |
           mkdir -p "$RUNNER_TEMP/ledger-out"
-          cp "$REWRITE_ANYTHING_OUT_DIR/report/parity-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
+          cp "$REWRITE_ANYTHING_OUT_DIR/report/proof-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
           export XCODE="$(xcodebuild -version | head -1)"
           export PORT_TREE="$(git rev-parse HEAD:examples/streakly-swiftui/Sources)"
           export RN=$(node -p 'require(process.env.STREAKLY_DIR+"/package.json").dependencies["react-native"]' 2>/dev/null || echo unknown)
