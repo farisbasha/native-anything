@@ -6,7 +6,7 @@
 # Needs node 22, git, npm, Chrome and `rwa` built, like gate.sh. The original is built with WEB_PROOF_API=http://127.0.0.1:$PORT.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-work="$(cd "${1:?workdir}" && pwd)"
+work="$(mkdir -p "${1:?workdir}" && cd "$1" && pwd)"
 RWA="${RWA:?set RWA to dist/src/cli.js}"
 PORT=${PORT:-18095}
 export WEB_PROOF_API="http://127.0.0.1:$PORT"
