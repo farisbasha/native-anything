@@ -485,12 +485,12 @@ fun EditorScreen(store: Store, id: String?) {
             Rule(p.surfaceBorder)
         }
         RNView(flex = 1f, scroll = true) {
-            RNView(pad = RNPad(20.dp, 16.dp, 20.dp, 40.dp)) {
+            RNView(flex = 1f, pad = RNPad(20.dp, 16.dp, 20.dp, 40.dp)) {
                 RNView(Modifier.tap("Title"), height = 51.6.dp, margin = RNPad(bottom = 8.dp)) {
                     Txt(note?.title?.ifEmpty { null } ?: "Title", 26f, if (note?.title.isNullOrEmpty()) p.textMuted else p.textPrimary, weight = 800, kerning = -0.6f, pad = RNPad(4.dp, 8.dp, 4.dp, 8.dp))
                 }
-                // the input fills the rest of the scroll viewport (flexGrow in the original); 541.2 dp is that remainder on the 412 x 856 dp A22
-                RNView(Modifier.tap("Write with Markdown..."), height = 541.2.dp, pad = RNPad(top = 6.dp)) {
+                // bodyInput is `flex: 1, minHeight: 300`: it takes what the scroll content leaves (the content container grows to the viewport)
+                RNView(Modifier.tap("Write with Markdown..."), flex = 1f, pad = RNPad(top = 6.dp)) {
                     if (body.isEmpty()) Txt("Write with Markdown...", 16f, p.textMuted, lineHeight = 26f, pad = RNPad(start = 4.dp)) else Txt(body, 16f, p.textSecondary, lineHeight = 26f, pad = RNPad(start = 4.dp))
                 }
             }
