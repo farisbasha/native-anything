@@ -158,7 +158,7 @@ class Txt extends StatelessWidget {
       debugPrint('RWA_NONFINITE text="$text" fs=$fs box=$box baseline=$baseline a=$a d=$d dpr=$dpr');
       shift = 0;
     }
-    return _leaf(shown, Transform.translate(offset: Offset(0, shift), child: Snapped(child: label(styled))));
+    return _leaf(shown, Snapped(child: Transform.translate(offset: Offset(0, shift), child: label(styled))));
   }
 
   /// One accessibility element per text, framed like the RN Text view (outside the paint shift).
@@ -191,6 +191,75 @@ class _RenderSnapped extends RenderProxyBox {
     final px = g * (dpr / t.getMaxScaleOnAxis());
     final adj = Offset(px.dx.roundToDouble() - px.dx, px.dy.roundToDouble() - px.dy) / dpr;
     context.paintChild(c, offset + adj);
+  }
+}
+
+/// A `Container` whose background, border and shadow are drawn on whole device pixels like Yoga lays boxes out: each edge
+/// is rounded in device pixels, so the size is `round(right) - round(left)`. Layout is untouched.
+class Box extends StatelessWidget {
+  const Box({super.key, this.width, this.height, this.alignment, this.padding, this.decoration, this.color, this.child});
+  final double? width, height;
+  final AlignmentGeometry? alignment;
+  final EdgeInsetsGeometry? padding;
+  final BoxDecoration? decoration;
+  final Color? color;
+  final Widget? child;
+  @override
+  Widget build(BuildContext context) {
+    final c = Container(width: width, height: height, alignment: alignment, padding: padding, child: child);
+    final d = decoration ?? (color == null ? null : BoxDecoration(color: color));
+    return d == null ? c : Deco(decoration: d, child: c);
+  }
+}
+
+/// `DecoratedBox` with the same pixel rounding as [Box].
+class Deco extends SingleChildRenderObjectWidget {
+  const Deco({super.key, required this.decoration, super.child});
+  final BoxDecoration decoration;
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDeco(decoration, MediaQuery.devicePixelRatioOf(context));
+  @override
+  void updateRenderObject(BuildContext context, _RenderDeco renderObject) => renderObject
+    ..decoration = decoration
+    ..dpr = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderDeco extends RenderProxyBox {
+  _RenderDeco(this._decoration, this.dpr);
+  BoxDecoration _decoration;
+  double dpr;
+  BoxPainter? _painter;
+
+  set decoration(BoxDecoration d) {
+    if (d == _decoration) return;
+    _decoration = d;
+    _painter?.dispose();
+    _painter = null;
+    markNeedsPaint();
+  }
+
+  @override
+  void dispose() {
+    _painter?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final t = getTransformTo(null);
+    final k = dpr / t.getMaxScaleOnAxis();
+    final tl = MatrixUtils.transformPoint(t, Offset.zero) * k;
+    final br = MatrixUtils.transformPoint(t, size.bottomRight(Offset.zero)) * k;
+    final l = tl.dx.roundToDouble(), tp = tl.dy.roundToDouble();
+    final r = br.dx.roundToDouble(), b = br.dy.roundToDouble();
+    _painter ??= _decoration.createBoxPainter(markNeedsPaint);
+    _painter!.paint(
+      context.canvas,
+      offset + Offset(l - tl.dx, tp - tl.dy) / dpr,
+      ImageConfiguration(size: Size((r - l) / dpr, (b - tp) / dpr)),
+    );
+    super.paint(context, offset);
   }
 }
 
@@ -238,7 +307,7 @@ class Card extends StatelessWidget {
   final double spacing;
   final CrossAxisAlignment cross;
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => Deco(
         decoration: BoxDecoration(
           color: background ?? pal(context).backgroundElement,
           borderRadius: BorderRadius.circular(cardRadius),
@@ -266,7 +335,7 @@ class IconBubble extends StatelessWidget {
   final Color color;
   final double size;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Box(
         width: size,
         height: size,
         alignment: Alignment.center,
@@ -304,7 +373,7 @@ class PrimaryButton extends StatelessWidget {
           tween: ColorTween(end: solid ? accent : withAlpha(accent, alphaSoft)),
           duration: const Duration(milliseconds: 200),
           curve: ease,
-          builder: (_, c, child) => Container(
+          builder: (_, c, child) => Box(
             height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(26)),
@@ -336,7 +405,7 @@ class RoundButton extends StatelessWidget {
     return Opacity(
       opacity: disabled ? 0.3 : 1,
       child: tap(
-        Container(
+        Box(
           width: size,
           height: size,
           alignment: Alignment.center,
@@ -365,7 +434,7 @@ class CheckButton extends StatelessWidget {
         tween: ColorTween(end: done ? color : p.textMuted),
         duration: const Duration(milliseconds: 200),
         curve: ease,
-        builder: (_, border, child) => Container(
+        builder: (_, border, child) => Box(
           width: 40,
           height: 40,
           alignment: Alignment.center,
@@ -395,7 +464,7 @@ class Segmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pal(context);
     final index = math.max(0, options.indexWhere((o) => o.$1 == value));
-    return Container(
+    return Box(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: p.backgroundSelected, borderRadius: BorderRadius.circular(40)),
       child: LayoutBuilder(builder: (context, c) {
@@ -410,13 +479,13 @@ class Segmented<T> extends StatelessWidget {
               width: segment,
               top: 0,
               height: 34,
-              child: DecoratedBox(decoration: BoxDecoration(color: color ?? p.tint, borderRadius: BorderRadius.circular(17))),
+              child: Deco(decoration: BoxDecoration(color: color ?? p.tint, borderRadius: BorderRadius.circular(17))),
             ),
             Row(children: [
               for (final (v, label) in options)
                 Expanded(
                   child: tap(
-                    Container(
+                    Box(
                       height: 34,
                       alignment: Alignment.center,
                       child: Txt(label, variant: Ty.label, color: v == value ? p.onAccent : p.text),
@@ -450,7 +519,7 @@ class WeekdayPicker extends StatelessWidget {
             tween: ColorTween(end: value.contains(d) ? accent : p.backgroundSelected),
             duration: const Duration(milliseconds: 200),
             curve: ease,
-            builder: (_, c, child) => Container(
+            builder: (_, c, child) => Box(
               width: 38,
               height: 38,
               alignment: Alignment.center,
@@ -486,7 +555,7 @@ class RNSwitch extends StatelessWidget {
           width: 46.5,
           height: 31,
           child: Stack(alignment: Alignment.center, children: [
-            Container(
+            Box(
               width: 36,
               height: 14,
               decoration: BoxDecoration(
@@ -498,7 +567,7 @@ class RNSwitch extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               curve: ease,
               alignment: checked ? Alignment.centerRight : Alignment.centerLeft,
-              child: Container(
+              child: Box(
                 width: 20,
                 height: 20,
                 decoration: BoxDecoration(
@@ -520,6 +589,6 @@ class Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Spacing.two),
-        child: Container(height: 0.5, color: pal(context).backgroundSelected),
+        child: Box(height: 0.5, color: pal(context).backgroundSelected),
       );
 }
