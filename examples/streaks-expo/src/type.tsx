@@ -58,8 +58,8 @@ export function textStyle(role: Role, color: string, extra?: { weight?: TextStyl
   };
 }
 
-interface TxtProps extends Omit<TextProps, 'style'> {
-  role: Role;
+interface TxtProps extends Omit<TextProps, 'style' | 'role'> {
+  v: Role;
   color: string;
   weight?: TextStyle['fontWeight'];
   strike?: boolean;
@@ -67,9 +67,9 @@ interface TxtProps extends Omit<TextProps, 'style'> {
   children?: ReactNode;
 }
 
-export function Txt({ role, color, weight, strike, style, children, ...rest }: TxtProps) {
+export function Txt({ v, color, weight, strike, style, children, ...rest }: TxtProps) {
   return (
-    <Text allowFontScaling={false} {...rest} style={[textStyle(role, color, { weight, strike }), style]}>
+    <Text allowFontScaling={false} {...rest} style={[textStyle(v, color, { weight, strike }), style]}>
       {children}
     </Text>
   );

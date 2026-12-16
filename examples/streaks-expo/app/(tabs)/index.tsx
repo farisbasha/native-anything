@@ -34,7 +34,7 @@ export default function TodayScreen() {
         </View>
         {habits.length === 0 ? (
           <View style={{ alignItems: 'center', paddingTop: 80 }}>
-            <Txt role="bodyMedium" color={c.onSurface}>
+            <Txt v="bodyMedium" color={c.onSurface}>
               No habits yet. Tap "New habit".
             </Txt>
           </View>
@@ -69,19 +69,19 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
             ? 'Good start. Keep going.'
             : 'A small step counts. Start with one.';
   return (
-    <Card c={c} color={c.primaryContainer} style={{ padding: 20, flexDirection: 'row', alignItems: 'center' }}>
+    <Card c={c} color={c.primaryContainer} label={`${Math.round(progress * 100)}%\n${done} of ${total} done\n${message}`} style={{ padding: 20, flexDirection: 'row', alignItems: 'center' }}>
       <ProgressRing progress={progress} color={c.primary} track={c.surfaceContainerHighest} size={92}>
-        <Txt role="titleMedium" color={c.onPrimaryContainer} weight="800">
+        <Txt v="titleMedium" color={c.onPrimaryContainer} weight="800">
           {`${Math.round(progress * 100)}%`}
         </Txt>
       </ProgressRing>
       <View style={{ width: 20 }} />
       <View style={{ flex: 1, alignItems: 'flex-start' }}>
-        <Txt role="titleLarge" color={c.onPrimaryContainer} weight="800">
+        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800">
           {`${done} of ${total} done`}
         </Txt>
         <View style={{ height: 4 }} />
-        <Txt role="bodyMedium" color={c.onPrimaryContainer}>
+        <Txt v="bodyMedium" color={c.onPrimaryContainer}>
           {message}
         </Txt>
       </View>
@@ -101,6 +101,7 @@ function WeekStrip({ c, selected, onSelect }: { c: Colors; selected: Date; onSel
         return (
           <View key={i} style={{ flex: 1, paddingHorizontal: 3 }}>
             <Pressable
+              accessibilityLabel={`${weekdayLetter(d)}\n${d.getDate()}`}
               disabled={future}
               onPress={() => onSelect(d)}
               style={{
@@ -110,11 +111,11 @@ function WeekStrip({ c, selected, onSelect }: { c: Colors; selected: Date; onSel
                 backgroundColor: isSelected ? c.primary : c.surfaceContainerLow,
               }}
             >
-              <Txt role="labelMedium" color={isSelected ? c.onPrimary : c.onSurfaceVariant}>
+              <Txt v="labelMedium" color={isSelected ? c.onPrimary : c.onSurfaceVariant}>
                 {weekdayLetter(d)}
               </Txt>
               <View style={{ height: 4 }} />
-              <Txt role="titleSmall" weight="800" color={isSelected ? c.onPrimary : future ? c.outline : c.onSurface}>
+              <Txt v="titleSmall" weight="800" color={isSelected ? c.onPrimary : future ? c.outline : c.onSurface}>
                 {`${d.getDate()}`}
               </Txt>
               <View style={{ height: 6 }} />
@@ -143,6 +144,7 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
   return (
     <Card c={c}>
       <Pressable
+        accessibilityLabel={`${habit.name}\n${streakText}`}
         onPress={() => router.push(`/habit/${habit.id}`)}
         style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingTop: 12, paddingRight: 8, paddingBottom: 12, borderRadius: 20 }}
       >
@@ -151,14 +153,14 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
         </View>
         <View style={{ width: 14 }} />
         <View style={{ flex: 1, alignItems: 'flex-start' }}>
-          <Txt role="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done} numberOfLines={1}>
+          <Txt v="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done} numberOfLines={1}>
             {habit.name}
           </Txt>
           <View style={{ height: 2 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Icon name="local_fire_department_rounded" size={16} color={streak > 0 ? c.primary : c.outline} />
             <View style={{ width: 4 }} />
-            <Txt role="bodySmall" color={c.onSurfaceVariant}>
+            <Txt v="bodySmall" color={c.onSurfaceVariant}>
               {streakText}
             </Txt>
           </View>

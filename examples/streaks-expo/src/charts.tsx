@@ -115,7 +115,7 @@ export function MiniBars({
           <View key={labels[i] + i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start', height: box, flexDirection: 'column' }}>
             {/* Flutter's Column(mainAxisAlignment: end) grows from the top when its children overflow the box, so the content sits at the bottom otherwise */}
             <View style={{ flex: 1 }} />
-            <Txt role="labelSmall" color={c.onSurface}>{`${v}`}</Txt>
+            <Txt v="labelSmall" color={c.onSurface}>{`${v}`}</Txt>
             <View style={{ height: 4 }} />
             <View
               style={{
@@ -127,7 +127,7 @@ export function MiniBars({
               }}
             />
             <View style={{ height: 6 }} />
-            <Txt role="labelSmall" color={c.onSurfaceVariant}>
+            <Txt v="labelSmall" color={c.onSurfaceVariant}>
               {labels[i]}
             </Txt>
           </View>

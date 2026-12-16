@@ -16,6 +16,7 @@ export interface Colors {
   outline: string;
   outlineVariant: string;
   surfaceContainerLow: string;
+  surfaceContainerHigh: string;
   surfaceContainer: string;
   surfaceContainerHighest: string;
   shadow: string;
@@ -35,6 +36,7 @@ const light: Colors = {
   outline: '#827568',
   outlineVariant: '#D4C4B5',
   surfaceContainerLow: '#FFF1E5',
+  surfaceContainerHigh: '#F3E6DA',
   surfaceContainer: '#F9ECE0',
   surfaceContainerHighest: '#EEE0D4',
   shadow: '#000000',
@@ -54,6 +56,7 @@ const dark: Colors = {
   outline: '#9C8E80',
   outlineVariant: '#504539',
   surfaceContainerLow: '#211A13',
+  surfaceContainerHigh: '#302921',
   surfaceContainer: '#251E17',
   surfaceContainerHighest: '#3B332B',
   shadow: '#000000',

@@ -7,15 +7,23 @@ import type { Colors } from './theme';
 import { Txt, lineBox, roles } from './type';
 
 /** Card: elevation 0, radius 20, margin 0 (the original's CardTheme). */
-export function Card({ c, color, style, children }: { c: Colors; color?: string; style?: ViewStyle; children?: ReactNode }) {
-  return <View style={[{ backgroundColor: color ?? c.surfaceContainerLow, borderRadius: 20 }, style]}>{children}</View>;
+export function Card({ c, color, style, label, children }: { c: Colors; color?: string; style?: ViewStyle; label?: string; children?: ReactNode }) {
+  return (
+    <View
+      accessible={label !== undefined}
+      accessibilityLabel={label}
+      style={[{ backgroundColor: color ?? c.surfaceContainerLow, borderRadius: 20 }, style]}
+    >
+      {children}
+    </View>
+  );
 }
 
 /** A titled card used on the Stats and detail pages. */
-export function SectionCard({ c, title, children }: { c: Colors; title: string; children: ReactNode }) {
+export function SectionCard({ c, title, label, children }: { c: Colors; title: string; label?: string; children: ReactNode }) {
   return (
-    <Card c={c} style={{ padding: 18, alignItems: 'stretch' }}>
-      <Txt role="titleMedium" color={c.onSurface}>
+    <Card c={c} label={label ?? title} style={{ padding: 18, alignItems: 'stretch' }}>
+      <Txt v="titleMedium" color={c.onSurface}>
         {title}
       </Txt>
       <View style={{ height: 14 }} />
@@ -27,13 +35,13 @@ export function SectionCard({ c, title, children }: { c: Colors; title: string; 
 /** A big number with a caption, e.g. "12" / "Day streak". */
 export function StatTile({ c, value, label, icon, color }: { c: Colors; value: string; label: string; icon: IconName; color: string }) {
   return (
-    <Card c={c} style={{ flex: 1, padding: 14, alignItems: 'flex-start' }}>
+    <Card c={c} label={`${value}\n${label}`} style={{ flex: 1, padding: 14, alignItems: 'flex-start' }}>
       <Icon name={icon} color={color} />
       <View style={{ height: 10 }} />
-      <Txt role="headlineSmall" color={c.onSurface} weight="800">
+      <Txt v="headlineSmall" color={c.onSurface} weight="800">
         {value}
       </Txt>
-      <Txt role="bodySmall" color={c.onSurfaceVariant}>
+      <Txt v="bodySmall" color={c.onSurfaceVariant}>
         {label}
       </Txt>
     </Card>
@@ -43,7 +51,7 @@ export function StatTile({ c, value, label, icon, color }: { c: Colors; value: s
 /** Round check button: 34 dp circle, 2 dp border, 6 dp of padding around it. */
 export function CheckCircle({ c, checked, color, enabled, onPress }: { c: Colors; checked: boolean; color: string; enabled: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={enabled ? onPress : undefined} accessibilityRole="button" style={{ padding: 6 }}>
+    <Pressable onPress={enabled ? onPress : undefined} style={{ padding: 6 }}>
       <View
         style={{
           width: 34,
@@ -65,8 +73,8 @@ export function CheckCircle({ c, checked, color, enabled, onPress }: { c: Colors
 /** SliverAppBar.large at rest: 152 dp below the status bar, headlineMedium title 16 dp from the left and 28 dp above the bottom. */
 export function LargeAppBar({ c, top, title }: { c: Colors; top: number; title: string }) {
   return (
-    <View style={{ height: top + 152, backgroundColor: c.surface, justifyContent: 'flex-end', paddingLeft: 16, paddingRight: 16, paddingBottom: 28 }}>
-      <Txt role="headlineMedium" color={c.onSurface}>
+    <View style={{ height: top + 152, backgroundColor: c.surface, justifyContent: 'flex-end', alignItems: 'flex-start', paddingLeft: 16, paddingRight: 16, paddingBottom: 28 }}>
+      <Txt v="headlineMedium" color={c.onSurface}>
         {title}
       </Txt>
     </View>
@@ -84,7 +92,7 @@ export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: Icon
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityLabel={label}
       style={{
         height: 56,
         paddingLeft: 16,
@@ -98,7 +106,7 @@ export function ExtendedFab({ c, icon, label, onPress }: { c: Colors; icon: Icon
     >
       <Icon name={icon} color={c.onPrimaryContainer} />
       <View style={{ width: 8 }} />
-      <Txt role="labelLarge" color={c.onPrimaryContainer}>
+      <Txt v="labelLarge" color={c.onPrimaryContainer}>
         {label}
       </Txt>
     </Pressable>
@@ -137,14 +145,14 @@ export function NavigationBar({
             <Pressable
               key={item.label}
               onPress={() => onSelect(i)}
-              accessibilityRole="button"
+              accessibilityLabel={`${item.label}\nTab ${i + 1} of ${items.length}`}
               style={{ flex: 1, alignItems: 'center', paddingTop: top }}
             >
               <View style={{ width: 64, height: 32, borderRadius: 16, backgroundColor: sel ? c.primaryContainer : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={sel ? item.selected : item.icon} color={sel ? c.onSecondaryContainer : c.onSurfaceVariant} />
               </View>
               <View style={{ height: 4 }} />
-              <Txt role="labelMedium" color={sel ? c.onSurface : c.onSurfaceVariant}>
+              <Txt v="labelMedium" color={sel ? c.onSurface : c.onSurfaceVariant}>
                 {item.label}
               </Txt>
             </Pressable>
