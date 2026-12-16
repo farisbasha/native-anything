@@ -47,7 +47,13 @@ case "$CMD" in
     node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync("app.json","utf8"));j.expo.android={...(j.expo.android||{}),package:process.argv[1]};fs.writeFileSync("app.json",JSON.stringify(j,null,2))' "$(cfg androidPackage)"
     npm install --no-audit --no-fund --ignore-scripts
     CI=1 npx expo prebuild -p android --no-install
-    cd android && ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q
+    # Gradle resolves plugins from the public plugin portals; a failed download is retried (the build itself is deterministic)
+    cd android
+    for try in 1 2 3; do
+      ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q && break
+      [ "$try" = 3 ] && { echo "gradle failed 3 times"; exit 1; }
+      echo "gradle failed (try $try), retrying in 20 s"; sleep 20
+    done
     cp app/build/outputs/apk/debug/app-debug.apk "$OUT/port-debug.apk" ;;
   run)
     export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
