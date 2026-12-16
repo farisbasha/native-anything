@@ -1,0 +1,225 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { hashFiles, listFiles } from './fingerprint.js';
+import { appendEvent, sha256 } from './journal.js';
+import { harnessDir, proofsDir } from './layout.js';
+import { type Mode, type Plan, type PlanUnit, sharedGlobs, unitGlobs } from './plan.js';
+import { matchesAny } from './routes.js';
+import { type Context, loadContext, problems, type RunData, setupGates } from './state.js';
+
+/** One corpus item, screen or state as the mode's comparison judged it. */
+export interface ItemResult {
+  id: string;
+  status: 'pass' | 'fail';
+}
+
+export interface ProveFinding {
+  id: string;
+  item: string;
+  severity: string;
+  summary: string;
+  hint?: string;
+  waiver?: string;
+}
+
+/** What a mode runner returns: every item it judged, the findings, and the waivers that excused some. */
+export interface ModeOutcome {
+  items: ItemResult[];
+  findings: ProveFinding[];
+  /** Both sides were captured in this run (gate G15). */
+  fresh: boolean;
+  report?: string;
+  /** Rig failure (a side did not start, a capture failed): the run is an error, not a verdict. */
+  error?: string;
+  /** Rig facts for `rwa judge lock` (gates G9 and G5), when the runner was asked for them. */
+  rig?: { seed: { ok: boolean; detail: string }; noise: { ok: boolean; detail: string } };
+}
+
+export interface RunnerArgs {
+  root: string;
+  plan: Plan;
+  units: PlanUnit[];
+  configFile: string;
+  /** Folder for this run's report files. */
+  runDir: string;
+  /** Waivers from the harness flow (`rwa waiver propose`) to apply on top of the config. */
+  waivers: { id: string; [k: string]: unknown }[];
+  /** `rwa judge lock`: also report the seed and noise-floor facts. */
+  rig?: boolean;
+}
+
+/** A mode runner: api, app or web. Lives in src/commands (core never imports modes). */
+export type ModeRunner = (a: RunnerArgs) => Promise<ModeOutcome>;
+
+/** Which items prove a unit: corpus ids (api), screens (app), states (web); default the unit id. */
+export function unitSelector(mode: Mode, u: PlanUnit): string[] {
+  if (mode === 'api') return u.proof.items ?? [`${u.id}/*`, u.id];
+  if (mode === 'app') return u.proof.screens ?? [u.id];
+  return u.proof.states ?? [u.id];
+}
+
+export const itemsOf = (mode: Mode, u: PlanUnit, items: ItemResult[]) =>
+  items.filter((i) => matchesAny(i.id, unitSelector(mode, u)));
+
+/** Why `rwa prove` refuses to run now (gates G13, G14, setup), or [] when it may. */
+export function proveRefusals(ctx: Context): string[] {
+  const out: string[] = [];
+  const g = setupGates(ctx);
+  const open = Object.entries(g)
+    .filter(([, ok]) => !ok)
+    .map(([id]) => id);
+  if (open.length) out.push(`setup-not-done: gates ${open.join(', ')} are open (run rwa next)`);
+  for (const p of problems(ctx))
+    if (/^(journal-broken|original-changed|judge-config-changed)/.test(p)) out.push(p);
+  return out;
+}
+
+function nextRunId(root: string): string {
+  const d = proofsDir(root);
+  fs.mkdirSync(d, { recursive: true });
+  const n = fs
+    .readdirSync(d)
+    .map((f) => Number.parseInt(f, 10))
+    .filter((x) => Number.isFinite(x));
+  return String((n.length ? Math.max(...n) : 0) + 1).padStart(4, '0');
+}
+
+export const claimFile = (root: string, unit: string) =>
+  path.join(harnessDir(root), 'claims', `${unit}.json`);
+
+/** The port's files with content hashes, taken when a unit is claimed (for out-of-scope changes). */
+export function snapshotPort(root: string, plan: Plan): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const f of listFiles(root, plan.port.dir))
+    out[f] = crypto
+      .createHash('sha256')
+      .update(fs.readFileSync(path.join(root, f)))
+      .digest('hex');
+  return out;
+}
+
+/** Port files changed since the claim that are outside the unit's port_paths and the shared paths. */
+export function outOfScopeChanges(root: string, plan: Plan, u: PlanUnit): string[] {
+  const f = claimFile(root, u.id);
+  if (!fs.existsSync(f)) return [];
+  const before = (JSON.parse(fs.readFileSync(f, 'utf8')) as { files: Record<string, string> }).files;
+  const now = snapshotPort(root, plan);
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter(
+    (k) => before[k] !== now[k],
+  );
+  const allowed = [...unitGlobs(plan, u), ...sharedGlobs(plan)];
+  return changed.filter((k) => !matchesAny(k, allowed)).sort();
+}
+
+export interface UnitVerdict {
+  unit: string;
+  run: string;
+  verdict: 'pass' | 'fail' | 'error';
+  items: ItemResult[];
+  findings: ProveFinding[];
+  out_of_scope_changes: string[];
+  reason?: string;
+}
+
+/**
+ * `rwa prove <unit>...`: refuses when a gate says so, runs the mode's comparison once (both sides fresh), then writes
+ * one prove record per unit and appends `run-recorded` with the record's digest and the fingerprints.
+ */
+export async function proveUnits(
+  root: string,
+  unitIds: string[],
+  runner: ModeRunner,
+  opts: { by?: string; waivers?: RunnerArgs['waivers']; usedWaivers?: (f: ProveFinding[]) => string[] } = {},
+): Promise<{ refused: string[]; verdicts: UnitVerdict[] }> {
+  const ctx = loadContext(root);
+  const plan = ctx.plan;
+  if (!plan) return { refused: ['no-plan: .rewrite-anything/plan.json is missing'], verdicts: [] };
+  const refused = proveRefusals(ctx);
+  const units = unitIds.map((id) => plan.units.find((u) => u.id === id));
+  const missing = unitIds.filter((_, i) => !units[i]);
+  if (missing.length) refused.push(`unknown-unit: ${missing.join(', ')} not in plan.json`);
+  if (refused.length) return { refused, verdicts: [] };
+  const list = units as PlanUnit[];
+  const firstRun = nextRunId(root);
+  const runDir = path.join(proofsDir(root), firstRun);
+  fs.mkdirSync(runDir, { recursive: true });
+  let outcome: ModeOutcome;
+  try {
+    outcome = await runner({
+      root,
+      plan,
+      units: list,
+      configFile: ctx.judgeConfigFile as string,
+      runDir,
+      waivers: opts.waivers ?? [],
+    });
+  } catch (e) {
+    outcome = { items: [], findings: [], fresh: false, error: (e as Error).message };
+  }
+  // fingerprints after the run: what was judged
+  const after = loadContext(root);
+  const verdicts: UnitVerdict[] = [];
+  for (const [i, u] of list.entries()) {
+    const run = i === 0 ? firstRun : nextRunId(root);
+    const items = itemsOf(plan.mode, u, outcome.items);
+    const ids = new Set(items.map((x) => x.id));
+    const findings = outcome.findings.filter((f) => ids.has(f.item));
+    let verdict: UnitVerdict['verdict'];
+    let reason: string | undefined;
+    if (outcome.error) {
+      verdict = 'error';
+      reason = outcome.error;
+    } else if (items.length === 0) {
+      verdict = 'error';
+      reason = `no item matches the unit's proof (${unitSelector(plan.mode, u).join(', ')})`;
+    } else verdict = items.every((x) => x.status === 'pass') ? 'pass' : 'fail';
+    const oos = outOfScopeChanges(root, plan, u);
+    const fingerprints = {
+      original: after.now.original as string,
+      judge: after.now.judge as string,
+      unit: after.now.units[u.id],
+      shared: after.now.shared as string,
+    };
+    const used = [...new Set(findings.map((f) => f.waiver).filter((w): w is string => !!w))];
+    const record = {
+      schema: 'rewrite-anything/proof@0',
+      run,
+      unit: u.id,
+      at: new Date().toISOString(),
+      mode: plan.mode,
+      verdict,
+      ...(reason ? { reason } : {}),
+      fresh: outcome.fresh,
+      items,
+      findings: findings.slice(0, 50),
+      waivers_used: used,
+      out_of_scope_changes: oos,
+      fingerprints,
+      report: outcome.report ? path.relative(root, outcome.report) : undefined,
+      report_digest:
+        outcome.report && fs.existsSync(outcome.report) ? sha256(fs.readFileSync(outcome.report)) : undefined,
+    };
+    const text = `${JSON.stringify(record, null, 2)}\n`;
+    fs.writeFileSync(path.join(proofsDir(root), `${run}.json`), text);
+    const first = findings.find((f) => !f.waiver);
+    const data: RunData = {
+      run,
+      unit: u.id,
+      verdict,
+      fresh: outcome.fresh,
+      fingerprints,
+      findings: findings.filter((f) => !f.waiver).length,
+      first_finding: first ? `${first.id}: ${first.summary}` : reason,
+      waivers_used: used,
+      record_digest: sha256(text),
+      out_of_scope_changes: oos,
+    };
+    appendEvent(root, 'run-recorded', data as unknown as Record<string, unknown>, { by: opts.by });
+    verdicts.push({ unit: u.id, run, verdict, items, findings, out_of_scope_changes: oos, reason });
+  }
+  return { refused: [], verdicts };
+}
+
+export { hashFiles };

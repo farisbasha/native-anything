@@ -19,6 +19,21 @@ Usage
                                           check a migration file your agent wrote (plan.json, mapping.json,
                                           discovery.json, journal.jsonl, ...) by its schema field: schema, quotes,
                                           coverage, mapping rows; every issue has a code, a JSON pointer and a fix
+  rwa start [--to <target>] [--pack <id>] [--approvals human|auto]
+                                          open a migration here (the journal, .rewrite-anything/detect.json); then
+                                          follow rwa next. --check: run the original from discovery.json, wait until
+                                          it answers, stop it, record its fingerprint (gates G2, G3)
+  rwa next [--json] [--unit <id>]         the one step to do now: phase, unit, action, rules, the file to produce and
+                                          the check that decides it (rewrite-anything/next@0 with --json)
+  rwa claim <unit> [--as <name>]          take a unit (parallel agents never share one; a second claim exits 1)
+  rwa release <unit> [--as <name>]        give a claimed unit back
+  rwa block <unit> --reason "<why>"       the honest exit when a unit cannot pass; it goes to the person (--undo reopens)
+  rwa approve plan                        a person approves plan.json as it is now (gate G7); approvals: human
+                                          needs a terminal, auto is recorded as not approved by a person
+  rwa judge lock                          end of scaffold: prove the rig on both sides (start, seed, one unit,
+                                          noise floor; gates G8 G9 G10 G5), then lock the judge config (G6)
+  rwa prove <unit>...|--all               in a migration: prove plan units on fresh captures of both sides, refuse a
+                                          changed original or judge config, record the run in the journal
   rwa status [--verify] [--json] [--dir <root>]
                                           where the migration stands: phase, gates, every unit's state, waivers,
                                           problems; derived from the journal (state.json is rebuilt). --verify

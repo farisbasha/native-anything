@@ -30,6 +30,15 @@
       "required": ["dir"],
       "properties": { "dir": { "$ref": "#/$defs/Path" } }
     },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Web mode: what `rwa prove` captures on each side (a URL or a built folder).",
+      "properties": {
+        "original": { "type": "string", "minLength": 1 },
+        "port": { "type": "string", "minLength": 1 }
+      }
+    },
     "units": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Unit" } },
     "shared_paths": {
       "type": "array",

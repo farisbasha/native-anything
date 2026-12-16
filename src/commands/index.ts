@@ -1,12 +1,19 @@
 import type { Values } from '../cli-options.js';
 import { cmdA11y } from './a11y.js';
+import { cmdApprove } from './approve.js';
+import { cmdBlock } from './block.js';
+import { cmdClaim, cmdRelease } from './claim.js';
 import { cmdConformance } from './conformance.js';
 import { cmdDetect } from './detect.js';
 import { cmdFlows } from './flows.js';
+import { cmdJudge } from './judge.js';
 import { cmdLedger } from './ledger.js';
 import { LEGACY_COMMANDS } from './legacy.js';
 import { cmdMatrix } from './matrix.js';
+import { cmdNext } from './next.js';
 import { cmdPr } from './pr.js';
+import { cmdProve } from './prove.js';
+import { cmdStart } from './start.js';
 import { cmdStatus } from './status.js';
 import { cmdValidate } from './validate.js';
 
@@ -27,4 +34,12 @@ export const COMMANDS: Record<string, Handler> = {
   pr: cmdPr,
   validate: cmdValidate,
   status: cmdStatus,
+  start: cmdStart,
+  next: cmdNext,
+  claim: cmdClaim,
+  release: cmdRelease,
+  block: cmdBlock,
+  approve: cmdApprove,
+  prove: cmdProve,
+  judge: cmdJudge,
 };
