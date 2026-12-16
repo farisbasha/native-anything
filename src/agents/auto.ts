@@ -289,16 +289,19 @@ function webFlow(root: string, s: Stack, guesses: Guess[]): Record<string, unkno
   const states: Record<string, unknown>[] = [{ name: 'home' }];
   if (s.routes.source === 'rwa-routes') {
     const d = discoverRoutes(path.join(root, s.dir));
+    const names = new Set(['home']);
     for (const p of d?.pages ?? []) {
       if (p.route === '/' || p.special || p.params.length || states.length >= 12) continue;
-      states.push({
-        name:
-          p.route
-            .replace(/^\//, '')
-            .replace(/[^a-z0-9]+/gi, '-')
-            .toLowerCase() || 'home',
-        actions: [{ goto: p.route }],
-      });
+      const base =
+        p.route
+          .replace(/^\//, '')
+          .replace(/[^a-z0-9]+/gi, '-')
+          .replace(/^-+|-+$/g, '')
+          .toLowerCase() || 'page';
+      let name = base;
+      for (let i = 2; names.has(name); i++) name = `${base}-${i}`;
+      names.add(name);
+      states.push({ name, actions: [{ goto: p.route }] });
     }
     guesses.push({
       what: 'flow states',

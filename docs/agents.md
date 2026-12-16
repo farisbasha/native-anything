@@ -77,7 +77,7 @@ node scripts/live-agent-check.mjs claude   # live, needs the agent installed and
 node scripts/live-agent-check.mjs codex
 ```
 
-`smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `assess` and
+`smoke:mcp` spawns `rwa mcp`, performs the handshake and calls every tool on committed fixtures: `detect`, `plan`, `init_auto` (dry run), `assess` and
 `inventory` on the Expo fixture, `pack_list` / `pack_show`, `waivers_audit` on the Streakly config, `report_summary` on a committed
 findings file, `parity_app` down its error path (no simulator in CI), and a real `parity_api` run against two
 loopback backends where NEW has planted drifts (progress notifications included). It also fails if anything but

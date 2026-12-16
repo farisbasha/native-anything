@@ -90,7 +90,9 @@ export function buildTools(): ToolDef[] {
       async handler(args) {
         const dir = path.resolve(args.dir ?? process.cwd());
         if (!fs.existsSync(dir)) return text(`Folder not found: ${dir}`, undefined, true);
-        return json(buildPlan(detectStacks(dir), { to: args.to }) as unknown as Record<string, unknown>);
+        return json(
+          buildPlan(detectStacks(dir), { to: args.to, root: dir }) as unknown as Record<string, unknown>,
+        );
       },
     },
     {

@@ -125,8 +125,13 @@ await check('detect', async () => {
 });
 await check('plan', async () => {
   const r = await call('plan', { dir: sample, to: 'swiftui' });
-  expect(!r.isError && r.json.stacks[0]?.next[0]?.startsWith('rwa init --auto'), 'no next command');
-  return r.json.stacks[0].next[0];
+  expect(!r.isError && r.json.stacks[0]?.next.some((c) => c.startsWith('rwa init --auto')), 'no next command');
+  return r.json.stacks[0].next.find((c) => c.startsWith('rwa init'));
+});
+await check('init_auto (dry run)', async () => {
+  const r = await call('init_auto', { dir: sample, to: 'swiftui', dryRun: true });
+  expect(!r.isError && r.json.mode === 'app' && r.json.actions.some((a) => a.file === 'rewrite-anything.config.json'), 'no config action');
+  return `${r.json.actions.length} actions, nothing written`;
 });
 await check('assess', async () => {
   const r = await call('assess', { dir: sample });

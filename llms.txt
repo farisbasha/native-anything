@@ -28,5 +28,5 @@
 - `rwa capture [--build]`: capture the original screens
 - `rwa parity <screen|--all> [--frames]`: build, capture and diff the native screen
 - `rwa report`: HTML parity board and red-to-green GIF
-- `rwa mcp`: MCP server on stdio (tools assess, inventory, parity_app, parity_api, report_summary, pack_list, pack_show, waivers_audit)
+- `rwa mcp`: MCP server on stdio (tools detect, plan, init_auto, assess, inventory, parity_app, parity_api, report_summary, pack_list, pack_show, waivers_audit)
 - `rwa init --agent <name|all>`: write agent instructions, skills and MCP config into a project

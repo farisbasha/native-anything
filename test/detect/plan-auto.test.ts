@@ -61,6 +61,16 @@ describe('plan', () => {
     assert.match(q.notes.join(' '), /--to swiftui is not a target/);
   });
 
+  it('a scanned folder other than the current one starts the commands with cd', () => {
+    const p = buildPlan(detectStacks(fx('flask')), { to: 'fastapi', root: 'path/to/my repo' }).stacks[0];
+    assert.deepEqual(p.next.slice(0, 2), ["cd 'path/to/my repo'", 'rwa init --auto --to fastapi']);
+    const r = spawnSync(process.execPath, [cli, 'detect', path.relative(repo, fx('flask')), '--json'], {
+      cwd: repo,
+      encoding: 'utf8',
+    });
+    assert.equal(JSON.parse(r.stdout).plan.stacks[0].next[0], `cd ${path.relative(repo, fx('flask'))}`);
+  });
+
   it('monorepo: one plan per app, commands carry the folder', () => {
     const plan = buildPlan(detectStacks(fx('monorepo-turbo')));
     assert.equal(
@@ -219,6 +229,40 @@ describe('rwa init --auto', () => {
         c.on('error', () => res(false));
       });
     assert.equal(await answers(), false, 'the server still runs after stop returned');
+  });
+
+  it('Next.js API routes become an OpenAPI corpus that rwa parity api --plan replays', () => {
+    const d = copy('nextjs');
+    const r = initAuto({ root: d, to: 'express' });
+    assert.equal(r.mode, 'api');
+    const raw = readJson(path.join(d, 'rewrite-anything.config.json'));
+    assert.deepEqual(raw.api.corpus, [
+      { kind: 'openapi', path: '.rewrite-anything/openapi.from-routes.json' },
+    ]);
+    const plan = spawnSync(
+      process.execPath,
+      [cli, 'parity', 'api', '--plan', '--json', '--config', 'rewrite-anything.config.json'],
+      { cwd: d, encoding: 'utf8' },
+    );
+    assert.equal(plan.status, 0, plan.stderr);
+    assert.equal(JSON.parse(plan.stdout).requests, 1, 'the one Next.js API route is the corpus');
+  });
+
+  it('web flows load through the real web flow reader (routes read from the router)', async () => {
+    const { loadFlow } = await import('../../src/modes/app/drivers/web/flow.js');
+    const d = copy('nextjs');
+    fs.mkdirSync(path.join(d, 'app/about'), { recursive: true });
+    fs.writeFileSync(path.join(d, 'app/about/page.tsx'), 'export default function A() { return null; }\n');
+    const r = initAuto({ root: d, to: 'react' });
+    assert.equal(r.mode, 'web');
+    const flow = loadFlow(path.join(d, 'rewrite-anything.flow.json'));
+    assert.deepEqual(
+      flow.states.map((s) => s.name),
+      ['home', 'about'],
+    );
+    const v = copy('vue');
+    initAuto({ root: v, to: 'react' });
+    assert.equal(loadFlow(path.join(v, 'rewrite-anything.flow.json')).states.length, 1);
   });
 
   it('monorepo: an api part and an app part share one config; a second api stack is refused', () => {

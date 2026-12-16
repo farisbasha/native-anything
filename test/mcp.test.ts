@@ -96,7 +96,7 @@ describe('mcp server', () => {
       ['apps/mobile', 'apps/web', 'apps/api', 'packages/ui'],
     );
     const p = payload(await c.call('plan', { dir, to: 'swiftui' }));
-    assert.equal(p.stacks[0].next[0], 'rwa init --auto apps/mobile --to swiftui');
+    assert.deepEqual(p.stacks[0].next.slice(0, 2), [`cd ${dir}`, 'rwa init --auto apps/mobile --to swiftui']);
     const before = fs.readdirSync(dir).sort();
     const i = payload(await c.call('init_auto', { dir, stack: 'apps/api', to: 'express', dryRun: true }));
     assert.equal(i.mode, 'api');

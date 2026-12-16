@@ -43,7 +43,8 @@ until it prints PASS. Longer walk-through: [docs/agents.md](docs/agents.md) and 
 ## Zero setup
 
 ```sh
-rwa detect path/to/repo            # every app and service: language, framework, kind, commands, ports, database, auth
+cd path/to/repo
+rwa detect                         # every app and service: language, framework, kind, commands, ports, database, auth
 rwa init --auto --to <target>      # writes rewrite-anything.config.json for it, plus your agent's files
 ```
 

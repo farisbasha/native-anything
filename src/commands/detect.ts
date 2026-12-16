@@ -18,7 +18,7 @@ export async function cmdDetect(values: Values, rest: string[]): Promise<number>
   let report = detectStacks(dir);
   for (const command of values.detector ?? [])
     report = await runExternalDetector(report, dir, command, { clientVersion: VERSION });
-  const plan = buildPlan(report, { to: values.to });
+  const plan = buildPlan(report, { to: values.to, root: path.relative(process.cwd(), dir) || '.' });
   if (values.json) console.log(JSON.stringify({ ...report, plan }, null, 2));
   else process.stdout.write(`${renderDetect(report)}\n${renderPlan(plan)}`);
   return report.stacks.length ? 0 : 1;
