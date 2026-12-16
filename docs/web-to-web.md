@@ -36,7 +36,7 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 
 | Pack | Status | Proof |
 |---|---|---|
-| [`vue-to-react`](../packs/vue-to-react) | experimental until a ledger entry exists | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
+| [`vue-to-react`](../packs/vue-to-react) | verified (ledger entry from the hosted run 49682185037, 16 Dec 2026) | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
 | [`angular-to-react`](../packs/angular-to-react) | experimental | None. Mappings with evidence, a pinned sample and a list of what a proof needs |
 
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)

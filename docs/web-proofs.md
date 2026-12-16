@@ -116,7 +116,7 @@ A run started by `workflow_dispatch` or the schedule is picked up by `prove-publ
 validates the report as data, recomputes the verdict, attests the report and appends an entry for the pack, exactly as for API proofs
 ([how an entry gets in](proof-ledger.md#how-an-entry-gets-in)). `proof-meta.json` carries `mode: web`, the judge commit, the port commit
 and git tree, and the stack versions the judge itself used (Chrome, node, the runner image; the two framework labels come from
-`web-proof.json`). Check it with `rwa ledger pull && rwa ledger show <pack>` and `rwa ledger verify --attest`.
+`web-proof.json`). Check it with `rwa ledger pull && rwa ledger show <pack>` and `rwa ledger verify --attest`. First entry: `vue-to-react`, run 49682185037, attestation verified.
 
 ```bash
 gh workflow run web-proof.yml -f pair=vue-to-react-conduit
