@@ -19,7 +19,10 @@ function pair(name: string, table: object, files: Record<string, string>) {
     fs.mkdirSync(path.dirname(path.join(d, 'port', f)), { recursive: true });
     fs.writeFileSync(path.join(d, 'port', f), text);
   }
-  fs.writeFileSync(path.join(d, 'proof.json'), JSON.stringify({ config: 'c.api.json', portDir: 'port', outDir: 'results' }));
+  fs.writeFileSync(
+    path.join(d, 'proof.json'),
+    JSON.stringify({ config: 'c.api.json', portDir: 'port', outDir: 'results' }),
+  );
   fs.writeFileSync(path.join(d, 'c.api.json'), '{}');
   // the rig records the folder it was asked to build, so the stub CLI can read the planted port
   fs.writeFileSync(
@@ -27,7 +30,10 @@ function pair(name: string, table: object, files: Record<string, string>) {
     `#!/bin/bash\n[ "$1" = build-new ] && [ -n "$2" ] && echo "$2" > "${d}/built"\nexit 0\n`,
     { mode: 0o755 },
   );
-  fs.writeFileSync(path.join(d, 'rig/mutants.json'), JSON.stringify({ schema: 'rewrite-anything/seeded-defect-patches@0', ...table }));
+  fs.writeFileSync(
+    path.join(d, 'rig/mutants.json'),
+    JSON.stringify({ schema: 'rewrite-anything/seeded-defect-patches@0', ...table }),
+  );
   return d;
 }
 
@@ -50,7 +56,11 @@ const runIt = (d: string) =>
 
 describe('api-proof mutants.mjs', () => {
   it('a run where every defect is an error exits 1 and writes no result', () => {
-    const d = pair('all-errors', { defects: [{ id: 'a', defect: 'x', file: 'a.php', old: 'nope', new: 'DEFECT' }] }, { 'app/a.php': 'ok' });
+    const d = pair(
+      'all-errors',
+      { defects: [{ id: 'a', defect: 'x', file: 'a.php', old: 'nope', new: 'DEFECT' }] },
+      { 'app/a.php': 'ok' },
+    );
     const r = runIt(d);
     assert.equal(r.status, 1, r.stderr);
     assert.match(r.stderr, /ERROR a: file src\/a\.php does not exist/);
@@ -58,13 +68,20 @@ describe('api-proof mutants.mjs', () => {
   });
 
   it('`root: "."` names files from the port folder (a port without src/), and a caught defect exits 0', () => {
-    const d = pair('root-dot', { root: '.', defects: [{ id: 'a', defect: 'x', file: 'app/a.php', old: 'ok', new: 'DEFECT' }] }, { 'app/a.php': 'ok' });
+    const d = pair(
+      'root-dot',
+      { root: '.', defects: [{ id: 'a', defect: 'x', file: 'app/a.php', old: 'ok', new: 'DEFECT' }] },
+      { 'app/a.php': 'ok' },
+    );
     const r = runIt(d);
     assert.equal(r.status, 0, r.stderr);
     const res = JSON.parse(fs.readFileSync(path.join(d, 'out.json'), 'utf8'));
     assert.deepEqual(
       res.mutants.map((m: { id: string; caught: boolean }) => [m.id, m.caught]),
-      [['baseline-unmodified', false], ['a', true]],
+      [
+        ['baseline-unmodified', false],
+        ['a', true],
+      ],
     );
   });
 });
