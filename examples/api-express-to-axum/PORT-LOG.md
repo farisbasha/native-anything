@@ -75,7 +75,7 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
     `examples/api-express-to-go/express-vs-go.api.json` and its header list (`vary` and the CORS response headers) were
     imported with `examples/adapters/config-requests`; the shared `flow/` requests are imported the same way instead of
     copied (they were byte-identical). First local run: 655 of 655, noise 0 of 630. The exchange files record only
-    `content-type` (`src/modes/api/parity.ts`), but the comparison reads the whole list; checked with `curl` on a
+    `content-type` (the engine writes only that one there), but the comparison reads the whole list; checked with `curl` on a
     preflight, where both sides send the same `Vary` and `Access-Control-*` headers. No new rule.
 
 ## What the judge does not see (recorded misses)
