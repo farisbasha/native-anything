@@ -339,5 +339,22 @@ foreach ( $areas as $area => $ids ) {
 	}
 }
 
+// Styles: what WordPress enqueues for a page of the site (handle, file, inline CSS), and the global stylesheet for every block.
+// The new application loads the same CSS; a block style that matches nothing on a page changes nothing there.
+do_action( 'wp_enqueue_scripts' );
+$rwa['styles'] = array(
+	'global'  => wp_get_global_stylesheet(),
+	'handles' => array(),
+);
+foreach ( wp_styles()->queue as $handle ) {
+	$dep                                = wp_styles()->registered[ $handle ];
+	$rwa['styles']['handles'][ $handle ] = array(
+		'src'    => $dep->src ? rwa_rel( (string) $dep->src ) : '',
+		'ver'    => $dep->ver,
+		'media'  => isset( $dep->args ) ? $dep->args : 'all',
+		'inline' => isset( $dep->extra['after'] ) ? implode( "\n", (array) $dep->extra['after'] ) : '',
+	);
+}
+
 file_put_contents( $rwa_out, wp_json_encode( $rwa, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
 WP_CLI::success( sprintf( 'exported %d posts and pages, %d attachments, %d comments, %d terms to %s', count( $rwa['posts'] ), count( $rwa['attachments'] ), count( $rwa['comments'] ), count( $rwa['terms'] ), $rwa_out ) );
