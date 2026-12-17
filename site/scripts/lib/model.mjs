@@ -88,14 +88,15 @@ function noGoGates(root) {
 }
 
 /**
- * Planted defects of one pack with a decided result: the pack's own `proof/DEFECTS.md` (the table `rwa pack done` reads, one row
+ * Planted defects of one pack with a decided result: the pack's own `DEFECTS.md` (`proof/`, else the first application's folder; the table `rwa pack done` reads, one row
  * per defect, Result `caught` or `missed`), else the committed seeded-defect run of its API rig
  * (`examples/api-<pack>/results/mutants.json`, every row except the unmodified baseline, predicted misses included). Lists written before a run and not yet scored count
  * as not run. Undefined when no committed file has a result.
  */
-export function plantedDefects(root, id, tableRows) {
-  const md = `packs/${id}/proof/DEFECTS.md`;
-  if (exists(path.join(root, md))) {
+export function plantedDefects(root, id, tableRows, notePaths) {
+  // the first DEFECTS.md that exists, in the order `rwa pack done` looks: proof/, then one folder per application
+  const md = notePaths(root, id, 'DEFECTS.md').find((f) => exists(path.join(root, f)));
+  if (md) {
     const t = tableRows(fs.readFileSync(path.join(root, md), 'utf8'));
     const ri = t.header.indexOf('result');
     const results = ri < 0 ? [] : t.rows.map((r) => (r[ri] ?? '').toLowerCase().replace(/[*`]/g, '').trim());
@@ -115,7 +116,7 @@ export function plantedDefects(root, id, tableRows) {
 export async function loadModel({ root, dist, base, repo, requireLedger = false }) {
   const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
   const { parseManifest, declaredSurfaces } = await import(path.join(dist, 'core/packs/manifest.js'));
-  const { tableRows } = await import(path.join(dist, 'core/packs/done.js'));
+  const { tableRows, notePaths } = await import(path.join(dist, 'core/packs/done.js'));
   const { loadLedgerFor, decidingEntries, entryApp, entrySurface, PRIMARY_APP } = await import(path.join(dist, 'core/ledger/ledger.js'));
   const { shownEntry, shownBySurface } = await import(path.join(root, 'scripts/showcase.mjs'));
   const { loadWanted, wantedRows, CATEGORIES: wantedCategories } = await import(path.join(dist, 'core/packs/wanted.js'));
@@ -168,7 +169,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       provenance: e.provenance,
       isolation: e.isolation,
       declaredSurfaces: declaredSurfaces(manifest),
-      planted: plantedDefects(root, e.id, tableRows),
+      planted: plantedDefects(root, e.id, tableRows, notePaths),
       surfaces: Object.fromEntries(Object.entries(bySurface).map(([k, x]) => [k, { pass: x.report?.summary?.pass, total: x.report?.summary?.total, run: x.meta.run.id }])),
       run: latest ? { id: latest.meta.run.id, url: latest.meta.run.url, key: latest.key, sha256: latest.meta.report.sha256, judge: latest.meta.judge.sha, workflow: latest.meta.run.workflow, provenance: latest.meta.provenance, stack: latest.meta.stack } : undefined,
       hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}.png`)),

@@ -10,6 +10,7 @@ import { ROOT, fontUrl, readJson, tokens } from './lib.mjs';
 import { LOCKUP_VIEWBOX, MARK_D, lockupInner } from './kit.mjs';
 import { isLogo, nameOf, techSlot } from './tech.mjs';
 import { JARGON } from '../../scripts/old-name-scan.mjs';
+import { screen } from './illustrations.mjs';
 
 const T = tokens();
 const L = T.color.light;
@@ -389,9 +390,10 @@ export function checkSpec(name, c, verified) {
 }
 
 // ---------------------------------------------------------------- hero posters: real captures from our proofs
-// Each hero shows one screen or page of an application we proved, the original next to the port, in plain frames, with the
-// number from the ledger snapshot. The captures are committed files (captures.json lists each one, where it came from and the
-// application's licence); nothing is drawn or mocked. The build reads the per-screen metric from the committed report.
+// A hero shows one screen of an application we proved, the original next to the port, in plain frames, with the number
+// from the ledger snapshot. The captures are committed files (captures.json lists each one, where it came from and the
+// application's licence); nothing on a capture hero is drawn. The build reads the per-screen metric from the committed
+// report. Drawn applications go on the illustrated posters below, which never carry a run's result.
 
 export const CAPTURES = () => readJson(new URL('../captures.json', import.meta.url));
 const capUrl = (rel) => pathToFileURL(`${ROOT}/${rel}`).href;
@@ -438,31 +440,116 @@ export function heroMobile(f, size = { w: 1280, h: 640 }) {
   return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
 }
 
-/** Web hero: the same page of a proved application, original and port, in two plain browser frames. */
-export function heroWeb(f, size = { w: 1280, h: 640 }) {
-  const c = CAPTURES().web;
-  const p = f.packs[c.pack];
-  const app = p?.applications.find((a) => a.name === c.application);
-  const claim = !!(p?.verdict && app?.result === 'pass');
-  const rep = readJson(`${ROOT}/${c.report}`);
-  const maxDiff = Math.max(...rep.results.map((r) => r.metrics?.diffPx ?? Number.POSITIVE_INFINITY));
-  const W = 640;
-  const Hh = Math.round((W * c.height) / c.width);
-  const half = W / 2;
-  const split = `<div class="browser" style="width:${W}px"><div class="bar"><i></i><i></i><i></i></div>
-<div style="position:relative;height:${Hh}px;overflow:hidden">
-<div style="position:absolute;left:0;top:0;width:${half}px;height:${Hh}px;overflow:hidden"><img src="${capUrl(c.original)}" width="${W}" height="${Hh}" alt=""></div>
-<div style="position:absolute;left:${half}px;top:0;width:${half}px;height:${Hh}px;overflow:hidden"><img src="${capUrl(c.port)}" width="${W}" height="${Hh}" alt="" style="margin-left:-${half}px"></div>
-<div style="position:absolute;left:${half - 1}px;top:0;width:2px;height:${Hh}px;background:${L.blue}"></div>
-<span class="tag" style="right:${half + 10}px">${esc(c.originalName)} original</span><span class="tag" style="left:${half + 10}px">${esc(c.portName)} port</span>
-</div></div>`;
-  const body = `<style>${heroCss}.hr{align-items:center}.tag{position:absolute;bottom:12px;background:${L.blue};color:#fff;font-size:13px;font-weight:560;padding:4px 9px;border-radius:4px;white-space:nowrap}</style>
-<div class="hero">
-<div class="hl" style="width:440px">${lockup('blue')}<h1 data-box="head">${esc(c.head)}</h1>
-<p class="v" data-box="verdict">${claim ? `${app.pass} of ${app.total} page states match${maxDiff === 0 ? '<small>0 px different on every one</small>' : ''}` : 'Not verified yet'}</p>
+// ---------------------------------------------------------------- illustrated posters: invented applications
+// An illustrated poster shows an invented application (src/illustrations.mjs), split down the middle: the left half is
+// labelled with an old stack and the right half with a new one, to show what a rewrite keeps. It is a drawing, not a
+// capture, so it is labelled "Illustration" and carries only totals from the proof ledger, never one run's result. The
+// labelled pair is a verified pack, so the poster never shows a migration we have not proved.
+
+export const ILLUSTRATED = [
+  {
+    id: 'web',
+    file: 'hero/web',
+    screen: 'web',
+    kind: 'Web frontend',
+    from: 'angular',
+    to: 'react',
+    pack: 'angular-to-react',
+    head: 'Your web application, on a new framework.',
+    sub: 'Every page state of the original and the rewrite is compared in the same browser, pixel by pixel.',
+    host: 'halyard.example/cash',
+  },
+  {
+    id: 'mobile',
+    file: 'hero/mobile-illustrated',
+    screen: 'mobile',
+    kind: 'Mobile',
+    from: 'expo',
+    to: 'flutter',
+    pack: 'expo-to-flutter',
+    head: 'Your mobile application, on a new platform.',
+    sub: 'Every screen of the original and the rewrite is captured on iPhone and Android and compared.',
+  },
+  {
+    id: 'fullstack',
+    file: 'hero/fullstack',
+    screen: 'commerce',
+    kind: 'Full-stack and CMS',
+    from: 'nextjs',
+    to: 'laravel',
+    pack: 'nextjs-to-laravel',
+    head: 'Your shop or CMS, moved to a new stack.',
+    sub: 'Every page, form and request of the original and the rewrite is compared, down to the database rows.',
+    host: 'admin.marrowandoak.example/products/alder',
+  },
+  {
+    id: 'backend',
+    file: 'hero/backend',
+    screen: 'backend',
+    kind: 'Backend and API',
+    from: 'spring-boot',
+    to: 'rust',
+    toLabel: 'Rust (Axum)',
+    pack: 'spring-to-axum',
+    head: 'Your API, rewritten in Rust or Go.',
+    sub: 'The same requests are replayed on the old and the new server: responses, database rows and access rules.',
+    host: 'switchyard.example/tollgate/payments',
+  },
+];
+export const ILLUSTRATION_NOTE = 'Illustration: an invented application, drawn for this poster. Counts from the proof ledger.';
+
+const illCss = `
+.il{display:flex;gap:40px;flex:1;min-height:0}
+.il-l{width:404px;flex:none;display:flex;flex-direction:column}
+.il-l .kind{margin-top:30px;color:${L.onBlue2};font-size:17px}
+.il-l h1{font-size:46px;margin-top:8px}
+.il-l .v{font-size:27px;font-weight:600;letter-spacing:-.02em;color:#fff;margin-top:22px;line-height:1.15}
+.il-l .v small{display:block;font-size:16.5px;font-weight:400;color:${L.onBlue2};margin-top:6px;letter-spacing:0;line-height:1.35}
+.il-l .sub{font-size:16.5px;margin-top:auto;padding-bottom:2px}
+.il-r{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.fig{position:relative;display:flex;flex-direction:column;align-items:center}
+.win{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 22px 48px rgba(6,13,36,.38),0 2px 6px rgba(6,13,36,.2)}
+.win .bar{height:26px;background:#E8ECF6;display:flex;align-items:center;gap:6px;padding:0 10px}
+.win .bar i{width:9px;height:9px;border-radius:50%;background:#C3CBE3;display:block;flex:none}
+.win .bar .url{margin-left:12px;background:#fff;border-radius:5px;height:17px;display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:${L.mute};width:300px}
+.ill{font-size:11.5px;font-weight:600;color:${L.ink};background:#FFD86B;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.win .bar .ill{margin-left:auto}
+.phones{position:relative}
+.phones .ill{position:absolute;right:0;top:0}
+.seam{position:absolute;top:-6px;width:2px;background:#fff;left:calc(50% - 1px);box-shadow:0 0 0 1px ${L.blue}}
+.sides{display:flex;width:100%;margin-top:12px}
+.sides>div{flex:1;display:flex;align-items:center;gap:9px;color:#fff;font-size:15px;white-space:nowrap}
+.sides>div:first-child{justify-content:flex-end;padding-right:16px}
+.sides>div:last-child{padding-left:16px}
+.sides .slot{gap:8px}
+.sides .plate{border:0;border-radius:8px}
+.sides .tn{font-size:15px;font-weight:620;color:#fff}
+.sides span.r{color:${L.onBlue2};font-weight:400}
+.cv>.foot{margin-top:14px}
+`;
+
+/** An illustrated poster (see ILLUSTRATED). Totals only: the number of verified migrations, nothing about the drawing. */
+export function illustratedPoster(id, f, size = { w: 1280, h: 640 }) {
+  const c = ILLUSTRATED.find((x) => x.id === id);
+  if (!c) throw new Error(`no illustrated poster "${id}"`);
+  if (!f.packs[c.pack]?.verdict) throw new Error(`illustrated poster ${id}: its pair ${c.pack} is not verified in the proof ledger`);
+  const n = Object.values(f.packs).filter((p) => p.verdict).length;
+  const phone = c.screen === 'mobile';
+  const s = screen(c.screen, phone ? 600 : 636);
+  const frame = phone
+    ? `<div class="phones">${s.html}<span class="ill" data-box="illustration">Illustration</span></div>`
+    : `<div class="win"><div class="bar"><i></i><i></i><i></i><span class="url">${esc(c.host)}</span><span class="ill" data-box="illustration">Illustration</span></div>${s.html}</div>`;
+  const frameH = s.h + (phone ? 0 : 26);
+  const side = (tech, label, role) => `${slot(tech, 28, label)}<span class="r">${role}</span>`;
+  const body = `<style>${illCss}</style>
+<div class="il">
+<div class="il-l">${lockup('blue')}<p class="kind" data-box="kind">${esc(c.kind)}</p><h1 data-box="head">${esc(c.head)}</h1>
+<p class="v" data-box="verdict">${n} verified migrations<small>Every result comes from an attested run in the public proof ledger.</small></p>
 <p class="sub" data-box="sub">${esc(c.sub)}</p></div>
-<div class="hr" data-box="devices">${split}</div></div>${foot(esc(`${c.credit}. Captured in run ${c.captureRun}; result from the proof ledger.`))}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
+<div class="il-r"><div class="fig" data-box="figure">${frame}<div class="seam" style="height:${frameH + 50}px"></div>
+<div class="sides"><div data-box="side-old">${side(c.from, c.fromLabel, 'original')}</div><div data-box="side-new">${side(c.to, c.toLabel, 'rewrite')}</div></div>
+</div></div></div>${foot(esc(ILLUSTRATION_NOTE))}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims: [], text: [c.head, c.sub] };
 }
 
 // ---------------------------------------------------------------- overview hero: big, grouped, logos only

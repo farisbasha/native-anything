@@ -170,6 +170,11 @@ emulator's insets to `native-a/device-insets.txt`). Without it the web is captur
 or anchors to the bottom lands 23 to 46 dp away: the seventh sample's dialogs were 23 dp low and its sidebar's bottom link fell below the
 compared height, both reported as port faults before this was found. Samples registered before this field keep the A22 window.
 
+A `tap` goes to the control with that accessible name in the app's in-app tree (uiautomator as a fallback), scrolled into view with a swipe
+first, as the web driver scrolls before it clicks. After typing (key events) the script taps the field once more, so the device is back in
+touch mode before the next launch: out of touch mode, Android gives the first focusable view the focus, and a horizontal table took it and
+scrolled the page (eighth sample, diagnostic run 50095674841).
+
 Both sides are captured in the light colour scheme. Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
 (`EXPO_PUBLIC_RWA_NOW`, `EXPO_PUBLIC_RWA_SEED`; the port installs `snippets/determinism.ts`). A flow can `scroll` to an offset and `blur` a field; both
 are done inside the app by the tree source. A state that cannot be reached leaves `<state>.failed.json`, does not stop the others, and fails the comparison.

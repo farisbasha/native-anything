@@ -89,6 +89,11 @@ describe('Android capture script', () => {
       sent.filter((l) => l.includes('input text')).join('\n'),
     );
     assert.ok(sent.includes('shell input keyevent 123 67 67 67 67'), 'the old text is deleted first');
+    // Typing is key events, which take the device out of touch mode: the next launch then gives focus to a scroll view, which scrolls
+    // the page (eighth sample, diagnostic run 50095674841). A tap on the field just typed into brings touch mode back.
+    const typed = sent.findIndex((l) => l.startsWith(`shell input text 'Ann`));
+    const fieldTap = 'shell input tap 200 330';
+    assert.equal(sent[typed + 1], fieldTap, sent.slice(typed, typed + 3).join('\n'));
     const dumps = sent.map((l, i) => [l, i] as const).filter(([l]) => l.startsWith('shell uiautomator dump'));
     assert.ok(dumps.length > 0);
     for (const [, i] of dumps)

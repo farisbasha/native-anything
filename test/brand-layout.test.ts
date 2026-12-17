@@ -22,7 +22,7 @@ test('the poster build fails on any layout problem', {
   );
 });
 
-test('the overview and kind posters have no overlap or overflow at every size', {
+test('the overview, kind and illustrated posters have no overlap or overflow at every size', {
   skip: !hasBrand && 'run npm ci in brand/',
 }, async () => {
   const lib = await load('src/lib.mjs');
@@ -47,6 +47,13 @@ test('the overview and kind posters have no overlap or overflow at every size', 
         ...posters.KINDS.map(
           (k: { id: string }) => [k.id, posters.kindPoster(k, f, { w, h })] as [string, { html: string }],
         ),
+        ...posters.ILLUSTRATED.map(
+          (c: { id: string }) =>
+            [`illustrated-${c.id}`, posters.illustratedPoster(c.id, f, { w, h })] as [
+              string,
+              { html: string },
+            ],
+        ),
       ];
       for (const [name, c] of made) {
         const r = await lib.htmlToPng(c.html, path.join(tmp, `${name}-${w}.png`), w, h, { scale: 1 });
@@ -58,4 +65,26 @@ test('the overview and kind posters have no overlap or overflow at every size', 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   assert.deepEqual(problems, []);
+});
+
+test('illustrated posters claim no run, say "Illustration" and use a verified pair', {
+  skip: !hasBrand && 'run npm ci in brand/',
+}, async () => {
+  const posters = await load('src/posters.mjs');
+  const { loadFacts, verifiedIds } = await load('src/facts.mjs');
+  const f = loadFacts();
+  const verified = verifiedIds(f);
+  for (const c of posters.ILLUSTRATED) {
+    assert.ok(verified.includes(c.pack), `${c.id}: ${c.pack} is not verified`);
+    const made = posters.illustratedPoster(c.id, f);
+    assert.deepEqual(made.claims, []);
+    const text = posters.visibleText(made.html);
+    assert.match(text, /\bIllustration\b/);
+    assert.doesNotMatch(
+      text,
+      /\b\d+ of \d+\b|\bmatch(es)?\b|\bpx different\b|\brun \d{6,}/i,
+      `${c.id} pairs the drawing with a result`,
+    );
+    assert.deepEqual(posters.checkSpec(c.id, made, verified), []);
+  }
 });

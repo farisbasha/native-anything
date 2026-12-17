@@ -82,7 +82,8 @@
       "file": "app/errors.py",
       "old": "media_type=\"application/json; charset=utf-8\", headers=headers)",
       "new": "media_type=\"application/json\", headers=headers)",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "comparator-gap (by design): only the media type of content-type is compared (src/modes/api/compare/response.ts takes the part before the semicolon), so application/json; charset=utf-8 and application/json are the same header to the proof. The patch is also limited to the error responses of app/errors.py. Not re-run to see the exchanges: the code path of the comparison is enough to explain it."
     },
     {
       "id": "unfollow-does-nothing",
@@ -114,7 +115,8 @@
       "file": "app/security.py",
       "old": "hashlib.pbkdf2_hmac(\"sha256\", password.encode(), parts[2].encode(), iterations)",
       "new": "hashlib.pbkdf2_hmac(\"sha256\", password.lower().encode(), parts[2].encode(), iterations)",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so verifying the lower-cased input against the hash behaves the same. Reason read from the corpus (the config's requests and the RealWorld collection), the exchanges of this run were not kept."
     }
   ]
 }

@@ -39,6 +39,25 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     return '#ffffff';
   };
   const collapse = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  // CSS generated content (::before, ::after) is drawn, and the accessible name computation includes it (accname 1.2, 2F.ii). Only
+  // literal strings are taken: a counter, attr() or a quote mark is rendered by the browser from state the DOM does not say, so a
+  // content with any of them is left out whole (not guessed).
+  const generated = (el, which) => {
+    const c = getComputedStyle(el, which).content;
+    if (!c || c === 'none' || c === 'normal') return '';
+    const parts = [];
+    const re = /\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*/y;
+    let i = 0;
+    while (i < c.length) {
+      re.lastIndex = i;
+      const m = re.exec(c);
+      if (!m) return '';
+      parts.push(m[1].slice(1, -1).replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, '$1'));
+      i = re.lastIndex;
+    }
+    // a glyph of the private use area is an icon font's picture, not text
+    return parts.join('').replace(/[\ue000-\uf8ff]/g, '');
+  };
   const IMPLICIT = { H1: 'heading', H2: 'heading', H3: 'heading', H4: 'heading', H5: 'heading', H6: 'heading',
     BUTTON: 'button', A: 'link', IMG: 'image', SVG: 'image', CANVAS: 'image', UL: 'list', OL: 'list', LI: 'listitem',
     NAV: 'landmark', MAIN: 'landmark', HEADER: 'landmark', FOOTER: 'landmark', ASIDE: 'landmark', SECTION: 'landmark',
@@ -58,7 +77,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       if (c.display === 'none' || c.visibility === 'hidden') return;
       const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
       if (block) parts.push(' ');
+      parts.push(generated(e, '::before'));
       for (const k of e.childNodes) rec(k);
+      parts.push(generated(e, '::after'));
       if (block) parts.push(' ');
     };
     rec(root);
@@ -180,7 +201,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       if (e !== root && hiddenKind(c, e.getBoundingClientRect()) === 'clip') return;
       const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
       if (block) parts.push(' ');
+      parts.push(generated(e, '::before'));
       for (const k of e.childNodes) rec(k);
+      parts.push(generated(e, '::after'));
       if (block) parts.push(' ');
     };
     rec(root);
@@ -314,8 +337,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     }
     return Array.from(out).sort().join(' ') || undefined;
   };
-  const runLook = (e, root) => {
-    const c = getComputedStyle(e), p = paintOf(e), fg = rgba(c.color);
+  const runLook = (e, root, pseudo) => {
+    const c = getComputedStyle(e, pseudo || null), p = paintOf(e), fg = rgba(c.color);
     const own = e !== root && rgba(c.backgroundColor).a > 0.03;
     const sp = parseFloat(c.letterSpacing);
     return { fg: seen(over(p.bg, fg, fg.a), p.groups), bg: own ? seen(p.bg, p.groups) : undefined, fontSize: parseFloat(c.fontSize), fontWeight: parseInt(c.fontWeight, 10) || 400,
@@ -363,8 +386,15 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const nodes = TEXT_SKIP[tag] ? [] : runNodes(el);
     const direct = Array.from(el.childNodes).some((x) => x.nodeType === 3 && x.textContent.trim());
     const interactive = role === 'button' || role === 'link' || role === 'checkbox' || role === 'switch';
-    if (direct || (nodes.length >= 2 && !interactive)) {
-      o.runs = nodes.map((n) => Object.assign({ text: n.textContent.replace(/\s+/g, ' ') }, runLook(n.parentElement, el)));
+    // generated text (::before, ::after) is drawn: a run of its own, in the pseudo-element's look
+    const gen = TEXT_SKIP[tag] ? [] : ['::before', '::after'].map((w) => [w, generated(el, w)]).filter(([, t]) => t);
+    if (direct || gen.length || (nodes.length >= 2 && !interactive)) {
+      const pseudo = ([w, t]) => Object.assign({ text: t.replace(/\s+/g, ' ') }, runLook(el, el, w));
+      o.runs = [
+        ...gen.filter(([w]) => w === '::before').map(pseudo),
+        ...nodes.map((n) => Object.assign({ text: n.textContent.replace(/\s+/g, ' ') }, runLook(n.parentElement, el))),
+        ...gen.filter(([w]) => w === '::after').map(pseudo),
+      ];
       o.lines = lineCount(el);
       o.align = ALIGN[cs.textAlign];
       if (cutOf(el)) o.truncated = true;
@@ -390,7 +420,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         apart = false;
       } else if (x.nodeType === 1 && seen) apart = true;
     }
-    return collapse(s);
+    return collapse(generated(el, '::before') + s + generated(el, '::after'));
   };
   let n = 0;
   const walk = (el, depth, hiddenAbove, vhAbove, inControl) => {
