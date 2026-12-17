@@ -20,7 +20,9 @@ const chrome = (() => {
  * accumulated text"). The web driver used to leave it out, so a link whose only visible text comes from `::before` was listed with an
  * empty name (eighth sample, the header's "+ Bill" at phone width, run 50081006297).
  */
-describe('web driver: CSS generated content in names and shown text', { skip: chrome ? false : 'Chrome not installed' }, () => {
+describe('web driver: CSS generated content in names and shown text', {
+  skip: chrome ? false : 'Chrome not installed',
+}, () => {
   it('includes ::before and ::after strings, in order, and leaves out what is not drawn', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-generated-'));
     fs.writeFileSync(
