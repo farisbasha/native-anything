@@ -49,7 +49,10 @@ test('the overview, kind and illustrated posters have no overlap or overflow at 
         ),
         ...posters.ILLUSTRATED.map(
           (c: { id: string }) =>
-            [`illustrated-${c.id}`, posters.illustratedPoster(c.id, f, { w, h })] as [string, { html: string }],
+            [`illustrated-${c.id}`, posters.illustratedPoster(c.id, f, { w, h })] as [
+              string,
+              { html: string },
+            ],
         ),
       ];
       for (const [name, c] of made) {
@@ -77,7 +80,11 @@ test('illustrated posters claim no run, say "Illustration" and use a verified pa
     assert.deepEqual(made.claims, []);
     const text = posters.visibleText(made.html);
     assert.match(text, /\bIllustration\b/);
-    assert.doesNotMatch(text, /\b\d+ of \d+\b|\bmatch(es)?\b|\bpx different\b|\brun \d{6,}/i, `${c.id} pairs the drawing with a result`);
+    assert.doesNotMatch(
+      text,
+      /\b\d+ of \d+\b|\bmatch(es)?\b|\bpx different\b|\brun \d{6,}/i,
+      `${c.id} pairs the drawing with a result`,
+    );
     assert.deepEqual(posters.checkSpec(c.id, made, verified), []);
   }
 });
