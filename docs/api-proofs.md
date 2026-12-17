@@ -92,7 +92,7 @@ defects are `rig/mutants.json` (schema `rewrite-anything/seeded-defect-patches@0
 A patch that does not apply or a port that does not build is an error (exit 1), never a miss; a result that differs
 from `expectedCaught` exits 2. `--only id,id` runs some, `--rwa-args "--noise-runs 0"` passes flags on to
 `rwa prove api` (say which you used next to the result), `--list` prints the table. Add a defect for another target by
-translating the same idea into its code; `test/api-mutants-table.test.ts` checks every table applies to its port. On a hosted runner: Actions tab, workflow "API seeded defects (hosted)", `pair` = the proof id; it runs the dispatched ref's own port, rig and judge and uploads `mutants.json` as an artifact (nothing is committed for you).
+translating the same idea into its code; `test/api-mutants-table.test.ts` checks every table applies to its port.
 
 ## Reproduce it yourself
 
