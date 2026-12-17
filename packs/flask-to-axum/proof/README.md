@@ -23,4 +23,6 @@ no noise run) gave 541 of 541 too. Planted defects: see [DEFECTS.md](DEFECTS.md)
   `int()` of non-ASCII digits.
 - A PyJWT header that is valid UTF-8 but broken JSON further on: only the first position of Python's message is ported.
 - Werkzeug's merging of repeated slashes (`/api//tags`) and a `%2F` inside a path segment.
+- A slug that differs between the two sides: each side's slug is captured from its own create answer and read back
+  with it, and the database tables do not compare slugs (seeded defect `slug-ascii-only` was missed).
 - Load, latency and concurrent requests; the original on another database (only SQLite).

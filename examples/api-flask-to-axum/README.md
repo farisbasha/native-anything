@@ -30,6 +30,14 @@ marshmallow's decisions (`port/src/marsh.rs`), tokens are checked in PyJWT's ord
 and the data layer keeps the SQLite tables, statements and quirks of the ORM (`port/src/db.rs`,
 `port/src/handlers.rs`). The first local run was 541 of 541; the port log says what that took.
 
+## Can the proof fail? Seeded defects
+
+Sixteen planted Rust porting mistakes, one at a time (hosted runs 50087751500 and 50094439458): 15 caught, including
+a missing owner check, a tidier favorite rule, a feed that answers instead of failing, a weaker bcrypt cost and the
+`Bearer` scheme accepted. The weaker bcrypt cost was caught only after the rig's database reader was fixed to pass the
+hash as text (PREREG amendment 1). One missed: `slug-ascii-only`, because each side's slug is captured from its own
+answer. Table and reasons: [packs/flask-to-axum/proof/DEFECTS.md](../../packs/flask-to-axum/proof/DEFECTS.md).
+
 ## Reproduce
 
 In CI: Actions tab, workflow "API proof (hosted)", `pair` = `flask-to-axum`; planted defects: "API seeded defects
@@ -43,7 +51,8 @@ scripts/api-proof/run.sh examples/api-flask-to-axum out
 ## Limits
 
 One API shape, JSON only, SQLite on both sides, sequential requests, no load. Not compared: the `Allow` header, CORS.
-Not reached by the corpus: JSON `NaN` and `Infinity`, non-ASCII email domains, repeated slashes in a path. Nothing
+Not reached by the corpus: JSON `NaN` and `Infinity`, non-ASCII email domains, repeated slashes in a path, a slug
+that differs between the sides. Nothing
 here says Axum is faster or better than Flask.
 
 The Axum port is MIT licensed like the original (`port/LICENSE-original`, "Copyright 2017 Mohamed Aziz Knani").
