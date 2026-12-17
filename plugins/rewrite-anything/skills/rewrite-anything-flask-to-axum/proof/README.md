@@ -5,12 +5,12 @@ with `rwa report validate <file>`), board: [report.html](../../../examples/api-f
 agent file `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)` on a GitHub-hosted
 ubuntu runner; the run is named in [examples/api-flask-to-axum/README.md](../../../examples/api-flask-to-axum/README.md).
 
-Status: experimental until a run from `main` is on the proof ledger. See
+Status comes from the proof ledger, not from this file. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
 
 ## Result
 
-Hosted run 50094434029: 541 of 541, noise floor 0 of 518, the one waiver inherited from the flask-to-fastapi config
+Ledger run 50100142201 from `main` (entry `flask-to-axum/2026-12-17-50100142201`), and the branch run 50094434029 before it: 541 of 541, noise floor 0 of 518, the one waiver inherited from the flask-to-fastapi config
 (`corpus-cascade-both-sides`). The local run (a Mac, the original on Python 3.12 from `uv`, the port's release build,
 no noise run) gave 541 of 541 too. Planted defects: see [DEFECTS.md](DEFECTS.md).
 
