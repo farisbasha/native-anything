@@ -314,3 +314,9 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
     and dark fail on that alone. A judge-path change (driver or comparator), so an issue, not a port change.
   - light edit-date 04: the original's list window still rests without its status-bar inset after the 5000 ms settle
     (`DecorView` [0,0][1080,1857]); 3 of 4 light runs, 1 of 3 dark. The original's own intermittent state; not copied.
+- Iteration 9 (branch legacy-mobile/it9 = this port + cursor-phase capture + settle on insets + amendment 3; dark 50082490267):
+  16/16 screens, flows 12/13. The cursor is now visible on both sides; edit-date 04 passes with `settled: true` on both. edit-date 03
+  fails at 98.25 % ink: positions agree within 0.4 dp, but from the Remind Me row down the port is 1 px low (949 vs 950 px).
+- H29: a horizontal LinearLayout centres with integer division (`layoutHorizontal`: paddingTop + (childSpace - childHeight) / 2);
+  Compose's CenterVertically rounds half up. `ViewCenterVertically` in Linear.kt, used by the reminder row, the settings row and the
+  picker's button row; rule layout.16.

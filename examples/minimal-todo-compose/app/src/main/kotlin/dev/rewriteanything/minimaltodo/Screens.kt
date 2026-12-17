@@ -366,7 +366,7 @@ private fun PanelFab(app: AppState, s: EditState) {
 fun ReminderRow(app: AppState, s: EditState, modifier: Modifier) {
     val p = app.palette
     val rowColor = if (p.dark) Color.White else Color(Palette.SECONDARY_TEXT)
-    Row(modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxHeight(), verticalAlignment = ViewCenterVertically) {
         Box(Modifier.weight(0.4f).padding(8.dp), contentAlignment = Alignment.Center) {
             Drawn(if (p.dark) R.drawable.ic_alarm_add_white_24dp else R.drawable.ic_add_alarm_grey_200_24dp, Modifier.size(24.dp))
         }
@@ -487,7 +487,7 @@ fun SettingsScreen(app: AppState) {
         AppToolbar("Minimal", if (p.dark) p.textPrimary else Color.White, nav = R.drawable.abc_ic_ab_back_mtrl_am_alpha, navTint = Color.White,
             onNav = { app.back() })
         // one preference row: paddingStart/End 16 dp, text block padding 16 dp top and bottom, title 16 sp, summary 14 sp, CheckBox at the end
-        Row(Modifier.fillMaxWidth().tap(null) { app.switchNight(!p.dark) }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().tap(null) { app.switchNight(!p.dark) }.padding(horizontal = 16.dp), verticalAlignment = ViewCenterVertically) {
             Column(Modifier.weight(1f).padding(vertical = 16.dp)) {
                 ViewText("Night Mode", 16f, p.textPrimary)
                 ViewText(if (p.dark != Defect.on("d9-summary")) "Night mode is on" else "Night mode is off", 14f, p.textSecondary)

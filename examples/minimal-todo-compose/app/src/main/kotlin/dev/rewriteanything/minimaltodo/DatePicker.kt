@@ -98,7 +98,7 @@ fun DatePicker(s: EditState, p: Palette) {
                 }
             }
             Row(Modifier.fillMaxWidth().height(56.dp).padding(bottom = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically) {
+                verticalAlignment = ViewCenterVertically) {
                 Button("CANCEL", accent, medium) { s.picker = false }
                 Spacer(Modifier.width(8.dp))
                 Button("OK", accent, medium) { s.picker = false }
