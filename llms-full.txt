@@ -1437,7 +1437,7 @@ Ids are short; the full id is `nextjs-to-laravel/<id>`. Cite them in your mappin
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
-| [mappings/stack-choice.md](mappings/stack-choice.md) | plan, scaffold | all | `choose.*` (4) |
+| [mappings/stack-choice.md](mappings/stack-choice.md) | plan, scaffold | all | `choose.*` (5) |
 | [mappings/routing-and-pages.md](mappings/routing-and-pages.md) | port, fix | routing, pages | `routing.*` (8) |
 | [mappings/actions.md](mappings/actions.md) | port, fix | actions, forms | `actions.*` (7) |
 | [mappings/http.md](mappings/http.md) | port, fix | all | `http.*` (7) |
