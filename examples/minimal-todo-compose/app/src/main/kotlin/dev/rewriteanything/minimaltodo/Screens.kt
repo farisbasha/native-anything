@@ -273,7 +273,8 @@ fun LabelledField(
     val collapsed = value.isNotEmpty() || focused
     Column(Modifier.fillMaxWidth().semantics { contentDescription = hint }.padding(top = topPadding, start = 32.dp, end = 32.dp)) {
         Box(Modifier.height(labelH)) {
-            if (collapsed) ViewText(hint, 14f, labelColor, Modifier.padding(start = 4.dp), semanticsLabel = null)
+            // CollapsingTextHelper draws the collapsed hint with its baseline at the top minus the paint's ascent: no font padding
+            if (collapsed) ViewText(hint, 14f, labelColor, Modifier.padding(start = 4.dp), semanticsLabel = null, includePad = false)
         }
         EditField(
             value, onValue, hint, Modifier.fillMaxWidth().height(fieldHeight), sizeSp, Color.White, labelColor,
