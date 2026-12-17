@@ -38,3 +38,16 @@ Measured with a shift search (the offset that best moves the port's capture onto
    margin: the first draft was 4.9 dp left and 7.2 dp high.
 5. Text widths at 12, 14 and 20 sp are about 3 % narrower in the port than in the original, at the same glyph height; at 16 and 18 sp
    they match. Cause open: a calibration screen (`/calib`, run 49983916647) draws the strings six ways next to a real TextView.
+
+### Iteration 2 (run 49984398150: list 98.37, menu 98.15, add 95.32, edit 94.87, date 69.22, settings 98.30, about 98.05, reminder 93.82; 0 of 8)
+
+6. **Gravity needs the final box.** The first `ViewText` worked out vertical gravity from its own text height before the parent's
+   exact size was applied, so every centred TextView (dialog header, Remove button, reminder body) was drawn at the top. A TextView
+   also gives no offset when the text is taller than the box (`getVerticalOffset`). Fixed in the helper.
+7. **Library dimensions have qualifiers.** MaterialDateTimePicker's month, day and year sizes are 30, 100 and 30 dp on a phone
+   (`values-w270dp-h560dp`), not the 25, 70 and 25 dp of `values/`. Rule: resolve every dimension for the device's qualifiers.
+8. **Weights make the layout depend on the window height.** The form uses `layout_weight` for the panel, the reminder row and the
+   date block, so the keyboard bar (47.2 dp with a hardware keyboard) moves every block below the toolbar, and the date state (keyboard
+   hidden) is laid out differently from the edit state. Port the weights as arithmetic on the window height, not as fixed offsets.
+9. **Move the drawing, not the frame.** Offsetting a text's box to line its glyphs up also moves its accessibility frame
+   (`CANCEL`, `OK`, the date fields went 9.9 to 14.5 dp off). Use padding inside the box for glyph offsets.

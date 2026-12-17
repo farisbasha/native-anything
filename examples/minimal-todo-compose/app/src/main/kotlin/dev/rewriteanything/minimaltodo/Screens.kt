@@ -112,47 +112,86 @@ fun OverflowMenu(dark: Boolean) {
 
 // ---------------------------------------------------------------- add / edit (AddToDoFragment, fragment_add_to_do.xml)
 
+/**
+ * fragment_add_to_do.xml lays the form out with LinearLayout weights over the window height, so every block below the toolbar
+ * moves when the soft keyboard (or, with a hardware keyboard, only its 47.2 dp bar) takes part of the window:
+ *   panel (weight .5) and reminder container (weight 1.5) share H - 93.3 dp (the description block, wrap_content) 1 : 3;
+ *   inside the container, after its 30 dp top margin, the reminder row (weight .5) and the date block (weight 1) share 1 : 2;
+ *   inside the date block, the date/time fields (weight 1) and the reminder text (weight 2) share 1 : 2.
+ * H = 579.3 dp with the keyboard bar (add, edit), 626.5 dp without it (the date picker hides the keyboard). Measured, see PORT-LOG.
+ */
+private class FormBox(h: Float) {
+    val panel = (h - 93.3f) * 0.25f
+    private val container = (h - 93.3f) * 0.75f
+    val row = (container - 30f) / 3f
+    val dateBlock = (container - 30f) * 2f / 3f
+    val panelBottom = 56f + panel
+    val rowTop = panelBottom + 93.3f + 30f
+    val dateTop = rowTop + row
+    val fields = dateBlock / 3f
+
+    companion object {
+        val ime = FormBox(579.3f)
+    }
+}
+
 @Composable
 fun EditScreen(item: ToDo, dark: Boolean, isNew: Boolean, pickerOpen: Boolean) {
     // The window keeps the manifest's dark theme in both modes; only the reminder row follows the app's light/dark setting.
+    val f = if (pickerOpen) FormBox(626.5f) else FormBox.ime
+    val k = FormBox.ime
+    val dPanel = f.panelBottom - k.panelBottom // the title block is centred in the panel (gravity center): half of it
+    val dRow = (f.rowTop + f.row / 2f) - (k.rowTop + k.row / 2f)
+    val dDate = f.dateTop - k.dateTop
+    val dText = (f.dateTop + f.fields) - (k.dateTop + k.fields)
     Box(Modifier.fillMaxSize().background(C.darkWindow)) {
-        Box(Modifier.fillMaxWidth().height(177.5.dp).background(C.primary))
+        Box(Modifier.fillMaxWidth().height(f.panelBottom.dp).background(C.primary))
         Toolbar(null, Color.White, nav = R.drawable.ic_clear_white_24dp, navTint = Color.White)
-        // Title: TextInputLayout (0, 85.3, 411.4 x 62.9), EditText 32 dp margins, 50 dp high, focused (amber underline)
-        Box(Modifier.at(0.dp, 85.3.dp).size(SCREEN_W.dp, 62.9.dp).label("Title"))
-        ViewText(if (Defect.on("d6-hint")) "Name" else "Title", 14f, Color.White, Modifier.at(37.9.dp, 83.7.dp), semanticsLabel = null)
-        // EditText underline: abc_edit_text_material = 4 dp inset left/right, 7 dp bottom; activated = 2 dp colorAccent line
-        Box(Modifier.at(36.dp, 139.33.dp).size(339.4.dp, 2.dp).background(C.amber))
-        Field(item.text, Modifier.at(32.dp, 98.3.dp).size(347.4.dp, 49.9.dp), focused = true) { ViewText(it, 18f, Color.White, Modifier.at(3.86.dp, 15.41.dp), semanticsLabel = null) }
-        // Description: TextInputLayout (0, 177.5, 411.4 x 93.3)
-        Box(Modifier.at(0.dp, 177.5.dp).size(SCREEN_W.dp, 93.3.dp).label("Description"))
-        // default underline: 1 dp, measured #606060 on #303030 at px rows 750-752 of the screen
-        Box(Modifier.at(36.dp, 261.9.dp).size(339.4.dp, 1.dp).background(Color(0xFF606060)))
-        if (item.description.isNotEmpty()) {
-            ViewText("Description", 14f, Color(0xFFC1C1C1), Modifier.at(40.8.dp, 202.3.dp), semanticsLabel = null)
-        } else {
-            ViewText("Description", 18f, Color(0xFFC1C1C1), Modifier.at(37.dp, 220.2.dp), semanticsLabel = null)
+        Box(Modifier.at(0.dp, (dPanel / 2f).dp).fillMaxWidth()) {
+            // Title: TextInputLayout (0, 85.3, 411.4 x 62.9), EditText 32 dp margins, 50 dp high, focused (amber underline)
+            Box(Modifier.at(0.dp, 85.3.dp).size(SCREEN_W.dp, 62.9.dp).label("Title"))
+            ViewText(if (Defect.on("d6-hint")) "Name" else "Title", 14f, Color.White, Modifier.at(37.9.dp, 83.7.dp), semanticsLabel = null)
+            // EditText underline: abc_edit_text_material = 4 dp inset left/right, 7 dp bottom; activated = 2 dp colorAccent line
+            Box(Modifier.at(36.dp, 139.33.dp).size(339.4.dp, 2.dp).background(C.amber))
+            Field(item.text, Modifier.at(32.dp, 98.3.dp).size(347.4.dp, 49.9.dp), focused = !pickerOpen) {
+                ViewText(it, 18f, Color.White, Modifier.at(3.86.dp, 15.41.dp), semanticsLabel = null)
+            }
         }
-        Field(item.description, Modifier.at(32.dp, 210.7.dp).size(347.4.dp, 60.2.dp), focused = false) {
-            ViewText(it, 18f, Color.White, Modifier.at(3.86.dp, 4.19.dp).width(337.dp), maxLines = 3, semanticsLabel = null)
+        Box(Modifier.at(0.dp, dPanel.dp).fillMaxWidth()) {
+            // Description: TextInputLayout (0, 177.5, 411.4 x 93.3)
+            Box(Modifier.at(0.dp, 177.5.dp).size(SCREEN_W.dp, 93.3.dp).label("Description"))
+            // default underline: 1 dp, measured #606060 on #303030 at px rows 750-752 of the screen
+            Box(Modifier.at(36.dp, 261.9.dp).size(339.4.dp, 1.dp).background(Color(0xFF606060)))
+            if (item.description.isNotEmpty()) {
+                ViewText("Description", 14f, Color(0xFFC1C1C1), Modifier.at(40.8.dp, 202.3.dp), semanticsLabel = null)
+            } else {
+                ViewText("Description", 18f, Color(0xFFC1C1C1), Modifier.at(37.dp, 220.2.dp), semanticsLabel = null)
+            }
+            Field(item.description, Modifier.at(32.dp, 210.7.dp).size(347.4.dp, 60.2.dp), focused = false) {
+                ViewText(it, 18f, Color.White, Modifier.at(3.86.dp, 4.19.dp).width(337.dp), maxLines = 3, semanticsLabel = null)
+            }
         }
         // FAB anchored to the bottom right of the title panel
-        Fab(R.drawable.ic_send_white_18dp, 339.55f, 146.64f)
-        // Reminder row
-        val rowColor = if (dark) Color.White else C.secondaryText
-        Drawn(if (dark) R.drawable.ic_alarm_add_white_24dp else R.drawable.ic_add_alarm_grey_200_24dp, Modifier.at(36.dp, 336.36.dp).size(34.dp, 40.dp), centred = true)
-        ViewText("Remind Me", 16f, rowColor, Modifier.at(70.1.dp, 337.5.dp).width(171.4.dp), pad = listOf(8.dp, 8.dp, 8.dp, 8.dp))
-        val on = item.hasReminder && item.date != null
-        SwitchCompat(on && !Defect.on("d7-switch-off"), Modifier.at(241.5.dp, 338.7.dp).size(85.7.dp, 35.4.dp).label(if (on && !Defect.on("d7-switch-off")) "ON" else "OFF"))
-        Drawn(R.drawable.ic_content_copy_black_24dp, Modifier.at(336.29.dp, 342.62.dp).size(28.dp, 28.dp), tint = C.grey600)
-        if (on) {
-            val d = item.date!!
-            DateField(formatDate("d MMM, yyyy", d), Modifier.at(36.2.dp, 412.2.dp).size(188.2.dp, 45.dp))
-            ViewText("@", 14f, C.amber, Modifier.at(224.4.dp, 421.7.dp).width(25.1.dp), hGravity = HGravity.Center, pad = listOf(4.dp, 4.dp, 4.dp, 4.dp))
-            DateField(formatDate("h:mm a", d), Modifier.at(249.5.dp, 412.2.dp).size(125.7.dp, 45.dp))
+        Fab(R.drawable.ic_send_white_18dp, 339.55f, 146.64f + dPanel)
+        // Reminder row (centred in its weighted row)
+        Box(Modifier.at(0.dp, dRow.dp).fillMaxWidth()) {
+            val rowColor = if (dark) Color.White else C.secondaryText
+            Drawn(if (dark) R.drawable.ic_alarm_add_white_24dp else R.drawable.ic_add_alarm_grey_200_24dp, Modifier.at(36.dp, 336.36.dp).size(34.dp, 40.dp), centred = true)
+            ViewText("Remind Me", 16f, rowColor, Modifier.at(70.1.dp, 337.5.dp).width(171.4.dp), pad = listOf(8.dp, 8.dp, 8.dp, 8.dp))
+            val on = item.hasReminder && item.date != null && !Defect.on("d7-switch-off")
+            SwitchCompat(on, Modifier.at(241.5.dp, 338.7.dp).size(85.7.dp, 35.4.dp).label(if (on) "ON" else "OFF"))
+            Drawn(R.drawable.ic_content_copy_black_24dp, Modifier.at(336.29.dp, 342.62.dp).size(28.dp, 28.dp), tint = C.grey600)
+        }
+        if (item.hasReminder && item.date != null) {
+            val d = item.date
+            Box(Modifier.at(0.dp, dDate.dp).fillMaxWidth()) {
+                DateField(formatDate("d MMM, yyyy", d), Modifier.at(36.2.dp, 412.2.dp).size(188.2.dp, 45.dp))
+                ViewText("@", 14f, C.amber, Modifier.at(224.4.dp, 421.7.dp).width(25.1.dp), hGravity = HGravity.Center, pad = listOf(4.dp, 4.dp, 4.dp, 4.dp))
+                DateField(formatDate("h:mm a", d), Modifier.at(249.5.dp, 412.2.dp).size(125.7.dp, 45.dp))
+            }
             ViewText(
                 "Reminder set for ${formatDate("d MMM, yyyy", d)}, ${formatDate("h:mm", d)} ${formatDate("a", d)}",
-                14f, C.secondaryText, Modifier.at(36.2.dp, 486.5.dp).size(339.dp, 149.dp),
+                14f, C.secondaryText, Modifier.at(36.2.dp, (486.5f + dText).dp).size(339.dp, (149f + (f.dateBlock - k.dateBlock) * 2f / 3f).dp),
             )
         }
         if (pickerOpen) DatePicker((item.date ?: System.currentTimeMillis()) + if (Defect.on("d8-wrong-day")) 86_400_000L else 0L, dark)
@@ -186,7 +225,8 @@ fun DateField(text: String, modifier: Modifier) {
     Box(modifier) {
         // 1 dp #606060 underline, 4 dp inset each side, at screen px row 1240 (content dp 448.2, 36 dp below the field top)
         Box(Modifier.at(4.dp, 36.03.dp).fillMaxWidth().padding(end = 8.dp).height(1.dp).background(Color(0xFF606060)))
-        ViewText(text, 18f, C.grey600, Modifier.at(0.dp, 9.9.dp).fillMaxSize(), hGravity = HGravity.Center)
+        // text 9.9 dp below the field's top (measured), the frame stays the field's
+        ViewText(text, 18f, C.grey600, Modifier.fillMaxSize(), hGravity = HGravity.Center, pad = listOf(0.dp, 9.9.dp, 0.dp, 0.dp))
     }
 }
 

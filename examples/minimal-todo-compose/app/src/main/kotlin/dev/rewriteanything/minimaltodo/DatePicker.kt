@@ -68,10 +68,10 @@ fun DatePicker(millis: Long, dark: Boolean) {
                 Box(Modifier.at((8f + (cell % 7) * 36.2f).dp, (276.2f + (cell / 7) * 32.4f).dp).size(36.2.dp, 32.4.dp).semantics { contentDescription = text })
             }
         }
-        ViewText("CANCEL", 14f, accent, Modifier.at(112.7.dp, 486.9.dp).size(69.3.dp, 48.dp), typeface = medium,
-            hGravity = HGravity.Center, vGravity = VGravity.Center)
-        ViewText("OK", 14f, accent, Modifier.at(190.1.dp, 486.9.dp).size(64.dp, 48.dp), typeface = medium,
-            hGravity = HGravity.Center, vGravity = VGravity.Center)
+        ViewText("CANCEL", 14f, accent, Modifier.at(112.7.dp, 472.4.dp).size(69.3.dp, 48.dp), typeface = medium,
+            hGravity = HGravity.Center, vGravity = VGravity.Center, pad = listOf(0.dp, 29.dp, 0.dp, 0.dp))
+        ViewText("OK", 14f, accent, Modifier.at(190.1.dp, 472.4.dp).size(64.dp, 48.dp), typeface = medium,
+            hGravity = HGravity.Center, vGravity = VGravity.Center, pad = listOf(0.dp, 29.dp, 0.dp, 0.dp))
     }
 }
 
