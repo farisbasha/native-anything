@@ -75,6 +75,8 @@ export interface PackCheckResult {
 export interface CheckOptions {
   /** Clock for the proof age rules (tests). */
   now?: Date;
+  /** `rwa pack check --strict`: an app pack whose target has no default platforms must declare `platforms:`. */
+  strict?: boolean;
   /** The proof ledger. Without one the status is `experimental`: nothing typed in pack.yaml can raise it. */
   ledger?: Ledger;
 }
@@ -494,6 +496,13 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       'error',
       'platforms-mode',
       '`platforms` is for app packs only (API packs have no platform)',
+      'pack.yaml',
+    );
+  if (opts.strict && m.mode === 'app' && platforms.length === 0)
+    add(
+      'error',
+      'platforms-required',
+      "this app pack's target has no default platforms: add `platforms: [ios, android]` (or one, or web) to pack.yaml; without it no platform decides the status, so strict check does not let the pack be verified",
       'pack.yaml',
     );
   if (

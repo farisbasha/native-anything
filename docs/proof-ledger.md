@@ -82,7 +82,7 @@ reference application (Streakly for the two Expo packs). The rules:
 
 An app pack can claim iOS, Android or both (`platforms:` in `pack.yaml`; default: the natural ones of its target: swiftui
 iOS, jetpack-compose Android, flutter and expo both, a web target web; `rwa pack check` rejects `platforms` on an API pack and a
-`to.platform` the list leaves out). Every app-mode entry carries `platform` (`ios`, `android` or `web`), written by
+`to.platform` the list leaves out, and `--strict` (CI runs it for every verified pack) requires `platforms:` for an app pack whose target has no default). Every app-mode entry carries `platform` (`ios`, `android` or `web`), written by
 `rwa ledger add` from the name of the workflow it records (iOS proof, Android proof, Web proof), never from `proof-meta.json`. An
 entry from before the field existed is read as the platform its workflow implies.
 

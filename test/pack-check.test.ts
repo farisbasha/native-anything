@@ -266,6 +266,24 @@ describe('pack check: platforms', () => {
     m.to = { framework: 'flutter', platform: 'android', tested_versions: ['3.50'] };
   };
 
+  it('--strict requires platforms for an app pack whose target has no default, so it cannot be verified', () => {
+    const led = ledgerOf(tmp, 'strict-platforms', [{ recorded: '2026-12-10T00:00:00.000Z' }]);
+    const open = mk();
+    assert.equal(checkPack(open, { now, ledger: led }).effective, 'verified', 'not strict: as before');
+    const r = checkPack(open, { now, ledger: led, strict: true });
+    assert.ok(r.findings.some((f) => f.code === 'platforms-required' && f.level === 'error'));
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /error\(s\) in this check/);
+    const declared = mk((m) => {
+      m.platforms = ['android'];
+    });
+    assert.ok(!checkPack(declared, { strict: true }).findings.some((f) => f.code === 'platforms-required'));
+    // a known target needs nothing
+    assert.ok(
+      !checkPack(mk(flutter), { strict: true }).findings.some((f) => f.code === 'platforms-required'),
+    );
+  });
+
   it('an API pack must not declare platforms', () => {
     assert.ok(
       codes(mk((m) => Object.assign(m, { mode: 'api', platforms: ['ios'] }))).includes(
@@ -505,7 +523,9 @@ describe('pack check: status comes from the proof ledger', () => {
     const dir = mk((m) => {
       m.status = 'verified';
     });
-    const clean = mk();
+    const clean = mk((m) => {
+      m.platforms = ['android'];
+    });
     const log = console.log;
     console.log = () => {};
     try {

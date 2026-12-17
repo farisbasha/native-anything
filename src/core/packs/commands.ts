@@ -67,7 +67,7 @@ export function packCheck(arg: string | undefined, flags: PackFlags, opts: Check
   const targets = resolveTargets(arg, flags);
   if (targets.length === 0) throw new Error('no packs found');
   const ledger = opts.ledger ?? loadLedgerFor(boundaryRoot(targets[0]), flags.ledger);
-  const results = targets.map((t) => checkPack(t, { ...opts, ledger }));
+  const results = targets.map((t) => checkPack(t, { ...opts, ledger, strict: flags.strict }));
   const failed = results.some((r) => !r.ok || (flags.strict && r.findings.length > 0));
   if (flags.json) {
     const slim = results.map(({ manifest: _m, ...r }) => ({
