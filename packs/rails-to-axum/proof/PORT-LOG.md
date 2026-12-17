@@ -13,6 +13,11 @@ the hosted runs judge the port against Ruby China itself and are named by their 
   (all mappings and the planted-defect note).
 - The original's recorded answers in the ledger run 49965414706 (artifact `api-proof-rails-to-express`,
   `exchanges/old.jsonl`).
+- Ruby China at the pin, after the port was written, to check it against the original rather than only its Express
+  port: `app/controllers/api/v3/application_controller.rb` and `topics_controller.rb`, `app/models/ability.rb`, the
+  jbuilder partials `_topic`, `_user`, `_reply` and the `topics`, `users` index views. The filter order, the
+  `rescue_from` bodies, `optional!`, the ability rules and the key order agree with the port. Not read: the models'
+  callbacks and the Markdown pipeline, for which the port follows the Express port and its 925 of 925 proof.
 - `packs/django-to-axum`, `packs/spring-to-axum` and `stacks/rust/ARRIVING.md`.
 
 ## Log
