@@ -260,3 +260,8 @@ the order WordPress shows.
 - 17 December 2026. **A note of the flow was wrong; the states are unchanged.** The note of `home` in `flow.json` says Twenty
   Twenty-One shows each post in full on the index; it shows excerpts (`display_excerpt_or_full_post` defaults to `excerpt`). Notes
   are not criteria; the state is captured as it is (PORT-LOG entry 3).
+- 17 December 2026. **The numbers of the first complete runs, kept as they are; no criterion changes.** Web, the first hosted run
+  of the whole port (branch preview, run 50054963761): 43 of 54 results passed; 11 failed (sub-pixel text shifts on six desktop and
+  three phone states, the submenu of `menu-open` did not open, `page-about` lacked `aria-current`). After the fixes in PORT-LOG entries
+  17 and 18, 54 of 54 (branch run 50065988011). API, the first hosted run of the port (branch run 50065994264, after the feed fixes of
+  entries 13 to 16 found on the local mirror): 1,272 of 1,272. The proofs that count are the runs on `main`.
