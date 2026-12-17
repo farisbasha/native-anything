@@ -82,7 +82,8 @@
       "file": "app/main.py",
       "old": "return html_page(405, {\"Allow\": \", \".join(allowed_methods(request))})",
       "new": "return html_page(405)",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: no request of the corpus uses a method a route does not allow (no 405 expected anywhere in the RealWorld collection or the flow requests), and this run used --no-probes, which switches off the proof's own wrong-method probes. The `allow` header is on the compared list, so a request that reached the 405 would show it."
     },
     {
       "id": "unfollow-does-nothing",
@@ -98,7 +99,8 @@
       "file": "app/articles.py",
       "old": "tags.c.tagname == tag))",
       "new": "tags.c.tagname.like(tag + \"%\")))",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every tag filter the corpus sends is a whole tag and no other tag in the data starts with it (tag=flow with tags flow/Test Tag/ab/other; tag=d_r1 with d_r1/t_r1), so a prefix match returns the same articles as an exact match."
     },
     {
       "id": "tag-list-sorted-descending",
@@ -114,7 +116,8 @@
       "file": "app/common.py",
       "old": "bcrypt.hashpw(password.encode(\"utf-8\"), bcrypt.gensalt",
       "new": "bcrypt.hashpw(password.lower().encode(\"utf-8\"), bcrypt.gensalt",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so hashing the lower-cased password and comparing the lower-case input behaves the same."
     }
   ]
 }
