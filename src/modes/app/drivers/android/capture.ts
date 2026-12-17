@@ -110,7 +110,10 @@ export async function captureScreen(
       await adb.launch(cfg.native.bundleId, Object.fromEntries(routeKeys().map((k) => [k, route])));
     }
   }
-  const shot = await withVisibleCursor(adb, await stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800));
+  const shot = await withVisibleCursor(
+    adb,
+    await stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800),
+  );
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
   return shot;

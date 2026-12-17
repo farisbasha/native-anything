@@ -35,7 +35,12 @@ export function focusedEditable(nodes: UiNode[]): Box | null {
 function clip(img: PNG, b: Box): Box {
   const x = Math.max(0, b.x);
   const y = Math.max(0, b.y);
-  return { x, y, w: Math.max(0, Math.min(img.width, b.x + b.w) - x), h: Math.max(0, Math.min(img.height, b.y + b.h) - y) };
+  return {
+    x,
+    y,
+    w: Math.max(0, Math.min(img.width, b.x + b.w) - x),
+    h: Math.max(0, Math.min(img.height, b.y + b.h) - y),
+  };
 }
 
 /** Hash of the field's pixels: two frames with the same hash show the field in the same state. */
@@ -71,7 +76,8 @@ export function regionInk(img: PNG, box: Box): number {
   for (let y = b.y; y < b.y + b.h; y++)
     for (let x = b.x; x < b.x + b.w; x++) {
       const i = (y * img.width + x) * 4;
-      if (Math.abs(img.data[i] - br) + Math.abs(img.data[i + 1] - bgG) + Math.abs(img.data[i + 2] - bb) > 48) ink++;
+      if (Math.abs(img.data[i] - br) + Math.abs(img.data[i + 1] - bgG) + Math.abs(img.data[i + 2] - bb) > 48)
+        ink++;
     }
   return ink;
 }

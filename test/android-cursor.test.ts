@@ -47,7 +47,10 @@ describe('android cursor phase', () => {
       '<node class="android.widget.EditText" focused="false" bounds="[10,30][50,40]"/></node></hierarchy>';
     assert.deepEqual(focusedEditable(parseUiDump(xml)), FIELD);
     assert.equal(focusedEditable(parseUiDump(xml.replace('focused="true"', 'focused="false"'))), null);
-    const button = xml.replace('android.widget.EditText" focused="true"', 'android.widget.Button" focused="true"');
+    const button = xml.replace(
+      'android.widget.EditText" focused="true"',
+      'android.widget.Button" focused="true"',
+    );
     assert.equal(focusedEditable(parseUiDump(button)), null);
   });
 
