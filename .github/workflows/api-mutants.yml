@@ -36,6 +36,7 @@ jobs:
           PAIR: ${{ inputs.pair }}
           ONLY: ${{ inputs.only }}
           RWA_ARGS: ${{ inputs.rwa_args }}
+          RWA_KEEP_OUT: ${{ runner.temp }}/mutant-out
         # The runner's exit code decides the job (0 as expected, 1 a defect could not be planted or run, 2 a result
         # differs from the table). Without this, `| tee` hid it: a run where every defect was an error ended green (#380).
         run: |
@@ -54,4 +55,5 @@ jobs:
           path: |
             ${{ runner.temp }}/mutants.json
             ${{ runner.temp }}/mutants.log
+            ${{ runner.temp }}/mutant-out
           retention-days: 30

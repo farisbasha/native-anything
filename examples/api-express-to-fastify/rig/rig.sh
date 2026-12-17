@@ -6,6 +6,8 @@
 #                         come from $DOCKER_BUILD_FLAGS (the fresh re-proof passes --pull --no-cache --build-arg RWA_FRESH=1)
 #   up                    start both sides (each with its own database)
 #   reset old|new         fresh database, service running and ready
+#   restart new           recreate only the new side (container + its own database) from the current image and wait
+#                         until ready; the old side is left untouched (used after `build-new` by the seeded-defect run)
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
 set -euo pipefail
@@ -69,9 +71,12 @@ case "${1:-}" in
   reset)
     s=${2:?usage: rig.sh reset old|new}
     stop_side "$s"; start_pg "$s"; start_app "$s"; wait_ready "$s" ;;
+  restart)
+    [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    stop_side new; start_pg new; start_app new; wait_ready new ;;
   logs) for s in old new; do docker logs "rwa-ef-$s" > "${2:?usage: rig.sh logs <dir>}/side-$s.log" 2>&1 || true; done ;;
   down)
     for s in old new; do stop_side $s; done
     docker network rm $NET >/dev/null 2>&1 || true ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|restart new|logs <dir>|down" >&2; exit 2 ;;
 esac

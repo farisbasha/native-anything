@@ -1,0 +1,120 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "laravel->express",
+  "root": "src",
+  "note": "One planted defect per entry: in port/<root>/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "article-create-status-200",
+      "defect": "creating an article answers 200 instead of 201",
+      "file": "routes/articles.ts",
+      "old": "res.status(201).json({ article: await",
+      "new": "res.json({ article: await",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article JSON has no description",
+      "file": "resources.ts",
+      "old": "    description: a.description,\n    body: a.body,",
+      "new": "    body: a.body,",
+      "expectedCaught": true
+    },
+    {
+      "id": "profile-bio-omitted-when-null",
+      "defect": "profile without a bio loses the bio key instead of null",
+      "file": "resources.ts",
+      "old": "bio: u.bio, image: u.image };",
+      "new": "...(u.bio === null ? {} : { bio: u.bio }), image: u.image };",
+      "expectedCaught": true
+    },
+    {
+      "id": "articles-list-oldest-first",
+      "defect": "article list sorted oldest first",
+      "file": "routes/articles.ts",
+      "old": "db<ArticleRow>('articles').orderBy('created_at', 'desc').orderBy('id', 'desc')",
+      "new": "db<ArticleRow>('articles').orderBy('id', 'asc')",
+      "expectedCaught": true
+    },
+    {
+      "id": "articles-offset-off-by-one",
+      "defect": "offset parameter skips one article too many",
+      "file": "routes/articles.ts",
+      "old": "Number(v.offset ?? FILTER_OFFSET),",
+      "new": "Number(v.offset ?? FILTER_OFFSET) + (v.offset ? 1 : 0),",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-failed-message-changed",
+      "defect": "wrong login answers with a different message",
+      "file": "routes/users.ts",
+      "old": "failed: 'These credentials do not match our records.'",
+      "new": "failed: 'Invalid credentials.'",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorites-count-string",
+      "defect": "favoritesCount serialised as a string",
+      "file": "resources.ts",
+      "old": "out.favoritesCount = Number(n);",
+      "new": "out.favoritesCount = String(n);",
+      "expectedCaught": true
+    },
+    {
+      "id": "timestamp-no-microseconds",
+      "defect": "timestamps lose the fractional seconds",
+      "file": "db.ts",
+      "old": ".000000Z`;",
+      "new": "Z`;",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-delete-no-owner-check",
+      "defect": "any user can delete any article",
+      "file": "routes/articles.ts",
+      "old": "    if (a.author_id !== (await me(req)).id) throw forbidden();\n    await db('articles')",
+      "new": "    await db('articles')",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-no-owner-check",
+      "defect": "any user can delete any comment",
+      "file": "routes/articles.ts",
+      "old": "    if (m.author_id !== (await me(req)).id) throw forbidden();\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "method-not-allowed-no-allow-header",
+      "defect": "405 answer without the Allow header",
+      "file": "routes/registry.ts",
+      "old": "{\n          Allow: allow.join(', '),\n        }",
+      "new": "{}",
+      "expectedCaught": true
+    },
+    {
+      "id": "unfavorite-noop",
+      "defect": "removing a favorite does nothing",
+      "file": "routes/articles.ts",
+      "old": "where({ article_id: a.id, user_id: user.id }).delete();",
+      "new": "where({ article_id: a.id, user_id: user.id }).whereNull('user_id').delete();",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-email-case-insensitive",
+      "defect": "login matches the email ignoring case",
+      "file": "routes/users.ts",
+      "old": "where('email', v.email as string).first();",
+      "new": "whereRaw('lower(email) = lower(?)', [v.email as string]).first();",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing",
+      "file": "routes/users.ts",
+      "old": "password: await bcrypt.hash(v.password as string, deps.bcryptRounds),",
+      "new": "password: v.password as string,",
+      "expectedCaught": true
+    }
+  ]
+}

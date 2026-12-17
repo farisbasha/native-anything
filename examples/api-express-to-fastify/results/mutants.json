@@ -1,0 +1,183 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "express->fastify",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "article-create-status-200",
+      "defect": "creating an article answers 200 instead of 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 200 on fastify; express returns 201",
+      "findings": 3,
+      "top": [
+        "POST /api/articles returns 200 on fastify; express returns 201",
+        "POST /api/articles returns 200 on fastify; express returns 201",
+        "POST /api/articles returns 200 on fastify; express returns 201"
+      ]
+    },
+    {
+      "id": "profile-followers-count-missing",
+      "defect": "profile response has no followersCount",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: fastify omits field(s) `article.author.followersCount` that express returns",
+      "findings": 14,
+      "top": [
+        "POST /api/articles: fastify omits field(s) `article.author.followersCount` that express returns",
+        "POST /api/profiles/feedc_{{uid}}/follow: fastify omits field(s) `profile.followersCount` that express returns",
+        "DELETE /api/profiles/feedc_{{uid}}/follow: fastify omits field(s) `profile.followersCount` that express returns",
+        "POST /api/articles: fastify omits field(s) `article.author.followersCount` that express returns"
+      ]
+    },
+    {
+      "id": "feed-order-oldest-first",
+      "defect": "the feed lists oldest articles first",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: the feed never holds two articles. The RealWorld collection's article creation sends no tagList, the original answers 500 and the run waives it (cascade on both sides), so feed/05 and feed/06 create nothing; the flow's feed request sees only the one article ann wrote. One item has no order to compare."
+    },
+    {
+      "id": "list-offset-off-by-one",
+      "defect": "article list skips one extra article per page",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+      "findings": 9,
+      "top": [
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns",
+        "GET /api/articles: fastify omits field(s) `articles[0]` that express returns"
+      ]
+    },
+    {
+      "id": "forbidden-message-text",
+      "defect": "different wording of the not-the-author error",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/comments/{{cid}}: error body wording differs (status 403)",
+      "findings": 3,
+      "top": [
+        "DELETE /api/articles/{{slug}}/comments/{{cid}}: error body wording differs (status 403)",
+        "PUT /api/articles/{{slug}}: error body wording differs (status 403)",
+        "DELETE /api/articles/{{slug}}: error body wording differs (status 403)"
+      ]
+    },
+    {
+      "id": "favorites-count-as-string",
+      "defect": "favoritesCount is sent as a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: type of `article.favoritesCount` differs",
+      "findings": 25,
+      "top": [
+        "POST /api/articles: type of `article.favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "comment-timestamp-no-millis",
+      "defect": "comment createdAt loses the milliseconds",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{slug}}/comments: value of `comment.createdAt` differs",
+      "findings": 2,
+      "top": [
+        "POST /api/articles/{{slug}}/comments: value of `comment.createdAt` differs",
+        "GET /api/articles/{{slug}}/comments: value of `comments[0].createdAt` differs"
+      ]
+    },
+    {
+      "id": "article-update-no-owner-check",
+      "defect": "any logged-in user can edit any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug}} returns 200 on fastify; express returns 403",
+      "findings": 3,
+      "top": [
+        "PUT /api/articles/{{slug}} returns 200 on fastify; express returns 403",
+        "PUT /api/articles/{{slug}}: value of `article.title` differs",
+        "DELETE /api/articles/{{slug}}/favorite: value of `article.title` differs"
+      ]
+    },
+    {
+      "id": "cors-header-missing",
+      "defect": "Access-Control-Allow-Origin header is no longer sent",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "comparator-gap: only content-type, www-authenticate, allow and location are compared by default (docs/api-mode.md normalise.headers); Access-Control-Allow-Origin is not on that list and this proof's config does not add it, so the missing header is not looked at."
+    },
+    {
+      "id": "unfavorite-does-nothing",
+      "defect": "DELETE favorite leaves the article favorited",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/favorite: value of `article.favorited`, `article.favoritesCount` differs",
+      "findings": 1,
+      "top": [
+        "DELETE /api/articles/{{slug}}/favorite: value of `article.favorited`, `article.favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "list-tag-filter-ignored",
+      "defect": "the tag filter of the article list is ignored",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles returns 500 on fastify; express returns 200",
+      "findings": 2,
+      "top": [
+        "GET /api/articles returns 500 on fastify; express returns 200",
+        "GET /api/articles: value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "tags-list-reversed",
+      "defect": "the tag list comes back in reverse order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[3]`, `tags[4]` differs",
+      "findings": 2,
+      "top": [
+        "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[3]`, `tags[4]` differs",
+        "GET /api/tags: value of `tags[0]`, `tags[2]` differs"
+      ]
+    },
+    {
+      "id": "login-password-lowercased",
+      "defect": "login compares the lower-cased password",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every password the corpus sends is already lower case (password123, nope), so lower-casing it before the compare changes no answer."
+    },
+    {
+      "id": "login-email-lowercased",
+      "defect": "login looks the email up in lower case",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every email the corpus sends is already lower case (ann_r1@flow.test, auth_r1@test.com; the run id is \"r1\"), so lower-casing it before the lookup changes no answer."
+    }
+  ]
+}

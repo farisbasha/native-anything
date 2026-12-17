@@ -1,0 +1,120 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "django->fastapi",
+  "root": ".",
+  "note": "One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "create-article-status-200",
+      "defect": "POST /articles answers 200 instead of 201",
+      "file": "app/routes/articles.py",
+      "old": "return article_response(conn, fresh, me[\"id\"], 201)",
+      "new": "return article_response(conn, fresh, me[\"id\"])",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article objects lack the description field",
+      "file": "app/resources.py",
+      "old": "            \"title\": a[\"title\"],\n            \"description\": a[\"summary\"],\n",
+      "new": "            \"title\": a[\"title\"],\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "profile-bio-empty-not-null",
+      "defect": "an empty bio is printed as an empty string instead of null",
+      "file": "app/resources.py",
+      "old": "\"following\": following, \"bio\": u[\"bio\"] or None,",
+      "new": "\"following\": following, \"bio\": u[\"bio\"],",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-list-oldest-first",
+      "defect": "the article list is sorted oldest first",
+      "file": "app/routes/articles.py",
+      "old": "f\"{sql}{clause} order by a.created desc, a.id desc limit %s offset %s\"",
+      "new": "f\"{sql}{clause} order by a.created asc, a.id asc limit %s offset %s\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "pagination-offset-plus-one",
+      "defect": "the offset of every page window skips one extra row",
+      "file": "app/routes/articles.py",
+      "old": "    return offset, limit\n",
+      "new": "    return offset + 1, limit\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "unauthorized-message-changed",
+      "defect": "the 401 error text says `missing` instead of `is missing`",
+      "file": "app/errors.py",
+      "old": "return errors(401, {\"token\": [\"is missing\"]})",
+      "new": "return errors(401, {\"token\": [\"missing\"]})",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorites-count-as-string",
+      "defect": "favoritesCount is serialised as a string",
+      "file": "app/resources.py",
+      "old": "\"favoritesCount\": a[\"num_favorites\"],",
+      "new": "\"favoritesCount\": str(a[\"num_favorites\"]),",
+      "expectedCaught": true
+    },
+    {
+      "id": "timestamps-without-milliseconds",
+      "defect": "createdAt and updatedAt lose their milliseconds",
+      "file": "app/db.py",
+      "old": "isoformat(timespec=\"milliseconds\")",
+      "new": "isoformat(timespec=\"seconds\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "no-author-check-article-update",
+      "defect": "any user can update someone else's article",
+      "file": "app/routes/articles.py",
+      "old": "        if a[\"author_id\"] != me[\"id\"]:\n            raise forbidden()\n        given = art.model_fields_set",
+      "new": "        given = art.model_fields_set",
+      "expectedCaught": true
+    },
+    {
+      "id": "json-content-type-without-charset",
+      "defect": "JSON answers lose the charset in the content-type header",
+      "file": "app/errors.py",
+      "old": "media_type=\"application/json; charset=utf-8\", headers=headers)",
+      "new": "media_type=\"application/json\", headers=headers)",
+      "expectedCaught": true
+    },
+    {
+      "id": "unfollow-does-nothing",
+      "defect": "unfollow answers success but keeps the follow",
+      "file": "app/routes/users.py",
+      "old": "        conn.execute(\n            \"delete from accounts_user_followers where from_user_id = %s and to_user_id = %s\", (profile[\"id\"], me[\"id\"])\n        )\n        return json_response({\"profile\": profile_out(profile, False)})",
+      "new": "        return json_response({\"profile\": profile_out(profile, False)})",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-list-shows-deleted",
+      "defect": "the comment list includes soft-deleted comments",
+      "file": "app/routes/comments.py",
+      "old": "where article_id = %s and deleted_at is null order by created desc",
+      "new": "where article_id = %s order by created desc",
+      "expectedCaught": true
+    },
+    {
+      "id": "tag-list-sorted-by-name-desc",
+      "defect": "the tag list is sorted by name, descending, instead of creation order",
+      "file": "app/routes/articles.py",
+      "old": "select name from articles_tag order by id",
+      "new": "select name from articles_tag order by name desc",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-check-lowercases-input",
+      "defect": "login compares the lower-cased password against the stored hash",
+      "file": "app/security.py",
+      "old": "hashlib.pbkdf2_hmac(\"sha256\", password.encode(), parts[2].encode(), iterations)",
+      "new": "hashlib.pbkdf2_hmac(\"sha256\", password.lower().encode(), parts[2].encode(), iterations)",
+      "expectedCaught": true
+    }
+  ]
+}
