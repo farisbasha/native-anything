@@ -4,7 +4,7 @@ package dev.rewriteanything.minimaltodo
 // (values-w270dp-h560dp): component width 270 dp, header 30 dp (12 dp text, accent darkened 0.8), selected date 190 dp (month 30 dp,
 // day 100 dp with -10 dp margins, year 30 dp, includeFontPadding false, the group centred), month view 252 dp with 8 dp side padding,
 // done row 56 dp (8 dp bottom padding) with CANCEL (marginEnd 8 dp) and OK (marginEnd 16 dp), minWidth 64 dp, 8 dp text padding.
-// The dialog is centred in the window, with the platform's 0.6 dim and 16 dp window elevation (floating_window_z).
+// The dialog is its own window (Compose Dialog), centred, dimmed 0.6 behind, with a 16 dp elevation (floating_window_z).
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.background
@@ -65,7 +65,7 @@ fun DatePicker(s: EditState, p: Palette) {
     val yH = lineNoPad(30f, density)
     val group = mH + dH - (20 * density).toInt() + yH
     val top = (Math.round(190 * density) - group) / 2
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).tapNothing(), contentAlignment = Alignment.Center) {
+    Box(contentAlignment = Alignment.Center) {
         Column(Modifier.width(270.dp).shadow(16.dp, RoundedCornerShape(2.dp)).background(if (p.dark) Color(0xFF424242) else Color.White, RoundedCornerShape(2.dp))) {
             FloorCenter(Modifier.fillMaxWidth().height(30.dp).background(darken(accent)).semantics { contentDescription = f("EEEE").uppercase() },
                 horizontal = true) {

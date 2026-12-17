@@ -338,7 +338,18 @@ fun EditScreen(app: AppState, s: EditState) {
         val keyboard = LocalSoftwareKeyboardController.current
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
         LaunchedEffect(s.picker) { if (s.picker) { s.keyboardHidden = true; app.ime.hide() } }
-        if (s.picker) DatePicker(s, p)
+        // a DialogFragment is its own window: it takes window focus (the keyboard goes with it) and dims the whole screen
+        if (s.picker) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { s.picker = false },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                val w = (androidx.compose.ui.platform.LocalView.current.parent as androidx.compose.ui.window.DialogWindowProvider).window
+                // the platform theme's backgroundDimAmount (0.6), as the original's dialog window uses
+                LaunchedEffect(Unit) { w.setDimAmount(0.6f); w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND) }
+                DatePicker(s, p)
+            }
+        }
     }
 }
 
