@@ -27,6 +27,7 @@ import android.os.SystemClock
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -106,11 +107,13 @@ fun ViewText(
     val box = remember { Box0() }
     // Editor: visible when (uptime - showCursor) % 1000 < 500 AT DRAW TIME (shouldRenderCursor); it re-invalidates every 500 ms only
     // while the window has focus (Blink, onWindowFocusChanged). Without focus no redraw comes, so the screen keeps its last frame.
-    val showCursor = remember { SystemClock.uptimeMillis() }
+    var showCursor by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     var tick by remember { mutableIntStateOf(0) }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
+    // Editor.onWindowFocusChanged(true) -> makeBlink(): the blink restarts visible when the window gets focus back (a dialog closed)
+    LaunchedEffect(windowFocused, caret != null) { if (windowFocused && caret != null) showCursor = SystemClock.uptimeMillis() }
     if (caret != null && windowFocused) {
-        LaunchedEffect(Unit) {
+        LaunchedEffect(showCursor) {
             while (true) {
                 delay(500L - (SystemClock.uptimeMillis() - showCursor) % 500L)
                 tick++

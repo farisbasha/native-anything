@@ -302,3 +302,8 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
   capture caught the list activity before its window had the status-bar inset, after the edit activity closed with the keyboard.
 - Change: `waitForAnimationToEnd` (5000 ms) before checkpoints 03 and 04, in the flow file both sides run. Not a port change.
 - Status: open until a run with this flow passes checkpoint 04 in light and dark.
+- Iteration 7 (light 50065539137, dark 50065575118, flows as a file list): **16/16 screens**; flows 22/26. edit-date 03 fails in
+  both appearances (98.22 / 98.04; the original shows the title caret after the picker closes, the port none); 04 fails in both
+  (the original list window without its system-bar inset: amendment 2, PR #428, merged; this run used the flow before it).
+- H28 caret: `Editor.onWindowFocusChanged(true)` calls `makeBlink()`, which restarts the blink visible. The port kept the first focus
+  time, so after the dialog its phase was arbitrary. `ViewText` now restarts it on window focus; rule text.11 updated.
