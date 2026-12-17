@@ -16,32 +16,30 @@ owners.
 
 Rules this repository follows:
 
-1. **Text first.** A name is set as text, next to a small original icon for its kind (phone, web, server,
-   database). That is the default for every technology.
-2. **A logo is drawn only when the owner's guidelines allow it** and the decision is recorded in
-   [`brand/tech/allowlist.json`](brand/tech/allowlist.json): the guideline URL, the date it was read, and the
-   decision (`logo` or `text`). When a guideline is missing, unclear or restrictive, the decision is `text`.
+1. **A logo is shown for referential use.** Owner decision (17 Dec 2026): every technology on our posters is shown with its
+   logo, to say which stacks a migration starts from or ends at, and is removed on request (see "If you are an owner and
+   want a change"). Each decision is recorded in [`brand/tech/allowlist.json`](brand/tech/allowlist.json) with the date
+   and, where one was read, the guideline URL and its clause.
+2. **Apple marks are text only.** Swift, SwiftUI and iOS are set as text next to our own phone icon; the Apple logo is
+   never used. A technology without an official file (AngularJS) is text too.
 3. **Unmodified.** A logo is the owner's file (CI checks its sha256) or the simple-icons path as shipped (CI checks it matches), in the owner's official colour,
    on a plain white plate so the colour is the same on light and dark pages. Where an owner publishes an official file, that
    file is preferred over the simple-icons glyph and should replace it. It is never recoloured, rotated,
    cropped, animated, outlined, or merged into our own logo.
-4. **No implied endorsement.** Third-party marks are never larger or more prominent than ours, never appear in
-   the project's own mark or name, and every poster carries the line "Logos are trademarks of their owners; no
-   endorsement implied".
-5. **Apple, Google, Meta, OpenJS and similar marks are text only** unless a guideline page says otherwise. The Apple
-   logo is never used.
+4. **No implied endorsement.** Third-party marks are never larger or more prominent than ours (the poster build checks
+   it), never appear in the project's own mark or name, and every poster carries the line "Logos are trademarks of their
+   owners; no endorsement implied".
 
 ## Current decisions
 
-Re-read on 16 Dec 2026 (Angular, WordPress, Fastify, React, Next.js, Expo, Flutter, Rust and Go on 17 Dec 2026) with a "referential use" standard: show the unmodified logo wherever the owner's guideline permits
-saying "this works with X"; text only where the guideline forbids it or needs a licence. The clause behind every decision is
-in [`brand/tech/allowlist.json`](brand/tech/allowlist.json).
+Decided on 17 Dec 2026 by the owner: logos for referential use, removed on request. The guideline pages read on 16 and
+17 Dec, and the clause of each, stay recorded in the allow-list.
 
 | Decision | Technologies | Why |
 | --- | --- | --- |
-| Logo, official file | Django (§1 Service Identification), Ruby on Rails ("we support Rails" use needs no permission), Vue.js (OK in open-source projects; art is CC BY-NC-SA 4.0, logo by Evan You), Kotlin (official logo bundle, full colour) | Owner's SVG, unmodified |
-| Logo, simple-icons glyph | Angular (press kit: logo graphics under CC BY 4.0, black default variant), TypeScript (branding page offers it for general marketing), Laravel (non-commercial open-source use permitted), Hono, NestJS, FastAPI (no trademark policy published; nominative use, removed on request) | Glyph is the official mark |
-| Text with a category icon | Node.js, Express (OpenJS: no logo "on posters, brochures ... websites, or other marketing materials" without permission), Docker (logos only after authorisation), PostgreSQL (logo not to be shown with other logos), Spring and Spring Boot (logo reserved to Broadcom), WordPress (permission needed for use in a project; no use in advertising), Fastify (no policy found), Go (logo near other logos needs review), Rust (artwork under CC BY, but no clear permission for promotional posters), Swift, SwiftUI (Apple), React, React Native (Meta: name only), Expo, Next.js, Flutter, Android, Jetpack Compose, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, MySQL, Gin, Flask | Guideline forbids it, needs a licence, or none could be read |
+| Logo, official file | Django, Ruby on Rails, Vue.js (logo by Evan You, CC BY-NC-SA 4.0), Kotlin | Owner's SVG, unmodified |
+| Logo, simple-icons glyph | React, React Native, Next.js, Expo, Flutter, Jetpack Compose, Node.js, Express, Spring, Spring Boot, PostgreSQL, Go, Rust, Angular (Google, CC BY 4.0), Laravel, NestJS, FastAPI, Hono, Fastify, Flask, Gin, WordPress, Symfony, jQuery, TypeScript | Owner decision, referential use; removed on request |
+| Text with our icon | Swift, SwiftUI (Apple), AngularJS (no official file to show), and technologies not on posters (Android, Docker, MySQL, GitHub Actions, coding agents) | Apple marks are never drawn; the rest are not shown as logos |
 
 The full list, with the artwork source, guideline link and date of every entry, is generated from the allow-list into
 [`brand/THIRD-PARTY-LOGOS.md`](brand/THIRD-PARTY-LOGOS.md).
