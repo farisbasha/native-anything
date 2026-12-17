@@ -6,6 +6,8 @@ export default {
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
+  // this folder is its own project (the repository around it has a lockfile too)
+  turbopack: { root: import.meta.dirname },
   images: { unoptimized: true },
   // the content export is read at build time and by the server; it is not bundled
   outputFileTracingIncludes: { '/**': ['./content/**'] },

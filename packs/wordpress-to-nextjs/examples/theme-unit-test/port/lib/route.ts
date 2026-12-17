@@ -39,25 +39,62 @@ export function listOf(l: Listing): Post[] {
   return searchPosts(l.q);
 }
 
-/** The blog index: sticky posts first on page 1 (WordPress moves them to the front of page 1 and keeps them in place after it). */
+/** The blog index in date order; pagination counts this list. */
 export function homeOrder(): Post[] {
   return index().posts;
 }
 
-/** WordPress's search over published posts and pages: every term in the title, excerpt or content (stored text). */
+/**
+ * What one page of the blog index shows. WordPress puts the sticky posts in front of page 1 only (page 1 then has more than
+ * posts_per_page posts) and leaves them in their date position on the later pages (measured: 11 posts on /, the sticky post again
+ * on /page/4/).
+ */
+export function homeItems(items: Post[], paged: number): Post[] {
+  if (paged !== 1) return items;
+  const sticky = index().posts.filter((p) => p.sticky);
+  return [...sticky, ...items.filter((p) => !p.sticky)];
+}
+
+const STOPWORDS = new Set(
+  'about,an,are,as,at,be,by,com,for,from,how,in,is,it,of,on,or,that,the,this,to,was,what,when,where,who,will,with,www'.split(','),
+);
+/** MySQL's utf8mb4_unicode_ci compares without case and without accents. */
+const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * WordPress's search (WP_Query::parse_search, parse_search_order) over published posts and pages, for a visitor: the terms of the
+ * query (quoted phrases kept, stopwords and single letters dropped) must each be in the stored title, excerpt or content;
+ * password-protected posts are left out; ordered by relevance, then by date, newest first.
+ */
 export function searchPosts(q: string): Post[] {
-  const terms = q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (!terms.length) return homeOrder();
-  const all = [...index().posts, ...index().pages];
-  const hit = (p: Post) => {
-    const s = p.search ?? { title: p.titleRaw, excerpt: '', content: p.pages.join('') };
-    const hay = (f: string) => f.toLowerCase();
-    return terms.every((t) => hay(s.title).includes(t) || hay(s.excerpt).includes(t) || (!s.password && hay(s.content).includes(t)));
+  const s = q.replace(/[\r\n]/g, '');
+  const byDate = (a: Post, b: Post) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id);
+  // an empty search has no search clause: every published post and page, by date (measured: 77 results for /?s=)
+  if (s === '') return [...index().posts, ...index().pages].sort(byDate);
+  const raw = s.match(/".*?("|$)|((?<=[\t ",+])|^)[^\t ",+]+/g) ?? [];
+  let terms = raw
+    .map((t) => (/^".+"$/.test(t) ? t.replace(/^["']+|["']+$/g, '') : t.replace(/^["' ]+|["' ]+$/g, '')))
+    .filter((t) => t && !(t.length === 1 && /^[a-z-]$/i.test(t)) && !STOPWORDS.has(t.toLowerCase()));
+  const count = raw.length || 1;
+  if (!terms.length || terms.length > 9) terms = [s];
+  const all = [...index().posts, ...index().pages].filter((p) => !p.search?.password);
+  const f = (p: Post) => p.search ?? { title: p.titleRaw, excerpt: '', content: '', password: false };
+  const has = (field: string, t: string) => fold(field).includes(fold(t));
+  const hits = all.filter((p) => terms.every((t) => has(f(p).title, t) || has(f(p).excerpt, t) || has(f(p).content, t)));
+  const rank = (p: Post): number => {
+    const x = f(p);
+    if (count > 1) {
+      const neg = /(?:\s|^)-/.test(s);
+      if (!neg && has(x.title, s)) return 1;
+      if (terms.length < 7 && terms.every((t) => has(x.title, t))) return 2;
+      if (terms.length < 7 && terms.length > 1 && terms.some((t) => has(x.title, t))) return 3;
+      if (!neg && has(x.excerpt, s)) return 4;
+      if (!neg && has(x.content, s)) return 5;
+      return 6;
+    }
+    return has(x.title, terms[0]) ? 0 : 1;
   };
-  return all.filter(hit);
+  return hits.sort((a, b) => rank(a) - rank(b) || byDate(a, b));
 }
 
 /** Resolves an address. `raw` is the path as requested (percent-encoding kept), `q` its query string without "?". */
@@ -110,8 +147,7 @@ export function resolve(raw: string, q = ''): Route {
       return t ? { kind: 'list', listing: { kind: 'term', term: t }, paged: 1, base: '/' } : { kind: 'notfound' };
     }
     const paged = Number(params.get('paged') ?? 1);
-    if (params.has('s'))
-      return { kind: 'list', listing: { kind: 'search', q: params.get('s') ?? '' }, paged, base: '/' };
+    if (params.has('s')) return listRoute({ kind: 'search', q: params.get('s') ?? '' }, paged, '/');
     if (params.has('paged')) return listRoute({ kind: 'home' }, paged, '/');
   }
 
@@ -119,7 +155,7 @@ export function resolve(raw: string, q = ''): Route {
   if (path === '/index.php') return redirect('/');
   if (path === '/sitemap.xml') return redirect('/wp-sitemap.xml');
   if (path === '/robots.txt') return { kind: 'robots' };
-  const sm = /^\/wp-sitemap(?:-([a-z_]+)-([a-z_]+)-(\d+))?\.xml$/.exec(path);
+  const sm = /^\/wp-sitemap(?:-[a-z_]+(?:-[a-z_]+)?-\d+)?\.xml$/.exec(path);
   if (sm) return { kind: 'sitemap', name: path.slice(1) };
 
   // ---- an address without its trailing slash: 301 to the one with it, when that one exists (feeds answer without it)
@@ -131,6 +167,9 @@ export function resolve(raw: string, q = ''): Route {
 
   const seg = path.split('/').filter(Boolean);
 
+  // /search/<q>/<format>/ is a search feed (WordPress's rule search/(.+)/(feed|rdf|rss|rss2|atom)/): /search/feed/rss2/ searches "feed"
+  if (seg[0] === 'search' && seg.length === 3 && FEEDS.has(seg[2]))
+    return { kind: 'feed', feed: { of: 'posts', listing: { kind: 'search', q: decodeURIComponent(seg[1]).replace(/\+/g, ' ') }, format: seg[2] as FeedFormat } };
   // ---- feeds: <listing>/feed/[format/]
   const fi = seg.lastIndexOf('feed');
   if (fi >= 0 && fi >= seg.length - 2) {
@@ -205,6 +244,8 @@ export function resolve(raw: string, q = ''): Route {
 
 function listRoute(listing: Listing, paged: number, base: string): Route {
   const all = listOf(listing);
+  // a date without posts does not exist (404); a term or an author without posts answers "Nothing here" with 200
+  if (listing.kind === 'date' && all.length === 0) return { kind: 'notfound' };
   if (!pageOf(all, paged)) return { kind: 'notfound' };
   return { kind: 'list', listing, paged, base };
 }

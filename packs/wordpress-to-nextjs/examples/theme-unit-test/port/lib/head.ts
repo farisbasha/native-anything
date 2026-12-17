@@ -36,20 +36,22 @@ export function listingName(l: Listing): string {
 export function headOf(r: Route, origin: string): Head {
   const s = site().site;
   const name = s.name;
-  const base = [
+  const base: Head['links'] = [
     { rel: 'alternate', type: 'application/rss+xml', title: `${name} ${RAQUO} Feed`, href: `${origin}/feed/` },
     { rel: 'alternate', type: 'application/rss+xml', title: `${name} ${RAQUO} Comments Feed`, href: `${origin}/comments/feed/` },
   ];
   const common = 'wp-embed-responsive wp-theme-twentytwentyone is-light-theme no-js';
   if (r.kind === 'single') {
     const p = r.post;
-    const title = decode(p.title) + (r.page > 1 ? ` ${ENDASH} Page ${r.page}` : '');
+    // wp_get_document_title() of the single view, as the export read it; a later page of a split post adds " – Page n" before the site's name
+    const doc = decode((p as Post & { titleDoc?: string }).titleDoc || p.title.replace(/<[^>]*>/g, ''));
+    const title = r.page > 1 ? doc.replace(new RegExp(` ${ENDASH} ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`), ` ${ENDASH} Page ${r.page} ${ENDASH} ${name}`) : doc;
     const links = [...base];
     if (p.commentStatus === 'open' || p.commentCount > 0)
-      links.push({ rel: 'alternate', type: 'application/rss+xml', title: `${name} ${RAQUO} ${decode(p.titleRaw)} Comments Feed`, href: `${origin}${p.path}feed/` });
+      links.push({ rel: 'alternate', type: 'application/rss+xml', title: `${name} ${RAQUO} ${decode(p.title.replace(/<[^>]*>/g, ''))} Comments Feed`, href: `${origin}${p.path}feed/` });
     links.push({ rel: 'canonical', href: `${origin}${p.path}${r.page > 1 ? `${r.page}/` : ''}` });
     links.push({ rel: 'shortlink', href: `${origin}/?p=${p.id}` });
-    return { title: `${title} ${ENDASH} ${name}`, links, bodyClass: singleBody(p, common) };
+    return { title, links, bodyClass: singleBody(p, common) };
   }
   if (r.kind === 'list') {
     const l = r.listing;
@@ -69,7 +71,7 @@ export function headOf(r: Route, origin: string): Head {
           ? `${origin}${l.term.path}feed/`
           : l.kind === 'author'
             ? `${origin}${l.author.path}feed/`
-            : `${origin}/search/${encodeURIComponent(l.kind === 'search' ? l.q : '')}/feed/rss2/`;
+            : `${origin}/search/${l.kind === 'search' && l.q ? `${encodeURIComponent(l.q).replace(/%20/g, '+')}/` : ''}feed/rss2/`;
       links.push({ rel: 'alternate', type: 'application/rss+xml', title: `${name} ${RAQUO} ${feedTitle}`, href });
     }
     let title: string;

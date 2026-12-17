@@ -1,5 +1,7 @@
 // The template parts of Twenty Twenty-One as React server components: the markup the theme writes, from the exported content.
 // GPL-2.0-or-later (a port of the theme's templates), see LICENSE.
+import { Fragment } from 'react';
+
 import type { Attachment, MenuItem, Post } from '../lib/content';
 import { site, url } from '../lib/content';
 import { index } from '../lib/site';
@@ -10,19 +12,56 @@ import { Icon } from './icons';
 export const Html = ({ html, as: Tag = 'div', ...rest }: { html: string; as?: 'div' | 'span' } & Record<string, unknown>) => (
   <Tag {...rest} dangerouslySetInnerHTML={{ __html: html }} />
 );
-/** HTML written without a wrapper element: a fragment the theme printed inline. */
-export const Raw = ({ html }: { html: string }) => <Html html={html} style={{ display: 'contents' }} />;
 
-export function Menu({ location }: { location: 'primary' | 'footer' }) {
+/**
+ * The classes WordPress gives each menu item for the page being shown (_wp_menu_item_classes_by_context()): the current item, its
+ * menu ancestors and parents, and the items of the page's ancestors. Only page items and a singular page or post are handled: the
+ * menus of this site hold pages only.
+ */
+function contextClasses(items: MenuItem[], current?: Post): Map<number, string[]> {
+  const out = new Map<number, string[]>(items.map((i) => [i.id, ['menu-item', `menu-item-type-${i.type}`, `menu-item-object-${i.object}`, ...i.classes]]));
+  if (!current) return out;
+  const ancestorItems = new Set<number>();
+  const parentItems = new Set<number>();
+  const parentObjects = new Set<number>();
+  const byId = new Map(items.map((i) => [i.id, i]));
+  for (const it of items) {
+    if (it.type === 'post_type' && it.objectId === current.id) {
+      const c = out.get(it.id) as string[];
+      c.push('current-menu-item');
+      for (let a = it.parent; a && !ancestorItems.has(a); a = byId.get(a)?.parent ?? 0) ancestorItems.add(a);
+      if (it.object === 'page') c.push('page_item', `page-item-${it.objectId}`, 'current_page_item');
+      parentItems.add(it.parent);
+      parentObjects.add((it as MenuItem & { postParent?: number }).postParent ?? 0);
+    }
+  }
+  const pageAncestors = new Set<number>();
+  for (let p = current.parent; p; p = index().byId.get(p)?.parent ?? 0) pageAncestors.add(p);
+  for (const it of items) {
+    const c = out.get(it.id) as string[];
+    if (it.type === 'post_type' && pageAncestors.has(it.objectId) && it.objectId !== current.id) c.push(`current-${current.type}-ancestor`);
+    if (ancestorItems.has(it.id)) c.push('current-menu-ancestor');
+    if (parentItems.has(it.id)) c.push('current-menu-parent');
+    if (it.objectId && parentObjects.has(it.objectId)) c.push(`current-${it.object}-parent`);
+    if (it.type === 'post_type' && it.object === 'page') {
+      if (c.includes('current-menu-parent')) c.push('current_page_parent');
+      if (c.includes('current-menu-ancestor')) c.push('current_page_ancestor');
+    }
+  }
+  return out;
+}
+
+export function Menu({ location, current }: { location: 'primary' | 'footer'; current?: Post }) {
   const s = site();
   const id = s.menus.locations[location];
   const menu = s.menus.menus.find((m) => m.id === id);
   if (!menu) return null;
   const items = menu.items.slice().sort((a, b) => a.order - b.order);
+  const classes = contextClasses(items, current);
   const children = (parent: number) => items.filter((i) => i.parent === parent);
   const li = (it: MenuItem, depth: number) => {
     const kids = location === 'primary' ? children(it.id) : [];
-    const cls = ['menu-item', `menu-item-type-${it.type}`, `menu-item-object-${it.object}`, ...it.classes];
+    const cls = [...new Set(classes.get(it.id) ?? [])];
     if (kids.length) cls.push('menu-item-has-children');
     cls.push(`menu-item-${it.id}`);
     return (
@@ -58,21 +97,29 @@ export function SearchForm({ id, value = '' }: { id: string; value?: string }) {
   );
 }
 
-/** The image of an attachment at a registered size, with srcset and sizes as wp_get_attachment_image() writes them. */
-export function AttachmentImage({ att, size, className, loading }: { att: Attachment; size: string; className: string; loading?: 'lazy' | false }) {
+/**
+ * The image of an attachment at a registered size, as wp_get_attachment_image() writes it with the theme's attribute filter:
+ * srcset (this size first, then the registered sizes, then the full image: those of the same ratio up to 2048 px), sizes, and the
+ * theme's inline style from the full image (width:100%;height:<h/w>%;max-width:<w>px). `first` is WordPress's loading optimisation
+ * for the first image of the page: fetchpriority="high" instead of loading="lazy".
+ */
+export function AttachmentImage({ att, size, className, first, lazy = true }: { att: Attachment; size: string; className: string; first?: boolean; lazy?: boolean }) {
   const meta = att.meta;
   const dir = att.url.slice(0, att.url.lastIndexOf('/') + 1);
   const sz = meta?.sizes?.[size];
   const src = sz ? dir + sz.file : att.url;
   const width = sz?.width ?? meta?.width;
   const height = sz?.height ?? meta?.height;
-  const ratio = (w: number, h: number) => w / h;
-  const r = width && height ? ratio(width, height) : 0;
-  const cands = [
-    ...(meta?.width && meta.height ? [{ file: att.url, w: meta.width, h: meta.height }] : []),
-    ...Object.values(meta?.sizes ?? {}).map((x) => ({ file: dir + x.file, w: x.width, h: x.height })),
-  ].filter((c, i, a) => a.findIndex((d) => d.w === c.w) === i && Math.abs(ratio(c.w, c.h) - r) < 0.01 && c.w <= 2048);
-  const srcSet = cands.length > 1 ? cands.map((c) => `${c.file} ${c.w}w`).join(', ') : undefined;
+  const full = { w: meta?.width ?? 0, h: meta?.height ?? 0 };
+  const ratio = width && height ? width / height : 0;
+  const same = (w: number, h: number) => Math.abs(w / h - ratio) < 0.01;
+  const cands: { f: string; w: number }[] = [];
+  if (width) cands.push({ f: src, w: width });
+  for (const x of Object.values(meta?.sizes ?? {})) if (x.width <= 2048 && same(x.width, x.height)) cands.push({ f: dir + x.file, w: x.width });
+  if (full.w && full.w <= 2048 && same(full.w, full.h)) cands.push({ f: att.url, w: full.w });
+  const uniq = cands.filter((c, i, a) => a.findIndex((d) => d.f === c.f) === i);
+  const srcSet = uniq.length > 1 ? uniq.map((c) => `${c.f} ${c.w}w`).join(', ') : undefined;
+  const style = full.w && full.h ? `width:100%;height:${Math.round((10000 * full.h) / full.w) / 100}%;max-width:${full.w}px;` : undefined;
   return (
     <img
       width={width}
@@ -80,21 +127,22 @@ export function AttachmentImage({ att, size, className, loading }: { att: Attach
       src={src}
       className={className}
       alt={att.alt}
-      loading={loading === false ? undefined : 'lazy'}
+      loading={first || !lazy ? undefined : 'lazy'}
       decoding="async"
+      fetchPriority={first ? 'high' : undefined}
       srcSet={srcSet}
       sizes={srcSet && width ? `(max-width: ${width}px) 100vw, ${width}px` : undefined}
-      style={{ width: '100%', height: `${width && height ? ((height / width) * 100).toFixed(2) : 'auto'}%`, maxWidth: width }}
+      style={style ? (Object.fromEntries(style.split(';').filter(Boolean).map((d) => d.split(':')).map(([k, v]) => [k.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v])) as React.CSSProperties) : undefined}
     />
   );
 }
 
-export function PostThumbnail({ post, singular }: { post: Post; singular: boolean }) {
+export function PostThumbnail({ post, singular, first, lazyAfter }: { post: Post; singular: boolean; first?: boolean; lazyAfter?: boolean }) {
   if (!post.featured || post.protected) return null;
   const att = index().attachments.get(post.featured);
   if (!att) return null;
   const img = (
-    <AttachmentImage att={att} size="post-thumbnail" className="attachment-post-thumbnail size-post-thumbnail wp-post-image" loading={singular ? false : 'lazy'} />
+    <AttachmentImage att={att} size="post-thumbnail" className="attachment-post-thumbnail size-post-thumbnail wp-post-image" first={first} lazy={!singular && !!lazyAfter} />
   );
   return (
     <figure className="post-thumbnail">
@@ -105,7 +153,7 @@ export function PostThumbnail({ post, singular }: { post: Post; singular: boolea
           {img}
         </a>
       )}
-      {att.caption && <Html as="span" className="wp-caption-text" html={att.caption} />}
+      {att.caption && <figcaption className="wp-caption-text" dangerouslySetInnerHTML={{ __html: att.caption }} />}
     </figure>
   );
 }
@@ -133,12 +181,12 @@ export function Taxonomies({ post }: { post: Post }) {
         <span className="cat-links">
           Categorized as{' '}
           {cats.sort(byName as never).map((t, i) => (
-            <span key={t?.id} style={{ display: 'contents' }}>
+            <Fragment key={t?.id}>
               {i > 0 && ', '}
               <a href={url(t?.path ?? '/')} rel="category tag">
                 {t?.name}
               </a>
-            </span>
+            </Fragment>
           ))}{' '}
         </span>
       )}
@@ -146,12 +194,12 @@ export function Taxonomies({ post }: { post: Post }) {
         <span className="tags-links">
           Tagged{' '}
           {tags.sort(byName as never).map((t, i) => (
-            <span key={t?.id} style={{ display: 'contents' }}>
+            <Fragment key={t?.id}>
               {i > 0 && ', '}
               <a href={url(t?.path ?? '/')} rel="tag">
                 {t?.name}
               </a>
-            </span>
+            </Fragment>
           ))}
         </span>
       )}

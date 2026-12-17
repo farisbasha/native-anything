@@ -24,7 +24,9 @@ function blockStyles(): { id: string; css: string }[] {
 }
 
 function styles(r: Route): { id: string; css: string }[] {
-  const st = (site() as unknown as { styles?: { global?: string; handles?: Record<string, { inline?: string }> } }).styles;
+  const st = (site() as unknown as { styles?: { global?: string; blocks?: { css: string }[]; handles?: Record<string, { inline?: string }> } }).styles;
+  // WordPress adds a block's global rules when the block is on the page; they only match that block, so every page gets all of them
+  const blockGlobal = (st?.blocks ?? []).map((b) => b.css).join('');
   const inline = (h: string) => st?.handles?.[h]?.inline ?? '';
   const out = [
     { id: 'wp-img-auto-sizes-contain', css: inline('wp-img-auto-sizes-contain') },
@@ -32,7 +34,7 @@ function styles(r: Route): { id: string; css: string }[] {
     { id: 'wp-block-library', css: read('wp-includes/css/dist/block-library/common.min.css') },
     ...blockStyles(),
     { id: 'classic-theme-styles', css: read('wp-includes/css/classic-themes.min.css') },
-    { id: 'global-styles', css: st?.global ?? inline('global-styles') },
+    { id: 'global-styles', css: (st?.global ?? inline('global-styles')) + (blockGlobal ? `\n${blockGlobal}` : '') },
   ];
   // the layout rules WordPress generated for the blocks of the posts this page shows in full
   const shown = r.kind === 'single' ? [r.post] : r.kind === 'list' ? listOf(r.listing).filter((p) => p.format === 'aside' || p.format === 'status') : [];
@@ -66,7 +68,7 @@ export function Document({ route, children }: { route: Route; children?: React.R
           <a className="skip-link screen-reader-text" href="#content">
             Skip to content
           </a>
-          <SiteHeader frontPage={front} />
+          <SiteHeader frontPage={front} current={route.kind === 'single' ? route.post : undefined} />
           <div id="content" className="site-content">
             <div id="primary" className="content-area">
               <main id="main" className="site-main">
@@ -74,7 +76,7 @@ export function Document({ route, children }: { route: Route; children?: React.R
               </main>
             </div>
           </div>
-          <SiteFooter frontPage={front} />
+          <SiteFooter frontPage={front} currentTerm={route.kind === 'list' && route.listing.kind === 'term' ? route.listing.term.id : undefined} />
         </div>
         <script dangerouslySetInnerHTML={{ __html: "document.body.classList.remove('no-js');" }} />
         <script id="twenty-twenty-one-responsive-embeds-script-js" src={`${ORIGIN}/wp-content/themes/twentytwentyone/assets/js/responsive-embeds.js?ver=2.9`} />

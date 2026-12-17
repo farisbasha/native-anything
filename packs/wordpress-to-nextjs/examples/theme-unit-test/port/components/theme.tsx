@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 // Twenty Twenty-One's templates (header.php, footer.php, template-parts/*, comments.php, 404.php, search.php) as React server
 // components. GPL-2.0-or-later (a port of the theme), see LICENSE.
 import type { Comment, Post } from '../lib/content';
@@ -5,12 +7,12 @@ import { site, url } from '../lib/content';
 import type { Listing } from '../lib/route';
 import { index } from '../lib/site';
 import { fmtDate, fmtTime, iso, monthName } from './dates';
-import { Icon, SocialIcon } from './icons';
+import { Icon, socialSvg } from './icons';
 import { Html, Menu, PostedOn, PostThumbnail, SearchForm, Taxonomies } from './parts';
 
 const blogName = () => site().site.name;
 
-export function SiteHeader({ frontPage }: { frontPage: boolean }) {
+export function SiteHeader({ frontPage, current }: { frontPage: boolean; current?: Post }) {
   const s = site().site;
   return (
     <header id="masthead" className="site-header has-title-and-tagline has-menu">
@@ -39,7 +41,7 @@ export function SiteHeader({ frontPage }: { frontPage: boolean }) {
         </div>
         <div className="primary-menu-container">
           <ul id="primary-menu-list" className="menu-wrapper">
-            <Menu location="primary" />
+            <Menu location="primary" current={current} />
           </ul>
         </div>
       </nav>
@@ -47,12 +49,12 @@ export function SiteHeader({ frontPage }: { frontPage: boolean }) {
   );
 }
 
-export function SiteFooter({ frontPage }: { frontPage: boolean }) {
+export function SiteFooter({ frontPage, currentTerm }: { frontPage: boolean; currentTerm?: number }) {
   const s = site();
   const footerMenu = s.menus.menus.find((m) => m.id === s.menus.locations.footer);
   return (
     <>
-      <Widgets />
+      <Widgets currentTerm={currentTerm} />
       <footer id="colophon" className="site-footer">
         {footerMenu && (
           <nav aria-label="Secondary menu" className="footer-navigation">
@@ -62,10 +64,7 @@ export function SiteFooter({ frontPage }: { frontPage: boolean }) {
                 .sort((a, b) => a.order - b.order)
                 .map((it) => (
                   <li key={it.id} id={`menu-item-${it.id}`} className={`menu-item menu-item-type-${it.type} menu-item-object-${it.object} menu-item-${it.id}`}>
-                    <a href={it.url}>
-                      <SocialIcon url={it.url} />
-                      <span className="screen-reader-text">{it.title}</span>
-                    </a>
+                    <a href={it.url} dangerouslySetInnerHTML={{ __html: `${socialSvg(it.url)}<span class="screen-reader-text">${it.title}</span>` }} />
                   </li>
                 ))}
             </ul>
@@ -82,8 +81,21 @@ export function SiteFooter({ frontPage }: { frontPage: boolean }) {
   );
 }
 
+/** The classes of a category in the Categories block: the current one, its parent and its ancestors (Walker_Category). */
+function catClass(id: number, current?: number): string {
+  const c = ['cat-item', `cat-item-${id}`];
+  if (current === id) c.push('current-cat');
+  const ix = index();
+  const cur = current ? ix.termsById.get(current) : undefined;
+  if (cur && cur.taxonomy === 'category') {
+    if (cur.parent === id) c.push('current-cat-parent');
+    for (let p = cur.parent; p; p = ix.termsById.get(p)?.parent ?? 0) if (p === id) c.push('current-cat-ancestor');
+  }
+  return c.join(' ');
+}
+
 /** The footer widget area: the five block widgets of the site, built from the content (core blocks' markup). */
-function Widgets() {
+function Widgets({ currentTerm }: { currentTerm?: number }) {
   const ix = index();
   const s = site();
   const recent = ix.posts.slice(0, 5);
@@ -124,9 +136,7 @@ function Widgets() {
           <ul className="wp-block-latest-posts__list wp-block-latest-posts is-layout-flow wp-block-latest-posts-is-layout-flow">
             {recent.map((p) => (
               <li key={p.id}>
-                <a className="wp-block-latest-posts__post-title" href={url(p.path ?? '/')}>
-                  <Html as="span" html={p.title} style={{ display: 'contents' }} />
-                </a>
+                <a className="wp-block-latest-posts__post-title" href={url(p.path ?? '/')} dangerouslySetInnerHTML={{ __html: p.title }} />
               </li>
             ))}
           </ul>,
@@ -150,9 +160,7 @@ function Widgets() {
                         <span className="wp-block-latest-comments__comment-author">{c.author}</span>
                       )}{' '}
                       on{' '}
-                      <a className="wp-block-latest-comments__comment-link" href={url(`${p.path}#comment-${c.id}`)}>
-                        <Html as="span" html={p.title} style={{ display: 'contents' }} />
-                      </a>
+                      <a className="wp-block-latest-comments__comment-link" href={url(`${p.path}#comment-${c.id}`)} dangerouslySetInnerHTML={{ __html: p.title }} />
                     </footer>
                   </article>
                 </li>
@@ -178,7 +186,7 @@ function Widgets() {
           'Categories',
           <ul className="wp-block-categories-list wp-block-categories-taxonomy-category wp-block-categories">
             {cats.map((t) => (
-              <li key={t.id} className={`cat-item cat-item-${t.id}`}>
+              <li key={t.id} className={catClass(t.id, currentTerm)}>
                 <a href={url(t.path)}>{t.name}</a>
               </li>
             ))}
@@ -222,7 +230,9 @@ function ListingContent({ post }: { post: Post }) {
   return <Html className="entry-content" html={html} />;
 }
 
-export function EntryExcerpt({ post, home }: { post: Post; home: boolean }) {
+/** imageIndex: how many images the page showed before this post's: WordPress loads the first three eagerly, the first with
+ * fetchpriority="high" (wp_get_loading_optimization_attributes, omit threshold 3). */
+export function EntryExcerpt({ post, home, imageIndex = 99 }: { post: Post; home: boolean; imageIndex?: number }) {
   const titled = !(post.format === 'aside' || post.format === 'status');
   return (
     <article id={`post-${post.id}`} className={postClass(post, home ? ['home'] : [])}>
@@ -231,18 +241,18 @@ export function EntryExcerpt({ post, home }: { post: Post; home: boolean }) {
           <h2 className="entry-title default-max-width">
             <a href={url(post.path ?? '/')} dangerouslySetInnerHTML={{ __html: post.title }} />
           </h2>
-          <PostThumbnail post={post} singular={false} />
+          <PostThumbnail post={post} singular={false} first={imageIndex === 0} lazyAfter={imageIndex >= 3} />
         </header>
       )}
       <ListingContent post={post} />
       <footer className="entry-footer default-max-width">
         {post.type === 'post' && (
           <>
-            {post.sticky && home && <p>Featured post</p>}
+            {post.sticky && <p>Featured post</p>}
             {!titled && (
               <p>
                 <a href={url(post.path ?? '/')}>
-                  Continue reading<span className="screen-reader-text">{post.title}</span>
+                  Continue reading <span className="screen-reader-text" dangerouslySetInnerHTML={{ __html: post.title }} />
                 </a>
               </p>
             )}
@@ -255,6 +265,17 @@ export function EntryExcerpt({ post, home }: { post: Post; home: boolean }) {
   );
 }
 
+/** wp_link_pages() as single.php calls it, for a post split with <!--nextpage-->: written into .entry-content after the content. */
+function pageLinks(post: Post, page: number): string {
+  if (post.pages.length < 2) return '';
+  const links = post.pages.map((_, i) =>
+    i + 1 === page
+      ? `<span class="post-page-numbers current" aria-current="page">Page ${i + 1}</span>`
+      : `<a href="${url(i === 0 ? (post.path ?? '/') : `${post.path}${i + 1}/`)}" class="post-page-numbers">Page ${i + 1}</a>`,
+  );
+  return `<nav class="page-links" aria-label="Page">${links.join(' ')}</nav>`;
+}
+
 export function Single({ post, page }: { post: Post; page: number }) {
   const ix = index();
   const author = ix.authorsById.get(post.author);
@@ -264,26 +285,9 @@ export function Single({ post, page }: { post: Post; page: number }) {
       <article id={`post-${post.id}`} className={postClass(post)}>
         <header className="entry-header alignwide">
           <h1 className="entry-title" dangerouslySetInnerHTML={{ __html: post.title }} />
-          <PostThumbnail post={post} singular={true} />
+          <PostThumbnail post={post} singular={true} first={true} />
         </header>
-        <div className="entry-content">
-          <Html as="span" html={post.pages[page - 1] ?? ''} style={{ display: 'contents' }} />
-          {post.pages.length > 1 && (
-            <nav className="page-links" aria-label="Page">
-              {post.pages.map((_, i) =>
-                i + 1 === page ? (
-                  <span key={i} className="post-page-numbers current" aria-current="page">
-                    Page {i + 1}
-                  </span>
-                ) : (
-                  <a key={i} href={url(i === 0 ? (post.path ?? '/') : `${post.path}${i + 1}/`)} className="post-page-numbers">
-                    Page {i + 1}
-                  </a>
-                ),
-              )}
-            </nav>
-          )}
-        </div>
+        <div className="entry-content" dangerouslySetInnerHTML={{ __html: (post.pages[page - 1] ?? '') + pageLinks(post, page) }} />
         {isPost && (
           <footer className="entry-footer default-max-width">
             <div className="posted-by">
@@ -318,6 +322,9 @@ export function Single({ post, page }: { post: Post; page: number }) {
   );
 }
 
+/** The title the_post_navigation() prints: the_title filters without the "Protected: " prefix; an empty title gets the label. */
+export const navTitle = (p: Post, label: string) => (p.titleRaw === '' ? label : p.title.replace(/^(Protected|Private): /, ''));
+
 function PostNav({ post }: { post: Post }) {
   const list = index().posts;
   const i = list.indexOf(post);
@@ -335,7 +342,7 @@ function PostNav({ post }: { post: Post }) {
                 <Icon name="arrow_left" />
                 Previous post
               </p>
-              <p className="post-title" dangerouslySetInnerHTML={{ __html: older.title }} />
+              <p className="post-title" dangerouslySetInnerHTML={{ __html: navTitle(older, 'Previous Post') }} />
             </a>
           </div>
         )}
@@ -346,7 +353,7 @@ function PostNav({ post }: { post: Post }) {
                 Next post
                 <Icon name="arrow_right" />
               </p>
-              <p className="post-title" dangerouslySetInnerHTML={{ __html: newer.title }} />
+              <p className="post-title" dangerouslySetInnerHTML={{ __html: navTitle(newer, 'Next Post') }} />
             </a>
           </div>
         )}
@@ -360,6 +367,9 @@ function Comments({ post }: { post: Post }) {
   if (post.protected) return null;
   if (!all.length && post.commentStatus !== 'open') return null;
   const kids = (parent: number) => all.filter((c) => c.parent === parent);
+  const maxDepth = Number(site().site.options.thread_comments_depth ?? 5);
+  /** A comment's replies at the last depth: all its descendants in order, shown after it at the same depth. */
+  const descendants = (id: number): Comment[] => kids(id).flatMap((k) => [k, ...descendants(k.id)]);
   let n = 0;
   const top = { even: 0 };
   const item = (c: Comment, depth: number, threadParity: string): React.ReactNode => {
@@ -367,6 +377,19 @@ function Comments({ post }: { post: Post }) {
     const sub = kids(c.id);
     const cls = ['comment', ...(c.type === 'pingback' ? ['pingback'] : []), parity, ...(depth === 1 ? [threadParity] : []), `depth-${depth}`];
     if (sub.length) cls.push('parent');
+    if (c.type === 'pingback' || c.type === 'trackback')
+      return (
+        <li key={c.id} id={`comment-${c.id}`} className={cls.join(' ')}>
+          <div className="comment-body">
+            Pingback:{' '}
+            {c.authorUrl ? (
+              <a href={c.authorUrl} className="url" rel="ugc external nofollow" dangerouslySetInnerHTML={{ __html: c.author }} />
+            ) : (
+              c.author
+            )}{' '}
+          </div>
+        </li>
+      );
     return (
       <li key={c.id} id={`comment-${c.id}`} className={cls.join(' ')}>
         <article id={`div-comment-${c.id}`} className="comment-body">
@@ -385,7 +408,7 @@ function Comments({ post }: { post: Post }) {
             </div>
             <div className="comment-metadata">
               <a href={url(`${post.path}#comment-${c.id}`)}>
-                <time dateTime={iso(c.dateGmt)}>
+                <time dateTime={iso(c.date)}>
                   {fmtDate(c.date)} at {fmtTime(c.date)}
                 </time>
               </a>
@@ -393,10 +416,13 @@ function Comments({ post }: { post: Post }) {
           </footer>
           <Html className="comment-content" html={c.content} />
         </article>
-        {sub.length > 0 && <ol className="children">{sub.map((k) => item(k, depth + 1, ''))}</ol>}
+        {sub.length > 0 && depth < maxDepth && <ol className="children">{sub.flatMap((k) => itemAt(k, depth + 1, ''))}</ol>}
       </li>
     );
   };
+  /** At the last depth WordPress closes the comment and lists its descendants after it, each at that depth. */
+  const itemAt = (c: Comment, depth: number, tp: string): React.ReactNode[] =>
+    depth >= maxDepth ? [item(c, depth, tp), ...descendants(c.id).map((d) => item(d, depth, ''))] : [item(c, depth, tp)];
   const count = all.length;
   return (
     <div id="comments" className={`comments-area default-max-width ${all.length ? 'show-avatars' : ''}`.replace('show-avatars', '')}>
@@ -406,7 +432,7 @@ function Comments({ post }: { post: Post }) {
           <ol className="comment-list">
             {kids(0).map((c) => {
               const tp = top.even++ % 2 === 0 ? 'thread-even' : 'thread-odd thread-alt';
-              return item(c, 1, tp);
+              return itemAt(c, 1, tp);
             })}
           </ol>
         </>
@@ -558,7 +584,13 @@ export function Pagination({ paged, total, base, query = '' }: { paged: number; 
             </span>
           </a>
         )}
-        {items}
+        {items.map((it, i) => (
+          <Fragment key={`s${i}`}>
+            {i > 0 || paged > 1 ? '\n' : ''}
+            {it}
+          </Fragment>
+        ))}
+        {paged < total && '\n'}
         {paged < total && (
           <a className="next page-numbers" href={href(paged + 1)}>
             <span className="nav-next-text">

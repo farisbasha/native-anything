@@ -17,6 +17,33 @@ Written while porting, entry by entry, as it happened. Times are UTC+5:30, 17 to
   rebuilds of the original. The export and a mirror of every answer now come from the hosted runner (`mirror.mjs`), so the port is
   written against files, without WordPress on the developer's machine.
 
+- 3. The pack said nothing about the theme's listing template: Twenty Twenty-One shows excerpts on the index and archives
+  (`display_excerpt_or_full_post` defaults to `excerpt`), and each post format has its own excerpt part (an aside shows the full
+  content, a gallery its first gallery block). The flow note for `home` in PREREG.md guessed "in full"; notes are not criteria, the
+  states are unchanged. The export now carries the first blocks each format part may print (`snippets/wp-export.php`, `blocks`).
+- 4. The pre-registration said the footer widget area was empty; it is not: `wp widget list sidebar-1` does not list block widgets,
+  and the site has WordPress's five default block widgets on every page (search, latest posts, latest comments, archives,
+  categories). Recorded under Amendments of PREREG.md; the port builds the five from the content.
+- 5. Next.js 16 serves a rewrite from `proxy.ts` in-process only when its origin is the server's own (`req.url`'s, "localhost" when
+  started with `-H 127.0.0.1`); a URL built from the Host header was proxied over the network and looped. Seen as "Failed to proxy".
+- 6. `notFound()` beside a dynamic root layout renders Next's error shell, not the layout's `not-found.tsx`; the theme's 404 page is
+  rendered by a page and answered with status 404 by the route handler. Measured: 66 addresses answered an empty title before.
+- 7. Next stores a generated page under its decoded name (`/greek/επίπεδο-2/`) and does not find it from the percent-encoded address
+  WordPress uses; such addresses are rendered by the server. WordPress writes slugs in lower-case percent-encoding in `Location`.
+- 8. A redirect answered from `proxy.ts` gets the target URL as its body; WordPress's 301 has an empty body. Redirects are answered by
+  a route handler.
+- 9. The sticky post: WordPress puts it in front of page 1 only (11 posts there) and keeps it in its date position later (page 4).
+- 10. Search: WordPress's rules are specific (terms split on spaces, commas and plus signs, stopwords dropped, password-protected
+  posts left out for visitors, title matches first, then by date; an empty search lists posts and pages, 77). Ported from
+  `WP_Query::parse_search` and `parse_search_order`; the export carries the stored title, excerpt and content.
+- 11. The export rendered some content in the wrong request context, found by comparing with the original: the excerpt ran past
+  `<!--more-->` (the main query was a single view), the Calendar block showed the export's month (it reads `$year` and `$monthnum`),
+  the Query Loop and Log in blocks built links without the request URI and host, and a Navigation block in a feed was labelled
+  "Navigation 3" (blocks count instances per request; feeds now render in a fresh process).
+- 12. Feeds are compared byte for byte: the port writes WordPress's feed templates, whitespace included (PHP drops the newline after
+  `?>`). RSS 0.92 and RDF name WordPress (`<!-- generator="WordPress/7.2" -->`, `admin:generatorAgent`) outside a `<generator>`
+  element, so the port writes the same text.
+
 ## Turned into rules
 
 - (filled when the entries repeat)

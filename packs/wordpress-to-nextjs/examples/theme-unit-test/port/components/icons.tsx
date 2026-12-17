@@ -38,10 +38,9 @@ const SOCIAL: Record<string, string> = {
 };
 const DOMAINS: Record<string, string[]> = { twitter: ['twitter.com', 'x.com'], facebook: ['facebook.com', 'fb.com'], github: ['github.com'], instagram: ['instagram.com'], linkedin: ['linkedin.com'] };
 
-/** The theme's svg for a social link, as markup (the theme prints it as a string with size 24). */
-export function SocialIcon({ url }: { url: string }) {
+/** The theme's svg for a social link, as the markup the theme prints (size 24); empty when the domain is not a known network. */
+export function socialSvg(url: string): string {
   const name = Object.keys(DOMAINS).find((k) => DOMAINS[k].some((d) => url.includes(d)));
-  if (!name) return null;
-  const svg = SOCIAL[name].replace('<svg ', '<svg class="svg-icon" width="24" height="24" aria-hidden="true" role="img" focusable="false" ');
-  return <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: svg }} />;
+  if (!name) return '';
+  return SOCIAL[name].replace('<svg ', '<svg class="svg-icon" width="24" height="24" aria-hidden="true" role="img" focusable="false" ');
 }
