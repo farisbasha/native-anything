@@ -16,6 +16,10 @@ interface Entry {
 }
 type Stack = (o: object) => Entry[];
 
+// the port's Gradle files as a Compose port declares them (inline: the test must not depend on an example being present)
+const portApp = 'dependencies {\n    val bom = platform("androidx.compose:compose-bom:2024.12.01")\n}\n';
+const portRoot = 'plugins {\n    id("org.jetbrains.kotlin.android") version "2.1.20" apply false\n}\n';
+
 const env = {
   API_LEVEL: '34',
   EMU_TARGET: 'google_apis',
@@ -36,12 +40,8 @@ describe('android proof ledger metadata: the stack that was really measured', as
       pack: 'android-views-to-compose',
       dep: { expo: '58.0.0', 'react-native': '0.81.5' },
       originalGradle: fixture('minimal-todo-app.build.gradle'),
-      portAppGradle: fs.readFileSync(
-        path.join(repo, 'examples/minimal-todo-compose/app/build.gradle.kts'),
-        'utf8',
-      ),
-      portRootGradle: fs.readFileSync(
-        path.join(repo, 'examples/minimal-todo-compose/build.gradle.kts'),
+      portAppGradle: portApp,
+      portRootGradle: portRoot,
         'utf8',
       ),
       env,
@@ -91,6 +91,9 @@ describe('android proof ledger metadata: the stack that was really measured', as
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-meta-'));
     const g = path.join(dir, 'b.gradle');
     fs.writeFileSync(g, fixture('minimal-todo-app.build.gradle'));
+    fs.mkdirSync(path.join(dir, 'app'));
+    fs.writeFileSync(path.join(dir, 'app/build.gradle.kts'), portApp);
+    fs.writeFileSync(path.join(dir, 'build.gradle.kts'), portRoot);
     const out = path.join(dir, 'proof-meta.json');
     const r = spawnSync(process.execPath, [script, out], {
       cwd: repo,
@@ -98,7 +101,7 @@ describe('android proof ledger metadata: the stack that was really measured', as
         ...process.env,
         ...env,
         LEDGER_PACK: 'android-views-to-compose',
-        LEDGER_PORT_DIR: 'examples/minimal-todo-compose',
+        LEDGER_PORT_DIR: dir,
         KIND: 'prove',
         GITHUB_SHA: 'abc',
         PR: '12',
@@ -113,6 +116,7 @@ describe('android proof ledger metadata: the stack that was really measured', as
     assert.equal(m.pr, 12);
     assert.equal(m.mode, 'app');
     assert.ok(!m.stack.some((e: Entry) => e.id === 'expo'));
+    assert.equal(m.stack.find((e: Entry) => e.id === 'compose-bom')?.version, '2024.12.01');
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });
