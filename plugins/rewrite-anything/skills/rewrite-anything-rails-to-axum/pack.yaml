@@ -1,0 +1,36 @@
+# From the wanted catalogue (packs/wanted.yaml, entry rails-to-axum): Moves a Ruby API to a compiled, memory-safe service.
+# Proof: api. Difficulty L: Rails conventions hide a lot: callbacks, validations, serializers and error formats.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready rails-to-axum` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: rails-to-axum
+title: "Ruby on Rails to Rust (Axum)"
+mode: api
+from:
+  framework: rails
+  tested_versions: ["Rails 8.0.3", "Ruby 3.4", "Doorkeeper", "Devise", "PostgreSQL 17"]
+to:
+  framework: axum
+  tested_versions: ["Axum 0.8.9", "Tokio 1", "sqlx 0.8.6 (sqlx-postgres)", "Rust 1.92", "PostgreSQL 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/ruby-china/ruby-china
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+  - run: cargo build --release --locked
+    purpose: Build the Axum service (inside its Dockerfile in the proof rig).
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof:
+  report: ../../examples/api-rails-to-axum/results/proof-report.v0.json
+  board: ../../examples/api-rails-to-axum/results/report.html
