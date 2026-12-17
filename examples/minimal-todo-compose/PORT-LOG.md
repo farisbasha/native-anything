@@ -106,3 +106,8 @@ The whole-pixel size rule (10) moved list, add, edit, settings, about and remind
     dropped (38 of 39 frames). It now starts below the header.
 19. **Popup elevation is 16 dp** (`floating_window_z`, `android:popupElevation` of the platform's popup menu style). At 8 dp the light
     menu's shadow was half as long: 100 % ink but a 13,841 px² flat surface in the wrong colour.
+
+### Iteration 6 (light 50002158833: 7 of 8; date 99.6 % ink, 39 of 39 frames, but a 672 px² flat surface)
+
+20. **A dialog window casts a shadow** (`windowElevation`, again `floating_window_z` = 16 dp) that darkens the dimmed screen around it
+    (#192048 becomes #171E43 beside the picker). The port's dialog box had none.

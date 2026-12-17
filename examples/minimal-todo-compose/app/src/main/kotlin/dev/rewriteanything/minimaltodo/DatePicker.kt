@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -39,7 +41,8 @@ fun DatePicker(millis: Long, dark: Boolean) {
     // dialog dim: black at 60 %
     Box(Modifier.fillMaxSize().background(Color(0x99000000)))
     // dialog content 270 dp wide, from (70.5, 77.3) in content coordinates
-    Box(Modifier.at(70.5.dp, 77.3.dp).size(270.1.dp, 528.4.dp).background(if (dark) Color(0xFF424242) else Color.White)) {
+    // a dialog window's elevation is floating_window_z (16 dp), like the popup menu's; its background has 2 dp corners
+    Box(Modifier.at(70.5.dp, 77.3.dp).size(270.1.dp, 528.4.dp).shadow(16.dp, RoundedCornerShape(2.dp)).background(if (dark) Color(0xFF424242) else Color.White, RoundedCornerShape(2.dp))) {
         Box(Modifier.at(0.dp, 0.dp).size(270.1.dp, 30.1.dp).background(darken(accent))) {
             ViewText(SimpleDateFormat("EEEE", Locale.getDefault()).format(d).uppercase(), 12f, Color.White, Modifier.fillMaxSize(),
                 hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false)
