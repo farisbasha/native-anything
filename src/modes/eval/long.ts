@@ -137,6 +137,9 @@ export async function prepareLong(task: LongTask, arm: string, root: string): Pr
     applyEdits(task, proj, fx, task.edits_after, vars);
     const bin = path.join(tmp, 'bin');
     fs.mkdirSync(bin);
+    // each run has its own temp folder, removed with the run folder: no notes pass from one run to the next
+    const runTmp = path.join(tmp, 'tmp');
+    fs.mkdirSync(runTmp);
     fs.writeFileSync(
       path.join(bin, 'rwa'),
       SHIM(process.execPath, [], path.join(pkg, 'dist', 'src', 'cli.js')),
@@ -149,7 +152,13 @@ export async function prepareLong(task: LongTask, arm: string, root: string): Pr
       cwd: proj,
       prompt: `${task.sessions[0].prompt}${ASK}`,
       sessions: task.sessions.map((s) => ({ ...s, prompt: `${s.prompt}${ASK}` })),
-      env: { PATH: `${bin}:${process.env.PATH ?? ''}`, RWA_ACTOR: 'agent' },
+      env: {
+        PATH: `${bin}:${process.env.PATH ?? ''}`,
+        RWA_ACTOR: 'agent',
+        TMPDIR: runTmp,
+        TMP: runTmp,
+        TEMP: runTmp,
+      },
       budgetMinutes: task.budget.minutes,
       state: { tmp, pkg, fixture: fx, vars },
     };

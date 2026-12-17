@@ -136,4 +136,13 @@ zero is "no effect shown".
 
 ## Amendments
 
-None.
+1. **2026-12-17 03:07 UTC: each run gets its own temp folder; scratch files in `/tmp` are removed after the run.**
+   Isolation, not a change of tasks, arms, checks or the rule. The pilot showed that agents write scratch files to the
+   shared `/tmp` (all six pilot sessions did: `/tmp/fz`, `/tmp/dt`, `/tmp/rwaext`, `/tmp/x`, `/tmp/pout`,
+   `/tmp/probe.json`). Each one first wrote its own path; none read a path another run had made. Left there, a run's
+   notes could reach a later run of the other arm. From now on `TMPDIR`, `TMP` and `TEMP` point to a folder inside the
+   run's folder, deleted with it. Agents mostly write the literal path `/tmp`, which no variable changes, so after each
+   run every entry that appeared in `/tmp` during the run and that the run's own transcript names is removed and listed
+   in its row (`tmp_outside`). Before this change: the pilot only (excluded anyway), and one `full` run of `long-port`
+   in round 1 that was stopped before it was scored; it left nothing in `/tmp`, made no row and is run again. No counted
+   run came before it.

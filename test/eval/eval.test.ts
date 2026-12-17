@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { adapterFor, claudeArgs, lastResult } from '../../src/modes/eval/adapters.js';
+import { adapterFor, claudeArgs, lastResult, sweepSharedTmp } from '../../src/modes/eval/adapters.js';
 import {
   checkTask,
   type HarnessTask,
@@ -262,6 +262,26 @@ describe('rwa eval: harness suite (task 14 acceptance, no model)', () => {
     assert.deepEqual(checkTask(t, tdir, dir), []);
     assert.match(fs.readFileSync(path.join(tdir, 'scripted.mjs'), 'utf8'), /export async function cheat/);
     assert.equal(rwa('new', 'eval-task', 'my-task', '--dir', dir).status, 1, 'refuses to overwrite');
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('eval: scratch files in the shared /tmp', () => {
+  it('removes only what appeared during the run and the run named; reports it', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-sweep-'));
+    fs.mkdirSync(path.join(dir, 'other-lane'));
+    fs.mkdirSync(path.join(dir, 'old-scratch'));
+    const before = new Set(fs.readdirSync(dir));
+    fs.mkdirSync(path.join(dir, 'fz'));
+    fs.writeFileSync(path.join(dir, 'fz', 'fz.py'), 'x');
+    fs.writeFileSync(path.join(dir, 'probe.json'), '{}');
+    fs.mkdirSync(path.join(dir, 'unnamed-new')); // made by someone else meanwhile
+    const transcript = JSON.stringify({
+      cmd: 'mkdir -p /tmp/fz && cat /tmp/old-scratch/a > /private/tmp/probe.json',
+    });
+    const made = sweepSharedTmp(before, transcript, dir);
+    assert.deepEqual(made, [path.join(dir, 'fz'), path.join(dir, 'probe.json')]);
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['old-scratch', 'other-lane', 'unnamed-new']);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

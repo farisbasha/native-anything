@@ -70,6 +70,8 @@ export interface RunMeta {
   timedOut?: boolean;
   /** The agent ended in an error (usage limit, crash): the run is kept but not scored. */
   error?: string;
+  /** Paths the agent made directly under /tmp (not its own temp folder); removed after the run so no later run sees them. */
+  tmp_outside?: string[];
 }
 
 export interface RunContext {
