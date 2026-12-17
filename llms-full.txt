@@ -1938,7 +1938,7 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 
 Port a Symfony application to Laravel route by route, keeping the HTML, the status codes, the cookies and the database the same, and
 prove it with `rwa prove api` and a web proof. This pack is pre-registered on the Symfony Demo application and its port has not
-started: it lists what the original does that a port must keep, and the Laravel rules come from the port log.
+started from the Symfony Demo application: `mappings/` hold what its port needed, each row with its evidence.
 
 ## Guardrails
 
@@ -1964,8 +1964,15 @@ Ids are short; the full id is `symfony-to-laravel/<id>`. Cite them in your mappi
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (6) |
+| [mappings/twig-to-blade.md](mappings/twig-to-blade.md) | port, fix | templates | `twig.*` (11) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | routing | `routing.*` (9) |
+| [mappings/http.md](mappings/http.md) | port, fix | http | `http.*` (7) |
+| [mappings/security.md](mappings/security.md) | port, fix | auth | `security.*` (12) |
+| [mappings/forms-and-validation.md](mappings/forms-and-validation.md) | port, fix | forms | `forms.*` (11) |
+| [mappings/doctrine-to-eloquent.md](mappings/doctrine-to-eloquent.md) | port, fix | data | `orm.*` (8) |
+| [mappings/i18n-events-console.md](mappings/i18n-events-console.md) | port, fix | i18n | `i18n.*`, `events.*`, `console.*` (8) |
 
 ---
 

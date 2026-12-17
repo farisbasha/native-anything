@@ -9,7 +9,13 @@ import { fileURLToPath } from 'node:url';
 import { contribOutputs } from '../../src/agents/contrib.js';
 import { buildOutputs } from '../../src/agents/sync.js';
 import { COMMANDS } from '../../src/commands/index.js';
-import { defaultBase, isProjectRemote, proofNumbers, prReadiness } from '../../src/core/contrib/ready.js';
+import {
+  defaultBase,
+  isProjectRemote,
+  notCoveredOf,
+  proofNumbers,
+  prReadiness,
+} from '../../src/core/contrib/ready.js';
 import { classify, loadTypes, matchGlobs, validateTypes } from '../../src/core/contrib/types.js';
 import { LEGACY_NAME_RE } from '../../src/core/legacy-names.js';
 
@@ -183,6 +189,12 @@ test('a pack body names the pack, shows only the checklist of its type and the n
   // a pack without a report keeps the hint, never an empty field
   const none = ready(['packs/nextjs-to-expo/pack.yaml', 'changes/x.md']);
   assert.match(none.body, /numbers: <the MATCH line of your run>$/m);
+  assert.equal(notCoveredOf(root, 'nextjs-to-expo'), undefined);
+  // a pack with a "Not covered" list gets it in the body, under the template's line
+  const go = ready(['packs/express-to-go/pack.yaml', 'changes/x.md']);
+  const list = notCoveredOf(root, 'express-to-go') ?? '';
+  assert.ok(list.startsWith('- '), 'express-to-go lists what it does not cover');
+  assert.ok(go.body.includes(`What is not covered (copy from \`proof/README.md\`):\n\n${list}`));
 });
 
 test('a branch behind main is told to rebase (a warning, not a blocker)', () => {

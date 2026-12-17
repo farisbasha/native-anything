@@ -2,6 +2,6 @@
   "title": "Spring Boot to Axum",
   "subtitle": "A Java backend rewritten in Rust: every answer, row and permission checked against the original",
   "from": { "label": "Spring Boot" },
-  "to": { "label": "Axum (Rust)" },
+  "to": { "label": "Rust (Axum)" },
   "status": "experimental"
 }

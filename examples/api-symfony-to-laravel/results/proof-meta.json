@@ -1,0 +1,18 @@
+{
+  "pack": "symfony-to-laravel",
+  "kind": "prove",
+  "mode": "api",
+  "judgeSha": "c1f5a54f0d2ba0c719b791b4a5a67dd50c500ca2",
+  "portSha": "c1f5a54f0d2ba0c719b791b4a5a67dd50c500ca2",
+  "portTree": "37d354761ec85a35e30a4eac3fb298a419501bdf",
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "13.48.0"
+    },
+    {
+      "id": "php",
+      "version": "8.3.37"
+    }
+  ]
+}

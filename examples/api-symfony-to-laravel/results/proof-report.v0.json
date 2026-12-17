@@ -1,0 +1,4755 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-17T11:34:46.680Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.6"
+  },
+  "title": "Symfony Demo application: Symfony 7.4 to Laravel 13",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "symfony"
+    },
+    "to": {
+      "framework": "laravel"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, location, allow, cache-control, www-authenticate",
+      "JSON bodies after normalisation (ids, timestamps, uuids, values captured per side; 0 mask and 0 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "135 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables schema, indexes, users, posts, comments, tags, post_tags, foreign_keys",
+      "Outbound side effects per request: email (SMTP sink); 2 captured on symfony, 2 on laravel",
+      "Access matrix: 84 endpoint(s) x roles anon, john_user, tom_admin, as-written"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 227,
+    "items": [
+      {
+        "id": "home",
+        "locator": "GET /"
+      },
+      {
+        "id": "home-en",
+        "locator": "GET /en"
+      },
+      {
+        "id": "home-preferred-locale",
+        "locator": "GET /"
+      },
+      {
+        "id": "blog",
+        "locator": "GET /en/blog/"
+      },
+      {
+        "id": "blog-page-2",
+        "locator": "GET /en/blog/page/2"
+      },
+      {
+        "id": "blog-page-past-end",
+        "locator": "GET /en/blog/page/9"
+      },
+      {
+        "id": "blog-page-zero",
+        "locator": "GET /en/blog/page/0"
+      },
+      {
+        "id": "blog-tag",
+        "locator": "GET /en/blog/?tag=lorem"
+      },
+      {
+        "id": "blog-tag-unknown",
+        "locator": "GET /en/blog/?tag=no-such-tag"
+      },
+      {
+        "id": "rss",
+        "locator": "GET /en/blog/rss.xml"
+      },
+      {
+        "id": "rss-tag",
+        "locator": "GET /en/blog/rss.xml?tag=ipsum"
+      },
+      {
+        "id": "post",
+        "locator": "GET /en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "post-unknown",
+        "locator": "GET /en/blog/posts/no-such-post"
+      },
+      {
+        "id": "post-bad-slug",
+        "locator": "GET /en/blog/posts/Not_A_Slug"
+      },
+      {
+        "id": "search",
+        "locator": "GET /en/blog/search"
+      },
+      {
+        "id": "search-query",
+        "locator": "GET /en/blog/search?q=lorem"
+      },
+      {
+        "id": "live-search",
+        "locator": "POST /en/_components/blog_search"
+      },
+      {
+        "id": "live-search-bad-checksum",
+        "locator": "POST /en/_components/blog_search"
+      },
+      {
+        "id": "live-search-no-accept",
+        "locator": "POST /en/_components/blog_search"
+      },
+      {
+        "id": "live-search-get",
+        "locator": "GET /en/_components/blog_search?props=%7B%22query%22%3A%22%22%2C%22%40attributes%22%3A%7B%22id%22%3A%22live-2021304516-0%22%7D%2C%22%40checksum%22%3A%22HVtQu6ahOgQDCwjpQ5AxeAczX6wjE3dN6%2FKBKihlnUM%3D%22%7D&updated=%7B%22query%22%3A%22lorem%22%7D"
+      },
+      {
+        "id": "login",
+        "locator": "GET /en/login"
+      },
+      {
+        "id": "unknown-locale",
+        "locator": "GET /xx/blog/"
+      },
+      {
+        "id": "unknown-page",
+        "locator": "GET /en/no-such-page"
+      },
+      {
+        "id": "locale-blog-ar",
+        "locator": "GET /ar/blog/"
+      },
+      {
+        "id": "locale-blog-bg",
+        "locator": "GET /bg/blog/"
+      },
+      {
+        "id": "locale-blog-bn",
+        "locator": "GET /bn/blog/"
+      },
+      {
+        "id": "locale-blog-bs",
+        "locator": "GET /bs/blog/"
+      },
+      {
+        "id": "locale-blog-ca",
+        "locator": "GET /ca/blog/"
+      },
+      {
+        "id": "locale-blog-cs",
+        "locator": "GET /cs/blog/"
+      },
+      {
+        "id": "locale-blog-de",
+        "locator": "GET /de/blog/"
+      },
+      {
+        "id": "locale-blog-es",
+        "locator": "GET /es/blog/"
+      },
+      {
+        "id": "locale-blog-eu",
+        "locator": "GET /eu/blog/"
+      },
+      {
+        "id": "locale-blog-fr",
+        "locator": "GET /fr/blog/"
+      },
+      {
+        "id": "locale-blog-hr",
+        "locator": "GET /hr/blog/"
+      },
+      {
+        "id": "locale-blog-id",
+        "locator": "GET /id/blog/"
+      },
+      {
+        "id": "locale-blog-it",
+        "locator": "GET /it/blog/"
+      },
+      {
+        "id": "locale-blog-ja",
+        "locator": "GET /ja/blog/"
+      },
+      {
+        "id": "locale-blog-lt",
+        "locator": "GET /lt/blog/"
+      },
+      {
+        "id": "locale-blog-ne",
+        "locator": "GET /ne/blog/"
+      },
+      {
+        "id": "locale-blog-nl",
+        "locator": "GET /nl/blog/"
+      },
+      {
+        "id": "locale-blog-pl",
+        "locator": "GET /pl/blog/"
+      },
+      {
+        "id": "locale-blog-pt_BR",
+        "locator": "GET /pt_BR/blog/"
+      },
+      {
+        "id": "locale-blog-ro",
+        "locator": "GET /ro/blog/"
+      },
+      {
+        "id": "locale-blog-ru",
+        "locator": "GET /ru/blog/"
+      },
+      {
+        "id": "locale-blog-sl",
+        "locator": "GET /sl/blog/"
+      },
+      {
+        "id": "locale-blog-sq",
+        "locator": "GET /sq/blog/"
+      },
+      {
+        "id": "locale-blog-sr_Cyrl",
+        "locator": "GET /sr_Cyrl/blog/"
+      },
+      {
+        "id": "locale-blog-sr_Latn",
+        "locator": "GET /sr_Latn/blog/"
+      },
+      {
+        "id": "locale-blog-tr",
+        "locator": "GET /tr/blog/"
+      },
+      {
+        "id": "locale-blog-uk",
+        "locator": "GET /uk/blog/"
+      },
+      {
+        "id": "locale-blog-vi",
+        "locator": "GET /vi/blog/"
+      },
+      {
+        "id": "locale-blog-zh_CN",
+        "locator": "GET /zh_CN/blog/"
+      },
+      {
+        "id": "locale-post-de",
+        "locator": "GET /de/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-de",
+        "locator": "GET /de/login"
+      },
+      {
+        "id": "locale-post-fr",
+        "locator": "GET /fr/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-fr",
+        "locator": "GET /fr/login"
+      },
+      {
+        "id": "locale-post-ar",
+        "locator": "GET /ar/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-ar",
+        "locator": "GET /ar/login"
+      },
+      {
+        "id": "locale-post-ja",
+        "locator": "GET /ja/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-ja",
+        "locator": "GET /ja/login"
+      },
+      {
+        "id": "locale-post-ru",
+        "locator": "GET /ru/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-ru",
+        "locator": "GET /ru/login"
+      },
+      {
+        "id": "locale-post-zh_CN",
+        "locator": "GET /zh_CN/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-zh_CN",
+        "locator": "GET /zh_CN/login"
+      },
+      {
+        "id": "locale-post-pt_BR",
+        "locator": "GET /pt_BR/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "locale-login-pt_BR",
+        "locator": "GET /pt_BR/login"
+      },
+      {
+        "id": "anon-admin",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "anon-admin-new",
+        "locator": "GET /en/admin/post/new"
+      },
+      {
+        "id": "anon-profile",
+        "locator": "GET /en/profile/edit"
+      },
+      {
+        "id": "anon-comment",
+        "locator": "POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new"
+      },
+      {
+        "id": "login-no-origin",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "login-no-origin-page",
+        "locator": "GET /en/login"
+      },
+      {
+        "id": "login-cross-origin",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "login-wrong-password",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "login-wrong-password-page",
+        "locator": "GET /en/login"
+      },
+      {
+        "id": "login-unknown-user",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "login-redirect-to",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "login-jane",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "login-when-signed-in",
+        "locator": "GET /en/login"
+      },
+      {
+        "id": "jane-blog",
+        "locator": "GET /en/blog/"
+      },
+      {
+        "id": "jane-post",
+        "locator": "GET /en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "jane-admin",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "jane-admin-show",
+        "locator": "GET /en/admin/post/1"
+      },
+      {
+        "id": "jane-admin-show-other",
+        "locator": "GET /en/admin/post/3"
+      },
+      {
+        "id": "jane-admin-show-unknown",
+        "locator": "GET /en/admin/post/9999"
+      },
+      {
+        "id": "jane-admin-edit",
+        "locator": "GET /en/admin/post/1/edit"
+      },
+      {
+        "id": "jane-admin-edit-other",
+        "locator": "GET /en/admin/post/3/edit"
+      },
+      {
+        "id": "jane-admin-new",
+        "locator": "GET /en/admin/post/new"
+      },
+      {
+        "id": "jane-profile",
+        "locator": "GET /en/profile/edit"
+      },
+      {
+        "id": "jane-change-password",
+        "locator": "GET /en/profile/change-password"
+      },
+      {
+        "id": "jane-new-invalid",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-new-too-many-tags",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-new-no-date",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-new-bad-date",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-new-no-origin",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-new",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-admin-after-new",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "jane-admin-flash-gone",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "jane-new-and-another",
+        "locator": "POST /en/admin/post/new"
+      },
+      {
+        "id": "jane-new-page-flash",
+        "locator": "GET /en/admin/post/new"
+      },
+      {
+        "id": "blog-with-new-posts",
+        "locator": "GET /en/blog/"
+      },
+      {
+        "id": "post-new-slug",
+        "locator": "GET /en/blog/posts/second-proof-post"
+      },
+      {
+        "id": "rss-with-new-posts",
+        "locator": "GET /en/blog/rss.xml"
+      },
+      {
+        "id": "jane-edit",
+        "locator": "POST /en/admin/post/1/edit"
+      },
+      {
+        "id": "jane-edit-flash",
+        "locator": "GET /en/admin/post/1/edit"
+      },
+      {
+        "id": "jane-edit-other",
+        "locator": "POST /en/admin/post/3/edit"
+      },
+      {
+        "id": "jane-delete-page",
+        "locator": "GET /en/admin/post/2"
+      },
+      {
+        "id": "jane-delete-bad-token",
+        "locator": "POST /en/admin/post/2/delete"
+      },
+      {
+        "id": "jane-delete-other",
+        "locator": "POST /en/admin/post/3/delete"
+      },
+      {
+        "id": "jane-delete",
+        "locator": "POST /en/admin/post/2/delete"
+      },
+      {
+        "id": "jane-admin-after-delete",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "post-deleted",
+        "locator": "GET /en/blog/posts/pellentesque-vitae-velit-ex"
+      },
+      {
+        "id": "jane-profile-invalid",
+        "locator": "POST /en/profile/edit"
+      },
+      {
+        "id": "jane-profile~2",
+        "locator": "POST /en/profile/edit"
+      },
+      {
+        "id": "jane-profile-flash",
+        "locator": "GET /en/profile/edit"
+      },
+      {
+        "id": "jane-password-wrong",
+        "locator": "POST /en/profile/change-password"
+      },
+      {
+        "id": "jane-password-short",
+        "locator": "POST /en/profile/change-password"
+      },
+      {
+        "id": "jane-password",
+        "locator": "POST /en/profile/change-password"
+      },
+      {
+        "id": "jane-after-password",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "jane-login-old-password",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "jane-login-new-password",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "jane-logout-no-referer",
+        "locator": "GET /logout?_csrf_token=csrf-token"
+      },
+      {
+        "id": "jane-logout",
+        "locator": "GET /logout?_csrf_token=csrf-token"
+      },
+      {
+        "id": "jane-after-logout",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "login-john",
+        "locator": "POST /en/login"
+      },
+      {
+        "id": "john-admin",
+        "locator": "GET /en/admin/post/"
+      },
+      {
+        "id": "john-admin-edit",
+        "locator": "GET /en/admin/post/1/edit"
+      },
+      {
+        "id": "john-comment-short",
+        "locator": "POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new"
+      },
+      {
+        "id": "john-comment-spam",
+        "locator": "POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new"
+      },
+      {
+        "id": "john-comment-no-origin",
+        "locator": "POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new"
+      },
+      {
+        "id": "john-comment-unknown-post",
+        "locator": "POST /en/blog/comment/no-such-post/new"
+      },
+      {
+        "id": "john-comment",
+        "locator": "POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new"
+      },
+      {
+        "id": "john-comment-fr",
+        "locator": "POST /fr/blog/comment/mauris-dapibus-risus-quis-suscipit-vulputate/new"
+      },
+      {
+        "id": "post-with-comment",
+        "locator": "GET /en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit"
+      },
+      {
+        "id": "john-comment-get",
+        "locator": "GET /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new"
+      },
+      {
+        "id": "db:schema",
+        "locator": "logical table schema"
+      },
+      {
+        "id": "db:indexes",
+        "locator": "logical table indexes"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:posts",
+        "locator": "logical table posts"
+      },
+      {
+        "id": "db:comments",
+        "locator": "logical table comments"
+      },
+      {
+        "id": "db:tags",
+        "locator": "logical table tags"
+      },
+      {
+        "id": "db:post_tags",
+        "locator": "logical table post_tags"
+      },
+      {
+        "id": "db:foreign_keys",
+        "locator": "logical table foreign_keys"
+      },
+      {
+        "id": "permission:GET /",
+        "locator": "GET /",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en",
+        "locator": "GET /en",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/",
+        "locator": "GET /en/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/page/2",
+        "locator": "GET /en/blog/page/2",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/page/9",
+        "locator": "GET /en/blog/page/9",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/page/0",
+        "locator": "GET /en/blog/page/0",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/rss.xml",
+        "locator": "GET /en/blog/rss.xml",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/posts/no-such-post",
+        "locator": "GET /en/blog/posts/no-such-post",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/posts/Not_A_Slug",
+        "locator": "GET /en/blog/posts/Not_A_Slug",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/search",
+        "locator": "GET /en/blog/search",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/_components/blog_search",
+        "locator": "POST /en/_components/blog_search",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/_components/blog_search",
+        "locator": "GET /en/_components/blog_search",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/login",
+        "locator": "GET /en/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /xx/blog/",
+        "locator": "GET /xx/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/no-such-page",
+        "locator": "GET /en/no-such-page",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ar/blog/",
+        "locator": "GET /ar/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /bg/blog/",
+        "locator": "GET /bg/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /bn/blog/",
+        "locator": "GET /bn/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /bs/blog/",
+        "locator": "GET /bs/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ca/blog/",
+        "locator": "GET /ca/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /cs/blog/",
+        "locator": "GET /cs/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /de/blog/",
+        "locator": "GET /de/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /es/blog/",
+        "locator": "GET /es/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /eu/blog/",
+        "locator": "GET /eu/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /fr/blog/",
+        "locator": "GET /fr/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /hr/blog/",
+        "locator": "GET /hr/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /id/blog/",
+        "locator": "GET /id/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /it/blog/",
+        "locator": "GET /it/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ja/blog/",
+        "locator": "GET /ja/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /lt/blog/",
+        "locator": "GET /lt/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ne/blog/",
+        "locator": "GET /ne/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /nl/blog/",
+        "locator": "GET /nl/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /pl/blog/",
+        "locator": "GET /pl/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /pt_BR/blog/",
+        "locator": "GET /pt_BR/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ro/blog/",
+        "locator": "GET /ro/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ru/blog/",
+        "locator": "GET /ru/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /sl/blog/",
+        "locator": "GET /sl/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /sq/blog/",
+        "locator": "GET /sq/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /sr_Cyrl/blog/",
+        "locator": "GET /sr_Cyrl/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /sr_Latn/blog/",
+        "locator": "GET /sr_Latn/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /tr/blog/",
+        "locator": "GET /tr/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /uk/blog/",
+        "locator": "GET /uk/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /vi/blog/",
+        "locator": "GET /vi/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /zh_CN/blog/",
+        "locator": "GET /zh_CN/blog/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /de/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /de/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /de/login",
+        "locator": "GET /de/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /fr/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /fr/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /fr/login",
+        "locator": "GET /fr/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ar/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /ar/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ar/login",
+        "locator": "GET /ar/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ja/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /ja/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ja/login",
+        "locator": "GET /ja/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ru/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /ru/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /ru/login",
+        "locator": "GET /ru/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /zh_CN/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /zh_CN/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /zh_CN/login",
+        "locator": "GET /zh_CN/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /pt_BR/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "locator": "GET /pt_BR/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /pt_BR/login",
+        "locator": "GET /pt_BR/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/",
+        "locator": "GET /en/admin/post/",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/new",
+        "locator": "GET /en/admin/post/new",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/profile/edit",
+        "locator": "GET /en/profile/edit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+        "locator": "POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/login",
+        "locator": "POST /en/login",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/1",
+        "locator": "GET /en/admin/post/1",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/3",
+        "locator": "GET /en/admin/post/3",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/9999",
+        "locator": "GET /en/admin/post/9999",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/1/edit",
+        "locator": "GET /en/admin/post/1/edit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/3/edit",
+        "locator": "GET /en/admin/post/3/edit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/profile/change-password",
+        "locator": "GET /en/profile/change-password",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/admin/post/new",
+        "locator": "POST /en/admin/post/new",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/posts/second-proof-post",
+        "locator": "GET /en/blog/posts/second-proof-post",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/admin/post/1/edit",
+        "locator": "POST /en/admin/post/1/edit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/admin/post/3/edit",
+        "locator": "POST /en/admin/post/3/edit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/admin/post/2",
+        "locator": "GET /en/admin/post/2",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/admin/post/2/delete",
+        "locator": "POST /en/admin/post/2/delete",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/admin/post/3/delete",
+        "locator": "POST /en/admin/post/3/delete",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/posts/pellentesque-vitae-velit-ex",
+        "locator": "GET /en/blog/posts/pellentesque-vitae-velit-ex",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/profile/edit",
+        "locator": "POST /en/profile/edit",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/profile/change-password",
+        "locator": "POST /en/profile/change-password",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /logout",
+        "locator": "GET /logout",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /en/blog/comment/no-such-post/new",
+        "locator": "POST /en/blog/comment/no-such-post/new",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:POST /fr/blog/comment/mauris-dapibus-risus-quis-suscipit-vulputate/new",
+        "locator": "POST /fr/blog/comment/mauris-dapibus-risus-quis-suscipit-vulputate/new",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      },
+      {
+        "id": "permission:GET /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+        "locator": "GET /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+        "note": "roles: anon, john_user, tom_admin, as-written"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "measured",
+    "method": "symfony was run 2 times from a clean reset with the same corpus and run id; the runs were compared with the same comparators",
+    "runs": 2,
+    "total": 135,
+    "differing": 0,
+    "note": "No request differed between runs of the original: the normalisation is sufficient for this corpus."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 1
+    }
+  },
+  "results": [
+    {
+      "id": "home",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "home-en",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "home-preferred-locale",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog-page-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog-page-past-end",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog-page-zero",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog-tag",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog-tag-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "rss",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "rss-tag",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "post",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "post-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "post-bad-slug",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "search",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "search-query",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "live-search",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "live-search-bad-checksum",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "live-search-no-accept",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "live-search-get",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "unknown-locale",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "unknown-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-ar",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-bg",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-bn",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-bs",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-ca",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-cs",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-de",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-es",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-eu",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-fr",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-hr",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-id",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-it",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-ja",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-lt",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-ne",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-nl",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-pl",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-pt_BR",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-ro",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-ru",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-sl",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-sq",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-sr_Cyrl",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-sr_Latn",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-tr",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-uk",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-vi",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-blog-zh_CN",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-de",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-de",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-fr",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-fr",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-ar",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-ar",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-ja",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-ja",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-ru",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-ru",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-zh_CN",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-zh_CN",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-post-pt_BR",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "locale-login-pt_BR",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-admin-new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-profile",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "anon-comment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-no-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-no-origin-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-cross-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-wrong-password-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-unknown-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-redirect-to",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-jane",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-when-signed-in",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-blog",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-post",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-show",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-show-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-show-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-edit-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-profile",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-change-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-invalid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-too-many-tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-no-date",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-bad-date",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-no-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-after-new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-flash-gone",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-and-another",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-new-page-flash",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "blog-with-new-posts",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "post-new-slug",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "rss-with-new-posts",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-edit-flash",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-edit-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-delete-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-delete-bad-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-delete-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-admin-after-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "post-deleted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-profile-invalid",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-profile~2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-profile-flash",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-password-wrong",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-password-short",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-after-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-login-old-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-login-new-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-logout-no-referer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-logout",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "jane-after-logout",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "login-john",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 302,
+        "newStatus": 302,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-admin-edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment-short",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment-spam",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment-no-origin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 422,
+        "newStatus": 422,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment-unknown-post",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment-fr",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 303,
+        "newStatus": 303,
+        "findings": []
+      }
+    },
+    {
+      "id": "post-with-comment",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "john-comment-get",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 405,
+        "newStatus": 405,
+        "findings": []
+      }
+    },
+    {
+      "id": "db:schema",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 22,
+          "live": 22,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 22,
+          "live": 22,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:indexes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 8,
+          "live": 8,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 8,
+          "live": 8,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:posts",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 31,
+          "live": 31,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 31,
+          "live": 31,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:comments",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 147,
+          "live": 147,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 147,
+          "live": 147,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 11,
+          "live": 11,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 11,
+          "live": 11,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:post_tags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 87,
+          "live": 87,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 87,
+          "live": 87,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:foreign_keys",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/page/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/page/9",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/page/0",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/rss.xml",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/posts/no-such-post",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/posts/Not_A_Slug",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/search",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/_components/blog_search",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/_components/blog_search",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 405,
+            "new": 405
+          },
+          "john_user": {
+            "old": 405,
+            "new": 405
+          },
+          "tom_admin": {
+            "old": 405,
+            "new": 405
+          },
+          "as-written": {
+            "old": 405,
+            "new": 405
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /xx/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/no-such-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ar/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /bg/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /bn/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /bs/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ca/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /cs/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /de/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /es/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /eu/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /fr/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /hr/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /id/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /it/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ja/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /lt/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ne/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /nl/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /pl/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /pt_BR/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ro/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ru/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /sl/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /sq/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /sr_Cyrl/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /sr_Latn/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /tr/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /uk/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /vi/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /zh_CN/blog/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /de/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /de/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /fr/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /fr/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ar/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ar/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ja/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ja/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ru/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /ru/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /zh_CN/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /zh_CN/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /pt_BR/blog/posts/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /pt_BR/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 302,
+            "new": 302
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 302,
+            "new": 302
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/profile/edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 302,
+            "new": 302
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 303,
+            "new": 303
+          },
+          "tom_admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 302,
+            "new": 302
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 302,
+            "new": 302
+          },
+          "tom_admin": {
+            "old": 302,
+            "new": 302
+          },
+          "as-written": {
+            "old": 302,
+            "new": 302
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/9999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/1/edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/3/edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/profile/change-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/admin/post/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 422,
+            "new": 422
+          },
+          "as-written": {
+            "old": 422,
+            "new": 422
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/posts/second-proof-post",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "john_user": {
+            "old": 200,
+            "new": 200
+          },
+          "tom_admin": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/admin/post/1/edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/admin/post/3/edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/admin/post/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/admin/post/2/delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/admin/post/3/delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/posts/pellentesque-vitae-velit-ex",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/profile/edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 422,
+            "new": 422
+          },
+          "tom_admin": {
+            "old": 422,
+            "new": 422
+          },
+          "as-written": {
+            "old": 422,
+            "new": 422
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/profile/change-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 422,
+            "new": 422
+          },
+          "tom_admin": {
+            "old": 422,
+            "new": 422
+          },
+          "as-written": {
+            "old": 422,
+            "new": 422
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /logout",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 403,
+            "new": 403
+          },
+          "john_user": {
+            "old": 403,
+            "new": 403
+          },
+          "tom_admin": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /en/blog/comment/no-such-post/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 404,
+            "new": 404
+          },
+          "tom_admin": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /fr/blog/comment/mauris-dapibus-risus-quis-suscipit-vulputate/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 302,
+            "new": 302
+          },
+          "john_user": {
+            "old": 303,
+            "new": 303
+          },
+          "tom_admin": {
+            "old": 303,
+            "new": 303
+          },
+          "as-written": {
+            "old": 303,
+            "new": 303
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /en/blog/comment/lorem-ipsum-dolor-sit-amet-consectetur-adipiscing-elit/new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 405,
+            "new": 405
+          },
+          "john_user": {
+            "old": 405,
+            "new": 405
+          },
+          "tom_admin": {
+            "old": 405,
+            "new": 405
+          },
+          "as-written": {
+            "old": 405,
+            "new": 405
+          }
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 227,
+    "pass": 227,
+    "candidate": 0,
+    "close": 0,
+    "fail": 0,
+    "verdict": "pass"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.23.5",
+      "rewrite-anything": "0.4.0-alpha.6",
+      "old": "symfony (http://127.0.0.1:18130)",
+      "new": "laravel (http://127.0.0.1:18132)",
+      "normaliser source-code": "symfony-demo-source-code 1.0.0 (`node normalisers/source-code.mjs`), 405 bodies"
+    },
+    "note": "Normalisers written outside rewrite-anything rewrote response bodies before comparing (source-code): they can hide real differences, so review them before relying on this report."
+  }
+}

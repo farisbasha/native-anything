@@ -1,5 +1,8 @@
 appId: com.avjindersinghsekhon.minimaltodo
 name: Edit a to-do's reminder date with the date picker and save
+# settle (amendment 3, 2026-12-17): every capture waits until the window has its system-bar insets, on both sides
+tags:
+  - rwa-settle-insets
 ---
 - launchApp
 - tapOn: "Water the plants"

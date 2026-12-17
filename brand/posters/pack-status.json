@@ -4,6 +4,7 @@
   "verified": [
     "angular-to-react",
     "angularjs-to-react",
+    "django-to-axum",
     "django-to-express",
     "django-to-fastapi",
     "expo-to-compose",
@@ -19,6 +20,7 @@
     "nextjs-api-to-express",
     "nextjs-api-to-fastify",
     "nextjs-api-to-hono",
+    "nextjs-to-laravel",
     "rails-to-express",
     "react-vite-to-nextjs",
     "spring-to-axum",

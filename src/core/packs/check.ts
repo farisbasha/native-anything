@@ -500,6 +500,47 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       'pack.yaml',
     );
 
+  // 7b. which web proof is the first application ---------------------------------------------
+  // The first application's proof has no `app`; every later application names itself (docs/proof-ledger.md). A first
+  // application recorded with `app` leaves the pack without a first-application entry, and the showcase check then compares the
+  // pack's report with whichever application ran last.
+  const webProofs: { file: string; app?: string }[] = [];
+  for (const folder of exampleFolders(dir)) {
+    const file = path.join(folder, 'web-proof.json');
+    if (!fs.existsSync(file)) continue;
+    try {
+      const app = (JSON.parse(fs.readFileSync(file, 'utf8')) as { app?: unknown }).app;
+      webProofs.push({ file: rel(dir, file), app: typeof app === 'string' && app !== '' ? app : undefined });
+    } catch {
+      // an unreadable web-proof.json is reported by the web proof's own check
+    }
+  }
+  if (webProofs.length) {
+    const first = webProofs.filter((w) => w.app === undefined);
+    if (first.length === 0)
+      add(
+        'error',
+        'first-application',
+        `every web proof sets "app" (${webProofs.map((w) => `${w.file}: ${w.app}`).join(', ')}): the first application's proof has no "app", only a later application sets one (docs/proof-ledger.md)`,
+        webProofs[0].file,
+      );
+    else if (first.length > 1)
+      add(
+        'error',
+        'first-application',
+        `${first.length} web proofs have no "app" (${first.map((w) => w.file).join(', ')}): only the first application leaves it out; give every later application its own "app"`,
+        first[1].file,
+      );
+    const seen = new Map<string, string>();
+    for (const w of webProofs) {
+      if (w.app === undefined) continue;
+      const other = seen.get(w.app);
+      if (other)
+        add('error', 'first-application', `"app": "${w.app}" is set by both ${other} and ${w.file}`, w.file);
+      else seen.set(w.app, w.file);
+    }
+  }
+
   // 8. proof and status ladder --------------------------------------------------------------
   // The status comes from the proof ledger only. The committed showcase report (proof.report) is checked as a
   // link; typed status or CI fields are ignored with a warning.
