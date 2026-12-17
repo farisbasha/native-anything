@@ -9,7 +9,7 @@
   "baseline": {
     "verdict": "pass",
     "summary": "22/22 states pass both checks",
-    "seconds": 125
+    "seconds": 378
   },
   "summary": {
     "planned": 24,
@@ -80,7 +80,7 @@
         "settings@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 125
+      "seconds": 351
     },
     {
       "id": "font-weight-1",
@@ -95,10 +95,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 125,
+      "seconds": 351,
       "why": {
-        "class": "corpus-gap",
-        "text": "The rule styles the comment form button on the article page, which only renders for a signed-in reader. The flow captures the article signed out (its note says so), so no state draws the button."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -114,10 +114,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 124,
+      "seconds": 351,
       "why": {
-        "class": "equivalent",
-        "text": "The swap exchanges the tag-feed and user-feed entries, but each is shown only under its own condition and the two never show together (tag page versus profile page), so the visible order is unchanged on every page."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -138,7 +138,7 @@
         "settings@galaxy-a22-5g"
       ],
       "observable": false,
-      "seconds": 124
+      "seconds": 351
     },
     {
       "id": "colour-token-1",
@@ -153,10 +153,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 128,
+      "seconds": 351,
       "why": {
-        "class": "corpus-gap",
-        "text": "--brand-dark is used only by the a:hover and a:focus colour. The flow never hovers or focuses a link, so no capture shows it."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -177,7 +177,7 @@
         "settings@desktop-1280"
       ],
       "observable": true,
-      "seconds": 128
+      "seconds": 351
     },
     {
       "id": "spacing-token-2",
@@ -189,7 +189,8 @@
       "after": "  margin-right: 8px",
       "outcome": "caught",
       "firedBy": [
-        "replica-strict"
+        "replica-strict",
+        "structure"
       ],
       "failing": 4,
       "firstFailing": [
@@ -199,7 +200,7 @@
         "profile-favorites@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 123
+      "seconds": 352
     },
     {
       "id": "font-weight-2",
@@ -211,7 +212,8 @@
       "after": "  font-weight: 400",
       "outcome": "caught",
       "firedBy": [
-        "replica-strict"
+        "replica-strict",
+        "structure"
       ],
       "failing": 9,
       "firstFailing": [
@@ -222,7 +224,7 @@
         "settings@desktop-1280"
       ],
       "observable": true,
-      "seconds": 123
+      "seconds": 352
     },
     {
       "id": "swapped-items-2",
@@ -246,7 +248,7 @@
         "home-signed-in@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 125
+      "seconds": 352
     },
     {
       "id": "missing-a11y-label-2",
@@ -261,10 +263,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 125,
+      "seconds": 352,
       "why": {
-        "class": "comparator-gap",
-        "text": "The avatar image of a comment is drawn on the article state, but its alt text is in neither the element tree nor the pixels: the structural comparator records labels of controls and text, not image alternatives, so an image-only link with no alt goes unnoticed. Probe: compare the accessible name of each link and image."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -280,10 +282,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 126,
+      "seconds": 352,
       "why": {
-        "class": "corpus-gap",
-        "text": "The rule styles a read-only form control. No page of the app renders one, so the corpus cannot show it."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -304,7 +306,7 @@
         "editor@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 126
+      "seconds": 352
     },
     {
       "id": "spacing-token-3",
@@ -316,7 +318,8 @@
       "after": "  margin-right: 12px",
       "outcome": "caught",
       "firedBy": [
-        "replica-strict"
+        "replica-strict",
+        "structure"
       ],
       "failing": 2,
       "firstFailing": [
@@ -324,7 +327,7 @@
         "article@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 123
+      "seconds": 353
     },
     {
       "id": "font-weight-3",
@@ -339,10 +342,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 123,
+      "seconds": 353,
       "why": {
-        "class": "corpus-gap",
-        "text": "The rule styles the bio paragraph of a profile. The mock API serves every profile with a null bio, so the paragraph is never rendered."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -367,7 +370,7 @@
         "not-found@desktop-1280"
       ],
       "observable": true,
-      "seconds": 122
+      "seconds": 353
     },
     {
       "id": "missing-a11y-label-3",
@@ -390,7 +393,7 @@
         "home-tag@desktop-1280"
       ],
       "observable": false,
-      "seconds": 122
+      "seconds": 353
     },
     {
       "id": "colour-token-3",
@@ -405,10 +408,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 124,
+      "seconds": 353,
       "why": {
-        "class": "corpus-gap",
-        "text": "--brand-hover colours the hover state of buttons and links. The flow has no hover step."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -424,10 +427,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 124,
+      "seconds": 353,
       "why": {
-        "class": "corpus-gap",
-        "text": "The placeholder is on the comment form of the article page, shown only to a signed-in reader; the article is captured signed out."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -440,7 +443,8 @@
       "after": "  padding-right: 19px",
       "outcome": "caught",
       "firedBy": [
-        "replica-strict"
+        "replica-strict",
+        "structure"
       ],
       "failing": 6,
       "firstFailing": [
@@ -451,7 +455,7 @@
         "register@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 128
+      "seconds": 455
     },
     {
       "id": "font-weight-4",
@@ -475,7 +479,7 @@
         "home-signed-in@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 128
+      "seconds": 455
     },
     {
       "id": "swapped-items-4",
@@ -490,10 +494,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 122,
+      "seconds": 455,
       "why": {
-        "class": "equivalent",
-        "text": "The swap exchanges the Sign up and New Post links, which are filtered by the sign-in state and never appear in the same bar, so the rendered order is the same."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -509,10 +513,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 122,
+      "seconds": 455,
       "why": {
-        "class": "comparator-gap",
-        "text": "Same blind spot as missing-a11y-label-2: the author avatar in an article preview has no alt in the mutant and neither the element tree nor a screenshot differs."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -528,10 +532,10 @@
       "failing": 0,
       "firstFailing": [],
       "observable": false,
-      "seconds": 125,
+      "seconds": 455,
       "why": {
-        "class": "corpus-gap",
-        "text": "The colour is the hover background of a pagination link. The flow has no hover step."
+        "class": "not-rendered",
+        "text": "No captured state shows this change: every screenshot and every element tree is identical to the clean port's."
       }
     },
     {
@@ -552,13 +556,11 @@
         "editor@galaxy-a22-5g"
       ],
       "observable": true,
-      "seconds": 125
+      "seconds": 455
     }
   ],
   "environment": {
-    "node": "v22.23.5",
-    "platform": "linux x64",
-    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49920864125",
-    "runner": "ubuntu26 20261129.15.1"
+    "node": "v22.24.0",
+    "platform": "linux x64"
   }
 }
