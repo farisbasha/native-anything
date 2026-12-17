@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import { cookieShape } from '../../src/modes/api/compare/cookies.js';
 import {
@@ -161,5 +163,19 @@ describe('header canonical forms', () => {
     assert.equal(cookieShape('a=1; Expires=Thu, 01 Jan 1970 00:00:00 GMT', d)?.attrs, 'Expires=epoch');
     assert.equal(cookieShape('a=1; Expires=Fri, 19 Dec 2026 10:00:00 GMT', d)?.attrs, 'Expires=+1440min');
     assert.equal(cookieShape('a=1; Expires=Fri, 19 Dec 2026 10:00:00 GMT')?.attrs, 'Expires');
+  });
+});
+
+describe('committed conformance of the header comparison', () => {
+  it('docs/trust/comparator-api-headers.{json,md} match a fresh run of the cases', () => {
+    const root = path.resolve(import.meta.dirname, '../../..');
+    const r = spawnSync(
+      process.execPath,
+      [path.join(root, 'scripts/trust/api-headers-conformance.mjs'), '--check'],
+      {
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(r.status, 0, r.stderr);
   });
 });
