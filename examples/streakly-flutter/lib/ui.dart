@@ -563,14 +563,14 @@ class _IosSwitchState extends State<_IosSwitch> {
 
   @override
   Widget build(BuildContext context) => RNView(
-    width: 65,
+    width: 63,
     height: 28,
     children: [
       RNItem(
         absolute: true,
-        // calibrated on the original (iPhone 16, 3x, iOS 26.5, Settings): RN draws the UISwitch 2 pt right of the box's left edge
-        // and 11 px (11 / 3 pt) above where the row centres it
-        left: 2,
+        // calibrated on the original (iPhone 16, 3x, iOS 26.5, Settings): the box is 63 pt wide, as the original's frame says, and
+        // RN draws the UISwitch 11 px (11 / 3 pt) above where the row centres it
+        left: 0,
         top: -11 / 3,
         width: 63,
         height: 28,
