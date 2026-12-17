@@ -1,8 +1,8 @@
 # Full-stack Next.js to Laravel
 
-Experimental, nothing ported yet. This page holds the design of the `nextjs-to-laravel` pack and the pre-registration of its first
-application, written on 17 December 2026 **before any line of the port exists**. Results will be added below the pre-registration,
-never in place of it.
+Experimental. This page holds the design of the `nextjs-to-laravel` pack and the pre-registration of its first application, written
+on 17 December 2026 **before any line of the port existed** (merged in pull request 315); the deviations found while porting are listed
+at the end, below it. The port and its numbers: [packs/nextjs-to-laravel/proof/README.md](../packs/nextjs-to-laravel/proof/README.md).
 
 ## What the pack is for
 
