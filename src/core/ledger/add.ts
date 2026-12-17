@@ -13,7 +13,7 @@ import {
   type StackVersion,
   sha256,
   validateMeta,
-  WORKFLOW_PLATFORM,
+  WORKFLOW_SURFACE,
 } from './ledger.js';
 
 /**
@@ -129,8 +129,11 @@ export function addEntry(o: AddOptions): AddResult {
       throw new Error('cancelledBy must be a GitHub login');
     if (result !== 'fail') result = 'cancelled';
   }
-  // The platform comes from the workflow being recorded (passed by the publish workflow), never from proof-meta.json.
-  const platform = o.run.workflow ? WORKFLOW_PLATFORM[o.run.workflow] : undefined;
+  // The surface comes from the workflow being recorded (passed by the publish workflow), never from proof-meta.json. A run of the
+  // proof schedule has no surface of its own: its API and web proofs say which they are through `mode`.
+  const surface =
+    (o.run.workflow ? WORKFLOW_SURFACE[o.run.workflow] : undefined) ??
+    (pm.mode === 'api' || pm.mode === 'web' ? pm.mode : undefined);
   const recorded = (o.now ?? new Date()).toISOString();
   const folder = entryFolder(recorded, o.run.id);
   const meta: EntryMeta = {
@@ -139,7 +142,7 @@ export function addEntry(o: AddOptions): AddResult {
     ...(pm.app ? { app: pm.app } : {}),
     kind: pm.kind,
     mode: String(pm.mode ?? 'api'),
-    ...(platform && String(pm.mode) === 'app' ? { platform } : {}),
+    ...(surface ? { surface } : {}),
     recorded,
     result,
     run: { id: o.run.id, url: o.run.url, workflow: o.run.workflow, attempt: o.run.attempt },

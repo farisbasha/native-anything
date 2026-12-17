@@ -6,12 +6,12 @@ import { validateParityReport } from '../schema/validate.js';
 import {
   decidingEntries,
   entryApp,
-  entryPlatform,
+  entrySurface,
   type Ledger,
   type LedgerEntry,
-  type Platform,
   PRIMARY_APP,
   proofEntries,
+  type Surface,
 } from './ledger.js';
 
 export const STABLE_MAX_AGE_DAYS = 180;
@@ -19,11 +19,11 @@ export const STABLE_MIN_STREAK = 3;
 /** Cancelled runs in a row (newer than the deciding proof of an application) after which the pack is no longer verified. */
 export const CANCELLED_LIMIT = 2;
 
-/** The newest deciding proof of one application on one platform (platform is undefined for packs that declare none). */
+/** The newest deciding proof of one application on one surface (undefined only for a caller that declares none). */
 export interface AppProof {
   /** The slug; `PRIMARY_APP` ('') for entries without an `app` field (the pack's first reference application). */
   app: string;
-  platform?: Platform;
+  surface?: Surface;
   entry: LedgerEntry;
   passing: boolean;
 }
@@ -33,10 +33,10 @@ export interface ProofStatus {
   ledgerRead: boolean;
   /** The newest entry of the first application that counts (`prove` or `repro`); of the newest application when none is first. */
   entry?: LedgerEntry;
-  /** The newest deciding proof of each application on each declared platform, primary first. `verified` needs every one of them to pass. */
+  /** The newest deciding proof of each application on each declared surface, primary first. `verified` needs every one of them to pass. */
   apps: AppProof[];
-  /** Platform the pack declares that an application has no deciding proof for yet (application '' = the first one). */
-  missing: { app: string; platform: Platform }[];
+  /** Surface the pack declares that an application has no deciding proof for yet (application '' = the first one). */
+  missing: { app: string; surface: Surface }[];
   /** Consecutive passing entries, newest first. */
   streak: number;
   /** How many of those passing entries were scheduled re-proofs. */
@@ -58,8 +58,8 @@ export function proofStatus(
   pack: string,
   now: Date,
   portTree?: string,
-  /** The platforms the pack declares (`declaredPlatforms`); empty for API packs, where no platform decides. */
-  platforms: readonly Platform[] = [],
+  /** The surfaces the pack declares (`declaredSurfaces`); empty only for a caller that declares none. */
+  surfaces: readonly Surface[] = [],
 ): ProofStatus {
   const st: ProofStatus = {
     ledgerRead: !!ledger?.root,
@@ -78,58 +78,56 @@ export function proofStatus(
   const mine = ledger.forPack(pack);
   const bad = mine.filter((e) => !e.counts);
   const all = decidingEntries(ledger, pack);
-  // With declared platforms an entry decides only on a platform the pack claims; an entry whose platform cannot be told does not decide.
-  const entries = platforms.length
-    ? all.filter((e) => platforms.includes(entryPlatform(e) as Platform))
-    : all;
+  // With declared surfaces an entry decides only on a surface the pack claims; an entry whose surface cannot be told does not decide.
+  const entries = surfaces.length ? all.filter((e) => surfaces.includes(entrySurface(e) as Surface)) : all;
   if (entries.length === 0) {
     st.reasons.push(
       bad.length
         ? `no ledger entry counts (${bad[0].key}: ${bad[0].problems[0]})`
         : all.length
-          ? `no proof on ${platforms.join(' or ')} in the proof ledger yet`
+          ? `no proof on ${surfaces.join(' or ')} in the proof ledger yet`
           : 'no entry in the proof ledger for this pack',
     );
     return st;
   }
   const latest = entries[0];
-  const keyOf = (e: LedgerEntry) => `${entryApp(e)}\u0000${platforms.length ? (entryPlatform(e) ?? '') : ''}`;
-  // Newest proof per application and platform. A later pass on another application or platform never hides one that fails:
-  // the ladder reads every one of them, so adding an application or a platform can only make `verified` harder to keep.
+  const keyOf = (e: LedgerEntry) => `${entryApp(e)}\u0000${surfaces.length ? (entrySurface(e) ?? '') : ''}`;
+  // Newest proof per application and surface. A later pass on another application or surface never hides one that fails:
+  // the ladder reads every one of them, so adding an application or a surface can only make `verified` harder to keep.
   const newest = new Map<string, LedgerEntry>();
   for (const e of entries) if (!newest.has(keyOf(e))) newest.set(keyOf(e), e);
   const newestApp = new Map<string, LedgerEntry>();
   for (const e of entries) if (!newestApp.has(entryApp(e))) newestApp.set(entryApp(e), e);
   const appOrder = (a: string, b: string) =>
     a === b ? 0 : a === PRIMARY_APP ? -1 : b === PRIMARY_APP ? 1 : a.localeCompare(b);
-  const order = platforms.length ? platforms : [undefined];
+  const order = surfaces.length ? surfaces : [undefined];
   for (const app of [...newestApp.keys()].sort(appOrder)) {
-    for (const platform of order) {
-      const entry = newest.get(`${app}\u0000${platform ?? ''}`);
-      if (entry) st.apps.push({ app, platform, entry, passing: entry.meta.result === 'pass' });
-      else if (platform) st.missing.push({ app, platform });
+    for (const surface of order) {
+      const entry = newest.get(`${app}\u0000${surface ?? ''}`);
+      if (entry) st.apps.push({ app, surface, entry, passing: entry.meta.result === 'pass' });
+      else if (surface) st.missing.push({ app, surface });
     }
   }
   // A cancelled run does not decide, but it is never hidden, and cancelling every new proof cannot keep an old pass alive.
   for (const e of proofEntries(ledger, pack)) {
     if (e.meta.result !== 'cancelled') continue;
-    if (platforms.length && !platforms.includes(entryPlatform(e) as Platform)) continue;
+    if (surfaces.length && !surfaces.includes(entrySurface(e) as Surface)) continue;
     const decided = newest.get(keyOf(e));
     if (!decided || e.meta.recorded > decided.meta.recorded) st.cancelled.push(e);
   }
   for (const key of new Set(st.cancelled.map(keyOf))) {
     const mine = st.cancelled.filter((e) => keyOf(e) === key);
     const app = entryApp(mine[0]);
-    const plat = platforms.length ? entryPlatform(mine[0]) : undefined;
+    const plat = surfaces.length ? entrySurface(mine[0]) : undefined;
     if (mine.length >= CANCELLED_LIMIT)
       st.reasons.push(
         `the last ${mine.length} proofs${plat ? ` on ${plat}` : ''}${app === PRIMARY_APP ? '' : ` of application "${app}"`} were cancelled before they finished (${mine[0].meta.run.url})`,
       );
   }
   for (const m of st.missing)
-    st.reasons.push(`no ${m.platform} proof yet${m.app === PRIMARY_APP ? '' : ` of application "${m.app}"`}`);
+    st.reasons.push(`no ${m.surface} proof yet${m.app === PRIMARY_APP ? '' : ` of application "${m.app}"`}`);
   for (const a of st.apps) {
-    const of = `${a.platform ? ` on ${a.platform}` : ''}${a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`}`;
+    const of = `${a.surface ? ` on ${a.surface}` : ''}${a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`}`;
     if (!a.passing)
       st.reasons.push(
         `the latest proof${of} ${a.entry.meta.result === 'fail' ? 'failed' : 'could not run'} (${a.entry.meta.run.url})`,

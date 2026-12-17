@@ -3,12 +3,12 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
-import type { Ledger, Platform } from '../ledger/ledger.js';
+import type { Ledger, Surface } from '../ledger/ledger.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
 import {
   boundaryRoot,
-  declaredPlatforms,
+  declaredSurfaces,
   type PackManifest,
   type PackStatus,
   parseManifest,
@@ -46,10 +46,10 @@ export interface PackCheckResult {
     recorded: string;
     streak: number;
     isolation?: string;
-    /** The newest proof of each application on each declared platform, primary first (`app` is '' for the first, reference application). */
+    /** The newest proof of each application on each declared surface, primary first (`app` is '' for the first, reference application). */
     applications: {
       app: string;
-      platform?: string;
+      surface?: string;
       result: string;
       run: string;
       recorded: string;
@@ -57,9 +57,9 @@ export interface PackCheckResult {
       total?: number;
     }[];
   };
-  /** The platforms an app pack claims (`platforms:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
-  platforms?: {
-    platform: string;
+  /** The surfaces an app pack claims (`surfaces:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
+  surfaces?: {
+    surface: string;
     state: 'pass' | 'fail' | 'missing';
     passed?: number;
     total?: number;
@@ -75,7 +75,7 @@ export interface PackCheckResult {
 export interface CheckOptions {
   /** Clock for the proof age rules (tests). */
   now?: Date;
-  /** `rwa pack check --strict`: an app pack whose target has no default platforms must declare `platforms:`. */
+  /** `rwa pack check --strict`: an app pack whose target has no default surfaces must declare `surfaces:`. */
   strict?: boolean;
   /** The proof ledger. Without one the status is `experimental`: nothing typed in pack.yaml can raise it. */
   ledger?: Ledger;
@@ -490,34 +490,27 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       'pack.yaml',
     );
 
-  const platforms = declaredPlatforms(m);
-  if (m.platforms !== undefined && m.mode !== 'app')
+  const surfaces = declaredSurfaces(m);
+  if (opts.strict && m.mode === 'app' && surfaces.length === 0)
     add(
       'error',
-      'platforms-mode',
-      '`platforms` is for app packs only (API packs have no platform)',
-      'pack.yaml',
-    );
-  if (opts.strict && m.mode === 'app' && platforms.length === 0)
-    add(
-      'error',
-      'platforms-required',
-      "this app pack's target has no default platforms: add `platforms: [ios, android]` (or one, or web) to pack.yaml; without it no platform decides the status, so strict check does not let the pack be verified",
+      'surfaces-required',
+      "this app pack's target has no default surfaces: add `surfaces: [ios, android]` (or one, or web, or [web, api] for a full-stack pack) to pack.yaml; without it no surface decides the status, so strict check does not let the pack be verified",
       'pack.yaml',
     );
   if (
     m.mode === 'app' &&
     m.to.platform &&
     ['ios', 'android', 'web'].includes(m.to.platform) &&
-    !platforms.includes(m.to.platform as Platform)
+    !surfaces.includes(m.to.platform as Surface)
   )
     add(
       'error',
-      'platforms-target',
-      `to.platform is ${m.to.platform} but \`platforms\` does not list it: a pack cannot claim a platform it does not target`,
+      'surfaces-target',
+      `to.platform is ${m.to.platform} but \`surfaces\` does not list it: a pack cannot claim a surface it does not target`,
       'pack.yaml',
     );
-  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id), platforms);
+  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id), surfaces);
   const hardErrors = findings.filter((f) => f.level === 'error').length;
   const gaps: string[] = [...ps.reasons];
   if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
@@ -547,7 +540,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
         const sum = (a.entry.report as { summary?: { pass?: number; total?: number } } | undefined)?.summary;
         return {
           app: a.app,
-          platform: a.platform,
+          surface: a.surface,
           result: a.entry.meta.result,
           run: a.entry.meta.run.url,
           recorded: a.entry.meta.recorded,
@@ -556,17 +549,17 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
         };
       }),
     };
-  if (platforms.length)
-    result.platforms = platforms.map((platform) => {
-      // The first application's newest proof on this platform (the one the line shows), else any application's failing one.
-      const mine = ps.apps.filter((a) => a.platform === platform);
-      const miss = ps.missing.some((x) => x.platform === platform);
+  if (surfaces.length)
+    result.surfaces = surfaces.map((surface) => {
+      // The first application's newest proof on this surface (the one the line shows), else any application's failing one.
+      const mine = ps.apps.filter((a) => a.surface === surface);
+      const miss = ps.missing.some((x) => x.surface === surface);
       const worst = mine.find((a) => !a.passing) ?? mine[0];
-      if (!worst || (miss && mine.length === 0)) return { platform, state: 'missing' as const };
+      if (!worst || (miss && mine.length === 0)) return { surface, state: 'missing' as const };
       const sum = (worst.entry.report as { summary?: { pass?: number; total?: number } } | undefined)
         ?.summary;
       return {
-        platform,
+        surface,
         state: miss || !worst.passing ? ('fail' as const) : ('pass' as const),
         passed: sum?.pass,
         total: sum?.total,

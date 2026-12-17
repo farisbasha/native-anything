@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
+import type { Surface } from '../ledger/ledger.js';
 import { validateAgainst } from '../schema/validate.js';
 
 export type PackStatus = 'experimental' | 'verified' | 'stable';
@@ -25,8 +26,12 @@ export interface PackManifest {
   profiles?: string[];
   driver?: string;
   comparator?: string;
-  /** App packs: the platforms the pack claims; `verified` needs the newest proof of every one of them to pass. Default: `defaultPlatforms`. */
-  platforms?: ('ios' | 'android' | 'web')[];
+  /**
+   * The surfaces the pack claims (ios, android, web, api); `verified` needs the newest proof of every one of them to pass, for every
+   * application. Default: `declaredSurfaces`. `platforms:` is the older name of the same list and still works.
+   */
+  surfaces?: ('ios' | 'android' | 'web' | 'api')[];
+  platforms?: ('ios' | 'android' | 'web' | 'api')[];
   /** Ignored: status is computed from the proof ledger. Kept so v0 manifests that still carry it load. */
   status?: PackStatus;
   maintainers: string[];
@@ -102,12 +107,16 @@ export function listPackDirs(root: string): string[] {
 }
 
 /**
- * The platforms an app pack claims: its own `platforms:`, else the natural ones of its target (swiftui: ios; jetpack-compose:
- * android; flutter and expo: ios and android; a web target: web). Empty for API and library packs: no platform decides there.
+ * The surfaces a pack claims: its own `surfaces:` (or the older `platforms:`; both together are one list), else the natural ones
+ * of its kind: an API pack `api`; an app pack by its target (swiftui: ios; jetpack-compose: android; flutter and expo: ios and
+ * android; a web target: web). A full-stack pack that is proven by the web proof and the API proof lists both: `[web, api]`.
+ * Empty for a library pack and for an app pack whose target is not known (`rwa pack check --strict` asks it to declare them).
  */
-export function declaredPlatforms(m: PackManifest): ('ios' | 'android' | 'web')[] {
+export function declaredSurfaces(m: PackManifest): Surface[] {
+  const own = [...new Set([...(m.surfaces ?? []), ...(m.platforms ?? [])])];
+  if (own.length) return own;
+  if (m.mode === 'api') return ['api'];
   if (m.mode !== 'app') return [];
-  if (m.platforms?.length) return m.platforms;
   const f = m.to.framework;
   if (m.to.platform === 'web') return ['web'];
   if (f === 'swiftui') return ['ios'];

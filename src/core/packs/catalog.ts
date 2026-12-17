@@ -37,21 +37,22 @@ export interface CatalogEntry {
   freshness?: Freshness;
   demotions: string[];
   /** The newest proof of each application the ledger has for this pack (primary first). Failing ones are listed too. */
-  applications: { name: string; platform?: string; result: string; run: string; provenOn: string }[];
-  /** App packs: what the ledger says of each platform the pack claims, e.g. "iOS ✓, Android ✗ (4/5)". Empty for API packs. */
-  platformsLine: string;
+  applications: { name: string; surface?: string; result: string; run: string; provenOn: string }[];
+  /** App packs: what the ledger says of each surface the pack claims, e.g. "iOS ✓, Android ✗ (4/5)". Empty for API packs. */
+  surfacesLine: string;
   /** "proven on 2 applications", or what is wrong: "1 of 2 applications pass (driftnote does not)". Empty without a proof. */
   applicationsLine: string;
 }
 
-const PLATFORM_LABEL: Record<string, string> = { ios: 'iOS', android: 'Android', web: 'Web' };
+const SURFACE_LABEL: Record<string, string> = { ios: 'iOS', android: 'Android', web: 'Web', api: 'API' };
 
-/** "iOS ✓, Android ✗ (4/5)": one mark per platform the pack claims; a failing one shows its screens, a missing one says so. */
-export function platformsLine(p: PackCheckResult['platforms']): string {
-  if (!p?.length) return '';
+/** "iOS ✓, Android ✗ (4/5)": one mark per surface the pack claims; a failing one shows its screens, a missing one says so. */
+export function surfacesLine(p: PackCheckResult['surfaces']): string {
+  // A pack with the one surface `api` (every plain API pack) says nothing extra: the status already is the claim.
+  if (!p?.length || (p.length === 1 && p[0].surface === 'api')) return '';
   return p
     .map((x) => {
-      const name = PLATFORM_LABEL[x.platform] ?? x.platform;
+      const name = SURFACE_LABEL[x.surface] ?? x.surface;
       if (x.state === 'pass') return `${name} ✓`;
       if (x.state === 'missing') return `${name} ✗ (no proof yet)`;
       return `${name} ✗${x.total ? ` (${x.passed ?? 0}/${x.total})` : ''}`;
@@ -80,7 +81,7 @@ const posix = (p: string): string => p.split(path.sep).join('/');
 function applications(r: PackCheckResult): CatalogEntry['applications'] {
   return (r.proof?.applications ?? []).map((a) => ({
     name: a.app || 'first application',
-    platform: a.platform,
+    surface: a.surface,
     result: a.result,
     run: a.run,
     provenOn: a.recorded.slice(0, 10),
@@ -118,7 +119,7 @@ function entryOf(root: string, r: PackCheckResult): CatalogEntry {
     demotions: r.demotions,
     applications: applications(r),
     applicationsLine: applicationsLine(applications(r)),
-    platformsLine: platformsLine(r.platforms),
+    surfacesLine: surfacesLine(r.surfaces),
   };
 }
 
@@ -185,7 +186,7 @@ export function renderCatalog(entries: CatalogEntry[]): string {
     const run = e.reproducedInCi && e.ciRun ? `[${how}](${e.ciRun})` : 'no ledger entry';
     const base = e.proof ? `[report](${e.proof}), ${run}` : e.reproducedInCi ? run : 'none yet';
     const withApps = e.applicationsLine ? `${base}; ${e.applicationsLine}` : base;
-    const proof = e.platformsLine ? `${withApps}; ${e.platformsLine}` : withApps;
+    const proof = e.surfacesLine ? `${withApps}; ${e.surfacesLine}` : withApps;
     return `| [${e.id}](${e.path}) | ${e.mode} | ${status} | ${e.maintainers
       .map((m) => `[@${m}](https://github.com/${m})`)
       .join(', ')} | ${cell(`${side(e.from)}; ${side(e.to)}`)} | ${proof} |`;

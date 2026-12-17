@@ -31,8 +31,8 @@ export interface EntryOptions {
   report?: string;
   portTree?: string;
   stack?: { id: string; version: string }[];
-  /** The platform field of the entry (absent = a legacy entry, read from its workflow). */
-  platform?: 'ios' | 'android' | 'web';
+  /** The surface field of the entry (absent = a legacy entry, read from its workflow or mode). */
+  surface?: 'ios' | 'android' | 'web' | 'api';
   /** `run.workflow`, as the publish workflow records it. */
   workflow?: string;
   waivers?: number;
@@ -60,7 +60,7 @@ export function writeEntry(root: string, o: EntryOptions = {}): string {
     mode: o.mode ?? 'app',
     recorded,
     result: o.result ?? (parsed.summary?.verdict === 'pass' ? 'pass' : 'fail'),
-    ...(o.platform ? { platform: o.platform } : {}),
+    ...(o.surface ? { surface: o.surface } : {}),
     run: {
       id: runId,
       url: `https://github.com/${LEDGER_REPO}/actions/runs/${runId}`,

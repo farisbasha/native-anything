@@ -116,7 +116,7 @@ const entry = (id: string, status: CatalogEntry['status'], o: Partial<CatalogEnt
   demotions: [],
   applications: [],
   applicationsLine: '',
-  platformsLine: '',
+  surfacesLine: '',
   ...o,
 });
 

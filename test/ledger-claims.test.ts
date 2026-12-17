@@ -76,7 +76,7 @@ describe('check-proofs --pr', () => {
       pack: PACK,
       runId: '777',
       result: 'error',
-      platform: 'web',
+      surface: 'web',
       workflow: 'Web proof (hosted)',
     });
   });

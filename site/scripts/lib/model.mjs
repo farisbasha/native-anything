@@ -107,7 +107,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       status: e.status,
       applications: e.applications ?? [],
       applicationsLine: e.applicationsLine ?? '',
-      platformsLine: e.platformsLine ?? '',
+      surfacesLine: e.surfacesLine ?? '',
       flags: e.flags,
       demotions: e.demotions ?? [],
       freshness: e.freshness,
