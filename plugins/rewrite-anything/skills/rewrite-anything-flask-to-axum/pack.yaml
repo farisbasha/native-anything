@@ -1,0 +1,36 @@
+# From the wanted catalogue (packs/wanted.yaml, entry flask-to-axum): Moves a small Python API to a compiled, memory-safe service.
+# Proof: api. Difficulty M: Few framework features to replace; types for every request and response are the work.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready flask-to-axum` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: flask-to-axum
+title: "Flask to Rust (Axum)"
+mode: api
+from:
+  framework: flask
+  tested_versions: ["Flask 2.0.3", "Werkzeug 2.0.3", "SQLAlchemy 1.3.24", "marshmallow 2.21", "webargs 5.5.3", "flask-jwt-extended 3.24.1", "PyJWT 1.7.1", "SQLite 3"]
+to:
+  framework: axum
+  tested_versions: ["Axum 0.8.9", "Tokio 1", "sqlx 0.8.6 (sqlx-sqlite)", "Rust 1.92", "SQLite 3"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT   # checked when the entry was added; check it again
+  source: https://github.com/gothinkster/flask-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+  - run: cargo build --release --locked
+    purpose: Build the Axum service (inside its Dockerfile in the proof rig).
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof:
+  report: ../../examples/api-flask-to-axum/results/proof-report.v0.json
+  board: ../../examples/api-flask-to-axum/results/report.html
