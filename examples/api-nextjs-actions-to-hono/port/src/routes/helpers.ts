@@ -1,6 +1,6 @@
 import type { Context } from "hono"
 import { getSessionCookie } from "better-auth/cookies"
-import { runWithRequest, RedirectSignal } from "@/lib/request-context"
+import { runWithRequest, takeSetCookies, dedupeSetCookies, RedirectSignal } from "@/lib/request-context"
 import config from "@/lib/config"
 
 /**
@@ -21,6 +21,12 @@ export function emptyResponse(status: number, headers: Record<string, string>): 
   return new Response(new ReadableStream({ start: (c) => c.close() }), { status, headers })
 }
 
+/** Adds the Set-Cookie lines better-auth produced while the session was read, one per cookie name. */
+export function withCookies(res: Response, cookies: string[]): Response {
+  for (const c of dedupeSetCookies(cookies)) res.headers.append("set-cookie", c)
+  return res
+}
+
 /** An uncaught error in a server action: Next.js answers 500 and a Flight error row that carries only a digest, no data. */
 const failed = (c: Context) => c.json(null, 500)
 
@@ -34,11 +40,17 @@ export function actionRoute(run: (c: Context) => Promise<unknown>) {
     const early = noCookieRedirect(c)
     if (early) return early
     try {
-      const result = await runWithRequest(c.req.raw.headers, () => run(c))
-      return c.json(result ?? null)
+      const { result, cookies } = await runWithRequest(c.req.raw.headers, async () => {
+        const result = await run(c)
+        return { result, cookies: takeSetCookies() }
+      })
+      return withCookies(c.json(result ?? null), cookies)
     } catch (e) {
       if (e instanceof RedirectSignal) {
-        return new Response("null", { status: 200, headers: { "x-action-redirect": `${e.url};push`, "content-type": "application/json" } })
+        return withCookies(
+          new Response("null", { status: 200, headers: { "x-action-redirect": `${e.url};push`, "content-type": "application/json" } }),
+          e.cookies,
+        )
       }
       console.error(e)
       return failed(c)
@@ -52,9 +64,12 @@ export function getRoute(run: (c: Context) => Promise<Response>) {
     const early = noCookieRedirect(c)
     if (early) return early
     try {
-      return await runWithRequest(c.req.raw.headers, () => run(c))
+      return await runWithRequest(c.req.raw.headers, async () => {
+        const res = await run(c)
+        return withCookies(res, takeSetCookies())
+      })
     } catch (e) {
-      if (e instanceof RedirectSignal) return emptyResponse(307, { location: e.url })
+      if (e instanceof RedirectSignal) return withCookies(emptyResponse(307, { location: e.url }), e.cookies)
       console.error(e)
       return new Response("Internal Server Error", { status: 500 })
     }

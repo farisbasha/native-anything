@@ -2,7 +2,7 @@
 // Changes: no Next.js (next/headers, next/navigation, the nextCookies plugin) and no e-mail delivery. The better-auth
 // options (emailOTP, cookie prefix, session settings, Prisma adapter, user field mapping) are the original's.
 import config from "@/lib/config"
-import { currentHeaders, RedirectSignal } from "@/lib/request-context"
+import { addSetCookies, currentHeaders, RedirectSignal } from "@/lib/request-context"
 import { getSelfHostedUser, getUserByEmail, getUserById, SELF_HOSTED_USER } from "@/models/users"
 import { User } from "@/prisma/client"
 import { betterAuth } from "better-auth"
@@ -59,9 +59,12 @@ export async function getSession() {
     return user ? { user } : null
   }
 
-  return await auth.api.getSession({
+  const { headers, response } = await auth.api.getSession({
     headers: currentHeaders(),
+    returnHeaders: true,
   })
+  addSetCookies(headers.getSetCookie())
+  return response
 }
 
 export async function getCurrentUser(): Promise<User> {
