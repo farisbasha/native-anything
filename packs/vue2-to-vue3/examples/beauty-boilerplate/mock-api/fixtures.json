@@ -1,0 +1,218 @@
+{
+  "users": [
+    {
+      "id": "5e33250c-ce15-4bec-a623-8611573d5b82",
+      "name": "Mira Holt",
+      "username": "mira",
+      "email": "user@user.com",
+      "password": "123456",
+      "role": "ROLE_USER",
+      "location": "",
+      "isConfirmedRegistration": true,
+      "createdAt": "2026-01-10T08:00:00.000Z",
+      "updatedAt": "2026-01-10T08:00:00.000Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Harbour at dawn",
+      "content": "Harbour at dawn. A short post written for this proof.",
+      "createdAt": "2026-02-01T10:00:00.000Z",
+      "updatedAt": "2026-02-01T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Notes on sourdough",
+      "content": "Notes on sourdough. A short post written for this proof.",
+      "createdAt": "2026-02-02T10:00:00.000Z",
+      "updatedAt": "2026-02-02T10:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "userId": "5e33250c-ce15-4bec-a623-8611573d5b82",
+      "title": "A walk to the lake",
+      "content": "A walk to the lake. A short post written for this proof.",
+      "createdAt": "2026-02-03T10:00:00.000Z",
+      "updatedAt": "2026-02-03T10:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Fixing a bike chain",
+      "content": "Fixing a bike chain. A short post written for this proof.",
+      "createdAt": "2026-02-04T10:00:00.000Z",
+      "updatedAt": "2026-02-04T10:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Winter bean stew",
+      "content": "Winter bean stew. A short post written for this proof.",
+      "createdAt": "2026-02-05T10:00:00.000Z",
+      "updatedAt": "2026-02-05T10:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "The night market",
+      "content": "The night market. A short post written for this proof.",
+      "createdAt": "2026-02-06T10:00:00.000Z",
+      "updatedAt": "2026-02-06T10:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Rain on the roof",
+      "content": "Rain on the roof. A short post written for this proof.",
+      "createdAt": "2026-02-07T10:00:00.000Z",
+      "updatedAt": "2026-02-07T10:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "userId": "5e33250c-ce15-4bec-a623-8611573d5b82",
+      "title": "Learning to knit",
+      "content": "Learning to knit. A short post written for this proof.",
+      "createdAt": "2026-02-08T10:00:00.000Z",
+      "updatedAt": "2026-02-08T10:00:00.000Z"
+    },
+    {
+      "id": 9,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Three short poems",
+      "content": "Three short poems. A short post written for this proof.",
+      "createdAt": "2026-02-09T10:00:00.000Z",
+      "updatedAt": "2026-02-09T10:00:00.000Z"
+    },
+    {
+      "id": 10,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Tide tables",
+      "content": "Tide tables. A short post written for this proof.",
+      "createdAt": "2026-02-10T10:00:00.000Z",
+      "updatedAt": "2026-02-10T10:00:00.000Z"
+    },
+    {
+      "id": 11,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Repotting a fern",
+      "content": "Repotting a fern. A short post written for this proof.",
+      "createdAt": "2026-02-11T10:00:00.000Z",
+      "updatedAt": "2026-02-11T10:00:00.000Z"
+    },
+    {
+      "id": 12,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "The old lighthouse",
+      "content": "The old lighthouse. A short post written for this proof.",
+      "createdAt": "2026-02-12T10:00:00.000Z",
+      "updatedAt": "2026-02-12T10:00:00.000Z"
+    },
+    {
+      "id": 13,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Morning run log",
+      "content": "Morning run log. A short post written for this proof.",
+      "createdAt": "2026-02-13T10:00:00.000Z",
+      "updatedAt": "2026-02-13T10:00:00.000Z"
+    },
+    {
+      "id": 14,
+      "userId": "5e33250c-ce15-4bec-a623-8611573d5b82",
+      "title": "Paper boats",
+      "content": "Paper boats. A short post written for this proof.",
+      "createdAt": "2026-02-14T10:00:00.000Z",
+      "updatedAt": "2026-02-14T10:00:00.000Z"
+    },
+    {
+      "id": 15,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "A map of the town",
+      "content": "A map of the town. A short post written for this proof.",
+      "createdAt": "2026-02-15T10:00:00.000Z",
+      "updatedAt": "2026-02-15T10:00:00.000Z"
+    },
+    {
+      "id": 16,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Ferry timetable",
+      "content": "Ferry timetable. A short post written for this proof.",
+      "createdAt": "2026-02-16T10:00:00.000Z",
+      "updatedAt": "2026-02-16T10:00:00.000Z"
+    },
+    {
+      "id": 17,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Lost and found",
+      "content": "Lost and found. A short post written for this proof.",
+      "createdAt": "2026-02-17T10:00:00.000Z",
+      "updatedAt": "2026-02-17T10:00:00.000Z"
+    },
+    {
+      "id": 18,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Kite festival",
+      "content": "Kite festival. A short post written for this proof.",
+      "createdAt": "2026-02-18T10:00:00.000Z",
+      "updatedAt": "2026-02-18T10:00:00.000Z"
+    },
+    {
+      "id": 19,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Garden pond",
+      "content": "Garden pond. A short post written for this proof.",
+      "createdAt": "2026-02-19T10:00:00.000Z",
+      "updatedAt": "2026-02-19T10:00:00.000Z"
+    },
+    {
+      "id": 20,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Library hours",
+      "content": "Library hours. A short post written for this proof.",
+      "createdAt": "2026-02-20T10:00:00.000Z",
+      "updatedAt": "2026-02-20T10:00:00.000Z"
+    },
+    {
+      "id": 21,
+      "userId": "5e33250c-ce15-4bec-a623-8611573d5b82",
+      "title": "Snow day",
+      "content": "Snow day. A short post written for this proof.",
+      "createdAt": "2026-02-21T10:00:00.000Z",
+      "updatedAt": "2026-02-21T10:00:00.000Z"
+    },
+    {
+      "id": 22,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Bread and butter",
+      "content": "Bread and butter. A short post written for this proof.",
+      "createdAt": "2026-02-22T10:00:00.000Z",
+      "updatedAt": "2026-02-22T10:00:00.000Z"
+    },
+    {
+      "id": 23,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Window boxes",
+      "content": "Window boxes. A short post written for this proof.",
+      "createdAt": "2026-02-23T10:00:00.000Z",
+      "updatedAt": "2026-02-23T10:00:00.000Z"
+    },
+    {
+      "id": 24,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Village fair",
+      "content": "Village fair. A short post written for this proof.",
+      "createdAt": "2026-02-24T10:00:00.000Z",
+      "updatedAt": "2026-02-24T10:00:00.000Z"
+    },
+    {
+      "id": 25,
+      "userId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "title": "Quiet streets",
+      "content": "Quiet streets. A short post written for this proof.",
+      "createdAt": "2026-02-25T10:00:00.000Z",
+      "updatedAt": "2026-02-25T10:00:00.000Z"
+    }
+  ]
+}
