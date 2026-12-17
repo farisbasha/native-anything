@@ -192,6 +192,10 @@ private fun fillOr(fixed: Boolean): Modifier = if (fixed) Modifier.fillMaxSize()
 
 // ---------------------------------------------------------------- add / edit (AddToDoFragment, fragment_add_to_do.xml)
 
+/** abc_edit_text_material's insets (4 / 10 / 4 / 7 dp) in pixels as InsetDrawable reads them: getDimensionPixelOffset, truncated
+ *  (4 dp at 2.625 is 10 px, not 10.5 or 11). layout.18. */
+fun editTextInsetsPx(density: Float): List<Int> = listOf(4f, 10f, 4f, 7f).map { (it * density).toInt() }
+
 /** One EditText: background abc_edit_text_material (inset 4 / 10 / 4 / 7 dp around the textfield 9-patch, its own padding inside), text
  *  at the drawable's padding with the field's gravity. The text is drawn by ViewText; input, focus and semantics are a BasicTextField. */
 @Composable
@@ -222,7 +226,8 @@ fun EditField(
     val pad = remember {
         val r = Rect()
         ContextCompat.getDrawable(ctx, R.drawable.abc_textfield_default_mtrl_alpha)!!.getPadding(r)
-        listOf(4 * d + r.left, 10 * d + r.top, 4 * d + r.right, 7 * d + r.bottom).map { (it / d).dp }
+        val ins = editTextInsetsPx(d)
+        listOf(ins[0] + r.left, ins[1] + r.top, ins[2] + r.right, ins[3] + r.bottom).map { (it / d).dp }
     }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -230,7 +235,8 @@ fun EditField(
     val node = if (value.isNotEmpty()) Modifier.semantics { contentDescription = value } else Modifier
     Box(modifier.then(node).then(if (onClick != null) Modifier.tap(null, onClick) else Modifier)) {
         Drawn(if (focused) R.drawable.abc_textfield_activated_mtrl_alpha else R.drawable.abc_textfield_default_mtrl_alpha,
-            Modifier.matchParentSize().padding(start = 4.dp, top = 10.dp, end = 4.dp, bottom = 7.dp), tint = line)
+            Modifier.matchParentSize().padding(editTextInsetsPx(d).let { i ->
+                androidx.compose.foundation.layout.PaddingValues((i[0] / d).dp, (i[1] / d).dp, (i[2] / d).dp, (i[3] / d).dp) }), tint = line)
         val shown = value.ifEmpty { if (showHint) hint else "" }
         ViewText(shown, sizeSp, if (value.isEmpty()) hintColor else color, fillOr(fixedHeight), hGravity = hGravity, vGravity = vGravity,
             maxLines = maxLines, pad = pad, semanticsLabel = null, caret = caret, scrollToGravity = !readOnly)
@@ -279,7 +285,8 @@ fun LabelledField(
     val edit = remember(d) {
         val r = Rect()
         ContextCompat.getDrawable(ctx, R.drawable.abc_textfield_default_mtrl_alpha)!!.getPadding(r)
-        Rect((4 * d.density).toInt() + r.left, (10 * d.density).toInt() + r.top, (4 * d.density).toInt() + r.right, (7 * d.density).toInt() + r.bottom)
+        val ins = editTextInsetsPx(d.density)
+        Rect(ins[0] + r.left, ins[1] + r.top, ins[2] + r.right, ins[3] + r.bottom)
     }
     Column(Modifier.fillMaxWidth().semantics { contentDescription = hint }.padding(top = topPadding, start = 32.dp, end = 32.dp)) {
         Box(Modifier.height(labelH)) {
@@ -366,17 +373,18 @@ private fun PanelFab(app: AppState, s: EditState) {
 fun ReminderRow(app: AppState, s: EditState, modifier: Modifier) {
     val p = app.palette
     val rowColor = if (p.dark) Color.White else Color(Palette.SECONDARY_TEXT)
-    Row(modifier.fillMaxHeight(), verticalAlignment = ViewCenterVertically) {
-        Box(Modifier.weight(0.4f).padding(8.dp), contentAlignment = Alignment.Center) {
+    // weights .4 / 2 / 1 / .37 (all 0dp wide), the copy button with an 8 dp margin each side: LinearLayout's arithmetic (layout.17)
+    LinearRow(listOf(0.4f, 2f, 1f, null, 0.37f, null), modifier.fillMaxHeight()) {
+        Box(Modifier.padding(8.dp), contentAlignment = Alignment.Center) {
             Drawn(if (p.dark) R.drawable.ic_alarm_add_white_24dp else R.drawable.ic_add_alarm_grey_200_24dp, Modifier.size(24.dp))
         }
-        ViewText("Remind Me", 16f, rowColor, Modifier.weight(2f), pad = listOf(8.dp, 8.dp, 8.dp, 8.dp))
+        ViewText("Remind Me", 16f, rowColor, Modifier, pad = listOf(8.dp, 8.dp, 8.dp, 8.dp))
         val on = s.hasReminder && !Defect.on("d7-switch-off")
         // SwitchCompat: the view (padding 8 dp, weight 1) is the node; the switch is drawn at its end, centred vertically; its height is
         // the larger of the thumb and the empty text line (14 sp) plus padding
-        SwitchView(on, Modifier.weight(1f).semantics { contentDescription = if (on) "ON" else "OFF" }.tap(null) { s.toggleReminder() })
+        SwitchView(on, Modifier.semantics { contentDescription = if (on) "ON" else "OFF" }.tap(null) { s.toggleReminder() })
         Spacer(Modifier.width(8.dp))
-        Box(Modifier.weight(0.37f).height(28.dp)) {
+        Box(Modifier.height(28.dp)) {
             Drawn(R.drawable.ic_content_copy_black_24dp, Modifier.fillMaxSize(), tint = Palette.manifest.foreground)
         }
         Spacer(Modifier.width(8.dp))

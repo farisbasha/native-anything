@@ -320,3 +320,10 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
 - H29: a horizontal LinearLayout centres with integer division (`layoutHorizontal`: paddingTop + (childSpace - childHeight) / 2);
   Compose's CenterVertically rounds half up. `ViewCenterVertically` in Linear.kt, used by the reminder row, the settings row and the
   picker's button row; rule layout.16.
+- Iteration 10 (it9 branch + H29; light 50090837077, dark 50090878174): **16/16 screens** in both. Flows: light edit-date invalid
+  (the original's checkpoint-04 step failed on the original; Maestro log without a message), dark 11/13 (03 98.4 %; 04: the dark
+  original `settled: false` this time). H29 fixed the row's vertical pixel; 03 still fails.
+- H30: every EditText's text 1 px right of the original in 01 and 03 (best shift -1 px; error 6.79 -> 0.10). `abc_edit_text_material`
+  is an `<inset>`; InsetDrawable reads 4 dp with getDimensionPixelOffset (10 px), the port used 10.5 px. `editTextInsetsPx`; rule layout.18.
+- H31: the reminder row's children 1 px right (Remind Me 70.5 vs 70.1 dp): Compose Row weights vs LinearLayout's ordered integer shares.
+  `LinearRow`; rule layout.17.
