@@ -3,9 +3,52 @@
 Written 17 December 2026, **before any line of the port exists**. The original was built twice, crawled, captured (twice, at both
 viewports) and asked every address of the list by `rwa prove api` against itself, to choose the states and the addresses and to check that
 each can be reached and compared; nothing was ported and no Next.js code was run against it. Merged before the port starts; changed
-afterwards only as a logged deviation (last section).
+afterwards only as a logged deviation ("Amendments", the last section).
 
-## Three decisions
+## Application
+
+- Repository: https://github.com/WordPress/WordPress (WordPress 7.2.0, run as the official image `wordpress:7.2.0-php8.3-apache` pinned by
+  digest) with the content of https://github.com/WordPress/theme-test-data at commit b47acf980696897936265182cb684dca648476c7
+  (`themeunittestdata.wordpress.xml`) and the theme https://wordpress.org/themes/twentytwentyone/ 2.9 (zip pinned by SHA-256).
+- Licence: GPL-2.0-or-later (WordPress, the theme, the importer); the test content has no licence file. Not permissive: see the
+  licence paragraph below. This pack is the one kind of pack that cannot have a permissive original, because WordPress itself is GPL;
+  the inputs are fetched at their pins and never committed, and the port is our own MIT code.
+- What it is and who uses it: WordPress runs a large part of the web; the Theme Unit Test content is the official data set theme
+  authors use to test every template, and Twenty Twenty-One is one of WordPress's own default themes.
+- Size: 58 posts, 21 pages, 68 categories, 110 tags, 33 comments, 37 media files; 1,272 addresses and 27 page states (below).
+- Candidates you looked at and why you did not use them: Twenty Twenty-Five (block theme, the second proof of this pack), Twenty
+  Seventeen (classic, more installs, four years older), Astra (classic, a million installs; not examined: a commercial theme family with
+  its own page builder), a real site's open content export (none found with
+  a licence that allows committing it either).
+
+| Part | Pin | Licence | In this repository |
+|---|---|---|---|
+| WordPress 7.2.0, PHP 8.3, Apache | image `wordpress:7.2.0-php8.3-apache` by digest | GPL-2.0-or-later | no, pulled at run time |
+| MariaDB 11.8 | image by digest | GPL-2.0 | no |
+| WP-CLI 3.0.1 | image `wordpress:cli-3.0.1-php8.3` by digest | MIT | no |
+| Twenty Twenty-One 2.9 | wordpress.org zip, SHA-256 checked | GPL-2.0-or-later | no |
+| WordPress Importer 0.9.7 | wordpress.org zip, SHA-256 checked; used during the build, removed after it | GPL-2.0-or-later | no |
+| Theme Unit Test data | `WordPress/theme-test-data` at `b47acf980696897936265182cb684dca648476c7`, `themeunittestdata.wordpress.xml`, SHA-256 checked | no licence file | no |
+| its 37 media files | fetched by the importer from their WordPress.com addresses | as above | no |
+
+Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; the first
+build box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
+serves the site; [build-original.sh](build-original.sh) and [start-original.sh](start-original.sh) are the two entry points of the web
+proof. The build fails when the importer cannot fetch a media file, and when `wp-content/uploads` (the 37 media files and the sizes
+WordPress makes of them, 173 files) differs from the pinned SHA-256 of their list.
+
+**Licences, stated once.** WordPress, the theme and the importer are GPL; the test content has no licence. None of them is copied into this
+repository: they are fetched at their pins when a proof runs, as the other proofs fetch their originals. The port is our own code (MIT).
+Two things the port needs at build time come from those inputs and are therefore not committed either: the theme's stylesheet (with
+WordPress's block stylesheets), and the content export, which the port's build writes from the running original. In a real move the export
+is run once and committed with the new application; here it is regenerated at each build because the test content has no
+licence that would allow committing it. The port reads the export as data; no WordPress code runs in it.
+
+## Proof kind and setup
+
+- Kind: web and api (both surfaces of this pack).
+
+### Three decisions
 
 **Target: Next.js (App Router), pages generated at build time, served by `next start`.** A WordPress site of posts, pages and archives
 changes only when someone publishes, which is the case static generation is made for, and Next.js was the owner's first choice for this
@@ -35,30 +78,7 @@ theme, more than 1,000,000. Twenty Twenty-One was chosen over Twenty Seventeen b
 load two small theme scripts and no jQuery (read on this site's home page), so the port rebuilds templates, not a script library. A block
 theme (templates made of blocks, styles from `theme.json`) is the second proof of this pack.
 
-## The original
-
-| Part | Pin | Licence | In this repository |
-|---|---|---|---|
-| WordPress 7.2.0, PHP 8.3, Apache | image `wordpress:7.2.0-php8.3-apache` by digest | GPL-2.0-or-later | no, pulled at run time |
-| MariaDB 11.8 | image by digest | GPL-2.0 | no |
-| WP-CLI 3.0.1 | image `wordpress:cli-3.0.1-php8.3` by digest | MIT | no |
-| Twenty Twenty-One 2.9 | wordpress.org zip, SHA-256 checked | GPL-2.0-or-later | no |
-| WordPress Importer 0.9.7 | wordpress.org zip, SHA-256 checked; used during the build, removed after it | GPL-2.0-or-later | no |
-| Theme Unit Test data | `WordPress/theme-test-data` at `b47acf980696897936265182cb684dca648476c7`, `themeunittestdata.wordpress.xml`, SHA-256 checked | no licence file | no |
-| its 37 media files | fetched by the importer from their WordPress.com addresses | as above | no |
-
-Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; the first
-build box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
-serves the site; [build-original.sh](build-original.sh) and [start-original.sh](start-original.sh) are the two entry points of the web
-proof. The build fails when the importer cannot fetch a media file, and when `wp-content/uploads` (the 37 media files and the sizes
-WordPress makes of them, 173 files) differs from the pinned SHA-256 of their list.
-
-**Licences, stated once.** WordPress, the theme and the importer are GPL; the test content has no licence. None of them is copied into this
-repository: they are fetched at their pins when a proof runs, as the other proofs fetch their originals. The port is our own code (MIT).
-Two things the port needs at build time come from those inputs and are therefore not committed either: the theme's stylesheet (with
-WordPress's block stylesheets), and the content export, which the port's build writes from the running original. In a real move the export
-is run once and committed with the new application; here it is regenerated at each build because the test content has no
-licence that would allow committing it. The port reads the export as data; no WordPress code runs in it.
+### Setup
 
 **Setup, the same on every build** (in `site.sh build`): fresh install with the site title "Theme Unit Test", the tagline "A WordPress
 site moved to Next.js", timezone UTC, date format `F j, Y`, 10 posts per page, permalinks `/%year%/%monthnum%/%day%/%postname%/`; the
@@ -89,7 +109,9 @@ not published, so this proof is valid until that date. WordPress is not allowed 
 
 **Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow) gave the same 173 files in `uploads/` (the pinned SHA-256 `d25f3814...`), the same database content (SHA-256 `deb092a6...` of the dump without WordPress's own option timestamps and password hashes), and the same address list, byte for byte (`urls.json`, SHA-256 `6a622bd5...`). Run [50010710780](https://github.com/farisbasha/rewrite-anything/actions/runs/50010710780), with the five setup changes above, on the branch `wordpress/selfcheck`, which is never merged (it runs the original on both sides of the hosted web-proof workflow). Earlier runs of the same branch found the shuffled gallery and the shared names (49992696788, 49999225126, 50006465789, 50009523754); before those fixes the uploads and the address list were already the same.
 
-## The addresses (API proof)
+## What will be compared
+
+### The addresses (API proof)
 
 [urls.json](urls.json): **1,272 addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`, hosted runner).
 Made by [crawl.mjs](crawl.mjs) from the running original: every same-site link in `<a>` and `<link>`, every `src`, `srcset` and `poster`
@@ -114,16 +136,6 @@ old-address variants of [variants.php](variants.php), which nothing links to but
 Content types: 884 `text/html`, 211 `application/rss+xml`, 7 `application/atom+xml`, 1 `application/rdf+xml`, 7 `application/xml`, 1
 `text/plain`, 158 `image/jpeg`, 1 `image/gif`, 1 `audio/mpeg`, 1 `video/quicktime`.
 
-**Left out, with the reason:**
-
-- WordPress's own application, which is gone after the move and has no content: `/wp-admin/`, `/wp-login.php`, `/wp-json/` and
-  `?rest_route=`, `/xmlrpc.php`, `/wp-cron.php`, `/wp-comments-post.php`, `?replytocom=` (comments are closed), the theme's and core's
-  script and style files (`/wp-content/themes/`, `/wp-includes/`).
-- `/favicon.ico`: WordPress answers 302 to its own logo in `/wp-includes/` because the site has no icon. The new application serves its own.
-- Same-site links with a query string found in pages are not followed. [urls.dropped.json](urls.dropped.json) counts them by parameter
-  names: `ver` 707 (theme and core files with a version string: not content), `rsd` 350 (XML-RPC discovery, gone), `p` 84 (shortlinks, already in the list through the `?p=` variants), `url` and `format&url` 84 each (oEmbed, gone with the REST API), the Query Loop page numbers `query-0-page` to `query-5-page` 16, `w` 3, `s` 2, and one each of `_`, `feed` and `redirect_to`.
-- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, 161 of them are in the list.
-
 **How each address is compared.** [addresses.api.json](addresses.api.json), written from `urls.json` by [api-config.mjs](api-config.mjs):
 one plain `GET` per address, redirects not followed, the original as the reference and a second run of the original as the noise floor.
 
@@ -136,8 +148,8 @@ one plain `GET` per address, redirects not followed, the original as the referen
    text, every form with its fields, every `<time>`. Scripts, styles, class names and whitespace between blocks are not compared there: the
    web proof compares what they change on screen. A plain text body whole. A media body (image, audio, video)
    as the SHA-256 and the length of the text the runner decodes it to; a change only inside bytes that are not valid UTF-8 can be
-   missed there. The test
-   `test/packs/wordpress-page-facts.test.ts` holds a "must still differ" case for each planted defect the facts must see.
+   missed there. Its test
+   (`test/packs/wordpress-page-facts.test.ts`, the pull request after this one, written and run with it: 13 of 13 pass) holds a "must still differ" case for each planted defect the facts must see.
 4. The built-in normalisers of `rwa prove api` (timestamps, ids, tokens, UUIDs, captured values) are **switched off**: nothing in this
    site is random, and a date in a feed is exactly what the proof must see. Probes and the access matrix are off: every address is a
    public `GET`.
@@ -150,7 +162,7 @@ alone and the port listens on 18110 too (web-proof.json `portServer` and `origin
 is rewritten in a comparison. The API proof folder is `examples/api-wordpress-to-nextjs/` (the hosted workflow reads `examples/*/proof.json`),
 added with the port; it uses this `addresses.api.json` and `page-facts.mjs` unchanged.
 
-## The pages (web proof)
+### The pages (web proof)
 
 [flow.json](flow.json): **27 states at two viewports** (phone 384 × 762, desktop 1280 × 900), 54 results. A state is a fresh page load;
 an address ending in `#comments` or `#colophon` opens the page scrolled to that part.
@@ -204,7 +216,7 @@ Each is put into a copy of the finished port, one at a time; each must be caught
 | 9 | canonical link pointing at the address without the slash | API (facts: head link) |
 | 10 | a feed served as `text/xml` instead of `application/rss+xml` | API (content type) |
 
-## What counts
+## Pass criteria
 
 The application passes only if **both** proofs pass on `main` in the hosted workflows, with no waiver, no ignore rule and no hand-typed
 tolerance:
@@ -222,11 +234,23 @@ silent is logged in the pack's porting log; a fix after the first run is allowed
 comparator, a tolerance, the flow, `urls.json`, `addresses.api.json`, `page-facts.mjs` or this list of states after the port starts; if
 one turns out to be necessary it is reported here as a deviation with its reason.
 
+## Not compared
+
+Addresses left out of the list, with the reason:
+
+- WordPress's own application, which is gone after the move and has no content: `/wp-admin/`, `/wp-login.php`, `/wp-json/` and
+  `?rest_route=`, `/xmlrpc.php`, `/wp-cron.php`, `/wp-comments-post.php`, `?replytocom=` (comments are closed), the theme's and core's
+  script and style files (`/wp-content/themes/`, `/wp-includes/`).
+- `/favicon.ico`: WordPress answers 302 to its own logo in `/wp-includes/` because the site has no icon. The new application serves its own.
+- Same-site links with a query string found in pages are not followed. [urls.dropped.json](urls.dropped.json) counts them by parameter
+  names: `ver` 707 (theme and core files with a version string: not content), `rsd` 350 (XML-RPC discovery, gone), `p` 84 (shortlinks, already in the list through the `?p=` variants), `url` and `format&url` 84 each (oEmbed, gone with the REST API), the Query Loop page numbers `query-0-page` to `query-5-page` 16, `w` 3, `s` 2, and one each of `_`, `feed` and `redirect_to`.
+- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, 161 of them are in the list.
+
 Not measured: anything after the first paint (scrolling, hover, focus, the dark-mode switch, animations), the submit of the password form
 (the form itself is compared), the page numbers of a Query Loop block inside a post (`?query-0-page=2`, in the dropped links above),
 embeds of third-party sites (both sides show the link), editing content, other browsers, performance, and how search ranks results beyond
 the order WordPress shows.
 
-## Deviations
+## Amendments
 
 None yet.
