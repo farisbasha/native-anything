@@ -34,7 +34,7 @@ const ERROR_SCREEN = [/^render error$/i, /^something went wrong\.?$/i, /^uncaugh
 export function opensVerdict(o: { settled: boolean; texts: string[]; log: string }): LaunchVerdict {
   if (!o.settled) return { opens: false, reason: 'did not settle (the app did not come up or did not answer)' };
   const t = o.texts.map((x) => x.trim());
-  if (t.some((x) => NOT_FOUND.some((re) => re.test(x)))) return { opens: false, reason: 'a not-found screen: the route is not registered' };
+  if (t.some((x) => NOT_FOUND.some((re) => re.test(x)))) return { opens: false, reason: 'a "not found" screen: the route is not registered' };
   if (t.some((x) => ERROR_SCREEN.some((re) => re.test(x)))) return { opens: false, reason: 'an error screen' };
   if (/FATAL EXCEPTION|ReactNativeJS: (Error|TypeError|ReferenceError|Invariant)/.test(o.log))
     return { opens: false, reason: 'a fatal or JavaScript error in the log' };
