@@ -1,0 +1,196 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "laravel->express",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "article-create-status-200",
+      "defect": "creating an article answers 200 instead of 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 200 on express; laravel returns 201",
+      "findings": 12,
+      "top": [
+        "POST /api/articles returns 200 on express; laravel returns 201",
+        "POST /api/articles returns 200 on express; laravel returns 201",
+        "POST /api/articles returns 200 on express; laravel returns 201",
+        "POST /api/articles returns 200 on express; laravel returns 201"
+      ]
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article JSON has no description",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: express omits field(s) `article.description` that laravel returns",
+      "findings": 34,
+      "top": [
+        "POST /api/articles: express omits field(s) `article.description` that laravel returns",
+        "GET /api/articles: express omits field(s) `articles[0].description` that laravel returns",
+        "GET /api/articles: express omits field(s) `articles[0].description` that laravel returns",
+        "GET /api/articles: express omits field(s) `articles[0].description` that laravel returns"
+      ]
+    },
+    {
+      "id": "profile-bio-omitted-when-null",
+      "defect": "profile without a bio loses the bio key instead of null",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: express omits field(s) `article.author.bio` that laravel returns",
+      "findings": 55,
+      "top": [
+        "POST /api/articles: express omits field(s) `article.author.bio` that laravel returns",
+        "GET /api/articles: express omits field(s) `articles[0].author.bio` that laravel returns",
+        "GET /api/articles: express omits field(s) `articles[0].author.bio` that laravel returns",
+        "GET /api/articles: express omits field(s) `articles[0].author.bio` that laravel returns"
+      ]
+    },
+    {
+      "id": "articles-list-oldest-first",
+      "defect": "article list sorted oldest first",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
+      "findings": 2,
+      "top": [
+        "GET /api/articles: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
+        "GET /api/articles: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` differs"
+      ]
+    },
+    {
+      "id": "articles-offset-off-by-one",
+      "defect": "offset parameter skips one article too many",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/feed: express omits field(s) `articles[0]` that laravel returns",
+      "findings": 4,
+      "top": [
+        "GET /api/articles/feed: express omits field(s) `articles[0]` that laravel returns",
+        "GET /api/articles/feed: value of `articlesCount` differs",
+        "GET /api/articles: express omits field(s) `articles[0]` that laravel returns",
+        "GET /api/articles: value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "login-failed-message-changed",
+      "defect": "wrong login answers with a different message",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/login: error body wording differs (status 422)",
+      "findings": 1,
+      "top": [
+        "POST /api/users/login: error body wording differs (status 422)"
+      ]
+    },
+    {
+      "id": "favorites-count-string",
+      "defect": "favoritesCount serialised as a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: type of `article.favoritesCount` differs",
+      "findings": 34,
+      "top": [
+        "POST /api/articles: type of `article.favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "timestamp-no-microseconds",
+      "defect": "timestamps lose the fractional seconds",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+      "findings": 45,
+      "top": [
+        "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs"
+      ]
+    },
+    {
+      "id": "article-delete-no-owner-check",
+      "defect": "any user can delete any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+      "findings": 8,
+      "top": [
+        "DELETE /api/articles/{{slug}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug1}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug}} returns 200 on express; laravel returns 403",
+        "POST /api/articles/{{slug}}/comments returns 404 on express; laravel returns 201"
+      ]
+    },
+    {
+      "id": "comment-delete-no-owner-check",
+      "defect": "any user can delete any comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/comments/{{comment_id}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+      "findings": 5,
+      "top": [
+        "DELETE /api/articles/{{slug}}/comments/{{comment_id}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug}}/comments/{{first_comment_id}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/fixture-article-{{uid}}/comments/{{fx_comment}} as other-user: laravel denied (403), express allowed (200) - NEW OPENED A DOOR",
+        "DELETE /api/articles/{{slug}}/comments/{{comment_id}} returns 200 on express; laravel returns 403"
+      ]
+    },
+    {
+      "id": "method-not-allowed-no-allow-header",
+      "defect": "405 answer without the Allow header",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: no exchange of the run has status 405 on either side (the kept exchanges of a rerun of this defect hold none), so the changed code is never reached. `allow` is on the default compared header list, so a request that reached it would show the difference."
+    },
+    {
+      "id": "unfavorite-noop",
+      "defect": "removing a favorite does nothing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/favorite: value of `article.favorited`, `article.favoritesCount` differs",
+      "findings": 2,
+      "top": [
+        "DELETE /api/articles/{{slug}}/favorite: value of `article.favorited`, `article.favoritesCount` differs",
+        "GET /api/articles/{{slug}}: value of `article.favorited`, `article.favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "login-email-case-insensitive",
+      "defect": "login matches the email ignoring case",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every email the corpus logs in with is already lower case (auth_r1@test.com, ea_dup_r1@test.com, fixture addresses), so a case-insensitive lookup finds the same user as an exact one."
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/login returns 422 on express; laravel returns 200",
+      "findings": 5,
+      "top": [
+        "POST /api/users/login returns 422 on express; laravel returns 200",
+        "users.password: stored value differs for 19 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"other(11)\"",
+        "POST /api/users/login anonymously: laravel allowed (200), express rejected (422)",
+        "POST /api/users/login with the credentials the corpus uses: laravel allowed (200), express rejected (422)"
+      ]
+    }
+  ]
+}

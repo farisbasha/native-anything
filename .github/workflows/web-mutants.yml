@@ -51,5 +51,6 @@ jobs:
           name: web-mutants
           path: |
             ${{ runner.temp }}/work/mutants/results.tsv
+            ${{ runner.temp }}/work/mutants/*/cmp-*.json
             ${{ runner.temp }}/mutants.log
           retention-days: 30

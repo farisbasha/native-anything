@@ -1,0 +1,1 @@
+{ "f06-today-letter-muted": "Miss reason: a 14 dp glyph in another grey changes well under 1% of the ink, so the ink threshold (98.5%) is not reached, and the element frames carry no text colour. Reported to the judge owners in #469, no threshold changed" }

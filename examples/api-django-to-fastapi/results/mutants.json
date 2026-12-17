@@ -1,0 +1,192 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "django->fastapi",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "create-article-status-200",
+      "defect": "POST /articles answers 200 instead of 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 200 on fastapi; django returns 201",
+      "findings": 13,
+      "top": [
+        "POST /api/articles returns 200 on fastapi; django returns 201",
+        "POST /api/articles returns 200 on fastapi; django returns 201",
+        "POST /api/articles returns 200 on fastapi; django returns 201",
+        "POST /api/articles returns 200 on fastapi; django returns 201"
+      ]
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article objects lack the description field",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: fastapi omits field(s) `article.description` that django returns",
+      "findings": 36,
+      "top": [
+        "POST /api/articles: fastapi omits field(s) `article.description` that django returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0].description` that django returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0].description` that django returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0].description` that django returns"
+      ]
+    },
+    {
+      "id": "profile-bio-empty-not-null",
+      "defect": "an empty bio is printed as an empty string instead of null",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: type of `article.author.bio` differs",
+      "findings": 54,
+      "top": [
+        "POST /api/articles: type of `article.author.bio` differs",
+        "GET /api/articles: type of `articles[0].author.bio` differs",
+        "GET /api/articles: type of `articles[0].author.bio` differs",
+        "GET /api/articles: type of `articles[0].author.bio` differs"
+      ]
+    },
+    {
+      "id": "article-list-oldest-first",
+      "defect": "the article list is sorted oldest first",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: value of `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
+      "findings": 2,
+      "top": [
+        "GET /api/articles: value of `articles[0].description`, `articles[0].slug`, `articles[0].title` differs",
+        "GET /api/articles: value of `articles[0].description`, `articles[0].slug`, `articles[0].title` differs"
+      ]
+    },
+    {
+      "id": "pagination-offset-plus-one",
+      "defect": "the offset of every page window skips one extra row",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: fastapi omits field(s) `articles[0]` that django returns",
+      "findings": 14,
+      "top": [
+        "GET /api/articles: fastapi omits field(s) `articles[0]` that django returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0]` that django returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0]` that django returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0]` that django returns"
+      ]
+    },
+    {
+      "id": "unauthorized-message-changed",
+      "defect": "the 401 error text says `missing` instead of `is missing`",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: error body wording differs (status 401)",
+      "findings": 12,
+      "top": [
+        "POST /api/articles: error body wording differs (status 401)",
+        "PUT /api/articles/some-slug: error body wording differs (status 401)",
+        "DELETE /api/articles/some-slug: error body wording differs (status 401)",
+        "GET /api/articles/feed: error body wording differs (status 401)"
+      ]
+    },
+    {
+      "id": "favorites-count-as-string",
+      "defect": "favoritesCount is serialised as a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: type of `article.favoritesCount` differs",
+      "findings": 36,
+      "top": [
+        "POST /api/articles: type of `article.favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs",
+        "GET /api/articles: type of `articles[0].favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "timestamps-without-milliseconds",
+      "defect": "createdAt and updatedAt lose their milliseconds",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+      "findings": 47,
+      "top": [
+        "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs"
+      ]
+    },
+    {
+      "id": "no-author-check-article-update",
+      "defect": "any user can update someone else's article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug}} as other-user: django denied (403), fastapi allowed (200) - NEW OPENED A DOOR",
+      "findings": 2,
+      "top": [
+        "PUT /api/articles/{{slug}} as other-user: django denied (403), fastapi allowed (200) - NEW OPENED A DOOR",
+        "PUT /api/articles/{{slug}} returns 200 on fastapi; django returns 403"
+      ]
+    },
+    {
+      "id": "json-content-type-without-charset",
+      "defect": "JSON answers lose the charset in the content-type header",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "comparator-gap (by design): only the media type of content-type is compared (src/modes/api/compare/response.ts takes the part before the semicolon), so application/json; charset=utf-8 and application/json are the same header to the proof. The patch is also limited to the error responses of app/errors.py. Not re-run to see the exchanges: the code path of the comparison is enough to explain it."
+    },
+    {
+      "id": "unfollow-does-nothing",
+      "defect": "unfollow answers success but keeps the follow",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "follows: 2 row(s) stored by fastapi that django does not store",
+      "findings": 1,
+      "top": [
+        "follows: 2 row(s) stored by fastapi that django does not store"
+      ]
+    },
+    {
+      "id": "comment-list-shows-deleted",
+      "defect": "the comment list includes soft-deleted comments",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/{{slug}}/comments: fastapi adds field(s) `comments[0]` that django does not return",
+      "findings": 3,
+      "top": [
+        "GET /api/articles/{{slug}}/comments: fastapi adds field(s) `comments[0]` that django does not return",
+        "GET /api/articles/{{slug}}/comments: fastapi adds field(s) `comments[2]` that django does not return",
+        "GET /api/articles/{{slug}}/comments: fastapi adds field(s) `comments[1]`, `comments[2]` that django does not return"
+      ]
+    },
+    {
+      "id": "tag-list-sorted-by-name-desc",
+      "defect": "the tag list is sorted by name, descending, instead of creation order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[2]` differs",
+      "findings": 1,
+      "top": [
+        "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[2]` differs"
+      ]
+    },
+    {
+      "id": "password-check-lowercases-input",
+      "defect": "login compares the lower-cased password against the stored hash",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so verifying the lower-cased input against the hash behaves the same. Reason read from the corpus (the config's requests and the RealWorld collection), the exchanges of this run were not kept."
+    }
+  ]
+}
