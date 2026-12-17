@@ -1,0 +1,54 @@
+# Port log: Actual Budget's web client, React + Vite to Next.js
+
+Pre-registration: [PREREG.md](PREREG.md) (merged in #461 before any file of the port). The port is an overlay on the pinned
+original: [port/files/](port/files) are added to `packages/desktop-client`, [port/patches/](port/patches) change three of its files.
+
+## What I read
+
+- This pack: `SKILL.md`, `mappings/routing-and-navigation.md`, `mappings/rendering-and-hydration.md`, `mappings/build-and-config.md`,
+  `mappings/styles-and-assets.md`, `mappings/data-and-state.md`, `mappings/what-the-check-sees.md`, the tennis shop's README.
+- The original at the pin: `packages/desktop-client/index.html`, `vite.config.mts`, `src/index.tsx`, `src/browser-preload.js`,
+  `src/components/App.tsx`, `FinancesApp.tsx`, `manager/ManagementApp.tsx`, `reports/ReportRouter.tsx`, `Titlebar.tsx`,
+  `mobile/MobileNavTabs.tsx`, `settings/SettingsNavLink.tsx`, `common/Link.tsx`, `sidebar/SidebarMenuRoute.tsx`,
+  `hooks/useNavigate.ts`, `StartPageRedirect.tsx`, `packages/loot-core/vite.config.mts`, `packages/sync-server/src/app.ts`, its
+  Dockerfiles.
+- react-router 8's matching and `NavLink` behaviour, from the original's use of it (64 files import it: `useLocation` 38,
+  `useParams` 24, `Routes`/`Route` 8 each, `useSearchParams` 7, `Navigate` 6, `NavLink` 3, `useMatch` 2, `useHref` 2, `Outlet`
+  1, `matchPath` 1; `BrowserRouter` in `App.tsx`; `MemoryRouter` in tests only).
+
+## Log
+
+1. **Pack silent: an application that is client-only by design.** Every screen of Actual needs the engine (a database in a web
+   worker) and reads `window` and `navigator` when its modules load (`loot-core/src/shared/platform.ts`). Nothing can render on the
+   server. The root layout loads the old entry with `next/dynamic` and `ssr: false`, and so does every page. Evidence:
+   `app/client-root.tsx`, the pages under `app/`.
+2. **Pack silent: react-router inside components, 64 files.** The pack's routing rules move route tables to folders and swap
+   hooks file by file (`routing.*`). Here the top-level table (FinancesApp, 31 routes) moved to App Router folders, but four
+   descendant `<Routes>` tables live inside components (the title bar, the reports, the signed-out screens, the phone tab bar) and
+   64 files call the hooks. Rewriting 64 files would change the components the port is meant to keep. Instead the bundler maps
+   `react-router` to one adapter (`next/react-router.tsx`) that serves the same API from `next/navigation` and a route scope the
+   pages set. Evidence: `next.config.mjs` (`resolve.alias`), `next/react-router.tsx`.
+3. **Pack silent: location state.** react-router keeps `state` in the history entry; components read it (`Account.tsx`
+   `focusTransactionId`, `filterConditions`; the mobile rule editor). Next's App Router owns `history.state`, so the adapter keeps
+   the state per address in memory. A full reload loses it (react-router would keep it); no state in the flow depends on that.
+4. **Pack silent: the build is Vite-only in six places.** `import.meta.env` (build values), `import.meta.glob` (translations),
+   `?inline` CSS, `?sharedworker`, `virtual:pwa-register`, and the `global` shim. Each became a loader or plugin in
+   `next.config.mjs` (`next/vite-features-loader.cjs`, `next/sharedworker-loader.cjs`, `next/pwa-register.ts`, `ProvidePlugin`). The
+   bundling probe before the pre-registration had shown these six.
+5. **Pack silent: the engine is a separate build.** Vite's config builds `loot-core` with its own Vite config and copies it to
+   `public/kcab`, with the data files. `next/stage-engine.mjs` does the same steps before `next build` (the engine is kept, not
+   ported).
+6. **Pack silent: a strict content security policy.** The sync-server's policy has no `'unsafe-inline'` for scripts; the App Router
+   writes its page data in inline scripts. `proxy.ts` sends the same policy with a per-response nonce instead.
+7. **Pack silent: the backend's paths on the client's address.** Actual's client finds its server at its own origin. `next.config.mjs`
+   rewrites the sync-server's paths to it; `/enablebanking/auth_callback` is a client page inside a server path and is excluded.
+8. **Not ported: the service worker** (offline cache and update prompt, `vite-plugin-pwa`). `registerSW` is a stand-in that never
+   reports an update. Not in the compared states.
+
+## Turned into rules
+
+(after the first complete run)
+
+## Not turned into rules
+
+(after the first complete run)
