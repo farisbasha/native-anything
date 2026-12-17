@@ -1749,10 +1749,13 @@ Ids are short; the full id is `rails-to-express/<id>`. Cite them in your mapping
 Same method as the `vue-to-react` and `angular-to-react` packs (read `packs/vue-to-react/SKILL.md` for the capture and compare loop);
 this file keeps what is different: a router becomes folders, and code that assumed "always in the browser" meets a server.
 
-Status: two applications. The React + Vite + react-router RealWorld (Conduit) application (MIT, pinned in `examples/README.md`) was
+Status: three applications. The React + Vite + react-router RealWorld (Conduit) application (MIT, pinned in `examples/README.md`) was
 ported as a static export (`output: "export"`), and an online tennis shop (`examples/tennis-shop`: data-router loaders, CSS Modules,
-imported images, a sign-in cookie) runs with `next start` and server components that fetch. Both are checked in the same headless
-Chrome at a phone and a desktop size; the results and their limits are in `proof/README.md` and `examples/tennis-shop/README.md`. The pack's status itself comes from the proof ledger
+imported images, a sign-in cookie) runs with `next start` and server components that fetch. The third, the web client of Actual
+Budget (`examples/api-react-vite-to-nextjs/actual-budget`: TypeScript, 1,160 source files, an engine in a web worker, descendant
+route tables in 64 components, a strict content security policy) is client-only by design: its entry, routing and build were ported
+and its components kept. All are checked in the same headless Chrome at a phone and a desktop size; the results and their limits are
+in `proof/README.md`, `examples/tennis-shop/README.md` and `examples/api-react-vite-to-nextjs/actual-budget/README.md`. The pack's status itself comes from the proof ledger
 (`rwa ledger show react-vite-to-nextjs`), not from this file.
 
 Requirements: Node 20.9+ (Next 16), Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
@@ -1792,19 +1795,19 @@ Ids are short; the full id is `react-vite-to-nextjs/<id>`. Cite them in your map
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (10) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (9) |
-| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (17) |
+| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (19) |
 | [mappings/data-and-state.md](mappings/data-and-state.md) | port, fix | data, state, auth | `state.*` (10) |
-| [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (8) |
+| [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (10) |
 | [mappings/styles-and-assets.md](mappings/styles-and-assets.md) | scaffold, port, fix | styles, assets | `styles.*` (6) |
-| [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (7) |
-| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
+| [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (11) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (11) |
 
 ## What the check cannot see
 
 The page after it settled is compared, plus, when the proof asks for them, the console and the page without JavaScript.
 Not covered: behaviour beyond the flow's steps (submitting forms, deleting, signing out), scrolling, hover and focus, streaming and
-caching, a session in `localStorage` on a direct load, and Tailwind, `useSearchParams` and per-route titles, which neither application
-uses. Dynamic routes in an export hold only the pages `generateStaticParams` lists: say so in the report.
+caching, a session in `localStorage` on a direct load, location state across a full reload (`routing.19`), service workers, and
+Tailwind and per-route titles, which no application uses (`useSearchParams` is served by the adapter of `routing.18`, unmeasured). Dynamic routes in an export hold only the pages `generateStaticParams` lists: say so in the report.
 
 Pitfalls and rules with their evidence are in `mappings/`.
 

@@ -30,3 +30,5 @@ size limit) holds the [pre-registration](../../../examples/api-react-vite-to-nex
 client of [Actual](https://github.com/actualbudget/actual) (MIT, pinned), with its engine in a web worker, a desktop and a phone layout,
 three themes and nested react-router tables. Its own sync-server serves a made-up budget to both sides. The states and the pass
 criteria were published before the port; the port replaces the entry, the routing and the build and keeps the React components.
+Results, seeded defects and what the pack got wrong: its [README](../../../examples/api-react-vite-to-nextjs/actual-budget/README.md) and
+[PORT-LOG](../../../examples/api-react-vite-to-nextjs/actual-budget/PORT-LOG.md).
