@@ -102,7 +102,7 @@ Caught = that screen fails with a finding that points at the changed element or 
 |---|---|---|
 | d1-circle-colour | list | the first to-do's letter circle in another Material colour |
 | d2-no-time | list | the reminder time line of the first to-do not shown |
-| d3-row-height | list | rows 64 dp instead of `?listPreferredItemHeight` (72 dp) |
+| d3-row-height | list | rows 56 dp instead of `?android:listPreferredItemHeight` (64 dp on this device) |
 | d4-fab-margin | list | the FAB 24 dp from the edges instead of 16 dp |
 | d5-menu-order | menu | About above Settings |
 | d6-hint | add | the title hint "Name" instead of "Title" |
