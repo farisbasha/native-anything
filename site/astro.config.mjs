@@ -13,8 +13,8 @@ export default defineConfig({
       title: 'rewrite-anything',
       description:
         'Rewrite any application. Prove nothing changed. A migration harness for coding agents: rules for every phase, a state file that says what to do next, and a deterministic judge. Open source, runs in CI.',
-      // The logo is these two files (light and dark). A new brand replaces them and src/styles/tokens.css; nothing else.
-      logo: { light: './src/assets/brand/logo-light.svg', dark: './src/assets/brand/logo-dark.svg', alt: 'rewrite-anything', replacesTitle: false },
+      // The logo is these two lockups (light and dark, mark and name). A new brand replaces them and src/styles/tokens.css.
+      logo: { light: './src/assets/brand/logo-light.svg', dark: './src/assets/brand/logo-dark.svg', alt: 'rewrite-anything', replacesTitle: true },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/farisbasha/rewrite-anything' }],
       editLink: { baseUrl: 'https://github.com/farisbasha/rewrite-anything/edit/main/site/' },
@@ -25,7 +25,7 @@ export default defineConfig({
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       head: [
         { tag: 'meta', attrs: { name: 'theme-color', content: '#FFFFFF', media: '(prefers-color-scheme: light)' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0A1433', media: '(prefers-color-scheme: dark)' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${BASE}/apple-touch-icon.png` } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', href: `${BASE}/llms.txt`, title: 'llms.txt' } },

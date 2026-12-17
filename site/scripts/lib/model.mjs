@@ -21,6 +21,18 @@ export function unitOf(manifest) {
 
 const firstLine = (md, re) => re.exec(md)?.[1]?.trim();
 
+/** API result ids by kind (the same split the posters show). */
+export function apiCounts(results) {
+  const c = { request: 0, probe: 0, access: 0, db: 0 };
+  for (const r of results ?? []) {
+    if (r.id.startsWith('permission:')) c.access++;
+    else if (r.id.startsWith('db:')) c.db++;
+    else if (r.id.startsWith('probe/')) c.probe++;
+    else c.request++;
+  }
+  return c;
+}
+
 function summaryOf(report) {
   if (!report?.summary) return undefined;
   const s = report.summary;
@@ -37,6 +49,8 @@ function summaryOf(report) {
     covers: report.boundary?.covers ?? [],
     excludes: report.boundary?.excludes ?? [],
     notPassing: (report.results ?? []).filter((r) => r.status !== 'pass').map((r) => ({ id: r.id, status: r.status })),
+    // What an API proof compared, by result id: access rules, database tables, edge-case probes, plain requests.
+    counts: report.mode === 'api' ? apiCounts(report.results) : undefined,
     tool: report.tool,
   };
 }
@@ -125,7 +139,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       provenance: e.provenance,
       isolation: e.isolation,
       run: latest ? { id: latest.meta.run.id, url: latest.meta.run.url, key: latest.key, sha256: latest.meta.report.sha256, judge: latest.meta.judge.sha, workflow: latest.meta.run.workflow, provenance: latest.meta.provenance, stack: latest.meta.stack } : undefined,
-      hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}-light.png`)),
+      hasPoster: exists(path.join(root, `brand/posters/packs/pack-${e.id}.png`)),
       hasSkill: exists(path.join(root, e.path, 'SKILL.md')),
     };
   });

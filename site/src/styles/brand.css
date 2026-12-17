@@ -1,16 +1,18 @@
-/* Component rules for the site. Colours, fonts and the radius come from tokens.css; nothing here is a literal value of the brand. */
+/* Component rules for the site, in the Wildcard look (brand/docs.html of the approved direction). Colours, fonts and
+   radii come from tokens.css; nothing here is a literal value of the brand. */
 body {
   background-color: var(--sl-color-bg);
+  -webkit-font-smoothing: antialiased;
 }
-/* solid header with a 2 px ink rule: no blur, no translucency */
 .page,
 .sidebar-pane,
 header.header {
   background-color: var(--sl-color-bg);
 }
+/* solid header, one 1.5 px ink rule */
 header.header {
   backdrop-filter: none;
-  border-bottom: 2px solid var(--rwa-ink);
+  border-bottom: 1.5px solid var(--rwa-ink);
 }
 
 h1,
@@ -20,56 +22,69 @@ h3,
 .sl-markdown-content h2,
 .sl-markdown-content h3 {
   font-family: var(--rwa-font-display);
-  letter-spacing: -0.03em;
-  font-weight: 900;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 h1,
 .sl-markdown-content h1 {
-  line-height: 1;
+  line-height: 1.05;
 }
 .sl-markdown-content :is(h2, h3) {
-  line-height: 1.1;
+  line-height: 1.2;
 }
 .sl-markdown-content h2 {
-  margin-top: 2.2em;
-  border-top: 3px solid var(--rwa-ink);
-  padding-top: 0.6em;
+  margin-top: 2.4em;
+  font-size: 1.7rem;
+}
+.sl-markdown-content h3 {
+  font-size: 1.2rem;
+  font-weight: 640;
 }
 .site-title {
   font-family: var(--rwa-font-display);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  font-size: 1.05rem;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  font-size: 1.15rem;
+  color: var(--rwa-ink);
 }
 
-/* links in text: ink, 2 px underline; hover inverts */
+/* links in text: blue, thin underline that thickens on hover */
 .sl-markdown-content a:not(.sl-link-button, .card-grid a) {
-  color: var(--rwa-ink);
+  color: var(--rwa-blue);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .sl-markdown-content a:not(.sl-link-button, .card-grid a):hover {
-  background: var(--rwa-ink);
-  color: var(--rwa-paper);
+  text-decoration-thickness: 2px;
 }
 
-/* sidebar: current page = 700 weight with a 4 px ink bar, no fill */
+/* sidebar: the current page is a blue bar with white text */
+nav.sidebar a {
+  color: var(--rwa-mute);
+}
 nav.sidebar a[aria-current='page'],
 nav.sidebar a[aria-current='page']:hover {
-  background: transparent;
+  background: var(--rwa-pane);
+  color: var(--rwa-on-pane);
+  font-weight: 600;
+  border-radius: 3px;
+}
+nav.sidebar .group-label .large,
+nav.sidebar summary .large {
   color: var(--rwa-ink);
   font-weight: 700;
-  box-shadow: inset 4px 0 0 var(--rwa-ink);
 }
 
-/* radius 0 everywhere */
+/* code: wash panel with a 4 px blue bar */
 .sl-markdown-content code {
   font-family: var(--sl-font-mono);
+  font-feature-settings: 'liga' 0;
 }
 .sl-markdown-content :not(pre) > code {
-  border-radius: var(--rwa-radius);
-  font-size: 0.86em;
+  border-radius: 3px;
+  font-size: 0.88em;
 }
 .sl-markdown-content img,
 .sl-link-button,
@@ -82,91 +97,101 @@ select {
 }
 .expressive-code {
   --ec-brdRad: 0;
-  --ec-brdCol: var(--rwa-ink);
+  --ec-brdCol: transparent;
+  --ec-codeBg: var(--rwa-wash);
+  --ec-frm-edBg: var(--rwa-wash);
+  --ec-frm-trmBg: var(--rwa-wash);
+  --ec-frm-edActTabBg: var(--rwa-wash);
+  --ec-frm-edTabBarBg: var(--rwa-wash);
+  --ec-frm-trmTtbBg: var(--rwa-wash);
 }
 .expressive-code .frame {
-  border: 1px solid var(--rwa-ink);
+  border: 0;
+  border-inline-start: 4px solid var(--rwa-blue);
   box-shadow: none;
 }
+.expressive-code .frame pre {
+  border: 0;
+}
 
-/* tables: no outer box, 3 px rule on top, hairlines between rows, header in label type */
+/* tables: hairlines between rows, a 1.5 px ink rule under the head, head in the muted colour */
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;
   border: 0;
-  border-top: 3px solid var(--rwa-ink);
   font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
 }
 .sl-markdown-content :is(th, td) {
-  padding: 0.6rem 0.8rem;
+  padding: 0.65rem 1.1rem 0.65rem 0;
   border: 0;
   border-bottom: 1px solid var(--sl-color-hairline);
 }
 .sl-markdown-content thead {
   background: transparent;
 }
-.sl-markdown-content th {
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.sl-markdown-content thead th {
+  font-weight: 400;
+  color: var(--rwa-mute);
+  border-bottom: 1.5px solid var(--rwa-ink);
 }
 
-/* blockquotes and asides: 4 px ink bar, no fill */
+/* blockquotes and asides: a 4 px bar on the wash panel */
 .sl-markdown-content blockquote {
-  border-radius: var(--rwa-radius);
-  background: transparent;
-  padding: 0.4rem 1.1rem;
-  border-inline-start: 4px solid var(--rwa-ink);
+  border-radius: 0;
+  background: var(--rwa-wash);
+  padding: 0.6rem 1.1rem;
+  border-inline-start: 4px solid var(--rwa-blue);
 }
 .starlight-aside {
-  border-radius: var(--rwa-radius);
-  background: transparent;
-  border-inline-start: 4px solid var(--rwa-ink);
-  --sl-color-asides-text-accent: var(--rwa-ink);
+  border-radius: 0;
+  background: var(--rwa-wash);
+  border: 0;
+  border-inline-start: 4px solid var(--rwa-blue);
+  --sl-color-asides-text-accent: var(--rwa-blue);
 }
 .starlight-aside--danger {
   border-inline-start-color: var(--rwa-bad);
   --sl-color-asides-text-accent: var(--rwa-bad);
 }
 
-/* focus: 2 px ink outline, 2 px offset */
+/* focus: 3 px blue outline, 2 px offset */
 :focus-visible {
-  outline: 2px solid var(--rwa-ink);
+  outline: 3px solid var(--rwa-blue);
   outline-offset: 2px;
-  border-radius: var(--rwa-radius);
 }
 
-/* buttons: primary = ink fill, secondary = 2 px ink outline; hover inverts. Never red. */
+/* buttons: primary = blue fill (white in dark), secondary = 1.5 px outline */
 a.sl-link-button.primary,
 .sl-link-button.primary {
-  font-weight: 700;
-  background: var(--rwa-ink);
-  color: var(--rwa-paper);
-  border: 2px solid var(--rwa-ink);
+  font-weight: 600;
+  background: var(--rwa-btn);
+  color: var(--rwa-btn-text);
+  border: 0;
 }
 a.sl-link-button.primary:hover {
-  background: var(--rwa-paper);
-  color: var(--rwa-ink);
+  background: var(--rwa-blue-hover);
+  color: var(--rwa-btn-text);
 }
 a.sl-link-button.secondary,
 a.sl-link-button.minimal {
-  border: 2px solid var(--rwa-ink);
+  border: 1.5px solid var(--rwa-ink);
   color: var(--rwa-ink);
 }
 a.sl-link-button.secondary:hover,
 a.sl-link-button.minimal:hover {
-  background: var(--rwa-ink);
-  color: var(--rwa-paper);
+  background: var(--rwa-wash);
 }
 
-/* status pills usable in markdown: <span class="pill ok">PASS</span>. A pass is ink. */
+/* status pills usable in markdown: <span class="pill ok">PASS</span>. A pass is blue; red only for a difference. */
 .pill {
   display: inline-block;
   font-family: var(--rwa-font-display);
   font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.18rem 0.65rem;
-  border-radius: var(--rwa-radius);
-  border: 2px solid currentColor;
+  font-weight: 600;
+  padding: 0.12rem 0.6rem;
+  border-radius: 3px;
+  border: 1.5px solid currentColor;
   line-height: 1.4;
 }
 .pill.ok {
