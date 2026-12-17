@@ -129,6 +129,8 @@ case "$cmd" in
     ;;
   restart)
     [ "${2:-}" = new ] || { echo "restart new" >&2; exit 2; }
+    # the proof's own stop step (rig.sh down) removed the proxy after the previous run: bring it back first
+    docker inspect "$PREFIX-proxy" >/dev/null 2>&1 || start_proxy
     stop_side new; start_new; wait_ready new
     ;;
   logs)
