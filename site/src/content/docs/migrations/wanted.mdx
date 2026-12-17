@@ -1,0 +1,21 @@
+---
+title: Wanted migrations
+description: Migration pairs nobody has built yet, for contributors and their coding agents to pick up. Each says why it matters, how hard it is, how the judge would prove it and an original application to prove it on.
+slug: migrations/wanted
+tableOfContents: false
+sidebar:
+  order: 2
+  label: Wanted migrations
+---
+
+import WantedMigrations from '../../../components/WantedMigrations.astro';
+
+**Pick a migration to build.** Most rows are pairs that have no pack yet; a few already have one, and their row shows how far it got. Nothing here is supported until its row says **verified**: that status, like **experimental** and **in progress**, is computed from the packs and the [proof ledger](/rewrite-anything/evidence/) when the site is built, never typed by hand.
+
+**Proof** says how the judge would check the port today: pages in a browser (web), the same HTTP requests on both sides (backend), or screens on a simulator or emulator (application). **Not provable yet** means the judge cannot check that kind of migration today; the row says what is missing, and a pack for it stays experimental.
+
+To take one: comment on the issue of the pair (or open one) to claim it, then run `rwa new pack <id>` in a checkout. It fills the new pack from the entry and names the card to follow first. The claim rules are in [Contributing](/rewrite-anything/guides/contributing/#claim-a-wanted-migration). From the command line: `rwa wanted --category backend`.
+
+<WantedMigrations />
+
+This list is generated from [`packs/wanted.yaml`](https://github.com/farisbasha/rewrite-anything/blob/main/packs/wanted.yaml). Missing a pair? Add an entry in a pull request (`rwa wanted --check` validates it) or [request it](https://github.com/farisbasha/rewrite-anything/issues/new?template=new_pack.yml).

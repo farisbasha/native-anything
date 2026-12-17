@@ -1,0 +1,109 @@
+---
+// "Wanted migrations": one row per entry of packs/wanted.yaml, read from generated/wanted.json. The status of each row is
+// computed from the packs and the proof ledger when the site is built; nothing here is typed by hand.
+import rows from '../generated/wanted.json';
+
+const uniq = (xs: string[]) => [...new Set(xs)];
+const categories = uniq(rows.map((r) => r.category)).map((id) => ({ id, label: rows.find((r) => r.category === id)?.categoryLabel ?? id }));
+const proofs = uniq(rows.map((r) => r.proof).filter((p) => p !== 'gap')).map((id) => ({ id, label: rows.find((r) => r.proof === id)?.proofLabel ?? id }));
+const statuses = uniq(rows.map((r) => r.status));
+const open = rows.filter((r) => r.status === 'wanted').length;
+const pill = (s: string) => (s === 'verified' ? 'ok' : s === 'wanted' ? '' : 'warn');
+---
+
+<div class="wanted">
+  <p class="count" id="wanted-count">{rows.length} migrations listed, {open} still wanted.</p>
+  <form class="filters" aria-label="Filter the wanted migrations" onsubmit="return false">
+    <label><span>Search</span><input type="search" id="w-q" autocomplete="off" placeholder="for example spring or wordpress" /></label>
+    <label><span>Category</span>
+      <select id="w-category"><option value="">All</option>{categories.map((c) => <option value={c.id}>{c.label}</option>)}</select>
+    </label>
+    <label><span>Difficulty</span>
+      <select id="w-difficulty"><option value="">All</option><option value="S">S (small)</option><option value="M">M (medium)</option><option value="L">L (large)</option></select>
+    </label>
+    <label><span>Proof</span>
+      <select id="w-proof"><option value="">All</option>{proofs.map((p) => <option value={p.id}>{p.label}</option>)}<option value="gap">not provable yet</option></select>
+    </label>
+    <label><span>Status</span>
+      <select id="w-status"><option value="">All</option>{statuses.map((s) => <option value={s}>{s}</option>)}</select>
+    </label>
+  </form>
+  <ul class="list" aria-label="Wanted migrations">
+    {rows.map((r) => (
+      <li
+        class="item"
+        data-text={`${r.id} ${r.from} ${r.to} ${r.categoryLabel}`.toLowerCase()}
+        data-category={r.category}
+        data-difficulty={r.difficulty}
+        data-proof={r.proof}
+        data-status={r.status}
+        data-gap={r.gap ? 'yes' : undefined}
+      >
+        <div class="head">
+          <h3>{r.page ? <a href={r.page}>{r.from} to {r.to}</a> : <>{r.from} to {r.to}</>}</h3>
+          <span class="pills">
+            <span class={`pill ${pill(r.status)}`}>{r.status}{r.claimedBy ? ` by @${r.claimedBy}` : ''}</span>
+            {r.proof === 'gap' ? null : <span class="pill">{r.proofLabel}</span>}
+            {r.gap ? <span class="pill warn">not provable yet</span> : null}
+            <span class="pill" title={r.difficultyWhy}>size {r.difficulty}</span>
+          </span>
+        </div>
+        <p class="why">{r.why}{r.source ? <> <a href={r.source}>Source</a></> : null}</p>
+        <dl>
+          <dt>Size {r.difficulty}</dt><dd>{r.difficultyWhy}</dd>
+          {r.gap ? <><dt>Not provable yet</dt><dd>{r.gap}</dd></> : null}
+          {r.note ? <><dt>Note</dt><dd>{r.note}</dd></> : null}
+          {r.needsStack.length ? <><dt>Stack playbook</dt><dd>none yet for {r.needsStack.join(' and ')}</dd></> : null}
+          <dt>Original</dt><dd>{r.sample ? <><a href={r.sample.url}>{r.sample.name}</a> ({r.sample.licence})</> : 'none suggested yet'}</dd>
+        </dl>
+        <p class="meta"><code>rwa new pack {r.id}</code> · {r.categoryLabel} · <a href={r.card}>card to follow</a>{r.issue ? <> · <a href={r.issue}>issue</a></> : null}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="empty" id="wanted-empty" hidden>Nothing matches these filters.</p>
+</div>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+  const fields = ['category', 'difficulty', 'proof', 'status'] as const;
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.wanted .item'));
+  const count = document.getElementById('wanted-count');
+  const empty = document.getElementById('wanted-empty');
+  const total = count?.textContent ?? '';
+  function apply() {
+    const q = ($('w-q')?.value ?? '').trim().toLowerCase();
+    const want = Object.fromEntries(fields.map((f) => [f, $(`w-${f}`)?.value ?? '']));
+    let shown = 0;
+    for (const r of rows) {
+      const hit = (!q || (r.dataset.text ?? '').includes(q)) && fields.every((f) => !want[f] || r.dataset[f] === want[f] || (f === 'proof' && want[f] === 'gap' && r.dataset.gap === 'yes'));
+      r.hidden = !hit;
+      if (hit) shown++;
+    }
+    if (empty) empty.hidden = shown !== 0;
+    if (count) count.textContent = shown === rows.length ? total : `${shown} of ${rows.length} migrations shown.`;
+  }
+  for (const id of ['w-q', ...fields.map((f) => `w-${f}`)]) $(id)?.addEventListener('input', apply);
+</script>
+
+<style>
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 1rem 0; font-size: var(--sl-text-sm); }
+  .filters label { display: grid; grid-template-rows: auto 44px; gap: 0.3rem; min-width: 0; margin: 0; }
+  .filters label:first-child { grid-column: 1 / -1; }
+  .filters input, .filters select { width: 100%; min-width: 0; min-height: 44px; padding: 0 0.75rem; border: 2px solid var(--sl-color-white); background: var(--sl-color-bg); color: var(--sl-color-white); font: inherit; border-radius: 0; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .item { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
+  .item[hidden] { display: none; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .head h3 { margin: 0; font-size: var(--sl-text-lg); }
+  .pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; }
+  .pills .pill { white-space: nowrap; margin: 0; }
+  .why { margin: 0.4rem 0 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.75rem; margin: 0.4rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+  dt { margin: 0; font-weight: 600; color: var(--sl-color-gray-3); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .meta { margin: 0.4rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); overflow-wrap: anywhere; }
+  @media (max-width: 40rem) {
+    dl { grid-template-columns: 1fr; }
+    dt { margin-top: 0.25rem; }
+  }
+</style>

@@ -122,6 +122,18 @@ pull request's code, judge job runs only the base commit and treats the port as 
 privileged publish step (ledger and attestation) is `.github/workflows/prove-publish.yml`; see
 [the proof ledger](proof-ledger.md).
 
+### A slow build: `buildCache`
+
+A port with a compiled build (Rust, for example) names a lock file in `proof.json`: `"buildCache": "Cargo.lock"`
+(a path under `portDir`). The hosted run then caches the port's Docker build layers under the hash of that file (exact key only: a changed lock file builds
+cold, because the layers of an older lock made the build slower than a cold one):
+`build-port` restores them (it never saves, because it builds code from `port_ref`), and a separate `port-cache` job
+builds the dispatched commit's own port and saves them. `port-cache` runs on the default branch only (other branches restore its cache) and is skipped when
+`port_ref` or `judge_ref` names another ref and for the fresh re-proof, so a pull request can never write a cache that a later run restores. With
+`buildCache`, `rig.sh build-new` must build with `docker buildx build --load` (the cache import needs a BuildKit
+container builder), and `Dockerfile.new` should copy the manifest and the lock file before the sources, so the
+dependency layer depends on them alone. The measured times of each proof are in its README.
+
 ## Who runs the hosted proof
 
 | You are | How you get a hosted run |

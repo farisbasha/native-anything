@@ -1,0 +1,7 @@
+{
+  "title": "AngularJS to React",
+  "subtitle": "Same browser on both sides. Typed forms, errors and key handlers included.",
+  "from": { "label": "AngularJS" },
+  "to": { "label": "React" },
+  "example": "Conduit"
+}

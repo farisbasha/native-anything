@@ -33,6 +33,9 @@ Working samples (MIT, each exactly what the scaffold writes): `examples/adapters
 `examples/adapters/sqlite-node/` (database adapter, Node 22.5+), `examples/adapters/file-outbox/` (sink). A test keeps
 them equal to the templates and passing the kit.
 
+A real importer built on the same scaffold: `examples/adapters/config-requests/` reads another proof's config and returns
+its hand-written requests unchanged, so two ports of one original replay one corpus (used by `examples/api-spring-to-go`).
+
 ## The protocol (`rwa.adapter/0`)
 
 JSON lines over stdin and stdout. One request per line in, one response per line out, in order. Anything that is not

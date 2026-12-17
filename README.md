@@ -179,6 +179,14 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.6`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
+### Pick a migration to build
+
+[`packs/wanted.yaml`](packs/wanted.yaml) lists the migrations we want built, most with no pack yet (AngularJS, jQuery and Backbone front ends,
+Spring Boot, Struts, Django, Rails and PHP back ends, WordPress and Drupal sites, Cordova, Xamarin and UIKit applications, and
+moves to Rust and Go), each with why it matters, how hard it is, how the judge would prove it (or that it cannot yet)
+and, where one is known, a permissively licensed original to prove it on. Browse it on the [wanted migrations page](https://farisbasha.github.io/rewrite-anything/migrations/wanted/)
+or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of them is supported until its row says verified.
+
 ## Proof, by showcase
 
 Every card links to the committed report it is drawn from. Numbers are read from the reports, not typed.

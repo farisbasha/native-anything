@@ -208,3 +208,37 @@ export function evidencePage(model) {
   }
   return L.join('\n');
 }
+
+// Category labels come from src/core/packs/wanted.ts through the model, so they are typed once.
+const PROOF_LABEL = { web: 'web', api: 'backend (API)', app: 'application (iOS, Android)', gap: 'no mode fits' };
+
+/** One row per wanted pair for the "Wanted migrations" page (src/generated/wanted.json). Status is the computed one. */
+export function wantedPageRows(model) {
+  const b = model.base;
+  const cats = model.wantedCategories ?? {};
+  const order = Object.keys(cats);
+  return [...model.wanted]
+    .sort((x, y) => order.indexOf(x.category) - order.indexOf(y.category))
+    .map((w) => ({
+      id: w.id,
+      from: w.from.name,
+      to: w.to.name,
+      category: w.category,
+      categoryLabel: cats[w.category] ?? w.category,
+      proof: w.proof,
+      proofLabel: PROOF_LABEL[w.proof] ?? w.proof,
+      gap: w.gap ?? null,
+      note: w.note ?? null,
+      difficulty: w.difficulty,
+      difficultyWhy: w.difficulty_why,
+      why: w.why,
+      source: w.source ?? null,
+      sample: w.sample ? { url: w.sample.url, licence: w.sample.licence, name: w.sample.url.replace(/^https:\/\/github\.com\//, '') } : null,
+      needsStack: (w.needs_stack ?? []).map((s) => w[s].name),
+      status: w.status,
+      claimedBy: w.claim?.by ?? null,
+      issue: w.issue ? `${model.repo}/issues/${w.issue}` : null,
+      page: w.status === 'wanted' || w.status === 'claimed' ? null : `${b}/migrations/${w.id}/`,
+      card: `${model.repo}/blob/main/${w.card}`,
+    }));
+}

@@ -7,7 +7,7 @@ One sample, one run, 16 Dec 2026, Linux box (Docker, PostgreSQL 17), same corpus
   `896dad69e00c04946077bd4472c4a223dc7c0303`.
 - Port: [examples/api-nextjs-api-to-fastify](../../../examples/api-nextjs-api-to-fastify) (Fastify 5, Node 22).
 - Report: [proof-report.v0.json](proof-report.v0.json), [findings.json](findings.json), [board](report.html).
-- Result: 171 of 171 items pass, no findings, noise floor 0 of 154 requests differ.
+- Result: 186 of 186 items pass, no findings, noise floor 0 of 168 requests differ (hosted ledger run [49971975189](https://github.com/farisbasha/rewrite-anything/actions/runs/49971975189); the board below is from the earlier 171-item run).
 - Seeded defects: not run for Fastify; see the Express pack.
 
 Not shown by the run: the same list as the Express pack (server actions that mutate, uploads, edge runtime,

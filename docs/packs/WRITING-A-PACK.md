@@ -21,6 +21,10 @@ else, and tells you what to fix. Nothing in your pack is ever executed by the pr
 Look at [PACKS.md](../../PACKS.md), the folders in [packs/](../../packs) and the open issues labelled `pack:new`. If someone has the pair,
 offer to co-maintain. If you only want one, open a "Request a migration" issue.
 
+Looking for a pair to build? [`packs/wanted.yaml`](../../packs/wanted.yaml) lists the ones nobody has built yet (`rwa wanted`,
+filters `--category`, `--difficulty`, `--proof`, `--status`). Claim one on its `pack-wanted` issue first
+([how claims work](../../CONTRIBUTING.md#claim-a-wanted-migration)).
+
 ## 2. Scaffold
 
 ```sh
@@ -29,7 +33,9 @@ npm ci && npm run build
 node dist/src/cli.js new pack vue-to-react --maintainer your-github-handle
 ```
 
-Use `--mode api` for a backend pair. You get `packs/vue-to-react/` with every file the checker wants
+Use `--mode api` for a backend pair. With an id from the wanted catalogue, `rwa new pack <id>` fills in what the entry
+knows (product names, framework ids, mode, the web driver, the sample application and its licence) and prints the card
+to follow first. You get `packs/vue-to-react/` with every file the checker wants
 and a `TODO(pack)` wherever you must write something. Run the checker now and often:
 
 ```sh
