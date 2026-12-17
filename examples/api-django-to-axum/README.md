@@ -32,6 +32,13 @@ jwt-ninja's with their session rows (`port/src/auth.rs`); mail and webhooks go o
 (`port/src/effects.rs`). The original also ran locally (Python 3.12 from `uv`), so every rule could be checked against
 it. The first local run was 454 of 454; the port log says what that took.
 
+## Can the proof fail? Seeded defects
+
+Fifteen planted Rust porting mistakes, one at a time (hosted run 50038549563): 14 caught, including a missing mail,
+an extra mail, a hard delete of a soft-deleted comment, a weaker password hash and a lost session row. One missed:
+`favorite-twice-200`, because no request favorites the same article twice. Table and reasons:
+[packs/django-to-axum/proof/DEFECTS.md](../../packs/django-to-axum/proof/DEFECTS.md).
+
 ## Reproduce
 
 In CI: Actions tab, workflow "API proof (hosted)", `pair` = `django-to-axum`; planted defects: "API seeded defects
@@ -45,7 +52,7 @@ scripts/api-proof/run.sh examples/api-django-to-axum out
 ## Limits
 
 One API shape, JSON only, PostgreSQL on both sides, sequential requests, no load. Not compared: the Django admin,
-`/docs`, `/openapi.json`, the `/auth/*` session endpoints, CORS. Not reached by the corpus: pydantic's union errors for a
+`/docs`, `/openapi.json`, the `/auth/*` session endpoints, CORS. Not reached by the corpus: favoriting an article twice, pydantic's union errors for a
 wrong-typed field in `PUT /api/user`, JSON `NaN` and `Infinity`. Nothing here says Axum is faster or better than
 Django.
 

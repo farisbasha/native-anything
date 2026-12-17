@@ -19,5 +19,7 @@ local run (a Mac, the original on Python 3.12 from `uv`, the port's release buil
 - The Django admin, `/docs`, `/openapi.json`, the `/auth/*` session endpoints and CORS.
 - pydantic's union errors for a wrong-typed field in `PUT /api/user`, and JSON `NaN` or `Infinity` in a body: the
   corpus sends neither.
+- Favoriting an article twice: no request does it, so the original's 500 there is not compared (seeded defect
+  `favorite-twice-200` was missed).
 - Load, latency and concurrent requests.
 - The original on another database: only PostgreSQL.
