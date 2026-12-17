@@ -60,6 +60,7 @@
     "build": "boolean",
     "builtin": "boolean",
     "cache": "string",
+    "cancelled-by": "string",
     "captures": "string",
     "check": "boolean",
     "cli": "string",
