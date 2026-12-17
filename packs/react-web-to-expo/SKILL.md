@@ -47,14 +47,18 @@ With `rwa next` the step and this pack's rules for the unit are printed; otherwi
    `accessibility.md` and `routing.md`, and `tailwind.md` when the web code uses Tailwind. Every control gets the web's accessible name.
 5. **Fidelity check, before you capture.** Run `checklists/fidelity.md` for the state: the same strings (none invented), the same
    text structure (block = own `Text`, inline run = nested `Text`), the same row or stack, labels, names, insets, colours.
-6. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
+6. **Launch your port** before a registered run (`contrib.pack-app.05`): dispatch `.github/workflows/port-launch.yml` with your `ci.json`.
+   It builds the port, opens every route of the flow and reaches every state on the hosted emulator, and returns screenshots of the port and
+   `opens.md` (opens and reached, yes or no). Fix what does not open or is not reached; copy the table into the sample's `LAUNCH.md`. You see
+   only your port: no original, no comparison.
+7. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
    type, screenshot, tree dump; in-app tree source: `docs/rn-tree.md`).
-7. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
+8. **Compare.** `npx rewrite-anything web compare web-ref native-out`. Each finding names the element,
    the measured value, the tolerance and a fix hint. Fix one cause per iteration, rerun, repeat.
    Stop after about 15 iterations on one state and report what is left.
-8. **Run the noise floor** before you claim a pass: capture each side twice and pass
+9. **Run the noise floor** before you claim a pass: capture each side twice and pass
    `--noise web-ref,web-ref2 --noise native-out,native-out2`. Tolerances can only widen from the floor.
-9. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
+10. **Write down what the check does not cover** (scrolling, dark mode, animation, behaviour, iOS) and
    test those another way.
 
 ## Rules in this pack
@@ -63,10 +67,10 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
-| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (7) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (8) |
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
 | [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (8) |
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
