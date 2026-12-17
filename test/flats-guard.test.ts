@@ -67,6 +67,21 @@ describe('flats guard', () => {
     assert.equal(far.mismatch, true);
   });
 
+  it('no dominant colour in either capture: still a config error, with a message that says so', () => {
+    // a gradient page: no exact colour covers 10 %
+    const grad = () => {
+      const img = new PNG({ width: 120, height: 200 });
+      for (let p = 0; p < 120 * 200; p++) img.data.set([p % 256, (p >> 8) % 256, 128, 255], p * 4);
+      return img;
+    };
+    const { result } = comparePngs(grad(), grad(), opts(LIGHT));
+    assert.equal(result.flatsMismatch, true);
+    assert.deepEqual(result.dominantColors, []);
+    const v = judge(result, frames, DEFAULT_THRESHOLDS);
+    assert.equal(v.status, 'fail');
+    assert.match(v.reasons[0], /no colour covers 10 % or more of either capture/);
+  });
+
   it('`auto` and an empty list are never a mismatch', () => {
     for (const flats of ['auto', []] as const) {
       const { result } = comparePngs(darkPage(), darkPage(), opts(flats as string[] | 'auto'));
