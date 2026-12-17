@@ -1,0 +1,154 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "broken-permalink",
+      "defect": "Posts are linked as /<slug>/ instead of their dated address (the title link of a listing).",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+      "findings": 205,
+      "top": [
+        "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+        "GET /2009/05/: body text differs (\"title: May 2009 – Theme Unit Test\nmeta robots: max-image-pre...\" vs \"title: May 2009 – Theme Unit Test\nmeta robots: max-image-pre...\")",
+        "GET /2009/06/: body text differs (\"title: June 2009 – Theme Unit Test\nmeta robots: max-image-pr...\" vs \"title: June 2009 – Theme Unit Test\nmeta robots: max-image-pr...\")",
+        "GET /2009/07/: body text differs (\"title: July 2009 – Theme Unit Test\nmeta robots: max-image-pr...\" vs \"title: July 2009 – Theme Unit Test\nmeta robots: max-image-pr...\")"
+      ]
+    },
+    {
+      "id": "missing-redirect",
+      "defect": "/?p=<id> answers 404 instead of the 301 to the post.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET / returns 404 on nextjs; wordpress returns 301",
+      "findings": 112,
+      "top": [
+        "GET / returns 404 on nextjs; wordpress returns 301",
+        "GET / returns 404 on nextjs; wordpress returns 301",
+        "GET / returns 404 on nextjs; wordpress returns 301",
+        "GET / returns 404 on nextjs; wordpress returns 301"
+      ]
+    },
+    {
+      "id": "wrong-pagination",
+      "defect": "Listings show 9 posts per page instead of 10.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /page/7/ returns 200 on nextjs; wordpress returns 404",
+      "findings": 43,
+      "top": [
+        "GET /page/7/ returns 200 on nextjs; wordpress returns 404",
+        "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+        "GET /2010/: body text differs (\"title: 2010 – Theme Unit Test\nmeta robots: max-image-preview...\" vs \"title: 2010 – Theme Unit Test\nmeta robots: max-image-preview...\")",
+        "GET /2010/page/2/: body text differs (\"title: 2010 – Page 2 – Theme Unit Test\nmeta robots: max-imag...\" vs \"title: 2010 – Page 2 – Theme Unit Test\nmeta robots: max-imag...\")"
+      ]
+    },
+    {
+      "id": "missing-category",
+      "defect": "Template: Comments loses its second category.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /2012/: body text differs (\"title: 2012 – Theme Unit Test\nmeta robots: max-image-preview...\" vs \"title: 2012 – Theme Unit Test\nmeta robots: max-image-preview...\")",
+      "findings": 11,
+      "top": [
+        "GET /2012/: body text differs (\"title: 2012 – Theme Unit Test\nmeta robots: max-image-preview...\" vs \"title: 2012 – Theme Unit Test\nmeta robots: max-image-preview...\")",
+        "GET /2012/01/: body text differs (\"title: January 2012 – Theme Unit Test\nmeta robots: max-image...\" vs \"title: January 2012 – Theme Unit Test\nmeta robots: max-image...\")",
+        "GET /2012/01/03/template-comments/: body text differs (\"title: Template: Comments – Theme Unit Test\nmeta robots: max...\" vs \"title: Template: Comments – Theme Unit Test\nmeta robots: max...\")",
+        "GET /author/themedemos/page/2/: body text differs (\"title: Theme Buster – Page 2 – Theme Unit Test\nmeta robots: ...\" vs \"title: Theme Buster – Page 2 – Theme Unit Test\nmeta robots: ...\")"
+      ]
+    },
+    {
+      "id": "changed-menu",
+      "defect": "The first two items of the primary menu are swapped.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+      "findings": 420,
+      "top": [
+        "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+        "GET /2009/05/: body text differs (\"title: May 2009 – Theme Unit Test\nmeta robots: max-image-pre...\" vs \"title: May 2009 – Theme Unit Test\nmeta robots: max-image-pre...\")",
+        "GET /2009/05/15/edge-case-nested-and-mixed-lists/: body text differs (\"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\" vs \"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\")",
+        "GET /2009/06/: body text differs (\"title: June 2009 – Theme Unit Test\nmeta robots: max-image-pr...\" vs \"title: June 2009 – Theme Unit Test\nmeta robots: max-image-pr...\")"
+      ]
+    },
+    {
+      "id": "missing-feed-item",
+      "defect": "Every posts feed drops its last (oldest) item.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed\n\txmlns=\"http://w...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed\n\txmlns=\"http://w...\")",
+      "findings": 21,
+      "top": [
+        "GET /: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed\n\txmlns=\"http://w...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed\n\txmlns=\"http://w...\")",
+        "GET /: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"\n\txm...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"\n\txm...\")",
+        "GET /author/themedemos/feed/: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"\n\txm...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"\n\txm...\")",
+        "GET /author/themereviewteam/feed/: body text differs (\"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"\n\txm...\" vs \"<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"\n\txm...\")"
+      ]
+    },
+    {
+      "id": "wrong-date-format",
+      "defect": "Dates on the pages are written Y-m-d instead of F j, Y.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+      "findings": 275,
+      "top": [
+        "GET /: body text differs (\"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\" vs \"title: Theme Unit Test – A WordPress site moved to Next.js\nm...\")",
+        "GET /2009/05/: body text differs (\"title: May 2009 – Theme Unit Test\nmeta robots: max-image-pre...\" vs \"title: May 2009 – Theme Unit Test\nmeta robots: max-image-pre...\")",
+        "GET /2009/05/15/edge-case-nested-and-mixed-lists/: body text differs (\"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\" vs \"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\")",
+        "GET /2009/06/: body text differs (\"title: June 2009 – Theme Unit Test\nmeta robots: max-image-pr...\" vs \"title: June 2009 – Theme Unit Test\nmeta robots: max-image-pr...\")"
+      ]
+    },
+    {
+      "id": "lost-alt-text",
+      "defect": "Images in the content of a single view lose their alt text.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /2010/08/06/post-format-image-linked/: body text differs (\"title: Post Format: Image (Linked) – Theme Unit Test\nmeta ro...\" vs \"title: Post Format: Image (Linked) – Theme Unit Test\nmeta ro...\")",
+      "findings": 15,
+      "top": [
+        "GET /2010/08/06/post-format-image-linked/: body text differs (\"title: Post Format: Image (Linked) – Theme Unit Test\nmeta ro...\" vs \"title: Post Format: Image (Linked) – Theme Unit Test\nmeta ro...\")",
+        "GET /2010/08/07/post-format-image-caption/: body text differs (\"title: Post Format: Image (Caption) – Theme Unit Test\nmeta r...\" vs \"title: Post Format: Image (Caption) – Theme Unit Test\nmeta r...\")",
+        "GET /2010/09/09/post-format-gallery-tiled/: body text differs (\"title: Post Format: Gallery (Tiled) – Theme Unit Test\nmeta r...\" vs \"title: Post Format: Gallery (Tiled) – Theme Unit Test\nmeta r...\")",
+        "GET /2010/09/10/post-format-gallery/: body text differs (\"title: Post Format: Gallery – Theme Unit Test\nmeta robots: m...\" vs \"title: Post Format: Gallery – Theme Unit Test\nmeta robots: m...\")"
+      ]
+    },
+    {
+      "id": "canonical-without-slash",
+      "defect": "The canonical link of a single view points at the address without its slash.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /2009/05/15/edge-case-nested-and-mixed-lists/: body text differs (\"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\" vs \"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\")",
+      "findings": 84,
+      "top": [
+        "GET /2009/05/15/edge-case-nested-and-mixed-lists/: body text differs (\"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\" vs \"title: Edge Case: Nested And Mixed Lists – Theme Unit Test\nm...\")",
+        "GET /2009/06/01/edge-case-many-tags/: body text differs (\"title: Edge Case: Many Tags – Theme Unit Test\nmeta robots: m...\" vs \"title: Edge Case: Many Tags – Theme Unit Test\nmeta robots: m...\")",
+        "GET /2009/07/02/edge-case-many-categories/: body text differs (\"title: Edge Case: Many Categories – Theme Unit Test\nmeta rob...\" vs \"title: Edge Case: Many Categories – Theme Unit Test\nmeta rob...\")",
+        "GET /2009/08/06/edge-case-no-content/: body text differs (\"title: Edge Case: No Content – Theme Unit Test\nmeta robots: ...\" vs \"title: Edge Case: No Content – Theme Unit Test\nmeta robots: ...\")"
+      ]
+    },
+    {
+      "id": "feed-content-type",
+      "defect": "RSS 2 feeds are served as text/xml instead of application/rss+xml.",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /: content type is \"text/xml\" on nextjs, \"application/rss+xml\" on wordpress",
+      "findings": 202,
+      "top": [
+        "GET /: content type is \"text/xml\" on nextjs, \"application/rss+xml\" on wordpress",
+        "GET /author/admin/feed/: content type is \"text/xml\" on nextjs, \"application/rss+xml\" on wordpress",
+        "GET /author/themedemos/feed/: content type is \"text/xml\" on nextjs, \"application/rss+xml\" on wordpress",
+        "GET /author/themereviewteam/feed/: content type is \"text/xml\" on nextjs, \"application/rss+xml\" on wordpress"
+      ]
+    }
+  ]
+}
