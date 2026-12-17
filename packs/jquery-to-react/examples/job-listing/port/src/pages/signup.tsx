@@ -2,7 +2,7 @@ import type { FormEvent } from 'react';
 
 import { request, type User } from '../api';
 import { Footer, PublicNav } from '../Chrome';
-import { hydrate } from '../mount';
+import { hydrate, StaticInput } from '../mount';
 
 const value = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as HTMLInputElement).value;
 
@@ -47,7 +47,7 @@ export function SignUp() {
               {'\n          '}
               <label htmlFor="first_name">First Name</label>
               {'\n          '}
-              <input className="user-input" type="text" name="first_name" id="first_name" required />
+              <StaticInput className="user-input" type="text" name="first_name" id="first_name" required />
               {'\n        '}
             </p>
             {'\n        '}
@@ -55,7 +55,7 @@ export function SignUp() {
               {'\n          '}
               <label htmlFor="last_name">Last Name</label>
               {'\n          '}
-              <input className="user-input" type="text" name="last_name" id="last_name" required />
+              <StaticInput className="user-input" type="text" name="last_name" id="last_name" required />
               {'\n        '}
             </p>
             {'\n        '}
@@ -63,7 +63,7 @@ export function SignUp() {
               {'\n          '}
               <label htmlFor="username">Username</label>
               {'\n          '}
-              <input className="user-input" type="text" name="username" id="username" required />
+              <StaticInput className="user-input" type="text" name="username" id="username" required />
               {'\n        '}
             </p>
             {'\n        '}
@@ -71,13 +71,13 @@ export function SignUp() {
               {'\n          '}
               <label htmlFor="password">Password</label>
               {'\n          '}
-              <input className="user-input" type="password" name="password" id="password" required />
+              <StaticInput className="user-input" type="password" name="password" id="password" required />
               {'\n        '}
             </p>
             {'\n        '}
             <p>
               {'\n          '}
-              <input type="submit" value="Signup" />
+              <StaticInput type="submit" value="Signup" />
               {'\n        '}
             </p>
             {'\n      '}

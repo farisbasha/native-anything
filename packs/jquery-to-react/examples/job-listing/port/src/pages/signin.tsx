@@ -2,7 +2,7 @@ import type { FormEvent } from 'react';
 
 import { request, type User } from '../api';
 import { Footer, PublicNav } from '../Chrome';
-import { hydrate } from '../mount';
+import { hydrate, StaticInput } from '../mount';
 
 const value = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as HTMLInputElement).value;
 
@@ -37,7 +37,7 @@ export function SignIn() {
               {'\n            '}
               <label htmlFor="username">Username</label>
               {'\n            '}
-              <input className="user-input" type="text" name="username" id="username" required />
+              <StaticInput className="user-input" type="text" name="username" id="username" required />
               {'\n          '}
             </p>
             {'\n          '}
@@ -45,13 +45,13 @@ export function SignIn() {
               {'\n            '}
               <label htmlFor="password">Password</label>
               {'\n            '}
-              <input className="user-input" type="password" name="password" id="password" required />
+              <StaticInput className="user-input" type="password" name="password" id="password" required />
               {'\n          '}
             </p>
             {'\n          '}
             <p>
               {'\n            '}
-              <input type="submit" value="Signin" />
+              <StaticInput type="submit" value="Signin" />
               {'\n          '}
             </p>
             {'\n        '}
