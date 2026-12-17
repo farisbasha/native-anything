@@ -6,7 +6,7 @@ evidence: examples/theme-unit-test/urls.json
 ---
 # WordPress to Next.js: old addresses
 
-How the original answers its addresses, measured on WordPress 7.2.0 (`examples/theme-unit-test/urls.json`, 1,175 addresses), and
+How the original answers its addresses, measured on WordPress 7.2.0 (`examples/theme-unit-test/urls.json`, 1,272 addresses), and
 what the new application must do to answer the same way. Measure your own site the same way before you port: these are defaults
 of WordPress, and plugins change them.
 
