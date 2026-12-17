@@ -1,6 +1,7 @@
 package your.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -32,3 +33,9 @@ fun LinearColumn(weights: List<Float?>, modifier: Modifier = Modifier, content: 
         }
     }
 }
+
+/**
+ * A horizontal LinearLayout's `center_vertical` (LinearLayout.layoutHorizontal): childTop = paddingTop + (childSpace - childHeight) / 2,
+ * integer division. Compose's Alignment.CenterVertically rounds half up, one pixel lower whenever the leftover is odd.
+ */
+val ViewCenterVertically: Alignment.Vertical = Alignment.Vertical { size, space -> (space - size) / 2 }
