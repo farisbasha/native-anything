@@ -1,3 +1,4 @@
+import { LOOK_LIMITS, lookFindings, looksComparable, runFindings, type SurfaceContext } from './look.js';
 import { roleModel } from './roles.js';
 import type { ElementTree, ItemRole, Rect, TextSpan, TreeItem } from './types.js';
 
@@ -164,6 +165,10 @@ export interface Norm {
    * else the layout rect. A `<label>` that wraps an input has the input inside its element box; its line box does not.
    */
   at?: Rect;
+  /** The items joined into this text, in order (`coalesce`); absent when it is one item. */
+  parts?: TreeItem[];
+  /** Controls, when the declared look is compared: the texts drawn on the control. */
+  inner?: Norm[];
 }
 
 const ZERO_WIDTH = /\u200b|\u200c|\u200d|\u2060|\ufeff|\ufe0e|\ufe0f/g;
@@ -244,6 +249,7 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
           key: compact(text),
           rect: union(last.rect, t.rect),
           ink: last.ink && t.ink ? union(last.ink, t.ink) : (last.ink ?? t.ink),
+          parts: [...(last.parts ?? [last.item]), ...(t.parts ?? [t.item])],
         };
         continue;
       }
@@ -253,6 +259,50 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
   return runs;
 }
 
+/**
+ * Gives every control the texts drawn on it (`inner`) and returns the texts that are on none. A text belongs to a control because
+ * it is inside it in the tree, whatever the control's accessible name is: the "✕" of a button named "Delete" is drawn too.
+ */
+function ownTexts(texts: Norm[], controls: Norm[], contentTop: number): Norm[] {
+  const held = new Map<Norm, Norm[]>();
+  const free: Norm[] = [];
+  for (const t of texts) {
+    if (!t.item.look?.inControl) {
+      free.push(t);
+      continue;
+    }
+    if (t.item.look.inRun) continue; // already in the text of its control
+    const cx = t.rect.x + t.rect.w / 2;
+    const cy = t.rect.y + t.rect.h / 2;
+    const around = controls
+      .filter((c) => c.item.role !== 'textbox')
+      .filter(({ rect: r }) => cx >= r.x - 1 && cx <= r.x + r.w + 1 && cy >= r.y - 1 && cy <= r.y + r.h + 1)
+      .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)[0];
+    if (around) held.set(around, [...(held.get(around) ?? []), t]);
+    else free.push(t);
+  }
+  for (const c of controls) {
+    const inner = held.get(c) ?? [];
+    const l = c.item.look;
+    const own = normText((l?.runs ?? []).map((x) => x.text).join(''));
+    if (c.item.role !== 'textbox' && own) {
+      const item: TreeItem = { ...c.item, role: 'text', name: '', text: own, interactive: false };
+      const box = l?.textRect ? { ...l.textRect, y: l.textRect.y - contentTop } : undefined;
+      inner.push({
+        item,
+        index: 0,
+        kind: 'text',
+        key: compact(own),
+        label: own,
+        rect: box ?? c.rect,
+        ink: box,
+      });
+    }
+    c.inner = coalesce(inner, []);
+  }
+  return free;
+}
+
 /** Filters to what is visible in the content area and classifies every item. */
 export function normalise(
   tree: ElementTree,
@@ -260,6 +310,7 @@ export function normalise(
   limitY?: number,
   foldSpans = false,
   useLines = false,
+  look = false,
 ): Norm[] {
   const { viewport } = tree;
   const texts: Norm[] = [];
@@ -314,7 +365,8 @@ export function normalise(
       others.push(mk('box', 'box', 'box'));
     }
   }
-  const out = [...readingOrder(coalesce(texts, controls), useLines), ...readingOrder(controls), ...others];
+  const free = look ? ownTexts(texts, controls, tree.contentTop) : texts;
+  const out = [...readingOrder(coalesce(free, controls), useLines), ...readingOrder(controls), ...others];
   out.forEach((n, i) => {
     n.index = i;
   });
@@ -723,6 +775,101 @@ function sameBrowserFindings(
   return out;
 }
 
+/** The texts drawn on one control: the same words, at the same place and size, in the same style. */
+function innerFindings(control: Norm, port: Norm, tol: Tolerances, worst: CompareResult['worst']): Finding[] {
+  const out: Finding[] = [];
+  const on = ` on ${control.item.role} ${q(control.label)}`;
+  const m = match(control.inner ?? [], port.inner ?? []);
+  const both = { severity: 'error' as const, ref: refOf(control), cand: refOf(port) };
+  const centre = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  const marks = [...(port.item.look?.marks ?? [])];
+  for (const t of m.missing) {
+    // A symbol ("✕") may be drawn with views instead of a text: painted views on the control where the symbol is count as it.
+    const at = centre(t.ink ?? t.rect);
+    const base = centre(control.rect);
+    const here = centre(port.rect);
+    const drawn = marks.filter((k) => {
+      const p = centre(k.rect);
+      const dy = p.y - (port.item.rect.y - port.rect.y);
+      return Math.hypot(p.x - here.x - (at.x - base.x), dy - here.y - (at.y - base.y)) <= tol.position;
+    });
+    if (/^[^\p{L}\p{N}]{1,3}$/u.test(t.label) && drawn.length) {
+      const fg = t.item.look?.runs?.[0]?.fg;
+      const other = drawn.find((k) => fg && k.color && deltaE(fg, k.color) > LOOK_LIMITS.color);
+      if (other)
+        out.push({
+          kind: 'color',
+          message: `${q(t.label)}${on} is drawn in ${other.color} in the port, ${fg} in the original`,
+          hint: `Draw it in '${fg}'.`,
+          ...both,
+        });
+      continue;
+    }
+    out.push({
+      kind: 'missing',
+      message: `text ${q(t.label)}${on} is in the original but not in the port`,
+      hint: 'Draw this string on the control: an accessibility label is read, not seen.',
+      ...both,
+    });
+  }
+  for (const t of m.extra)
+    out.push({
+      kind: 'extra',
+      message: `text ${q(t.label)}${on} is in the port but not in the original`,
+      hint: 'The original does not draw this on the control: remove it or correct it.',
+      ...both,
+    });
+  for (const p of m.pairs) {
+    const r = p.ref;
+    const c = p.cand;
+    if (p.how === 'fuzzy')
+      out.push({
+        kind: 'text',
+        message: `text${on} differs: original ${q(r.label)}, port ${q(c.label)}`,
+        hint: 'Use the original string exactly.',
+        ...both,
+      });
+    if (!p.inOrder)
+      out.push({
+        kind: 'order',
+        message: `${q(r.label)}${on} appears in a different reading order`,
+        hint: 'Reorder the children of the control.',
+        ...both,
+      });
+    for (const f of runFindings(r, c, deltaE, on)) out.push({ ...f, ...both });
+    const a = r.ink;
+    const b = c.ink;
+    if (!a || !b) continue;
+    const near = (a0: number, a1: number, b0: number, b1: number) =>
+      Math.min(Math.abs(a0 - b0), Math.abs((a0 + a1) / 2 - (b0 + b1) / 2), Math.abs(a1 - b1));
+    const d = Math.hypot(near(a.x, a.x + a.w, b.x, b.x + b.w), near(a.y, a.y + a.h, b.y, b.y + b.h));
+    worst.position = Math.max(worst.position, d);
+    if (d > tol.position)
+      out.push({
+        kind: 'position',
+        message: `${q(r.label)}${on} is at (${Math.round(b.x)}, ${Math.round(b.y)}) in the port, (${Math.round(a.x)}, ${Math.round(a.y)}) in the original`,
+        hint: 'Check padding, alignItems, justifyContent and textAlign of the control.',
+        ...both,
+        value: d,
+        tolerance: tol.position,
+      });
+    if (/^[^\p{L}\p{N}]{1,3}$/u.test(r.label)) continue; // a symbol comes from the platform's fallback font
+    const dw = Math.abs(b.w - a.w);
+    const dh = Math.abs(b.h - a.h);
+    worst.textSize = Math.max(worst.textSize, dw / Math.max(a.w, 1), dh / Math.max(a.h, 1));
+    if (dw > tol.textSize * a.w + tol.sizeSlack || dh > tol.textSize * a.h + tol.sizeSlack)
+      out.push({
+        kind: 'size',
+        message: `${q(r.label)}${on} is ${Math.round(b.w)}x${Math.round(b.h)} dp in the port, ${Math.round(a.w)}x${Math.round(a.h)} dp in the original`,
+        hint: 'Another line count, font size or line height: check numberOfLines, fontSize, lineHeight and the width of the control.',
+        ...both,
+        value: Math.max(dw / Math.max(a.w, 1), dh / Math.max(a.h, 1)),
+        tolerance: tol.textSize,
+      });
+  }
+  return out;
+}
+
 export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareOptions = {}): CompareResult {
   const same = sameBrowser(ref, cand);
   // Both sides carry what the newer web driver reports (shown text, states, borders...): compare those too.
@@ -735,13 +882,23 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     (opts.textBox ??
       (ref.capabilities?.textBox === 'lines' && cand.capabilities?.textBox === 'lines' ? 'lines' : 'ink')) ===
     'lines';
-  let R = normalise(ref, opts.ignoreText, limitY, foldSpans, useLines);
-  let C = normalise(cand, opts.ignoreText, limitY, foldSpans, useLines);
+  const look = looksComparable(ref, cand);
+  let R = normalise(ref, opts.ignoreText, limitY, foldSpans, useLines, look);
+  let C = normalise(cand, opts.ignoreText, limitY, foldSpans, useLines, look);
   if (ref.capabilities?.boxes === false || cand.capabilities?.boxes === false) {
     R = R.filter((n) => n.kind !== 'box');
     C = C.filter((n) => n.kind !== 'box');
   }
   const m = match(R, C);
+  const surfaces: SurfaceContext = {
+    dE: deltaE,
+    position: tol.position,
+    boxSize: tol.boxSize,
+    sizeSlack: tol.sizeSlack,
+    top: { ref: ref.contentTop, cand: cand.contentTop },
+    limit: limitY,
+    seen: new Set(),
+  };
   const findings: Finding[] = [];
   const pairs: Pair[] = [];
   const worst = { position: 0, textSize: 0, boxSize: 0, color: 0, typeScale: 0 };
@@ -911,6 +1068,11 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
       }
     }
 
+    if (look && !opts.skipColors) {
+      for (const f of lookFindings(r, c, surfaces, r.kind))
+        findings.push({ severity: 'error', ...f, ref: refOf(r), cand: refOf(c) });
+      if (r.kind === 'control') findings.push(...innerFindings(r, c, tol, worst));
+    }
     if (same) findings.push(...sameBrowserFindings(r, c, p.how, tol, detail, !!opts.skipColors));
 
     if (!opts.skipColors) {

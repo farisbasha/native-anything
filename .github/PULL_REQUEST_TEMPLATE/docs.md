@@ -18,4 +18,5 @@ Add or fix a stack playbook (`stack`):
 Fix or improve the docs (`docs`):
 - [ ] `rwa docs check`
 - [ ] `rwa agents sync --check`
+- [ ] `rwa wanted --check`
 <!-- rwa:contrib:checklist:end -->

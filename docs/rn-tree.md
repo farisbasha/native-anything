@@ -43,6 +43,13 @@ has no `textRect`s, the adapter does not declare `textBox: 'lines'`, and the com
 through a component that imports `Text` from a deep path (`react-native/Libraries/Text/Text`) are not measured either; the adapter then
 declares nothing, never a half-measured tree.
 
+## Declared look (`look`)
+
+Each node also carries what its styles ask for: the runs of a text with their style, the painted box around it (background, border, radius),
+placeholder, alignment, icon colour and states. Colours are composited over what is behind them, opacity included. They come from the
+props of the host nodes, so they say what the port asked for, not what the phone painted. With them the adapter declares
+`capabilities.look`, and the comparator checks them against the web original ([web-to-expo](web-to-expo.md#declared-look-web-original-against-a-native-port)).
+
 ## Never shipped
 
 The module is only `require`d under `__DEV__ && EXPO_PUBLIC_RWA_TREE === '1'`. Metro folds `__DEV__` to `false` in a production
@@ -51,7 +58,7 @@ bundle, so the file is not in it. Prove it on your own export: `node scripts/rn-
 
 ## What it does not see
 
-Painted boxes (backgrounds, borders) and anything drawn natively without a Text/Image/TextInput host node (charts, canvases).
+Shadows, gradients, background images and anything drawn natively without a Text/Image/TextInput host node (charts, canvases).
 Those stay unmeasured, as with `uiautomator`. Frames come from `getBoundingClientRect` (React Native 0.83+) or `measureInWindow`.
 
 ## How to add another source (contributors)

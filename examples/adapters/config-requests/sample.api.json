@@ -1,0 +1,13 @@
+{
+  "corpus": [
+    { "kind": "bruno", "path": "not-followed" },
+    {
+      "kind": "requests",
+      "requests": [
+        { "id": "flow/01-register", "method": "POST", "path": "/users", "json": { "user": { "username": "ann" } }, "captures": [{ "var": "tok", "from": "body.user.token" }], "expectStatus": 201 },
+        { "id": "flow/02-raw-body", "method": "POST", "path": "/users", "body": "{\"user\":", "headers": { "Content-Type": "application/json" } },
+        { "id": "flow/03-me", "method": "GET", "path": "/user", "headers": { "Authorization": "Token {{tok}}" } }
+      ]
+    }
+  ]
+}

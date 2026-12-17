@@ -46,6 +46,46 @@ export interface DumpSpan {
 /** `label` = a view that only carries an accessibility label (no role, no press handler): a name without a visible text. */
 export type DumpKind = 'text' | 'control' | 'image' | 'textbox' | 'label';
 
+/** One run of drawn text with what decides how it looks. Colours are composited (alpha and opacity applied) over what is behind them. */
+export interface LookRun {
+  text: string;
+  fg?: string;
+  bg?: string;
+  fontSize: number;
+  fontWeight: number;
+  italic?: boolean;
+  decoration?: string;
+  transform?: string;
+  spacing?: number;
+}
+
+/** A painted view: the nearest one around an item is what the item sits on. `bg` is `image` when a gradient or a picture is painted. */
+export interface LookSurface {
+  rect: Frame;
+  bg?: string;
+  radius: number;
+  borders: { t?: [number, string]; r?: [number, string]; b?: [number, string]; l?: [number, string] };
+}
+
+/** The declared look of a node: what the source asks the platform to draw (`ItemLook` of rewrite-anything). */
+export interface NodeLook {
+  runs?: LookRun[];
+  textRect?: Frame;
+  lines?: number;
+  align?: 'left' | 'center' | 'right';
+  maxLines?: number;
+  bg?: string;
+  surface?: LookSurface;
+  /** The frame of the painted view around the node could not be read: its surface is not comparable. */
+  surfaceUnknown?: boolean;
+  placeholder?: { text: string; color?: string };
+  value?: string;
+  icon?: string;
+  inControl?: boolean;
+  /** Controls: painted views with nothing in them (an icon drawn with views). */
+  marks?: Array<{ rect: Frame; color?: string }>;
+}
+
 export interface DumpNode {
   kind: DumpKind;
   /** Neutral role: text, heading, button, link, textbox, checkbox, switch, image. */
@@ -76,12 +116,15 @@ export interface DumpNode {
   style?: { fg?: string; bg?: string; fontSize?: number; fontWeight?: number; italic?: boolean };
   /** Selected / checked state the node reports (accessibilityState, Switch value). */
   checked?: boolean;
+  /** States the node declares for assistive technology; only the ones that are on. */
+  states?: { checked?: boolean; selected?: boolean; disabled?: boolean; expanded?: boolean };
+  look?: NodeLook;
 }
 
 export interface TreeDump {
   schema: typeof RN_TREE_SCHEMA;
   /** Free-form producer info (react-native version when known). */
-  producer: { name: 'rwa-rn-tree'; reactNative?: string; textLayout?: boolean };
+  producer: { name: 'rwa-rn-tree'; reactNative?: string; textLayout?: boolean; look?: boolean };
   /** The app window in dp and the pixel ratio / font scale it runs at. */
   window: { w: number; h: number; scale: number; fontScale: number };
   /** Frame of the RwaTreeRoot view, dp relative to the window. */
@@ -111,6 +154,8 @@ type Frame = { x: number; y: number; w: number; h: number };
 /** What the walker needs from the host; the real implementation reads the fiber's public instance. */
 export interface WalkEnv {
   frameOf(fiber: Fiber): Frame | Promise<Frame | null> | null;
+  /** App window in dp: a painted view that fills it is the page, not a surface. Default: no view is the page. */
+  window?: { w: number; h: number };
 }
 
 /* ---------------------------------------------------------------- styles and colours */
@@ -174,6 +219,52 @@ export function toHex(c: unknown): string | undefined {
   return undefined;
 }
 
+/** A colour with its alpha, or null when it cannot be read. `undefined` in = not declared. */
+export interface Rgba {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+export function rgbaOf(c: unknown): Rgba | null {
+  if (typeof c === 'number') {
+    const n = c >>> 0;
+    return { r: (n >>> 16) & 255, g: (n >>> 8) & 255, b: n & 255, a: ((n >>> 24) & 255) / 255 };
+  }
+  if (typeof c !== 'string') return null;
+  const s = c.trim().toLowerCase();
+  if (s === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+  let h = NAMED[s] ?? s;
+  if (/^#[0-9a-f]{3,4}$/.test(h)) h = `#${[...h.slice(1)].map((x) => x + x).join('')}`;
+  if (/^#([0-9a-f]{6}|[0-9a-f]{8})$/.test(h)) {
+    const v = (i: number) => Number.parseInt(h.slice(i, i + 2), 16);
+    return { r: v(1), g: v(3), b: v(5), a: h.length === 9 ? v(7) / 255 : 1 };
+  }
+  const m = /^rgba?\(([^)]+)\)$/.exec(s);
+  if (m) {
+    const p = m[1].split(/[\s,/]+/).filter(Boolean);
+    const part = (x: string, full: number) => (x.endsWith('%') ? (Number.parseFloat(x) / 100) * full : Number(x));
+    const [r, g, b] = p.slice(0, 3).map((x) => part(x, 255));
+    const a = p.length > 3 ? part(p[3], 1) : 1;
+    return [r, g, b, a].every(Number.isFinite) ? { r, g, b, a } : null;
+  }
+  return null;
+}
+
+/** `top` over `under`. */
+const over = (under: Rgba, top: Rgba, a = top.a): Rgba => {
+  const mix = (x: number, y: number) => y * a + x * (1 - a);
+  return { r: mix(under.r, top.r), g: mix(under.g, top.g), b: mix(under.b, top.b), a: 1 };
+};
+const hexOf = (c: Rgba) => `#${h2(c.r)}${h2(c.g)}${h2(c.b)}`;
+/** A view with opacity is drawn as a group, then mixed with what is behind it. */
+interface Group {
+  behind: Rgba;
+  opacity: number;
+}
+/** The colour on the screen of a colour inside these groups (outermost first). */
+const seen = (c: Rgba, groups: Group[]) => hexOf(groups.reduceRight((x, g) => over(g.behind, x, g.opacity), c));
+
 function weightOf(w: unknown): number | undefined {
   if (w === undefined || w === null) return undefined;
   if (w === 'bold') return 700;
@@ -212,7 +303,10 @@ const roleProp = (p: Props): string | undefined => {
 
 const isText = (t: unknown) => t === 'RCTText' || t === 'RCTVirtualText' || t === 'Text';
 const isInput = (t: unknown) => typeof t === 'string' && /TextInput/.test(t);
-const isImage = (t: unknown) => typeof t === 'string' && /ImageView|Image$/.test(t);
+// react-native-svg draws an icon in its own host view; the web tree lists an <svg> as an image.
+const isSvg = (t: unknown) => typeof t === 'string' && /^RNSVGSvg/.test(t);
+const isImage = (t: unknown) => typeof t === 'string' && (/ImageView|Image$/.test(t) || isSvg(t));
+const isGradient = (t: unknown) => typeof t === 'string' && /LinearGradient/.test(t);
 const isSwitch = (t: unknown) => typeof t === 'string' && /Switch/.test(t);
 
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -222,6 +316,18 @@ const hasPress = (p: Props, type?: unknown) =>
   // A ScrollView registers responder handlers too, but it is a container, never a control.
   !/ScrollView|RCTSafeAreaView|ModalHostView/.test(String(type)) &&
   (typeof p.onClick === 'function' || typeof p.onResponderGrant === 'function');
+
+/** The states a control declares (accessibilityState or aria-*), only those that are on. */
+const statesOf = (p: Props): DumpNode['states'] | undefined => {
+  const s = (p.accessibilityState ?? {}) as Props;
+  const on = {
+    ...(s.checked === true || p['aria-checked'] === true ? { checked: true } : {}),
+    ...(s.selected === true || p['aria-selected'] === true ? { selected: true } : {}),
+    ...(s.disabled === true || p['aria-disabled'] === true || p.disabled === true || p.editable === false ? { disabled: true } : {}),
+    ...(s.expanded === true || p['aria-expanded'] === true ? { expanded: true } : {}),
+  };
+  return Object.keys(on).length ? on : undefined;
+};
 
 const hiddenProp = (p: Props) =>
   p['aria-hidden'] === true ||
@@ -303,6 +409,168 @@ function descendantText(fiber: Fiber): string {
   return collapse(parts.join(' '));
 }
 
+/* ---------------------------------------------------------------- declared look */
+
+/** What is behind and around a node: the colour inside its opacity groups, those groups, the nearest painted view (index in the walk), inside a control. */
+interface Paint {
+  bg: Rgba;
+  image: boolean;
+  groups: Group[];
+  box?: BoxInfo;
+  /** The control the node is in. */
+  control?: Pending;
+}
+interface BoxInfo {
+  fiber: Fiber;
+  up?: BoxInfo;
+  bg?: string;
+  radius: number | string;
+  borders: LookSurface['borders'];
+  /** Something is drawn in it (text, field, image, another painted view). */
+  filled: boolean;
+  frame?: Frame | null;
+}
+const PAGE: Paint = { bg: { r: 255, g: 255, b: 255, a: 1 }, image: false, groups: [] };
+const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
+/** React Native draws a Text without a declared size at 14 and without a declared colour in black. */
+const RN_FONT_SIZE = 14;
+
+const bordersOf = (st: Props, bg: Rgba, groups: Group[]): LookSurface['borders'] => {
+  const out: LookSurface['borders'] = {};
+  const sides = [
+    ['t', 'Top', 'Top'],
+    ['r', 'Right', 'End'],
+    ['b', 'Bottom', 'Bottom'],
+    ['l', 'Left', 'Start'],
+  ] as const;
+  for (const [k, side, logical] of sides) {
+    const w = num(st[`border${side}Width`]) ?? num(st[`border${logical}Width`]) ?? num(st.borderWidth) ?? 0;
+    const c = rgbaOf(st[`border${side}Color`] ?? st[`border${logical}Color`] ?? st.borderColor ?? '#000000');
+    if (w > 0 && c && c.a > 0.03) out[k] = [Math.round(w * 100) / 100, seen(over(bg, c), groups)];
+  }
+  return out;
+};
+
+/** The paint state inside a view, and the box it paints when it paints one. */
+function enter(f: Fiber, st: Props, p: Paint): Paint {
+  const opacity = num(st.opacity) ?? 1;
+  const groups = opacity < 1 ? [...p.groups, { behind: p.bg, opacity }] : p.groups;
+  const own = rgbaOf(st.backgroundColor) ?? { ...BLACK, a: 0 };
+  const bg = over(p.bg, own);
+  const gradient = isGradient(f.type);
+  const image = gradient || (p.image && (own.a < 0.99 || opacity < 1));
+  const borders = bordersOf(st, bg, groups);
+  const paints = gradient || Object.keys(borders).length > 0 || seen(bg, groups) !== seen(p.bg, p.groups);
+  if (!paints) return { ...p, bg, image, groups };
+  if (p.box) p.box.filled = true;
+  const radius = (st.borderTopLeftRadius ?? st.borderTopStartRadius ?? st.borderRadius ?? 0) as number | string;
+  return {
+    ...p,
+    bg,
+    image,
+    groups,
+    box: { fiber: f, ...(p.box ? { up: p.box } : {}), bg: image ? 'image' : seen(bg, groups), radius, borders, filled: false },
+  };
+}
+
+interface RunCtx {
+  fg: Rgba;
+  bg: Rgba;
+  ownBg: boolean;
+  fontSize: number;
+  fontWeight: number;
+  italic: boolean;
+  decoration?: string;
+  transform?: string;
+  spacing?: number;
+}
+
+/** The runs of a Text (`fiber` is the host Text) with every inherited property resolved, defaults included. */
+function runsOf(fiber: Fiber, paint: Paint): LookRun[] {
+  const out: LookRun[] = [];
+  const read = (f: Fiber, up: RunCtx, root: boolean): void => {
+    const p = (f.memoizedProps ?? {}) as Props;
+    const st = flattenStyle(p.style);
+    const own = root ? null : rgbaOf(st.backgroundColor);
+    const line = st.textDecorationLine as string | undefined;
+    const here: RunCtx = {
+      fg: rgbaOf(st.color) ?? up.fg,
+      bg: own && own.a > 0.03 ? over(up.bg, own) : up.bg,
+      ownBg: up.ownBg || (!!own && own.a > 0.03),
+      fontSize: num(st.fontSize) ?? up.fontSize,
+      fontWeight: weightOf(st.fontWeight) ?? up.fontWeight,
+      italic: st.fontStyle === 'italic' ? true : st.fontStyle === 'normal' ? false : up.italic,
+      decoration: line === undefined ? up.decoration : line === 'none' ? undefined : line.split(' ').sort().join(' '),
+      transform:
+        st.textTransform === undefined ? up.transform : st.textTransform === 'none' ? undefined : String(st.textTransform),
+      spacing: num(st.letterSpacing) ?? up.spacing,
+    };
+    const push = (text: string) => {
+      if (!text) return;
+      out.push({
+        text,
+        fg: seen(over(here.bg, here.fg), paint.groups),
+        ...(here.ownBg ? { bg: seen(here.bg, paint.groups) } : {}),
+        fontSize: here.fontSize,
+        fontWeight: here.fontWeight,
+        ...(here.italic ? { italic: true } : {}),
+        ...(here.decoration ? { decoration: here.decoration } : {}),
+        ...(here.transform ? { transform: here.transform } : {}),
+        ...(here.spacing ? { spacing: here.spacing } : {}),
+      });
+    };
+    const through = (g: Fiber): void => {
+      for (let k = g.child ?? null; k; k = k.sibling ?? null) {
+        if (k.tag === HOST_TEXT) push(typeof k.memoizedProps === 'string' ? k.memoizedProps : '');
+        else if (k.tag === HOST_COMPONENT && isText(k.type)) read(k, here, false);
+        else if (k.tag !== HOST_COMPONENT) through(k);
+      }
+    };
+    through(f);
+    if (typeof p.children === 'string' && !f.child) push(p.children);
+  };
+  read(
+    fiber,
+    { fg: BLACK, bg: paint.bg, ownBg: false, fontSize: RN_FONT_SIZE, fontWeight: 400, italic: false },
+    true,
+  );
+  return out;
+}
+
+const alignOf = (st: Props): 'left' | 'center' | 'right' =>
+  st.textAlign === 'center' ? 'center' : st.textAlign === 'right' || st.textAlign === 'end' ? 'right' : 'left';
+
+/** A brush of react-native-svg (`stroke`, `fill`): a colour, or `currentColor` (type 2) which is the icon's `color`. */
+function brushOf(b: unknown, current: unknown): Rgba | null {
+  if (b === undefined || b === null || b === 'none') return null;
+  if (b === 'currentColor') return rgbaOf(current);
+  if (typeof b === 'object') {
+    const o = b as { type?: number; payload?: unknown };
+    return o.type === 2 ? rgbaOf(current) : o.type === 0 ? rgbaOf(o.payload) : null;
+  }
+  return rgbaOf(b);
+}
+/** Line colour (else fill colour) of the first shape of an icon. */
+function iconColour(svg: Fiber): Rgba | null {
+  const p = (svg.memoizedProps ?? {}) as Props;
+  const current = p.color ?? p.tintColor ?? flattenStyle(p.style).color;
+  let found: Rgba | null = null;
+  const rec = (f: Fiber, stroke: unknown, fill: unknown): void => {
+    for (let k = f.child ?? null; k && !found; k = k.sibling ?? null) {
+      const q = (k.memoizedProps ?? {}) as Props;
+      const s = k.tag === HOST_COMPONENT ? (q.stroke ?? stroke) : stroke;
+      const l = k.tag === HOST_COMPONENT ? (q.fill ?? fill) : fill;
+      if (k.tag === HOST_COMPONENT && /Path|Circle|Rect|Line|Ellipse|Poly/.test(String(k.type))) found = brushOf(s, current) ?? brushOf(l, current);
+      else rec(k, s, l);
+    }
+  };
+  rec(svg, p.stroke, p.fill);
+  return found;
+}
+
+/** An icon font draws a picture with a private-use character: no reader of the screen sees a text there. */
+const ICON_GLYPHS = /^[\uE000-\uF8FF\u{F0000}-\u{10FFFD}\s]+$/u;
+
 /* ---------------------------------------------------------------- the walk */
 
 interface Pending {
@@ -311,6 +579,9 @@ interface Pending {
   /** The Text's measured lines (dp, relative to its content box) and its padding and border, for `textRectOf`. */
   lines?: TextLine[];
   box?: Props;
+  look: NodeLook;
+  surface?: BoxInfo;
+  marks?: BoxInfo[];
 }
 
 /** One line as `onTextLayout` reports it (dp, relative to the Text's content box). */
@@ -356,14 +627,27 @@ export async function walkHostTree(
   dropped?: Array<{ type: string; text: string; reason: string }>,
 ): Promise<DumpNode[]> {
   const pending: Pending[] = [];
+  const boxes: BoxInfo[] = [];
+  const lookFrom = (paint: Paint): NodeLook => ({
+    bg: paint.image ? 'image' : seen(paint.bg, paint.groups),
+    ...(paint.control ? { inControl: true } : {}),
+  });
+  const add = (n: Omit<Pending, 'look'> & { look?: NodeLook }, paint: Paint): Pending => {
+    const full: Pending = { ...n, look: { ...lookFrom(paint), ...n.look }, ...(paint.box ? { surface: paint.box } : {}) };
+    if (paint.box) paint.box.filled = true;
+    pending.push(full);
+    return full;
+  };
 
-  const visit = (f: Fiber, depth: number, hiddenAbove: boolean): void => {
+  const visit = (f: Fiber, depth: number, hiddenAbove: boolean, around: Paint): void => {
     if (f.tag === HOST_COMPONENT) {
       const p = (f.memoizedProps ?? {}) as Props;
       const st = flattenStyle(p.style);
       if (st.display === 'none' || st.opacity === 0) return;
       const hidden = hiddenAbove || hiddenProp(p);
       const type = String(f.type);
+      const paint = enter(f, st, around);
+      if (paint.box && paint.box !== around.box) boxes.push(paint.box);
       const role = roleProp(p);
       const label = (p.accessibilityLabel ?? p['aria-label']) as string | undefined;
       const base = {
@@ -371,6 +655,7 @@ export async function walkHostTree(
         ...(p.testID ? { testID: String(p.testID) } : {}),
         ...(p.nativeID ? { nativeID: String(p.nativeID) } : {}),
         ...(hidden ? { hidden: true } : {}),
+        ...(statesOf(p) ? { states: statesOf(p) } : {}),
         type,
       };
       const disabled =
@@ -393,12 +678,31 @@ export async function walkHostTree(
         const first = spans[0];
         const actionable = role === 'link' || role === 'button' || (role === undefined && hasPress(p, type));
         const r = role ?? (actionable ? 'button' : 'text');
+        if (text && ICON_GLYPHS.test(text)) {
+          const icon = runsOf(f, paint)[0]?.fg;
+          add(
+            {
+              fiber: f,
+              node: { ...base, kind: 'image', role: 'image', name: collapse(label ?? ''), text: '', interactive: false },
+              look: icon ? { icon } : {},
+            },
+            paint,
+          );
+          return;
+        }
         if (text || label) {
           const lines = (p.onTextLayout as { __rwaLines?: TextLine[] } | undefined)?.__rwaLines;
-          pending.push({
+          const maxLines = num(p.numberOfLines);
+          add({
             fiber: f,
             lines,
             box: st,
+            look: {
+              runs: runsOf(f, paint),
+              align: alignOf(st),
+              ...(lines?.length ? { lines: lines.length } : {}),
+              ...(maxLines ? { maxLines } : {}),
+            },
             node: {
               ...base,
               kind: actionable ? 'control' : 'text',
@@ -415,15 +719,25 @@ export async function walkHostTree(
                 italic: first?.italic,
               },
             },
-          });
+          }, paint);
         }
         return; // children are spans, already read
       }
       if (isInput(type)) {
         const value = String(p.value ?? p.text ?? p.defaultValue ?? '');
         const placeholder = String(p.placeholder ?? '');
-        pending.push({
+        const ph = rgbaOf(p.placeholderTextColor);
+        const run = runsOf({ ...f, child: null, memoizedProps: { style: st, children: collapse(value) || ' ' } }, paint)[0];
+        add({
           fiber: f,
+          look: {
+            align: alignOf(st),
+            value: p.secureTextEntry === true ? undefined : collapse(value),
+            runs: [{ ...run, text: p.secureTextEntry === true ? '' : collapse(value) }],
+            ...(placeholder && !value
+              ? { placeholder: { text: collapse(placeholder), ...(ph ? { color: seen(over(paint.bg, ph), paint.groups) } : {}) } }
+              : {}),
+          },
           node: {
             ...base,
             kind: 'textbox',
@@ -434,12 +748,14 @@ export async function walkHostTree(
             ...(disabled || p.editable === false ? { disabled: true } : {}),
             style: { fg: toHex(st.color), fontSize: typeof st.fontSize === 'number' ? st.fontSize : undefined },
           },
-        });
+        }, paint);
         return;
       }
       if (isImage(type)) {
-        pending.push({
+        const icon = isSvg(type) ? iconColour(f) : null;
+        add({
           fiber: f,
+          ...(icon ? { look: { icon: seen(over(paint.bg, icon), paint.groups) } } : {}),
           node: {
             ...base,
             kind: 'image',
@@ -448,11 +764,11 @@ export async function walkHostTree(
             text: '',
             interactive: false,
           },
-        });
+        }, paint);
         return;
       }
       if (isSwitch(type)) {
-        pending.push({
+        add({
           fiber: f,
           node: {
             ...base,
@@ -464,14 +780,15 @@ export async function walkHostTree(
             ...(disabled ? { disabled: true } : {}),
             ...(typeof p.value === 'boolean' ? { checked: p.value } : {}),
           },
-        });
+        }, paint);
         return;
       }
       // A View: a control when it has a control role or a press handler.
       const actionable = (role !== undefined && CONTROLS.has(role)) || (role === undefined && hasPress(p, type));
+      let inside = paint;
       if (actionable && p.accessible !== false) {
         const r = role ?? 'button';
-        pending.push({
+        const control = add({
           fiber: f,
           node: {
             ...base,
@@ -483,26 +800,50 @@ export async function walkHostTree(
             ...(disabled ? { disabled: true } : {}),
             ...(checked !== undefined ? { checked } : {}),
           },
-        });
+        }, paint);
+        inside = { ...paint, control };
       } else if (role === 'image') {
-        pending.push({
+        add({
           fiber: f,
           node: { ...base, kind: 'image', role: 'image', name: collapse(label ?? ''), text: '', interactive: false },
-        });
+        }, paint);
       } else if (label && collapse(label)) {
         // A plain view that only names something (the original's screen-reader-only label): the name is read, nothing is drawn.
         pending.push({
           fiber: f,
+          look: lookFrom(paint),
           node: { ...base, kind: 'label', role: 'container', name: collapse(label), text: '', interactive: false },
         });
       }
-      for (let k = f.child ?? null; k; k = k.sibling ?? null) visit(k, depth + 1, hidden);
+      for (let k = f.child ?? null; k; k = k.sibling ?? null) visit(k, depth + 1, hidden, inside);
+      // a painted view with nothing in it, inside a control: part of an icon drawn with views
+      if (paint.box && paint.box !== around.box && !paint.box.filled && around.control) {
+        around.control.marks = [...(around.control.marks ?? []), paint.box];
+      }
       return;
     }
-    for (let k = f.child ?? null; k; k = k.sibling ?? null) visit(k, depth, hiddenAbove);
+    for (let k = f.child ?? null; k; k = k.sibling ?? null) visit(k, depth, hiddenAbove, around);
   };
 
-  visit(start, 0, false);
+  visit(start, 0, false, PAGE);
+
+  await Promise.all(
+    boxes.map(async (b) => {
+      b.frame = await env.frameOf(b.fiber);
+    }),
+  );
+  const isPage = (r: Frame) => !!env.window && r.w >= env.window.w * 0.99 && r.h >= env.window.h * 0.8;
+  const surfaceOf = (box: BoxInfo | undefined): NodeLook => {
+    for (let b = box; b; b = b.up) {
+      const r = b.frame;
+      if (!r || !(r.w > 0) || !(r.h > 0)) return { surfaceUnknown: true };
+      if (isPage(r)) continue;
+      const half = Math.min(r.w, r.h) / 2;
+      const radius = typeof b.radius === 'string' ? (Number.parseFloat(b.radius) / 100) * Math.min(r.w, r.h) : b.radius;
+      return { surface: { rect: r, ...(b.bg ? { bg: b.bg } : {}), radius: Math.min(radius || 0, half), borders: b.borders } };
+    }
+    return {};
+  };
 
   const framed = await Promise.all(pending.map(async (p) => ({ p, frame: await env.frameOf(p.fiber) })));
   const nodes: DumpNode[] = [];
@@ -516,7 +857,14 @@ export async function walkHostTree(
       continue;
     }
     const textRect = p.node.kind === 'text' ? textRectOf(frame, p.box ?? {}, p.lines) : undefined;
-    nodes.push({ ...p.node, frame, ...(textRect ? { textRect } : {}) });
+    const look: NodeLook = { ...p.look, ...surfaceOf(p.surface) };
+    if (p.node.kind === 'control' && p.lines) {
+      const r = textRectOf(frame, p.box ?? {}, p.lines);
+      if (r) look.textRect = r;
+    }
+    const marks = (p.marks ?? []).filter((m) => m.frame).map((m) => ({ rect: m.frame as Frame, ...(m.bg ? { color: m.bg } : {}) }));
+    if (marks.length) look.marks = marks;
+    nodes.push({ ...p.node, frame, ...(textRect ? { textRect } : {}), look });
   }
   return nodes;
 }
@@ -634,11 +982,11 @@ export async function dumpFromFiber(
   env: WalkEnv = { frameOf: hostFrameOf },
 ): Promise<TreeDump> {
   const dropped: Array<{ type: string; text: string; reason: string }> = [];
-  const nodes = await walkHostTree(root, env, dropped);
+  const nodes = await walkHostTree(root, { window: { w: win.w, h: win.h }, ...env }, dropped);
   const rf = await env.frameOf(root);
   return {
     schema: RN_TREE_SCHEMA,
-    producer: { name: 'rwa-rn-tree', ...(rn ? { reactNative: rn } : {}) },
+    producer: { name: 'rwa-rn-tree', look: true, ...(rn ? { reactNative: rn } : {}) },
     window: win,
     root: rf ?? { x: 0, y: 0, w: win.w, h: win.h },
     nodes,

@@ -5,6 +5,10 @@
 // `includePad`, fallback line spacing and `CustomLineHeightSpan` (`textBox` returns its height and baseline in px); the
 // measured width is `ceil(layout width)` (`TextLayoutManager.createLayout`); Yoga then rounds the text node's offset
 // down and its size up (`PixelGrid.cpp`, see rn_view.dart).
+//
+// On iOS (react-native `RCTTextLayoutManager`) the font size is NOT rounded, the box is TextKit's (`NSLayoutManager` with
+// `usesFontLeading = NO`, min = max line height, baseline lifted by (lineHeight - font.lineHeight) / 2) and the same two
+// channels are answered by ios/RwaChannels.swift: `textBox` (height and baseline in px) and `renderText` (TextKit's drawing).
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -44,11 +48,27 @@ class RNMetrics {
 
   static final _rasters = <String, _Raster?>{};
 
-  /// The line as Android draws it (`renderText` in MainActivity.kt), or null until the platform has answered (or when there
-  /// is no platform: tests).
-  static _Raster? raster(String text, int sizePx, int weight, int lineHeightPx, double letterSpacingPx, bool tnum, int color) {
-    final k = '$sizePx|$weight|$lineHeightPx|$letterSpacingPx|$tnum|$color|$text';
+  static String _rasterKey(String text, int sizePx, int weight, int lineHeightPx, double letterSpacingPx, bool tnum, int color, double widthPx, String align) =>
+      '$sizePx|$weight|$lineHeightPx|$letterSpacingPx|$tnum|$color|$widthPx|$align|$text';
+
+  /// The line as the platform draws it (`renderText` in MainActivity.kt / RwaChannels.swift), or null until the platform has
+  /// answered (or when there is no platform: tests). With [widthPx] and [align] ('center' or 'right') the line sits in a box
+  /// that wide, placed by the platform's own alignment (a text view wider than its text).
+  static _Raster? raster(
+    String text,
+    int sizePx,
+    int weight,
+    int lineHeightPx,
+    double letterSpacingPx,
+    bool tnum,
+    int color, {
+    double widthPx = 0,
+    String align = '',
+    bool fetch = true,
+  }) {
+    final k = _rasterKey(text, sizePx, weight, lineHeightPx, letterSpacingPx, tnum, color, widthPx, align);
     if (_rasters.containsKey(k)) return _rasters[k];
+    if (!fetch) return null;
     _rasters[k] = null;
     () async {
       try {
@@ -60,6 +80,8 @@ class RNMetrics {
           'letterSpacingPx': letterSpacingPx,
           'tnum': tnum,
           'color': color,
+          'widthPx': widthPx,
+          'align': align,
         });
         if (png == null) return;
         final codec = await ui.instantiateImageCodec(png);
@@ -67,7 +89,7 @@ class RNMetrics {
         _rasters[k] = _Raster(frame.image);
         version.value++;
       } on MissingPluginException {
-        // not on Android (tests): Flutter draws the text
+        // no platform (tests): Flutter draws the text
       }
     }();
     return null;
@@ -99,7 +121,7 @@ class RNMetrics {
         version.value++;
       }
     } on MissingPluginException {
-      // not on Android (tests): keep Flutter's natural box
+      // no platform (tests): keep Flutter's natural box
     }
   }
 
@@ -137,7 +159,7 @@ class RNText extends StatelessWidget {
     this.maxLines,
     this.lineHeight,
     this.fontFamilyFallback,
-    this.androidRaster,
+    this.nativeRaster,
     this.flex,
     this.shrink,
     this.margin,
@@ -155,9 +177,12 @@ class RNText extends StatelessWidget {
   final double? lineHeight;
   final List<String>? fontFamilyFallback;
 
-  /// Draw the line with Android's own text renderer (a bitmap from the `renderText` channel) instead of Flutter's: the default
-  /// for strings with emoji or symbols, whose fallback fonts the two stacks resolve and rasterise differently.
-  final bool? androidRaster;
+  /// Draw the line with the platform's own text renderer (a bitmap from the `renderText` channel: Android's StaticLayout,
+  /// iOS's TextKit) instead of Flutter's. Default: on Android for strings with emoji or symbols, whose fallback fonts the two
+  /// stacks resolve and rasterise differently; on iOS for every string that fits on one line, because Flutter's text lacks
+  /// the system font's size-dependent tracking and CoreText's rasterisation (the SwiftUI pack draws through TextKit too).
+  /// Painting only: the box, the semantics label and the wrapping of longer text stay Flutter's.
+  final bool? nativeRaster;
   final double? flex, width;
   final bool? shrink;
   final EdgeInsets? margin;
@@ -171,7 +196,9 @@ class RNText extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final sizePx = (MediaQuery.textScalerOf(context).scale(size) * dpr).ceil();
+    // Android rounds the pixel size up (ReactBaseTextShadowNode); iOS keeps the point size (3x: whole pixels for whole points)
+    final scaled = MediaQuery.textScalerOf(context).scale(size) * dpr;
+    final sizePx = defaultTargetPlatform == TargetPlatform.iOS ? scaled.round() : scaled.ceil();
     // Emoji and symbol glyphs come from fallback fonts whose metrics grow the line (RN does the same): measure the
     // string itself; plain text only depends on size, weight and lineHeight.
     final symbols = text.runes.any((r) => r > 0x2000);
@@ -196,9 +223,9 @@ class RNText extends StatelessWidget {
       baselinePx: t?[1],
       fontFamilyFallback: fontFamilyFallback,
       family: debugFontFamily,
-      raster: (androidRaster ?? symbols)
-          ? RNMetrics.raster(text, sizePx, weight, lineHeightPx, letterSpacing * dpr, tabular, color.toARGB32())
-          : null,
+      useRaster: nativeRaster ?? (symbols || defaultTargetPlatform == TargetPlatform.iOS),
+      lineHeightPx: lineHeightPx,
+      rev: RNMetrics.version.value,
       style: RNStyle(
         flex: flex,
         shrink: shrink,
@@ -225,10 +252,13 @@ class _RNTextLeaf extends LeafRenderObjectWidget {
     required this.baselinePx,
     required this.fontFamilyFallback,
     required this.family,
-    required this.raster,
+    required this.useRaster,
+    required this.lineHeightPx,
+    required this.rev,
     required this.style,
   });
-  final _Raster? raster;
+  final bool useRaster;
+  final int lineHeightPx, rev;
   final String? family;
   final String text;
   final double dpr;
@@ -261,6 +291,8 @@ class RenderRNText extends RenderBox with RNNode {
   List<String>? _fallback;
   String? _family;
   _Raster? _raster;
+  bool _useRaster = false;
+  int _lineHeightPx = 0, _rev = 0;
   RNStyle _style = const RNStyle();
   TextPainter? _measurer, _painter;
   final _measured = <(double?, double?), Size>{};
@@ -277,9 +309,10 @@ class RenderRNText extends RenderBox with RNNode {
         _boxPx != w.boxPx ||
         _align != w.align ||
         _family != w.family ||
-        _raster != w.raster ||
+        _useRaster != w.useRaster ||
+        _lineHeightPx != w.lineHeightPx ||
         !listEquals(_fallback, w.fontFamilyFallback);
-    final paintChanged = _color != w.color || _baselinePx != w.baselinePx;
+    final paintChanged = _color != w.color || _baselinePx != w.baselinePx || _rev != w.rev;
     final styleChanged = _style != w.style;
     _text = w.text;
     _dpr = w.dpr;
@@ -294,10 +327,18 @@ class RenderRNText extends RenderBox with RNNode {
     _baselinePx = w.baselinePx;
     _fallback = w.fontFamilyFallback;
     _family = w.family;
-    _raster = w.raster;
+    _useRaster = w.useRaster;
+    _lineHeightPx = w.lineHeightPx;
+    _rev = w.rev;
     _style = w.style;
-    if (layoutChanged || paintChanged) _dropPainters();
-    if (layoutChanged || styleChanged) {
+    // the platform's drawing of the line (natural width); asked once per style and string, null until it has answered
+    final raster = !_useRaster
+        ? null
+        : RNMetrics.raster(_text, _sizePx, _weight, _lineHeightPx, _letterSpacing * _dpr, _tabular, _color.toARGB32());
+    final rasterChanged = _raster != raster;
+    _raster = raster;
+    if (layoutChanged || paintChanged || rasterChanged) _dropPainters();
+    if (layoutChanged || rasterChanged || styleChanged) {
       _measured.clear();
       if (attached || parent != null) markNeedsLayout();
     } else if (paintChanged && attached) {
@@ -386,15 +427,17 @@ class RenderRNText extends RenderBox with RNNode {
     m.layout(
       maxWidth: layoutW.isFinite ? math.max(layoutW, 0) / d : double.infinity,
     );
-    final lines = math.max(1, m.computeLineMetrics().length);
+    final g = _raster;
+    // a raster is one line as the platform lays it out: when it fits, Flutter's own wrapping does not count
+    final fits = g != null && g.image.width <= layoutW + 0.5;
+    final lines = fits ? 1 : math.max(1, m.computeLineMetrics().length);
     var longest = 0.0;
     for (final l in m.computeLineMetrics()) {
       longest = math.max(longest, l.width);
     }
-    final g = _raster;
     final width =
         w ??
-        (g != null
+        (fits
             ? g.image.width.toDouble()
             : math.min(_ceil(longest * d), layoutW));
     final box = _boxPx;
@@ -438,6 +481,36 @@ class RenderRNText extends RenderBox with RNNode {
     }
     final p = _painter ??= _build();
     p.layout(minWidth: size.width, maxWidth: size.width);
+    // a box wider than the text with `center` / `right` alignment: ask for the line placed by the platform (paint uses it)
+    if (_useRaster && _alignName != '') _alignedRaster(fetch: true);
+  }
+
+  /// 'center' / 'right' when the platform has to place a line inside a box wider than its text, else ''.
+  String get _alignName => switch (_align) {
+    TextAlign.center => 'center',
+    TextAlign.right || TextAlign.end => 'right',
+    _ => '',
+  };
+
+  _Raster? _alignedRaster({required bool fetch}) => RNMetrics.raster(
+    _text,
+    _sizePx,
+    _weight,
+    _lineHeightPx,
+    _letterSpacing * _dpr,
+    _tabular,
+    _color.toARGB32(),
+    widthPx: (size.width * _dpr).roundToDouble(),
+    align: _alignName,
+    fetch: fetch,
+  );
+
+  /// The platform's drawing that fits this box, or null (Flutter draws the text: wrapped text, no answer yet).
+  _Raster? _rasterForPaint() {
+    final g = _raster;
+    if (g == null || size.width * _dpr < g.image.width - 0.5) return null;
+    if (_alignName == '' || size.width * _dpr <= g.image.width + 0.5) return g;
+    return _alignedRaster(fetch: false);
   }
 
   @override
@@ -450,9 +523,9 @@ class RenderRNText extends RenderBox with RNNode {
         ? 0.0
         : bl / _dpr -
               p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-    final g = _raster;
-    if (g != null && size.width * _dpr >= g.image.width - 0.5) {
-      // Android's own drawing of the line: one image pixel per device pixel, at the text view's origin (a whole pixel)
+    final g = _rasterForPaint();
+    if (g != null) {
+      // the platform's own drawing of the line: one image pixel per device pixel, at the text view's origin (a whole pixel)
       final canvas = context.canvas;
       canvas.save();
       canvas.translate(offset.dx, offset.dy);

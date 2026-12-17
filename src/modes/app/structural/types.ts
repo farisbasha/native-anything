@@ -60,6 +60,71 @@ export interface ItemStates {
   disabled?: boolean;
 }
 
+/** One run of drawn text with everything that decides how it looks, as the source declares it (`capabilities.look`). */
+export interface LookRun {
+  text: string;
+  /** Text colour over what is behind it (alpha and opacity applied), `#rrggbb`. */
+  fg?: string;
+  /** Background of the run itself when it paints one (an inline tag), composited. */
+  bg?: string;
+  fontSize?: number;
+  fontWeight?: number;
+  italic?: boolean;
+  /** `underline`, `line-through`, or both, sorted. */
+  decoration?: string;
+  /** `uppercase`, `lowercase`, `capitalize`. */
+  transform?: string;
+  /** Letter spacing in dp. */
+  spacing?: number;
+}
+
+/** A painted box: a card, a pill, a field, a button. `bg` is `image` when a gradient or a picture is painted (colour unknown). */
+export interface LookSurface {
+  rect: Rect;
+  bg?: string;
+  radius: number;
+  /** Width in dp and colour per painted side. */
+  borders: { t?: [number, string]; r?: [number, string]; b?: [number, string]; l?: [number, string] };
+}
+
+/**
+ * The declared look of an item: what the source code asks the platform to draw. Filled by the web driver and the in-app React
+ * Native tree (`capabilities.look`), compared only between a web original and a native port (`look.ts`). Both sides are declared values,
+ * so no screenshot and no pixel tolerance is involved.
+ */
+export interface ItemLook {
+  /** The text this element draws itself, with the inline elements in it. On a control: the text drawn on it, whatever its accessible name is. */
+  runs?: LookRun[];
+  /** Line box of `runs` for a control (other items use `textRect`). */
+  textRect?: Rect;
+  lines?: number;
+  align?: 'left' | 'center' | 'right';
+  /** The original cuts this text (ellipsis or line clamp) and it is cut right now. */
+  truncated?: boolean;
+  /** `numberOfLines` of a native text. */
+  maxLines?: number;
+  /** Colour behind the item, composited; `image` when a gradient or picture is behind it. */
+  bg?: string;
+  /** The nearest painted box the item sits on (itself when it paints one). Absent: the page. */
+  surface?: LookSurface;
+  /** The frame of the painted box around the item could not be read: no surface check. */
+  surfaceUnknown?: boolean;
+  /** Controls of a native tree: painted views with nothing in them, an icon drawn with views. */
+  marks?: { rect: Rect; color?: string }[];
+  /** Drawn by the platform (a browser checkbox): its box is not comparable. */
+  native?: boolean;
+  /** Text field: the placeholder while it is shown. `color` is absent when the port does not declare one. */
+  placeholder?: { text: string; color?: string };
+  /** Text field or select: the value it shows. */
+  value?: string;
+  /** Line colour (else fill colour) of a vector icon. */
+  icon?: string;
+  /** The item is a descendant of a button, link or other control. */
+  inControl?: boolean;
+  /** The item's text is already part of its control's `runs`. */
+  inRun?: boolean;
+}
+
 /** One run of a text with its own style: the `<strong>` inside a paragraph, a nested React Native `<Text>`. */
 export interface TextSpan {
   text: string;
@@ -124,6 +189,7 @@ export interface TreeItem {
   checked?: boolean;
   /** Declared state of the element (web driver). Compared between two web trees by the structural check. */
   states?: ItemStates;
+  look?: ItemLook;
 }
 
 export interface ElementTree {
@@ -175,6 +241,8 @@ export interface ElementTree {
      * of them and is judged as before.
      */
     state?: boolean;
+    /** true = every item carries `look`, its declared look (see `ItemLook`). */
+    look?: boolean;
   };
   meta?: Record<string, unknown>;
 }

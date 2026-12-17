@@ -46,7 +46,8 @@ for (const d of dirs) {
     if (v.startSeconds !== undefined && (!Number.isInteger(v.startSeconds) || v.startSeconds < 1 || v.startSeconds > 600)) fail(d, `${k}.startSeconds must be an integer from 1 to 600`);
     if (v.port === p.mockApi?.port) fail(d, `${k} and mockApi need different ports`);
   }
-  if (p.portServer && p.originalServer && p.portServer.port === p.originalServer.port) fail(d, 'portServer and originalServer need different ports');
+  // portServer and originalServer may share a port: the two sides are captured one after the other (in separate jobs on the
+  // hosted run), and a site that writes absolute addresses (WordPress) needs the port at the original's address.
   const noJs = p.pageChecks?.withoutJavaScript;
   if (p.pageChecks !== undefined) {
     if (typeof p.pageChecks !== 'object' || (p.pageChecks.console !== undefined && typeof p.pageChecks.console !== 'boolean')) fail(d, 'pageChecks is { "console": true|false, "withoutJavaScript": [states] }');

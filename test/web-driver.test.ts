@@ -215,6 +215,49 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     }
   });
 
+  it('declares the look of what is drawn: runs, the painted box, placeholder, the text on a control', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-look-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><body style="margin:0;background:#fff;color:#111;font:16px/24px sans-serif">
+<div style="background:#eee;border:1px solid #ccc;border-radius:8px;padding:8px;opacity:.5"><p style="margin:0;text-transform:uppercase">Plain <b style="background:#ff0">tag</b></p></div>
+<button aria-label="Delete" style="color:#c00">\u2715</button>
+<input type="checkbox" aria-label="Agree">
+<input placeholder="Ann" aria-label="Name" style="text-align:center">
+<a href="#x" style="display:block"><span>One</span><p>Two</p></a></body>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+    try {
+      await s.goto(srv.url);
+      const tree = await s.tree();
+      assert.equal(tree.capabilities?.look, true);
+      const by = (t: string) => tree.items.find((i) => i.text === t || i.name === t);
+      const p = tree.items.find((i) => i.kind === 'p' && i.look?.runs?.length === 2)?.look;
+      assert.equal(p?.bg, '#f7f7f7');
+      assert.equal(p?.surface?.radius, 8);
+      assert.deepEqual(p?.surface?.borders.t, [1, '#e6e6e6']);
+      assert.deepEqual(
+        p?.runs?.map((r) => [r.fontWeight, r.transform, r.bg]),
+        [
+          [400, 'uppercase', undefined],
+          [700, 'uppercase', '#ffff80'],
+        ],
+      );
+      assert.equal(by('Delete')?.look?.runs?.[0].text, '\u2715');
+      assert.equal(by('Delete')?.look?.runs?.[0].fg, '#cc0000');
+      assert.equal(by('Agree')?.look?.native, true);
+      assert.equal(by('Agree')?.look?.runs, undefined);
+      assert.deepEqual(by('Name')?.look?.placeholder?.text, 'Ann');
+      assert.match(by('Name')?.look?.placeholder?.color ?? '', /^#[0-9a-f]{6}$/);
+      assert.equal(by('Name')?.look?.align, 'center');
+      assert.equal(by('Two')?.look?.inControl, true);
+    } finally {
+      await s.close();
+      await srv.close();
+    }
+  });
+
   it('captures a phone-sized page deterministically and returns an element tree', async () => {
     const srv = await serveStatic(fixture);
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-test-'));

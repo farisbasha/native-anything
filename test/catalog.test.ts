@@ -5,6 +5,7 @@ import { after, describe, it } from 'node:test';
 
 import { buildCatalog, renderCatalog, renderIndex, stagePacks } from '../src/core/packs/catalog.js';
 import { packCatalog } from '../src/core/packs/commands.js';
+import { listPackDirs } from '../src/core/packs/manifest.js';
 import { scaffoldPack } from '../src/core/packs/scaffold.js';
 import { writeEntry } from './helpers/ledger.js';
 import { makePack, repo, tmpRoot } from './helpers/pack.js';
@@ -32,7 +33,8 @@ function makeRoot(name: string, proof: Proof | null = {}): string {
 describe('catalog', () => {
   it('the catalog builds for the repository packs; PACKS.md is a short page, not a generated table', () => {
     const text = renderCatalog(buildCatalog(repo));
-    for (const d of fs.readdirSync(path.join(repo, 'packs'))) assert.match(text, new RegExp(`\\[${d}\\]`));
+    for (const d of listPackDirs(repo).map((p) => path.basename(p)))
+      assert.match(text, new RegExp(`\\[${d}\\]`));
     const page = fs.readFileSync(path.join(repo, 'PACKS.md'), 'utf8');
     assert.ok(!page.includes('| Pack | Mode |'), 'PACKS.md must not carry the generated table');
   });

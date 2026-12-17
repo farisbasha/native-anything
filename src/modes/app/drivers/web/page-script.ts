@@ -254,10 +254,130 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       }
     }
     if (!(x1 > x0 && y1 > y0)) return null;
+    // A text cut by its own element (ellipsis, line clamp) ends where the element's content box ends: the rest is laid out but not drawn.
+    if (cutOf(el)) {
+      const b = el.getBoundingClientRect(), c = getComputedStyle(el);
+      x1 = Math.min(x1, b.right - parseFloat(c.paddingRight)); y1 = Math.min(y1, b.bottom - parseFloat(c.paddingBottom));
+    }
     return { x: x0 + sx, y: y0 + sy, w: x1 - x0, h: y1 - y0 };
   };
+  const cutOf = (el) => {
+    const c = getComputedStyle(el);
+    if (c.overflowX === 'visible' && c.overflowY === 'visible') return false;
+    if (c.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) return true;
+    return c.webkitLineClamp !== 'none' && c.webkitLineClamp !== '' && el.scrollHeight > el.clientHeight + 1;
+  };
+  // ---- declared look (ItemLook in structural/types.ts): what decides how an item is drawn, composited over its ancestors.
+  const rgba = (c) => hex(c) || { r: 0, g: 0, b: 0, a: 0 };
+  const over = (b, f, a) => ({ r: f.r * a + b.r * (1 - a), g: f.g * a + b.g * (1 - a), b: f.b * a + b.b * (1 - a), a: 1 });
+  const seen = (c, groups) => toHex(groups.reduceRight((x, g) => over(g.behind, x, g.op), c));
+  const paintMemo = new Map();
+  // Colour behind the content of el (its own background included), whether a picture is in it, the opacity so far, and the nearest painted box.
+  const paintOf = (el) => {
+    if (!el || el.nodeType !== 1) return { bg: { r: 255, g: 255, b: 255, a: 1 }, image: false, groups: [], surface: null };
+    const hit = paintMemo.get(el);
+    if (hit) return hit;
+    const up = paintOf(el.parentElement);
+    const cs = getComputedStyle(el);
+    // An element with opacity is drawn as a group, then mixed with what is behind it.
+    const op = parseFloat(cs.opacity) >= 0 ? parseFloat(cs.opacity) : 1;
+    const groups = op < 1 ? up.groups.concat([{ behind: up.bg, op }]) : up.groups;
+    const own = rgba(cs.backgroundColor);
+    const bg = over(up.bg, own, own.a);
+    const pic = !!cs.backgroundImage && cs.backgroundImage !== 'none';
+    const image = pic || (up.image && (own.a < 0.99 || op < 1));
+    const borders = {};
+    let edge = false;
+    for (const [k, side] of [['t', 'Top'], ['r', 'Right'], ['b', 'Bottom'], ['l', 'Left']]) {
+      const w = parseFloat(cs['border' + side + 'Width']);
+      const st = cs['border' + side + 'Style'];
+      const c = rgba(cs['border' + side + 'Color']);
+      if (w > 0 && st !== 'none' && st !== 'hidden' && c.a > 0.03) { borders[k] = [Math.round(w * 100) / 100, seen(over(bg, c, c.a), groups)]; edge = true; }
+    }
+    const b = el.getBoundingClientRect();
+    const tag = el.tagName.toUpperCase();
+    const page = tag === 'HTML' || tag === 'BODY' || (b.width >= vw * 0.99 && b.height >= vh * 0.8);
+    let surface = up.surface;
+    if (!page && b.width > 0 && b.height > 0 && (edge || pic || seen(bg, groups) !== seen(up.bg, up.groups)))
+      surface = { rect: rectOf(b), bg: image ? 'image' : seen(bg, groups), radius: Math.min(parseFloat(cs.borderTopLeftRadius) || 0, Math.min(b.width, b.height) / 2), borders };
+    const p = { bg, image, groups, surface };
+    paintMemo.set(el, p);
+    return p;
+  };
+  const decorationOf = (el) => {
+    const out = new Set();
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const c = getComputedStyle(e);
+      for (const d of (c.textDecorationLine || '').split(' ')) if (d && d !== 'none') out.add(d);
+      if (/^inline-/.test(c.display) || c.position === 'absolute' || c.position === 'fixed' || c.float !== 'none') break;
+    }
+    return Array.from(out).sort().join(' ') || undefined;
+  };
+  const runLook = (e, root) => {
+    const c = getComputedStyle(e), p = paintOf(e), fg = rgba(c.color);
+    const own = e !== root && rgba(c.backgroundColor).a > 0.03;
+    const sp = parseFloat(c.letterSpacing);
+    return { fg: seen(over(p.bg, fg, fg.a), p.groups), bg: own ? seen(p.bg, p.groups) : undefined, fontSize: parseFloat(c.fontSize), fontWeight: parseInt(c.fontWeight, 10) || 400,
+      italic: c.fontStyle === 'italic' || undefined, decoration: decorationOf(e), transform: c.textTransform !== 'none' ? c.textTransform : undefined, spacing: sp ? sp : undefined };
+  };
+  const lineCount = (el) => {
+    const tops = [];
+    const range = document.createRange();
+    for (const node of runNodes(el)) {
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) { if (r.width <= 0) continue; const cy = r.top + r.height / 2; if (!tops.some((t) => Math.abs(t - cy) < r.height / 2)) tops.push(cy); }
+    }
+    return tops.length;
+  };
+  const ALIGN = { start: 'left', left: 'left', '-webkit-left': 'left', center: 'center', '-webkit-center': 'center', end: 'right', right: 'right', '-webkit-right': 'right' };
+  const inRun = new Set();
+  const lookOf = (el, cs, tag, role, control) => {
+    const p = paintOf(el);
+    const o = { bg: p.image ? 'image' : seen(p.bg, p.groups) };
+    if (p.surface) o.surface = p.surface;
+    if (control) o.inControl = true;
+    if (inRun.has(el)) o.inRun = true;
+    const type = (el.getAttribute('type') || 'text').toLowerCase();
+    if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio') && cs.appearance !== 'none') o.native = true;
+    if (tag === 'SVG') {
+      const shape = el.querySelector('path,circle,rect,line,polyline,polygon,ellipse');
+      if (shape) {
+        const c = getComputedStyle(shape);
+        const paint = c.stroke && c.stroke !== 'none' ? c.stroke : c.fill;
+        if (paint && paint !== 'none' && !/url\(/.test(paint)) { const k = rgba(paint); o.icon = seen(over(p.bg, k, k.a), paintOf(shape).groups); }
+      }
+      return o;
+    }
+    if (role === 'textbox') {
+      o.align = ALIGN[cs.textAlign];
+      if (tag === 'SELECT') o.value = el.selectedOptions && el.selectedOptions.length ? collapse(el.selectedOptions[0].textContent) : '';
+      else if (tag === 'TEXTAREA' || /^(text|search|email|tel|url|number|password)$/.test(type)) {
+        if (type !== 'password') o.value = collapse(el.value);
+        const ph = el.getAttribute('placeholder');
+        if (ph && !el.value) { const k = getComputedStyle(el, '::placeholder'), f = rgba(k.color); const a = f.a * (parseFloat(k.opacity) >= 0 ? parseFloat(k.opacity) : 1); o.placeholder = { text: collapse(ph), color: seen(over(p.bg, f, a), p.groups) }; }
+        const fr = runLook(el, el); fr.text = o.value || ''; o.runs = [fr];
+      }
+      return o;
+    }
+    const nodes = TEXT_SKIP[tag] ? [] : runNodes(el);
+    const direct = Array.from(el.childNodes).some((x) => x.nodeType === 3 && x.textContent.trim());
+    const interactive = role === 'button' || role === 'link' || role === 'checkbox' || role === 'switch';
+    if (direct || (nodes.length >= 2 && !interactive)) {
+      o.runs = nodes.map((n) => Object.assign({ text: n.textContent.replace(/\s+/g, ' ') }, runLook(n.parentElement, el)));
+      o.lines = lineCount(el);
+      o.align = ALIGN[cs.textAlign];
+      if (cutOf(el)) o.truncated = true;
+      if (interactive) {
+        o.textRect = textBoxOf(el) || undefined;
+        for (const n of nodes) for (let e = n.parentElement; e && e !== el; e = e.parentElement) inRun.add(e);
+      }
+    } else if (tag === 'INPUT' && role === 'button' && el.value) {
+      o.runs = [Object.assign({ text: el.value }, runLook(el, el))];
+    }
+    return o;
+  };
   let n = 0;
-  const walk = (el, depth, hiddenAbove, vhAbove) => {
+  const walk = (el, depth, hiddenAbove, vhAbove, inControl) => {
     const cs = getComputedStyle(el);
     if (!visible(el, cs)) { if (cs.display === 'none') return; }
     const tag = el.tagName.toUpperCase();
@@ -305,6 +425,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
         }
         if (hidden) entry.hidden = true;
         if (vh || hk) entry.visuallyHidden = true;
+        entry.look = lookOf(el, cs, tag, role, inControl);
         if (entry.text && !entry.interactive && entry.role !== 'textbox' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
           entry.textRect = textBoxOf(el) || entry.rect;
         }
@@ -329,15 +450,16 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
           n++;
           const host = { id: hid, role: role === 'heading' && !interactive ? 'heading' : 'text', name: '', text, rect: rectOf(box),
             depth, interactive: false, style: styleOf(el, cs), kind: tag.toLowerCase(), spans: sp, inlineRun: true,
-            textRect: textBoxOf(el) || rectOf(box) };
+            textRect: textBoxOf(el) || rectOf(box), look: lookOf(el, cs, tag, null, inControl || interactive) };
           if (vh || hk) host.visuallyHidden = true;
           items.push(host);
         }
       }
     }
     if (tag === 'SVG' || tag === 'CANVAS' || tag === 'IMG') return;
-    for (const c of el.children) walk(c, depth + 1, hidden, vh);
+    const within = inControl || (interactive && role !== 'textbox' && !!role);
+    for (const c of el.children) walk(c, depth + 1, hidden, vh, within);
   };
-  walk(document.body, 0, false, false);
+  walk(document.body, 0, false, false, false);
   return { viewport: { w: vw, h: vh, scale: window.devicePixelRatio }, doc: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, items };
 })()`;

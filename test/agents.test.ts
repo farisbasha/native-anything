@@ -6,6 +6,7 @@ import { before, describe, it } from 'node:test';
 
 import { initAgents, parseAgents } from '../src/agents/init.js';
 import { syncAgents } from '../src/agents/sync.js';
+import { listPackDirs } from '../src/core/packs/manifest.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-agents-'));
@@ -151,7 +152,7 @@ describe('generated agent files in the repo', () => {
     const skills = path.join(repo, 'plugins/rewrite-anything/skills');
     const dirs = fs.readdirSync(skills);
     assert.ok(dirs.includes('rwa-loop'));
-    for (const pack of fs.readdirSync(path.join(repo, 'packs')))
+    for (const pack of listPackDirs(repo).map((d) => path.basename(d)))
       assert.ok(dirs.includes(`rewrite-anything-${pack}`), pack);
     for (const d of dirs) {
       const t = read(skills, `${d}/SKILL.md`);
@@ -165,7 +166,7 @@ describe('generated agent files in the repo', () => {
   it('llms-full.txt carries the instructions, the loop and every pack skill', () => {
     const t = read(repo, 'llms-full.txt');
     assert.match(t, /Skill: rwa-loop/);
-    for (const pack of fs.readdirSync(path.join(repo, 'packs')))
+    for (const pack of listPackDirs(repo).map((d) => path.basename(d)))
       assert.ok(t.includes(`Pack skill: rewrite-anything-${pack}`), pack);
     assert.match(t, /report_summary/);
   });
