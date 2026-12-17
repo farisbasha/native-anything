@@ -77,6 +77,20 @@ reference application (Streakly for the two Expo packs). The rules:
   old one.
 - Nothing gets easier: a pack with one application behaves exactly as before, and adding an application can only add
   conditions. Entries written before the field existed are read as the first application.
+
+### More than one platform
+
+An app pack can claim iOS, Android or both (`platforms:` in `pack.yaml`; default: the natural ones of its target: swiftui
+iOS, jetpack-compose Android, flutter and expo both, a web target web; `rwa pack check` rejects `platforms` on an API pack and a
+`to.platform` the list leaves out). Every app-mode entry carries `platform` (`ios`, `android` or `web`), written by
+`rwa ledger add` from the name of the workflow it records (iOS proof, Android proof, Web proof), never from `proof-meta.json`. An
+entry from before the field existed is read as the platform its workflow implies.
+
+- `verified` needs the newest deciding proof of **every** declared platform, for **every** application, to pass. A platform
+  without a proof is a reason of its own (`no android proof yet`); a failing one is named (`the latest proof on android failed`).
+  An iOS pass alone can never verify a pack that also claims Android.
+- A proof on a platform the pack does not claim does not decide. API packs have no platform and behave as before.
+- The catalog, the README table and the docs site show one mark per platform: `iOS ✓, Android ✗ (4/5)`.
 - The catalog and the site's pack page say it plainly: `proven on 2 applications`, `proven on 1 application`, or
   `1 of 2 applications pass (driftnote does not)`. A failing application is listed, never dropped.
 - A second application is recorded only for its pinned source (repository and commit are fixed in the workflow, so a

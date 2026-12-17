@@ -83,7 +83,13 @@ describe('ledger: verified needs every declared platform', () => {
   const BOTH = ['ios', 'android'] as const;
 
   it('an iOS pass alone does not verify a pack that claims iOS and Android', () => {
-    const st = proofStatus(led('ios-only', [{ platform: 'ios', workflow: IOS }]), 'alpha-to-beta', now, undefined, BOTH);
+    const st = proofStatus(
+      led('ios-only', [{ platform: 'ios', workflow: IOS }]),
+      'alpha-to-beta',
+      now,
+      undefined,
+      BOTH,
+    );
     assert.deepEqual(st.missing, [{ app: '', platform: 'android' }]);
     assert.match(st.reasons.join(), /no android proof yet/);
   });
@@ -99,10 +105,16 @@ describe('ledger: verified needs every declared platform', () => {
       undefined,
       BOTH,
     );
-    assert.deepEqual(st.reasons.map((r) => r.replace(/ \(https.*/, '')), ['the latest proof on android failed']);
+    assert.deepEqual(
+      st.reasons.map((r) => r.replace(/ \(https.*/, '')),
+      ['the latest proof on android failed'],
+    );
     assert.deepEqual(
       st.apps.map((a) => [a.platform, a.passing]),
-      [['ios', true], ['android', false]],
+      [
+        ['ios', true],
+        ['android', false],
+      ],
     );
   });
 
@@ -136,7 +148,10 @@ describe('ledger: verified needs every declared platform', () => {
       { workflow: ANDROID, report: failing(), recorded: '2026-12-16T00:00:00.000Z' },
     ]);
     assert.deepEqual(proofStatus(l, 'alpha-to-beta', now, undefined, ['ios']).reasons, []);
-    assert.match(proofStatus(l, 'alpha-to-beta', now, undefined, ['android']).reasons.join(), /android failed/);
+    assert.match(
+      proofStatus(l, 'alpha-to-beta', now, undefined, ['android']).reasons.join(),
+      /android failed/,
+    );
   });
 
   it('without declared platforms (API packs) nothing changes', () => {
@@ -148,7 +163,10 @@ describe('ledger: verified needs every declared platform', () => {
     const l = led('unclaimed', [{ platform: 'android', workflow: ANDROID }]);
     assert.match(proofStatus(l, 'alpha-to-beta', now, undefined, ['ios']).reasons.join(), /no proof on ios/);
     writeEntry(path.join(tmp, 'unclaimed'), { platform: 'ios', workflow: IOS });
-    assert.deepEqual(proofStatus(loadLedger(path.join(tmp, 'unclaimed')), 'alpha-to-beta', now, undefined, ['ios']).reasons, []);
+    assert.deepEqual(
+      proofStatus(loadLedger(path.join(tmp, 'unclaimed')), 'alpha-to-beta', now, undefined, ['ios']).reasons,
+      [],
+    );
   });
 });
 

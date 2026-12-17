@@ -3,11 +3,16 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
-import type { Ledger } from '../ledger/ledger.js';
-import type { Platform } from '../ledger/ledger.js';
+import type { Ledger, Platform } from '../ledger/ledger.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
-import { boundaryRoot, declaredPlatforms, type PackManifest, type PackStatus, parseManifest } from './manifest.js';
+import {
+  boundaryRoot,
+  declaredPlatforms,
+  type PackManifest,
+  type PackStatus,
+  parseManifest,
+} from './manifest.js';
 import { frontmatter, headings, isUrl, links, proseLines } from './markdown.js';
 
 export type Level = 'error' | 'warn';
@@ -53,7 +58,13 @@ export interface PackCheckResult {
     }[];
   };
   /** The platforms an app pack claims (`platforms:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
-  platforms?: { platform: string; state: 'pass' | 'fail' | 'missing'; passed?: number; total?: number; run?: string }[];
+  platforms?: {
+    platform: string;
+    state: 'pass' | 'fail' | 'missing';
+    passed?: number;
+    total?: number;
+    run?: string;
+  }[];
   findings: Finding[];
   /** Number of mapping files and how many of them have evidence. */
   mappings: { total: number; withEvidence: number };
@@ -479,15 +490,18 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
 
   const platforms = declaredPlatforms(m);
   if (m.platforms !== undefined && m.mode !== 'app')
-    add('error', 'platforms-mode', '`platforms` is for app packs only (API packs have no platform)', 'pack.yaml');
-  else if (m.mode === 'app' && platforms.length === 0)
     add(
-      'warn',
-      'platforms-missing',
-      `cannot tell which platforms this pack claims (the target is not one rwa knows): add \`platforms: [ios, android]\` (or one) to pack.yaml; until then no platform decides its status`,
+      'error',
+      'platforms-mode',
+      '`platforms` is for app packs only (API packs have no platform)',
       'pack.yaml',
     );
-  if (m.mode === 'app' && m.to.platform && ['ios', 'android', 'web'].includes(m.to.platform) && !platforms.includes(m.to.platform as Platform))
+  if (
+    m.mode === 'app' &&
+    m.to.platform &&
+    ['ios', 'android', 'web'].includes(m.to.platform) &&
+    !platforms.includes(m.to.platform as Platform)
+  )
     add(
       'error',
       'platforms-target',
@@ -540,7 +554,8 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       const miss = ps.missing.some((x) => x.platform === platform);
       const worst = mine.find((a) => !a.passing) ?? mine[0];
       if (!worst || (miss && mine.length === 0)) return { platform, state: 'missing' as const };
-      const sum = (worst.entry.report as { summary?: { pass?: number; total?: number } } | undefined)?.summary;
+      const sum = (worst.entry.report as { summary?: { pass?: number; total?: number } } | undefined)
+        ?.summary;
       return {
         platform,
         state: miss || !worst.passing ? ('fail' as const) : ('pass' as const),

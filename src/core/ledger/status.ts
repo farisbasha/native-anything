@@ -79,7 +79,9 @@ export function proofStatus(
   const bad = mine.filter((e) => !e.counts);
   const all = decidingEntries(ledger, pack);
   // With declared platforms an entry decides only on a platform the pack claims; an entry whose platform cannot be told does not decide.
-  const entries = platforms.length ? all.filter((e) => platforms.includes(entryPlatform(e) as Platform)) : all;
+  const entries = platforms.length
+    ? all.filter((e) => platforms.includes(entryPlatform(e) as Platform))
+    : all;
   if (entries.length === 0) {
     st.reasons.push(
       bad.length
@@ -144,7 +146,8 @@ export function proofStatus(
     if (e.meta.kind === 'repro') st.repros++;
   }
   const times = st.apps.map((a) => Date.parse(a.entry.meta.recorded)).filter((x) => !Number.isNaN(x));
-  if (times.length === st.apps.length && st.missing.length === 0) st.ageDays = (now.getTime() - Math.min(...times)) / day;
+  if (times.length === st.apps.length && st.missing.length === 0)
+    st.ageDays = (now.getTime() - Math.min(...times)) / day;
   // The port folder in the checkout is the first application's (examples/*/proof.json); compare it with that proof.
   const primary = newestApp.get(PRIMARY_APP) ?? (newestApp.size === 1 ? latest : undefined);
   // The entry the catalog links (report, run, date) is the first application's; the others are in `apps`.

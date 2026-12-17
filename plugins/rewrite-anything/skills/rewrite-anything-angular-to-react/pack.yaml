@@ -12,6 +12,7 @@ to:
   tested_versions: ["React 19.3", "react-router 7.18", "Vite 6", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
+platforms: [web]
 comparator: structural
 maintainers:
   - farisbasha
