@@ -142,10 +142,11 @@ export const KINDS = [
     head: 'Move your API to Rust or Go.',
     sub: 'The same requests replayed on the original and the compiled port: responses, database rows and access rules.',
     rows: [
-      { from: 'express', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['express-to-axum'] },
+      { from: 'express', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['express-to-axum'] },
       { from: 'express', to: ['go'], packs: ['express-to-go'] },
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
-      { from: 'spring-boot', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['spring-to-axum'] },
+      { from: 'spring-boot', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['spring-to-axum'] },
+      { from: 'django', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['django-to-axum'] },
     ],
   },
   {
@@ -163,8 +164,8 @@ export const KINDS = [
   {
     id: 'fullstack-cms',
     kind: 'Full-stack and CMS',
-    head: 'Full-stack and CMS migrations are next.',
-    sub: 'Packs in progress. Nothing is claimed until a proof run is in the ledger.',
+    head: 'Move a full-stack application. Keep every page.',
+    sub: 'Next.js to Laravel is proved. WordPress to Next.js is in progress: no result is claimed yet.',
     rows: [
       { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
       { from: 'wordpress', to: ['nextjs'], packs: ['wordpress-to-nextjs'] },
@@ -217,6 +218,25 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
 /** The overview: every verified migration by kind, in one poster. */
 export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const claims = [];
+  const GROUPS = [
+    [
+      ['Web frontend', ['vue-to-react', 'angular-to-react', 'angularjs-to-react', 'react-vite-to-nextjs']],
+      ['Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono']],
+      ['Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express']],
+    ],
+    [
+      ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo']],
+      ['Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'express-to-go', 'spring-to-go']],
+    ],
+  ];
+  // The row height comes from the tallest column of each grid row and the canvas height (the layout is 1280 wide, zoomed),
+  // so a longer column shrinks every row instead of pushing the grid over the headline or the footer.
+  const canvasH = Math.round(size.h / (size.w / 1280));
+  const tallest = GROUPS.reduce((n, g) => n + Math.max(...g.map(([, ids]) => ids.length)), 0);
+  const CHROME = 343; // padding, lockup, headline, gaps, footer and the two columns' headings, in px
+  const rowH = Math.max(22, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
+  const plate = rowH - 4;
   const verified = Object.values(f.packs).filter((p) => p.verdict).length;
   const line = (id) => {
     const p = f.packs[id];
@@ -224,7 +244,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     claims.push({ pack: id, claim: r.claim });
     const num = r.claim ? `<b class="n">${fmt(p.verdict.pass)}/${fmt(p.verdict.total)}</b>` : `<b class="n none">${p ? 'experimental' : 'no proof yet'}</b>`;
     const short = (name) => (name && name.length <= 12 ? name : undefined);
-    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], 24, short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], 24, short(p?.to))}${num}</li>`;
+    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], plate, short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], plate, short(p?.to))}${num}</li>`;
   };
   const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
   const body = `<style>
@@ -232,7 +252,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
 .col{background:#fff;border-radius:${T.radius.panel}px;padding:12px 18px 6px;color:${L.ink}}
 .col h2{font-size:14px;font-weight:600;color:${L.mute};letter-spacing:0;margin-bottom:2px}
 .col ul{list-style:none}
-.col li{display:flex;align-items:center;gap:7px;height:31px;border-top:1px solid ${L.line};font-size:15px}
+.col li{display:flex;align-items:center;gap:7px;height:${rowH}px;border-top:1px solid ${L.line};font-size:15px}
 .col li:first-child{border-top:0}
 .col .plate{border-radius:7px}
 .col .slot{gap:7px}
@@ -244,14 +264,10 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
 <div class="mid" style="padding:14px 0 14px">
 <h1 data-box="head" style="font-size:42px">${verified} verified migrations, from web to mobile.</h1>
 <div class="ov" data-box="grid">
-${col('Web frontend', ['vue-to-react', 'angular-to-react', 'angularjs-to-react', 'react-vite-to-nextjs'])}
-${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono'])}
-${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
+${GROUPS[0].map(([t, ids]) => col(t, ids)).join('\n')}
 </div>
-<div class="ov" style="margin-top:12px">
-${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo'])}
-${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
-${col('Backend, to Rust and Go', ['express-to-axum', 'express-to-go', 'spring-to-go', 'spring-to-axum'])}
+<div class="ov" style="margin-top:10px">
+${GROUPS[1].map(([t, ids]) => col(t, ids)).join('\n')}
 </div>
 </div>${foot('Numbers are checks, page states or screens that match, from attested runs in the proof ledger.')}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };
@@ -451,7 +467,7 @@ export const OVERVIEW_GROUPS = [
   { kind: 'Web', from: ['vue', 'angular', 'react'], to: ['react', 'nextjs'] },
   { kind: 'Backend', from: ['express', 'spring-boot', 'django', 'flask', 'laravel', 'rails'], to: ['fastify', 'hono', 'nestjs', 'fastapi', 'go', 'rust'] },
   { kind: 'Mobile', from: ['expo', 'flutter'], to: ['swiftui', 'jetpack-compose', 'flutter', 'expo'] },
-  { kind: 'CMS, full-stack', from: ['wordpress', 'symfony', 'nextjs'], to: ['nextjs', 'laravel'], soon: true },
+  { kind: 'CMS, full-stack', from: ['wordpress', 'symfony', 'nextjs'], to: ['nextjs', 'laravel'] },
 ];
 
 export function overviewHero(f, size = { w: 1280, h: 640 }) {
