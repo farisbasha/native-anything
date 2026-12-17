@@ -266,7 +266,8 @@ or the committed report is regenerated from the hosted run and shown as the proo
 uploads the report and a `proof-meta.json` (`isolation: shared-user`) as the `ios-proof-ledger` artifact and
 `prove-publish.yml` writes an attested entry to the [proof ledger](proof-ledger.md), so `expo-to-swiftui` is `verified`
 (hosted macOS, shared user). Only a light, all-screens run of the pack config dispatched on main is recorded; pull-request
-runs never write the ledger.
+runs never write the ledger. The Flutter pack is recorded the same way from its own iOS config
+(`examples/streakly-flutter/rewrite-anything.ios.config.json` with `to_framework: flutter`, pack `expo-to-flutter`).
 
 **Dark mode (run 49833826615 on main, same runner; report committed in `examples/streakly-swiftui/proof-hosted/dark/`): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
 habit 99.98) after the port drew every text label through TextKit like React Native. No threshold was changed.

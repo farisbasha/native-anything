@@ -94,6 +94,8 @@ env:
   FLOWS: ${{ inputs.flows }}
   MATRIX: ${{ inputs.matrix }}
   LEDGER_PACK_CONFIG: examples/streakly-swiftui/rewrite-anything.config.json
+  # The Flutter pack's own iOS config (target flutter): recorded for pack expo-to-flutter.
+  LEDGER_FLUTTER_CONFIG: examples/streakly-flutter/rewrite-anything.ios.config.json
   # A second application for the same pack (the ledger entry carries `app`): recorded only for its pinned source.
   LEDGER_DRIFTNOTE_CONFIG: examples/driftnote-swiftui/rewrite-anything.config.json
   LEDGER_DRIFTNOTE_REPO: https://github.com/kelvinagyareyeboah/Driftnote
@@ -124,9 +126,14 @@ jobs:
       - name: Which application this run is a ledger proof for (config and pinned source decide; empty = not recorded)
         run: |
           echo "LEDGER_APP=" >> "$GITHUB_ENV"
+          echo "LEDGER_PACK=expo-to-swiftui" >> "$GITHUB_ENV"
           echo "LEDGER_PORT_DIR=examples/streakly-swiftui/Sources" >> "$GITHUB_ENV"
           if [ "$CONFIG" = "$LEDGER_PACK_CONFIG" ]; then
             echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
+          elif [ "$CONFIG" = "$LEDGER_FLUTTER_CONFIG" ] && [ "$TO_FRAMEWORK" = "flutter" ]; then
+            echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
+            echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"
+            echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV"
           elif [ "$CONFIG" = "$LEDGER_DRIFTNOTE_CONFIG" ] && [ "$SOURCE_REPO" = "$LEDGER_DRIFTNOTE_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_DRIFTNOTE_SHA" ]; then
             echo "LEDGER_RECORD=true" >> "$GITHUB_ENV"
             echo "LEDGER_APP=driftnote" >> "$GITHUB_ENV"
@@ -282,11 +289,12 @@ jobs:
             const fs = require("node:fs");
             const e = process.env;
             const meta = {
-              pack: "expo-to-swiftui", app: e.LEDGER_APP || undefined, kind: e.KIND, mode: "app", isolation: "shared-user",
+              pack: e.LEDGER_PACK, app: e.LEDGER_APP || undefined, kind: e.KIND, mode: "app", isolation: "shared-user",
               judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [
                 { id: "expo", version: e.EXPO }, { id: "react-native", version: e.RN },
+                ...(e.LEDGER_PACK === "expo-to-flutter" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
                 { id: "ios", version: e.IOS }, { id: "xcode", version: e.XCODE },
                 { id: "runner", version: (e.ImageOS || "macos") + " " + (e.ImageVersion || "") }
               ]
