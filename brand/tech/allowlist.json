@@ -458,6 +458,33 @@
       "clause": "Same as the Spring entry: use of any Spring logo is reserved solely for Broadcom in unaltered form."
     },
     {
+      "id": "rust",
+      "name": "Rust",
+      "category": "lang",
+      "decision": "logo",
+      "simpleIconsSlug": "rust",
+      "guidelineUrl": "https://rustfoundation.org/policy/rust-trademark-policy/",
+      "checked": "2026-12-17",
+      "reason": "The Rust logos are distributed under CC BY; unmodified use in publications is allowed; no use that looks official, affiliated or endorsed. The simple-icons glyph is the Rust logo, unmodified, in its own colour, on a white plate, credited.",
+      "owner": "Rust Foundation",
+      "logoColour": "official",
+      "clause": "\"distributed under the terms of the Creative Commons Attribution license (CC-BY)\"; \"Using unmodified Rust trademarks in books, blogs or publications ... is allowed\"; \"the Rust trademarks cannot be used in ways that appear (to a casual observer) official, affiliated, or endorsed\".",
+      "source": "simple-icons",
+      "credit": "Rust logo by the Rust Foundation, CC BY"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "category": "lang",
+      "decision": "text",
+      "simpleIconsSlug": "go",
+      "guidelineUrl": "https://go.dev/brand",
+      "checked": "2026-12-17",
+      "reason": "The Go logo needs review and approval to be placed close to or around another logo; only the word mark is covered by nominative use. Name as text.",
+      "owner": "Google LLC",
+      "clause": "Placing the Go Logo \"close to, within, or around another logo, badge, or stylized trademark\" needs review and approval; nominative fair use covers the word mark only."
+    },
+    {
       "id": "simple-icons",
       "name": "simple-icons",
       "category": "meta",

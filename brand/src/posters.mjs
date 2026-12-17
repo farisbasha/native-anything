@@ -133,6 +133,16 @@ export const KINDS = [
     ],
   },
   {
+    id: 'backend-rust-go',
+    kind: 'Backend and API',
+    head: 'Move your API to Rust or Go.',
+    sub: 'The same requests replayed on the original and the compiled port: responses, database rows and access rules.',
+    rows: [
+      { from: 'express', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['express-to-axum'] },
+      { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
+    ],
+  },
+  {
     id: 'mobile',
     kind: 'Mobile',
     head: 'Mobile applications, rewritten screen by screen.',
@@ -182,7 +192,7 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
     .map((r) => {
       const res = rowResult(f, r, n >= 5 ? 26 : 32);
       for (const id of r.packs) claims.push({ pack: id, claim: res.claim });
-      const tos = r.to.map((t) => slot(t, plate)).join('');
+      const tos = r.to.map((t, i) => slot(t, plate, r.toLabels?.[i])).join('');
       return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(L.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
     })
     .join('');
@@ -206,7 +216,8 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     const r = result(f, id);
     claims.push({ pack: id, claim: r.claim });
     const num = r.claim ? `<b class="n">${fmt(p.verdict.pass)}/${fmt(p.verdict.total)}</b>` : `<b class="n none">${p ? 'experimental' : 'no proof yet'}</b>`;
-    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], 24)}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], 24)}${num}</li>`;
+    const short = (name) => (name && name.length <= 12 ? name : undefined);
+    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], 24, short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], 24, short(p?.to))}${num}</li>`;
   };
   const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
   const body = `<style>
@@ -233,9 +244,9 @@ ${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'fl
 <div class="ov" style="margin-top:12px">
 ${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
 ${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
-<div class="col" style="background:none;color:#fff;padding:10px 0 0"><p class="sub" style="color:${L.onBlue2};font-size:16px">Numbers are checks, page states or screens that match, from attested runs in the proof ledger.</p></div>
+${col('Backend, to Rust and Go', ['express-to-axum', 'spring-to-go'])}
 </div>
-</div>${foot(`rewrite-anything: ${REPO_URL}`)}`;
+</div>${foot('Numbers are checks, page states or screens that match, from attested runs in the proof ledger.')}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };
 }
 

@@ -44,6 +44,8 @@ also quotes the clause of the guideline it relies on.
 | WordPress | text | name as text | [guideline](https://wordpressfoundation.org/trademark-policy/) | 2026-12-17 |  |
 | Fastify | text | name as text | [guideline](https://fastify.dev/) | 2026-12-17 |  |
 | Spring Boot | text | name as text | [guideline](https://spring.io/trademarks) | 2026-12-17 |  |
+| Rust | logo | simple-icons 16.41.0 [`rust`](https://github.com/simple-icons/simple-icons/blob/16.41.0/icons/rust.svg) (CC0 artwork) | [guideline](https://rustfoundation.org/policy/rust-trademark-policy/) | 2026-12-17 | Rust logo by the Rust Foundation, CC BY |
+| Go | text | name as text | [guideline](https://go.dev/brand) | 2026-12-17 |  |
 
 Logos drawn from simple-icons 16.41.0: the artwork files are CC0; the marks themselves remain trademarks of their owners
 (see the simple-icons [disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md)).
