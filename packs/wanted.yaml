@@ -1,0 +1,2249 @@
+# Wanted migrations: pairs nobody has built yet, for contributors and their coding agents to pick up.
+#
+# Read by `rwa wanted`, `rwa new pack <id>` (fills the new pack from its entry), the docs site page "Wanted migrations"
+# and the issue script (scripts/wanted/open-issues.mjs). Checked by `rwa wanted --check` and test/wanted.test.ts in CI.
+#
+# Rules for an entry (src/core/packs/wanted.ts has the full list):
+# - id: the pack id it would get, `<from>-to-<to>`. When a pack folder with this id lands, the row follows it.
+# - No status field. wanted / claimed come from this file (claim:), in progress / experimental / verified only from
+#   the packs and the proof ledger: a pack folder without a proof report is "in progress", with a committed report
+#   "experimental", with a passing ledger run "verified".
+# - from / to: framework ids as a pack manifest writes them, with the real product names. `stack:` names the stack
+#   playbook (stacks/) when it is not the framework id; `needs_stack:` lists the sides that have none yet (the check
+#   computes it and fails when the two disagree).
+# - proof: the mode that fits the pair: web, api or app; `gap` when none does (desktop, test tooling).
+# - gap: what stops the judge today, for `proof: gap` and for a pair whose mode fits but is blocked. A row with a gap is
+#   shown as "not provable yet". `note:` is for work or limits that do not block a proof.
+# - why: one factual line; `source:` points to where it can be checked (an end-of-life notice, official docs).
+# - sample: a permissively licensed original application. Licence and existence checked with the GitHub API when the
+#   entry was added (17 Dec 2026); check again before you build on it. Leave it out rather than guess.
+# - claim: {by, since, pr}: set by a maintainer when someone claims the pair on its issue (CONTRIBUTING.md,
+#   "Claim a wanted migration"). A claim with no pull request expires after 30 days.
+version: 1
+
+# Proof mode -> the contributor card to follow first. One place, so the cards can change without touching every row.
+cards:
+  web: harness/contrib/pack.md
+  api: harness/contrib/pack.md
+  app: harness/contrib/pack.md
+  gap: harness/contrib/pack.md
+
+# Licences accepted for a sample application (SPDX ids). No copyleft: the sample is copied into this repository.
+licences: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense]
+
+entries:
+  # ---------------- legacy web front end ----------------
+  - id: angularjs-to-react
+    category: legacy-web
+    from: {framework: angularjs, name: AngularJS}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Two-way bindings, scopes and services become props, state and hooks; routing moves to a router library."
+    why: "AngularJS support officially ended in January 2022, so it gets no security fixes."
+    source: https://github.com/angular/angular.js
+    sample: {url: "https://github.com/gothinkster/angularjs-realworld-example-app", licence: MIT}
+  - id: angularjs-to-angular
+    category: legacy-web
+    from: {framework: angularjs, name: AngularJS}
+    to: {framework: angular, name: Angular}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: L
+    difficulty_why: "Different framework despite the name: controllers, scopes and $http become components, DI and HttpClient, usually screen by screen."
+    why: "AngularJS support officially ended in January 2022; Angular is the path its own team points to."
+    source: https://github.com/angular/angular.js
+    sample: {url: "https://github.com/gothinkster/angularjs-realworld-example-app", licence: MIT}
+  - id: angularjs-to-vue
+    category: legacy-web
+    from: {framework: angularjs, name: AngularJS}
+    to: {framework: vue, name: Vue}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Templates and directives map closely to Vue templates; services and $scope events need a new home."
+    why: "AngularJS support officially ended in January 2022; Vue templates are close to AngularJS templates."
+    source: https://github.com/angular/angular.js
+    sample: {url: "https://github.com/gothinkster/angularjs-realworld-example-app", licence: MIT}
+  - id: angularjs-to-svelte
+    category: legacy-web
+    from: {framework: angularjs, name: AngularJS}
+    to: {framework: svelte, name: Svelte}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Bindings carry over well; services, filters and the digest cycle have no direct counterpart."
+    why: "AngularJS support officially ended in January 2022, so it gets no security fixes."
+    source: https://github.com/angular/angular.js
+    sample: {url: "https://github.com/gothinkster/angularjs-realworld-example-app", licence: MIT}
+  - id: jquery-to-react
+    category: legacy-web
+    from: {framework: jquery, name: jQuery}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "State hidden in the DOM has to be found and made explicit before components can render it."
+    why: "jQuery pages keep state in the DOM; moving to components makes that state explicit and testable."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/jquery", licence: MIT}
+  - id: jquery-to-vue
+    category: legacy-web
+    from: {framework: jquery, name: jQuery}
+    to: {framework: vue, name: Vue}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Vue can take over one widget at a time, but DOM-held state still has to be made explicit."
+    why: "Vue can be adopted one page or widget at a time inside existing server-rendered jQuery pages."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/jquery", licence: MIT}
+  - id: jquery-to-svelte
+    category: legacy-web
+    from: {framework: jquery, name: jQuery}
+    to: {framework: svelte, name: Svelte}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Same work as any jQuery port: find the state in the DOM, then render it from data."
+    why: "Svelte compiles to small plain JavaScript, close to the weight of the jQuery pages it replaces."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/jquery", licence: MIT}
+  - id: jquery-to-htmx
+    category: legacy-web
+    from: {framework: jquery, name: jQuery}
+    to: {framework: htmx, name: htmx}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Most jQuery AJAX handlers become attributes; the server keeps rendering HTML."
+    why: "Server-rendered applications can drop most hand-written AJAX code without adopting a client framework."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/jquery", licence: MIT}
+  - id: jquery-to-vanilla
+    category: legacy-web
+    from: {framework: jquery, name: jQuery}
+    to: {framework: vanilla, name: plain JavaScript}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Selectors, events and fetch have direct DOM API equivalents; plugins are the hard part."
+    why: "Every jQuery core helper has a standard DOM API today, so the dependency can go."
+    source: https://youmightnotneedjquery.com/
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/jquery", licence: MIT}
+  - id: backbone-to-react
+    category: legacy-web
+    from: {framework: backbone, name: Backbone.js}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Models and collections map to state and fetch calls; views with manual re-render become components."
+    why: "Backbone views re-render by hand; React components render from state, which removes a class of stale-view bugs."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/backbone", licence: MIT}
+  - id: backbone-to-vue
+    category: legacy-web
+    from: {framework: backbone, name: Backbone.js}
+    to: {framework: vue, name: Vue}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Underscore templates translate to Vue templates; events and models need a store."
+    why: "Backbone applications often use underscore templates, which map closely to Vue templates."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/backbone", licence: MIT}
+  - id: backbone-marionette-to-react
+    category: legacy-web
+    from: {framework: backbone-marionette, name: Marionette.js}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Regions, layouts and the event aggregator add a second layer of structure to translate."
+    why: "Marionette's application structure (regions, layouts, an event bus) has to be rebuilt as a component tree."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/backbone_marionette", licence: MIT}
+  - id: ember-to-react
+    category: legacy-web
+    from: {framework: ember, name: Ember.js}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Ember Data, the router and services are conventions with no one-to-one React counterpart."
+    why: "Ember's implicit conventions (Ember Data, route model hooks, services) become explicit React components and hooks."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/emberjs", licence: MIT}
+  - id: ember-to-vue
+    category: legacy-web
+    from: {framework: ember, name: Ember.js}
+    to: {framework: vue, name: Vue}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Handlebars templates translate well; Ember Data and the route model hooks do not."
+    why: "Glimmer/Handlebars templates are close to Vue templates, which keeps the markup port small."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/emberjs", licence: MIT}
+  - id: knockout-to-react
+    category: legacy-web
+    from: {framework: knockout, name: Knockout}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Observables and computed values map to state and derived values; data-bind attributes become JSX."
+    why: "Knockout's MVVM bindings live in HTML attributes; React keeps markup and logic in typed components."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/knockoutjs", licence: MIT}
+  - id: knockout-to-vue
+    category: legacy-web
+    from: {framework: knockout, name: Knockout}
+    to: {framework: vue, name: Vue}
+    needs_stack: [from]
+    proof: web
+    difficulty: S
+    difficulty_why: "Both are MVVM: observables become refs, computed stays computed, data-bind becomes directives."
+    why: "Vue's reactivity model is the closest modern match to Knockout observables."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/knockoutjs", licence: MIT}
+  - id: vue2-to-vue3
+    category: legacy-web
+    from: {framework: vue2, name: Vue 2, stack: vue}
+    to: {framework: vue, name: Vue 3}
+    proof: web
+    difficulty: M
+    difficulty_why: "Filters, event bus, $listeners and Vuex usually change; the migration build helps but plugins may not."
+    why: "Vue 2 reached end of life on 31 December 2023."
+    source: https://v2.vuejs.org/lts/
+  - id: nuxt2-to-nuxt3
+    category: legacy-web
+    from: {framework: nuxt2, name: Nuxt 2, stack: vue}
+    to: {framework: nuxt, name: Nuxt 3}
+    proof: web
+    difficulty: L
+    difficulty_why: "Vue 2 to 3 plus a new server engine (Nitro), new data fetching and new module APIs."
+    why: "Nuxt 2 reached end of life on 30 June 2024."
+    source: https://nuxt.com/blog/nuxt2-eol
+  - id: polymer-to-lit
+    category: legacy-web
+    from: {framework: polymer, name: Polymer}
+    to: {framework: lit, name: Lit}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Both are web components; two-way bindings and Polymer behaviours have to be rewritten."
+    why: "The Polymer project points new work to Lit, its successor from the same team."
+    source: https://polymer-library.polymer-project.org/
+  - id: dojo-to-react
+    category: legacy-web
+    from: {framework: dojo, name: Dojo Toolkit}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "AMD modules, Dijit widgets and dojo/store all need replacements."
+    why: "Dojo Toolkit 1.x applications depend on AMD loading and Dijit widgets that modern bundlers do not target."
+    sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/dojo", licence: MIT}
+  - id: extjs-to-react
+    category: legacy-web
+    from: {framework: extjs, name: Ext JS}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Large grids, forms and layouts come from the framework; each needs a chosen React component."
+    why: "Moves an application off Ext JS's own class system and component suite onto React and open components."
+  - id: jquery-mobile-to-react
+    category: legacy-web
+    from: {framework: jquery-mobile, name: jQuery Mobile}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Page transitions and auto-enhanced widgets need explicit components and a router."
+    why: "jQuery Mobile is deprecated and its repository is archived."
+    source: https://blog.jquerymobile.com/2021/10/07/jquery-maintainers-continue-modernization-initiative-with-deprecation-of-jquery-mobile/
+  - id: gwt-to-react
+    category: legacy-web
+    from: {framework: gwt, name: GWT}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Java UI code compiled to JavaScript has to be rewritten by hand; RPC calls become fetch."
+    why: "GWT front ends need a Java toolchain to build a web page; a JavaScript front end removes that step."
+  - id: bootstrap3-to-tailwind
+    category: legacy-web
+    from: {framework: bootstrap3, name: Bootstrap 3}
+    to: {framework: tailwind, name: Tailwind CSS}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Every class changes; the grid and components must look the same to the pixel."
+    why: "Bootstrap 3 reached end of life on 24 July 2019."
+    source: https://github.com/twbs/release
+  - id: class-components-to-hooks
+    category: legacy-web
+    from: {framework: react-class, name: React class components, stack: react-web}
+    to: {framework: react-hooks, name: React function components, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Mechanical for most components; lifecycle methods with side effects need care."
+    why: "New React features (hooks, Server Components) work only in function components."
+    source: https://react.dev/reference/react/Component
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: cra-to-vite
+    category: legacy-web
+    from: {framework: cra, name: Create React App, stack: react-web}
+    to: {framework: vite, name: Vite, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Mostly config: env variable prefix, index.html location, SVG and Jest setup."
+    why: "Create React App was deprecated by the React team in February 2025."
+    source: https://react.dev/blog/2025/02/14/sunsetting-create-react-app
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: cra-to-nextjs
+    category: legacy-web
+    from: {framework: cra, name: Create React App, stack: react-web}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: M
+    difficulty_why: "Client routes become file routes; code that touches window must move to client components."
+    why: "Create React App was deprecated in February 2025; the React docs list Next.js as a recommended framework."
+    source: https://react.dev/blog/2025/02/14/sunsetting-create-react-app
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: react-router5-to-react-router7
+    category: legacy-web
+    from: {framework: react-router5, name: React Router 5, stack: react-web}
+    to: {framework: react-router7, name: React Router 7, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Switch, withRouter and history usage change; nested routes move to the route config."
+    why: "React Router 6 and 7 replaced the version 5 API (Switch, withRouter, useHistory)."
+  - id: vue-options-to-composition
+    category: legacy-web
+    from: {framework: vue-options, name: Vue Options API, stack: vue}
+    to: {framework: vue-composition, name: Vue Composition API, stack: vue}
+    proof: web
+    difficulty: S
+    difficulty_why: "Mechanical per component; mixins become composables."
+    why: "The Composition API replaces mixins with composables and gives better TypeScript inference."
+    source: https://vuejs.org/guide/extras/composition-api-faq.html
+  - id: angular-modules-to-standalone
+    category: legacy-web
+    from: {framework: angular-ngmodule, name: Angular NgModules}
+    to: {framework: angular-standalone, name: Angular standalone components}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "The Angular CLI has a schematic for it; lazy routes and shared modules need review."
+    why: "Standalone components need no NgModule; existing applications can adopt them one component at a time."
+    source: https://angular.dev/reference/migrations/standalone
+  # ---------------- modern web ----------------
+  - id: gatsby-to-nextjs
+    category: modern-web
+    from: {framework: gatsby, name: Gatsby}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "GraphQL page queries become data loading in server components; gatsby-image and plugins need replacements."
+    why: "Gatsby's GraphQL data layer and plugin builds are replaced by plain data fetching in Next.js."
+    sample: {url: "https://github.com/gatsbyjs/gatsby-starter-blog", licence: 0BSD}
+  - id: gatsby-to-astro
+    category: modern-web
+    from: {framework: gatsby, name: Gatsby}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Content sites map well: Markdown pages become content collections, React parts stay as islands."
+    why: "Astro ships no JavaScript by default for content pages, which suits most Gatsby blogs and docs sites."
+    source: https://docs.astro.build/en/guides/migrate-to-astro/from-gatsby/
+    sample: {url: "https://github.com/gatsbyjs/gatsby-starter-blog", licence: 0BSD}
+  - id: nextjs-pages-to-nextjs-app
+    category: modern-web
+    from: {framework: nextjs-pages, name: Next.js Pages Router, stack: nextjs}
+    to: {framework: nextjs-app, name: Next.js App Router, stack: nextjs}
+    proof: web
+    difficulty: M
+    difficulty_why: "getServerSideProps and getStaticProps become server components; _app and _document become layouts."
+    why: "React Server Components, streaming and nested layouts are only available in the App Router."
+    source: https://nextjs.org/docs/app/guides/migrating/app-router-migration
+  - id: angular-to-svelte
+    category: modern-web
+    from: {framework: angular, name: Angular}
+    to: {framework: svelte, name: Svelte}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Services and DI become modules and stores; RxJS streams need to be unwound."
+    why: "Svelte compiles components to plain JavaScript, with no runtime dependency injection or zone."
+    sample: {url: "https://github.com/realworld-apps/angular-realworld-example-app", licence: MIT}
+  - id: angular-to-solid
+    category: modern-web
+    from: {framework: angular, name: Angular}
+    to: {framework: solid, name: SolidJS}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Angular signals map to Solid signals; DI and RxJS do not."
+    why: "Angular's newer signals model is close to Solid's fine-grained reactivity."
+    sample: {url: "https://github.com/realworld-apps/angular-realworld-example-app", licence: MIT}
+  - id: angular-to-vue
+    category: modern-web
+    from: {framework: angular, name: Angular}
+    to: {framework: vue, name: Vue}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Templates are close; DI, modules and RxJS-based services need rework."
+    why: "Vue keeps HTML templates like Angular's, without modules and dependency injection."
+    sample: {url: "https://github.com/realworld-apps/angular-realworld-example-app", licence: MIT}
+  - id: react-to-svelte
+    category: modern-web
+    from: {framework: react, name: React, stack: react-web}
+    to: {framework: svelte, name: Svelte}
+    needs_stack: [to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Hooks become runes; component libraries the React app uses often have no Svelte twin."
+    why: "Svelte compiles components away, which gives smaller bundles for the same screens."
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: react-to-solid
+    category: modern-web
+    from: {framework: react, name: React, stack: react-web}
+    to: {framework: solid, name: SolidJS}
+    needs_stack: [to]
+    proof: web
+    difficulty: M
+    difficulty_why: "JSX stays, but components run once: destructured props and effects behave differently."
+    why: "SolidJS keeps JSX but updates the DOM without a virtual DOM."
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: react-to-vue
+    category: modern-web
+    from: {framework: react, name: React, stack: react-web}
+    to: {framework: vue, name: Vue}
+    proof: web
+    difficulty: M
+    difficulty_why: "JSX to templates, hooks to composables, context to provide/inject."
+    why: "The reverse of the Vue to React pack: JSX components become Vue single-file components."
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: vue-to-svelte
+    category: modern-web
+    from: {framework: vue, name: Vue}
+    to: {framework: svelte, name: Svelte}
+    needs_stack: [to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Single-file components map closely; Pinia stores become Svelte stores or runes."
+    why: "Vue and Svelte single-file components have the same shape, so the port is mostly syntax."
+    sample: {url: "https://github.com/mutoe/vue3-realworld-example-app", licence: MIT}
+  - id: svelte-to-react
+    category: modern-web
+    from: {framework: svelte, name: Svelte}
+    to: {framework: react, name: React, stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Reactive statements become hooks; transitions and stores need libraries."
+    why: "Moves Svelte components into the React ecosystem of component libraries and tooling."
+    sample: {url: "https://github.com/sveltejs/realworld", licence: MIT}
+  - id: svelte4-to-svelte5
+    category: modern-web
+    from: {framework: svelte4, name: Svelte 4}
+    to: {framework: svelte, name: Svelte 5}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "The sv migrate script does most of it; stores and slots need a review."
+    why: "Svelte 5 replaces implicit reactivity with runes; the old syntax is deprecated."
+    source: https://svelte.dev/docs/svelte/v5-migration-guide
+  - id: sveltekit-to-nextjs
+    category: modern-web
+    from: {framework: sveltekit, name: SvelteKit}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Load functions and form actions map to server components and server actions; components are rewritten."
+    why: "Moves a SvelteKit application to React while keeping file routing and server loading."
+    sample: {url: "https://github.com/sveltejs/realworld", licence: MIT}
+  - id: remix-to-react-router7
+    category: modern-web
+    from: {framework: remix, name: Remix 2, stack: react-web}
+    to: {framework: react-router7, name: React Router 7 (framework mode), stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "The Remix team documents it as a mostly import-path upgrade."
+    why: "Remix 2 was merged into React Router 7, which is its documented upgrade path."
+    source: https://remix.run/blog/merging-remix-and-react-router
+  - id: nuxt-to-nextjs
+    category: modern-web
+    from: {framework: nuxt, name: Nuxt}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: M
+    difficulty_why: "File routing carries over; useFetch, middleware and Vue components are rewritten."
+    why: "Moves a Nuxt application to React while keeping file routing and server rendering."
+  - id: redux-to-zustand
+    category: modern-web
+    from: {framework: redux, name: Redux, stack: react-web}
+    to: {framework: zustand, name: Zustand, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Reducers become store actions; middleware such as thunks becomes async functions."
+    why: "Removes action types, reducers and providers for the same state, with less code to read."
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: redux-to-redux-toolkit
+    category: modern-web
+    from: {framework: redux, name: Redux (hand-written), stack: react-web}
+    to: {framework: redux-toolkit, name: Redux Toolkit, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Slices replace action types and reducers file by file; the store shape stays."
+    why: "The Redux team marks the original createStore as deprecated and recommends Redux Toolkit."
+    source: https://redux.js.org/api/createstore
+    sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
+  - id: mobx-to-zustand
+    category: modern-web
+    from: {framework: mobx, name: MobX, stack: react-web}
+    to: {framework: zustand, name: Zustand, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Implicit observation through observer() becomes explicit selectors."
+    why: "Moves state updates from implicit observation to explicit selectors."
+  - id: styled-components-to-tailwind
+    category: modern-web
+    from: {framework: styled-components, name: styled-components, stack: react-web}
+    to: {framework: tailwind, name: Tailwind CSS, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Every style changes form; theme props and dynamic styles need care to look the same."
+    why: "Runtime CSS-in-JS needs client components under React Server Components; Tailwind needs no runtime."
+    source: https://nextjs.org/docs/app/guides/css-in-js
+  - id: emotion-to-tailwind
+    category: modern-web
+    from: {framework: emotion, name: Emotion, stack: react-web}
+    to: {framework: tailwind, name: Tailwind CSS, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Same as styled-components: every style changes form and must still look the same."
+    why: "Runtime CSS-in-JS needs client components under React Server Components; Tailwind needs no runtime."
+    source: https://nextjs.org/docs/app/guides/css-in-js
+  - id: sass-to-tailwind
+    category: modern-web
+    from: {framework: sass, name: Sass, stack: react-web}
+    to: {framework: tailwind, name: Tailwind CSS, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Global and nested selectors have to be pulled apart into per-element classes."
+    why: "Removes global stylesheet cascade issues by styling each element where it is rendered."
+  - id: material-ui-to-shadcn
+    category: modern-web
+    from: {framework: material-ui, name: Material UI, stack: react-web}
+    to: {framework: shadcn, name: shadcn/ui, stack: react-web}
+    proof: web
+    difficulty: L
+    difficulty_why: "Components differ in markup and behaviour; looking the same needs a theme built to match."
+    why: "shadcn/ui copies component source into the project, so the team owns and can change every component."
+  - id: nextjs-to-astro
+    category: modern-web
+    from: {framework: nextjs, name: Next.js}
+    to: {framework: astro, name: Astro}
+    needs_stack: [to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Content pages map well; interactive parts become islands with an explicit hydration directive."
+    why: "Content-heavy sites ship less JavaScript when most pages are static HTML."
+    source: https://docs.astro.build/en/guides/migrate-to-astro/from-nextjs/
+  - id: nextjs-to-remix
+    category: modern-web
+    from: {framework: nextjs, name: Next.js}
+    to: {framework: react-router7, name: React Router 7 (framework mode), stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Server components and route handlers become loaders and actions."
+    why: "React Router 7 framework mode runs on any Node host with loaders and actions instead of Next.js-specific APIs."
+    sample: {url: "https://github.com/yukicountry/realworld-nextjs-rsc", licence: MIT}
+  - id: nextjs-to-sveltekit
+    category: modern-web
+    from: {framework: nextjs, name: Next.js}
+    to: {framework: sveltekit, name: SvelteKit}
+    needs_stack: [to]
+    proof: web
+    difficulty: M
+    difficulty_why: "File routing and loaders map closely; every React component is rewritten in Svelte."
+    why: "SvelteKit has the same file-routing and server-loading model with Svelte components."
+    sample: {url: "https://github.com/yukicountry/realworld-nextjs-rsc", licence: MIT}
+  # ---------------- backend / API ----------------
+  - id: spring-to-go
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: go, name: Go}
+    proof: api
+    difficulty: M
+    difficulty_why: "Annotations, JPA and Bean Validation become explicit handlers, SQL and checks; error bodies must match."
+    why: "A Go service ships as one static binary with no JVM to size and tune."
+    sample: {url: "https://github.com/spring-petclinic/spring-petclinic-rest", licence: Apache-2.0}
+  - id: spring-to-axum
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: L
+    difficulty_why: "Everything Spring does implicitly (validation, JSON shapes, transactions) is written out in Rust."
+    why: "A Rust service has no garbage collector and starts in milliseconds, which suits small containers."
+    sample: {url: "https://github.com/spring-petclinic/spring-petclinic-rest", licence: Apache-2.0}
+  - id: spring-to-express
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: express, name: Express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Jackson's JSON defaults (dates, nulls, error bodies) are the usual surprises."
+    why: "Lets a team run its back end in the same language as its JavaScript front end."
+    sample: {url: "https://github.com/gothinkster/spring-boot-realworld-example-app", licence: MIT}
+  - id: spring-to-ktor
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: ktor, name: Kotlin Ktor}
+    needs_stack: [to]
+    proof: api
+    difficulty: M
+    difficulty_why: "Same JVM; DI, validation and JSON configuration become explicit Ktor plugins."
+    why: "Ktor is a small Kotlin-first server with coroutines and no annotation scanning."
+    sample: {url: "https://github.com/raeperd/realworld-springboot-java", licence: MIT}
+  - id: spring-to-quarkus
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: quarkus, name: Quarkus}
+    needs_stack: [to]
+    proof: api
+    difficulty: M
+    difficulty_why: "Quarkus has Spring compatibility extensions, but not for every Spring feature."
+    why: "Quarkus can compile to a native image with fast start and low memory."
+    source: https://quarkus.io/guides/spring-di
+    sample: {url: "https://github.com/spring-petclinic/spring-petclinic-rest", licence: Apache-2.0}
+  - id: spring-to-fastapi
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: fastapi, name: FastAPI}
+    proof: api
+    difficulty: M
+    difficulty_why: "DTO validation maps to Pydantic; error bodies and date formats must match Jackson's."
+    why: "FastAPI generates the OpenAPI document from type hints, as springdoc does from annotations."
+    sample: {url: "https://github.com/spring-petclinic/spring-petclinic-rest", licence: Apache-2.0}
+  - id: spring-boot2-to-spring-boot3
+    category: backend
+    from: {framework: spring-boot2, name: Spring Boot 2, stack: spring-boot}
+    to: {framework: spring, name: Spring Boot 3, stack: spring-boot}
+    proof: api
+    difficulty: M
+    difficulty_why: "javax to jakarta, Java 17 baseline, Spring Security 6 and Hibernate 6 behaviour changes."
+    why: "Open-source support for Spring Boot 2.7 ended in 2023."
+    source: https://endoflife.date/spring-boot
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: javaee-to-spring
+    category: backend
+    from: {framework: javaee, name: Java EE}
+    to: {framework: spring, name: Spring Boot}
+    needs_stack: [from]
+    proof: api
+    difficulty: L
+    difficulty_why: "EJBs, JNDI resources and the application server's configuration all move into the application."
+    why: "Java EE moved to the Eclipse Foundation as Jakarta EE; javax.* packages were renamed to jakarta.*."
+    source: https://jakarta.ee/about/faq/
+  - id: javaee-to-quarkus
+    category: backend
+    from: {framework: javaee, name: Java EE}
+    to: {framework: quarkus, name: Quarkus}
+    needs_stack: [from, to]
+    proof: api
+    difficulty: M
+    difficulty_why: "Quarkus implements the Jakarta APIs (CDI, JAX-RS, JPA), so much code keeps its annotations."
+    why: "Keeps the Jakarta EE programming model while dropping the application server."
+    source: https://quarkus.io/guides/cdi-reference
+  - id: struts-to-spring
+    category: backend
+    from: {framework: struts, name: Apache Struts}
+    to: {framework: spring, name: Spring Boot}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Actions, OGNL in JSPs, interceptors and validation XML all change; pages must look the same."
+    why: "Struts 1 reached end of life in 2013, and Struts 2 has had remote code execution advisories such as CVE-2017-5638."
+    source: https://struts.apache.org/struts1eol-announcement.html
+    note: "Struts applications render server-side HTML, so the pages are proved in web mode."
+  - id: servlets-jsp-to-spring
+    category: backend
+    from: {framework: servlets, name: Java Servlets and JSP}
+    to: {framework: spring, name: Spring Boot}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "web.xml mappings become controllers; scriptlets in JSPs become templates."
+    why: "Removes the external servlet container and web.xml configuration."
+  - id: grails-to-spring
+    category: backend
+    from: {framework: grails, name: Grails}
+    to: {framework: spring, name: Spring Boot}
+    needs_stack: [from]
+    proof: api
+    difficulty: M
+    difficulty_why: "GORM dynamic finders and Groovy conventions become explicit repositories."
+    why: "Grails runs on Spring Boot already, so removing the Groovy layer keeps the same platform."
+  - id: express-to-go
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Loose JavaScript JSON (missing fields, numbers as strings) has to be reproduced with Go types."
+    why: "A Go service ships as one static binary and handles concurrent requests on goroutines."
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: express-to-axum
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Every implicit JavaScript coercion must be written out with serde and explicit errors."
+    why: "Rust services have no garbage collector pauses and catch whole classes of bugs at compile time."
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: express-to-actix-web
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: actix-web, name: Rust (Actix Web)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Same as Axum: implicit JSON coercions and middleware order must be made explicit."
+    why: "Actix Web is a mature Rust web framework with its own runtime and middleware model."
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: express-to-bun
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: bun, name: Bun.serve}
+    needs_stack: [to]
+    proof: api
+    difficulty: S
+    difficulty_why: "Routes become a fetch handler with Request and Response; middleware is rewritten as functions."
+    why: "Bun.serve uses Web standard Request and Response and runs TypeScript without a build step."
+    source: https://bun.sh/docs/api/http
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: express-to-elysia
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: elysia, name: Elysia}
+    needs_stack: [to]
+    proof: api
+    difficulty: S
+    difficulty_why: "Routes and middleware map one to one; validation moves into typed schemas."
+    why: "Elysia gives end-to-end types and schema validation on Bun."
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: express-callbacks-to-async
+    category: backend
+    from: {framework: express-callbacks, name: Node.js callbacks, stack: express}
+    to: {framework: express-async, name: Node.js async/await, stack: express}
+    proof: api
+    difficulty: S
+    difficulty_why: "Mechanical, but error paths that called next(err) or swallowed errors must keep their status codes."
+    why: "Node.js core has promise APIs (fs/promises and others), and async/await makes error paths explicit."
+    source: https://nodejs.org/api/fs.html#promises-api
+    note: "An in-place refactor: `rwa upgrade` replays the same requests before and after."
+  - id: express4-to-express5
+    category: backend
+    from: {framework: express4, name: Express 4, stack: express}
+    to: {framework: express, name: Express 5}
+    proof: api
+    difficulty: S
+    difficulty_why: "A handful of removed APIs and new defaults; examples/upgrade-express shows five of them."
+    why: "Express 5 changes query parsing, path matching and removed APIs; an unchecked bump breaks routes quietly."
+    source: https://expressjs.com/en/guide/migrating-5.html
+    sample: {url: "https://github.com/farisbasha/rewrite-anything/tree/main/examples/upgrade-express", licence: MIT}
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: koa-to-hono
+    category: backend
+    from: {framework: koa, name: Koa}
+    to: {framework: hono, name: Hono}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Both use async middleware with a context object; ctx.body and ctx.throw map closely."
+    why: "Hono keeps Koa's middleware style and runs on Node, Bun, Deno and edge runtimes."
+    source: https://hono.dev/docs/
+  - id: koa-to-fastify
+    category: backend
+    from: {framework: koa, name: Koa}
+    to: {framework: fastify, name: Fastify}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Middleware becomes hooks and plugins; error bodies differ by default."
+    why: "Fastify adds schema-based validation and serialisation to a Node service."
+  - id: hapi-to-fastify
+    category: backend
+    from: {framework: hapi, name: hapi}
+    to: {framework: fastify, name: Fastify}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Route configs and Joi validation map to Fastify routes and JSON Schema."
+    why: "Fastify has a similar plugin and route-schema model, with JSON Schema validation and serialisation."
+  - id: loopback3-to-nestjs
+    category: backend
+    from: {framework: loopback3, name: LoopBack 3}
+    to: {framework: nestjs, name: NestJS}
+    needs_stack: [from]
+    proof: api
+    difficulty: M
+    difficulty_why: "Generated model endpoints and filters (where, include) must be reproduced by hand."
+    why: "LoopBack 3 reached end of life in December 2020."
+    source: https://loopback.io/doc/en/contrib/Long-term-support.html
+  - id: sails-to-nestjs
+    category: backend
+    from: {framework: sails, name: Sails.js}
+    to: {framework: nestjs, name: NestJS}
+    needs_stack: [from]
+    proof: api
+    difficulty: M
+    difficulty_why: "Blueprint routes and Waterline queries are implicit and must be written out."
+    why: "Sails' blueprint routes generate endpoints implicitly; NestJS makes each one explicit and typed."
+  - id: restify-to-fastify
+    category: backend
+    from: {framework: restify, name: restify}
+    to: {framework: fastify, name: Fastify}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Handlers and plugins map closely; error classes and formatters differ."
+    why: "Moves a restify service to a framework with schema validation built in."
+  - id: nestjs-to-go
+    category: backend
+    from: {framework: nestjs, name: NestJS}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Decorators, pipes and class-validator rules become explicit Go code with the same error bodies."
+    why: "Moves a TypeScript service to one static Go binary with no Node runtime to ship."
+    sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
+  - id: nestjs-to-axum
+    category: backend
+    from: {framework: nestjs, name: NestJS}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: L
+    difficulty_why: "DI, guards and validation pipes all become explicit Rust extractors and layers."
+    why: "Moves a TypeScript service to Rust for memory safety without a garbage collector."
+    sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
+  - id: django-to-go
+    category: backend
+    from: {framework: django, name: Django}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: L
+    difficulty_why: "The ORM, Django REST framework serializers and auth all need hand-written replacements."
+    why: "Moves a Python API to one static binary with lower memory per request."
+    sample: {url: "https://github.com/c4ffein/realworld-django-ninja", licence: MIT}
+  - id: django-to-axum
+    category: backend
+    from: {framework: django, name: Django}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: L
+    difficulty_why: "ORM queries, serializers and auth become SQL, serde types and middleware."
+    why: "Moves a Python API to a compiled, memory-safe service."
+    sample: {url: "https://github.com/c4ffein/realworld-django-ninja", licence: MIT}
+  - id: django-to-nestjs
+    category: backend
+    from: {framework: django, name: Django}
+    to: {framework: nestjs, name: NestJS}
+    proof: api
+    difficulty: M
+    difficulty_why: "Serializers become DTOs; Django's error bodies and pagination must be matched."
+    why: "Lets a team run its API in TypeScript next to its front end."
+    sample: {url: "https://github.com/c4ffein/realworld-django-ninja", licence: MIT}
+  - id: django-to-laravel
+    category: backend
+    from: {framework: django, name: Django}
+    to: {framework: laravel, name: Laravel}
+    proof: api
+    difficulty: M
+    difficulty_why: "Both are batteries-included; models, migrations and auth translate concept for concept."
+    why: "Both frameworks include ORM, migrations, auth and admin tooling, so most concepts have a direct match."
+    sample: {url: "https://github.com/c4ffein/realworld-django-ninja", licence: MIT}
+  - id: flask-to-go
+    category: backend
+    from: {framework: flask, name: Flask}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Small surface, but loose JSON handling and SQLAlchemy queries need exact Go equivalents."
+    why: "Moves a small Python API to one static binary."
+    sample: {url: "https://github.com/gothinkster/flask-realworld-example-app", licence: MIT}
+  - id: flask-to-axum
+    category: backend
+    from: {framework: flask, name: Flask}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Few framework features to replace; types for every request and response are the work."
+    why: "Moves a small Python API to a compiled, memory-safe service."
+    sample: {url: "https://github.com/gothinkster/flask-realworld-example-app", licence: MIT}
+  - id: flask-to-express
+    category: backend
+    from: {framework: flask, name: Flask}
+    to: {framework: express, name: Express}
+    proof: api
+    difficulty: S
+    difficulty_why: "Blueprints map to routers and decorators to middleware; few hidden defaults."
+    why: "Lets a team run its API in the same language as its JavaScript front end."
+    sample: {url: "https://github.com/gothinkster/flask-realworld-example-app", licence: MIT}
+  - id: fastapi-to-go
+    category: backend
+    from: {framework: fastapi, name: FastAPI}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Pydantic's validation errors (422 with a detail list) must be reproduced exactly."
+    why: "Moves a Python API to one static binary with no interpreter to ship."
+    sample: {url: "https://github.com/fastapi/full-stack-fastapi-template", licence: MIT}
+  - id: fastapi-to-axum
+    category: backend
+    from: {framework: fastapi, name: FastAPI}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Typed request models map well to serde; validation error bodies are the hard part."
+    why: "Both frameworks are built on typed request models, so the port keeps its shape."
+    sample: {url: "https://github.com/fastapi/full-stack-fastapi-template", licence: MIT}
+  - id: tornado-to-fastapi
+    category: backend
+    from: {framework: tornado, name: Tornado}
+    to: {framework: fastapi, name: FastAPI}
+    needs_stack: [from]
+    proof: api
+    difficulty: M
+    difficulty_why: "Handler classes become functions; Tornado-specific coroutines and IOLoop code go."
+    why: "FastAPI runs on standard asyncio and ASGI servers and generates OpenAPI from type hints."
+  - id: python2-flask-to-fastapi
+    category: backend
+    from: {framework: flask, name: Flask on Python 2}
+    to: {framework: fastapi, name: FastAPI on Python 3}
+    proof: api
+    difficulty: M
+    difficulty_why: "Two changes at once: str/bytes and dict ordering differences, then the framework."
+    why: "Python 2 reached its end of life on 1 January 2020."
+    source: https://www.python.org/doc/sunset-python-2/
+  - id: rails-to-hono
+    category: backend
+    from: {framework: rails, name: Ruby on Rails}
+    to: {framework: hono, name: Hono}
+    proof: api
+    difficulty: M
+    difficulty_why: "ActiveRecord callbacks and validations, strong params and Jbuilder views all become explicit."
+    why: "Moves a Rails API to TypeScript that runs on Node, Bun or edge runtimes."
+  - id: rails-to-axum
+    category: backend
+    from: {framework: rails, name: Ruby on Rails}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: L
+    difficulty_why: "Rails conventions hide a lot: callbacks, validations, serializers and error formats."
+    why: "Moves a Ruby API to a compiled, memory-safe service."
+  - id: rails-to-go
+    category: backend
+    from: {framework: rails, name: Ruby on Rails}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: L
+    difficulty_why: "Same hidden Rails conventions as any port, plus Go's strict JSON types."
+    why: "Moves a Ruby API to one static binary."
+  - id: rails-to-laravel
+    category: backend
+    from: {framework: rails, name: Ruby on Rails}
+    to: {framework: laravel, name: Laravel}
+    proof: api
+    difficulty: M
+    difficulty_why: "Eloquent and ActiveRecord, migrations and routes map concept for concept."
+    why: "Laravel was modelled on many Rails conventions, so most concepts have a direct match."
+  - id: sinatra-to-hono
+    category: backend
+    from: {framework: sinatra, name: Sinatra}
+    to: {framework: hono, name: Hono}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Both are small route-first frameworks; most routes map line for line."
+    why: "Hono has the same small route-first style as Sinatra, in TypeScript."
+  - id: sinatra-to-express
+    category: backend
+    from: {framework: sinatra, name: Sinatra}
+    to: {framework: express, name: Express}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Express was inspired by Sinatra; routes and filters map directly."
+    why: "Sinatra and Express share the same route-first style (a verb, a path, a handler)."
+  - id: php-to-laravel
+    category: backend
+    from: {framework: php, name: PHP without a framework}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Routing lives in file paths and includes; SQL and HTML are often mixed in one file."
+    why: "Brings routing, an ORM, CSRF protection and migrations to a hand-rolled PHP site."
+    note: "Most such sites render HTML, so pages are proved in web mode; JSON endpoints in api mode."
+  - id: php-to-symfony
+    category: backend
+    from: {framework: php, name: PHP without a framework}
+    to: {framework: symfony, name: Symfony}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: L
+    difficulty_why: "Same as to Laravel: implicit routing and mixed SQL and HTML must be pulled apart."
+    why: "Symfony components can be introduced one at a time into an existing PHP codebase."
+    source: https://symfony.com/doc/current/migration.html
+  - id: codeigniter-to-laravel
+    category: backend
+    from: {framework: codeigniter, name: CodeIgniter 3}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Controllers and views map well; the query builder, libraries and helpers change."
+    why: "CodeIgniter 4 is a rewrite that is not backwards compatible, so a CodeIgniter 3 application is rewritten either way."
+    source: https://codeigniter.com/user_guide/installation/upgrade_4xx.html
+  - id: cakephp-to-laravel
+    category: backend
+    from: {framework: cakephp, name: CakePHP 2}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Conventions-based models and helpers translate to Eloquent and Blade with some care."
+    why: "CakePHP 3 and later changed the ORM and conventions, so a CakePHP 2 application is rewritten either way."
+  - id: yii-to-laravel
+    category: backend
+    from: {framework: yii, name: Yii 2}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "ActiveRecord, widgets and the Gii-generated CRUD map to Eloquent, Blade and resources."
+    why: "Yii 3 is a different framework, so a Yii 2 application has to be rewritten either way."
+    sample: {url: "https://github.com/yiisoft/yii2-app-basic", licence: BSD-3-Clause}
+  - id: zend-to-laravel
+    category: backend
+    from: {framework: zend, name: Zend Framework}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Service managers, MVC modules and Zend_Db tables all need replacements."
+    why: "Zend Framework reached end of life when it moved to the Linux Foundation as Laminas."
+    source: https://getlaminas.org/about/foundation
+  - id: laminas-to-symfony
+    category: backend
+    from: {framework: laminas, name: Laminas MVC}
+    to: {framework: symfony, name: Symfony}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Both are component frameworks with DI containers; modules become bundles or plain services."
+    why: "Both are component frameworks with a DI container, so services carry over with few changes."
+    sample: {url: "https://github.com/laminas/laminas-mvc-skeleton", licence: BSD-3-Clause}
+  - id: symfony-to-laravel
+    category: backend
+    from: {framework: symfony, name: Symfony}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: api
+    difficulty: M
+    difficulty_why: "Doctrine entities become Eloquent models; Twig becomes Blade; forms and security change."
+    why: "Both are mature PHP frameworks; teams consolidate on one to share packages and people."
+    sample: {url: "https://github.com/symfony/demo", licence: MIT}
+    note: "The JSON and form endpoints are proved in api mode; the rendered pages would be a separate web proof."
+  - id: lumen-to-laravel
+    category: backend
+    from: {framework: lumen, name: Lumen}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Lumen is a Laravel subset; routes and middleware move over with few changes."
+    why: "Laravel no longer recommends Lumen for new projects and its repository is archived."
+    source: https://github.com/laravel/lumen
+  - id: slim-to-laravel
+    category: backend
+    from: {framework: slim, name: Slim}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: api
+    difficulty: S
+    difficulty_why: "Route closures map to routes or controllers; PSR-7 code becomes Laravel requests."
+    why: "Brings an ORM, validation and queues to a micro-framework API that has grown."
+  - id: aspnet-mvc-to-aspnet-core
+    category: backend
+    from: {framework: aspnet-mvc, name: ASP.NET MVC 5 (.NET Framework)}
+    to: {framework: aspnet-core, name: ASP.NET Core}
+    needs_stack: [from]
+    proof: web
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
+    difficulty: M
+    difficulty_why: "System.Web is gone: HttpContext, Global.asax, web.config and bundling all change."
+    why: "ASP.NET MVC 5 runs only on .NET Framework on Windows; ASP.NET Core runs on Linux containers."
+    source: https://learn.microsoft.com/en-us/aspnet/core/migration/mvc
+    sample: {url: "https://github.com/dotnet-architecture/eShopModernizing", licence: MIT}
+  - id: aspnet-webforms-to-aspnet-core
+    category: backend
+    from: {framework: aspnet-webforms, name: ASP.NET Web Forms}
+    to: {framework: aspnet-core, name: ASP.NET Core (Razor Pages or Blazor)}
+    needs_stack: [from]
+    proof: web
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
+    difficulty: L
+    difficulty_why: "ViewState, postbacks and server controls have no counterpart; each page is rebuilt."
+    why: "Web Forms is not available on .NET Core or .NET 5 and later."
+    source: https://learn.microsoft.com/en-us/dotnet/architecture/blazor-for-web-forms-developers/
+    sample: {url: "https://github.com/dotnet-architecture/eShopModernizing", licence: MIT}
+  - id: aspnet-webapi2-to-aspnet-core
+    category: backend
+    from: {framework: aspnet-webapi, name: ASP.NET Web API 2}
+    to: {framework: aspnet-core, name: ASP.NET Core}
+    needs_stack: [from]
+    proof: api
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
+    difficulty: M
+    difficulty_why: "Controllers carry over; JSON serialisation defaults (Newtonsoft to System.Text.Json) change responses."
+    why: "Web API 2 runs only on .NET Framework; ASP.NET Core is cross-platform."
+    source: https://learn.microsoft.com/en-us/aspnet/core/migration/webapi
+  - id: wcf-to-aspnet-core
+    category: backend
+    from: {framework: wcf, name: WCF}
+    to: {framework: aspnet-core, name: ASP.NET Core (CoreWCF or REST)}
+    needs_stack: [from]
+    proof: gap
+    gap: "SOAP and WCF bindings are not HTTP+JSON requests the api judge replays today; a SOAP corpus importer would be needed."
+    difficulty: L
+    difficulty_why: "Bindings, contracts and behaviours have to be mapped to CoreWCF, gRPC or REST."
+    why: "WCF server is not part of .NET Core or .NET 5 and later; CoreWCF is the community port."
+    source: https://github.com/CoreWCF/CoreWCF
+  - id: aspnet-core-to-go
+    category: backend
+    from: {framework: aspnet-core, name: ASP.NET Core}
+    to: {framework: gin, name: Go (Gin)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Model binding, validation attributes and problem-details errors must be reproduced."
+    why: "Moves a .NET service to one static binary."
+    sample: {url: "https://github.com/realworld-apps/aspnetcore-realworld-example-app", licence: MIT}
+  - id: aspnet-core-to-express
+    category: backend
+    from: {framework: aspnet-core, name: ASP.NET Core}
+    to: {framework: express, name: Express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Problem-details error bodies and camelCase JSON defaults are the usual differences."
+    why: "Lets a team run its API in the same language as its JavaScript front end."
+    sample: {url: "https://github.com/realworld-apps/aspnetcore-realworld-example-app", licence: MIT}
+  - id: gin-to-axum
+    category: backend
+    from: {framework: gin, name: Go (Gin)}
+    to: {framework: axum, name: Rust (Axum)}
+    proof: api
+    difficulty: M
+    difficulty_why: "Both are explicit; Go's zero values and omitempty rules must match serde's output."
+    why: "Moves a Go service to Rust for compile-time memory and data-race safety."
+    sample: {url: "https://github.com/realworld-apps/golang-gin-realworld-example-app", licence: MIT}
+  - id: gin-to-express
+    category: backend
+    from: {framework: gin, name: Go (Gin)}
+    to: {framework: express, name: Express}
+    proof: api
+    difficulty: S
+    difficulty_why: "Explicit Go handlers map directly; already measured in examples/api-realworld."
+    why: "Lets a team run its API in the same language as its JavaScript front end."
+    sample: {url: "https://github.com/realworld-apps/golang-gin-realworld-example-app", licence: MIT}
+  - id: express-to-fastapi
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: fastapi, name: FastAPI}
+    proof: api
+    difficulty: M
+    difficulty_why: "FastAPI's own validation errors (422 with a detail list) must be replaced to keep Express's bodies."
+    why: "Moves a Node API next to a Python data or machine-learning stack."
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: graphql-to-rest
+    category: backend
+    from: {framework: graphql, name: GraphQL API}
+    to: {framework: rest, name: REST API}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "The api judge replays the same requests on both sides; a change of protocol needs a request mapping it does not have yet."
+    difficulty: L
+    difficulty_why: "Every query shape becomes an endpoint; over- and under-fetching decisions change the contract."
+    why: "REST endpoints can be cached by plain HTTP caches and are simpler to rate-limit per route."
+  - id: rest-to-graphql
+    category: backend
+    from: {framework: rest, name: REST API}
+    to: {framework: graphql, name: GraphQL API}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "The api judge replays the same requests on both sides; a change of protocol needs a request mapping it does not have yet."
+    difficulty: L
+    difficulty_why: "A schema has to be designed; N+1 queries and auth per field are new problems."
+    why: "Lets clients ask for exactly the fields they need in one request."
+  - id: express-to-trpc
+    category: backend
+    from: {framework: express, name: Express (REST)}
+    to: {framework: trpc, name: tRPC}
+    needs_stack: [to]
+    proof: gap
+    gap: "tRPC changes the wire format of every call; the api judge would need a request mapping."
+    difficulty: M
+    difficulty_why: "Routes become procedures; clients change with the server."
+    why: "Gives end-to-end types between a TypeScript client and server without a schema file."
+  # Pairs that already have a pack: their rows show its status (in progress, experimental or verified).
+  - id: spring-to-nestjs
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: nestjs, name: NestJS}
+    proof: api
+    difficulty: M
+    difficulty_why: "Annotations map closely to NestJS decorators; Jackson's JSON and error defaults must be matched."
+    why: "NestJS has the same controller, service and DI structure as Spring, in TypeScript."
+    sample: {url: "https://github.com/gothinkster/spring-boot-realworld-example-app", licence: MIT}
+  - id: express-to-hono
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: hono, name: Hono}
+    proof: api
+    difficulty: S
+    difficulty_why: "Routes and middleware map one to one; body parsing and error responses differ by default."
+    why: "Hono uses Web standard Request and Response and runs on Node, Bun, Deno and edge runtimes."
+    source: https://hono.dev/docs/
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: django-to-fastapi
+    category: backend
+    from: {framework: django, name: Django}
+    to: {framework: fastapi, name: FastAPI}
+    proof: api
+    difficulty: M
+    difficulty_why: "The ORM and serializers move to SQLAlchemy and Pydantic; validation error bodies must be kept."
+    why: "FastAPI generates the OpenAPI document from type hints and runs on ASGI servers."
+    sample: {url: "https://github.com/c4ffein/realworld-django-ninja", licence: MIT}
+  - id: flask-to-fastapi
+    category: backend
+    from: {framework: flask, name: Flask}
+    to: {framework: fastapi, name: FastAPI}
+    proof: api
+    difficulty: S
+    difficulty_why: "Blueprints become routers; FastAPI's own 422 errors must be replaced to keep Flask's bodies."
+    why: "FastAPI adds typed request models and generated OpenAPI to the same Python stack."
+    sample: {url: "https://github.com/gothinkster/flask-realworld-example-app", licence: MIT}
+  - id: rails-to-express
+    category: backend
+    from: {framework: rails, name: Ruby on Rails}
+    to: {framework: express, name: Express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Strong params, callbacks and Rails error formats are implicit and must be written out."
+    why: "Lets a team run its API in the same language as its JavaScript front end."
+  # ---------------- full-stack ----------------
+  - id: nextjs-to-laravel
+    category: full-stack
+    from: {framework: nextjs, name: Next.js}
+    to: {framework: laravel, name: Laravel}
+    proof: api
+    difficulty: L
+    difficulty_why: "Server components, route handlers and server actions become controllers, Blade or Inertia pages and form requests."
+    why: "Moves a full-stack JavaScript application onto a PHP stack with built-in queues, auth and an ORM."
+    note: "Route handlers are proved in api mode; the rendered pages would be a separate web proof."
+  - id: laravel-to-nextjs
+    category: full-stack
+    from: {framework: laravel, name: Laravel}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: L
+    difficulty_why: "Blade views, Eloquent, queues and auth each need a JavaScript replacement."
+    why: "Moves a PHP application to one TypeScript codebase for server and client."
+  - id: symfony-to-nextjs
+    category: full-stack
+    from: {framework: symfony, name: Symfony}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Twig pages, Doctrine, forms and the security component all need JavaScript counterparts."
+    why: "Moves a PHP application to one TypeScript codebase for server and client."
+    sample: {url: "https://github.com/symfony/demo", licence: MIT}
+  - id: rails-to-nextjs
+    category: full-stack
+    from: {framework: rails, name: Ruby on Rails (views)}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: L
+    difficulty_why: "ERB views, helpers, Turbo and ActiveRecord all move; the pages must look the same."
+    why: "Moves a server-rendered Ruby application to React with server rendering."
+  - id: django-templates-to-nextjs
+    category: full-stack
+    from: {framework: django, name: Django (templates)}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: L
+    difficulty_why: "Template tags, forms and the admin have no counterpart; the API layer must be built first."
+    why: "Moves a server-rendered Python site to React while keeping the same pages."
+    sample: {url: "https://github.com/mdn/django-locallibrary-tutorial", licence: CC0-1.0}
+  - id: express-ejs-to-nextjs
+    category: full-stack
+    from: {framework: express, name: Express with EJS or Pug views}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: M
+    difficulty_why: "Server templates become React components; sessions and form posts become server actions."
+    why: "Moves server templates to components that can also render on the client."
+    sample: {url: "https://github.com/mdn/express-locallibrary-tutorial", licence: CC0-1.0}
+  - id: meteor-to-nextjs
+    category: full-stack
+    from: {framework: meteor, name: Meteor}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Publications, methods and Minimongo reactivity have to be replaced with explicit data fetching."
+    why: "Meteor 3 removed Fibers, so Meteor 2 applications need a large async rewrite either way."
+    source: https://v3-migration-docs.meteor.com/
+    sample: {url: "https://github.com/meteor/todos", licence: MIT}
+  - id: spring-mvc-thymeleaf-to-nextjs
+    category: full-stack
+    from: {framework: spring, name: Spring MVC with Thymeleaf}
+    to: {framework: nextjs, name: Next.js}
+    proof: web
+    difficulty: L
+    difficulty_why: "Thymeleaf pages, form binding and validation messages must render the same in React."
+    why: "Moves server-rendered Java pages to a React front end; Spring PetClinic is the classic sample."
+    sample: {url: "https://github.com/spring-projects/spring-petclinic", licence: Apache-2.0}
+  - id: jhipster-to-nextjs
+    category: full-stack
+    from: {framework: jhipster, name: JHipster (Spring Boot and Angular)}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Two stacks at once: the generated Angular client and the Spring back end."
+    why: "Replaces a generated two-language stack with one TypeScript codebase."
+    sample: {url: "https://github.com/jhipster/jhipster-sample-app", licence: Apache-2.0}
+  - id: laravel-blade-to-inertia
+    category: full-stack
+    from: {framework: laravel, name: Laravel with Blade}
+    to: {framework: laravel-inertia, name: Laravel with Inertia and React, stack: laravel}
+    proof: web
+    difficulty: M
+    difficulty_why: "Controllers stay; each Blade view becomes a React page fed by the same data."
+    why: "Keeps the Laravel back end while moving the pages to React components."
+    source: https://inertiajs.com/
+  - id: rails-to-hotwire
+    category: full-stack
+    from: {framework: rails-ujs, name: Rails with jQuery and UJS, stack: rails}
+    to: {framework: rails, name: Rails with Hotwire}
+    proof: web
+    difficulty: M
+    difficulty_why: "remote: true forms and .js.erb responses become Turbo Frames and Streams."
+    why: "The Rails guides document Turbo as the replacement for rails-ujs functionality since Rails 7."
+    source: https://guides.rubyonrails.org/working_with_javascript_in_rails.html
+  # ---------------- CMS and e-commerce ----------------
+  - id: wordpress-to-nextjs
+    category: cms
+    from: {framework: wordpress, name: WordPress}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Themes, shortcodes and plugins render HTML that must look the same; content moves to a new store or a headless API."
+    why: "A static or server-rendered front end removes PHP plugins from the request path."
+    note: "WordPress core is GPL, so a sample site must be built from permissively licensed content and a theme we may use."
+  - id: wordpress-to-astro
+    category: cms
+    from: {framework: wordpress, name: WordPress}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Posts and pages export to Markdown; theme templates are rebuilt as Astro layouts."
+    why: "Most WordPress sites are content sites that can be served as static pages."
+    source: https://docs.astro.build/en/guides/migrate-to-astro/from-wordpress/
+  - id: wordpress-to-laravel
+    category: cms
+    from: {framework: wordpress, name: WordPress}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Custom post types, hooks and plugin behaviour must be rebuilt as models and controllers."
+    why: "For sites that outgrew WordPress into a custom application, Laravel keeps PHP and the database."
+  - id: drupal-to-nextjs
+    category: cms
+    from: {framework: drupal, name: Drupal 7}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Views, blocks and field types define the pages; each has to be rebuilt and look the same."
+    why: "Drupal 7 reached end of life on 5 January 2025."
+    source: https://www.drupal.org/psa-2023-06-07
+  - id: drupal-to-astro
+    category: cms
+    from: {framework: drupal, name: Drupal 7}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: L
+    difficulty_why: "Content exports to Markdown or a headless CMS; Views listings become content queries."
+    why: "Drupal 7 reached end of life on 5 January 2025."
+    source: https://www.drupal.org/psa-2023-06-07
+  - id: drupal-to-laravel
+    category: cms
+    from: {framework: drupal, name: Drupal 7}
+    to: {framework: laravel, name: Laravel}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Entities and fields become Eloquent models; hooks become events."
+    why: "Drupal 7 reached end of life on 5 January 2025; Drupal 10 is itself a large rewrite."
+    source: https://www.drupal.org/psa-2023-06-07
+  - id: joomla-to-astro
+    category: cms
+    from: {framework: joomla, name: Joomla 3}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: M
+    difficulty_why: "Articles and menus export to content; template overrides become layouts."
+    why: "Joomla 3 reached end of life on 17 August 2023."
+    source: https://www.joomla.org/announcements/release-news/5894
+  - id: joomla-to-nextjs
+    category: cms
+    from: {framework: joomla, name: Joomla 3}
+    to: {framework: nextjs, name: Next.js}
+    needs_stack: [from]
+    proof: web
+    difficulty: L
+    difficulty_why: "Components and modules that render pages have to be rebuilt in React."
+    why: "Joomla 3 reached end of life on 17 August 2023."
+    source: https://www.joomla.org/announcements/release-news/5894
+  - id: magento-to-hydrogen
+    category: cms
+    from: {framework: magento, name: Magento 2}
+    to: {framework: hydrogen, name: Shopify Hydrogen}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: L
+    difficulty_why: "Catalogue, cart and checkout move to Shopify's APIs; storefront pages must look the same."
+    why: "Moves store hosting and checkout to a hosted platform with a React storefront."
+    note: "Magento Open Source is OSL-3.0; a sample store needs our own theme and data."
+  - id: magento-to-medusa
+    category: cms
+    from: {framework: magento, name: Magento 2}
+    to: {framework: medusa, name: Medusa}
+    needs_stack: [from, to]
+    proof: api
+    difficulty: L
+    difficulty_why: "Products, prices, carts and orders map to Medusa modules; the storefront is a separate port."
+    why: "Medusa is an open-source TypeScript commerce engine with a modular API."
+    note: "The store API is proved in api mode; the storefront would be a separate web proof."
+  - id: magento1-to-magento2
+    category: cms
+    from: {framework: magento1, name: Magento 1}
+    to: {framework: magento, name: Magento 2}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: L
+    difficulty_why: "Themes and extensions are rewritten; data moves with Adobe's migration tool."
+    why: "Magento 1 reached end of life in June 2020."
+    source: https://www.helpnetsecurity.com/2020/06/29/magento-1-eol/
+  - id: woocommerce-to-medusa
+    category: cms
+    from: {framework: woocommerce, name: WooCommerce}
+    to: {framework: medusa, name: Medusa}
+    needs_stack: [from, to]
+    proof: api
+    difficulty: L
+    difficulty_why: "The WooCommerce REST API's shapes and the order lifecycle must be matched."
+    why: "Separates the store engine from WordPress so each can be run and scaled on its own."
+  - id: ghost-to-astro
+    category: cms
+    from: {framework: ghost, name: Ghost}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Posts export as JSON or Markdown; Handlebars theme templates become Astro layouts."
+    why: "A blog with no memberships can be served as static pages with no Node server."
+    sample: {url: "https://github.com/TryGhost/Ghost", licence: MIT}
+  - id: jekyll-to-astro
+    category: cms
+    from: {framework: jekyll, name: Jekyll}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Markdown and front matter carry over; Liquid layouts become Astro components."
+    why: "Moves a site off a Ruby build toolchain while keeping static output."
+    source: https://docs.astro.build/en/guides/migrate-to-astro/from-jekyll/
+  - id: hugo-to-astro
+    category: cms
+    from: {framework: hugo, name: Hugo}
+    to: {framework: astro, name: Astro}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Markdown carries over; Go templates and shortcodes become components."
+    why: "Lets a static site add interactive components without leaving the static build."
+    source: https://docs.astro.build/en/guides/migrate-to-astro/from-hugo/
+  - id: docusaurus-to-starlight
+    category: cms
+    from: {framework: docusaurus, name: Docusaurus}
+    to: {framework: starlight, name: Astro Starlight}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "MDX docs carry over; sidebars, admonitions and custom React pages need porting."
+    why: "Starlight ships less client JavaScript for documentation pages."
+    source: https://starlight.astro.build/
+  # ---------------- mobile ----------------
+  - id: cordova-to-expo
+    category: mobile
+    from: {framework: cordova, name: Apache Cordova}
+    to: {framework: expo, name: Expo (React Native)}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "WebView screens become native views; every Cordova plugin needs an Expo module."
+    why: "Native views instead of a WebView, and Expo modules instead of Cordova plugins."
+    sample: {url: "https://github.com/apache/cordova-app-hello-world", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: cordova-to-flutter
+    category: mobile
+    from: {framework: cordova, name: Apache Cordova}
+    to: {framework: flutter, name: Flutter}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "HTML and CSS screens are rebuilt as widgets; plugins become Flutter packages."
+    why: "Replaces a WebView application with Flutter's own renderer on both platforms."
+    sample: {url: "https://github.com/apache/cordova-app-hello-world", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: phonegap-to-expo
+    category: mobile
+    from: {framework: phonegap, name: PhoneGap}
+    to: {framework: expo, name: Expo (React Native)}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "Same as Cordova, often with older plugins that no longer build."
+    why: "Adobe ended PhoneGap and shut down PhoneGap Build on 1 October 2020."
+    source: https://blog.phonegap.com/update-for-customers-using-phonegap-and-phonegap-build-cc701c77502c
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: ionic-to-expo
+    category: mobile
+    from: {framework: ionic, name: Ionic (Angular)}
+    to: {framework: expo, name: Expo (React Native)}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "Ionic components and Angular services are rebuilt as React Native views and hooks."
+    why: "Native views instead of a WebView for the same screens."
+    sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: ionic-to-flutter
+    category: mobile
+    from: {framework: ionic, name: Ionic (Angular)}
+    to: {framework: flutter, name: Flutter}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "Every Ionic component needs a matching widget; Capacitor plugins become packages."
+    why: "Replaces WebView rendering with Flutter's own renderer."
+    sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: xamarin-to-maui
+    category: mobile
+    from: {framework: xamarin, name: Xamarin.Forms}
+    to: {framework: maui, name: .NET MAUI}
+    needs_stack: [from, to]
+    proof: app
+    gap: "There is no profile that builds and runs a .NET MAUI port yet (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    difficulty: M
+    difficulty_why: "Renderers become handlers and namespaces change; most XAML carries over."
+    why: "Support for all Xamarin SDKs ended on 1 May 2024."
+    source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
+    sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
+  - id: xamarin-to-flutter
+    category: mobile
+    from: {framework: xamarin, name: Xamarin.Forms}
+    to: {framework: flutter, name: Flutter}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "XAML pages and C# view models are rebuilt as widgets and Dart state."
+    why: "Support for all Xamarin SDKs ended on 1 May 2024."
+    source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
+    sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: xamarin-to-expo
+    category: mobile
+    from: {framework: xamarin, name: Xamarin.Forms}
+    to: {framework: expo, name: Expo (React Native)}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "XAML layouts become flexbox views; C# services become TypeScript."
+    why: "Support for all Xamarin SDKs ended on 1 May 2024."
+    source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
+    sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: android-views-to-compose
+    category: mobile
+    from: {framework: android-views, name: Android Views (XML layouts)}
+    to: {framework: jetpack-compose, name: Jetpack Compose}
+    proof: app
+    difficulty: M
+    difficulty_why: "Each XML layout and adapter becomes a composable; Fragments and ViewModels can stay."
+    why: "Jetpack Compose is Android's recommended toolkit for building native UI."
+    source: https://developer.android.com/compose
+    sample: {url: "https://github.com/nickbutcher/plaid", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: android-java-to-kotlin
+    category: mobile
+    from: {framework: android-java, name: Android in Java, stack: jetpack-compose}
+    to: {framework: android-kotlin, name: Android in Kotlin, stack: jetpack-compose}
+    proof: app
+    difficulty: M
+    difficulty_why: "Android Studio converts files, but nullability and idioms need a human pass per file."
+    why: "Kotlin is Android's preferred language; new Jetpack libraries are Kotlin-first."
+    source: https://developer.android.com/kotlin/first
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: uikit-to-swiftui
+    category: mobile
+    from: {framework: uikit, name: UIKit}
+    to: {framework: swiftui, name: SwiftUI}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "View controllers, delegates and Auto Layout become views and state; navigation changes model."
+    why: "SwiftUI is Apple's declarative UI framework and the base of its newest APIs."
+    source: https://developer.apple.com/xcode/swiftui/
+    sample: {url: "https://github.com/wikimedia/wikipedia-ios", licence: MIT}
+    note: "The hosted iOS proof builds only Expo originals today, so a step that builds this original has to be added there before the pack can be verified."
+  - id: objc-to-swift
+    category: mobile
+    from: {framework: objc, name: Objective-C (iOS), stack: swiftui}
+    to: {framework: swift, name: Swift (iOS), stack: swiftui}
+    proof: app
+    difficulty: L
+    difficulty_why: "No automatic converter; bridging headers let the port go class by class."
+    why: "New Apple frameworks and APIs are designed for Swift first."
+    source: https://developer.apple.com/documentation/swift/importing-objective-c-into-swift
+    note: "The hosted iOS proof builds only Expo originals today, so a step that builds this original has to be added there before the pack can be verified."
+  - id: react-native-to-expo
+    category: mobile
+    from: {framework: react-native, name: bare React Native, stack: expo}
+    to: {framework: expo, name: Expo}
+    proof: app
+    difficulty: S
+    difficulty_why: "Native modules need Expo config plugins; JavaScript screens usually stay as they are."
+    why: "Expo is the framework the React Native docs recommend for new projects."
+    source: https://reactnative.dev/docs/environment-setup
+  - id: nativescript-to-expo
+    category: mobile
+    from: {framework: nativescript, name: NativeScript}
+    to: {framework: expo, name: Expo (React Native)}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "NativeScript XML or Angular templates become React Native components."
+    why: "Moves to the React Native ecosystem and its larger set of maintained modules."
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: titanium-to-expo
+    category: mobile
+    from: {framework: titanium, name: Titanium (Alloy)}
+    to: {framework: expo, name: Expo (React Native)}
+    needs_stack: [from]
+    proof: app
+    difficulty: L
+    difficulty_why: "Alloy views and controllers become components; Titanium modules need replacements."
+    why: "Moves to the React Native ecosystem and its maintained Expo modules."
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
+  - id: flutter-to-swiftui
+    category: mobile
+    from: {framework: flutter, name: Flutter}
+    to: {framework: swiftui, name: SwiftUI}
+    proof: app
+    difficulty: M
+    difficulty_why: "Widgets become views; Material looks have to be rebuilt by hand to match."
+    why: "A fully native iOS application uses the platform's own controls and accessibility."
+    note: "The hosted iOS proof builds only Expo originals today, so a step that builds this original has to be added there before the pack can be verified."
+  - id: flutter-to-compose
+    category: mobile
+    from: {framework: flutter, name: Flutter}
+    to: {framework: jetpack-compose, name: Jetpack Compose}
+    proof: app
+    difficulty: M
+    difficulty_why: "Both are declarative; widget trees map closely to composables, Material 3 on both sides."
+    why: "A fully native Android application with no separate rendering engine."
+  - id: compose-to-swiftui
+    category: mobile
+    from: {framework: jetpack-compose, name: Jetpack Compose}
+    to: {framework: swiftui, name: SwiftUI}
+    proof: app
+    gap: "The original and the port run on different platforms (Android and iOS); the judge compares two applications on the same device."
+    difficulty: M
+    difficulty_why: "Both are declarative; Material components must be matched in SwiftUI by hand."
+    why: "Bring an Android-first application to iOS with native code on both."
+  - id: swiftui-to-compose
+    category: mobile
+    from: {framework: swiftui, name: SwiftUI}
+    to: {framework: jetpack-compose, name: Jetpack Compose}
+    proof: app
+    gap: "The original and the port run on different platforms (Android and iOS); the judge compares two applications on the same device."
+    difficulty: M
+    difficulty_why: "Both are declarative; iOS-styled controls must be matched in Compose by hand."
+    why: "Bring an iOS-first application to Android with native code on both."
+  - id: compose-to-compose-multiplatform
+    category: mobile
+    from: {framework: jetpack-compose, name: Jetpack Compose (Android)}
+    to: {framework: compose-multiplatform, name: Compose Multiplatform (iOS)}
+    needs_stack: [to]
+    proof: app
+    gap: "The original and the port run on different platforms (Android and iOS); the judge compares two applications on the same device."
+    difficulty: M
+    difficulty_why: "Shared UI code moves to common modules; Android-only APIs need expect/actual."
+    why: "Compose Multiplatform runs the same Compose UI code on iOS."
+    source: https://www.jetbrains.com/compose-multiplatform/
+  - id: expo-to-flutter
+    category: mobile
+    from: {framework: react-native-expo, name: React Native / Expo, stack: expo}
+    to: {framework: flutter, name: Flutter}
+    proof: app
+    difficulty: M
+    difficulty_why: "Flexbox views become widgets; text metrics and platform fonts need tuning to look the same."
+    why: "Flutter draws every pixel itself, so both platforms render the same."
+  - id: flutter-to-expo
+    category: mobile
+    from: {framework: flutter, name: Flutter}
+    to: {framework: react-native-expo, name: React Native / Expo, stack: expo}
+    proof: app
+    difficulty: M
+    difficulty_why: "Material widgets become React Native views; Material 3 looks have to be rebuilt to match."
+    why: "Moves a Dart application to TypeScript and the React Native ecosystem."
+  # ---------------- desktop ----------------
+  - id: electron-to-tauri
+    category: desktop
+    from: {framework: electron, name: Electron}
+    to: {framework: tauri, name: Tauri}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: M
+    difficulty_why: "The web front end mostly stays; Node main-process code becomes Rust commands."
+    why: "Tauri uses the system webview instead of bundling Chromium, so installers are much smaller."
+    source: https://v2.tauri.app/start/
+    sample: {url: "https://github.com/electron/fiddle", licence: MIT}
+  - id: electron-to-flutter
+    category: desktop
+    from: {framework: electron, name: Electron}
+    to: {framework: flutter, name: Flutter (desktop)}
+    needs_stack: [from]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: L
+    difficulty_why: "The whole HTML and CSS front end is rebuilt as widgets."
+    why: "Flutter desktop renders natively without bundling a browser."
+    sample: {url: "https://github.com/electron/fiddle", licence: MIT}
+  - id: nwjs-to-tauri
+    category: desktop
+    from: {framework: nwjs, name: NW.js}
+    to: {framework: tauri, name: Tauri}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: M
+    difficulty_why: "Node APIs called from the page must move behind Tauri commands."
+    why: "Tauri uses the system webview instead of bundling Chromium."
+  - id: winforms-to-avalonia
+    category: desktop
+    from: {framework: winforms, name: Windows Forms}
+    to: {framework: avalonia, name: Avalonia}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: L
+    difficulty_why: "Designer-generated forms become XAML; event handlers become view models."
+    why: "Windows Forms runs only on Windows; Avalonia runs on Windows, macOS and Linux."
+    source: https://docs.avaloniaui.net/
+  - id: wpf-to-avalonia
+    category: desktop
+    from: {framework: wpf, name: WPF}
+    to: {framework: avalonia, name: Avalonia}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: M
+    difficulty_why: "XAML and MVVM carry over closely; styles, triggers and some controls differ."
+    why: "Avalonia uses a WPF-like XAML and runs on Windows, macOS and Linux."
+    source: https://docs.avaloniaui.net/docs/get-started/wpf/
+    sample: {url: "https://github.com/microsoft/WPF-Samples", licence: MIT}
+  - id: wpf-to-maui
+    category: desktop
+    from: {framework: wpf, name: WPF}
+    to: {framework: maui, name: .NET MAUI}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: L
+    difficulty_why: "MAUI's XAML and control set differ from WPF; layouts are rebuilt."
+    why: "One .NET UI codebase for Windows, macOS, iOS and Android."
+    sample: {url: "https://github.com/microsoft/WPF-Samples", licence: MIT}
+  - id: winforms-to-maui
+    category: desktop
+    from: {framework: winforms, name: Windows Forms}
+    to: {framework: maui, name: .NET MAUI}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: L
+    difficulty_why: "Absolute-positioned forms become XAML layouts with view models."
+    why: "One .NET UI codebase for Windows, macOS, iOS and Android."
+  - id: swing-to-javafx
+    category: desktop
+    from: {framework: swing, name: Java Swing}
+    to: {framework: javafx, name: JavaFX}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: L
+    difficulty_why: "Layout managers and listeners become FXML or scene-graph code and properties."
+    why: "JavaFX is the maintained Java UI toolkit (OpenJFX), with CSS styling and hardware rendering."
+    source: https://openjfx.io/
+  - id: qt-widgets-to-qt-quick
+    category: desktop
+    from: {framework: qt-widgets, name: Qt Widgets}
+    to: {framework: qt-quick, name: Qt Quick (QML)}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "No desktop driver: rwa can capture web, iOS and Android screens, not desktop windows."
+    difficulty: L
+    difficulty_why: "C++ widget code becomes declarative QML; models must be exposed to QML."
+    why: "Qt Quick is Qt's declarative UI technology and targets desktop, mobile and embedded."
+  - id: electron-to-web
+    category: desktop
+    from: {framework: electron, name: Electron}
+    to: {framework: react, name: web application (React), stack: react-web}
+    needs_stack: [from]
+    proof: web
+    difficulty: M
+    difficulty_why: "Renderer code mostly stays; file system and native menus need web or server replacements."
+    why: "Removes the installer: the same screens served as a web application."
+    note: "The Electron renderer can be loaded in a browser for capture when it has no Node-only calls; otherwise this is a gap."
+  # ---------------- database and ORM ----------------
+  - id: mongoose-to-prisma
+    category: database
+    from: {framework: mongoose, name: Mongoose (MongoDB), stack: express}
+    to: {framework: prisma, name: Prisma, stack: express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Schema-less documents get a schema; populate() and middleware hooks become explicit queries."
+    why: "Prisma generates types from one schema file, so queries are checked at compile time."
+    note: "Responses are compared through the HTTP API. There is no MongoDB database adapter yet, so stored documents are not compared (a db-adapter contribution would add it)."
+  - id: mongoose-to-drizzle
+    category: database
+    from: {framework: mongoose, name: Mongoose (MongoDB), stack: express}
+    to: {framework: drizzle, name: Drizzle ORM (PostgreSQL), stack: express}
+    proof: api
+    difficulty: L
+    difficulty_why: "A document-to-relational move: embedded documents become tables and joins."
+    why: "Moves from MongoDB documents to typed SQL tables with migrations."
+    note: "Responses are compared through the HTTP API. There is no MongoDB database adapter yet, so stored documents are not compared (a db-adapter contribution would add it)."
+  - id: sequelize-to-prisma
+    category: database
+    from: {framework: sequelize, name: Sequelize, stack: express}
+    to: {framework: prisma, name: Prisma, stack: express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Model definitions become a schema; hooks, scopes and paranoid deletes need explicit code."
+    why: "Prisma generates types from one schema file; Sequelize types are added by hand."
+    sample: {url: "https://github.com/sequelize/express-example", licence: MIT}
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: sequelize-to-drizzle
+    category: database
+    from: {framework: sequelize, name: Sequelize, stack: express}
+    to: {framework: drizzle, name: Drizzle ORM, stack: express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Same as to Prisma; Drizzle queries stay close to SQL, so eager loading is written out."
+    why: "Drizzle is a typed SQL query builder with no runtime engine to ship."
+    sample: {url: "https://github.com/sequelize/express-example", licence: MIT}
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: typeorm-to-prisma
+    category: database
+    from: {framework: typeorm, name: TypeORM, stack: nestjs}
+    to: {framework: prisma, name: Prisma, stack: nestjs}
+    proof: api
+    difficulty: M
+    difficulty_why: "Decorated entities become a schema; lazy relations and listeners need explicit code."
+    why: "Prisma's generated client gives typed results for every query, including relations."
+    sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: typeorm-to-drizzle
+    category: database
+    from: {framework: typeorm, name: TypeORM, stack: nestjs}
+    to: {framework: drizzle, name: Drizzle ORM, stack: nestjs}
+    proof: api
+    difficulty: M
+    difficulty_why: "Entities become table definitions; cascades and relation loading are written out."
+    why: "Drizzle keeps queries close to SQL with full types and no decorators."
+    sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: knex-to-drizzle
+    category: database
+    from: {framework: knex, name: Knex.js, stack: express}
+    to: {framework: drizzle, name: Drizzle ORM, stack: express}
+    proof: api
+    difficulty: S
+    difficulty_why: "Both are query builders; queries map nearly one to one and gain types."
+    why: "Adds types to every query and its result without changing the SQL."
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: prisma-to-drizzle
+    category: database
+    from: {framework: prisma, name: Prisma, stack: express}
+    to: {framework: drizzle, name: Drizzle ORM, stack: express}
+    proof: api
+    difficulty: S
+    difficulty_why: "drizzle-kit can introspect the existing database; nested writes are written out."
+    why: "Drizzle has no query engine process and runs on edge runtimes."
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: mongodb-to-postgresql
+    category: database
+    from: {framework: mongodb, name: MongoDB, stack: express}
+    to: {framework: postgresql, name: PostgreSQL, stack: express}
+    proof: api
+    difficulty: L
+    difficulty_why: "Data model and data both move; ObjectIds, embedded arrays and loose types need a plan."
+    why: "Moves to a relational database with transactions, joins and constraints across tables."
+    note: "Responses are compared through the HTTP API. There is no MongoDB database adapter yet, so stored documents are not compared (a db-adapter contribution would add it)."
+  - id: mysql-to-postgresql
+    category: database
+    from: {framework: mysql, name: MySQL, stack: laravel}
+    to: {framework: postgresql, name: PostgreSQL, stack: laravel}
+    proof: api
+    difficulty: M
+    difficulty_why: "Case-insensitive collations, zero dates and implicit casts change query results."
+    why: "Moves to PostgreSQL's stricter types and its JSONB, array and extension support."
+    note: "Proved through the HTTP API in front of the database; the data copy itself is not judged."
+  - id: ef6-to-ef-core
+    category: database
+    from: {framework: ef6, name: Entity Framework 6, stack: aspnet-core}
+    to: {framework: ef-core, name: Entity Framework Core, stack: aspnet-core}
+    proof: api
+    difficulty: M
+    difficulty_why: "EDMX models, lazy loading defaults and some LINQ translations change."
+    why: "Entity Framework Core is the version developed for modern .NET; EF6 targets mainly existing applications."
+    source: https://learn.microsoft.com/en-us/ef/efcore-and-ef6/
+    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+  - id: sqlalchemy1-to-sqlalchemy2
+    category: database
+    from: {framework: sqlalchemy1, name: SQLAlchemy 1.x, stack: flask}
+    to: {framework: sqlalchemy, name: SQLAlchemy 2.0, stack: flask}
+    proof: api
+    difficulty: S
+    difficulty_why: "The 1.4 deprecation warnings list every change; Query becomes select()."
+    why: "SQLAlchemy 2.0 removes the legacy Query API style and autocommit behaviour."
+    source: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: firebase-to-supabase
+    category: database
+    from: {framework: firebase, name: Firebase (Firestore and Auth), stack: expo}
+    to: {framework: supabase, name: Supabase, stack: expo}
+    proof: app
+    difficulty: L
+    difficulty_why: "Documents become tables, security rules become row-level security, and auth users move."
+    why: "Supabase is open source on PostgreSQL and can be self-hosted."
+    source: https://supabase.com/docs/guides/platform/migrating-to-supabase/firestore-data
+    note: "Proved by the application's screens before and after; the backend itself is not compared directly."
+  # ---------------- build tooling ----------------
+  - id: webpack-to-vite
+    category: build-tooling
+    from: {framework: webpack, name: webpack, stack: react-web}
+    to: {framework: vite, name: Vite, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Loaders become plugins; require.context and process.env need replacements."
+    why: "Vite serves source as native ES modules in development, so start-up does not grow with the application."
+    source: https://vite.dev/guide/why
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: vue-cli-to-vite
+    category: build-tooling
+    from: {framework: vue-cli, name: Vue CLI, stack: vue}
+    to: {framework: vite, name: Vite, stack: vue}
+    proof: web
+    difficulty: S
+    difficulty_why: "Config moves from vue.config.js; env variables and require() calls change."
+    why: "Vue CLI is in maintenance mode; the Vue team points new projects to Vite."
+    source: https://github.com/vuejs/vue-cli
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: gulp-to-vite
+    category: build-tooling
+    from: {framework: gulp, name: gulp, stack: react-web}
+    to: {framework: vite, name: Vite, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Hand-written pipelines (concatenation, Sass, image steps) become imports and plugins."
+    why: "Replaces a custom build pipeline with a standard dev server and bundler."
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: grunt-to-vite
+    category: build-tooling
+    from: {framework: grunt, name: Grunt, stack: react-web}
+    to: {framework: vite, name: Vite, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Task configuration becomes module imports; script order in HTML becomes the import graph."
+    why: "Vite replaces a hand-written task pipeline with a standard dev server and bundler."
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: browserify-to-vite
+    category: build-tooling
+    from: {framework: browserify, name: Browserify, stack: react-web}
+    to: {framework: vite, name: Vite, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "CommonJS modules and transforms become ES modules and plugins."
+    why: "Moves CommonJS browser bundles to native ES modules."
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: angular-webpack-to-esbuild
+    category: build-tooling
+    from: {framework: angular-webpack, name: Angular CLI (webpack builder)}
+    to: {framework: angular-esbuild, name: Angular CLI (application builder)}
+    needs_stack: [from, to]
+    proof: web
+    difficulty: S
+    difficulty_why: "Mostly angular.json; custom webpack configs have to be removed or replaced."
+    why: "New Angular applications use the esbuild-based application builder by default."
+    source: https://angular.dev/tools/cli/build-system-migration
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: babel-to-swc
+    category: build-tooling
+    from: {framework: babel, name: Babel, stack: react-web}
+    to: {framework: swc, name: SWC, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Presets map to SWC options; custom Babel plugins may have no equivalent."
+    why: "SWC is a Rust compiler that transpiles much faster than Babel."
+    source: https://swc.rs/
+    note: "The judge compares the built application, not the build: same pages before and after."
+  - id: jest-to-vitest
+    category: build-tooling
+    from: {framework: jest, name: Jest}
+    to: {framework: vitest, name: Vitest}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "Test tooling is not an application: the judge has nothing to run and compare. Passing the same tests is the check, which is out of scope."
+    difficulty: S
+    difficulty_why: "The API is mostly compatible; jest.mock hoisting and timers differ."
+    why: "Vitest reuses the Vite config and runs ES modules and TypeScript without extra transforms."
+    source: https://vitest.dev/guide/migration
+  - id: mocha-to-vitest
+    category: build-tooling
+    from: {framework: mocha, name: Mocha and Chai}
+    to: {framework: vitest, name: Vitest}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "Test tooling is not an application: the judge has nothing to run and compare."
+    difficulty: S
+    difficulty_why: "describe/it carry over; Chai assertions and Sinon mocks map to expect and vi."
+    why: "One runner with assertions and mocks built in."
+  - id: karma-to-vitest
+    category: build-tooling
+    from: {framework: karma, name: Karma}
+    to: {framework: vitest, name: Vitest (browser mode)}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "Test tooling is not an application: the judge has nothing to run and compare."
+    difficulty: M
+    difficulty_why: "Browser launchers and preprocessors are replaced; Jasmine syntax needs small changes."
+    why: "Karma is deprecated and no longer accepts new features or general bug fixes."
+    source: https://github.com/karma-runner/karma
+  - id: protractor-to-playwright
+    category: build-tooling
+    from: {framework: protractor, name: Protractor}
+    to: {framework: playwright, name: Playwright}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "End-to-end test suites are not an application: the judge has nothing to run and compare."
+    difficulty: M
+    difficulty_why: "The control flow and Angular waiting are replaced by explicit awaits and locators."
+    why: "The Protractor repository is archived and no longer developed."
+    source: https://github.com/angular/protractor
+  - id: enzyme-to-testing-library
+    category: build-tooling
+    from: {framework: enzyme, name: Enzyme}
+    to: {framework: testing-library, name: React Testing Library}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "Test code is not an application: the judge has nothing to run and compare."
+    difficulty: M
+    difficulty_why: "Shallow rendering and instance access have no equivalent; tests are rewritten around the user's view."
+    why: "Enzyme's official adapters stop at React 16."
+    source: https://github.com/enzymejs/enzyme
+  - id: tslint-to-eslint
+    category: build-tooling
+    from: {framework: tslint, name: TSLint}
+    to: {framework: eslint, name: ESLint (typescript-eslint)}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "Lint configuration is not an application: the judge has nothing to run and compare."
+    difficulty: S
+    difficulty_why: "tslint-to-eslint-config converts most rules."
+    why: "TSLint was deprecated in 2019 and its repository is archived."
+    source: https://github.com/palantir/tslint
+  - id: lerna-to-turborepo
+    category: build-tooling
+    from: {framework: lerna, name: Lerna}
+    to: {framework: turborepo, name: Turborepo}
+    needs_stack: [from, to]
+    proof: gap
+    gap: "Monorepo tooling is not an application: the judge has nothing to run and compare."
+    difficulty: S
+    difficulty_why: "Workspaces stay; scripts become tasks with declared inputs and outputs."
+    why: "Turborepo caches task outputs locally and remotely."
+  # ---------------- language upgrades ----------------
+  - id: python2-to-python3
+    category: language
+    from: {framework: python2, name: Python 2, stack: flask}
+    to: {framework: python3, name: Python 3, stack: flask}
+    proof: api
+    difficulty: M
+    difficulty_why: "str and bytes, integer division and dict ordering change behaviour silently."
+    why: "Python 2 reached its end of life on 1 January 2020."
+    source: https://www.python.org/doc/sunset-python-2/
+    note: "For code that serves HTTP: `rwa upgrade` replays the same requests before and after. Libraries and scripts are a gap."
+  - id: javascript-to-typescript
+    category: language
+    from: {framework: javascript, name: JavaScript, stack: express}
+    to: {framework: typescript, name: TypeScript, stack: express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Renaming is easy; typing loose objects without changing behaviour is the work."
+    why: "Types catch whole classes of bugs before the code runs."
+    note: "For a service: `rwa upgrade` replays requests before and after. For a front end, use web mode. Libraries are a gap."
+  - id: coffeescript-to-typescript
+    category: language
+    from: {framework: coffeescript, name: CoffeeScript, stack: react-web}
+    to: {framework: typescript, name: TypeScript, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "decaffeinate produces JavaScript; implicit returns and existential operators need review."
+    why: "Moves a codebase to a language with types and current tooling support."
+    source: https://github.com/decaffeinate/decaffeinate
+    note: "For a front end, web mode compares the built pages; for a service, use `rwa upgrade`."
+  - id: flow-to-typescript
+    category: language
+    from: {framework: flow, name: Flow, stack: react-web}
+    to: {framework: typescript, name: TypeScript, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "flow-to-ts converts syntax; differences in type semantics need fixes."
+    why: "TypeScript has the larger type definitions ecosystem and editor support."
+    source: https://github.com/Khan/flow-to-ts
+    note: "Types do not change the running code, so the check is that the built pages stay the same."
+  - id: php7-to-php8
+    category: language
+    from: {framework: php7, name: PHP 7, stack: laravel}
+    to: {framework: php8, name: PHP 8, stack: laravel}
+    proof: api
+    difficulty: S
+    difficulty_why: "String-to-number comparisons and stricter errors change a few results."
+    why: "PHP 7.4 reached end of life on 28 November 2022."
+    source: https://www.php.net/eol.php
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: java8-to-java21
+    category: language
+    from: {framework: java8, name: Java 8, stack: spring-boot}
+    to: {framework: java21, name: Java 21, stack: spring-boot}
+    proof: api
+    difficulty: M
+    difficulty_why: "Removed Java EE modules, strong encapsulation and library upgrades come together."
+    why: "Java 21 is a long-term support release; many libraries now require Java 17 or later."
+    source: https://www.oracle.com/java/technologies/java-se-support-roadmap.html
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: dotnet-framework-to-dotnet
+    category: language
+    from: {framework: dotnet-framework, name: .NET Framework 4.x, stack: aspnet-core}
+    to: {framework: dotnet, name: .NET 8 or later, stack: aspnet-core}
+    proof: api
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
+    difficulty: L
+    difficulty_why: "System.Web, AppDomains and WCF are gone; the upgrade assistant only covers part."
+    why: "New .NET features and performance work land only in .NET 5 and later."
+    source: https://learn.microsoft.com/en-us/dotnet/core/porting/
+  - id: node-legacy-to-node-lts
+    category: language
+    from: {framework: node14, name: Node.js 14, stack: express}
+    to: {framework: node, name: current Node.js LTS, stack: express}
+    proof: api
+    difficulty: S
+    difficulty_why: "Mostly dependency upgrades; OpenSSL 3 and fetch changes can alter responses."
+    why: "Node.js 14 reached end of life on 30 April 2023."
+    source: https://github.com/nodejs/release#end-of-life-releases
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: ruby2-to-ruby3
+    category: language
+    from: {framework: ruby2, name: Ruby 2.7, stack: rails}
+    to: {framework: ruby3, name: Ruby 3, stack: rails}
+    proof: api
+    difficulty: M
+    difficulty_why: "Keyword argument separation breaks calls quietly; Rails versions move with it."
+    why: "Ruby 2.7 reached end of life on 31 March 2023."
+    source: https://www.ruby-lang.org/en/downloads/branches/
+    note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
+  - id: java-spring-to-kotlin-spring
+    category: language
+    from: {framework: spring, name: Spring Boot in Java}
+    to: {framework: spring-kotlin, name: Spring Boot in Kotlin, stack: spring-boot}
+    proof: api
+    difficulty: M
+    difficulty_why: "Java to Kotlin conversion is file by file; Jackson and null handling change JSON output."
+    why: "Spring supports Kotlin as a first-class language, with null-safety in the API."
+    source: https://docs.spring.io/spring-framework/reference/languages/kotlin.html
+    sample: {url: "https://github.com/spring-petclinic/spring-petclinic-rest", licence: Apache-2.0}
+  - id: scala2-to-scala3
+    category: language
+    from: {framework: scala2, name: Scala 2}
+    to: {framework: scala3, name: Scala 3}
+    needs_stack: [from, to]
+    proof: api
+    difficulty: M
+    difficulty_why: "Implicits become given/using; macros must be rewritten."
+    why: "Scala 3 is the current major version; Scala 2 macros do not run on it."
+    note: "For a service: `rwa upgrade` replays the same requests before and after."
+  - id: moment-to-date-fns
+    category: language
+    from: {framework: moment, name: Moment.js, stack: react-web}
+    to: {framework: date-fns, name: date-fns, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Mutable Moment objects become pure functions; format tokens differ."
+    why: "Moment.js is a legacy project in maintenance mode."
+    source: https://momentjs.com/docs/#/-project-status/
+    note: "Proved by the rendered dates in the application's pages; library code alone is a gap."
+  - id: moment-to-temporal
+    category: language
+    from: {framework: moment, name: Moment.js, stack: react-web}
+    to: {framework: temporal, name: Temporal, stack: react-web}
+    proof: web
+    difficulty: M
+    difficulty_why: "Time zones and calendars become explicit types; a polyfill is needed where browsers lack it."
+    why: "Moment.js is a legacy project in maintenance mode; Temporal is the standard date API for JavaScript."
+    source: https://tc39.es/proposal-temporal/docs/
+    note: "Proved by the rendered dates in the application's pages; library code alone is a gap."
+  - id: lodash-to-native
+    category: language
+    from: {framework: lodash, name: Lodash, stack: react-web}
+    to: {framework: native, name: built-in JavaScript, stack: react-web}
+    proof: web
+    difficulty: S
+    difficulty_why: "Most helpers have built-ins; deep clone, debounce and edge cases need care."
+    why: "Modern JavaScript has built-ins for most Lodash helpers (structuredClone, Object.groupBy, Array methods)."
+    note: "Proved by the application's pages; library code alone is a gap."
