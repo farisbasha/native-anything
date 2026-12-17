@@ -377,6 +377,21 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     }
     return o;
   };
+  // The element's own text as drawn: adjacent text nodes join as they are (React writes #{tag} as "#" and "security", drawn
+  // "#security"), a comment between them draws nothing (server-rendered React's empty comment), an element between them keeps a space.
+  const ownText = (el) => {
+    let s = '';
+    let seen = false;
+    let apart = false;
+    for (const x of el.childNodes) {
+      if (x.nodeType === 3) {
+        s += (apart ? ' ' : '') + x.textContent;
+        seen = true;
+        apart = false;
+      } else if (x.nodeType === 1 && seen) apart = true;
+    }
+    return collapse(s);
+  };
   let n = 0;
   const walk = (el, depth, hiddenAbove, vhAbove, inControl) => {
     const cs = getComputedStyle(el);
@@ -389,7 +404,7 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     const box = el.getBoundingClientRect();
     const hk = hiddenKind(cs, box);
     const vh = vhAbove || hk === 'clip';
-    const own = collapse(Array.from(el.childNodes).filter((x) => x.nodeType === 3).map((x) => x.textContent).join(' '));
+    const own = ownText(el);
     const bgc = hex(cs.backgroundColor);
     const painted = (bgc && bgc.a > 0.05) || (cs.backgroundImage && cs.backgroundImage !== 'none') ||
       (parseFloat(cs.borderTopWidth) > 0 && hex(cs.borderTopColor) && hex(cs.borderTopColor).a > 0.05);

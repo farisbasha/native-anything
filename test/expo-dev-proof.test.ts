@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { PROFILES } from '../src/modes/app/drivers/web/capture.js';
+
 const repo = path.resolve(import.meta.dirname, '../..');
 const read = (p: string) => fs.readFileSync(path.join(repo, p), 'utf8');
 const WORKFLOW = '.github/workflows/expo-dev-proof.yml';
@@ -81,7 +83,23 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
       );
       // the emulator is sized to the web test phone: 384 dp wide
       assert.equal(Math.round(c.device.width / (c.device.density / 160)), 384);
+      // the web window, when named, is a known profile as wide as the emulator
+      if (c.web.device !== undefined) {
+        assert.ok(PROFILES[c.web.device], `web.device ${c.web.device} is a known profile`);
+        assert.equal(PROFILES[c.web.device].width, 384);
+      }
     });
+
+  it('the web window of the hosted emulator is its app area: 2408 px at 450 dpi, less the 24.2 dp status bar and gesture inset', () => {
+    const p = PROFILES['android-emulator-34'];
+    const dp = 2408 / (450 / 160);
+    assert.equal(p.width, 384);
+    assert.equal(p.scale, 450 / 160);
+    assert.ok(Math.abs(p.height - (dp - 2 * 24.18)) < 0.5, `${p.height} vs ${dp - 2 * 24.18}`);
+    const s = read('scripts/expo-dev-proof.sh');
+    assert.match(s, /--device "\$DEVICE"/);
+    assert.match(s, /device-insets\.txt/);
+  });
 
   it('at least one sample is registered', () => {
     assert.ok(samples.length >= 1);

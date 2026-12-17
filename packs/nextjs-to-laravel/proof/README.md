@@ -23,7 +23,12 @@ Every hosted run, in order, numbers as they came. The first complete run of each
 | 50033995357 | API, **ledger** (`main`, `9402ed90`) | `9402ed90` | **47 of 47 items**, noise 0 of 42: attested pass | |
 | 50033988775 | web, **ledger** (`main`, `9402ed90`) | `9402ed90` | **37 of 38**: attested fail | `home-signed-in` at one viewport, the terminal animation captured mid-way (port log 22) |
 
-The ledger takes a run from `main` only. With the web entry failing, the pack is `experimental`.
+| 50039283988 | web (#406: home states wait 4000 ms; with #402's patched lockfile) | `7cc52704` | **38 of 38** | |
+| 50043751996 | API, **ledger** (`main`) | `cf64d0da` | **47 of 47 items**, noise 0 of 42: attested pass | the port changed with #402, so the API proof ran again |
+| 50043742475 | web, **ledger** (`main`) | `cf64d0da` | **38 of 38**, but **not recorded** | the publish run failed at attestation: since #405 the entry folder ends in the application name and the workflow's file pattern misses it (issue 413) |
+
+The ledger takes a run from `main` only. It holds the API pass of `cf64d0da` and the web failure of `9402ed90`; the web pass of `cf64d0da`
+is not in it until issue 413 is fixed and the web proof is dispatched again. Until then the pack is `experimental`.
 
 ## Local runs (this Mac, not the ledger)
 

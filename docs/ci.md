@@ -77,6 +77,33 @@ When the base cannot be read, the pull request fails. A broken report or a missi
 and so does `pack check --strict` of a pack the ledger counts as verified (its own CI step).
 The way out is a proof that passes again, or a pull request that takes the claim back. Nobody edits the ledger.
 
+### Ledger facts
+
+The numbers the repository shows (README pack table, verified-packs badge, `brand/posters/*.png`, `facts.json`, `pack-status.json`) come
+from the ledger, so a new ledger run can make main red. `.github/workflows/ledger-facts.yml` keeps them current:
+
+- **Triggers:** after every successful `Proof ledger (publish)` run, daily at 06:23 UTC, and by hand (`workflow_dispatch`; input
+  `dry_run` regenerates and checks but pushes nothing).
+- **What it does:** pulls the ledger, runs `node build.mjs facts` in `brand/` and `node scripts/readme-facts.mjs --packs --write`.
+  Nothing changed: it stops (and closes its pull request if one is open). Something changed: it renders the posters in Chrome,
+  then runs the checks (`build.mjs --check`, `readme-facts`, `check-proofs.mjs` in the strict main mode) and only then pushes ONE
+  branch, `bot/ledger-facts`, rebuilt from main each time (force-pushed: do not commit to it), and opens or updates ONE pull
+  request labelled `ledger-facts`. It refuses to push if the regeneration touched anything but generated paths. The ledger is only read.
+- **Nothing is weakened:** the drift checks are untouched (strict on main, warn-only on unrelated pull requests, the one
+  `ledger-drift` issue, which now links to this pull request). The bot only produces the files those checks expect.
+- **CI on the bot's pull request:** a pull request opened with the default `GITHUB_TOKEN` does **not** start `pull_request`
+  workflows, so `ci-ok` would never appear and branch protection would block it forever. `workflow_dispatch` is the one event the
+  default token may start, so the workflow runs `ci.yml` on the branch that way (`ci.yml` has a `workflow_dispatch` trigger; its
+  concurrency group is per run, so it never drops a main run). That run reports a normal `ci-ok` on the head commit. It runs in the
+  strict main mode, stricter than a pull request run, and the dispatch is repeated on every update of the branch.
+- **Repository setting:** Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" must be on, or
+  `gh pr create` fails with the default token.
+- **Merging:** a maintainer merges it (`gh pr merge --squash`) once its `ci-ok` is green. Auto-merge is deliberately not enabled:
+  a merge made by the default token would not start CI on main, and a person looking at the diff of posters is cheap. A follow-up
+  may enable auto-merge on `ci-ok` once the diffs prove boring.
+- **A finding it cannot fix** (for example a committed showcase report that differs from the ledger) is named in the pull request
+  body; the `ledger-drift` issue stays open until a person fixes it.
+
 ## PR evidence
 
 `.github/workflows/pr-evidence.yml` puts **one sticky comment** on a pull request that touches the proof, and removes
