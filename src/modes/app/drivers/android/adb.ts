@@ -198,6 +198,11 @@ export function oldTargetWarningButton(nodes: UiNode[]): { x: number; y: number 
   return ok ? { x: Math.round(ok.x + ok.w / 2), y: Math.round(ok.y + ok.h / 2) } : null;
 }
 
+/** `adb install` refused an update signed with another key (the installed copy came from another build machine or key). */
+export function isSignatureMismatch(text: string): boolean {
+  return /INSTALL_FAILED_UPDATE_INCOMPATIBLE/.test(text);
+}
+
 export class Adb {
   constructor(
     readonly serial: string,
@@ -229,6 +234,23 @@ export class Adb {
     if (!fs.existsSync(apk)) throw new Error(`apk not found: ${apk}`);
     const out = await this.must(['install', '-r', '-t', '-d', apk], 300_000);
     if (!/Success/.test(out)) throw new Error(`adb install failed: ${out.trim()}`);
+  }
+
+  /**
+   * Installs the PORT (`pkg` is its package). When the installed copy is signed with another key, `adb install -r` refuses the
+   * update and the old build would be captured (#462 lane, planted-defect run 50156961808): then the port is uninstalled and
+   * installed again. Only for the port, never the original: its data is seeded again before every capture.
+   */
+  async installPort(apk: string, pkg: string): Promise<'installed' | 'reinstalled'> {
+    try {
+      await this.install(apk);
+      return 'installed';
+    } catch (e) {
+      if (!isSignatureMismatch(String((e as Error).message))) throw e;
+      await this.must(['uninstall', pkg], 120_000);
+      await this.install(apk);
+      return 'reinstalled';
+    }
   }
 
   async isInstalled(pkg: string): Promise<boolean> {

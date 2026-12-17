@@ -134,7 +134,10 @@ export async function buildAndInstallNativeAndroid(s: AndroidSession, build = tr
     if (!b.ok) throw new Error(`native build failed:\n${b.log}`);
   }
   await adb.terminate(cfg.native.bundleId);
-  await adb.install(resolvePath(cfg, cfg.native.app));
+  if ((await adb.installPort(resolvePath(cfg, cfg.native.app), cfg.native.bundleId)) === 'reinstalled')
+    warn(
+      `${cfg.native.bundleId}: the installed port was signed with another key; uninstalled and installed this build`,
+    );
   return Date.now() - t;
 }
 
