@@ -98,7 +98,8 @@
       "file": "http.go",
       "old": "w.Header().Set(\"Content-Type\", \"application/json\")",
       "new": "w.Header().Set(\"Content-Type\", \"application/json; charset=utf-8\")",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "The comparator compares the media type without its parameters (compare/response.ts mediaType), so `application/json; charset=utf-8` equals `application/json`. Not a header of normalise.headers either. Covered by the content type assertion in port/src/json_test.go (TestBootErrorPage) instead."
     },
     {
       "id": "gate-after-routing",
@@ -130,7 +131,8 @@
       "file": "queries.go",
       "old": "func isoMillis(ms int64) string { return time.UnixMilli(ms).UTC().Format(\"2006-01-02T15:04:05.000Z\") }",
       "new": "func isoMillis(ms int64) string { return time.UnixMilli(ms).UTC().Format(time.RFC3339Nano) }",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "Timestamps are masked by the built-in timestamps normaliser before the bodies are compared, so a format change inside an ISO timestamp is invisible to the proof (and only about one in ten millisecond values ends in 0). Covered by TestIsoMillisKeepsTrailingZeros in port/src/json_test.go."
     }
   ]
 }
