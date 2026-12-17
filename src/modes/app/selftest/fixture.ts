@@ -15,6 +15,8 @@ import { judgePair, type PairContext } from './judge.js';
  *   recorded/<screen>/{original.png, native.png, original-hierarchy.json, native-hierarchy.json, result.json}
  *   defects/<name>/{native.png, [native-hierarchy.json], result.json}   real earlier defective ports
  */
+const noPlaceholders = (els: Element[]) => els.filter((e) => !e.placeholder);
+
 export interface FixtureMeta {
   scale: number;
   statusBarPt: number;
@@ -83,8 +85,14 @@ export function loadFixture(dir: string): Fixture {
       name,
       original,
       native,
-      originalEls: extractElements(readJson(path.join(d, 'original-hierarchy.json')), filter(original)),
-      nativeEls: extractElements(readJson(path.join(d, 'native-hierarchy.json')), filter(native)),
+      // placeholders of empty fields are left out: the planted mutations pick their targets from these lists, and a field
+      // named by its placeholder would move every target and so the committed catch rate (the fixture predates them)
+      originalEls: noPlaceholders(
+        extractElements(readJson(path.join(d, 'original-hierarchy.json')), filter(original)),
+      ),
+      nativeEls: noPlaceholders(
+        extractElements(readJson(path.join(d, 'native-hierarchy.json')), filter(native)),
+      ),
       recorded: rec
         ? {
             status: rec.status,
@@ -103,7 +111,7 @@ export function loadFixture(dir: string): Fixture {
       name,
       screen: rec.screen,
       native,
-      nativeEls: fs.existsSync(hier) ? extractElements(readJson(hier), filter(native)) : null,
+      nativeEls: fs.existsSync(hier) ? noPlaceholders(extractElements(readJson(hier), filter(native))) : null,
       recordedStatus: rec.status,
     };
   });

@@ -90,6 +90,8 @@ export interface Element {
   y: number;
   w: number;
   h: number;
+  /** iOS: the label is the empty field's placeholder (`hintText`), not text of its own. */
+  placeholder?: true;
 }
 
 export type RowStatus = 'ok' | 'text-box' | 'off' | 'missing';

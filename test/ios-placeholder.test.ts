@@ -19,6 +19,10 @@ describe('extractElements: an empty text field is named by its placeholder (iOS 
       ['NAME', 'e.g. Drink water'],
     );
   });
+  it('marks the placeholder, never a field with text', () => {
+    assert.equal(extractElements(tree('e.g. Drink water'), f)[1].placeholder, true);
+    assert.equal(extractElements(tree('e.g. Drink water', 'Water'), f)[1].placeholder, undefined);
+  });
   it('keeps the typed text over the placeholder', () => {
     assert.deepEqual(
       extractElements(tree('e.g. Drink water', 'Water'), f).map((e) => e.label),
