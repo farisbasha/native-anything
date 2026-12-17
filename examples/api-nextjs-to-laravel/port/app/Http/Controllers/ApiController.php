@@ -14,7 +14,7 @@ class ApiController
 {
     private function json(mixed $v): JsonResponse
     {
-        return new JsonResponse($v, 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return \App\Support\Action::json($v);
     }
 
     public function user(Request $request): JsonResponse
@@ -51,9 +51,9 @@ class ApiController
     public function webhook(Request $request): Response
     {
         if (! \App\Support\StripeCheckout::verifySignature($request->getContent(), (string) $request->header('stripe-signature'))) {
-            return new JsonResponse(['error' => 'Webhook signature verification failed.'], 400);
+            return \App\Support\Action::json(['error' => 'Webhook signature verification failed.'], 400);
         }
 
-        return new JsonResponse(['received' => true]);
+        return \App\Support\Action::json(['received' => true]);
     }
 }

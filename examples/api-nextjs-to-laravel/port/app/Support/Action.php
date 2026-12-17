@@ -12,9 +12,15 @@ use Illuminate\Http\Response;
  */
 final class Action
 {
+    /** `Response.json(value)`. Symfony's JsonResponse turns `null` into `{}`: the body is encoded here instead. */
+    public static function json(mixed $value, int $status = 200): JsonResponse
+    {
+        return JsonResponse::fromJsonString(json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $status);
+    }
+
     public static function state(mixed $value): JsonResponse
     {
-        return new JsonResponse($value, 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return self::json($value);
     }
 
     public static function redirect(string $target): Response
