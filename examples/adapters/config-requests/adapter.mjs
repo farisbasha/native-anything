@@ -3,6 +3,8 @@
 // `source` is another API proof config (*.api.json). The importer returns the hand-written requests of its
 // `{"kind": "requests"}` corpus sources, in order and unchanged, so two proofs of the same original replay the same
 // requests without a copy. Bruno, OpenAPI and other sources of that config are not followed: list them in your own config.
+// One option: `options.pathPrefix` (for example "/api") is put before every path, so one shared corpus serves an
+// application that mounts its API under a prefix and one that does not.
 // Reads JSON requests, one per line, on stdin; writes one JSON response per line on stdout; logs go to stderr.
 // Guide: docs/contributing/adapters.md in https://github.com/farisbasha/rewrite-anything. MIT, see LICENSE.
 import fs from 'node:fs';
@@ -21,22 +23,23 @@ const COPIED = ['id', 'method', 'path', 'headers', 'contentType', 'captures', 'e
 const REFUSED = ['form', 'sides'];
 
 /** The same body the engine builds for an inline request: `body` as written, else `JSON.stringify(json)`. */
-function toWire(r, where) {
+function toWire(r, where, prefix) {
   for (const k of REFUSED) if (r[k] !== undefined) throw new Error(`${where}: "${k}" cannot be imported`);
   const out = { area: 'config' };
   for (const k of COPIED) if (r[k] !== undefined) out[k] = r[k];
+  if (prefix && typeof out.path === 'string') out.path = `${prefix}${out.path}`;
   const body = r.body ?? (r.json !== undefined ? JSON.stringify(r.json) : undefined);
   if (body !== undefined) out.body = body;
   return out;
 }
 
-function importSource(source) {
+function importSource(source, prefix) {
   const cfg = JSON.parse(fs.readFileSync(source, 'utf8'));
   if (!Array.isArray(cfg.corpus)) throw new Error(`${source} has no corpus list`);
   const requests = [];
   for (const [i, s] of cfg.corpus.entries()) {
     if (s?.kind !== 'requests') continue;
-    for (const [j, r] of (s.requests ?? []).entries()) requests.push(toWire(r, `corpus[${i}].requests[${j}]`));
+    for (const [j, r] of (s.requests ?? []).entries()) requests.push(toWire(r, `corpus[${i}].requests[${j}]`, prefix));
   }
   if (requests.length === 0) throw new Error(`${source} has no "requests" corpus source`);
   return requests;
@@ -52,8 +55,11 @@ function handle(req) {
       const source = req.params?.source;
       if (typeof source !== 'string' || !source) return fail(req.id, 'invalid-input', 'params.source is required');
       if (!fs.existsSync(source)) return fail(req.id, 'not-found', `no such file: ${source}`);
+      const prefix = req.params?.options?.pathPrefix ?? '';
+      if (typeof prefix !== 'string' || (prefix && !/^\/[^?#]*[^/?#]$/.test(prefix)))
+        return fail(req.id, 'invalid-input', 'options.pathPrefix must be a path such as "/api" (leading slash, no trailing slash)');
       try {
-        return ok(req.id, { requests: importSource(source), vars: {}, warnings: [] });
+        return ok(req.id, { requests: importSource(source, prefix), vars: {}, warnings: [] });
       } catch (e) {
         return fail(req.id, 'invalid-input', e.message);
       }

@@ -71,9 +71,11 @@ From each distinct endpoint (its first request): `auth-missing`, `auth-garbage`,
 `body-empty-object`, `body-null`, `body-bad-json`, `body-wrong-content-type`, `body-no-content-type`,
 `field-missing`, `field-null`, `field-wrong-type`, `field-empty-string`, `field-too-long` (per leaf field of a
 JSON body), `unknown-id` (every `{{var}}` in the path replaced), `pagination` (`limit` 0, -1, abc, 1000000),
-`method-unsupported`, plus one `unknown-route`. Each probe names what it changed, so a finding reads
+`method-unsupported` (405: another method on a route without path variables), `media-type-unsupported` (415: the
+JSON body sent as `text/plain`), plus one `unknown-route`. Each probe names what it changed, so a finding reads
 "`PUT /api/user` (user.password omitted) returns 500 on express; gin returns 200". Probes run after the main
-corpus and do not feed captures into later requests. `probes.maxPerRequest` (default 12) caps them.
+corpus and do not feed captures into later requests. `probes.maxPerRequest` (default 12) caps them per endpoint; the
+405 and 415 probes are outside the cap, so a full cap of body and field probes never crowds them out.
 
 ## Comparators
 

@@ -15,7 +15,9 @@ the protocol and is refused with an error, never changed.
 { "corpus": [{ "kind": "command", "command": "node ../adapters/config-requests/adapter.mjs", "source": "../api-spring-to-nestjs/spring-vs-nestjs.api.json" }] }
 ```
 
-`command` runs in the folder of your config; `source` is resolved from there too. Keep your pair's own requests in a
+`command` runs in the folder of your config; `source` is resolved from there too. `"options": { "pathPrefix": "/api" }`
+puts `/api` before every imported path: one shared corpus (for example `examples/corpora/realworld-edges.api.json`, paths
+without a prefix) then serves an application that mounts its API under `/api` and one that does not. Keep your pair's own requests in a
 second `"kind": "requests"` source of your config.
 
 ## Prove it

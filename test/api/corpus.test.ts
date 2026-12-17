@@ -179,6 +179,20 @@ describe('probes', () => {
     const omitted = probes.find((p) => p.probe?.detail === 'user.email omitted');
     assert.deepEqual(JSON.parse(omitted?.body ?? '{}').user, { age: 3, name: 'x' });
   });
+  it('sends the JSON body as text/plain for the 415 probe, without the original Content-Type header', () => {
+    const withCt = {
+      ...reg,
+      id: 'auth/register-ct',
+      path: '/api/other',
+      headers: { ...reg.headers, 'Content-Type': 'application/json' },
+    };
+    const p = generateProbes([withCt], { maxPerRequest: 1 }).find(
+      (x) => x.probe?.kind === 'media-type-unsupported',
+    );
+    assert.equal(p?.contentType, 'text/plain');
+    assert.equal(p?.body, withCt.body);
+    assert.ok(!Object.keys(p?.headers ?? {}).some((k) => k.toLowerCase() === 'content-type'));
+  });
   it('derives unknown-id and pagination probes for reads', () => {
     assert.ok(kinds('items/get').has('unknown-id'));
     assert.ok(probes.some((p) => p.path === '/api/items/rwa-does-not-exist-0'));
@@ -188,7 +202,20 @@ describe('probes', () => {
   });
   it('honours the per-request cap, kind filter, uniqueness and adds one unknown route', () => {
     const capped = generateProbes([reg], { maxPerRequest: 3 });
-    assert.equal(capped.filter((p) => p.probe?.of === 'auth/register').length, 3);
+    const counted = capped.filter((p) => p.probe?.of === 'auth/register');
+    // the 405 and 415 probes are outside the cap
+    assert.equal(
+      counted.filter((p) => !['method-unsupported', 'media-type-unsupported'].includes(p.probe?.kind ?? ''))
+        .length,
+      3,
+    );
+    assert.deepEqual(
+      counted
+        .map((p) => p.probe?.kind)
+        .filter((k) => k === 'method-unsupported' || k === 'media-type-unsupported')
+        .sort(),
+      ['media-type-unsupported', 'method-unsupported'],
+    );
     const only = generateProbes([reg], { maxPerRequest: 50, kinds: ['auth-missing'] });
     assert.deepEqual(new Set(only.map((p) => p.probe?.kind)), new Set(['auth-missing']));
     assert.equal(new Set(probes.map((p) => p.id)).size, probes.length);

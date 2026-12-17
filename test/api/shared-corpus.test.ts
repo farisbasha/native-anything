@@ -75,6 +75,67 @@ describe('shared request corpora (config-requests importer)', () => {
     }
   });
 
+  it('options.pathPrefix puts a prefix before every imported path, and refuses a malformed one', () => {
+    const edges = path.join(examples, 'corpora/realworld-edges.api.json');
+    const load = (options?: Record<string, unknown>) =>
+      loadCorpus(
+        parseApiConfig(
+          {
+            ...sides,
+            corpus: [
+              { kind: 'command', command: importerCommand, source: edges, ...(options ? { options } : {}) },
+            ],
+          },
+          os.tmpdir(),
+        ),
+      ).main;
+    const plain = load();
+    const pref = load({ pathPrefix: '/api' });
+    assert.ok(plain.length > 0);
+    assert.deepEqual(
+      pref.map((r) => r.path),
+      plain.map((r) => `/api${r.path}`),
+    );
+    assert.throws(() => load({ pathPrefix: 'api/' }), /pathPrefix/);
+  });
+
+  it('the shared RealWorld edge corpus covers what issue 468 asked for', () => {
+    const edges = JSON.parse(
+      fs.readFileSync(path.join(examples, 'corpora/realworld-edges.api.json'), 'utf8'),
+    );
+    const rs = edges.corpus[0].requests as {
+      id: string;
+      method: string;
+      path: string;
+      json?: { user?: { email?: string; password?: string } };
+    }[];
+    const logins = rs.filter((r) => r.path === '/users/login').map((r) => r.json?.user ?? {});
+    assert.ok(
+      logins.some((u) => /[A-Z]/.test(u.email ?? '') && /[a-z]/.test(u.email ?? '')),
+      'mixed-case email',
+    );
+    assert.ok(
+      logins.some((u) => /[A-Z]/.test(u.password ?? '') && /[a-z]/.test(u.password ?? '')),
+      'mixed-case password',
+    );
+    assert.ok(
+      rs.filter((r) => r.method === 'POST' && r.path === '/articles').length >= 2,
+      'two or more articles',
+    );
+    assert.ok(
+      rs.some((r) => r.path === '/articles/feed'),
+      'a feed',
+    );
+    assert.ok(
+      rs.some((r) => r.path === '/articles?tag=ord{{uid}}') &&
+        rs.some((r) => r.path === '/articles?tag=ord{{uid}}x'),
+      'prefix tags',
+    );
+    const fav = rs.findIndex((r) => r.method === 'POST' && r.path.endsWith('/favorite'));
+    const unfav = rs.findIndex((r) => r.method === 'DELETE' && r.path.endsWith('/favorite'));
+    assert.ok(fav >= 0 && unfav > fav, 'unfavourite after a favourite');
+  });
+
   for (const u of importingConfigs()) {
     it(`${u.dir}: replays exactly the requests of ${path.relative(examples, u.from)}`, () => {
       const source = JSON.parse(fs.readFileSync(u.from, 'utf8'));

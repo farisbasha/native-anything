@@ -18,9 +18,17 @@ export const PROBE_KINDS = [
   'unknown-id',
   'pagination',
   'method-unsupported',
+  'media-type-unsupported',
   'unknown-route',
 ] as const;
 export type ProbeKind = (typeof PROBE_KINDS)[number];
+
+/**
+ * Probes that reach a protocol answer (405 with `Allow`, 415 with `Accept`) instead of the endpoint's own validation.
+ * They are emitted for every endpoint they apply to, outside `maxPerRequest`: the cap is filled by the body and field
+ * probes first, which would otherwise crowd them out of every authenticated JSON endpoint.
+ */
+const UNCAPPED = new Set<ProbeKind>(['method-unsupported', 'media-type-unsupported']);
 
 export interface ProbeOptions {
   kinds?: string[];
@@ -132,6 +140,15 @@ function draftsFor(r: CorpusRequest, authHeaders: string[], wanted: Set<string>)
       contentType: 'application/x-www-form-urlencoded',
     });
     add({ kind: 'body-no-content-type', detail: 'sent without Content-Type', contentType: null });
+    // the same JSON as text/plain: a media type no JSON endpoint accepts (frameworks parse forms, rarely text)
+    const plain = { ...r.headers };
+    for (const k of Object.keys(plain)) if (k.toLowerCase() === 'content-type') delete plain[k];
+    add({
+      kind: 'media-type-unsupported',
+      detail: 'JSON body sent as text/plain',
+      headers: plain,
+      contentType: 'text/plain',
+    });
   }
   if (j) {
     const leaves = leafPaths(j);
@@ -269,11 +286,12 @@ export function generateProbes(requests: CorpusRequest[], opts: ProbeOptions): C
     if (!first) continue; // probe each endpoint once (its first, most representative request)
     let n = 0;
     for (const d of draftsFor(r, authHeaders, wanted)) {
-      if (n >= opts.maxPerRequest) break;
+      const capped = !UNCAPPED.has(d.kind);
+      if (capped && n >= opts.maxPerRequest) continue;
       const key = JSON.stringify([d.method, d.path, d.headers, d.body, d.contentType]);
       if (seen.has(key)) continue;
       seen.add(key);
-      n++;
+      if (capped) n++;
       const id = `probe/${slug(r.id)}/${d.kind}-${slug(d.detail)}`.slice(0, 120);
       out.push({
         id,

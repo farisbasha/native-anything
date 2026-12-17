@@ -618,7 +618,7 @@
           "path": "/articles",
           "json": {
             "article": {
-              "title": "H\u00e9llo & w\u00f6rld\u2019s \u2018q\u2019 ? yes, 100 pc. {{uid}}",
+              "title": "Héllo & wörld’s ‘q’ ? yes, 100 pc. {{uid}}",
               "description": "special",
               "body": "b",
               "tagList": [
@@ -769,6 +769,11 @@
           }
         }
       ]
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../corpora/realworld-edges.api.json"
     }
   ],
   "probes": {

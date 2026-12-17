@@ -693,6 +693,14 @@
           "path": "/api/tags"
         }
       ]
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../corpora/realworld-edges.api.json",
+      "options": {
+        "pathPrefix": "/api"
+      }
     }
   ],
   "probes": {
