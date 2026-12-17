@@ -1,0 +1,7 @@
+{
+  "title": "Gatsby to Next.js",
+  "subtitle": "Every page, feed, sitemap and image address answers the same",
+  "from": { "label": "Gatsby" },
+  "to": { "label": "Next.js" },
+  "example": "Lumen blog starter"
+}

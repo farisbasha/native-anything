@@ -1,0 +1,42 @@
+{
+  "start": "/",
+  "states": [
+    { "name": "home", "note": "index page 1 of 2: four posts newest first, the sidebar (avatar from gatsby-plugin-image, menu, contacts), PREV disabled" },
+    { "name": "home-page-2", "start": "/page/1", "note": "index page 2 of 2 (createPages pagination, path /page/1): the fifth post, NEXT disabled" },
+    {
+      "name": "home-next",
+      "actions": [{ "tap": "→ NEXT" }, { "wait": 500 }],
+      "note": "client-side navigation by the pagination link from page 1 to page 2"
+    },
+    { "name": "post", "start": "/posts/a-brief-history-of-typography", "note": "a post: markdown body with a processed image (blur-up wrapper), a figure, the date, three tags, the author line" },
+    { "name": "post-no-tags", "start": "/posts/the-origins-of-social-stationery-lettering", "note": "a post without tags: the tag list is not drawn" },
+    {
+      "name": "post-by-link",
+      "actions": [{ "tap": "Perfecting the Art of Perfection" }, { "wait": 500 }],
+      "note": "client-side navigation from the index to a post by its title"
+    },
+    { "name": "page-about", "start": "/pages/about", "note": "a page (template page): a relative image processed by gatsby-remark-images" },
+    { "name": "page-contacts", "start": "/pages/contacts", "note": "a page whose image is written as /image.jpg" },
+    { "name": "tags", "start": "/tags", "note": "every tag with its post count (the useTagsList static query)" },
+    { "name": "tag", "start": "/tag/innovation", "note": "one tag's posts (createPages per tag, kebab-case path)" },
+    {
+      "name": "tag-by-link",
+      "start": "/tags",
+      "actions": [{ "tap": "Linotype (1)" }, { "wait": 500 }],
+      "note": "client-side navigation from the tag list to a tag"
+    },
+    { "name": "categories", "start": "/categories", "note": "every category with its post count" },
+    { "name": "category", "start": "/category/design-inspiration", "note": "a category with two posts" },
+    { "name": "not-found", "start": "/no-such-page", "note": "an unknown address: the 404 page of the build" },
+    {
+      "name": "theme-dark",
+      "actions": [{ "click": "button" }, { "wait": 500 }],
+      "note": "the theme switch (shown only after hydration) turns the page dark"
+    },
+    {
+      "name": "theme-dark-kept",
+      "actions": [{ "click": "button" }, { "wait": 500 }, { "goto": "/posts/a-brief-history-of-typography" }],
+      "note": "the choice is kept in localStorage and read by the inline script of the next full page load"
+    }
+  ]
+}

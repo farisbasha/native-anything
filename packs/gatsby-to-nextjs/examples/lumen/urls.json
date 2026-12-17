@@ -1,0 +1,517 @@
+[
+ {
+  "path": "/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/categories",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/categories/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/creative-process",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/creative-process/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/design-culture",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/design-culture/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/design-inspiration",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/design-inspiration/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/technology-trends",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/category/technology-trends/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/favicon-32x32.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-144x144.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-192x192.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-256x256.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-384x384.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-48x48.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-512x512.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-72x72.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/icons/icon-96x96.png?v=27f6eecfae4d758d4d455e6725e8d1bf",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/manifest.webmanifest",
+  "status": 200,
+  "type": "application/manifest+json"
+ },
+ {
+  "path": "/no-such-page/",
+  "status": 404,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/page/1",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/page/1/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/pages/about",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/pages/about/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/pages/contacts",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/pages/contacts/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/a-brief-history-of-typography",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/a-brief-history-of-typography/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/exploring-depths-of-innovation",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/exploring-depths-of-innovation/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/no-such-post",
+  "status": 404,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/perfecting-the-art-of-perfection",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/perfecting-the-art-of-perfection/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/quantum-leap-digital-architecture",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/quantum-leap-digital-architecture/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/the-origins-of-social-stationery-lettering",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/posts/the-origins-of-social-stationery-lettering/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/rss.xml",
+  "status": 200,
+  "type": "application/xml"
+ },
+ {
+  "path": "/sitemap-0.xml",
+  "status": 200,
+  "type": "application/xml"
+ },
+ {
+  "path": "/sitemap-index.xml",
+  "status": 200,
+  "type": "application/xml"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/061e5/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/09b79/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/0f98f/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/35f32/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/644c5/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/6a068/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/7cc5e/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/882b9/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/8ac56/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/d3be9/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/e46b2/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/f992d/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/14a757c94d7ffb632ec309d049c669b1/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/22bfc/logo.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/3c49f/logo.avif",
+  "status": 200,
+  "type": "image/avif"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/5a128/logo.avif",
+  "status": 200,
+  "type": "image/avif"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/65c8c/logo.avif",
+  "status": 200,
+  "type": "image/avif"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/6766a/logo.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/acb7c/logo.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/bf8e1/logo.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/ccc41/logo.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/d689f/logo.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/09b79/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/0f98f/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/20e0b/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/5fc5c/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/644c5/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/6a068/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/7cc5e/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/882b9/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/8ac56/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/d3be9/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/e46b2/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/f992d/image.webp",
+  "status": 200,
+  "type": "image/webp"
+ },
+ {
+  "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/image.jpg",
+  "status": 200,
+  "type": "image/jpeg"
+ },
+ {
+  "path": "/tag/architecture",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/architecture/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/creative-thinking",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/creative-thinking/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/digital-evolution",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/digital-evolution/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/future-tech",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/future-tech/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/handwriting",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/handwriting/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/helvetica",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/helvetica/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/history-of-typography",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/history-of-typography/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/ideation",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/ideation/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/innovation",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/innovation-methods",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/innovation-methods/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/innovation/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/learning-to-write",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/learning-to-write/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/linotype",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tag/linotype/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tags",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "path": "/tags/",
+  "status": 200,
+  "type": "text/html; charset=utf-8"
+ }
+]

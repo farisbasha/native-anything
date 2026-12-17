@@ -1,0 +1,574 @@
+{
+  "title": "Lumen blog: Gatsby 5 to Next.js 16, every address",
+  "outDir": "out",
+  "headers": {
+    "Accept": "*/*"
+  },
+  "old": {
+    "name": "gatsby",
+    "baseUrl": "${RWA_OLD_URL:-http://127.0.0.1:18121}",
+    "reset": "true",
+    "ready": {
+      "path": "/",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "nextjs",
+    "baseUrl": "${RWA_NEW_URL:-http://127.0.0.1:18122}",
+    "reset": "true",
+    "ready": {
+      "path": "/",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "a001",
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "id": "a002",
+          "method": "GET",
+          "path": "/categories"
+        },
+        {
+          "id": "a003",
+          "method": "GET",
+          "path": "/categories/"
+        },
+        {
+          "id": "a004",
+          "method": "GET",
+          "path": "/category/creative-process"
+        },
+        {
+          "id": "a005",
+          "method": "GET",
+          "path": "/category/creative-process/"
+        },
+        {
+          "id": "a006",
+          "method": "GET",
+          "path": "/category/design-culture"
+        },
+        {
+          "id": "a007",
+          "method": "GET",
+          "path": "/category/design-culture/"
+        },
+        {
+          "id": "a008",
+          "method": "GET",
+          "path": "/category/design-inspiration"
+        },
+        {
+          "id": "a009",
+          "method": "GET",
+          "path": "/category/design-inspiration/"
+        },
+        {
+          "id": "a010",
+          "method": "GET",
+          "path": "/category/technology-trends"
+        },
+        {
+          "id": "a011",
+          "method": "GET",
+          "path": "/category/technology-trends/"
+        },
+        {
+          "id": "a012",
+          "method": "GET",
+          "path": "/favicon-32x32.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a013",
+          "method": "GET",
+          "path": "/icons/icon-144x144.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a014",
+          "method": "GET",
+          "path": "/icons/icon-192x192.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a015",
+          "method": "GET",
+          "path": "/icons/icon-256x256.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a016",
+          "method": "GET",
+          "path": "/icons/icon-384x384.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a017",
+          "method": "GET",
+          "path": "/icons/icon-48x48.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a018",
+          "method": "GET",
+          "path": "/icons/icon-512x512.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a019",
+          "method": "GET",
+          "path": "/icons/icon-72x72.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a020",
+          "method": "GET",
+          "path": "/icons/icon-96x96.png?v=27f6eecfae4d758d4d455e6725e8d1bf"
+        },
+        {
+          "id": "a021",
+          "method": "GET",
+          "path": "/manifest.webmanifest"
+        },
+        {
+          "id": "a022",
+          "method": "GET",
+          "path": "/no-such-page/"
+        },
+        {
+          "id": "a023",
+          "method": "GET",
+          "path": "/page/1"
+        },
+        {
+          "id": "a024",
+          "method": "GET",
+          "path": "/page/1/"
+        },
+        {
+          "id": "a025",
+          "method": "GET",
+          "path": "/pages/about"
+        },
+        {
+          "id": "a026",
+          "method": "GET",
+          "path": "/pages/about/"
+        },
+        {
+          "id": "a027",
+          "method": "GET",
+          "path": "/pages/contacts"
+        },
+        {
+          "id": "a028",
+          "method": "GET",
+          "path": "/pages/contacts/"
+        },
+        {
+          "id": "a029",
+          "method": "GET",
+          "path": "/posts/a-brief-history-of-typography"
+        },
+        {
+          "id": "a030",
+          "method": "GET",
+          "path": "/posts/a-brief-history-of-typography/"
+        },
+        {
+          "id": "a031",
+          "method": "GET",
+          "path": "/posts/exploring-depths-of-innovation"
+        },
+        {
+          "id": "a032",
+          "method": "GET",
+          "path": "/posts/exploring-depths-of-innovation/"
+        },
+        {
+          "id": "a033",
+          "method": "GET",
+          "path": "/posts/no-such-post"
+        },
+        {
+          "id": "a034",
+          "method": "GET",
+          "path": "/posts/perfecting-the-art-of-perfection"
+        },
+        {
+          "id": "a035",
+          "method": "GET",
+          "path": "/posts/perfecting-the-art-of-perfection/"
+        },
+        {
+          "id": "a036",
+          "method": "GET",
+          "path": "/posts/quantum-leap-digital-architecture"
+        },
+        {
+          "id": "a037",
+          "method": "GET",
+          "path": "/posts/quantum-leap-digital-architecture/"
+        },
+        {
+          "id": "a038",
+          "method": "GET",
+          "path": "/posts/the-origins-of-social-stationery-lettering"
+        },
+        {
+          "id": "a039",
+          "method": "GET",
+          "path": "/posts/the-origins-of-social-stationery-lettering/"
+        },
+        {
+          "id": "a040",
+          "method": "GET",
+          "path": "/rss.xml"
+        },
+        {
+          "id": "a041",
+          "method": "GET",
+          "path": "/sitemap-0.xml"
+        },
+        {
+          "id": "a042",
+          "method": "GET",
+          "path": "/sitemap-index.xml"
+        },
+        {
+          "id": "a043",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/061e5/image.webp"
+        },
+        {
+          "id": "a044",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/09b79/image.jpg"
+        },
+        {
+          "id": "a045",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/0f98f/image.jpg"
+        },
+        {
+          "id": "a046",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/35f32/image.jpg"
+        },
+        {
+          "id": "a047",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/644c5/image.jpg"
+        },
+        {
+          "id": "a048",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/6a068/image.jpg"
+        },
+        {
+          "id": "a049",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/7cc5e/image.jpg"
+        },
+        {
+          "id": "a050",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/882b9/image.webp"
+        },
+        {
+          "id": "a051",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/8ac56/image.webp"
+        },
+        {
+          "id": "a052",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/d3be9/image.webp"
+        },
+        {
+          "id": "a053",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/e46b2/image.webp"
+        },
+        {
+          "id": "a054",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/f992d/image.webp"
+        },
+        {
+          "id": "a055",
+          "method": "GET",
+          "path": "/static/14a757c94d7ffb632ec309d049c669b1/image.jpg"
+        },
+        {
+          "id": "a056",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/22bfc/logo.webp"
+        },
+        {
+          "id": "a057",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/3c49f/logo.avif"
+        },
+        {
+          "id": "a058",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/5a128/logo.avif"
+        },
+        {
+          "id": "a059",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/65c8c/logo.avif"
+        },
+        {
+          "id": "a060",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/6766a/logo.webp"
+        },
+        {
+          "id": "a061",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/acb7c/logo.png"
+        },
+        {
+          "id": "a062",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/bf8e1/logo.png"
+        },
+        {
+          "id": "a063",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/ccc41/logo.png"
+        },
+        {
+          "id": "a064",
+          "method": "GET",
+          "path": "/static/27f6eecfae4d758d4d455e6725e8d1bf/d689f/logo.webp"
+        },
+        {
+          "id": "a065",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/09b79/image.jpg"
+        },
+        {
+          "id": "a066",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/0f98f/image.jpg"
+        },
+        {
+          "id": "a067",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/20e0b/image.jpg"
+        },
+        {
+          "id": "a068",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/5fc5c/image.webp"
+        },
+        {
+          "id": "a069",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/644c5/image.jpg"
+        },
+        {
+          "id": "a070",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/6a068/image.jpg"
+        },
+        {
+          "id": "a071",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/7cc5e/image.jpg"
+        },
+        {
+          "id": "a072",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/882b9/image.webp"
+        },
+        {
+          "id": "a073",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/8ac56/image.webp"
+        },
+        {
+          "id": "a074",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/d3be9/image.webp"
+        },
+        {
+          "id": "a075",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/e46b2/image.webp"
+        },
+        {
+          "id": "a076",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/f992d/image.webp"
+        },
+        {
+          "id": "a077",
+          "method": "GET",
+          "path": "/static/9197cf7985a10ef1d2faf9ec63c98bbb/image.jpg"
+        },
+        {
+          "id": "a078",
+          "method": "GET",
+          "path": "/tag/architecture"
+        },
+        {
+          "id": "a079",
+          "method": "GET",
+          "path": "/tag/architecture/"
+        },
+        {
+          "id": "a080",
+          "method": "GET",
+          "path": "/tag/creative-thinking"
+        },
+        {
+          "id": "a081",
+          "method": "GET",
+          "path": "/tag/creative-thinking/"
+        },
+        {
+          "id": "a082",
+          "method": "GET",
+          "path": "/tag/digital-evolution"
+        },
+        {
+          "id": "a083",
+          "method": "GET",
+          "path": "/tag/digital-evolution/"
+        },
+        {
+          "id": "a084",
+          "method": "GET",
+          "path": "/tag/future-tech"
+        },
+        {
+          "id": "a085",
+          "method": "GET",
+          "path": "/tag/future-tech/"
+        },
+        {
+          "id": "a086",
+          "method": "GET",
+          "path": "/tag/handwriting"
+        },
+        {
+          "id": "a087",
+          "method": "GET",
+          "path": "/tag/handwriting/"
+        },
+        {
+          "id": "a088",
+          "method": "GET",
+          "path": "/tag/helvetica"
+        },
+        {
+          "id": "a089",
+          "method": "GET",
+          "path": "/tag/helvetica/"
+        },
+        {
+          "id": "a090",
+          "method": "GET",
+          "path": "/tag/history-of-typography"
+        },
+        {
+          "id": "a091",
+          "method": "GET",
+          "path": "/tag/history-of-typography/"
+        },
+        {
+          "id": "a092",
+          "method": "GET",
+          "path": "/tag/ideation"
+        },
+        {
+          "id": "a093",
+          "method": "GET",
+          "path": "/tag/ideation/"
+        },
+        {
+          "id": "a094",
+          "method": "GET",
+          "path": "/tag/innovation"
+        },
+        {
+          "id": "a095",
+          "method": "GET",
+          "path": "/tag/innovation-methods"
+        },
+        {
+          "id": "a096",
+          "method": "GET",
+          "path": "/tag/innovation-methods/"
+        },
+        {
+          "id": "a097",
+          "method": "GET",
+          "path": "/tag/innovation/"
+        },
+        {
+          "id": "a098",
+          "method": "GET",
+          "path": "/tag/learning-to-write"
+        },
+        {
+          "id": "a099",
+          "method": "GET",
+          "path": "/tag/learning-to-write/"
+        },
+        {
+          "id": "a100",
+          "method": "GET",
+          "path": "/tag/linotype"
+        },
+        {
+          "id": "a101",
+          "method": "GET",
+          "path": "/tag/linotype/"
+        },
+        {
+          "id": "a102",
+          "method": "GET",
+          "path": "/tags"
+        },
+        {
+          "id": "a103",
+          "method": "GET",
+          "path": "/tags/"
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "matrix": {
+    "enabled": false
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "location"
+    ],
+    "body": {
+      "ids": false,
+      "timestamps": false,
+      "tokens": false,
+      "uuids": false,
+      "captured": false
+    },
+    "commands": [
+      {
+        "id": "page-facts",
+        "command": "node ./page-facts.mjs"
+      }
+    ]
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 30000
+}

@@ -1,0 +1,40 @@
+# From the wanted catalogue (packs/wanted.yaml, entry gatsby-to-nextjs): Gatsby's GraphQL data layer and plugin builds are replaced by plain data fetching in Next.js.
+# Proof: web. Difficulty M: GraphQL page queries become data loading in server components; gatsby-image and plugins need replacements.
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack check packs/gatsby-to-nextjs` after every change. Each unfinished marker is a warning until you remove it.
+schema_version: 0
+id: gatsby-to-nextjs
+title: "Gatsby to Next.js"
+mode: app
+from:
+  framework: gatsby
+  tested_versions: ["Gatsby 5.14.6 (React 18.3, gatsby-transformer-remark 6.14, gatsby-plugin-image 3.14, gatsby-plugin-sharp 5.14 with sharp 0.32.6, gatsby-plugin-feed 5.14, gatsby-plugin-sitemap 6.14, gatsby-plugin-manifest 5.14)", "lumen 2.0.62 at e112818", "bun 1.3.9, Node 22"]
+to:
+  framework: nextjs
+  platform: web
+  tested_versions: ["Next.js 16 (App Router, static export; pinned by the port's package-lock.json)", "React 19", "Node 22"]
+profiles: []
+driver: web
+surfaces: [web, api]   # pages by the web proof, every old address (pages, feed, sitemaps, manifest, images) by the API proof; verified needs both
+comparator: structural
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT   # lumen's LICENSE at e112818; the content is fetched at the pin, never copied
+  source: https://github.com/alxshelepenok/lumen
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: packs/gatsby-to-nextjs/examples/lumen/build-original.sh <out>
+    purpose: Build the pinned Gatsby original (bun from its lockfile, gatsby build) as static files.
+  - run: node packs/gatsby-to-nextjs/examples/lumen/crawl.mjs http://127.0.0.1:18121 urls.json
+    purpose: List every address the served original answers (pages, feed, sitemaps, manifest, icons, images) with status and Content-Type.
+  - run: npx rewrite-anything prove api --config packs/gatsby-to-nextjs/examples/lumen/lumen.api.json
+    purpose: Ask both sides every address and compare status, Content-Type and the facts of each body.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+proof: {}

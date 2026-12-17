@@ -1,0 +1,18 @@
+# The port of the lumen blog as the API proof runs it. Build context (rig.sh build-new): the port's sources in port/, the web
+# proof's build-port.sh and serve.mjs. Stage one builds the static export exactly as the web proof does; stage two only serves
+# its files with the same static host as the original. The port's own code never runs in the served image.
+ARG NODE_IMAGE
+FROM ${NODE_IMAGE} AS build
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null && rm -rf /var/lib/apt/lists/*
+ARG RWA_FRESH=0
+ENV RWA_FRESH=${RWA_FRESH} NEXT_TELEMETRY_DISABLED=1
+WORKDIR /work
+COPY . .
+RUN bash ./build-port.sh /work/port /work/site
+
+FROM ${NODE_IMAGE}
+WORKDIR /srv
+COPY --from=build /work/site ./site
+COPY serve.mjs ./serve.mjs
+ENV PORT=18122
+CMD ["sh", "-c", "exec node serve.mjs /srv/site ${PORT}"]
