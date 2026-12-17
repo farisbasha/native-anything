@@ -155,7 +155,11 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
     git('checkout', '-q', '--force', run);
     put(`${P}/examples/app/src/rwa-rn-tree.ts`, 'edited walker');
     git('commit', '-qam', 'edited walker');
-    assert.throws(pin, (e: { stdout?: string; status?: number }) => e.status === 1 && /is not the judge's/.test(e.stdout ?? ''));
+    assert.throws(
+      pin,
+      (e: { stdout?: string; status?: number }) =>
+        e.status === 1 && /is not the judge's/.test(e.stdout ?? ''),
+    );
   });
 
   it('pins the judge before anything is built, and uploads judge.json', () => {
