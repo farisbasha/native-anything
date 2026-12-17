@@ -1,0 +1,35 @@
+[
+ {
+  "area": "config",
+  "id": "flow/01-register",
+  "method": "POST",
+  "path": "/users",
+  "captures": [
+   {
+    "var": "tok",
+    "from": "body.user.token"
+   }
+  ],
+  "expectStatus": 201,
+  "body": "{\"user\":{\"username\":\"ann\"}}"
+ },
+ {
+  "area": "config",
+  "id": "flow/02-raw-body",
+  "method": "POST",
+  "path": "/users",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"user\":"
+ },
+ {
+  "area": "config",
+  "id": "flow/03-me",
+  "method": "GET",
+  "path": "/user",
+  "headers": {
+   "Authorization": "Token {{tok}}"
+  }
+ }
+]

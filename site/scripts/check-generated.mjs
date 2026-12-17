@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadModel } from './lib/model.mjs';
-import { evidencePage, matrixRows, packPage } from './lib/render.mjs';
+import { evidencePage, matrixRows, packPage, wantedPageRows } from './lib/render.mjs';
 import { startPages } from './lib/start.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -53,6 +53,19 @@ for (const p of model.packs) {
 }
 if (JSON.stringify(rows) !== JSON.stringify(matrixRows(again))) fail('the matrix is not a function of its inputs');
 for (const p of again.packs) if (pages.get(`migrations/${p.id}.md`) !== packPage(p, again)) fail(`${p.id}: the page differs between two renders`);
+
+// Wanted migrations: one row per entry, statuses joined from the packs (a pack folder never shows as wanted or claimed).
+const wanted = wantedPageRows(model);
+const wantedFile = fs.readFileSync(path.join(root, 'packs/wanted.yaml'), 'utf8');
+const wantedIds = [...wantedFile.matchAll(/^ {2}- id: (\S+)$/gm)].map((m) => m[1]);
+if (wanted.length !== wantedIds.length) fail(`the wanted page has ${wanted.length} rows for ${wantedIds.length} entries`);
+for (const w of wanted) {
+  const hasPack = folders.includes(w.id);
+  if (hasPack && (w.status === 'wanted' || w.status === 'claimed')) fail(`${w.id}: a pack exists but the wanted page says ${w.status}`);
+  if (!hasPack && w.status !== 'wanted' && w.status !== 'claimed') fail(`${w.id}: no pack, but the wanted page says ${w.status}`);
+}
+if (JSON.stringify(wanted) !== JSON.stringify(wantedPageRows(again))) fail('the wanted page is not a function of its inputs');
+pages.set('wanted.json', JSON.stringify(wanted));
 
 // The retired word is spelled in two pieces so that the repository-wide old-name guard does not trip on this file.
 const banned = [new RegExp(`\\b${'par'}${'ity'}\\b`, 'i'), /@@[A-Z_]+@@/, /undefined|\[object Object\]|NaN/];

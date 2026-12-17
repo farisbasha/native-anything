@@ -1,0 +1,326 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "home",
+      "note": "global feed, page 1 of 50, popular tags, signed-out banner"
+    },
+    {
+      "name": "home-tag",
+      "actions": [
+        {
+          "tap": "dragons"
+        }
+      ],
+      "note": "tag feed after tapping a popular tag ($state.go with a param)"
+    },
+    {
+      "name": "home-page-2",
+      "actions": [
+        {
+          "click": ".pagination .page-item:nth-child(2) .page-link"
+        }
+      ],
+      "note": "pagination: page 2 is fetched (offset 10) and its link becomes the active one"
+    },
+    {
+      "name": "unknown-route",
+      "start": "/#/no-such-page",
+      "note": "$urlRouterProvider.otherwise('/'): an unknown address ends on the home page"
+    },
+    {
+      "name": "article",
+      "start": "/#/article/sample-article",
+      "note": "article detail: markdown body (marked), tags, comments, signed-out comment prompt"
+    },
+    {
+      "name": "profile",
+      "start": "/#/@plumrx",
+      "note": "author profile with their articles (child state)"
+    },
+    {
+      "name": "profile-favorites",
+      "start": "/#/@plumrx/favorites",
+      "note": "second child state of the profile"
+    },
+    {
+      "name": "favorite-signed-out",
+      "actions": [
+        {
+          "click": ".article-preview .btn-outline-primary"
+        }
+      ],
+      "note": "heart tapped while signed out: the button sends the visitor to the sign-up page"
+    },
+    {
+      "name": "login",
+      "start": "/#/login"
+    },
+    {
+      "name": "register",
+      "start": "/#/register"
+    },
+    {
+      "name": "login-invalid",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "wrong-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        }
+      ],
+      "note": "filled form submitted, the API refuses it (422): the error list, the typed values kept"
+    },
+    {
+      "name": "register-invalid",
+      "start": "/#/register",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "new@example.com"
+          }
+        },
+        {
+          "tap": "Sign up",
+          "nth": 1
+        }
+      ],
+      "note": "partly filled form submitted: one error line per blank field, in the API's order"
+    },
+    {
+      "name": "home-signed-in",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        }
+      ],
+      "note": "sign-in form submitted: home page with the Your Feed tab and the signed-in navigation"
+    },
+    {
+      "name": "profile-favorites-signed-in",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        },
+        {
+          "tap": "plumrx"
+        },
+        {
+          "tap": "Favorited Articles"
+        }
+      ],
+      "note": "signed in, own profile through the navigation, then its favourites tab: Edit Profile Settings instead of Follow, three favourited articles"
+    },
+    {
+      "name": "settings-filled",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "type": {
+            "selector": "textarea",
+            "text": "Writes about dragons."
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "another-password"
+          }
+        }
+      ],
+      "note": "guarded state, form prefilled from the signed-in user, then two fields edited"
+    },
+    {
+      "name": "editor-filled",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        },
+        {
+          "tap": "New Article"
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='Article Title']",
+            "text": "Dragons of the north"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[placeholder=\"What's this article about?\"]",
+            "text": "A field guide"
+          }
+        },
+        {
+          "type": {
+            "selector": "textarea",
+            "text": "# Sightings\n\nThree this winter."
+          }
+        },
+        {
+          "keys": {
+            "selector": "input[placeholder='Enter tags']",
+            "text": "dragons"
+          }
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "keys": {
+            "selector": "input[placeholder='Enter tags']",
+            "text": "north"
+          }
+        },
+        {
+          "press": "Enter"
+        }
+      ],
+      "note": "guarded state, the editor with three fields typed and two tags added with Enter (ng-keyup)"
+    },
+    {
+      "name": "editor-invalid",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        },
+        {
+          "tap": "New Article"
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='Article Title']",
+            "text": "Dragons of the north"
+          }
+        },
+        {
+          "tap": "Publish Article"
+        }
+      ],
+      "note": "publish with blank fields: the API's errors above the form, the typed title kept"
+    },
+    {
+      "name": "article-signed-in-comment",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[type=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[type=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Sign in",
+          "nth": 1
+        },
+        {
+          "goto": "/#/article/sample-article"
+        },
+        {
+          "type": {
+            "selector": "textarea",
+            "text": "Seen one too."
+          }
+        },
+        {
+          "tap": "Post Comment"
+        }
+      ],
+      "note": "signed in, a comment typed and posted: it is added at the top of the list and the box is emptied"
+    }
+  ]
+}

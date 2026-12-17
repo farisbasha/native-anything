@@ -10,7 +10,7 @@ People get the same rules from [CONTRIBUTING.md](../../CONTRIBUTING.md).
 | --- | --- |
 | [`harness/contrib/types.yaml`](../../harness/contrib/types.yaml) | The single source: one entry per contribution type (paths, scaffold, guide, must-pass commands, pull request template, changelog, talk first) and the never-list (judge paths, workflows, release files, proof results) |
 | [`harness/contrib/kernel.md`](../../harness/contrib/kernel.md) | The contributor kernel, rules C1 to C11, always loaded |
-| `harness/contrib/<type>.md` and [`harness/contrib/pull-request.md`](../../harness/contrib/pull-request.md) | One card per type (under 60 lines, four steps: understand, scaffold, implement, submit) and one for writing the pull request, in the harness rule format |
+| `harness/contrib/<type>.md` and [`harness/contrib/pull-request.md`](../../harness/contrib/pull-request.md) | One card per type (under 60 lines; steps understand, choose, scaffold, implement, prove, submit) and one for writing the pull request, in the harness rule format. A type may list more cards (`cards:` in types.yaml): the pack path has one card per step in `harness/contrib/pack/` and one per proof kind (`pack-api.md`, `pack-web.md`, `pack-app.md`, ids `contrib.pack-api.NN`) |
 | [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), `.cursor/rules/contributing.mdc`, [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | Generated: the kernel and the type table, for each agent's entry point |
 | Marked blocks in CONTRIBUTING.md, the pull request templates, `.github/labeler.yml`, `.github/labels.yml` | Generated: the type table, the checks, the checklist per template, a `contrib:<type>` label per type |
 
@@ -47,6 +47,10 @@ It:
    template with its checklist for your type only. For a pack it writes the pack id into the template and, when the
    pack has a committed proof report, the numbers (`MATCH: 436/436 items pass; ...`) into the hosted-proof line.
 
+For a pack without a proof report on main it also shows the definition of done (`rwa pack done <id>`: pre-registration
+committed before the port, port log, evidence, local proof report, planted-defect table, "Not covered", no status) and
+blocks on it. A pull request with only a filled pre-registration is held to that part, a bare scaffold to none of it.
+
 It exits 1 while a TODO or FAIL line is left. `rwa pack ready <id>` stays: it is the pack-only view and the `pack` type
 runs it.
 
@@ -68,7 +72,9 @@ Why:   the test fails when the table and the registry differ.
 
 `test/contrib/cards.test.ts` checks every card: under 60 lines, ids `contrib.<type>.NN` unique, the metadata lines,
 a Do, a Don't and a Why per rule, at most 120 words a rule, no hedges, em dashes or emoji, and every command the card
-names is in that type's `must_pass` or `scaffold` (or `rwa pr ready`, `rwa agents sync`). A card cannot teach a
+names is in that type's `must_pass`, `scaffold` or `tools` (or `rwa pr ready`, `rwa agents sync`). `tools` lists commands a
+card teaches that `rwa pr ready` does not run itself (a proof run, `rwa pack done`). The first card of a type with more
+cards names each of them in order. A card cannot teach a
 command the type's checks do not know.
 
 ## Add or change a contribution type

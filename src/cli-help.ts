@@ -121,6 +121,7 @@ ${BENCH_HELP}
                                           computed from the proof ledger, never from pack.yaml
   rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
                                           (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pack done <pack-id> [--base <ref>]  the definition of done of a new pack: pre-registration, port log, report, defects
   rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog "<reason>"]
                                           everything a pull request to this repository needs, any contribution type: names
                                           the type (harness/contrib/types.yaml), checks scope and never-list, generated
@@ -131,7 +132,11 @@ ${BENCH_HELP}
                                           history, verify hashes (--attest: and GitHub attestations); add is the
                                           publish workflow's step
   rwa new pack <from>-to-<to> [--mode app|api] [--maintainer <handle>]
-                                          scaffold a community pack in packs/
+                                          scaffold a community pack in packs/; an id from packs/wanted.yaml fills in its
+                                          entry (names, mode, sample application) and names the card to follow first
+  rwa wanted [--category c] [--difficulty S|M|L] [--proof web|api|app|gap] [--status s] [--json] [--check]
+                                          the catalogue of wanted migrations (packs/wanted.yaml), status computed from the
+                                          packs and the proof ledger; --check validates the file (repo only)
   rwa new proof <pack-id> [--from <examples folder>] [--lang ts]
                                           scaffold examples/api-<id>/ for an API pack: copies the gold proof folder, rewrites
                                           container prefix, network, image, config name and picks two free host ports;

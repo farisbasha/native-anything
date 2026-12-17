@@ -5,6 +5,7 @@ import { loadLedgerFor } from '../ledger/ledger.js';
 import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
+import { packDoneCommand } from './done.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { type ProofLang, scaffoldProof } from './proof-scaffold.js';
 import { packReady, staleGenerated } from './ready.js';
@@ -16,6 +17,7 @@ import {
   scaffoldWebProof,
   templatesDir,
 } from './scaffold.js';
+import { loadWanted } from './wanted.js';
 
 export interface PackFlags {
   out?: string;
@@ -25,6 +27,8 @@ export interface PackFlags {
   json?: boolean;
   /** Proof ledger folder (default: RWA_LEDGER, then ./proofs). */
   ledger?: string;
+  /** `pack done`: the ref the branch started from. */
+  base?: string;
 }
 
 /** Folders to check: the given path, or every pack under the repo root (`--all`, or no path outside a pack). */
@@ -67,7 +71,7 @@ export function packCheck(arg: string | undefined, flags: PackFlags, opts: Check
   const targets = resolveTargets(arg, flags);
   if (targets.length === 0) throw new Error('no packs found');
   const ledger = opts.ledger ?? loadLedgerFor(boundaryRoot(targets[0]), flags.ledger);
-  const results = targets.map((t) => checkPack(t, { ...opts, ledger }));
+  const results = targets.map((t) => checkPack(t, { ...opts, ledger, strict: flags.strict }));
   const failed = results.some((r) => !r.ok || (flags.strict && r.findings.length > 0));
   if (flags.json) {
     const slim = results.map(({ manifest: _m, ...r }) => ({
@@ -108,9 +112,11 @@ export function packCommand(rest: string[], flags: PackFlags): number {
       const ledger = loadLedgerFor(boundaryRoot(path.resolve(args[0] ?? '.')), flags.ledger);
       return packReady(args[0], { ledger });
     }
+    case 'done':
+      return packDoneCommand(args[0], { base: flags.base });
     default:
       throw new Error(
-        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
+        'usage: rwa pack check [path|--all] [--strict] [--json] [--ledger <dir>]\n       rwa pack ready <pack-id|path>\n       rwa pack done <pack-id> [--base <ref>]\n       rwa pack catalog [--out <file>] [--check] [--ledger <dir>]',
       );
   }
 }
@@ -131,11 +137,16 @@ export interface NewFlags {
 export function newCommand(rest: string[], flags: NewFlags): number {
   const [kind, name] = rest;
   if (kind === 'pack' && name) {
+    const packsRoot = flags.dir ? path.resolve(flags.dir) : findPacksRoot(process.cwd());
+    const catalogue = packsRoot ? loadWanted(packsRoot) : undefined;
+    const wanted = catalogue?.entries.find((e) => e.id === name.trim().toLowerCase());
+    const card = wanted ? catalogue?.cards[wanted.proof] : undefined;
     const r = scaffoldPack({
       name,
       mode: flags.mode as PackMode | undefined,
       maintainer: flags.maintainer,
       root: flags.dir,
+      wanted,
     });
     console.log(
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
@@ -149,9 +160,27 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       console.log(
         `Backend pair: ${c.bold(`rwa new proof ${id}`)} then copies the gold proof folder with unique names and ports.`,
       );
+    const api = flags.mode ? flags.mode === 'api' : wanted?.proof === 'api';
     console.log(
-      `Gold pack for ${flags.mode === 'api' ? 'backends: packs/express-to-fastify' : 'apps: packs/expo-to-swiftui'}. Guide: docs/packs/WRITING-A-PACK.md`,
+      `Gold pack for ${api ? 'backends: packs/express-to-fastify' : 'apps: packs/expo-to-swiftui'}. Guide: docs/packs/WRITING-A-PACK.md`,
     );
+    if (wanted) {
+      console.log(
+        `\nFilled from the wanted catalogue (packs/wanted.yaml): ${wanted.from.name} to ${wanted.to.name}, proof ${wanted.proof}, difficulty ${wanted.difficulty}.`,
+      );
+      if (card) console.log(`Follow this card first: ${c.bold(card)}`);
+      if (wanted.gap)
+        console.log(
+          c.yellow(
+            `The judge cannot prove this pair today: ${wanted.gap} The pack stays experimental until that gap is closed.`,
+          ),
+        );
+      if (wanted.note) console.log(`Note: ${wanted.note}`);
+      if (wanted.issue)
+        console.log(
+          `Claim it on https://github.com/farisbasha/rewrite-anything/issues/${wanted.issue} if you have not.`,
+        );
+    }
     return 0;
   }
   if (kind === 'proof' && name) {

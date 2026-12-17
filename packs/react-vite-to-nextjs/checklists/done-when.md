@@ -14,3 +14,4 @@ the default tolerances. Try `--pixel` first and report it separately.
 - done-when.03 No tolerance widened by hand and no ignore rule added to hide a difference
 - done-when.04 Behaviour after the first paint (forms, guards, redirects, hydration) checked another way
 - done-when.05 The report says what the export does not cover (pages created after the build, server rendering, `next start`)
+- done-when.06 With a server: `pageChecks.console` on, and `pageChecks.withoutJavaScript` lists every state the server renders; one seeded browser-only fetch and one hydration mismatch were each caught
