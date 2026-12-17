@@ -11,17 +11,17 @@
 deterministic judge that decides when a step is done.</p>
 
 <p align="center">
-  <a href="#verified-packs"><img src="brand/posters/overview.png" alt="Rewrite any application: Vue, Angular and React to React and Next.js; Express, Spring Boot, Django, Flask, Laravel and Rails to Fastify, Hono, NestJS, FastAPI, Go and Rust; Expo and Flutter to SwiftUI, Compose, Flutter and Expo; WordPress, Symfony and Next.js to Next.js and Laravel (in progress). Verified migrations, every one proved." width="100%"></a>
+  <a href="#verified-packs"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-dark.png"><img src="brand/posters/overview.png" alt="Rewrite any application: Vue, Angular and React to React and Next.js; Express, Spring Boot, Django, Flask, Laravel and Rails to Fastify, Hono, NestJS, FastAPI, Go and Rust; Expo and Flutter to SwiftUI, Compose, Flutter and Expo; WordPress, Symfony and Next.js to Next.js and Laravel (in progress). Verified migrations, every one proved." width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <img src="brand/posters/hero/web.png" alt="Illustration: an invented finance console split down the middle, the left half labelled Angular original and the right half React rewrite. Your web application, on a new framework." width="100%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/web-dark.png"><img src="brand/posters/hero/web.png" alt="Illustration: an invented finance console split down the middle, the left half labelled Angular original and the right half React rewrite. Your web application, on a new framework." width="100%"></picture>
 </p>
 
 <p align="center">
-  <img src="brand/posters/hero/backend.png" alt="Illustration: an invented API console, Spring Boot original and Rust (Axum) rewrite. Your API, rewritten in Rust or Go." width="32%">
-  <img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Next.js original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%">
-  <img src="brand/posters/hero/mobile-illustrated.png" alt="Illustration: an invented banking application on three phones, Expo original and Flutter rewrite. Your mobile application, on a new platform." width="32%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/backend-dark.png"><img src="brand/posters/hero/backend.png" alt="Illustration: an invented API console, Spring Boot original and Rust (Axum) rewrite. Your API, rewritten in Rust or Go." width="32%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/fullstack-dark.png"><img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Next.js original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/mobile-illustrated-dark.png"><img src="brand/posters/hero/mobile-illustrated.png" alt="Illustration: an invented banking application on three phones, Expo original and Flutter rewrite. Your mobile application, on a new platform." width="32%"></picture>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
@@ -198,25 +198,25 @@ or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of 
 Every number is read from the proof ledger (`brand/posters/facts.json`, checked against the ledger in CI), not typed.
 
 <p align="center">
-  <a href="examples/driftnote-swiftui"><img src="brand/posters/hero/mobile.png" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen. 7 of 7 screens match." width="100%"></a>
+  <a href="examples/driftnote-swiftui"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/hero/mobile-dark.png"><img src="brand/posters/hero/mobile.png" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen. 7 of 7 screens match." width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <img src="brand/posters/overview-all.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/overview-all-dark.png"><img src="brand/posters/overview-all.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%"></picture>
 </p>
 
 <table>
 <tr>
-<td width="50%"><a href="packs/vue-to-react"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue.js, Angular and React (Vite) ports to React and Next.js, each page state compared in the same browser"></a></td>
-<td width="50%"><a href="packs/express-to-fastify"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></a></td>
+<td width="50%"><a href="packs/vue-to-react"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/web-frontend-dark.png"><img src="brand/posters/kinds/web-frontend.png" alt="Web frontend: Vue.js, Angular and React (Vite) ports to React and Next.js, each page state compared in the same browser"></picture></a></td>
+<td width="50%"><a href="packs/express-to-fastify"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-node-dark.png"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></a></td>
-<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></a></td>
+<td width="50%"><a href="packs/django-to-fastapi"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-languages-dark.png"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></picture></a></td>
+<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/mobile-dark.png"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></picture></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="packs/express-to-axum"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express to Axum (Rust) and Spring Boot to Go, every request replayed on both"></a></td>
-<td width="50%"><a href="packs/wanted.yaml"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Next.js to Laravel and WordPress to Next.js, packs in progress with no proof yet"></a></td>
+<td width="50%"><a href="packs/express-to-axum"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/backend-rust-go-dark.png"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express to Axum (Rust) and Spring Boot to Go, every request replayed on both"></picture></a></td>
+<td width="50%"><a href="packs/wanted.yaml"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/posters/kinds/fullstack-cms-dark.png"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Next.js to Laravel and WordPress to Next.js, packs in progress with no proof yet"></picture></a></td>
 </tr>
 </table>
 

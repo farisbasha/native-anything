@@ -160,8 +160,9 @@ ${BENCH_HELP}
   rwa trust render|check                  rewrite / verify docs/trust/source-mutants.md from the committed per-pack JSON files
   rwa new eval-task <id> [--from <task>]  scaffold a user-harness eval task in evals/harness/tasks/<id>/
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
-  rwa poster <pack> [--out f.png] [--size 1280x640]
-                                          poster of a pack (.png), numbers from the proof ledger (needs a checkout, npm ci in brand/ and Chrome)
+  rwa poster <pack> [--out f.png] [--size 1280x640] [--theme light|dark]
+                                          poster of a pack (.png), numbers from the proof ledger (needs a checkout, npm ci in brand/,
+                                          Chrome and Node 22 or later)
   rwa web capture <url|dir> --flow <f>    screenshots + element trees of a web app at phone size (rwa web -h)
   rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]
                                           write agent instructions, skills and MCP config into your project

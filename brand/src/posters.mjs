@@ -13,7 +13,18 @@ import { JARGON } from '../../scripts/old-name-scan.mjs';
 import { screen } from './illustrations.mjs';
 
 const T = tokens();
-const L = T.color.light;
+const PLATE_INK = T.color.light.ink; // only for text drawn on the white technology plate, which is white in both themes
+/** Poster themes (tokens.json "poster"): every poster is built in both from this one source, reading only these roles. */
+export const THEME_NAMES = ['light', 'dark'];
+const THEMES = T.poster;
+let TH = THEMES.light;
+/** Selects the theme for the posters composed next (the build sets it before each one). */
+export function useTheme(name) {
+  if (!THEME_NAMES.includes(name)) throw new Error(`no poster theme "${name}"`);
+  TH = THEMES[name];
+}
+const themeVars = () =>
+  `:root{--bg:${TH.bg};--ink:${TH.ink};--mute:${TH.mute};--line:${TH.line};--card:${TH.card};--card-line:${TH.cardLine};--plate-line:${TH.plateLine};--accent:${TH.accent};--accent-text:${TH.accentText};--frame-line:${TH.frameLine};--shadow:${TH.shadow};--bar:${TH.bar};--bar-dot:${TH.barDot};--url:${TH.url}}`;
 export const TM_LINE = 'Logos are trademarks of their owners; no endorsement implied.';
 export const REPO_URL = 'github.com/farisbasha/rewrite-anything';
 /** Lockup height on the posters, and the ink box of our mark inside a lockup of height h (from the mark path: 60 of 64
@@ -29,58 +40,58 @@ const CSS = `
 @font-face{font-family:Dm;src:url(${fontUrl(T.type.mono.file)}) format("woff2")}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow:hidden}
-body{font-family:Ins,sans-serif;color:${L.ink};-webkit-font-smoothing:antialiased;font-kerning:normal}
+body{font-family:Ins,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-kerning:normal}
 .cv{width:1280px;display:flex;flex-direction:column;padding:56px 64px 44px;position:relative}
-.blue{background:${L.blue};color:#fff}.white{background:#fff}
+.cv{background:var(--bg);color:var(--ink)}
 .top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
 .lk{display:block;align-self:flex-start;flex:none}
 .kind{font-size:19px;font-weight:500;letter-spacing:-.005em}
-.blue .kind{color:#fff}.white .kind{color:${L.mute}}
+.kind{color:var(--mute)}
 h1{font-weight:600;letter-spacing:-.028em;line-height:1.04;text-wrap:balance}
 .sub{font-size:21px;line-height:1.35;letter-spacing:-.005em}
-.blue .sub{color:${L.onBlue2}}.white .sub{color:${L.mute}}
+.sub{color:var(--mute)}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;font-size:14px;line-height:1.3}
-.blue .foot{color:${L.onBlue2}}.white .foot{color:${L.mute}}
+.foot{color:var(--mute)}
 .foot .tm{text-align:right;white-space:nowrap}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
 code,.mono{font-family:Dm,monospace;font-feature-settings:"liga" 0}
 /* technology slot: plate (logo or our glyph) + name */
 .slot{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
-.plate{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:${T.radius.tile}px;border:1px solid ${L.line};flex:none}
+.plate{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:${T.radius.tile}px;border:1px solid var(--plate-line);flex:none}
 .tn{font-weight:640;letter-spacing:-.015em}
 .arrow{flex:none;display:block}
 /* rows on a white card */
-.card{background:#fff;color:${L.ink};border-radius:${T.radius.panel}px;overflow:hidden}
-.row{display:flex;align-items:center;gap:18px;padding:0 26px;border-top:1px solid ${L.line}}
+.card{background:var(--card);border:1px solid var(--card-line);color:var(--ink);border-radius:${T.radius.panel}px;overflow:hidden}
+.row{display:flex;align-items:center;gap:18px;padding:0 26px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .pair{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
 .tos{display:flex;align-items:center;gap:20px;flex-wrap:nowrap}
 .res{text-align:right;flex:none}
-.res b{display:block;font-weight:620;letter-spacing:-.02em;color:${L.blue};font-variant-numeric:tabular-nums}
-.res span{display:block;color:${L.mute}}
-.res.none b{color:${L.mute};font-weight:560}
+.res b{display:block;font-weight:620;letter-spacing:-.02em;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.res span{display:block;color:var(--mute)}
+.res.none b{color:var(--mute);font-weight:560}
 `;
 
 /** One page. `size` is the output size; the layout is 1280 wide and zoomed to fit. */
-export function page(body, { w = 1280, h = 640, theme = 'blue' } = {}) {
+export function page(body, { w = 1280, h = 640 } = {}) {
   const z = w / 1280;
   const ch = Math.round(h / z);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS}
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${themeVars()}${CSS}
 html,body{width:${w}px;height:${h}px}
 .cv{zoom:${z};height:${ch}px}
-</style></head><body><div class="cv ${theme}">${body}</div></body></html>`;
+</style></head><body><div class="cv">${body}</div></body></html>`;
 }
 
-const lockup = (theme, h = LOCKUP_H) => {
+const lockup = (h = LOCKUP_H) => {
   const [, , vw, vh] = LOCKUP_VIEWBOX.split(' ').map(Number);
-  const colours = theme === 'blue' ? ['#FFFFFF', '#FFFFFF'] : [L.blue, L.ink];
+  const colours = [TH.mark, TH.type];
   return `<svg class="lk" data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="${h}" width="${((h * vw) / vh).toFixed(1)}">${lockupInner(...colours)}</svg>`;
 };
 const markSvg = (fill, size) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><path fill="${fill}" fill-rule="evenodd" d="${MARK_D}"/></svg>`;
 /** A two-way arrow: a migration can start on either side (some pairs are one-way today; the footer says so). */
 const arrow2 = (color, w = 40) => `<svg class="arrow" viewBox="0 0 40 20" width="${w}" height="${(w * 20) / 40}" aria-hidden="true"><path d="M3 7h33M30 2l6 5-6 5M37 13H4M10 8l-6 5 6 5" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const arrow = (color, w = 34) => `<svg class="arrow" viewBox="0 0 34 16" width="${w}" height="${(w * 16) / 34}" aria-hidden="true"><path d="M1 8h29M23 2l7 6-7 6" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const top = (theme, kind, h = LOCKUP_H) => `<div class="top">${lockup(theme, h)}${kind ? `<div class="kind" data-box="kind">${esc(kind)}</div>` : ''}</div>`;
+const top = (kind, h = LOCKUP_H) => `<div class="top">${lockup(h)}${kind ? `<div class="kind" data-box="kind">${esc(kind)}</div>` : ''}</div>`;
 const foot = (left) => `<div class="foot"><div data-box="source">${left}</div><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
 
 // ---------------------------------------------------------------- the data the posters read
@@ -206,18 +217,18 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
       const res = rowResult(f, r, n >= 5 ? 26 : 32);
       for (const id of r.packs) claims.push({ pack: id, claim: res.claim });
       const tos = r.to.map((t, i) => slot(t, plate, r.toLabels?.[i])).join('');
-      return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(L.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
+      return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(TH.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
     })
     .join('');
   const runs = [...new Set(k.rows.flatMap((r) => r.packs.map((id) => f.packs[id]?.run?.date).filter(Boolean)))].sort();
   const src = runs.length ? `From the proof ledger: attested runs, ${runs.at(-1) === runs[0] ? runs[0] : `${runs[0]} to ${runs.at(-1)}`}.` : 'No proof runs yet.';
-  const body = `${top('blue', k.kind)}
+  const body = `${top(k.kind)}
 <div class="mid" style="padding:26px 0 22px">
 <h1 data-box="head" style="font-size:${n >= 4 ? 50 : 56}px">${esc(k.head)}</h1>
 <p class="sub" data-box="sub" style="margin:12px 0 ${n >= 4 ? 22 : 28}px">${esc(k.sub)}</p>
 <div class="card" data-box="card">${rows}</div>
 </div>${foot(src)}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims, text: [k.head, k.sub] };
+  return { html: page(body, { ...size }), claims, text: [k.head, k.sub] };
 }
 
 /** The overview: every verified migration by kind, in one poster. */
@@ -254,18 +265,18 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
   const body = `<style>
 .ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
-.col{background:#fff;border-radius:${T.radius.panel}px;padding:12px 18px 6px;color:${L.ink}}
-.col h2{font-size:14px;font-weight:600;color:${L.mute};letter-spacing:0;margin-bottom:2px}
+.col{background:var(--card);border:1px solid var(--card-line);border-radius:${T.radius.panel}px;padding:12px 18px 6px;color:var(--ink)}
+.col h2{font-size:14px;font-weight:600;color:var(--mute);letter-spacing:0;margin-bottom:2px}
 .col ul{list-style:none}
-.col li{display:flex;align-items:center;gap:7px;height:${rowH}px;border-top:1px solid ${L.line};font-size:15px}
+.col li{display:flex;align-items:center;gap:7px;height:${rowH}px;border-top:1px solid var(--line);font-size:15px}
 .col li:first-child{border-top:0}
 .col .plate{border-radius:7px}
 .col .slot{gap:7px}
-.col .to{color:${L.mute};font-size:14px}
-.col .n{margin-left:auto;font-weight:620;color:${L.blue};font-variant-numeric:tabular-nums;font-size:15.5px}
-.col .n.none{color:${L.mute};font-weight:500;font-size:14px}
+.col .to{color:var(--mute);font-size:14px}
+.col .n{margin-left:auto;font-weight:620;color:var(--accent-text);font-variant-numeric:tabular-nums;font-size:15.5px}
+.col .n.none{color:var(--mute);font-weight:500;font-size:14px}
 .col h2+ul{margin-bottom:8px}
-</style>${top('blue', 'Migrations')}
+</style>${top('Migrations')}
 <div class="mid" style="padding:14px 0 14px">
 <h1 data-box="head" style="font-size:42px">${verified} verified migrations, from web to mobile.</h1>
 <div class="ov" data-box="grid">
@@ -275,33 +286,33 @@ ${GROUPS[0].map(([t, ids]) => col(t, ids)).join('\n')}
 ${GROUPS[1].map(([t, ids]) => col(t, ids)).join('\n')}
 </div>
 </div>${foot('Numbers are checks, page states or screens that match, from attested runs in the proof ledger.')}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };
+  return { html: page(body, { ...size }), claims, text: [] };
 }
 
 /** The general poster (white): the tagline and the mark. */
 export function generalPoster(size = { w: 1280, h: 640 }) {
   const body = `<div style="display:flex;flex:1;gap:40px;min-height:0">
 <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
-${lockup('white', 38)}
+${lockup(38)}
 <h1 data-box="head" style="font-size:92px;line-height:.98;letter-spacing:-.034em">Rewrite any application. Prove nothing changed.</h1>
-<p style="font-size:22px;color:${L.mute}" data-box="url">${REPO_URL}</p>
+<p style="font-size:22px;color:var(--mute)" data-box="url">${REPO_URL}</p>
 </div>
-<div style="width:440px;display:flex;align-items:center;justify-content:center" data-box="mark">${markSvg(L.blue, 420)}</div>
+<div style="width:440px;display:flex;align-items:center;justify-content:center" data-box="mark">${markSvg(TH.mark, 420)}</div>
 </div>
 <div class="foot" style="justify-content:flex-end;margin-top:8px;font-size:13px"><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
-  return { html: page(body, { ...size, theme: 'white' }), claims: [], text: ['Rewrite any application. Prove nothing changed.'] };
+  return { html: page(body, { ...size }), claims: [], text: ['Rewrite any application. Prove nothing changed.'] };
 }
 
 /** The GitHub social preview (blue): lockup, tagline, the first command. */
 export function socialPoster(size = { w: 1280, h: 640 }) {
   const [, , vw, vh] = LOCKUP_VIEWBOX.split(' ').map(Number);
   const body = `<div class="mid" style="justify-content:center;padding-left:8px">
-<svg data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="104" width="${((104 * vw) / vh).toFixed(1)}">${lockupInner('#FFFFFF', '#FFFFFF')}</svg>
-<p data-box="tag" style="font-size:40px;letter-spacing:-.02em;margin-top:40px;color:${L.onBlue2}">Rewrite any application. Prove nothing changed.</p>
-<p class="mono" data-box="cmd" style="font-size:26px;margin-top:64px;color:${L.onBlue2}">npx rewrite-anything assess</p>
+<svg data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="104" width="${((104 * vw) / vh).toFixed(1)}">${lockupInner(TH.mark, TH.type)}</svg>
+<p data-box="tag" style="font-size:40px;letter-spacing:-.02em;margin-top:40px;color:var(--mute)">Rewrite any application. Prove nothing changed.</p>
+<p class="mono" data-box="cmd" style="font-size:26px;margin-top:64px;color:var(--mute)">npx rewrite-anything assess</p>
 </div>
 <div class="foot" style="justify-content:flex-end;font-size:13px"><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims: [], text: ['Rewrite any application. Prove nothing changed.'] };
+  return { html: page(body, { ...size }), claims: [], text: ['Rewrite any application. Prove nothing changed.'] };
 }
 
 /** One pack: its two technologies, the verdict (verified only) and what was compared. */
@@ -330,34 +341,34 @@ export function packPoster(id, f, size = { w: 1280, h: 640 }, override) {
   const LH = 52;
   const body = `<style>
 .pk .slot .plate{border:0}
-.pk .tn{font-size:24px;color:#fff;font-weight:600}
+.pk .tn{font-size:24px;color:var(--ink);font-weight:600}
 .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
-.st div{border-top:2px solid #fff;padding-top:14px}
+.st div{border-top:2px solid var(--accent);padding-top:14px}
 .st b{display:block;font-size:44px;font-weight:620;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.st span{display:block;font-size:19px;margin-top:6px;color:${L.onBlue2}}
-</style>${top('blue', kind, LH)}
+.st span{display:block;font-size:19px;margin-top:6px;color:var(--mute)}
+</style>${top(kind, LH)}
 <div class="mid pk" style="padding:14px 0 14px">
-<div style="display:flex;align-items:center;gap:22px" data-box="pair">${slot(p.fromTech ?? 'meta', plate, p.from, LH)}${arrow('#FFFFFF', 40)}${slot(p.toTech ?? 'meta', plate, p.to, LH)}</div>
+<div style="display:flex;align-items:center;gap:22px" data-box="pair">${slot(p.fromTech ?? 'meta', plate, p.from, LH)}${arrow(TH.ink, 40)}${slot(p.toTech ?? 'meta', plate, p.to, LH)}</div>
 <h1 data-box="head" style="font-size:${(p.from + p.to).length > 22 ? 70 : 82}px;margin-top:26px">${esc(p.from)} to ${esc(p.to)}</h1>
-<p data-box="verdict" style="font-size:${verified ? 38 : 28}px;font-weight:500;letter-spacing:-.022em;color:${L.onBlue2};margin-top:12px">${esc(verdictLine)}</p>
+<p data-box="verdict" style="font-size:${verified ? 38 : 28}px;font-weight:500;letter-spacing:-.022em;color:var(--mute);margin-top:12px">${esc(verdictLine)}</p>
 ${stats.length ? `<div class="st" style="margin-top:34px" data-box="stats">${stats.map(([n, l]) => `<div><b>${typeof n === 'number' ? fmt(n) : esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
 </div>${foot(esc(src))}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: id, claim: verified }], text: [verdictLine] };
+  return { html: page(body, { ...size }), claims: [{ pack: id, claim: verified }], text: [verdictLine] };
 }
 
 /** A docs-site social card (white): a section's two-line headline and its sub line. */
 export function ogCard(o, size = { w: 1200, h: 630 }) {
   const body = `<div style="display:flex;flex:1;gap:24px;min-height:0">
 <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
-${lockup('white', 36)}
+${lockup(36)}
 <div><h1 data-box="head" style="font-size:76px">${o.head.map(esc).join('<br>')}</h1>
 <p class="sub" data-box="sub" style="margin-top:22px;font-size:26px;max-width:30ch">${esc(o.sub)}</p></div>
 <div></div>
 </div>
-<div style="width:250px;display:flex;align-items:flex-start;justify-content:flex-end" data-box="mark">${markSvg(L.blue, 210)}</div>
+<div style="width:250px;display:flex;align-items:flex-start;justify-content:flex-end" data-box="mark">${markSvg(TH.mark, 210)}</div>
 </div>
 <div class="foot" style="justify-content:flex-end;font-size:13px"><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
-  return { html: page(body, { ...size, theme: 'white' }), claims: [], text: [...o.head, o.sub] };
+  return { html: page(body, { ...size }), claims: [], text: [...o.head, o.sub] };
 }
 
 // ---------------------------------------------------------------- rules every poster passes (no Chrome needed)
@@ -402,16 +413,16 @@ const heroCss = `
 .hero{display:flex;gap:44px;flex:1;min-height:0}
 .hl{width:500px;flex:none;display:flex;flex-direction:column}
 .hl h1{font-size:48px;margin-top:34px}
-.hl .v{font-size:30px;font-weight:560;letter-spacing:-.02em;color:#fff;margin-top:20px;line-height:1.15}
-.hl .v small{display:block;font-size:18px;font-weight:400;color:${L.onBlue2};margin-top:6px;letter-spacing:0}
+.hl .v{font-size:30px;font-weight:560;letter-spacing:-.02em;color:var(--ink);margin-top:20px;line-height:1.15}
+.hl .v small{display:block;font-size:18px;font-weight:400;color:var(--mute);margin-top:6px;letter-spacing:0}
 .hl .sub{font-size:17px;margin-top:auto;padding-bottom:4px}
 .hr{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:28px;min-width:0}
 .dev{display:flex;flex-direction:column;align-items:center;gap:10px}
-.dev .lab{font-size:15px;color:#fff;font-weight:560;white-space:nowrap;line-height:20px}
-.dev .lab span{color:${L.onBlue2};font-weight:400}
-.phone{background:#0B1020;border-radius:36px;padding:8px;box-shadow:0 18px 40px rgba(6,13,36,.35)}
+.dev .lab{font-size:15px;color:var(--ink);font-weight:560;white-space:nowrap;line-height:20px}
+.dev .lab span{color:var(--mute);font-weight:400}
+.phone{background:#0B1020;border-radius:36px;padding:8px;box-shadow:0 0 0 1px var(--frame-line),var(--shadow)}
 .phone img{display:block;border-radius:29px}
-.browser{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(6,13,36,.35)}
+.browser{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--frame-line),var(--shadow)}
 .browser .bar{height:26px;background:#E8ECF6;display:flex;align-items:center;gap:6px;padding:0 10px}
 .browser .bar i{width:9px;height:9px;border-radius:50%;background:#C3CBE3;display:block}
 .browser img{display:block}
@@ -430,14 +441,14 @@ export function heroMobile(f, size = { w: 1280, h: 640 }) {
   const W = Math.round((H * c.width) / c.height);
   const body = `<style>${heroCss}</style>
 <div class="hero">
-<div class="hl">${lockup('blue')}<h1 data-box="head">${esc(c.head)}</h1>
+<div class="hl">${lockup()}<h1 data-box="head">${esc(c.head)}</h1>
 <p class="v" data-box="verdict">${claim ? `${app.pass} of ${app.total} screens match<small>${esc(c.screen)} screen: ${metric}% of drawn pixels match</small>` : 'Not verified yet'}</p>
 <p class="sub" data-box="sub">${esc(c.sub)}</p></div>
 <div class="hr" data-box="devices">
 <div class="dev"><div class="phone"><img src="${capUrl(c.original)}" width="${W}" height="${H}" alt=""></div>${devLabel(c.originalName, 'original')}</div>
 <div class="dev"><div class="phone"><img src="${capUrl(c.port)}" width="${W}" height="${H}" alt=""></div>${devLabel(c.portName, 'port')}</div>
 </div></div>${foot(esc(`${c.credit}. Captured in run ${c.captureRun}; result from the proof ledger.`))}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
+  return { html: page(body, { ...size }), claims: [{ pack: c.pack, claim }], text: [c.head] };
 }
 
 // ---------------------------------------------------------------- illustrated posters: invented applications
@@ -501,30 +512,30 @@ export const ILLUSTRATION_NOTE = 'Illustration: an invented application, drawn f
 const illCss = `
 .il{display:flex;gap:40px;flex:1;min-height:0}
 .il-l{width:404px;flex:none;display:flex;flex-direction:column}
-.il-l .kind{margin-top:30px;color:${L.onBlue2};font-size:17px}
+.il-l .kind{margin-top:30px;color:var(--mute);font-size:17px}
 .il-l h1{font-size:46px;margin-top:8px}
-.il-l .v{font-size:27px;font-weight:600;letter-spacing:-.02em;color:#fff;margin-top:22px;line-height:1.15}
-.il-l .v small{display:block;font-size:16.5px;font-weight:400;color:${L.onBlue2};margin-top:6px;letter-spacing:0;line-height:1.35}
+.il-l .v{font-size:27px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-top:22px;line-height:1.15}
+.il-l .v small{display:block;font-size:16.5px;font-weight:400;color:var(--mute);margin-top:6px;letter-spacing:0;line-height:1.35}
 .il-l .sub{font-size:16.5px;margin-top:auto;padding-bottom:2px}
 .il-r{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
 .fig{position:relative;display:flex;flex-direction:column;align-items:center}
-.win{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 22px 48px rgba(6,13,36,.38),0 2px 6px rgba(6,13,36,.2)}
-.win .bar{height:26px;background:#E8ECF6;display:flex;align-items:center;gap:6px;padding:0 10px}
-.win .bar i{width:9px;height:9px;border-radius:50%;background:#C3CBE3;display:block;flex:none}
-.win .bar .url{margin-left:12px;background:#fff;border-radius:5px;height:17px;display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:${L.mute};width:300px}
-.ill{font-size:11.5px;font-weight:600;color:${L.ink};background:#FFD86B;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.win{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--frame-line),var(--shadow)}
+.win .bar{height:26px;background:var(--bar);display:flex;align-items:center;gap:6px;padding:0 10px}
+.win .bar i{width:9px;height:9px;border-radius:50%;background:var(--bar-dot);display:block;flex:none}
+.win .bar .url{margin-left:12px;background:var(--url);border-radius:5px;height:17px;display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:var(--mute);width:300px}
+.ill{font-size:11.5px;font-weight:600;color:${PLATE_INK};background:#FFD86B;border-radius:4px;padding:2px 7px;white-space:nowrap}
 .win .bar .ill{margin-left:auto}
 .phones{position:relative}
 .phones .ill{position:absolute;right:0;top:0}
-.seam{position:absolute;top:-6px;width:2px;background:#fff;left:calc(50% - 1px);box-shadow:0 0 0 1px ${L.blue}}
+.seam{position:absolute;top:-6px;width:2px;background:var(--accent);left:calc(50% - 1px);box-shadow:0 0 0 1px var(--bg)}
 .sides{display:flex;width:100%;margin-top:12px}
-.sides>div{flex:1;display:flex;align-items:center;gap:9px;color:#fff;font-size:15px;white-space:nowrap}
+.sides>div{flex:1;display:flex;align-items:center;gap:9px;color:var(--ink);font-size:15px;white-space:nowrap}
 .sides>div:first-child{justify-content:flex-end;padding-right:16px}
 .sides>div:last-child{padding-left:16px}
 .sides .slot{gap:8px}
 .sides .plate{border:0;border-radius:8px}
-.sides .tn{font-size:15px;font-weight:620;color:#fff}
-.sides span.r{color:${L.onBlue2};font-weight:400}
+.sides .tn{font-size:15px;font-weight:620;color:var(--ink)}
+.sides span.r{color:var(--mute);font-weight:400}
 .cv>.foot{margin-top:14px}
 `;
 
@@ -543,13 +554,13 @@ export function illustratedPoster(id, f, size = { w: 1280, h: 640 }) {
   const side = (tech, label, role) => `${slot(tech, 28, label)}<span class="r">${role}</span>`;
   const body = `<style>${illCss}</style>
 <div class="il">
-<div class="il-l">${lockup('blue')}<p class="kind" data-box="kind">${esc(c.kind)}</p><h1 data-box="head">${esc(c.head)}</h1>
+<div class="il-l">${lockup()}<p class="kind" data-box="kind">${esc(c.kind)}</p><h1 data-box="head">${esc(c.head)}</h1>
 <p class="v" data-box="verdict">${n} verified migrations<small>Every result comes from an attested run in the public proof ledger.</small></p>
 <p class="sub" data-box="sub">${esc(c.sub)}</p></div>
 <div class="il-r"><div class="fig" data-box="figure">${frame}<div class="seam" style="height:${frameH + 50}px"></div>
 <div class="sides"><div data-box="side-old">${side(c.from, c.fromLabel, 'original')}</div><div data-box="side-new">${side(c.to, c.toLabel, 'rewrite')}</div></div>
 </div></div></div>${foot(esc(ILLUSTRATION_NOTE))}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims: [], text: [c.head, c.sub] };
+  return { html: page(body, { ...size }), claims: [], text: [c.head, c.sub] };
 }
 
 // ---------------------------------------------------------------- overview hero: big, grouped, logos only
@@ -573,33 +584,33 @@ export function overviewHero(f, size = { w: 1280, h: 640 }) {
   const more = `<div class="tile more" data-box="more"><span class="plus">+</span><span class="mt">more</span></div>`;
   const most = Math.max(...OVERVIEW_GROUPS.map((g) => g.from.length));
   const rows = OVERVIEW_GROUPS.map(
-    (g) => `<div class="grow" data-box="group-${g.kind}"><div class="gk">${esc(g.kind)}${g.soon ? '<span class="soon">in progress</span>' : ''}</div><div class="gl from">${g.from.map(tile).join('')}</div>${arrow2('#FFFFFF', 40)}<div class="gl">${g.to.map(tile).join('')}${more}</div></div>`,
+    (g) => `<div class="grow" data-box="group-${g.kind}"><div class="gk">${esc(g.kind)}${g.soon ? '<span class="soon">in progress</span>' : ''}</div><div class="gl from">${g.from.map(tile).join('')}</div>${arrow2(TH.ink, 40)}<div class="gl">${g.to.map(tile).join('')}${more}</div></div>`,
   ).join('');
   const body = `<style>
 .ovh h1{font-size:64px;letter-spacing:-.035em;margin-top:16px}
-.ovh .proof{font-size:23px;color:${L.onBlue2};margin-top:4px;letter-spacing:-.01em}
-.ovh .next{font-size:17px;color:#fff;margin-top:4px}
+.ovh .proof{font-size:23px;color:var(--mute);margin-top:4px;letter-spacing:-.01em}
+.ovh .next{font-size:17px;color:var(--ink);margin-top:4px}
 .ovh .next b{font-weight:600}
-.tile.more{border:2px dashed rgba(255,255,255,.7);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-sizing:border-box}
+.tile.more{border:2px dashed var(--mute);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);box-sizing:border-box}
 .tile.more .plus{font-size:28px;line-height:24px;font-weight:400}
 .tile.more .mt{font-size:12px;font-weight:600;margin-top:2px}
 .groups{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .grow{display:flex;align-items:center;gap:14px}
-.gk{width:132px;flex:none;color:#fff;font-size:18px;font-weight:600;line-height:1.15}
-.soon{display:block;font-size:12.5px;font-weight:500;color:${L.onBlue2};margin-top:2px}
+.gk{width:132px;flex:none;color:var(--ink);font-size:18px;font-weight:600;line-height:1.15}
+.soon{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}
 .gl{display:flex;gap:8px}
 .gl.from{width:${most * 70}px;flex:none;justify-content:flex-end}
 .tile{width:62px;height:62px;position:relative}
 .tile .plate{border:0;border-radius:14px}
 .tile.logo .tn{display:none}
-.tile:not(.logo) .tn{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;font-weight:600;color:${L.ink}}
+.tile:not(.logo) .tn{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;font-weight:600;color:${PLATE_INK}}
 .tile:not(.logo) .plate svg{margin-top:-10px}
 </style><div class="mid ovh" style="justify-content:flex-start">
-${lockup('blue', LH)}
+${lockup(LH)}
 <h1 data-box="head">Rewrite any application.</h1>
 <p class="proof" data-box="proof">${n} verified migrations. Every one proved.</p>
 <p class="next" data-box="next">More migrations on the way. Pick one to build: <b>farisbasha.github.io/rewrite-anything/migrations/wanted</b></p>
 <div class="groups" data-box="groups">${rows}</div>
 </div>${foot('Stacks with a pack in this repository. Some pairs are one-way today. Count from the proof ledger.')}`;
-  return { html: page(body, { ...size, theme: 'blue' }), claims: [], text: ['Rewrite any application.'] };
+  return { html: page(body, { ...size }), claims: [], text: ['Rewrite any application.'] };
 }
