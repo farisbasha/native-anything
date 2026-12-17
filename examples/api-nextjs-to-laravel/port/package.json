@@ -21,7 +21,7 @@
     "@types/react-dom": "19.1.5",
     "@vitejs/plugin-react": "5.2.0",
     "laravel-vite-plugin": "2.1.0",
-    "postcss": "8.5.3",
+    "postcss": "8.5.35",
     "tailwindcss": "4.1.7",
     "tw-animate-css": "1.3.0",
     "typescript": "5.8.3",
