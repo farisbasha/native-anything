@@ -1,0 +1,238 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "express->go",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "no-author-check-article-write",
+      "defect": "any user can update or delete any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug}} returns 200 on go; express returns 403",
+      "findings": 5,
+      "top": [
+        "PUT /api/articles/{{slug}} returns 200 on go; express returns 403",
+        "DELETE /api/articles/{{slug}} returns 200 on go; express returns 403",
+        "DELETE /api/articles/{{slug}} returns 404 on go; express returns 200",
+        "PUT /api/articles/{{slug}}: value of `article.title` differs"
+      ]
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/comments/{{cid}} returns 200 on go; express returns 403",
+      "findings": 2,
+      "top": [
+        "DELETE /api/articles/{{slug}}/comments/{{cid}} returns 200 on go; express returns 403",
+        "DELETE /api/articles/{{slug}}/comments/{{cid}} returns 404 on go; express returns 200"
+      ]
+    },
+    {
+      "id": "tags-not-stored",
+      "defect": "tags of a new article are not linked to it",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles.tags: stored value differs for 2 row(s), e.g. {author=edge_r1, title=  Édge Spaced Tags r1 😀  }: \",edge-dup,edge-spaced\" vs null",
+      "findings": 41,
+      "top": [
+        "articles.tags: stored value differs for 2 row(s), e.g. {author=edge_r1, title=  Édge Spaced Tags r1 😀  }: \",edge-dup,edge-spaced\" vs null",
+        "GET /api/articles: go omits field(s) `articles[0].tagList[0]`, `articles[0].tagList[1]` that express returns",
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: go omits field(s) `articles[0].tagList[0]`, `articles[0].tagList[1]` that express returns"
+      ]
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing at registration",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/login returns 422 on go; express returns 200",
+      "findings": 3,
+      "top": [
+        "POST /api/users/login returns 422 on go; express returns 200",
+        "POST /api/users/login returns 422 on go; express returns 200",
+        "users.password: stored value differs for 21 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"other(11)\""
+      ]
+    },
+    {
+      "id": "error-envelope",
+      "defect": "error body key renamed",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/{{slug}}: error body shape differs (status 404)",
+      "findings": 122,
+      "top": [
+        "GET /api/articles/{{slug}}: error body shape differs (status 404)",
+        "PUT /api/user: error body shape differs (status 500)",
+        "PUT /api/user: error body shape differs (status 500)",
+        "PUT /api/user: error body shape differs (status 500)"
+      ]
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "401 answered as 403",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 403 on go; express returns 401",
+      "findings": 12,
+      "top": [
+        "POST /api/articles returns 403 on go; express returns 401",
+        "PUT /api/articles/some-slug returns 403 on go; express returns 401",
+        "DELETE /api/articles/some-slug returns 403 on go; express returns 401",
+        "GET /api/articles/feed returns 403 on go; express returns 401"
+      ]
+    },
+    {
+      "id": "validation-message",
+      "defect": "another message for a missing username",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users: error body wording differs (status 422)",
+      "findings": 2,
+      "top": [
+        "POST /api/users: error body wording differs (status 422)",
+        "POST /api/users: error body wording differs (status 422)"
+      ]
+    },
+    {
+      "id": "pagination-default-limit",
+      "defect": "the list default limit is 20, not 3",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: go adds field(s) `articles[3]` that express does not return",
+      "findings": 2,
+      "top": [
+        "GET /api/articles: go adds field(s) `articles[3]` that express does not return",
+        "GET /api/articles: go omits field(s) `articles[0]` that express returns"
+      ]
+    },
+    {
+      "id": "favorite-count-off",
+      "defect": "every article reports one favourite too many",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: value of `article.favoritesCount` differs",
+      "findings": 40,
+      "top": [
+        "POST /api/articles: value of `article.favoritesCount` differs",
+        "GET /api/articles: value of `articles[0].favoritesCount` differs",
+        "GET /api/articles: value of `articles[0].favoritesCount` differs",
+        "GET /api/articles: value of `articles[0].favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "profile-following-always-false",
+      "defect": "profiles never show that the reader follows the user",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/profiles/feedc_{{uid}}/follow: value of `profile.following` differs",
+      "findings": 6,
+      "top": [
+        "POST /api/profiles/feedc_{{uid}}/follow: value of `profile.following` differs",
+        "POST /api/profiles/ann_{{uid}}/follow: value of `profile.following` differs",
+        "GET /api/profiles/ann_{{uid}}: value of `profile.following` differs",
+        "GET /api/articles/feed: value of `articles[0].author.following` differs"
+      ]
+    },
+    {
+      "id": "delete-article-204",
+      "defect": "deleting an article answers 204 with no body",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}} returns 204 on go; express returns 200",
+      "findings": 3,
+      "top": [
+        "DELETE /api/articles/{{slug}} returns 204 on go; express returns 200",
+        "DELETE /api/articles/{{slug}} returns 204 on go; express returns 200",
+        "DELETE /api/articles/{{slug}} returns 204 on go; express returns 200"
+      ]
+    },
+    {
+      "id": "count-distinct-articles",
+      "defect": "articlesCount counts articles, not joined tag rows",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: value of `articlesCount` differs",
+      "findings": 8,
+      "top": [
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "tag-min-length",
+      "defect": "tags of 2 characters are stored",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "tags: 1 row(s) stored by go that express does not store",
+      "findings": 30,
+      "top": [
+        "tags: 1 row(s) stored by go that express does not store",
+        "articles.tags: stored value differs for 1 row(s), e.g. {author=edge_r1, title=  Édge Spaced Tags r1 😀  }: \",edge-dup,edge-spaced\" vs \",ab,edge-dup,edge-spaced\"",
+        "GET /api/tags: go adds field(s) `tags[11]` that express does not return",
+        "GET /api/tags: value of `tags[5]`, `tags[6]`, `tags[7]`, `tags[8]`, `tags[9]`, `tags[10]` differs"
+      ]
+    },
+    {
+      "id": "create-article-200",
+      "defect": "creating an article answers 200, not 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 200 on go; express returns 201",
+      "findings": 10,
+      "top": [
+        "POST /api/articles returns 200 on go; express returns 201",
+        "POST /api/articles returns 200 on go; express returns 201",
+        "POST /api/articles returns 200 on go; express returns 201",
+        "POST /api/articles returns 200 on go; express returns 201"
+      ]
+    },
+    {
+      "id": "cors-preflight-vary-missing",
+      "defect": "the preflight answer loses Vary: Access-Control-Request-Headers",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "OPTIONS /api/users: header vary is \"(absent)\" on go, \"Access-Control-Request-Headers\" on express",
+      "findings": 3,
+      "top": [
+        "OPTIONS /api/users: header vary is \"(absent)\" on go, \"Access-Control-Request-Headers\" on express",
+        "OPTIONS /api/articles/feed: header vary is \"(absent)\" on go, \"Access-Control-Request-Headers\" on express",
+        "OPTIONS /no-such-route: header vary is \"(absent)\" on go, \"Access-Control-Request-Headers\" on express"
+      ]
+    },
+    {
+      "id": "html-404-as-json",
+      "defect": "an unknown route with another method answers the JSON 404",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/no-such-route: content type is \"application/json\" on go, \"text/html\" on express",
+      "findings": 2,
+      "top": [
+        "POST /api/users/no-such-route: content type is \"application/json\" on go, \"text/html\" on express",
+        "PATCH /api/tags: content type is \"application/json\" on go, \"text/html\" on express"
+      ]
+    },
+    {
+      "id": "content-type-charset",
+      "defect": "JSON answered without the charset parameter",
+      "expectedCaught": false,
+      "missReason": "The comparator compares the media type without its parameters (compare/response.ts mediaType), so `application/json` equals `application/json; charset=utf-8`. Covered by TestSendJSONContentType in port/src/out_test.go instead.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    }
+  ]
+}

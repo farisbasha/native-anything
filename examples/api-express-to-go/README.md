@@ -36,7 +36,7 @@ text depends on request values (Sequelize inlines them) are built by hand in `po
 
 ## Seeded defects
 
-SEEDED_TABLE
+Hosted run [49992415916](https://github.com/farisbasha/rewrite-anything/actions/runs/49992415916): a clean baseline, then 17 planted defects one at a time; **16 of 17 caught**, each as expected. The miss is known before the run: the comparator compares media types without parameters, so a dropped `charset=utf-8` is invisible to it; `TestSendJSONContentType` covers it. Table: [DEFECTS.md](../../packs/express-to-go/proof/DEFECTS.md).
 
 ## Reproduce
 

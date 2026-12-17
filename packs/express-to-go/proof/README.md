@@ -12,7 +12,7 @@ Status: computed from the proof ledger; experimental until a run from `main` is 
 576 of 576 items pass, 0 high, 0 medium, 0 low findings (22 waived cascades), noise floor 0 of 554. The same numbers in
 a local run (17 Dec 2026, macOS, both services native, Postgres 17) and in hosted run
 [49989836921](https://github.com/farisbasha/rewrite-anything/actions/runs/49989836921) from the branch, which is the
-committed report. Planted defects: see DEFECTS.md.
+committed report. Planted defects: 16 of 17 caught in hosted run 49992415916, each as expected (DEFECTS.md).
 
 ## Not covered
 
