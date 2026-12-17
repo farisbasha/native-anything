@@ -1,0 +1,18 @@
+{
+  "schema": 0,
+  "id": "symfony-to-laravel-demo",
+  "title": "Symfony Demo application: Symfony 7.4 to Laravel 13",
+  "pack": "symfony-to-laravel",
+  "from": { "framework": "symfony", "version": "7.4" },
+  "to": { "framework": "laravel", "version": "13" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "../../../../examples/api-symfony-to-laravel/port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "originalServer": { "script": "start-original.sh", "port": 18120, "startSeconds": 300 },
+  "portServer": { "script": "start-port.sh", "port": 18121, "startSeconds": 600 },
+  "pageChecks": { "console": true },
+  "stack": [{ "id": "laravel", "version": "13" }, { "id": "php", "version": "8.3" }],
+  "failOn": "any"
+}
