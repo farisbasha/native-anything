@@ -39,7 +39,7 @@ export interface PixelOptions {
   edgeMatchShare?: number;
   /**
    * Flat swaps (default false = off, the judge as before). Also count a pixel that is one flat colour in one capture and
-   * a different flat colour in the other (the two flats more than `flatTolerance` apart), whatever pixelmatch's threshold
+   * a different flat colour in the other (the two pixels more than `flatTolerance` apart), whatever pixelmatch's threshold
    * and anti-aliasing heuristic say (intended for surface edges that moved: card, hairline, background). Only adds
    * counted pixels, never removes one. Research option, not adopted: see
    * docs/trust/ink-consistency.md.
@@ -181,7 +181,7 @@ function flatIndex(d: Buffer, i: number, flats: [number, number, number][], tol:
 
 /**
  * Flat swaps: marks (red) and returns the number of unmasked pixels that are not counted yet and show one flat colour in
- * `a` and a different one in `b`, when the two flats differ by more than `tol` on some channel. See `countFlatSwaps`.
+ * `a` and a different one in `b`, when the two pixels differ by more than `tol` on some channel. See `countFlatSwaps`.
  */
 export function countFlatSwapPixels(
   a: PNG,
@@ -200,8 +200,14 @@ export function countFlatSwapPixels(
     if (fa < 0) continue;
     const fb = flatIndex(b.data, i, flats, tol);
     if (fb < 0 || fb === fa) continue;
-    const [x, y] = [flats[fa], flats[fb]];
-    if (Math.max(Math.abs(x[0] - y[0]), Math.abs(x[1] - y[1]), Math.abs(x[2] - y[2])) <= tol) continue;
+    // the pixels themselves must differ by more than `tol`: two flats closer than 2 * tol have overlapping tolerance
+    // boxes, and a 1-level difference across that border is not a swap
+    const d = Math.max(
+      Math.abs(a.data[i] - b.data[i]),
+      Math.abs(a.data[i + 1] - b.data[i + 1]),
+      Math.abs(a.data[i + 2] - b.data[i + 2]),
+    );
+    if (d <= tol) continue;
     diff.data[i] = 255;
     diff.data[i + 1] = 0;
     diff.data[i + 2] = 0;

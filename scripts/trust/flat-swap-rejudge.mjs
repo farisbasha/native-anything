@@ -46,7 +46,7 @@ function judgeOne(a, b, g, flats) {
   const w = a.width;
   const runs = { long: 0, short: 0 };
   let maxLevel = 0;
-  const levels = { upTo15: 0, upTo30: 0, above30: 0 };
+  const levels = { from7to15: 0, from16to30: 0, above30: 0 };
   for (let y = 0; y < a.height; y++) {
     let x = 0;
     while (x < w) {
@@ -61,8 +61,8 @@ function judgeOne(a, b, g, flats) {
         if (!(isRed(onRun.diff.data, j) && !isRed(offRun.diff.data, j))) break;
         const lv = Math.max(Math.abs(a.data[j] - b.data[j]), Math.abs(a.data[j + 1] - b.data[j + 1]), Math.abs(a.data[j + 2] - b.data[j + 2]));
         maxLevel = Math.max(maxLevel, lv);
-        if (lv <= 15) levels.upTo15++;
-        else if (lv <= 30) levels.upTo30++;
+        if (lv <= 15) levels.from7to15++;
+        else if (lv <= 30) levels.from16to30++;
         else levels.above30++;
         e++;
       }
