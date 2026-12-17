@@ -5,27 +5,26 @@ GitHub-hosted ubuntu runner**, with nothing run on a maintainer's machine.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| Express 5 + Sequelize + Postgres (Node 22) | Axum 0.8 + Tokio + sqlx + Postgres (Rust 1.92), same schema | 522 of 522 (verdict `pass`) | 0 / 0 / 0 (22 waived, see below) | 0 of 501 requests differ between two runs of the original |
+| Express 5 + Sequelize + Postgres (Node 22) | Axum 0.8 + Tokio + sqlx + Postgres (Rust 1.92), same schema | 655 of 655 (verdict `pass`) | 0 / 0 / 0 (22 waived, see below) | 0 of 630 requests differ between two runs of the original |
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
 [results/report.html](results/report.html), the agent file `results/findings.json`, the seeded-defect result
-[results/mutants.json](results/mutants.json). Produced by hosted run 49976157436 on this branch (earlier: 49972965763, 436 of 436 before the `quirks/` requests; 49974437263, 522 of 522 before the ETag change).
+[results/mutants.json](results/mutants.json). Produced by the ledger run 50039835328 from `main` (earlier: 49972965763, 436 of 436 on the shared corpus only; 49983951559 and 50006976201, 522 of 522 before the Go lane's requests were imported).
 
 ## What is compared
 
-- The corpus of the other Express ports of this original (`api-express-to-fastify`, `-hono`, `-nestjs`): 157 requests
-  of the RealWorld conformance collection (Bruno), 30 `flow/` requests and 288 generated edge probes. On top of it,
-  26 `quirks/` requests that reach what an Axum port changes and the shared corpus never sends: a mixed-case path, a
-  trailing slash, `PUT /api/articles/feed`, a parameter that cannot be decoded, a `latin1` charset, an empty JSON body,
-  text after the JSON, `tagList` as a string and with a number in it, a repeated query key, values of the wrong type
-  in `PUT /api/user`, a password that is a number, a favorite and a follow sent twice, `OPTIONS` and `HEAD`. 501 requests per run; with 6 database tables and 15 access-matrix rows, 522 items.
+- 630 requests per run: the RealWorld conformance collection (157, Bruno), the shared `flow/` requests of
+  `examples/api-express-to-fastify` (30) and the Go lane's `edge/` (60) and `cors/` (5) requests of
+  `examples/api-express-to-go`, all imported with `examples/adapters/config-requests` (none copied); this proof's own
+  26 `quirks/` requests; and 352 generated probes. With 6 database tables and 19 access-matrix rows, 655 items.
 - The waiver `corpus-cascade-both-sides` (22 items), the same as in the other Express proofs of this original: the
   RealWorld collection creates articles without `tagList`, the original answers 500 and never yields their slug or
   comment id, so both sides get the same placeholder and answer alike (`packs/express-to-axum` `keep.09`).
-- Status, content type, `www-authenticate`/`allow`/`location` headers and the normalised JSON body of every response.
+- Status, the normalised JSON body and the headers `content-type`, `www-authenticate`, `allow`, `location`, `vary` and
+  the CORS response headers (the Go lane's list) of every response.
 - The database after the run, through six logical tables (users, articles, comments, follows, favorites, tags) with
   one SQL per table, the same on both sides because the port creates the original's schema.
-- The access matrix: 15 GET endpoint rows by three roles (anonymous, a second user, as written).
+- The access matrix: 19 GET endpoint rows by three roles (anonymous, a second user, as written).
 
 ## How the port was made
 
@@ -41,9 +40,7 @@ rule each case became, is in [PORT-LOG.md](PORT-LOG.md); the rules are in
 
 ## Can the proof fail? Seeded defects
 
-The table below is from hosted run 50025663310 on the 630-request corpus of the next proof (the import of the Go lane's
-`edge/` and `cors/` requests, PORT-LOG entry 17); the report above is still the ledger's 522-item run until that
-corpus is proven from `main`.
+The table below is from hosted run 50025663310 on this 630-request corpus.
 
 `scripts/api-proof/mutants.mjs` planted 18 Rust porting mistakes one at a time
 ([rig/mutants.json](rig/mutants.json)): 18 caught; the unmodified port had no finding (`--noise-runs 0`).
@@ -90,7 +87,7 @@ The original is cloned at run time from its pinned commit (`pins.env`, MIT, neve
 
 ## Limits
 
-One API shape, JSON only, one database engine on both sides. CORS headers are not compared (the one recorded miss of the seeded defects). No side effects were captured (neither backend sends mail or
+One API shape, JSON only, one database engine on both sides. CORS headers are compared since the Go lane's header list was adopted. No side effects were captured (neither backend sends mail or
 calls a webhook). The access matrix ran `GET` endpoints only. Not covered: request bodies with `Content-Encoding`,
 JSON numbers beyond 2^53 echoed back (the port prints them in exponent form), lone UTF-16 surrogates in strings (the
 port stores U+FFFD), query keys given as arrays for `tag` and `author`, and `PUT /api/user` with `id`, `createdAt` or
