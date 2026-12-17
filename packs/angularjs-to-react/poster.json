@@ -1,0 +1,7 @@
+{
+  "title": "Angularjs to React",
+  "subtitle": "TODO(pack): one line, what this pack proves",
+  "from": { "label": "Angularjs" },
+  "to": { "label": "React" },
+  "example": "TODO(pack): name of the sample the proof ran on"
+}
