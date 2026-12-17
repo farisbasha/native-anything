@@ -33,7 +33,7 @@ clicks, signs in or opens an address with a query. One (`slot-check-vue2`) is ca
 are all masked by the application itself (a visual that does not read the value, a binding that feeds the prop back, a log-only
 handler, a guard that repairs the sign-in); none is a blind spot of a comparator.
 
-How it ran: `RWA=dist/src/cli.js CHROME_BIN=<wrapper> mutants.sh <workdir> desktop-1280`, 17 December 2026, on the final port
-(third local run, 42 of 42), macOS (Apple silicon), Chrome 159.0.8154.60, node 22, desktop viewport only, reference = the original
+How it ran: `RWA=dist/src/cli.js CHROME_BIN=<wrapper> mutants.sh <workdir> desktop-1280`, 17 December 2026, on the port as merged
+in #482 (axios 0.19.2; third local run, 42 of 42). It was not re-run after the move to axios 1.22 (port log, entry 16), macOS (Apple silicon), Chrome 159.0.8154.60, node 22, desktop viewport only, reference = the original
 captured twice in that run. A first pass of the runner on the second run's port was stopped after eight rows, when the font files
 were taken out of the port (port log, entry 15); its eight verdicts were the same as the ones above.
