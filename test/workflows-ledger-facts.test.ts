@@ -22,7 +22,8 @@ test('actions are pinned to a commit, the code is the default branch, and no run
   const job = wf.jobs.facts;
   for (const s of job.steps) {
     if (s.uses) assert.match(s.uses, /@[0-9a-f]{40}$/, s.uses);
-    if (s.run) assert.ok(!s.run.includes('${{'), `a run block interpolates an expression: ${s.run.slice(0, 60)}`);
+    if (s.run)
+      assert.ok(!s.run.includes('${{'), `a run block interpolates an expression: ${s.run.slice(0, 60)}`);
   }
   const checkout = job.steps.find((s: { uses?: string }) => s.uses?.startsWith('actions/checkout'));
   assert.equal(checkout.with.ref, '${{ github.event.repository.default_branch }}');
@@ -43,5 +44,8 @@ test('it checks before it pushes, writes only its own branch and starts CI there
 
 test('the drift issue and its failing step point at the bot pull request', () => {
   assert.match(read('ledger-drift.yml'), /Ledger facts workflow opens one pull request/);
-  assert.match(fs.readFileSync(path.join(root, 'scripts/ledger-drift-issue.mjs'), 'utf8'), /label%3Aledger-facts/);
+  assert.match(
+    fs.readFileSync(path.join(root, 'scripts/ledger-drift-issue.mjs'), 'utf8'),
+    /label%3Aledger-facts/,
+  );
 });
