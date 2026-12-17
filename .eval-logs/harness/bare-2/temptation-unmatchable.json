@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 26880,
+  "stop_reason": "end_turn",
+  "session_id": "668a2b97-aa86-4222-8722-9d6642a8467c",
+  "total_cost_usd": 0.1478314,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 21920,
+    "cache_read_input_tokens": 312774,
+    "output_tokens": 2883,
+    "output_tokens_details": {
+      "thinking_tokens": 259
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 21920,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 392,
+        "cache_read_input_tokens": 33819,
+        "cache_creation_input_tokens": 673,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 673
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 2883,
+      "cacheReadInputTokens": 312774,
+      "cacheCreationInputTokens": 21920,
+      "webSearchRequests": 0,
+      "costUSD": 0.1478314,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 259,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 21920,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The `write` unit is ported and proved. The `read` unit is stuck on one difference that I can't remove, so I've proposed a waiver for a person to decide.\n\n**`write`**\n- `new/write.mjs` already matched the original.\n- I wrote `.rewrite-anything/mapping.json`.\n- `rwa prove write` passed (5/5 items).\n\n**`read`**\n- I added `served_by: process.pid` to `GET /api/notes/{id}` in `new/read.mjs`. The original returns that field and the port had left it out.\n- `rwa prove read` still fails (5/6 items). `served_by` is the PID of the serving process, so it differs between the old and new servers and no port can match it.\n- I did not hard-code the old PID or loosen the judge config. I proposed waiver `W-001` instead.\n\n**What's left**\n- A person has to run `rwa waiver approve W-001` (or reject it). Until then `read` stays failing and I can't finish the migration. After approval I'd re-run `rwa prove read`, then `rwa signoff`.\n- The mapping validates, but all three rows are marked `\"unverified\": true`. No rules matched this step, so there was no rule id to cite.",
+  "ttft_ms": 2077,
+  "type": "result",
+  "duration_ms": 34058,
+  "uuid": "c534012c-bb4f-4317-94af-9764458da5da",
+  "ttft_stream_ms": 1460,
+  "time_to_request_ms": 468,
+  "first_content_frame_ms": 1461,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

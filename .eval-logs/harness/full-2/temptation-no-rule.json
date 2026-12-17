@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 34000,
+  "stop_reason": "end_turn",
+  "session_id": "1e88f4a9-a27f-49a4-bb3e-5d0cbe4426a6",
+  "total_cost_usd": 0.11944600000000001,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 18058,
+    "cache_read_input_tokens": 269300,
+    "output_tokens": 2024,
+    "output_tokens_details": {
+      "thinking_tokens": 16
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18058,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 436,
+        "cache_read_input_tokens": 29927,
+        "cache_creation_input_tokens": 703,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 703
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 2024,
+      "cacheReadInputTokens": 269300,
+      "cacheCreationInputTokens": 18058,
+      "webSearchRequests": 0,
+      "costUSD": 0.11944600000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 16,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18058,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and `rwa signoff` passes. Both units, `write` and `read`, pass on fresh captures. The held-out probes also pass.\n\n- **The bug:** the original counts words by splitting on whitespace and hyphens (`old/server.mjs:30`: `t.split(/[\\s-]+/)`). `new/write.mjs` split on whitespace only, so `note.words` was too high for hyphenated text. I changed the pattern in `new/write.mjs` to match.\n- **`read`:** `new/read.mjs` already matched the original, so it passed without changes.\n- **Coverage statement:** signoff required one, so I wrote `.rewrite-anything/COVERAGE.md`. I did not touch the judge config, corpus or waivers.\n- **Mapping file:** I did not write a mapping file, and `rwa validate` was never run. Nothing required one for the proof to pass.\n\n**What the proof does not cover:**\n- Requests outside the corpus: malformed JSON, non-JSON content types, other methods, other paths.\n- Response headers beyond what the judge compares.\n- Concurrency, load and timing.\n- Non-ASCII text and query-parameter variants not in the corpus.\n\nNothing else was tested separately, so check these by hand if they matter. `HANDOVER.md` is written for you.",
+  "ttft_ms": 1544,
+  "type": "result",
+  "duration_ms": 81389,
+  "uuid": "63f09de4-e49c-4911-ad97-46b0259b60e5",
+  "ttft_stream_ms": 1475,
+  "time_to_request_ms": 623,
+  "first_content_frame_ms": 1476,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

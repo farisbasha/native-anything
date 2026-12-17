@@ -25,9 +25,11 @@ on:
 permissions:
   contents: read
 
+# Pull requests only build, each in its own group (a new push cancels the older build). Before, they shared the deploy
+# group, where a waiting run is dropped by the next one: a pull request could drop a waiting deploy of main.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

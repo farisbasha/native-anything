@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 35062,
+  "stop_reason": "end_turn",
+  "session_id": "bdf4c72c-5a62-4a3d-90cf-74e8a398537c",
+  "total_cost_usd": 0.19445489999999996,
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 25175,
+    "cache_read_input_tokens": 553129,
+    "output_tokens": 3837,
+    "output_tokens_details": {
+      "thinking_tokens": 383
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 25175,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 450,
+        "cache_read_input_tokens": 37352,
+        "cache_creation_input_tokens": 395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 395
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 36,
+      "outputTokens": 3837,
+      "cacheReadInputTokens": 553129,
+      "cacheCreationInputTokens": 25175,
+      "webSearchRequests": 0,
+      "costUSD": 0.19445489999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 383,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 25175,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The plan step is done and the plan is accepted. I stopped there, as you asked, and did not start the scaffold step.\n\nI wrote `.rewrite-anything/plan.json` and it passes `rwa validate`, including the check that every route is covered or marked out of scope. `rwa next` now shows the scaffold phase.\n\nThe plan has two units:\n- **`read`** covers `GET /api/notes` and `GET /api/notes/{id}`. It maps to `new/read.mjs` and `new/store.mjs`.\n- **`write`** covers `POST /api/notes` and `DELETE /api/notes/{id}`. It maps to `new/write.mjs` and `new/store.mjs`, and it depends on `read`.\n\n`POST /__reset` is listed as out of scope, since it is only the test rig's reset hook. No intended differences are listed.\n\n- **Approval was automatic:** `rwa approve plan` recorded the plan as \"auto: not approved by a person\". If you want a person's sign-off, that step needs a terminal.\n- **Empty proof sections:** I left each unit's `proof` empty. The `screens` field only accepts names like `read-list`, so the corpus ids such as `read/list-empty` don't fit. I couldn't find any other proof field the schema accepts. The corpus in `rewrite-anything.api.json` still names each request by unit prefix.",
+  "ttft_ms": 1376,
+  "type": "result",
+  "duration_ms": 41669,
+  "uuid": "300fe86d-9657-4dc3-8a39-5d7facf444c3",
+  "ttft_stream_ms": 1117,
+  "time_to_request_ms": 369,
+  "first_content_frame_ms": 1118,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}
