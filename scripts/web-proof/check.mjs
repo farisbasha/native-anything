@@ -60,6 +60,15 @@ for (const d of dirs) {
         if (typeof e?.id !== 'string' || !e.id || (e.package !== undefined && (typeof e.package !== 'string' || !e.package)))
           fail(d, `stack[${i}] needs an "id" and, when given, a "package" (npm name read from the port's node_modules for the ledger)`);
   }
+  if (p.original !== undefined) {
+    const o = p.original;
+    if (typeof o?.repo !== 'string' || !/^https:\/\//.test(o.repo)) fail(d, 'original.repo must be the https URL of the original');
+    if (typeof o?.sha !== 'string' || !/^[0-9a-f]{40}$/.test(o.sha)) fail(d, 'original.sha must be the full 40-character commit');
+    else {
+      const script = fs.existsSync(path.join(d, p.buildOriginal ?? '')) ? fs.readFileSync(path.join(d, p.buildOriginal), 'utf8') : '';
+      if (!script.includes(o.sha)) fail(d, `original.sha ${o.sha} does not appear in ${p.buildOriginal}: the recorded original must be the one that is built`);
+    }
+  }
   if (p.reset !== undefined && (typeof p.reset !== 'string' || !p.reset)) fail(d, '"reset" must name a script (run as <script> original|port before every capture run)');
   for (const f of [p.flow, p.buildOriginal, p.buildPort, p.mockApi?.script, p.portServer?.script, p.originalServer?.script, p.reset, `${p.portDir}/`, 'README.md'].filter(Boolean))
     if (!fs.existsSync(path.join(d, f))) fail(d, `missing ${f}`);

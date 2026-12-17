@@ -11,6 +11,10 @@
     "framework": "laravel",
     "version": "12"
   },
+  "original": {
+    "repo": "https://github.com/nextjs/saas-starter",
+    "sha": "6e33e58b1e553a41fe22e6b941a7229a002de361"
+  },
   "flow": "flow.json",
   "devices": [
     "galaxy-a22-5g",

@@ -37,7 +37,15 @@ export interface CatalogEntry {
   freshness?: Freshness;
   demotions: string[];
   /** The newest proof of each application the ledger has for this pack (primary first). Failing ones are listed too. */
-  applications: { name: string; surface?: string; result: string; run: string; provenOn: string }[];
+  applications: {
+    name: string;
+    surface?: string;
+    result: string;
+    run: string;
+    provenOn: string;
+    /** The application name the entry was recorded under, when an application alias counted it here (same original). */
+    recordedAs?: string;
+  }[];
   /** App packs: what the ledger says of each surface the pack claims, e.g. "iOS ✓, Android ✗ (4/5)". Empty for API packs. */
   surfacesLine: string;
   /** "proven on 2 applications", or what is wrong: "1 of 2 applications pass (driftnote does not)". Empty without a proof. */
@@ -71,8 +79,13 @@ export function applicationsLine(apps: CatalogEntry['applications']): string {
   const names = [...passes.keys()];
   const bad = names.filter((n) => !passes.get(n));
   const noun = (n: number) => `${n} application${n === 1 ? '' : 's'}`;
-  if (bad.length === 0) return `proven on ${noun(names.length)}`;
-  return `${names.length - bad.length} of ${noun(names.length)} pass (${bad.join(', ')} ${bad.length === 1 ? 'does' : 'do'} not)`;
+  // an entry an application alias counted is never shown as if it had been recorded under the application's own name
+  const aliased = apps
+    .filter((a) => a.recordedAs !== undefined)
+    .map((a) => `${a.surface ? `${a.surface} ` : ''}entry recorded as ${a.recordedAs}, same original`);
+  const note = aliased.length ? ` (${aliased.join('; ')})` : '';
+  if (bad.length === 0) return `proven on ${noun(names.length)}${note}`;
+  return `${names.length - bad.length} of ${noun(names.length)} pass (${bad.join(', ')} ${bad.length === 1 ? 'does' : 'do'} not)${note}`;
 }
 
 export interface CatalogOptions {
@@ -90,6 +103,7 @@ function applications(r: PackCheckResult): CatalogEntry['applications'] {
     result: a.result,
     run: a.run,
     provenOn: a.recorded.slice(0, 10),
+    ...(a.recordedAs !== undefined ? { recordedAs: a.recordedAs } : {}),
   }));
 }
 

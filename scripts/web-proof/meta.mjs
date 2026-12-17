@@ -25,10 +25,19 @@ export function trees(portDir, matrixJson, run = spawnSync) {
   });
 }
 
+/** web-proof.json `original` as the ledger records it (repository URL without a trailing `.git` or `/`), or undefined. */
+export function originalOf(proof) {
+  const o = proof.original;
+  if (!o || typeof o.repo !== 'string' || typeof o.sha !== 'string') return undefined;
+  return { repo: o.repo.trim().replace(/\.git$/, '').replace(/\/+$/, ''), sha: o.sha };
+}
+
 export function buildMeta(proof, f, stack) {
+  const original = originalOf(proof);
   return {
     pack: proof.pack ?? proof.id,
     ...(proof.app ? { app: proof.app } : {}), // a second application of the pack (docs/proof-ledger.md)
+    ...(original ? { original } : {}), // from the judge checkout's web-proof.json (check.mjs ties its sha to the build script)
     kind: f.kind,
     mode: 'web',
     judgeSha: f['judge-sha'],

@@ -86,6 +86,9 @@ needs) or `none` (report only; use it while a port is still being fixed). Option
   run starts from what the first one wrote and the noise pair differs (on `nextjs/saas-starter` a state that invites a new member shows
   "Invitation sent" in the first run and "already been sent" in the second). The script must put the side back to the same data each
   time and leave its server answering.
+- `original`: `{ "repo": "https://github.com/<owner>/<app>", "sha": "<40-character commit>" }`, the original this proof builds. The
+  judge job records it in the ledger entry; `check.mjs` refuses a `sha` that does not appear in `build-original.sh`. It is what an
+  application alias is checked against ([proof-ledger.md](proof-ledger.md#application-aliases)).
 - `pageChecks.console`: the captures record console errors and uncaught exceptions, and a state fails when the port reports one that
   the original does not. This is how a hydration mismatch is caught: React repairs the page, so the settled screenshot looks right.
 - `pageChecks.withoutJavaScript`: for these states the address is loaded once more with JavaScript off, and the structure check compares

@@ -26,6 +26,8 @@ export interface AppProof {
   surface?: Surface;
   entry: LedgerEntry;
   passing: boolean;
+  /** Set when an application alias moved this entry here: the name it was recorded under. */
+  recordedAs?: string;
 }
 
 export interface ProofStatus {
@@ -48,6 +50,40 @@ export interface ProofStatus {
   cancelled: LedgerEntry[];
   /** Set when the port in the checkout differs from the one that was proven. */
   portChanged: boolean;
+  /** Entries an application alias moved to another application (pack.yaml `applicationAliases`), newest first. */
+  aliased: { entry: LedgerEntry; from: string; to: string }[];
+  /** Aliases that could not be proven: an entry keeps its own application and `rwa pack check` reports an error. */
+  aliasErrors: string[];
+}
+
+const appName = (a: string) => (a === PRIMARY_APP ? 'the first application' : `application "${a}"`);
+
+/**
+ * Why `e` (recorded under `from`) may NOT count as application `to`, or undefined when it may: both must record an original
+ * (repository and pinned commit) and the two must be equal, and the port trees must be equal when both are recorded. The
+ * comparison is with the newest entry of `to` itself, so an alias can never join two different originals.
+ */
+export function aliasMismatch(
+  e: LedgerEntry,
+  target: LedgerEntry | undefined,
+  from: string,
+  to: string,
+): string | undefined {
+  const at = `${e.key} (recorded as "${from}")`;
+  if (!target) return `${at}: ${appName(to)} has no entry to compare with`;
+  const a = e.meta.original;
+  const b = target.meta.original;
+  if (!a)
+    return `${at}: the entry records no original (repository and pinned commit), so it cannot be shown to be ${appName(to)}`;
+  if (!b) return `${at}: ${target.key}, the newest entry of ${appName(to)}, records no original`;
+  const diff: string[] = [];
+  if (a.repo !== b.repo) diff.push(`repository ${a.repo} vs ${b.repo}`);
+  if (a.sha !== b.sha) diff.push(`pinned commit ${a.sha.slice(0, 12)} vs ${b.sha.slice(0, 12)}`);
+  if (e.meta.port.tree && target.meta.port.tree && e.meta.port.tree !== target.meta.port.tree)
+    diff.push(`port tree ${e.meta.port.tree.slice(0, 12)} vs ${target.meta.port.tree.slice(0, 12)}`);
+  return diff.length
+    ? `${at} is not ${appName(to)} (newest entry ${target.key}): ${diff.join(', ')}`
+    : undefined;
 }
 
 const day = 86_400_000;
@@ -60,6 +96,8 @@ export function proofStatus(
   portTree?: string,
   /** The surfaces the pack declares (`declaredSurfaces`); empty only for a caller that declares none. */
   surfaces: readonly Surface[] = [],
+  /** pack.yaml `applicationAliases`: a recorded application name to the application it is (`''` = the first one). */
+  aliases: Readonly<Record<string, string>> = {},
 ): ProofStatus {
   const st: ProofStatus = {
     ledgerRead: !!ledger?.root,
@@ -70,6 +108,8 @@ export function proofStatus(
     reasons: [],
     cancelled: [],
     portChanged: false,
+    aliased: [],
+    aliasErrors: [],
   };
   if (!ledger?.root) {
     st.reasons.push('no proof ledger was read (use --ledger <dir> or run `rwa ledger pull`)');
@@ -90,21 +130,44 @@ export function proofStatus(
     );
     return st;
   }
+  // Application aliases: an entry recorded under another name counts as the target application only when aliasMismatch finds
+  // nothing; otherwise it keeps its own name (so it still decides as that application) and the alias is an error. Fail closed.
+  const aliasOf = new Map<LedgerEntry, string>();
+  for (const [from, to] of Object.entries(aliases)) {
+    if (from === to) continue;
+    const target = entries.find((x) => entryApp(x) === to);
+    for (const e of entries.filter((x) => entryApp(x) === from)) {
+      const why = aliasMismatch(e, target, from, to);
+      if (why) st.aliasErrors.push(why);
+      else {
+        aliasOf.set(e, to);
+        st.aliased.push({ entry: e, from, to });
+      }
+    }
+  }
+  const appOf = (e: LedgerEntry) => aliasOf.get(e) ?? entryApp(e);
   const latest = entries[0];
-  const keyOf = (e: LedgerEntry) => `${entryApp(e)}\u0000${surfaces.length ? (entrySurface(e) ?? '') : ''}`;
+  const keyOf = (e: LedgerEntry) => `${appOf(e)}\u0000${surfaces.length ? (entrySurface(e) ?? '') : ''}`;
   // Newest proof per application and surface. A later pass on another application or surface never hides one that fails:
   // the ladder reads every one of them, so adding an application or a surface can only make `verified` harder to keep.
   const newest = new Map<string, LedgerEntry>();
   for (const e of entries) if (!newest.has(keyOf(e))) newest.set(keyOf(e), e);
   const newestApp = new Map<string, LedgerEntry>();
-  for (const e of entries) if (!newestApp.has(entryApp(e))) newestApp.set(entryApp(e), e);
+  for (const e of entries) if (!newestApp.has(appOf(e))) newestApp.set(appOf(e), e);
   const appOrder = (a: string, b: string) =>
     a === b ? 0 : a === PRIMARY_APP ? -1 : b === PRIMARY_APP ? 1 : a.localeCompare(b);
   const order = surfaces.length ? surfaces : [undefined];
   for (const app of [...newestApp.keys()].sort(appOrder)) {
     for (const surface of order) {
       const entry = newest.get(`${app}\u0000${surface ?? ''}`);
-      if (entry) st.apps.push({ app, surface, entry, passing: entry.meta.result === 'pass' });
+      if (entry)
+        st.apps.push({
+          app,
+          surface,
+          entry,
+          passing: entry.meta.result === 'pass',
+          ...(aliasOf.has(entry) ? { recordedAs: entryApp(entry) } : {}),
+        });
       else if (surface) st.missing.push({ app, surface });
     }
   }
@@ -117,7 +180,7 @@ export function proofStatus(
   }
   for (const key of new Set(st.cancelled.map(keyOf))) {
     const mine = st.cancelled.filter((e) => keyOf(e) === key);
-    const app = entryApp(mine[0]);
+    const app = appOf(mine[0]);
     const plat = surfaces.length ? entrySurface(mine[0]) : undefined;
     if (mine.length >= CANCELLED_LIMIT)
       st.reasons.push(
@@ -137,8 +200,8 @@ export function proofStatus(
   }
   // `stable` counts one application's runs in a row (the first application's, else the newest one's), so a pass on a second
   // application never stands in for a missing re-proof; and the proof is as old as the OLDEST application's newest proof.
-  const streakApp = newestApp.has(PRIMARY_APP) ? PRIMARY_APP : entryApp(latest);
-  for (const e of entries.filter((x) => entryApp(x) === streakApp)) {
+  const streakApp = newestApp.has(PRIMARY_APP) ? PRIMARY_APP : appOf(latest);
+  for (const e of entries.filter((x) => appOf(x) === streakApp)) {
     if (e.meta.result !== 'pass') break;
     st.streak++;
     if (e.meta.kind === 'repro') st.repros++;

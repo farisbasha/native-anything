@@ -36,6 +36,22 @@ export function stackOf(proof, image, run = spawnSync) {
   });
 }
 
+/** The repository URL as both meta scripts record it: no trailing `.git` or `/`, so the same original compares equal. */
+export const repoUrl = (u) => String(u).trim().replace(/\.git$/, '').replace(/\/+$/, '');
+
+/** The original a proof folder pins (`pins.env`: OLD_REPO and the full OLD_SHA), or undefined when it does not name both. */
+export function originalFromPins(dir) {
+  const f = path.join(dir, 'pins.env');
+  if (!fs.existsSync(f)) return undefined;
+  const v = {};
+  for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
+    const m = /^\s*([A-Z_]+)=([^#\s]*)/.exec(line);
+    if (m) v[m[1]] = m[2];
+  }
+  if (!/^https:\/\//.test(v.OLD_REPO ?? '') || !/^[0-9a-f]{40}$/.test(v.OLD_SHA ?? '')) return undefined;
+  return { repo: repoUrl(v.OLD_REPO), sha: v.OLD_SHA };
+}
+
 function flags(args) {
   const o = {};
   for (let i = 0; i < args.length; i += 2) o[args[i].replace(/^--/, '')] = args[i + 1];
@@ -48,8 +64,10 @@ if (cmd === 'trees') {
   const f = flags(rest);
   for (const k of ['proof', 'out', 'kind', 'judge-sha']) if (!f[k]) throw new Error(`--${k} is required`);
   const proof = JSON.parse(fs.readFileSync(path.join(f.proof, 'proof.json'), 'utf8'));
+  const original = originalFromPins(f.proof);
   const meta = {
     pack: proof.pack ?? proof.id,
+    ...(original ? { original } : {}), // read from the judge checkout, never from the port
     kind: f.kind,
     mode: 'api',
     judgeSha: f['judge-sha'],

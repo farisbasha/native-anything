@@ -78,6 +78,30 @@ reference application (Streakly for the two Expo packs). The rules:
 - Nothing gets easier: a pack with one application behaves exactly as before, and adding an application can only add
   conditions. Entries written before the field existed are read as the first application.
 
+### Application aliases
+
+Entries are never edited. When a proof recorded the right application under a wrong name (a web proof that set `app` for the
+pack's first application, say), `pack.yaml` can declare that the name is an application the pack already has:
+
+```yaml
+applicationAliases:
+  saas-starter: ""      # entries recorded as "saas-starter" are the first application
+```
+
+An alias is accepted for an entry only when that entry is provably the same application as the newest entry of the target:
+
+- both record an `original`: the repository URL and the full commit it was pinned to. The judge-side meta scripts write it from the
+  judge checkout, never from the port: an API proof's `pins.env` (`OLD_REPO`, `OLD_SHA`), a web proof's `original` field in
+  `web-proof.json` (whose `sha` must appear in its build-original script, `scripts/web-proof/check.mjs`);
+- the two originals are equal (repository and commit);
+- the port trees are equal when both entries record one.
+
+Otherwise the entry keeps its own name, so it still decides as that application, and `rwa pack check` reports an
+`application-alias` error that names the entry and what differs. Entries recorded before `original` existed record none and are
+never merged. An alias only moves entries: a newer failing entry under the aliased name fails the target application, and two
+different originals can never be counted as one. The catalog shows a merged entry as `web entry recorded as saas-starter, same
+original`.
+
 ### More than one surface
 
 A pack can claim more than one thing to port: iOS, Android, web pages, an HTTP API. These are its **surfaces** (`surfaces:` in

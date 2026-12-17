@@ -178,6 +178,9 @@ commit, the port's git tree, and the stack versions actually used in the port im
 
 `probe` is a shell command run inside the port image; its output is recorded as the version used.
 
+`proof-meta.json` also records the original from `pins.env` (`OLD_REPO` and the full `OLD_SHA`), as `original` in the ledger entry: it
+is what an application alias is checked against ([proof-ledger.md](proof-ledger.md#application-aliases)).
+
 A run that is not green (the port still differs) is still worth committing as an `experimental` pack with its
 honest report; the README of the proof says so in its first line.
 
