@@ -16,7 +16,7 @@ node "$GITHUB_WORKSPACE/scripts/android-defects.mjs" list "$LIST" | while IFS=$'
   if RWA_DEFECT="$id" sh -c "$BUILD" > "$D/$id/build.log" 2>&1; then
     $RWA prove "$screen" --no-build --frames --config "$CI_CONFIG" > "$D/$id/prove.txt" 2>&1 || true
     last=$(ls -1d "$RWA_OUT/runs/$screen"/*/ 2>/dev/null | sort -V | tail -1)
-    [ -n "$last" ] && cp "$last/result.json" "$D/$id/result.json" && cp "$last"/*.png "$D/$id/" 2>/dev/null
+    [ -n "$last" ] && cp "$last/result.json" "$D/$id/result.json" && cp "$last"/*.png "$D/$id/" 2>/dev/null && cp "$last"/native-elements.json "$last"/frames.txt "$D/$id/" 2>/dev/null
     tail -5 "$D/$id/prove.txt"
   else
     echo "build failed for $id"; tail -20 "$D/$id/build.log"

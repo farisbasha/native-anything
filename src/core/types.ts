@@ -52,6 +52,26 @@ export interface PixelResult {
   dominantColors?: string[];
 }
 
+/**
+ * A labelled element that holds part of the diff a failed check counted (reporting only: the reason line names it, the
+ * verdict never reads it). `share` = % of that check's counted pixels inside it (each pixel goes to the innermost box).
+ */
+export interface DiffSpot {
+  label: string;
+  share: number;
+  /** The port's label in the same place, when it differs from the original's. */
+  port?: string;
+  /** `port`: the box is the port's (no element of the original holds these pixels). */
+  side?: 'port';
+}
+
+/** Per failed pixel check: the elements its counted pixels fall in (empty = none holds 10 % of them). */
+export interface DiffWhere {
+  ink?: DiffSpot[];
+  cluster?: DiffSpot[];
+  surface?: DiffSpot[];
+}
+
 export interface Element {
   label: string;
   x: number;

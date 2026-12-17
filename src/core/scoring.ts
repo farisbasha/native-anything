@@ -1,4 +1,4 @@
-import type { FrameResult, PixelResult } from './types.js';
+import type { DiffSpot, DiffWhere, FrameResult, PixelResult } from './types.js';
 
 /**
  * Match thresholds. Defaults come from the step-0 gate (docs/GATE-NOTES.md): a rule-only port
@@ -56,7 +56,31 @@ export function missingReason(frames: Pick<FrameResult, 'missing' | 'rows' | 'ex
   return reason;
 }
 
-export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresholds): Verdict {
+/**
+ * The tail of a pixel reason that names where the counted pixels are: `, mostly in "Today" (71 %)`. Reporting only.
+ * An empty list (the check failed, no labelled element holds 10 % of its pixels) says so.
+ */
+export function whereText(spots: DiffSpot[] | undefined): string {
+  if (spots === undefined) return '';
+  if (spots.length === 0) return ', no labelled element holds 10 % of it';
+  const one = (s: DiffSpot) => {
+    const note =
+      s.side === 'port' ? ', only in the port' : s.port ? `, the port has ${quote(s.port)} there` : '';
+    return `${quote(s.label)} (${s.share} %${note})`;
+  };
+  return `, mostly in ${spots.map(one).join(', ')}`;
+}
+
+/**
+ * `where` (optional) names the elements that hold the counted pixels of each failed pixel check; it only adds words to
+ * the reason lines. The status never depends on it.
+ */
+export function judge(
+  pixel: PixelResult,
+  frames: FrameResult | null,
+  t: Thresholds,
+  where?: DiffWhere,
+): Verdict {
   const reasons: string[] = [];
   if (pixel.flatsMismatch) {
     const dom = pixel.dominantColors ?? [];
@@ -78,17 +102,17 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
   // Records written before the surface check have no value: treated as 0.
   const surfacePx = pixel.surfaceClusterPx ?? 0;
   const surfaceOk = surfacePx <= t.maxClusterPx;
-  if (!inkOk) reasons.push(`ink match ${pixel.inkMatch}% < ${t.inkMatch}%`);
+  if (!inkOk) reasons.push(`ink match ${pixel.inkMatch}% < ${t.inkMatch}%${whereText(where?.ink)}`);
   if (!clusterOk) {
     const c = pixel.clusters[0];
     reasons.push(
       `largest diff cluster ${pixel.largestClusterPx} px² > ${t.maxClusterPx} px² at ` +
-        `[${c.x},${c.y} ${c.w}x${c.h}] px`,
+        `[${c.x},${c.y} ${c.w}x${c.h}] px${whereText(where?.cluster)}`,
     );
   }
   if (!surfaceOk)
     reasons.push(
-      `flat surface in the wrong colour: ${surfacePx} px² of background or card fill differ from the original by more than the flat-colour tolerance`,
+      `flat surface in the wrong colour: ${surfacePx} px² of background or card fill differ from the original by more than the flat-colour tolerance${whereText(where?.surface)}`,
     );
   let framesOk: boolean | null = null;
   let frameShare = 1;
