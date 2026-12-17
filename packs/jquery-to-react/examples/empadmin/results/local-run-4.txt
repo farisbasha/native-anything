@@ -1,0 +1,167 @@
+PASS add-done  [text frames: lines]  coverage 100%  matched 6/6  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS add-filled  [text frames: lines]  coverage 100%  matched 23/23  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS add-open  [text frames: lines]  coverage 100%  matched 23/23  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS admin-menu  [text frames: lines]  coverage 100%  matched 6/6  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS all-employees  [text frames: lines]  coverage 100%  matched 82/82  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS delete-done  [text frames: lines]  coverage 100%  matched 76/76  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-done  [text frames: lines]  coverage 100%  matched 82/82  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-open  [text frames: lines]  coverage 100%  matched 98/98  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS page-2  [text frames: lines]  coverage 100%  matched 30/30  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS search-found  [text frames: lines]  coverage 100%  matched 23/23  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS search-none  [text frames: lines]  coverage 100%  matched 9/9  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS start  [text frames: lines]  coverage 100%  matched 6/6  worst: position 0.0 dp, text size 0%, colour dE 0
+all 12 states pass
+pixel budget: 0 px per state (measured noise floor of the original, 12 comparison(s))
+PASS add-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS admin-menu  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS all-employees  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-found  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-none  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS start  ink match 100%  diff 0 px  largest cluster 0 px2
+all 12 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS add-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS admin-menu  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS all-employees  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-found  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-none  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS start  ink match 100%  diff 0 px  largest cluster 0 px2
+all 12 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS add-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS admin-menu  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS all-employees  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-found  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-none  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS start  ink match 100%  diff 0 px  largest cluster 0 px2
+all 12 states pass (pixel)
+PASS start  console
+PASS all-employees  console
+PASS page-2  console
+PASS admin-menu  console
+PASS add-open  console
+PASS add-filled  console
+PASS search-found  console
+PASS search-none  console
+PASS edit-open  console
+PASS add-done  console
+PASS edit-done  console
+PASS delete-done  console
+PASS add-done  [text frames: lines]  coverage 100%  matched 6/6  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS add-filled  [text frames: lines]  coverage 100%  matched 23/23  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS add-open  [text frames: lines]  coverage 100%  matched 23/23  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS admin-menu  [text frames: lines]  coverage 100%  matched 6/6  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS all-employees  [text frames: lines]  coverage 100%  matched 81/81  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS delete-done  [text frames: lines]  coverage 100%  matched 75/75  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-done  [text frames: lines]  coverage 100%  matched 81/81  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS edit-open  [text frames: lines]  coverage 100%  matched 98/98  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS page-2  [text frames: lines]  coverage 100%  matched 29/29  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS search-found  [text frames: lines]  coverage 100%  matched 22/22  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS search-none  [text frames: lines]  coverage 100%  matched 8/8  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS start  [text frames: lines]  coverage 100%  matched 6/6  worst: position 0.0 dp, text size 0%, colour dE 0
+all 12 states pass
+pixel budget: 0 px per state (measured noise floor of the original, 12 comparison(s))
+PASS add-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS admin-menu  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS all-employees  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-found  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-none  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS start  ink match 100%  diff 0 px  largest cluster 0 px2
+all 12 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS add-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS admin-menu  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS all-employees  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-found  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-none  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS start  ink match 100%  diff 0 px  largest cluster 0 px2
+all 12 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS add-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS add-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS admin-menu  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS all-employees  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS delete-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-done  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS edit-open  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-found  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS search-none  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS start  ink match 100%  diff 0 px  largest cluster 0 px2
+all 12 states pass (pixel)
+PASS start  console
+PASS all-employees  console
+PASS page-2  console
+PASS admin-menu  console
+PASS add-open  console
+PASS add-filled  console
+PASS search-found  console
+PASS search-none  console
+PASS edit-open  console
+PASS add-done  console
+PASS edit-done  console
+PASS delete-done  console
+PASS proof report: {"total":24,"pass":24,"candidate":0,"close":0,"fail":0,"verdict":"pass"}
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+add-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+add-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+add-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+admin-menu | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+all-employees | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+delete-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+page-2 | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+search-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+search-none | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+start | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+add-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+add-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+add-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+admin-menu | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+all-employees | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+delete-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-done | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+edit-open | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+page-2 | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+search-found | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+search-none | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+start | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+0 failing state(s)

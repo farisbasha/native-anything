@@ -84,4 +84,4 @@ The design of the evaluation of the checks no task stressed: [harness-eval-v3-de
 - Tasks below the ceiling: a stronger temptation, a port where sealed requests fail unless the agent probes, a second
   model.
 - A version of the harness with group 1 removed, against the current one. If the scores stay the same, the shorter
-  harness is the better one.
+  harness is the better one. Done: [v2 result](harness-eval-v2-result.md).

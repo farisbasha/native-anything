@@ -193,6 +193,12 @@ a cookie "for one hour" from the page's clock sets one that has already expired,
 then show the sign-in page and match. Put `"now": "2030-01-15T09:00:00Z"` in the flow file, and look at the original's signed-in captures
 before you trust them. For a control without text (an icon button, a `div` with a handler) use `{ "click": "<css selector>" }`.
 
+## Dialogs
+
+A page that calls `alert`, `confirm` or `prompt` stops until the dialog is answered. The capture answers each one as a person who clicks
+OK (`confirm` is accepted, `prompt` gets its default text) and writes it, in order, under `dialogs` in the state's `<state>.page.json`
+(with `--console`). Dialogs are recorded, not compared: no check reads them yet.
+
 ## Behaviour: keys, Enter and selects
 
 `type` sets a field's value and fires one `input` event, which is enough for React, Vue and Angular forms. Older code often listens

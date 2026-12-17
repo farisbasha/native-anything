@@ -143,7 +143,7 @@ export const KINDS = [
     sub: 'The same requests replayed on the original and the compiled port: responses, database rows and access rules.',
     rows: [
       { from: 'express', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['express-to-axum'] },
-      { from: 'express', to: ['gin'], toLabels: ['Gin (Go)'], packs: ['express-to-go'] },
+      { from: 'express', to: ['go'], packs: ['express-to-go'] },
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
       { from: 'spring-boot', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['spring-to-axum'] },
     ],
@@ -156,6 +156,7 @@ export const KINDS = [
     rows: [
       { from: 'expo', to: ['swiftui'], packs: ['expo-to-swiftui'] },
       { from: 'expo', to: ['jetpack-compose'], packs: ['expo-to-compose'] },
+      { from: 'expo', to: ['flutter'], packs: ['expo-to-flutter'] },
       { from: 'flutter', to: ['expo'], packs: ['flutter-to-expo'] },
     ],
   },
@@ -248,7 +249,7 @@ ${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-n
 ${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
 </div>
 <div class="ov" style="margin-top:12px">
-${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
+${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo'])}
 ${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
 ${col('Backend, to Rust and Go', ['express-to-axum', 'express-to-go', 'spring-to-go', 'spring-to-axum'])}
 </div>

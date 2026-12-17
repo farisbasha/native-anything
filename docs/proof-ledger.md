@@ -9,8 +9,8 @@ The ledger is the `proofs` branch of this repository. `main` holds no generated 
 pull requests and no merge conflicts. Only one workflow writes the branch: `.github/workflows/prove-publish.yml`.
 
 ```text
-<pack-id>/<date>-<run-id>/meta.json     who ran what: pack, kind, result, run URL, judge commit, port tree, stack versions
-<pack-id>/<date>-<run-id>/report.json   the proof report of that run (covered by a GitHub artifact attestation)
+<pack-id>/<date>-<run-id>[-<app>]/meta.json     who ran what: pack, kind, result, run URL, judge commit, port tree, stack versions
+<pack-id>/<date>-<run-id>[-<app>]/report.json   the proof report of that run (covered by a GitHub artifact attestation)
 ```
 
 Entries are appended, never edited. `rwa ledger pull` copies the branch into `./proofs` (git-ignored); the CLI reads

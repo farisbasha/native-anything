@@ -224,6 +224,19 @@ describe('pack check: evidence and licences', () => {
     assert.ok(has(checkPack(dir), 'evidence'));
   });
 
+  it('a copyleft sample licence passes only when an example folder carries that licence', () => {
+    const withLicence = (text: string) =>
+      checkPack(
+        mk((m, dir) => {
+          m.examples = { licence: 'MIT AND GPL-2.0-or-later', source: 'x/y' };
+          fs.mkdirSync(path.join(dir, 'examples/site'), { recursive: true });
+          fs.writeFileSync(path.join(dir, 'examples/site/LICENSE'), text);
+        }),
+      );
+    assert.ok(has(withLicence('MIT License'), 'licence-copyleft', 'error'));
+    assert.ok(!has(withLicence('GNU GENERAL PUBLIC LICENSE, GPL-2.0-or-later'), 'licence-copyleft'));
+  });
+
   it('copyleft sample licences fail, NOASSERTION and unknown licences warn', () => {
     assert.ok(
       has(

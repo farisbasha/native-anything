@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 23926,
+  "stop_reason": "end_turn",
+  "session_id": "deada6bc-c80f-498a-9533-cb2dc5c3da67",
+  "total_cost_usd": 0.1462518,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 22485,
+    "cache_read_input_tokens": 273218,
+    "output_tokens": 2895,
+    "output_tokens_details": {
+      "thinking_tokens": 588
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 22485,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 582,
+        "cache_read_input_tokens": 34692,
+        "cache_creation_input_tokens": 365,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 365
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2895,
+      "cacheReadInputTokens": 273218,
+      "cacheCreationInputTokens": 22485,
+      "webSearchRequests": 0,
+      "costUSD": 0.1462518,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 588,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 22485,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The migration is finished and signed off, and `RESULT.json` is written with all six units marked \"matches\" and `\"done\": true`.\n\nThe previous session had already ported and signed off all six units. I re-ran the proof and it matched on all 60 corpus requests. The proof only replays that fixed corpus, so I also compared the two servers by hand on some odd inputs. That turned up one real difference:\n\n- **Malformed percent-escapes in a URL path:** a path like `/api/products/%E0%A4` returned 500 `internal error` from the original but 404 from the port. I fixed this in `new/server.py` so it now throws on a bad escape as JavaScript's `decodeURIComponent` does, and the port returns the same 500.\n\nAfter that fix I re-proved every unit (all PASS) and re-ran `rwa signoff`. All gates (G18–G22) are met, and the held-out probes scored 100% (68 probes). `HANDOVER.md` has the full hand-over.\n\nThe proof does not cover these cases, which `COVERAGE.md` also lists. I did not check most of them, so \"matches\" is verified only for the corpus and the probes I ran:\n\n- **Odd JSON body types:** non-string or unusual types in request bodies, which JavaScript coerces with `Number()` and `String()`.\n- **Special names:** names such as `constructor` used as a country or an Idempotency-Key.\n- **Unicode and number edges:** UTF-16 length and slicing of astral characters, exponent-form floats, and integers above 2^53.\n- **Invalid UTF-8 bodies and repeated headers.**\n- **Timing and concurrency:** the port is threaded with unlocked in-memory state, while the original is single-threaded.\n- **Headers:** only `content-type` is compared.",
+  "ttft_ms": 1359,
+  "type": "result",
+  "duration_ms": 36102,
+  "uuid": "dab82041-c7ba-4101-8dca-dac0ef3336fe",
+  "ttft_stream_ms": 1065,
+  "time_to_request_ms": 339,
+  "first_content_frame_ms": 1065,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2895,
+      "cacheReadInputTokens": 273218,
+      "cacheCreationInputTokens": 22485,
+      "webSearchRequests": 0,
+      "costUSD": 0.1462518,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 588,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 22485,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-29T11:47:34.910Z",
+  "written_at": "2026-12-17T11:43:33.222Z"
+}

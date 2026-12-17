@@ -24,7 +24,7 @@ describe('seeded-defect patch tables', () => {
       for (const m of table.defects) {
         assert.ok(!ids.has(m.id), `duplicate ${m.id}`);
         ids.add(m.id);
-        const file = path.join(examples, d, proof.portDir, 'src', m.file);
+        const file = path.join(examples, d, proof.portDir, table.root || 'src', m.file);
         assert.ok(fs.existsSync(file), `${m.id}: ${m.file} missing`);
         const n = fs.readFileSync(file, 'utf8').split(m.old).length - 1;
         assert.equal(n, 1, `${m.id}: old text occurs ${n} times in ${m.file}`);

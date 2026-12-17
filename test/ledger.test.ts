@@ -110,6 +110,31 @@ describe('ledger: publish step (addEntry)', () => {
     assert.match(validateMeta({ ...r.meta, app: '../x' }, 'alpha-to-beta').join(), /app must be/);
   });
 
+  it('one run that proves two applications writes two entries, and both count', () => {
+    const d = ledgerDir();
+    const now = new Date('2026-12-17T08:30:00Z');
+    const first = add(artifact({ meta: { mode: 'web' } }), d, { now });
+    const second = add(artifact({ meta: { mode: 'web', app: 'tennis-shop' } }), d, { now });
+    assert.equal(first.folder, `2026-12-17-${RUN.id}`, 'the first application keeps the old folder name');
+    assert.equal(second.folder, `2026-12-17-${RUN.id}-tennis-shop`);
+    const l = loadLedger(d);
+    assert.equal(l.skipped.length, 0);
+    assert.deepEqual(
+      l.forPack('alpha-to-beta').map((e) => e.meta.app ?? ''),
+      ['tennis-shop', ''],
+    );
+    const st = proofStatus(l, 'alpha-to-beta', now);
+    assert.deepEqual(st.apps.map((a) => [a.app, a.passing]).sort(), [
+      ['', true],
+      ['tennis-shop', true],
+    ]);
+    // the same application twice in one run is still refused
+    assert.throws(
+      () => add(artifact({ meta: { mode: 'web', app: 'tennis-shop' } }), d, { now }),
+      /already exists/,
+    );
+  });
+
   it('entries are append-only and the meta must be well formed', () => {
     const d = ledgerDir();
     const a = artifact();

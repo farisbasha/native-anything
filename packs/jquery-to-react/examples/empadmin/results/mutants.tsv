@@ -1,0 +1,18 @@
+mutant	states	structural	pixel-default	pixel-strict
+control-unchanged	start all-employees add-open add-done edit-open edit-done delete-done	pass	pass	pass
+header-text-changed	all-employees	fail	fail	fail
+modal-title-changed	add-open	fail	fail	fail
+pager-active-lost	all-employees	fail	fail	fail
+modal-no-backdrop	add-open	fail	fail	fail
+modal-stays-open	add-done	fail	fail	fail
+list-not-sorted	all-employees	fail	fail	fail
+page-size-5	all-employees	fail	fail	fail
+page-2-ignored	page-2	fail	fail	fail
+search-ignores-name	search-found	fail	fail	fail
+no-records-missing	search-none	fail	fail	fail
+edit-not-filled	edit-open	pass	fail	fail
+update-no-reload	add-done edit-done	fail	fail	fail
+delete-keeps-row	add-done edit-done delete-done	fail	fail	fail
+dropdown-ignored	admin-menu	pass	fail	fail
+phone-not-sent	add-done	pass	pass	pass
+delete-ignores-cancel	add-done edit-done delete-done	pass	pass	pass

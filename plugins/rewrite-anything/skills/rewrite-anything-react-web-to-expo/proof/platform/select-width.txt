@@ -1,0 +1,23 @@
+# Chrome's width for a <select> sized by its options: ceil(widest option text) + padding + border + rest
+# Measured 17 Dec 2026 with snippets/select-width.mjs. Linux = headless Chromium 158 on the lane's Linux box; macOS = headless Chrome 159 on the lane's Mac. The hosted run's selects match the Linux rule (last section).
+
+## Linux
+linux Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+{"select":198,"widestText":151.75,"padding":24,"border":2,"rest":20}
+{"select":118,"widestText":71.59375,"padding":24,"border":2,"rest":20}
+{"select":56,"widestText":9.34375,"padding":24,"border":2,"rest":20}
+{"select":256,"widestText":217.03125,"padding":16,"border":2,"rest":20}
+{"select":34,"widestText":12,"padding":0,"border":2,"rest":20}
+
+## macOS
+darwin Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+{"select":194,"widestText":151.75,"padding":24,"border":2,"rest":16}
+{"select":114,"widestText":71.59375,"padding":24,"border":2,"rest":16}
+{"select":52,"widestText":9.34375,"padding":24,"border":2,"rest":16}
+{"select":252,"widestText":217.03125,"padding":16,"border":2,"rest":16}
+{"select":30,"widestText":12,"padding":0,"border":2,"rest":16}
+
+## Check against a hosted run
+Seventh sample (Taskify), the four filter selects of /tasks, Inter 14 px, padding 12 + 12, border 1 + 1. Widest option measured in Linux
+Chrome with Inter loaded: 157.81, 74.92, 68.03, 87.13 dp. The rule gives 204, 121, 115, 134 dp; the web trees of run 50015560229 have
+204, 121, 115, 134 dp. The port, built from a Mac capture, had 200, 117, 111, 130.

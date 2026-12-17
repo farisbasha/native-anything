@@ -102,6 +102,34 @@ export const PERMISSIVE = new Set([
 ]);
 export const COPYLEFT = /^(a?gpl|lgpl|mpl|epl|cddl|eupl|osl|sspl|busl|cc-by-nc|cc-by-sa|cc-by-nd)/i;
 
+/**
+ * A copyleft original is allowed (card contrib.pack.07) when its example folder carries the original's licence: a LICENSE,
+ * LICENSE.md or LICENSE.txt in that folder that names the SPDX id. Returns the ids such a file names, lower-case.
+ */
+export function licenceIdsIn(folder: string): string[] {
+  const out: string[] = [];
+  for (const n of ['LICENSE', 'LICENSE.md', 'LICENSE.txt']) {
+    const f = path.join(folder, n);
+    if (!fs.existsSync(f)) continue;
+    for (const w of fs
+      .readFileSync(f, 'utf8')
+      .toLowerCase()
+      .match(/[a-z0-9.+-]+/g) ?? [])
+      out.push(w.replace(/\.$/, ''));
+  }
+  return out;
+}
+
+/** The example folders of a pack that may carry a copyleft original's licence: `examples/<name>/` of the pack. */
+export function exampleFolders(packDir: string): string[] {
+  const ex = path.join(packDir, 'examples');
+  if (!fs.existsSync(ex)) return [];
+  return fs
+    .readdirSync(ex, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => path.join(ex, e.name));
+}
+
 /** Words and marks the voice rules in docs/packs/STYLE.md rule out. Checked in prose, not in code. */
 const BANNED_WORDS = [
   'simply',
@@ -435,14 +463,20 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
 
   // 7. examples licence -------------------------------------------------------------------
   const lic = m.examples.licence;
-  if (lic.split(/ (?:and|or|with) /i).some((p) => COPYLEFT.test(p)))
+  const parts = lic.split(/ (?:and|or|with) /i);
+  // a copyleft part is allowed only for an example folder that carries that licence (a port of a copyleft original)
+  const carried = new Set(exampleFolders(dir).flatMap(licenceIdsIn));
+  const uncarried = parts.filter((p) => COPYLEFT.test(p) && !carried.has(p.toLowerCase()));
+  if (uncarried.length)
     add(
       'error',
       'licence-copyleft',
-      `sample licence "${lic}" is copyleft: samples must be permissive`,
+      `sample licence "${lic}" is copyleft (${uncarried.join(', ')}): samples must be permissive, unless the example folder that ports a copyleft original carries that licence in its own LICENSE file (card contrib.pack.07)`,
       'pack.yaml',
     );
-  else if (lic === 'NOASSERTION')
+  else if (parts.some((p) => COPYLEFT.test(p))) {
+    // carried: no finding
+  } else if (lic === 'NOASSERTION')
     add('warn', 'licence', 'examples.licence is not decided yet (NOASSERTION)', 'pack.yaml');
   else if (!lic.split(/ (?:and|or|with) /i).every((p) => PERMISSIVE.has(p.toLowerCase())))
     add(
