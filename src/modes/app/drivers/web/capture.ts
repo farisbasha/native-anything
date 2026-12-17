@@ -41,6 +41,12 @@ export interface Determinism {
   css?: string;
   /** What `prefers-color-scheme` answers. Default light. */
   colorScheme?: 'light' | 'dark';
+  /**
+   * `frozen` (default): every reading of the clock gives `now`. `running`: the clock starts at `now` when the page loads and then
+   * runs at real speed. For pages whose script animations time themselves with `Date.now()` (jQuery `fadeIn`, `slideUp`,
+   * `animate`): with a frozen clock they never end and the capture shows a state no person sees.
+   */
+  clock?: 'frozen' | 'running';
 }
 
 export const DEFAULT_DETERMINISM: Determinism = {
@@ -57,12 +63,15 @@ const FREEZE_CSS =
 export const determinismScript = (d: Determinism): string => `(() => {
   const base = new Date(${JSON.stringify(d.now)}).getTime();
   const RealDate = Date;
+  const running = ${JSON.stringify(d.clock === 'running')};
+  const start = RealDate.now();
+  const now = running ? () => base + (RealDate.now() - start) : () => base;
   class FixedDate extends RealDate {
-    constructor(...a) { if (a.length === 0) super(base); else super(...a); }
-    static now() { return base; }
+    constructor(...a) { if (a.length === 0) super(now()); else super(...a); }
+    static now() { return now(); }
   }
   window.Date = FixedDate;
-  if (window.performance) { const t0 = performance.now(); performance.now = () => t0; }
+  if (window.performance && !running) { const t0 = performance.now(); performance.now = () => t0; }
   const seed0 = ${d.seed >>> 0};
   let s = seed0;
   window.__rwaReseed = () => { s = seed0; };
@@ -289,7 +298,8 @@ export class WebSession {
     const loaded = this.cdp.waitFor('Page.loadEventFired', 30_000);
     await this.send('Page.navigate', { url });
     await loaded;
-    await this.settle();
+    // A page can send the visitor on while it loads (`location.href = ...` when nobody is signed in): settle through that load.
+    await this.settleAfterAction(await this.watchNavigation());
     // Frameworks draw a few random numbers while mounting (React: instance keys). Restart the
     // sequence so the first draw made by the app's own code is draw #1, as in the native build.
     if (this.opts.determinism !== false) await this.eval('window.__rwaReseed && window.__rwaReseed()');
@@ -423,6 +433,9 @@ export class WebSession {
         }
         try {
           await this.settle();
+          // a new page: restart its random sequence, as after `goto`
+          if (w.started && this.opts.determinism !== false)
+            await this.eval('window.__rwaReseed && window.__rwaReseed()');
           return;
         } catch (e) {
           // a redirect chain or a late navigation: wait for the next load and settle again
@@ -532,8 +545,9 @@ export class WebSession {
   /** One key press on the focused element, or on `selector` after focusing it. */
   async press(name: string, selector?: string): Promise<void> {
     if (selector) await this.focus(selector);
+    const nav = await this.watchNavigation();
     await this.key(name);
-    await this.settle();
+    await this.settleAfterAction(nav);
   }
 
   /** Chooses an option of a `<select>` by value, then fires `input` and `change` as a person's choice does. */
