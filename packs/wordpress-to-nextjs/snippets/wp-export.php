@@ -146,10 +146,11 @@ function rwa_render_feed( $post ) {
 	while ( $q->have_posts() ) {
 		$q->the_post();
 		$more = 1; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
-		$out['content'] = rwa_rel( get_the_content_feed( 'rss2' ) );
+		// the order of feed-rss2.php: the description (the excerpt) first, then the content
 		ob_start();
 		the_excerpt_rss();
 		$out['description'] = rwa_rel( ob_get_clean() );
+		$out['content']     = rwa_rel( get_the_content_feed( 'rss2' ) );
 		ob_start();
 		the_category_rss( 'rss2' );
 		$out['categories'] = ob_get_clean();
@@ -175,9 +176,12 @@ function rwa_excerpt( $post ) {
 }
 
 if ( $rwa_feeds_pass ) {
+	// one post per process (the post id follows the word feeds): every counter of a request (image loading, wp_unique_id(), the
+	// Search block, galleries) starts afresh, so the new application can number them per feed
+	$rwa_only = isset( $args[2] ) ? (int) $args[2] : 0;
 	$rwa_done = json_decode( file_get_contents( $rwa_out ), true );
 	foreach ( $rwa_done['posts'] as $i => $rwa_p ) {
-		if ( 'publish' === $rwa_p['status'] ) {
+		if ( 'publish' === $rwa_p['status'] && ( ! $rwa_only || $rwa_only === (int) $rwa_p['id'] ) ) {
 			$rwa_done['posts'][ $i ]['feed'] = rwa_render_feed( get_post( $rwa_p['id'] ) );
 		}
 	}

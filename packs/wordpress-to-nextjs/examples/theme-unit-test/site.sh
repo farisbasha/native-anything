@@ -5,6 +5,7 @@
 #
 #   site.sh build <out>            install, import and freeze the site; writes <out>/db.sql and <out>/wp-content/ (themes, uploads)
 #   site.sh serve <out> <port>     start the built site on 127.0.0.1:<port> in the foreground; SIGTERM stops and removes it
+#   site.sh start <out>            start the built site at ORIGIN and return (site.sh down stops it)
 #   site.sh export <out> <dest>    start the built site, write the content export (wp-export.php) to <dest>/content.json and copy
 #                                  wp-content/uploads to <dest>/uploads; stops the site again
 #   site.sh down                   remove every container and the network this script started
@@ -155,6 +156,12 @@ case "${1:-}" in
     docker logs -f "$WEB" &
     wait
     ;;
+  start)
+    out=$(cd "${2:?built dir}" && pwd)
+    SITE_PORT=$ORIGIN_PORT
+    start_db "$out/db.sql"
+    start_web "$out/wp-content"
+    ;;
   export)
     out=$(cd "${2:?built dir}" && pwd)
     dest=$(mkdir -p "${3:?dest dir}" && cd "$3" && pwd)
@@ -166,7 +173,10 @@ case "${1:-}" in
     cp "$HERE/../../snippets/wp-export.php" "$dest/wp-export.php"
     chmod a+rw "$dest" "$dest/wp-export.php"
     wp eval-file /work/wp-export.php /work/content.json
-    wp eval-file /work/wp-export.php /work/content.json feeds
+    # feeds: one fresh process per published post (see wp-export.php)
+    for id in $(wp post list --post_type=post,page --post_status=publish --field=ID --format=ids); do
+      wp eval-file /work/wp-export.php /work/content.json feeds "$id"
+    done
     rm -f "$dest/wp-export.php"
     # the content of each post as WordPress serves it on the post's own page (see the comment in the script)
     docker run --rm --user 0 -v "$dest:/d" --entrypoint chown "$CLI_IMAGE" -R "$(id -u):$(id -g)" /d
