@@ -74,7 +74,9 @@ case "$CMD" in
     # third-party code: install without lifecycle scripts, build on the runner only
     (cd "$OUT/web-src" && sh -c "$(cfg web.install)" && sh -c "$(cfg web.build)")
     # a state that cannot be reached is written down and fails the comparison; the others are still captured
-    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --out "$OUT/web-$x" || echo "web-$x: not every state was captured"; done ;;
+    # the browser window is the size of the app area on the device that runs the port (`web.device`, default the A22 phone)
+    DEVICE="$(cfg web.device)"; DEVICE="${DEVICE:-galaxy-a22-5g}"; echo "web device: $DEVICE"
+    for x in a b; do $RWA web capture "$OUT/web-src/$(cfg web.dist)" --flow "$FLOW" --device "$DEVICE" --out "$OUT/web-$x" || echo "web-$x: not every state was captured"; done ;;
   build)
     cd "$PORT_DIR"
     node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync("app.json","utf8"));j.expo.android={...(j.expo.android||{}),package:process.argv[1]};fs.writeFileSync("app.json",JSON.stringify(j,null,2))' "$(cfg androidPackage)"
@@ -100,6 +102,8 @@ case "$CMD" in
     export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
     adb shell wm size "$(cfg device.width)x$(cfg device.height)"; adb shell wm density "$(cfg device.density)"
     adb shell wm size; adb shell wm density
+    # the insets of the app area, to check `web.device` against (the web window must be the height between them)
+    mkdir -p "$OUT/native-a"; adb shell dumpsys window 2>/dev/null | grep -iE "InsetsSource|mStableInsets|statusBars|navigationBars|systemGestures" | head -40 > "$OUT/native-a/device-insets.txt" || true
     adb install -r "$OUT/port-debug.apk"
     start_metro "$OUT/metro.log"
     adb shell cmd uimode night no >/dev/null 2>&1 || true # light, like the web driver

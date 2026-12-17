@@ -24,6 +24,13 @@ export interface DeviceProfile {
  */
 export const PROFILES: Record<string, DeviceProfile> = {
   'galaxy-a22-5g': { width: 384, height: 762, scale: 2.8125, mobile: true },
+  /**
+   * The hosted Android emulator of `expo-dev-proof.yml` (API 34, pixel_2 profile set to 1080x2408 px at 450 dpi, gesture navigation):
+   * 856.2 dp tall, a 24.2 dp status bar and a 24.2 dp gesture inset, so 807.8 dp between the insets (measured on the seventh sample's
+   * dump: the port's safe-area root is 807.8 dp). A web original captured at the A22's 762 dp puts everything that is centred or
+   * anchored to the bottom 23 to 46 dp away from a faithful port on this emulator.
+   */
+  'android-emulator-34': { width: 384, height: 808, scale: 2.8125, mobile: true },
   'iphone-16': { width: 393, height: 852, scale: 3, mobile: true },
   /** A laptop window: 1280 x 900 CSS px, 1x, no touch emulation. For web-to-web pairs, where both sides run in this browser. */
   'desktop-1280': { width: 1280, height: 900, scale: 1, mobile: false },

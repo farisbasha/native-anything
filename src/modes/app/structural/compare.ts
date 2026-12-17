@@ -235,14 +235,23 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
       );
     });
   const free = texts.filter((t) => !owned(t));
+  // Whether two texts touch is measured on what both sides measure the same way: the text's own frame, never an element box
+  // that holds padding on one side only (a web badge's box is its padded pill, a port's Text is the line; seventh sample).
+  // Line boxes (`at`) give the row, the gap and the line height. Ink gives only the gap: its height follows the glyphs
+  // ("+" is lower than "12"), so the row and the line height stay on the element box there.
+  const row = (n: Norm): Rect => n.at ?? n.rect;
+  const drawn = (n: Norm): Rect => n.at ?? n.ink ?? n.rect;
   const runs: Norm[] = [];
-  for (const t of readingOrder(free)) {
+  for (const t of readingOrder(free, true)) {
     const last = runs[runs.length - 1];
     const plain = (n: Norm) => n.item.role === 'text';
-    if (last && plain(last) && plain(t) && sameRow(last.rect, t.rect)) {
-      const gap = t.rect.x - (last.rect.x + last.rect.w);
-      if (gap >= -3 && gap <= Math.max(last.rect.h, t.rect.h)) {
-        const text = `${last.label}${gap > Math.max(last.rect.h, t.rect.h) * 0.3 ? ' ' : ''}${t.label}`;
+    if (last && plain(last) && plain(t) && sameRow(row(last), row(t))) {
+      const a = drawn(last);
+      const b = drawn(t);
+      const gap = b.x - (a.x + a.w);
+      const lineH = Math.max(row(last).h, row(t).h);
+      if (gap >= -3 && gap <= lineH) {
+        const text = `${last.label}${gap > lineH * 0.3 ? ' ' : ''}${t.label}`;
         runs[runs.length - 1] = {
           ...last,
           label: text,
@@ -1075,10 +1084,9 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     }
     if (same) findings.push(...sameBrowserFindings(r, c, p.how, tol, detail, !!opts.skipColors));
 
-    // Colours sampled from the screenshot under a blurring backdrop are the blur's, not the item's (measured on the seventh sample's
-    // dialogs: up to dE 21 between the same page with and without backdrop-filter). Declared colours are still compared above.
-    const sampledUnderBlur = r.item.underBackdrop && r.item.style?.source === 'pixels';
-    if (!opts.skipColors && !sampledUnderBlur) {
+    // Colours sampled under a blurring backdrop are compared like any other: the original draws them the same every time (dE 0.00
+    // on 258 colours, web twice, docs/trust/expo-blur-noise.md), so a port without the blur looks different and is reported.
+    if (!opts.skipColors) {
       const rs = r.item.style;
       const cs = c.item.style;
       if (r.kind === 'text' && rs?.fg && cs?.fg) {

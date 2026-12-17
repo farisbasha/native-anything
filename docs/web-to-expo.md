@@ -155,7 +155,7 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
 
 ```json
 {
-  "web": { "repo": "https://github.com/...", "sha": "<40 hex>", "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist" },
+  "web": { "repo": "https://github.com/...", "sha": "<40 hex>", "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
   "flow": "packs/react-web-to-expo/examples/<port>/flows/flow.json",
   "port": "packs/react-web-to-expo/examples/<port>",
   "androidPackage": "dev.rewriteanything.<port>", "scheme": "<expo scheme>",
@@ -163,6 +163,12 @@ A sample is a file `packs/react-web-to-expo/proof/<sample>/ci.json`:
   "fieldNames": { "<css selector>": "<accessible name>" }
 }
 ```
+
+`web.device` is the browser window of the web capture, and it must be the app area of the device that runs the port. On the hosted
+emulator that is `android-emulator-34`: 384 x 808 dp, the height between the 24.2 dp status bar and the 24.2 dp gesture inset (the run writes the
+emulator's insets to `native-a/device-insets.txt`). Without it the web is captured at the A22 phone's 762 dp, and everything a faithful port centres
+or anchors to the bottom lands 23 to 46 dp away: the seventh sample's dialogs were 23 dp low and its sidebar's bottom link fell below the
+compared height, both reported as port faults before this was found. Samples registered before this field keep the A22 window.
 
 Both sides are captured in the light colour scheme. Every state starts the app with empty storage (`pm clear`), in UTC, and Metro runs with the clock and the random seed of the web driver
 (`EXPO_PUBLIC_RWA_NOW`, `EXPO_PUBLIC_RWA_SEED`; the port installs `snippets/determinism.ts`). A flow can `scroll` to an offset and `blur` a field; both
