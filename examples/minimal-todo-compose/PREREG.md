@@ -141,3 +141,12 @@ original's captures. **Those numbers do not count** and are not published as evi
 13 checkpoints per appearance, light and dark: 26 flow results next to the 16 screen results. The application passes only with **16 of
 16 screens and 26 of 26 checkpoints**, with no failed step. The first complete run of the rewritten port is reported as it is. Screens,
 defects and thresholds are unchanged.
+
+## Amendment 2 (17 December 2026, after iteration 5, before iteration 8)
+
+A settle step, not a change of what is judged. In iteration 5 (run 50055043568, light) the original's checkpoint 04 of
+`flows/edit-date.yaml` was captured while its list window had no system-bar inset yet: every node of the original hierarchy sat
+63 px (the status bar) higher than in the dark run 50055080079. Two equal screenshots in a row had passed it as stable. The flow
+now waits with Maestro `waitForAnimationToEnd` (timeout 5000 ms) after the picker's OK and after the save tap, before checkpoints
+03 and 04. The step is in the flow file, so the original and the port run it alike. Checkpoints, thresholds and screens are
+unchanged. A failure is resolved only when a run with this flow passes.

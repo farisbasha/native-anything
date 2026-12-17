@@ -296,3 +296,9 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
   36.2 x 32.4 dp cell. H27: a Dialog's ComposeView provides its own ViewConfiguration, so the zero minimum touch target set on the
   activity did not reach the picker; `ViewTouchTargets` now wraps the dialog content too.
 - H26 result: add and edit switch clusters 27 / 118 / 60 px² (were 156-180).
+
+### Deviation 2026-12-17: settle in flows/edit-date.yaml (prereg amendment 2)
+- Evidence: it5 light original 04 hierarchy has `action_bar_root` at [0,0][1080,1794]; it5 dark at [0,63][1080,1857]. The light
+  capture caught the list activity before its window had the status-bar inset, after the edit activity closed with the keyboard.
+- Change: `waitForAnimationToEnd` (5000 ms) before checkpoints 03 and 04, in the flow file both sides run. Not a port change.
+- Status: open until a run with this flow passes checkpoint 04 in light and dark.
