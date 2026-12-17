@@ -23,7 +23,7 @@ AngularJS developer guide and the pinned RealWorld sample before its port. A row
 | components.10 | `$scope.$emit` / `$broadcast` / `$on` between components | A callback prop, or state lifted to the common parent | Events climb (`$emit`) or fall (`$broadcast`) the scope tree; name the receiver before porting. |
 | components.11 | `{{ x \| date:'longDate' }}`, `\| lowercase` | `toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })`, `toLowerCase()` | Built-in filters are functions. |
 | components.12 | `ng-repeat="x in xs"`, `ng-repeat="(k, v) in obj"` | `xs.map`, `Object.entries(obj).map` | AngularJS keeps the object's key order as `for...in` does; so does `Object.entries`. |
-| components.13 | `ng-show` / `ng-hide` | Keep the node and toggle the `ng-hide` class (or `display: none !important`) | The node stays in the DOM; dropping it changes the tree. |
+| components.13 | `ng-show` / `ng-hide` | Keep the node and toggle the `ng-hide` class (or `display: none !important`) | The node stays in the DOM. No check sees the difference while it is hidden (seeded defect `hidden-node-removed`), but the next state that shows it does: keep it. |
 | components.14 | `ng-if` | `cond && <X />` | *Docs only.* Unlike `ng-show`, the node is removed. |
 | components.15 | `ng-bind="x"` and `{{x}}`, `::` one-time bindings | `{x}` | One-time bindings do not update after the first stable value: keep that if the original relies on it. |
 | components.16 | `ng-class="{ active: a, disabled: b }"` on an element with a static `class` | Build the class string: static classes first, then the true keys | |

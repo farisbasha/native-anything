@@ -18,7 +18,7 @@ export function Profile({ tab }: { tab: 'main' | 'favorites' }) {
     [tab, loaded.username],
   );
   useEffect(() => {
-    document.title = `${tab === 'main' ? `@${loaded.username}` : `Articles favorited by ${loaded.username}`} — Conduit`;
+    document.title = `${tab === 'main' ? `@${loaded.username}` : `Articles favorited by ${loaded.username}`} \u2014 Conduit`;
   }, [tab, loaded.username]);
   const base = `/@${profile.username}`;
   return (

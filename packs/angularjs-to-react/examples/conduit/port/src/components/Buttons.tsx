@@ -77,7 +77,7 @@ export function FollowBtn({ user, onChange, className }: { user: Profile; onChan
       <button className={cls} onClick={submit}>
         {'\n  '}
         <i className="ion-plus-round" />
-        {`\n   \n  ${user.following ? 'Unfollow' : 'Follow'} ${user.username}\n`}
+        {`\n  \u00a0\n  ${user.following ? 'Unfollow' : 'Follow'} ${user.username}\n`}
       </button>
       {'\n'}
     </follow-btn>

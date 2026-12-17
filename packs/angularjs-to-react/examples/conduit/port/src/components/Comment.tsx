@@ -26,7 +26,7 @@ export function Comment({ data, onDelete }: { data: CommentData; onDelete: () =>
             <img src={data.author.image ?? undefined} className="comment-author-img" />
             {'\n    '}
           </SrefLink>
-          {'\n     \n    '}
+          {'\n    \u00a0\n    '}
           <SrefLink className="comment-author" to={to}>
             {data.author.username}
           </SrefLink>

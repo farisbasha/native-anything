@@ -80,7 +80,7 @@ export function Header() {
               <SrefLink className={cls(active(pathname, 'editor'))} to="/editor/">
                 {'\n          '}
                 <i className="ion-compose" />
-                {' New Article\n        '}
+                {'\u00a0New Article\n        '}
               </SrefLink>
               {'\n      '}
             </li>
@@ -90,7 +90,7 @@ export function Header() {
               <SrefLink className={cls(active(pathname, 'settings'))} to="/settings">
                 {'\n          '}
                 <i className="ion-gear-a" />
-                {' Settings\n        '}
+                {'\u00a0Settings\n        '}
               </SrefLink>
               {'\n      '}
             </li>

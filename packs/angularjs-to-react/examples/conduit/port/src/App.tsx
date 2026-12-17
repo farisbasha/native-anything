@@ -41,7 +41,7 @@ function Layout() {
   // `$stateChangeSuccess` sets the title from the state's `title`; pages that set their own (article, profile) do it later.
   useEffect(() => {
     const title = (matches[matches.length - 1]?.handle as { title?: string } | undefined)?.title;
-    document.title = title ? `${title} — Conduit` : 'Conduit';
+    document.title = title ? `${title} \u2014 Conduit` : 'Conduit';
   }, [matches, location.key]);
   return (
     <>

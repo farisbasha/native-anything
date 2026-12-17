@@ -1,0 +1,16 @@
+mutant	states	structural	pixel-default	pixel-strict
+control-unchanged	home editor-filled login-invalid	pass	pass	pass
+text-changed	home	fail	fail	fail
+element-missing	home	fail	fail	fail
+outline-class-swapped	home	fail	fail	fail
+nbsp-dropped	home-signed-in	fail	fail	fail
+hidden-node-removed	login	pass	pass	pass
+enter-adds-no-tag	editor-filled	fail	fail	fail
+page-offset-wrong	home-page-2	fail	fail	fail
+errors-not-shown	login-invalid	fail	fail	fail
+errors-reordered	register-invalid	fail	fail	fail
+favorite-no-redirect	favorite-signed-out	fail	fail	fail
+feed-without-token	home-signed-in	fail	fail	fail
+otherwise-missing	unknown-route	pass	pass	pass
+comment-box-kept	article-signed-in-comment	pass	fail	fail
+own-profile-missed	profile-favorites-signed-in	fail	fail	fail

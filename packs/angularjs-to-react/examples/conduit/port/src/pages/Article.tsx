@@ -19,7 +19,7 @@ export function Article() {
   const [comments, setComments] = useState<CommentData[] | undefined>(undefined);
   const [form, setForm] = useState({ isSubmitting: false, body: '' });
   useEffect(() => {
-    document.title = `${loaded.title} — Conduit`;
+    document.title = `${loaded.title} \u2014 Conduit`;
     Comments.getAll(loaded.slug).then(setComments);
   }, [loaded]);
   const addComment = (e: React.FormEvent) => {
