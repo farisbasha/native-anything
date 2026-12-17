@@ -12,6 +12,14 @@ opened at 04:56. Two commits were added to the PR while the first run was still 
 corrected from a measurement of the original (05:11), and `defects.json` with each defect's region and the catch rule (05:14). Nothing was
 changed after a result was seen. A reader who wants strict pre-registration should count this as written first, published late.
 
+## Second deviation: the port was written from the original's captures as well
+
+The pre-registration says the port is written "from the pack's files and the original's source". In practice every position and colour
+was also taken from the original's captures: frames from its accessibility dump, colours sampled from its screenshots, offsets measured
+with `snippets/align.mjs`. The accessibility frames of the picker header (`HeaderNodes`) and the invisible labelled boxes of the form
+(`label`) are placed at coordinates read from the original's dump, so their 0 dp frame offsets are not independent evidence of the layout.
+The geometry is absolute and tuned to the pixel_2 profile (`SCREEN_W`, the window heights 579.3 and 626.5 dp).
+
 ## First complete run (kept as it is, before any fix)
 
 Hosted run 49980845983, light, pixel_2 emulator, API 34. The port was written from the original's XML, Java and the captures of the
@@ -128,3 +136,10 @@ The whole-pixel size rule (10) moved list, add, edit, settings, about and remind
 Light 8 of 8, dark 7 of 8 (`add` on caret phase, see 22). Planted defects 8 of 10 caught; d6 missed, d9 "other finding only". Numbers and
 table: `packs/android-views-to-compose/proof/README.md`, `defects-result.md`. First complete run: 0 of 8 at 60.99 to 98.37 % ink; seven
 iterations; the rules each one produced are in the pack's mappings.
+
+### Iteration 8 (light 50009525925: 8 of 8; dark 50009556985: 7 of 8)
+
+23. **The port's caret never let its screen settle** ("native add: screen did not settle in 25s"), so its captures were taken at an
+    arbitrary moment. The original settles: `Editor` decides visibility at draw time and only re-invalidates every 500 ms while the
+    window has focus. The port now mirrors that rule. The earlier free-running toggle had raised the failure rate on `add` and `edit`
+    (port caret visible in 2 of 6 captures, the original's in 1 of 40).

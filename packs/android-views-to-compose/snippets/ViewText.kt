@@ -21,6 +21,10 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalWindowInfo
+import android.os.SystemClock
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -75,19 +79,19 @@ fun ViewText(
     allCaps: Boolean = false,
     includePad: Boolean = true,
     roundSize: Boolean = true,
-    /** Paint flags beyond ANTI_ALIAS (calibration): 1 = subpixel, 2 = linear, 4 = hinting off. */
-    flags: Int = 0,
+    /**
+     * A focused EditText's caret at the end of the text, drawn like `Editor`: `abc_text_cursor_material` (2 dp, colorControlActivated)
+     * from the line's top to its bottom, left edge at max(0.5, horizontal - 0.5) px; visible by Editor's draw-time rule (below).
+     */
+    caret: Color? = null,
     semanticsLabel: String? = text,
 ) {
     val density = LocalDensity.current
     val raw = sizeSp * density.density * density.fontScale
     val px = if (roundSize) (raw + 0.5f).toInt().toFloat() else raw
     val shown = if (allCaps) text.uppercase() else text
-    val paint = remember(px, color, typeface, letterSpacingEm, flags) {
+    val paint = remember(px, color, typeface, letterSpacingEm) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            if (flags and 1 != 0) isSubpixelText = true
-            if (flags and 2 != 0) isLinearText = true
-            if (flags and 4 != 0) hinting = Paint.HINTING_OFF
             this.typeface = typeface ?: Typeface.DEFAULT
             textSize = px
             this.color = color.toArgb()
@@ -96,13 +100,36 @@ fun ViewText(
     }
     val (pl, pt, pr, pb) = pad.map { it.value * density.density }
     val box = remember { Box0() }
+    // Editor: visible when (uptime - showCursor) % 1000 < 500 AT DRAW TIME (shouldRenderCursor); it re-invalidates every 500 ms only
+    // while the window has focus (Blink, onWindowFocusChanged). Without focus no redraw comes, so the screen keeps its last frame.
+    val showCursor = remember { SystemClock.uptimeMillis() }
+    var tick by remember { mutableIntStateOf(0) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    if (caret != null && windowFocused) {
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(500L - (SystemClock.uptimeMillis() - showCursor) % 500L)
+                tick++
+            }
+        }
+    }
     val sem = if (semanticsLabel != null) Modifier.semantics { this.text = AnnotatedString(semanticsLabel) } else Modifier
     Layout(
         content = {},
         modifier = modifier.then(sem).drawBehind {
             box.version
             val l = box.layout ?: return@drawBehind
-            translate(box.dx, box.dy) { l.draw(drawContext.canvas.nativeCanvas) }
+            translate(box.dx, box.dy) {
+                l.draw(drawContext.canvas.nativeCanvas)
+                tick
+                if (caret != null && (SystemClock.uptimeMillis() - showCursor) % 1000L < 500L) {
+                    val line = l.lineCount - 1
+                    val left = maxOf(0.5f, l.getPrimaryHorizontal(shown.length) - 0.5f).toInt().toFloat()
+                    val w = (2 * density.density).toInt().toFloat()
+                    drawRect(caret, androidx.compose.ui.geometry.Offset(left, l.getLineTop(line).toFloat()),
+                        androidx.compose.ui.geometry.Size(w, (l.getLineBottom(line) - l.getLineTop(line)).toFloat()))
+                }
+            }
         },
     ) { _, c ->
         val desired = ceil(TextLayout.getDesiredWidth(shown, paint)).toInt()

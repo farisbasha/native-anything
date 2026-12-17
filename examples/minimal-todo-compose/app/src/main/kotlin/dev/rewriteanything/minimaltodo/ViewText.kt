@@ -22,7 +22,8 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalWindowInfo
+import android.os.SystemClock
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -80,7 +81,7 @@ fun ViewText(
     roundSize: Boolean = true,
     /**
      * A focused EditText's caret at the end of the text, drawn like `Editor`: `abc_text_cursor_material` (2 dp, colorControlActivated)
-     * from the line's top to its bottom, left edge at max(0.5, horizontal - 0.5) px, shown for 500 ms then blinking every 500 ms.
+     * from the line's top to its bottom, left edge at max(0.5, horizontal - 0.5) px; visible by Editor's draw-time rule (below).
      */
     caret: Color? = null,
     semanticsLabel: String? = text,
@@ -99,12 +100,16 @@ fun ViewText(
     }
     val (pl, pt, pr, pb) = pad.map { it.value * density.density }
     val box = remember { Box0() }
-    var caretOn by remember { mutableStateOf(true) }
-    if (caret != null) {
+    // Editor: visible when (uptime - showCursor) % 1000 < 500 AT DRAW TIME (shouldRenderCursor); it re-invalidates every 500 ms only
+    // while the window has focus (Blink, onWindowFocusChanged). Without focus no redraw comes, so the screen keeps its last frame.
+    val showCursor = remember { SystemClock.uptimeMillis() }
+    var tick by remember { mutableIntStateOf(0) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    if (caret != null && windowFocused) {
         LaunchedEffect(Unit) {
             while (true) {
-                delay(500)
-                caretOn = !caretOn
+                delay(500L - (SystemClock.uptimeMillis() - showCursor) % 500L)
+                tick++
             }
         }
     }
@@ -116,7 +121,8 @@ fun ViewText(
             val l = box.layout ?: return@drawBehind
             translate(box.dx, box.dy) {
                 l.draw(drawContext.canvas.nativeCanvas)
-                if (caret != null && caretOn) {
+                tick
+                if (caret != null && (SystemClock.uptimeMillis() - showCursor) % 1000L < 500L) {
                     val line = l.lineCount - 1
                     val left = maxOf(0.5f, l.getPrimaryHorizontal(shown.length) - 0.5f).toInt().toFloat()
                     val w = (2 * density.density).toInt().toFloat()
