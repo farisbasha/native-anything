@@ -1,0 +1,1 @@
+select x.id, (select slug from core_child c where c.id = x.child_id) as child, x."date"::text as date, x."head_circumference" as "head_circumference", x."notes" as "notes" from core_headcircumference x

@@ -1,0 +1,201 @@
+{
+  "tables": {
+    "children": {
+      "key": [
+        "slug"
+      ]
+    },
+    "feedings": {
+      "key": [
+        "id"
+      ]
+    },
+    "sleep": {
+      "key": [
+        "id"
+      ]
+    },
+    "tummy_times": {
+      "key": [
+        "id"
+      ]
+    },
+    "pumping": {
+      "key": [
+        "id"
+      ]
+    },
+    "changes": {
+      "key": [
+        "id"
+      ]
+    },
+    "notes": {
+      "key": [
+        "id"
+      ]
+    },
+    "temperature": {
+      "key": [
+        "id"
+      ]
+    },
+    "medication": {
+      "key": [
+        "id"
+      ]
+    },
+    "weight": {
+      "key": [
+        "id"
+      ]
+    },
+    "height": {
+      "key": [
+        "id"
+      ]
+    },
+    "head_circumference": {
+      "key": [
+        "id"
+      ]
+    },
+    "bmi": {
+      "key": [
+        "id"
+      ]
+    },
+    "timers": {
+      "key": [
+        "id"
+      ]
+    },
+    "tags": {
+      "key": [
+        "name"
+      ]
+    },
+    "tagged": {
+      "key": [
+        "tag",
+        "model",
+        "object_id"
+      ]
+    },
+    "users": {
+      "key": [
+        "username"
+      ],
+      "columns": {
+        "username": {
+          "notEmpty": true
+        },
+        "email": {
+          "pattern": "^$|@"
+        }
+      }
+    },
+    "user_groups": {
+      "key": [
+        "username",
+        "group"
+      ]
+    },
+    "user_settings": {
+      "key": [
+        "username"
+      ]
+    },
+    "tokens": {
+      "key": [
+        "username"
+      ]
+    },
+    "group_permissions": {
+      "key": [
+        "group",
+        "app_label",
+        "codename"
+      ]
+    },
+    "permissions": {
+      "key": [
+        "app_label",
+        "codename"
+      ]
+    },
+    "app_data": {
+      "key": [
+        "child",
+        "app",
+        "key"
+      ]
+    },
+    "webhook_endpoints": {
+      "key": [
+        "name"
+      ]
+    },
+    "webhook_events": {
+      "key": [
+        "endpoint",
+        "type",
+        "object_id",
+        "n"
+      ]
+    },
+    "dbsettings": {
+      "key": [
+        "module_name",
+        "class_name",
+        "attribute_name"
+      ]
+    },
+    "access_log": {
+      "key": [
+        "username",
+        "n"
+      ]
+    },
+    "access_attempts": {
+      "key": [
+        "username",
+        "n"
+      ]
+    },
+    "percentiles": {
+      "key": [
+        "kind",
+        "sex"
+      ]
+    },
+    "schema_columns": {
+      "key": [
+        "table",
+        "column"
+      ]
+    },
+    "schema_indexes": {
+      "key": [
+        "table",
+        "index"
+      ]
+    },
+    "schema_constraints": {
+      "key": [
+        "table",
+        "constraint"
+      ]
+    },
+    "schema_sequences": {
+      "key": [
+        "sequence"
+      ]
+    }
+  },
+  "checks": {
+    "sessions": {
+      "description": "signed-in sessions kept in django_session"
+    }
+  }
+}

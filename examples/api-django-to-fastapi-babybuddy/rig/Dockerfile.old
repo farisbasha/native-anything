@@ -1,0 +1,10 @@
+# Baby Buddy (BSD-2-Clause) at the pinned commit, unpatched, with its own pinned requirements.txt, served by gunicorn
+# (its Procfile's server). Build context: $RIG_DIR/ctx-old (rig.sh build-old: babybuddy/ is the checkout).
+# time-machine is the only addition: rig/clock/sitecustomize.py freezes the clock with it, on both sides.
+FROM mirror.gcr.io/library/python:3.12-slim-bookworm
+WORKDIR /app
+COPY babybuddy/requirements.txt /tmp/requirements.txt
+RUN pip install --retries 10 --timeout 60 --no-cache-dir -r /tmp/requirements.txt time-machine==2.19.0
+COPY babybuddy/ ./
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=babybuddy.settings.base
+CMD ["sh", "-c", "exec gunicorn babybuddy.wsgi --bind 127.0.0.1:${PORT} --workers 1 --timeout 120"]

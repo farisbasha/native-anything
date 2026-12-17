@@ -1,0 +1,1 @@
+select sequencename as "sequence", data_type::text, start_value, increment_by, max_value, cache_size, cycle from pg_sequences where schemaname = 'public' and sequencename not like 'django_migrations%%' and sequencename not like 'alembic%%'

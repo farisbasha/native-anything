@@ -1,0 +1,1 @@
+select username, row_number() over (partition by username order by id) as n, path_info, http_accept, user_agent, to_char(attempt_time at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as attempt_time, logout_time is not null as signed_out from axes_accesslog
