@@ -186,3 +186,23 @@ Light, run 50024969444 (screens with `rwa prove`; the four flows with `rwa flows
 
 Flows: **4 of 13 checkpoints, 0 of 4 flows.** add 0/3, edit-date 0/4 (the port fails step 6, the tap on "20 March 2030" in the picker),
 settings 3/4, about 1/2 (the list checkpoints fail only on "More options").
+
+Dark, run 50025002884 (attempt 2; attempt 1 was the Maven 429 above):
+
+| Screen | Verdict | Ink | Largest cluster | Frames | Worst frame |
+|---|---|---|---|---|---|
+| list | close | 99.75 % | 37 px² | 11 / 11 | 371.4 dp |
+| menu | pass | 99.87 % | 3 px² | 2 / 2 | 0 dp |
+| add | fail | 94.25 % | 873 px² | 5 / 5 | 64 dp |
+| edit | fail | 84.55 % | 3836 px² | 9 / 11 | 31.6 dp |
+| date | fail | 91.15 % | 514 px² | 36 / 39 | 28.6 dp |
+| settings | pass | 99.97 % | 0 | 4 / 4 | 0 dp |
+| about | fail | 96.46 % | 362 px² | 7 / 7 | 0 dp |
+| reminder | fail | 90.69 % | 491 px² | 5 / 5 | 355.8 dp |
+
+Flows: **3 of 13 checkpoints, 0 of 4 flows** (settings 3/4; about 0/2; add 0/3; edit-date 0/4, same step 6 failure).
+
+**First complete run: 5 of 16 screens (light 3, dark 2), 7 of 26 checkpoints, 0 of 8 flow runs.**
+Known causes to work on, in order: the overflow button's frame at x 0 (my FloorCenter fills the width; list, and every list checkpoint);
+the form's label line and field heights (add, edit: frames 64 dp off); the picker's date cells not taking taps (flow step 6) and its
+layout; the reminder's text block; the About icon in dark mode.
