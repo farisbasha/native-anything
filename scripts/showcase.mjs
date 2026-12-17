@@ -51,3 +51,36 @@ export function showcaseMismatch(packDir, reportPath, entries, root, surfaceOf) 
   if (sameSummary(report.summary, latest.report?.summary)) return '';
   return `${rel} shows ${shown(report.summary)} but the latest ${surface ? `${surface} ` : ''}ledger entry (run ${latest.meta.run.id}) shows ${shown(latest.report?.summary)}. Replace the report with that run's artifact, or add a line "Showcase run: <run id>" to proof/README.md naming the ledger run it shows`;
 }
+
+/**
+ * The ledger entry whose numbers a pack shows (site pages, the poster facts, the README): the newest deciding entry of the
+ * pack's FIRST application (entries without `app`, the same rule as the catalog and the showcase check), on the surface of the
+ * committed showcase report when it names one. A newer proof of a second application never replaces these numbers; it counts
+ * as "proven on N applications". `entries` are the pack's deciding entries, newest first. Returns undefined when there is none.
+ */
+export function shownEntry(entries, { entryApp, PRIMARY_APP, entrySurface }, reportPath) {
+  const first = entries.filter((e) => entryApp(e) === PRIMARY_APP);
+  const pool = first.length ? first : entries;
+  let surface;
+  if (reportPath && fs.existsSync(reportPath)) {
+    try {
+      surface = reportSurface(JSON.parse(fs.readFileSync(reportPath, 'utf8')));
+    } catch {
+      surface = undefined;
+    }
+  }
+  const same = surface ? pool.filter((e) => entrySurface(e) === surface) : pool;
+  return same[0] ?? pool[0];
+}
+
+/** The newest deciding entry of the first application per surface (ios, android, web, api): what an app pack shows per platform. */
+export function shownBySurface(entries, { entryApp, PRIMARY_APP, entrySurface }) {
+  const first = entries.filter((e) => entryApp(e) === PRIMARY_APP);
+  const pool = first.length ? first : entries;
+  const out = {};
+  for (const e of pool) {
+    const s = entrySurface(e);
+    if (s && !out[s]) out[s] = e;
+  }
+  return out;
+}

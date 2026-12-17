@@ -106,6 +106,7 @@ export const KINDS = [
     rows: [
       { from: 'vue', to: ['react'], packs: ['vue-to-react'] },
       { from: 'angular', to: ['react'], packs: ['angular-to-react'] },
+      { from: 'angularjs', fromLabel: 'AngularJS', to: ['react'], packs: ['angularjs-to-react'] },
       { from: 'react', fromLabel: 'React (Vite)', to: ['nextjs'], packs: ['react-vite-to-nextjs'] },
     ],
   },
@@ -139,6 +140,7 @@ export const KINDS = [
     sub: 'The same requests replayed on the original and the compiled port: responses, database rows and access rules.',
     rows: [
       { from: 'express', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['express-to-axum'] },
+      { from: 'express', to: ['gin'], toLabels: ['Gin (Go)'], packs: ['express-to-go'] },
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
     ],
   },
@@ -184,9 +186,9 @@ const slot = (id, size, label, lockupH = LOCKUP_H) => techSlot(id, { size, label
 /** The kind poster and what it claims (for the checks). */
 export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   const n = k.rows.length;
-  const plate = n >= 5 ? 40 : n >= 3 ? 50 : 60;
+  const plate = n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
   const name = n >= 5 ? 19 : 22;
-  const rowH = n >= 5 ? 62 : n >= 3 ? 82 : 100;
+  const rowH = n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
   const claims = [];
   const rows = k.rows
     .map((r) => {
@@ -200,8 +202,8 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   const src = runs.length ? `From the proof ledger: attested runs, ${runs.at(-1) === runs[0] ? runs[0] : `${runs[0]} to ${runs.at(-1)}`}.` : 'No proof runs yet.';
   const body = `${top('blue', k.kind)}
 <div class="mid" style="padding:26px 0 22px">
-<h1 data-box="head" style="font-size:${n >= 5 ? 50 : 56}px">${esc(k.head)}</h1>
-<p class="sub" data-box="sub" style="margin:12px 0 ${n >= 5 ? 22 : 28}px">${esc(k.sub)}</p>
+<h1 data-box="head" style="font-size:${n >= 4 ? 50 : 56}px">${esc(k.head)}</h1>
+<p class="sub" data-box="sub" style="margin:12px 0 ${n >= 4 ? 22 : 28}px">${esc(k.sub)}</p>
 <div class="card" data-box="card">${rows}</div>
 </div>${foot(src)}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims, text: [k.head, k.sub] };
@@ -237,14 +239,14 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
 <div class="mid" style="padding:14px 0 14px">
 <h1 data-box="head" style="font-size:42px">${verified} verified migrations, from web to mobile.</h1>
 <div class="ov" data-box="grid">
-${col('Web frontend', ['vue-to-react', 'angular-to-react', 'react-vite-to-nextjs'])}
+${col('Web frontend', ['vue-to-react', 'angular-to-react', 'angularjs-to-react', 'react-vite-to-nextjs'])}
 ${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono'])}
 ${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
 </div>
 <div class="ov" style="margin-top:12px">
 ${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
 ${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
-${col('Backend, to Rust and Go', ['express-to-axum', 'spring-to-go'])}
+${col('Backend, to Rust and Go', ['express-to-axum', 'express-to-go', 'spring-to-go'])}
 </div>
 </div>${foot('Numbers are checks, page states or screens that match, from attested runs in the proof ledger.')}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };

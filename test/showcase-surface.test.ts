@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
-import { entrySurface, loadLedger } from '../src/core/ledger/ledger.js';
+import { entryApp, entrySurface, loadLedger, PRIMARY_APP } from '../src/core/ledger/ledger.js';
 import { writeEntry } from './helpers/ledger.js';
 import { goldReport } from './helpers/pack.js';
 
@@ -13,6 +13,13 @@ after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const { showcaseMismatch, reportSurface } = (await import(path.join(root, 'scripts', 'showcase.mjs'))) as {
   showcaseMismatch: (...a: unknown[]) => string;
   reportSurface: (r: unknown) => string | undefined;
+};
+
+type Lib = { entryApp: unknown; PRIMARY_APP: string; entrySurface: unknown };
+type E = { meta: { run: { id: string } } };
+const shownApi = (await import(path.join(root, 'scripts', 'showcase.mjs'))) as {
+  shownEntry: (entries: unknown[], lib: Lib, reportPath: string | undefined) => E | undefined;
+  shownBySurface: (entries: unknown[], lib: Lib) => Record<string, E>;
 };
 
 const gold = JSON.parse(fs.readFileSync(goldReport, 'utf8'));
@@ -84,5 +91,63 @@ describe('check-proofs: the showcase report is compared with the newest entry of
     const r = JSON.parse(report('ios', 5));
     delete r.environment;
     assert.match(show(JSON.stringify(r)), /run 2/);
+  });
+});
+
+describe('shown numbers come from the first application, whatever a second application recorded later', () => {
+  const dir = path.join(tmp, 'ledger-apps');
+  const pack = path.join(tmp, 'packs', 'gamma-to-delta');
+  fs.mkdirSync(path.join(pack, 'proof'), { recursive: true });
+  const r7 = JSON.parse(report('ios', 5));
+  r7.summary = { ...r7.summary, total: 7, pass: 7, fail: 0, verdict: 'pass' };
+  writeEntry(dir, {
+    pack: 'gamma-to-delta',
+    runId: '10',
+    surface: 'ios',
+    workflow: 'iOS proof (hosted macOS)',
+    report: report('ios', 5),
+    recorded: '2026-12-17T01:00:00.000Z',
+  });
+  writeEntry(dir, {
+    pack: 'gamma-to-delta',
+    runId: '11',
+    surface: 'android',
+    workflow: 'Android proof (hosted emulator)',
+    report: report('android', 4),
+    recorded: '2026-12-17T02:00:00.000Z',
+  });
+  // a NEWER proof of a second application (7 of 7) must not replace the first application's numbers
+  writeEntry(dir, {
+    pack: 'gamma-to-delta',
+    app: 'second-app',
+    runId: '12',
+    surface: 'ios',
+    workflow: 'iOS proof (hosted macOS)',
+    report: JSON.stringify(r7),
+    recorded: '2026-12-17T03:00:00.000Z',
+  });
+  const lib = { entryApp, PRIMARY_APP, entrySurface };
+  const entries = () => loadLedger(dir).forPack('gamma-to-delta');
+  const { shownEntry, shownBySurface } = shownApi;
+
+  it("picks the first application on the showcase report's surface", () => {
+    const f = path.join(pack, 'proof', 'proof-report.v0.json');
+    fs.writeFileSync(f, report('ios', 5));
+    assert.equal(shownEntry(entries(), lib, f)?.meta.run.id, '10');
+  });
+
+  it('without a showcase report, the newest first-application entry, never the second application', () => {
+    assert.equal(shownEntry(entries(), lib, undefined)?.meta.run.id, '11');
+  });
+
+  it('per surface, the first application only', () => {
+    const s = shownBySurface(entries(), lib);
+    assert.equal(s.ios?.meta.run.id, '10');
+    assert.equal(s.android?.meta.run.id, '11');
+  });
+
+  it('a pack proven only on a second application still shows that one', () => {
+    const only = entries().filter((e) => e.meta.run.id === '12');
+    assert.equal(shownEntry(only, lib, undefined)?.meta.run.id, '12');
   });
 });

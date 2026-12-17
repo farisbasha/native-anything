@@ -35,6 +35,8 @@ export const TECH = {
   rails: 'rails',
   flutter: 'flutter',
   axum: 'rust',
+  gin: 'gin',
+  angularjs: 'angularjs',
   go: 'go',
 };
 
@@ -52,8 +54,10 @@ export async function buildFacts() {
   for (const p of model.packs) {
     const verified = p.status === 'verified' || p.status === 'stable';
     const deciding = decidingEntries(ledger, p.id);
-    const latest = deciding[0];
-    const rep = latest?.report;
+    // The pack's numbers are the model's: the first application's newest deciding run (scripts/showcase.mjs shownEntry).
+    // Other applications are listed with their own results; they never replace these numbers.
+    const rep = p.report;
+    const run = p.run;
     const apps = (p.applications ?? []).map((a) => {
       const e = deciding.find((x) => x.meta.run.url === a.run);
       const s = e?.report?.summary;
@@ -70,11 +74,12 @@ export async function buildFacts() {
       unit: p.unit,
       status: p.status,
       // A verdict ("N of N match") is printed only for a pack the ledger counts as verified, from its deciding run.
-      verdict: verified && rep ? { pass: rep.summary.pass, total: rep.summary.total, waivers: (rep.waivers ?? []).length } : null,
+      verdict: verified && rep && run ? { pass: rep.pass, total: rep.total, waivers: rep.waivers.length } : null,
+      surfaces: verified ? (p.surfaces ?? {}) : {},
       counts: verified && p.report?.counts ? p.report.counts : null,
-      noise: verified && rep?.noiseFloor?.status === 'measured' ? { total: rep.noiseFloor.total, differing: rep.noiseFloor.differing } : null,
+      noise: verified && rep?.noise?.status === 'measured' && rep.noise.total != null ? { total: rep.noise.total, differing: rep.noise.differing } : null,
       applications: verified ? apps : [],
-      run: verified && latest ? { id: latest.meta.run.id, url: latest.meta.run.url, date: latest.meta.recorded.slice(0, 10), provenance: latest.meta.provenance, judge: latest.meta.judge.sha.slice(0, 10) } : null,
+      run: verified && run ? { id: run.id, url: run.url, date: run.key.split('/')[1].slice(0, 10), provenance: run.provenance, judge: run.judge.slice(0, 10) } : null,
     };
   }
   const st = readJson(path.join(ROOT, 'docs/trust/selftest.json')).summary;
