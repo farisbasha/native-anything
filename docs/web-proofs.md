@@ -187,6 +187,21 @@ a cookie "for one hour" from the page's clock sets one that has already expired,
 then show the sign-in page and match. Put `"now": "2030-01-15T09:00:00Z"` in the flow file, and look at the original's signed-in captures
 before you trust them. For a control without text (an icon button, a `div` with a handler) use `{ "click": "<css selector>" }`.
 
+## Behaviour: keys, Enter and selects
+
+`type` sets a field's value and fires one `input` event, which is enough for React, Vue and Angular forms. Older code often listens
+to the keyboard instead: jQuery `.on('keyup')`, AngularJS `ng-keyup`, a validation plugin that checks on `keyup` or `focusout`, a tag
+field that adds its tag on Enter. For those use real key events:
+
+| Action | What the page receives |
+|---|---|
+| `{ "keys": { "selector": "<css>", "text": "<s>" } }` | focus, then per character `keydown`, `keypress`, `input`, `keyup` |
+| `{ "press": "Enter", "selector": "<css>" }` | one key (`Enter`, `Tab`, `Escape`, `Backspace`, `ArrowDown`, `ArrowUp`, `Space` or one character) on the focused element, or on `selector` after focusing it; Enter in a form field submits the form as it does for a person |
+| `{ "select": { "selector": "<css>", "value": "<v>" } }` | the option is chosen, then `input` and `change` |
+
+A flow with an action the driver does not know (a misspelt verb, `hover`) is refused when it is read; before, the action was skipped
+and the state was captured without it.
+
 ## Limits
 
 The capture serves the built folder the way a static host does: the file, then `<path>.html`, `<path>/index.html`, the export's `404.html` (status 404), then the single-page fallback `index.html`, so a multi-page export such as Next.js `output: 'export'` can be proven. Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the
