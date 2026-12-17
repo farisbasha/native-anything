@@ -87,7 +87,7 @@ The footer widget area is empty (`wp widget list sidebar-1` lists nothing after 
 not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
 (`WP_HTTP_BLOCK_EXTERNAL`), so embeds of YouTube, Twitter and others render as links on both sides.
 
-**Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow) gave the same 173 files in `uploads/` (the pinned SHA-256 `d25f3814...`), the same database content (SHA-256 `c824f2fd...` of the dump without WordPress's own option timestamps and password hashes), and the same address list, byte for byte (`urls.json`, SHA-256 `6a622bd5...`). Run [49983564125](https://github.com/farisbasha/rewrite-anything/actions/runs/49983564125), on the branch `wordpress/selfcheck`, which is never merged.
+**Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow) gave the same 173 files in `uploads/` (the pinned SHA-256 `d25f3814...`), the same database content (SHA-256 `deb092a6...` of the dump without WordPress's own option timestamps and password hashes), and the same address list, byte for byte (`urls.json`, SHA-256 `6a622bd5...`). Run [50010710780](https://github.com/farisbasha/rewrite-anything/actions/runs/50010710780), with the five setup changes above, on the branch `wordpress/selfcheck`, which is never merged (it runs the original on both sides of the hosted web-proof workflow). Earlier runs of the same branch found the shuffled gallery and the shared names (49992696788, 49999225126, 50006465789, 50009523754); before those fixes the uploads and the address list were already the same.
 
 ## The addresses (API proof)
 
@@ -142,7 +142,7 @@ one plain `GET` per address, redirects not followed, the original as the referen
    site is random, and a date in a feed is exactly what the proof must see. Probes and the access matrix are off: every address is a
    public `GET`.
 
-The original against itself with this config (`rwa prove api`, both sides pointed at build `b4`): API_SELF_PENDING
+The original against itself with this config (`rwa prove api`, the second side through a proxy that keeps the original's `Host`, because the two base URLs must differ), run 50010710780: **1,272 of 1,272 pass, 0 findings**, verdict pass. Before setup changes 4 and 5 the same check gave 1,264 and then 1,270 of 1,272, every difference marked as noise.
 
 The two sides answer at the same address: the port is built with the original's address (`http://127.0.0.1:18110`) as its site address,
 as a real move keeps the domain. In the API proof both run at once, so the port listens on 18111; in the web proof each side is captured
@@ -185,7 +185,7 @@ an address ending in `#comments` or `#colophon` opens the page scrolled to that 
 | not-found | `/no-such-page/` | the 404 page |
 | menu-open | `/` | one click on the first visible of: the menu button (phone, opens the primary menu) or the first submenu toggle (desktop, the menu button is hidden there) |
 
-The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): **54 of 54 pass both comparators at 0 px**, and the second build reports no console error the first does not (errors both share are not listed by this check). This was not only a second capture of one build: in the same run the "port" side was the independent second build `b5`, captured in its own job with `portServer` on the same port, and judged against `b4` by the hosted judge. Run 49983564125, judge job report `{"total":54,"pass":54,"verdict":"pass"}`.
+The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): **54 of 54 pass both comparators at 0 px**, and the second build reports no console error the first does not (errors both share are not listed by this check). This was not only a second capture of one build: in the same run the "port" side was the independent second build `b5`, captured in its own job with `portServer` on the same port, and judged against `b4` by the hosted judge. Run 50010710780, judge job report `{"total":54,"pass":54,"verdict":"pass"}` (the same in 49983564125 before setup changes 4 and 5).
 
 ## Planted defects
 
