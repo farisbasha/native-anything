@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
@@ -172,6 +173,7 @@ fun ViewText(
             VGravity.Bottom -> if (textH < inner) (inner - textH).toFloat() else 0f
         }
         box.version++
-        layout(w, h) {}
+        // the first line's baseline as FirstBaseline, so baseline-aligned rows (LinearLayout's default) line up like the original
+        layout(w, h, mapOf(FirstBaseline to (box.dy + l.getLineBaseline(0)).toInt())) {}
     }
 }

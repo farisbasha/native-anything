@@ -31,6 +31,14 @@ class MainActivity : ComponentActivity() {
         }
         val store = Store(applicationContext)
         setContent {
+          // a View's touch target and accessibility frame are its own bounds; Compose would widen clickables to 48 dp
+          val vc = androidx.compose.ui.platform.LocalViewConfiguration.current
+          val noMin = remember(vc) {
+              object : androidx.compose.ui.platform.ViewConfiguration by vc {
+                  override val minimumTouchTargetSize get() = androidx.compose.ui.unit.DpSize.Zero
+              }
+          }
+          androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides noMin) {
             val app = remember { AppState(store, start, menu = path == "menu", picker = path == "date") }
             BackHandler { if (!app.back()) finish() }
             when (val s = app.stack.last()) {
@@ -40,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 Screen.About -> AboutScreen(app)
                 is Screen.Reminder -> app.items.firstOrNull { it.id == s.id }?.let { ReminderScreen(app, it) }
             }
+          }
         }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,8 +58,9 @@ fun Modifier.tap(label: String? = null, onClick: () -> Unit): Modifier =
 fun FloorCenter(modifier: Modifier = Modifier, horizontal: Boolean = false, content: @Composable () -> Unit) {
     Layout(content, modifier) { ms, c ->
         val p = ms.map { it.measure(c.copy(minWidth = 0, minHeight = 0)) }
-        val w = if (c.hasBoundedWidth) c.maxWidth else p.maxOf { it.width }
-        val h = if (c.hasBoundedHeight) c.maxHeight else p.maxOf { it.height }
+        // a View with gravity wraps its content unless its own size is fixed (match_parent, a dimension or a weight)
+        val w = maxOf(c.minWidth, p.maxOf { it.width })
+        val h = maxOf(c.minHeight, p.maxOf { it.height })
         layout(w, h) {
             p.forEach { it.place(if (horizontal) (w - it.width) / 2 else 0, (h - it.height) / 2) }
         }
@@ -92,7 +94,7 @@ fun AppToolbar(
         }
         if (overflowIcon != null) {
             FloorCenter(Modifier.align(Alignment.TopEnd).height(56.dp)) {
-                Box(Modifier.size(40.dp, 48.dp).tap("More options", onOverflow).padding(start = 6.dp, end = 10.dp)) {
+                Box(Modifier.widthIn(min = 36.dp).height(48.dp).tap("More options", onOverflow).padding(start = 6.dp, end = 10.dp)) {
                     Box(Modifier.size(24.dp, 48.dp)) { overflowIcon() }
                 }
             }
@@ -181,6 +183,9 @@ fun OverflowMenu(app: AppState) {
     }
 }
 
+/** match_parent inside a fixed-size field, wrap_content otherwise (the text and the drawable's padding decide the height). */
+private fun fillOr(fixed: Boolean): Modifier = if (fixed) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+
 // ---------------------------------------------------------------- add / edit (AddToDoFragment, fragment_add_to_do.xml)
 
 /** One EditText: background abc_edit_text_material (inset 4 / 10 / 4 / 7 dp around the textfield 9-patch, its own padding inside), text
@@ -203,6 +208,7 @@ fun EditField(
     showHint: Boolean = true,
     readOnly: Boolean = false,
     onClick: (() -> Unit)? = null,
+    fixedHeight: Boolean = true,
 ) {
     val ctx = LocalContext.current
     val d = LocalDensity.current.density
@@ -213,14 +219,16 @@ fun EditField(
     }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    Box(modifier.semantics { contentDescription = value.ifEmpty { hint } }.then(if (onClick != null) Modifier.tap(null, onClick) else Modifier)) {
+    // an EditText reports its text; an empty one inside a TextInputLayout is reported by the layout (its hint), not by itself
+    val node = if (value.isNotEmpty()) Modifier.semantics { contentDescription = value } else Modifier
+    Box(modifier.then(node).then(if (onClick != null) Modifier.tap(null, onClick) else Modifier)) {
         Drawn(if (focused) R.drawable.abc_textfield_activated_mtrl_alpha else R.drawable.abc_textfield_default_mtrl_alpha,
-            Modifier.fillMaxSize().padding(start = 4.dp, top = 10.dp, end = 4.dp, bottom = 7.dp), tint = line)
+            Modifier.matchParentSize().padding(start = 4.dp, top = 10.dp, end = 4.dp, bottom = 7.dp), tint = line)
         val shown = value.ifEmpty { if (showHint) hint else "" }
-        ViewText(shown, sizeSp, if (value.isEmpty()) hintColor else color, Modifier.fillMaxSize(), hGravity = hGravity, vGravity = vGravity,
+        ViewText(shown, sizeSp, if (value.isEmpty()) hintColor else color, fillOr(fixedHeight), hGravity = hGravity, vGravity = vGravity,
             maxLines = maxLines, pad = pad, semanticsLabel = null, caret = caret)
         if (!readOnly) {
-            BasicTextField(value, onValue, Modifier.fillMaxSize().focusRequester(focus), textStyle = TextStyle(color = Color.Transparent),
+            BasicTextField(value, onValue, Modifier.matchParentSize().focusRequester(focus), textStyle = TextStyle(color = Color.Transparent),
                 cursorBrush = SolidColor(Color.Transparent))
         }
     }
@@ -241,6 +249,7 @@ fun LabelledField(
     caret: Boolean,
     maxLines: Int,
     labelColor: Color,
+    topPadding: Dp = 0.dp,
 ) {
     val d = LocalDensity.current
     val labelH = remember(d) {
@@ -248,7 +257,7 @@ fun LabelledField(
         (-paint.fontMetrics.ascent / d.density).dp
     }
     val collapsed = value.isNotEmpty() || focused
-    Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = hint }.padding(top = topPadding, start = 32.dp, end = 32.dp)) {
         Box(Modifier.height(labelH)) {
             if (collapsed) ViewText(hint, 14f, labelColor, Modifier.padding(start = 4.dp), semanticsLabel = null)
         }
@@ -273,12 +282,12 @@ fun EditScreen(app: AppState, s: EditState) {
                 LabelledField(if (Defect.on("d6-hint")) "Name" else "Title", s.text, { s.text = it }, 50.dp, 18f,
                     focused = !s.picker, p = p, caret = true, maxLines = 3, labelColor = Color.White)
             }
-            Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
-                LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
-                    focused = false, p = p, caret = false, maxLines = 3, labelColor = Color(0xFFC1C1C1))
-            }
+            LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
+                focused = false, p = p, caret = false, maxLines = 3, labelColor = Color(0xFFC1C1C1), topPadding = 20.dp)
             Column(Modifier.fillMaxWidth().weight(1.5f)) {
-                ReminderRow(app, s, Modifier.padding(start = 36.dp, end = 36.dp, top = 30.dp).fillMaxWidth().weight(0.5f))
+                // layout_marginTop 30 dp is outside the weighted space (LinearLayout weights share what is left after margins)
+                Spacer(Modifier.height(30.dp))
+                ReminderRow(app, s, Modifier.padding(horizontal = 36.dp).fillMaxWidth().weight(0.5f))
                 DateBlock(s, Modifier.padding(horizontal = 36.dp).fillMaxWidth().weight(1f))
             }
         }
@@ -307,13 +316,26 @@ fun ReminderRow(app: AppState, s: EditState, modifier: Modifier) {
         }
         ViewText("Remind Me", 16f, rowColor, Modifier.weight(2f), pad = listOf(8.dp, 8.dp, 8.dp, 8.dp))
         val on = s.hasReminder && !Defect.on("d7-switch-off")
-        Box(Modifier.weight(1f).padding(8.dp), contentAlignment = Alignment.Center) {
-            SwitchCompat(on, Modifier.semantics { contentDescription = if (on) "ON" else "OFF" }.tap(null) { s.toggleReminder() })
-        }
-        Box(Modifier.weight(0.37f).padding(8.dp).height(28.dp)) {
+        // SwitchCompat: the view (padding 8 dp, weight 1) is the node; the switch is drawn at its end, centred vertically; its height is
+        // the larger of the thumb and the empty text line (14 sp) plus padding
+        SwitchView(on, Modifier.weight(1f).semantics { contentDescription = if (on) "ON" else "OFF" }.tap(null) { s.toggleReminder() })
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(0.37f).height(28.dp)) {
             Drawn(R.drawable.ic_content_copy_black_24dp, Modifier.fillMaxSize(), tint = Palette.manifest.foreground)
         }
+        Spacer(Modifier.width(8.dp))
     }
+}
+
+@Composable
+private fun SwitchView(on: Boolean, modifier: Modifier) {
+    val d = LocalDensity.current
+    val line = remember(d) {
+        val paint = Paint().apply { textSize = Math.round(14 * d.density * d.fontScale).toFloat() }
+        val fm = paint.fontMetricsInt
+        ((fm.bottom - fm.top) / d.density).dp
+    }
+    Box(modifier.padding(8.dp).heightIn(min = line), contentAlignment = Alignment.CenterEnd) { SwitchCompat(on, Modifier) }
 }
 
 /** toDoEnterDateLinearLayout: weight 1; a row (weight 1, gravity top) with the date field (weight 1.5), "@" (weight .2, padding 4 dp,
@@ -325,11 +347,12 @@ fun DateBlock(s: EditState, modifier: Modifier) {
         if (!s.hasReminder || s.date == null) return@Column
         val d = s.date!!
         Row(Modifier.fillMaxWidth().weight(1f)) {
-            EditField(formatDate("d MMM, yyyy", d), {}, "", Modifier.weight(1.5f).height(45.dp), 18f, m.textPrimary, m.textPrimary,
-                m.textSecondary, false, VGravity.Center, HGravity.Center, readOnly = true, onClick = { s.picker = true })
-            ViewText("@", 14f, m.accent, Modifier.weight(0.2f), hGravity = HGravity.Center, pad = listOf(4.dp, 4.dp, 4.dp, 4.dp))
-            EditField(formatDate("h:mm a", d), {}, "", Modifier.weight(1f).height(45.dp), 18f, m.textPrimary, m.textPrimary,
-                m.textSecondary, false, VGravity.Center, HGravity.Center, readOnly = true)
+            // a horizontal LinearLayout is baselineAligned by default: "@" sits on the fields' text baseline
+            EditField(formatDate("d MMM, yyyy", d), {}, "", Modifier.weight(1.5f).alignByBaseline(), 18f, m.textPrimary, m.textPrimary,
+                m.textSecondary, false, VGravity.Center, HGravity.Center, readOnly = true, onClick = { s.picker = true }, fixedHeight = false)
+            ViewText("@", 14f, m.accent, Modifier.weight(0.2f).alignByBaseline(), hGravity = HGravity.Center, pad = listOf(4.dp, 4.dp, 4.dp, 4.dp))
+            EditField(formatDate("h:mm a", d), {}, "", Modifier.weight(1f).alignByBaseline(), 18f, m.textPrimary, m.textPrimary,
+                m.textSecondary, false, VGravity.Center, HGravity.Center, readOnly = true, fixedHeight = false)
         }
         ViewText("Reminder set for ${formatDate("d MMM, yyyy", d)}, ${formatDate("h:mm", d)} ${formatDate("a", d)}", 14f,
             Color(Palette.SECONDARY_TEXT), Modifier.fillMaxWidth().weight(2f))
@@ -405,30 +428,45 @@ fun ReminderScreen(app: AppState, item: ToDo) {
         Column(Modifier.fillMaxSize()) {
             // the toolbar's title view is created by setSupportActionBar after the fragment's setTheme: light textColorPrimary in light mode
             AppToolbar("Minimal", p.textPrimary)
-            FloorCenter(Modifier.fillMaxWidth().height(150.dp).background(m.primary)) {
-                ViewText(item.text, 20f, Color.White, Modifier.fillMaxWidth(), pad = listOf(16.dp, 0.dp, 0.dp, 0.dp))
-            }
+            // toDoReminderTextViewBody: 150 dp, gravity center|start, paddingLeft 16 dp; the TextView itself is the node
+            ViewText(item.text, 20f, Color.White, Modifier.fillMaxWidth().height(150.dp).background(m.primary), vGravity = VGravity.Center,
+                pad = listOf(16.dp, 0.dp, 0.dp, 0.dp))
+            // toDoReminderLinearLayout: paddingTop 24 dp, horizontal, baselineAligned; margins outside the weights
             Row(Modifier.fillMaxWidth().padding(top = 24.dp)) {
-                Row(Modifier.padding(start = 16.dp, end = 2.dp).weight(1.5f).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(16.dp))
+                Row(Modifier.weight(1.5f).alignByBaseline().semantics { contentDescription = "Snooze" }.padding(8.dp)) {
+                    // drawableLeft (24 dp, centred on the content height), drawablePadding 8 dp, text at the top (gravity start)
                     Drawn(if (p.dark) R.drawable.ic_snooze_white_24dp else R.drawable.ic_snooze_black_24dp, Modifier.size(24.dp))
-                    ViewText("Snooze", 16f, if (p.dark) Color.White else Color(Palette.SECONDARY_TEXT), Modifier.padding(start = 8.dp))
+                    ViewText("Snooze", 16f, if (p.dark) Color.White else Color(Palette.SECONDARY_TEXT), Modifier.padding(start = 8.dp), semanticsLabel = null)
                 }
-                // MaterialSpinner 1.1.0: the selected item (spinner_text_view: 16 sp, secondary_text), a 1 dp line and a 12 dp arrow in baseColor
-                Box(Modifier.padding(start = 2.dp, end = 16.dp).weight(1.5f)) {
-                    Column {
-                        ViewText("10 Minutes", 16f, Color(Palette.SECONDARY_TEXT), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp))
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(m.textSecondary))
-                    }
-                    Canvas(Modifier.align(Alignment.TopEnd).padding(top = 16.dp).size(12.dp, 6.dp)) {
-                        drawPath(Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, m.textSecondary)
-                    }
-                }
+                Spacer(Modifier.width(4.dp))
+                MaterialSpinner("10 Minutes", Modifier.weight(1.5f).alignByBaseline())
+                Spacer(Modifier.width(16.dp))
             }
         }
-        // Remove: alignParentBottom, button_pressed_background (colorPrimary), Button text 14 sp medium caps, min height 48 dp
-        FloorCenter(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(48.dp)
-            .background(if (Defect.on("d10-remove-colour")) p.accent else m.primary), horizontal = true) {
-            ViewText("REMOVE", 14f, Color.White, typeface = Medium)
+        // Remove: alignParentBottom, match_parent, button_pressed_background (colorPrimary), 14 sp medium caps, min height 48 dp; the Button is the node
+        FloorCenter(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(min = 48.dp)
+            .background(if (Defect.on("d10-remove-colour")) p.accent else m.primary).semantics { contentDescription = "REMOVE" }, horizontal = true) {
+            ViewText("REMOVE", 14f, Color.White, typeface = Medium, semanticsLabel = null)
+        }
+    }
+}
+
+/** MaterialSpinner 1.1.0: padding top 4 + 12 + 8 dp (floating label spacings), bottom 8 + 4 dp (underline spacings); the selected item
+ *  (spinner_text_view: 16 sp, secondary_text) at the top padding; a 1 dp line over the full width 8 dp below the content; a 12 dp arrow
+ *  whose right edge is 8 dp from the end and whose top is 8 dp below the top padding. baseColor = textColorSecondary of the theme. */
+@Composable
+fun MaterialSpinner(selected: String, modifier: Modifier) {
+    val line = Palette.manifest.textSecondary
+    Box(modifier) {
+        Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
+            ViewText(selected, 16f, Color(Palette.SECONDARY_TEXT), Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(line))
+            Spacer(Modifier.height(3.dp))
+        }
+        Canvas(Modifier.align(Alignment.TopEnd).padding(top = 32.dp, end = 8.dp).size(12.dp, 6.dp)) {
+            drawPath(Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, line)
         }
     }
 }
