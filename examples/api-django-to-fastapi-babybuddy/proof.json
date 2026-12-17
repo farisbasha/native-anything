@@ -1,0 +1,18 @@
+{
+  "schema": 0,
+  "id": "django-to-fastapi-babybuddy",
+  "title": "Baby Buddy: Django REST framework to FastAPI with SQLAlchemy and Alembic",
+  "pack": "django-to-fastapi",
+  "app": "babybuddy",
+  "config": "babybuddy.api.json",
+  "newImage": "rwa-bb-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "fastapi", "version": "0.168", "probe": "python -c \"import fastapi;print(fastapi.__version__)\"" },
+    { "id": "sqlalchemy", "version": "2.1", "probe": "python -c \"import sqlalchemy;print(sqlalchemy.__version__)\"" },
+    { "id": "alembic", "version": "1.20", "probe": "python -c \"import alembic;print(alembic.__version__)\"" },
+    { "id": "python", "version": "3.12", "probe": "python -c \"import platform;print(platform.python_version())\"" }
+  ]
+}
