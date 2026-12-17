@@ -96,7 +96,8 @@ No comparator, driver threshold, screen list or route change after the port star
 ## Planted defects (fixed now)
 
 Each is a build-time switch of the port (`RWA_DEFECT=<id> ./build.sh`), built and proved alone on the screen it touches, light.
-Caught = that screen fails with a finding that points at the changed element or region. The faithful build must pass.
+Caught = that screen does not pass AND the failure points at the defect: a reason names the element, or a solid diff cluster overlaps
+the region listed in [defects.json](defects.json) (`scripts/android-defects.mjs`). A defect whose run is missing is an error. The faithful build must pass.
 
 | Id | Screen | Defect |
 |---|---|---|
