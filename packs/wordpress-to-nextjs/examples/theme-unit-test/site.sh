@@ -90,6 +90,8 @@ case "${1:-}" in
     start_web "$out/wp-content"
     wp core install --url="$ORIGIN" --title="$SITE_TITLE" --admin_user=admin --admin_password=$ADMINPASS \
       --admin_email=admin@example.test --skip-email >/dev/null
+    # the image is the pinned release of WP_REPOSITORY (pins.env)
+    v=$(wp core version); [ "$v" = "$WP_VERSION" ] || { echo "WordPress $v in the image, pins.env says $WP_VERSION" >&2; exit 1; }
     wp site empty --yes >/dev/null
     wp option update blogdescription "$SITE_TAGLINE" >/dev/null
     wp option update timezone_string UTC >/dev/null

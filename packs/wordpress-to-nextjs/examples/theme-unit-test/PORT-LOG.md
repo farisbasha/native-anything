@@ -65,8 +65,18 @@ Written while porting, entry by entry, as it happened. Times are UTC+5:30, 17 to
 
 ## Turned into rules
 
-- (filled when the entries repeat)
+- Entry 3: `templates.03` (excerpt parts per post format); the export of first blocks: `export.01`.
+- Entry 5: `server.02`. Entry 6: `server.04`. Entry 7: `server.05`, `addresses.11`. Entry 8: `addresses.12`.
+- Entry 9: `addresses.15`. Entry 10: the search rules sit in the port (`lib/route.ts`), named in `addresses.14` for the feed form.
+- Entry 11: `export.01`, `export.02`, `export.03`. Entry 12: `feeds.01`, `feeds.03`.
+- Entry 13: `feeds.04`. Entry 14: `feeds.08`, `export.09`. Entry 15: `feeds.09`, `export.10`. Entry 16: `feeds.10`.
+- Entry 17: `templates.09`. Entry 18: `templates.10`, `templates.04` (the `aria-current` part).
 
 ## Not turned into rules
 
-- (filled at the end)
+- Entries 1 and 2: they are about this proof's setup (randomness in the original, where the original runs), recorded in PREREG.md
+  and in the folder's scripts; a site owner moving a real site has neither problem in this form.
+- Entry 4: a fact of this site (the default block widgets); the general point, read the widgets from the content and not from
+  `wp widget list`, is in the snippets README.
+- Entry 10's search algorithm is code, not a rule: the rule would only repeat `WP_Query::parse_search`; the port's `searchPosts` is
+  the reference.
