@@ -45,6 +45,12 @@ original: [port/files/](port/files) are added to `packages/desktop-client`, [por
 8. **Not ported: the service worker** (offline cache and update prompt, `vite-plugin-pwa`). `registerSW` is a stand-in that never
    reports an update. Not in the compared states.
 
+9. **Build error, first hosted run ([50110174869](https://github.com/farisbasha/rewrite-anything/actions/runs/50110174869), cancelled
+   after the build):** `git apply` run inside `packages/desktop-client` skipped the patch without an error (paths in a patch are
+   read from the repository's top), so the build compiled the unchanged entry and warned that `WideNotSupported` is not exported.
+   `build-port.sh` now applies with `--directory` from the top and stops when FinancesApp is unchanged. Build time otherwise:
+   3 min 49 s, `next build` 70 s. Not a run of the port (nothing was captured).
+
 ## Turned into rules
 
 (after the first complete run)

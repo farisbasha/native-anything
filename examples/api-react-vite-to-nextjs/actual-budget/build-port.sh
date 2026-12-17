@@ -21,7 +21,10 @@ git -C "$src" checkout -q -f "$PIN"
 test "$(git -C "$src" rev-parse HEAD)" = "$PIN"
 dc="$src/packages/desktop-client"
 cp -R "$port/files/." "$dc/"
-(cd "$dc" && git apply -p1 "$port/patches/"*.patch)
+# paths in the patches are relative to packages/desktop-client; git apply would skip them silently from inside the folder
+git -C "$src" apply --verbose --directory=packages/desktop-client "$port/patches/"*.patch
+git -C "$src" diff --stat
+test -n "$(git -C "$src" diff --name-only -- packages/desktop-client/src/components/FinancesApp.tsx)"
 unset GITHUB_SHA COMMIT_REF REVIEW_ID BRANCH GITHUB_REF_TYPE
 export NODE_OPTIONS="--max-old-space-size=6144" NEXT_TELEMETRY_DISABLED=1
 yarn() { node "$src"/.yarn/releases/yarn-*.cjs "$@"; }
