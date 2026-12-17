@@ -258,3 +258,15 @@ H17. **LinearLayout's weight arithmetic** (`LinearLayout.measureVertical` lines 
      (int)(weight x remaining / remaining weight), the rest carried on. Compose's Column rounds; `LinearColumn` does what LinearLayout does.
 H18. **The original's keyboard calls, one for one** (`toggleSoftInput(SHOW_FORCED)` in onViewCreated, `hideKeyboard` on the date field,
      send and close), and each screen's effective soft-input mode (the form's window is resized, the others are panned).
+
+Result of honest iteration 3 (light 50044384120, dark 50044417309): **10 of 16 screens** (reminder now passes in both), **15 of 26
+checkpoints**. Left: the switch thumb, the date state's title, the form's labels and description text.
+
+### Honest iteration 4
+
+H19. **SwitchCompat subtracts the thumb 9-patch's optical insets** (appcompat-v7 23.1.0 sources, `getThumbScrollRange`, `draw`): the
+     thumb's travel is shorter and the track moves in. The platform-Switch formula of H15 put the thumb 10 px too far right.
+H20. **Under the picker the title stays focused** (`hideKeyboard` keeps focus: activated underline) but draws no caret, because the dialog
+     is its own window and holds window focus.
+H21. **TextInputLayout's collapsed label is drawn without font padding** (baseline at the top minus the paint's ascent,
+     CollapsingTextHelper): 6 px too low in the port.
