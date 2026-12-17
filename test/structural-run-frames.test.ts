@@ -131,7 +131,10 @@ describe('text runs: the gap between neighbours is measured on the text frame on
 
   it('without a measured text frame the element box is used, as before', () => {
     const t = tree(
-      [item('a', 'Left', { x: 20, y: 100, w: 40, h: 20 }), item('b', 'Right', { x: 62, y: 100, w: 40, h: 20 })],
+      [
+        item('a', 'Left', { x: 20, y: 100, w: 40, h: 20 }),
+        item('b', 'Right', { x: 62, y: 100, w: 40, h: 20 }),
+      ],
       'web',
     );
     assert.deepEqual(
