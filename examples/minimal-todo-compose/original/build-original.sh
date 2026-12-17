@@ -13,6 +13,12 @@ rm -rf "$SRC"
 git clone --quiet "$SOURCE_REPO" "$SRC"
 git -C "$SRC" checkout --quiet "$SOURCE_SHA"
 git -C "$SRC" apply "$HERE/original.patch"
+# TextDrawable 1.0.1 (MIT) is no longer on any Maven repository: build it from its pinned source instead.
+TD="${RUNNER_TEMP:-/tmp}/textdrawable"
+rm -rf "$TD"
+git clone --quiet https://github.com/amulyakhare/TextDrawable "$TD"
+git -C "$TD" checkout --quiet 558677ea31
+cp -R "$TD/library/src/main/java/com" "$SRC/app/src/main/java/"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
 if [ -x "$SDKM" ]; then
