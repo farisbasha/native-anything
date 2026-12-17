@@ -35,6 +35,8 @@ describe('web driver: CSS generated content in names and shown text', { skip: ch
   .none::before { content: none; }
   .labelled::before { content: 'Hidden by label'; }
   .counter::before { counter-increment: n; content: counter(n) '. '; }
+  .note::after { content: ' (beta)'; color: rgb(200, 0, 0); }
+  .glyph::before { content: '\\e900'; }
 </style></head><body>
 <a class="cta" href="#b"><span>+ New Bill</span><span aria-hidden="true">x</span></a>
 <button class="next">Next</button>
@@ -43,6 +45,8 @@ describe('web driver: CSS generated content in names and shown text', { skip: ch
 <button class="labelled" aria-label="Close">x</button>
 <button class="counter">Item</button>
 <h2 class="pre">Title</h2>
+<p class="note">Reports</p>
+<p>Icon <i class="glyph"></i></p>
 </body>`,
     );
     const srv = await serveStatic(dir);
@@ -65,6 +69,21 @@ describe('web driver: CSS generated content in names and shown text', { skip: ch
       assert.equal(by('button', 4).name, 'Item');
       // a heading shows its generated text too
       assert.equal(by('h2').name, 'Step 1: Title');
+      // drawn text of a plain element includes its generated text, and the look has a run for it in the pseudo-element's colour
+      const all = (await s.tree()).items;
+      const note = all.find((i) => i.kind === 'p' && /Reports/.test(i.text));
+      assert.equal(note?.text, 'Reports (beta)');
+      assert.deepEqual(
+        note?.look?.runs?.map((r) => [r.text, r.fg]),
+        [
+          ['Reports', note?.look?.runs?.[0].fg],
+          [' (beta)', '#c80000'],
+        ],
+      );
+      // the link's drawn text is its generated text and its visible child
+      assert.equal(by('a').look?.runs?.[0].text, '+ Bill');
+      // an icon-font glyph (private use area) is an icon, not text
+      assert.equal(all.find((i) => i.kind === 'p' && /Icon/.test(i.text))?.text, 'Icon');
     } finally {
       await s.close();
       await srv.close();
