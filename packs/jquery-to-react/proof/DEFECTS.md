@@ -33,5 +33,6 @@ A first run of this table gave one more "caught" (`option-value-sent`): its stat
 state writes, so the difference was missing data, not the defect. The runner was corrected (see `done-when.05`, port log entry 19)
 before the table above was taken; that first run is not counted.
 
-How it ran: `RWA=dist/src/cli.js mutants.sh <workdir> desktop-1280`, 18 December 2026, macOS (Apple silicon), Chrome 159.0.8154.60,
+How it ran: `RWA=dist/src/cli.js mutants.sh <workdir> desktop-1280`, 18 December 2026, on the final port (sign-in and sign-up
+pre-rendered, entry 21 of the port log; the runner builds each copy with the port's own build steps), macOS (Apple silicon), Chrome 159.0.8154.60,
 node 22, desktop viewport only, reference = the original captured twice in the first local run.

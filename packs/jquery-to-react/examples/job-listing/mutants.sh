@@ -37,7 +37,8 @@ open(p, "w").write(s.replace(a, b, 1))
 PY
   ln -s "$here/port/node_modules" "$dir/src/node_modules"
   mkdir -p "$dir/src/public/css" && cp "$here/port/public/css/"*.css "$dir/src/public/css/"
-  (cd "$dir/src" && npx tsc --noEmit -p . >/dev/null && npx vite build >/dev/null)
+  # the same steps as the port's own build (package.json "build"), the stylesheets already fetched
+  (cd "$dir/src" && npx tsc --noEmit -p . >/dev/null && npx vite build >/dev/null && npx vite build --ssr src/prerender.tsx --outDir dist-ssr >/dev/null && node scripts/prerender.mjs)
   rm -rf "$dir/dist" && cp -R "$dir/src/dist" "$dir/dist"
   mkdir -p "$dir/dist/images" && cp "$here/placeholders/"*.jpg "$dir/dist/images/" && "$here/placeholders/apply.sh" "$dir/dist/images"
   # shellcheck disable=SC2086
