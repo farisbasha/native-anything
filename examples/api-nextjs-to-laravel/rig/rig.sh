@@ -94,9 +94,10 @@ case "${1:-}" in
     [ -f "$RIG_DIR/stripe/cert.pem" ] || openssl req -x509 -newkey rsa:2048 -nodes -keyout "$RIG_DIR/stripe/key.pem" -out "$RIG_DIR/stripe/cert.pem" \
       -subj /CN=api.stripe.com -addext subjectAltName=DNS:api.stripe.com -days 30 2>/dev/null
     chmod a+r "$RIG_DIR/stripe/key.pem" ;;
-  build-old) docker build ${DOCKER_BUILD_FLAGS:-} -q -t $OLD_IMAGE -f "$HERE/Dockerfile.old" "$RIG_DIR/src/old" >/dev/null ;;
+  build-old) docker build ${DOCKER_BUILD_FLAGS:-} --progress=plain -t $OLD_IMAGE -f "$HERE/Dockerfile.old" "$RIG_DIR/src/old" >"$RIG_DIR/build-old.log" 2>&1 || { tail -60 "$RIG_DIR/build-old.log" >&2; exit 1; } ;;
   build-new)
-    docker build ${DOCKER_BUILD_FLAGS:-} -q --build-arg "FRESH=${RWA_FRESH:-0}" -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" >/dev/null ;;
+    mkdir -p "$RIG_DIR"
+    docker build ${DOCKER_BUILD_FLAGS:-} --progress=plain --build-arg "FRESH=${RWA_FRESH:-0}" -t $NEW_IMAGE -f "$HERE/Dockerfile.new" "${2:-$PAIR_DIR/port}" >"$RIG_DIR/build-new.log" 2>&1 || { tail -60 "$RIG_DIR/build-new.log" >&2; exit 1; } ;;
   up)
     start_net
     start_side old; start_side new

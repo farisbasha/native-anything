@@ -21,5 +21,6 @@ The `saas-starter` port, in the order things were found. Each entry names what w
 | 14 | local API proof, first run (34 of 47 items, noise 4 of 42) | A foreign `Origin` on an action: the port answered 400 (what one manual request showed while preparing); the original answers 500 with a Flight error row on every replay. | `auth.02` |
 | 15 | local API proof, first run | A bad cookie on `/dashboard`: the original deletes it on a response it then discards, so its redirect has no `Set-Cookie`; the port deleted it. | `auth.06` |
 | 16 | local API proof, the original's own noise | Four redirect-only actions differed between two runs of the original: the decoder read Next.js 15.6's page payload (`{b, f, S}`) as the action's value. A judge fix, not a port fix: pull request 358. After it: noise 0 of 42. | `check.07` |
+| 17 | first hosted web proof (run 49997693966), judge job | The original's image did not build: `pnpm install --frozen-lockfile` failed. The original names no `packageManager`, so corepack took pnpm 12.29; its lockfile is v9 and installs with pnpm 10.28. The rig pins 10.28.1 and now shows the build log on a failure (the quiet build hid the reason). | `check.09` |
 
 First local comparison after the fixes above: home, sign-in, dashboard (signed in) and activity at desktop 1280, 0 px each.
