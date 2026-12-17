@@ -10,10 +10,11 @@
       "decision": "text",
       "simpleIconsSlug": "react",
       "guidelineUrl": "https://opensource.fb.com/legal/trademark/",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Meta: the name may be used, but not the stylised wording or the logo.",
       "owner": "Meta Platforms, Inc.",
-      "clause": "Meta policy: \"the name may be used, but not the stylized wording or the logo\""
+      "clause": "Meta policy: \"the name may be used, but not the stylized wording or the logo\"",
+      "recheck": "Re-read 2026-12-17 (owner asked): Meta allows the name only, \"the name may be used, but not the stylized wording or the logo\"; other uses need written permission. Stays text."
     },
     {
       "id": "react-native",
@@ -34,10 +35,11 @@
       "decision": "text",
       "simpleIconsSlug": "expo",
       "guidelineUrl": "https://expo.dev/brand",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Expo's brand page asks for prior written permission for its trademarks and logos.",
       "owner": "650 Industries, Inc.",
-      "clause": "\"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\""
+      "clause": "\"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\"",
+      "recheck": "Re-read 2026-12-17 (owner asked): \"Use a permitted Expo logo to inform others that your project integrates with Expo\" covers integrations only, next to \"Do not use Expo trademarks, logos, or artwork without Expo's prior written permission\". A migration poster is not an integration. Stays text."
     },
     {
       "id": "nextjs",
@@ -46,10 +48,11 @@
       "decision": "text",
       "simpleIconsSlug": "nextdotjs",
       "guidelineUrl": "https://vercel.com/geist/brands",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Other uses need written permission; attribution notice required.",
       "owner": "Vercel, Inc.",
-      "clause": "Vercel brand page: other uses need written permission; page did not load on 16 Dec, so treated as not permitted"
+      "clause": "Vercel brand page: other uses need written permission; page did not load on 16 Dec, so treated as not permitted",
+      "recheck": "Re-read 2026-12-17 (owner asked): Vercel brand page: \"All other uses of Vercel marks ... require prior written permission from us\"; nothing allows third-party use of the Next.js logo. Stays text."
     },
     {
       "id": "swift",
@@ -122,10 +125,11 @@
       "decision": "text",
       "simpleIconsSlug": "flutter",
       "guidelineUrl": "https://flutter.dev/brand",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "reason": "Only approved lockups, never the most prominent element. Text only.",
       "owner": "Google LLC",
-      "clause": "Only approved lockups, never the most prominent element"
+      "clause": "Only approved lockups, never the most prominent element",
+      "recheck": "Re-read 2026-12-17 (owner asked): lockups allowed \"in slide decks and blog posts\", never \"in a way that implies that Flutter is endorsing\" or as the most prominent element; no clear allowance for a third-party project's posters. Stays text."
     },
     {
       "id": "laravel",
@@ -168,7 +172,8 @@
       "source": "official",
       "file": "django.svg",
       "sha256": "58f48afff7856ee6c25c38160ebd14552de71da2dfbf8eb668a3472e2bddbc4c",
-      "officialUrl": "https://static.djangoproject.com/img/logos/django-logo-positive.svg"
+      "officialUrl": "https://static.djangoproject.com/img/logos/django-logo-positive.svg",
+      "credit": "Links to djangoproject.com where shown on a page"
     },
     {
       "id": "nodejs",
@@ -278,7 +283,8 @@
       "source": "official",
       "file": "vue.svg",
       "sha256": "2367ae20c4a1fe95fea9b03def3b11097bcebaf60ebb744eb96667990599153a",
-      "officialUrl": "https://raw.githubusercontent.com/vuejs/art/master/logo.svg"
+      "officialUrl": "https://raw.githubusercontent.com/vuejs/art/master/logo.svg",
+      "credit": "Vue logo by Evan You, CC BY-NC-SA 4.0"
     },
     {
       "id": "postgresql",
@@ -399,6 +405,57 @@
       "reason": "No logo policy read; Pallets marks. Text by default.",
       "owner": "Pallets",
       "clause": "No logo policy read for Pallets marks; text used"
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "category": "web",
+      "decision": "logo",
+      "simpleIconsSlug": "angular",
+      "guidelineUrl": "https://angular.dev/press-kit",
+      "checked": "2026-12-17",
+      "reason": "The press kit licenses the logo graphics under CC BY 4.0 and names black and white as the default variants. The simple-icons glyph is the current Angular shield in its black default colour; shown unmodified on a white plate, never the former (2016) or AngularJS logo.",
+      "owner": "Google LLC",
+      "logoColour": "official",
+      "clause": "\"The logo graphics available for download on this page are provided under CC BY 4.0\"; \"Black and white are the default color variations and should be used in most circumstances.\"",
+      "source": "simple-icons",
+      "credit": "Angular logo by Google, CC BY 4.0"
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress",
+      "category": "cms",
+      "decision": "text",
+      "simpleIconsSlug": "wordpress",
+      "guidelineUrl": "https://wordpressfoundation.org/trademark-policy/",
+      "checked": "2026-12-17",
+      "reason": "Permission is required to use the logo as part of any project, and the policy bars use in advertising. Name as text.",
+      "owner": "WordPress Foundation",
+      "clause": "\"Permission from the WordPress Foundation is required to use the WordPress or WordCamp name or logo as part of any project, product, service, domain name, or company name.\" \"We do not allow the use of the trademark in advertising\""
+    },
+    {
+      "id": "fastify",
+      "name": "Fastify",
+      "category": "backend",
+      "decision": "text",
+      "simpleIconsSlug": "fastify",
+      "guidelineUrl": "https://fastify.dev/",
+      "checked": "2026-12-17",
+      "reason": "No brand or trademark policy found on fastify.dev or in the repository (MIT covers the code only). Text by default.",
+      "owner": "Fastify contributors",
+      "clause": "No brand policy found (MIT code licence only)."
+    },
+    {
+      "id": "spring-boot",
+      "name": "Spring Boot",
+      "category": "backend",
+      "decision": "text",
+      "simpleIconsSlug": "springboot",
+      "guidelineUrl": "https://spring.io/trademarks",
+      "checked": "2026-12-17",
+      "reason": "Same Broadcom policy as Spring: logo use is reserved to Broadcom.",
+      "owner": "Broadcom",
+      "clause": "Same as the Spring entry: use of any Spring logo is reserved solely for Broadcom in unaltered form."
     },
     {
       "id": "simple-icons",

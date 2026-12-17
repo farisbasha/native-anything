@@ -3,10 +3,10 @@
     "name": "default",
     "file": "home",
     "head": [
-      "Rewrite any app.",
+      "Rewrite any application.",
       "Prove nothing changed."
     ],
-    "sub": "Move an app or backend to a new framework and check that it still looks and works the same."
+    "sub": "Move an application or a backend to a new framework and check that it still looks and works the same."
   },
   {
     "name": "getting-started",
@@ -15,7 +15,7 @@
       "Your first check",
       "in five minutes."
     ],
-    "sub": "Point it at your app, rewrite one screen, see what matches."
+    "sub": "Point it at your application, rewrite one screen, see what matches."
   },
   {
     "name": "concepts",
@@ -60,16 +60,16 @@
       "One folder per",
       "migration."
     ],
-    "sub": "Expo to SwiftUI, Vue to React, Gin to Express. Anyone can add one."
+    "sub": "Vue to React, Django to FastAPI, Expo to SwiftUI. Anyone can add one."
   },
   {
     "name": "web-to-expo",
     "file": "web-to-expo",
     "head": [
-      "Web app to",
-      "phone app."
+      "Web application",
+      "to phone application."
     ],
-    "sub": "A React web app rewritten in Expo, checked on a real phone."
+    "sub": "A React web application rewritten in Expo, checked on a real phone."
   },
   {
     "name": "reference",

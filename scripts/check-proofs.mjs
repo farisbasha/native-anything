@@ -5,7 +5,7 @@
 //    of this repository; with --attest, attested entries also pass `gh attestation verify`
 //  - a pack the ledger counts as verified or stable passes `rwa pack check --strict`
 //  - brand/posters/pack-status.json (the packs a poster may claim a verdict for) equals the packs that have a poster and
-//    that the ledger counts as verified or stable
+//    that the ledger counts as verified or stable, and every verdict in brand/posters/facts.json is the ledger's
 //  - the committed showcase report of a pack with ledger entries shows the same result as the first application's latest
 //    deciding entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
 //    `Showcase run: <run id>` in the pack's proof README (and then matches that entry)
@@ -125,7 +125,7 @@ function why(id) {
 if (ledger.root && only.length === 0) {
   const posterPacks = fs
     .readdirSync(path.join(root, 'brand/posters/packs'))
-    .map((f) => /^pack-(.+)-light\.png$/.exec(f)?.[1])
+    .map((f) => /^pack-(.+)\.png$/.exec(f)?.[1])
     .filter(Boolean);
   const want = posterPacks.filter((id) => {
     const eff = checkPack(path.join(root, 'packs', id), { ledger }).effective;
@@ -137,10 +137,27 @@ if (ledger.root && only.length === 0) {
       'poster',
       id,
       `brand/posters/pack-status.json ${have.includes(id) ? 'lists it as verified but the ledger does not' : 'does not list it but the ledger counts it as verified'}. Fix the file, then rebuild the posters (npm run build in brand/): a poster may claim a verdict only for a verified pack${why(id)}`,
-      ['brand/posters/pack-status.json', `brand/posters/packs/pack-${id}-`],
+      ['brand/posters/pack-status.json', `brand/posters/packs/pack-${id}.png`],
     );
   const unknown = have.filter((id) => !posterPacks.includes(id));
   if (unknown.length) fail('posters', `brand/posters/pack-status.json lists packs without a poster: ${unknown.join(', ')}`);
+  // The poster numbers (brand/posters/facts.json): a verdict only for a pack the ledger counts as verified, and the
+  // numbers of the latest deciding run.
+  const factsFile = path.join(root, 'brand/posters/facts.json');
+  const facts = fs.existsSync(factsFile) ? JSON.parse(fs.readFileSync(factsFile, 'utf8')).packs : {};
+  for (const [id, f] of Object.entries(facts)) {
+    if (!f.verdict || !fs.existsSync(path.join(root, 'packs', id, 'pack.yaml'))) continue;
+    const eff = checkPack(path.join(root, 'packs', id), { ledger }).effective;
+    const s = decidingEntries(ledger, id)[0]?.report?.summary;
+    const ok = (eff === 'verified' || eff === 'stable') && s && s.pass === f.verdict.pass && s.total === f.verdict.total;
+    if (!ok)
+      disagree(
+        'poster',
+        id,
+        `brand/posters/facts.json shows ${f.verdict.pass} of ${f.verdict.total} but the ledger has ${s ? `${s.pass} of ${s.total}` : 'no deciding run'} (${eff}). Run node build.mjs facts, then node build.mjs, in brand/${why(id)}`,
+        ['brand/posters/facts.json'],
+      );
+  }
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   const { over, next } = await packTable(root, readme, ledger);
   for (const id of over)
