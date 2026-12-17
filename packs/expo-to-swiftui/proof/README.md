@@ -18,7 +18,7 @@ and the full-resolution captures (`captures/`, re-judged in CI as capture set `s
 copies of the `ios-proof-board` artifact of the hosted run
 [49987302292](https://github.com/farisbasha/rewrite-anything/actions/runs/49987302292) (**iOS proof (hosted macOS)**, config
 `examples/streakly-swiftui/rewrite-anything.dark.config.json` with its dark flats `#000000 #1A1B1E #2E3135`, `appearance: dark`,
-dispatched on the branch of #349 at `0374584`, whose Swift sources are the ones merged; macos-26, iOS 26.5, Xcode 26.6, device
+dispatched on the branch of #349 at `0374584`, whose Swift sources differ from the merged ones only in comments; macos-26, iOS 26.5, Xcode 26.6, device
 "RWA CI iPhone 16", judge 0.4.0-alpha.6): **5 of 5 screens pass** (ink: settings 99.57, new 99.96, edit 99.95, today 99.80, habit 99.58).
 SHA-256: report `522ed561de2ee76b95fc875d9f9f6f7f1a2f88b1e7b23284b3bc4ba6e1036542`, board.json
 `be48c3abf07dd40c4e890785007bb3b76b52cfb5c39b7b5e0260b77081628a6d`, index.html
