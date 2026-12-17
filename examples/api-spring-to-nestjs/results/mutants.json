@@ -1,0 +1,191 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "spring->nestjs",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "register-status-200",
+      "defect": "registering answers 200 instead of 201",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users returns 200 on nestjs; spring returns 201",
+      "findings": 21,
+      "top": [
+        "POST /users returns 200 on nestjs; spring returns 201",
+        "POST /users returns 200 on nestjs; spring returns 201",
+        "POST /users returns 200 on nestjs; spring returns 201",
+        "POST /users returns 200 on nestjs; spring returns 201"
+      ]
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article JSON has no description",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: nestjs omits field(s) `article.description` that spring returns",
+      "findings": 36,
+      "top": [
+        "POST /articles: nestjs omits field(s) `article.description` that spring returns",
+        "GET /articles: nestjs omits field(s) `articles[0].description` that spring returns",
+        "GET /articles: nestjs omits field(s) `articles[0].description` that spring returns",
+        "GET /articles: nestjs omits field(s) `articles[0].description` that spring returns"
+      ]
+    },
+    {
+      "id": "profile-bio-empty-as-null",
+      "defect": "empty bio serialised as null",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: type of `article.author.bio` differs",
+      "findings": 27,
+      "top": [
+        "POST /articles: type of `article.author.bio` differs",
+        "GET /articles: type of `articles[0].author.bio` differs",
+        "GET /articles: type of `articles[0].author.bio` differs",
+        "GET /articles: type of `articles[0].author.bio` differs"
+      ]
+    },
+    {
+      "id": "articles-list-oldest-first",
+      "defect": "article list sorted oldest first",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "favorites: 1 row(s) stored by spring are not stored by nestjs after the same requests",
+      "findings": 24,
+      "top": [
+        "favorites: 1 row(s) stored by spring are not stored by nestjs after the same requests",
+        "GET /articles: nestjs adds field(s) `articles[0].tagList[2]`, `articles[0].tagList[3]`, `articles[0].tagList[4]` that spring does not return",
+        "GET /articles: nestjs omits field(s) `articles[1].tagList[2]`, `articles[1].tagList[3]`, `articles[1].tagList[4]` that spring returns",
+        "GET /articles: value of `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].tagList[0]`, `articles[0].tagList[1]`, `articles[0].title` (+6) differs"
+      ]
+    },
+    {
+      "id": "articles-offset-off-by-one",
+      "defect": "offset parameter skips one article too many",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles: nestjs omits field(s) `articles[0]` that spring returns",
+      "findings": 1,
+      "top": [
+        "GET /articles: nestjs omits field(s) `articles[0]` that spring returns"
+      ]
+    },
+    {
+      "id": "login-failed-message-changed",
+      "defect": "wrong login answers with a different message",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users/login: error body wording differs (status 422)",
+      "findings": 3,
+      "top": [
+        "POST /users/login: error body wording differs (status 422)",
+        "POST /users/login: error body wording differs (status 422)",
+        "POST /users/login: error body wording differs (status 422)"
+      ]
+    },
+    {
+      "id": "favorites-count-string",
+      "defect": "favoritesCount serialised as a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: type of `article.favoritesCount` differs",
+      "findings": 36,
+      "top": [
+        "POST /articles: type of `article.favoritesCount` differs",
+        "GET /articles: type of `articles[0].favoritesCount` differs",
+        "GET /articles: type of `articles[0].favoritesCount` differs",
+        "GET /articles: type of `articles[0].favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "timestamp-no-millis",
+      "defect": "timestamps lose the milliseconds",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: value of `article.createdAt`, `article.cursor.data`, `article.updatedAt` differs",
+      "findings": 39,
+      "top": [
+        "POST /articles: value of `article.createdAt`, `article.cursor.data`, `article.updatedAt` differs",
+        "GET /articles: value of `articles[0].createdAt`, `articles[0].cursor.data`, `articles[0].updatedAt` differs",
+        "GET /articles: value of `articles[0].createdAt`, `articles[0].cursor.data`, `articles[0].updatedAt` differs",
+        "GET /articles: value of `articles[0].createdAt`, `articles[0].cursor.data`, `articles[0].updatedAt` differs"
+      ]
+    },
+    {
+      "id": "article-update-no-owner-check",
+      "defect": "any user can update any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /articles/{{slug}} returns 200 on nestjs; spring returns 403",
+      "findings": 2,
+      "top": [
+        "PUT /articles/{{slug}} returns 200 on nestjs; spring returns 403",
+        "PUT /articles/{{slug}}: value of `article.title` differs"
+      ]
+    },
+    {
+      "id": "unsupported-media-type-no-accept-header",
+      "defect": "415 answer without the accept header",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "comparator-gap: flow/51 (a text/plain body) does reach the 415 answer, but only content-type, www-authenticate, allow and location are compared by default and the exchange records no other header (headers {} on both sides in the kept exchanges), so the missing `accept` header on the 415 is not looked at."
+    },
+    {
+      "id": "unfavorite-noop",
+      "defect": "removing a favorite does nothing",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: flow/25 (DELETE favorite) reaches the changed line, but by then the article already shows favorited false and favoritesCount 0 on both sides (the title rename of flow/24b leaves the article without bob's favorite in the original and in the port), so a DELETE that removes nothing answers the same as one that removes the row."
+    },
+    {
+      "id": "login-email-case-insensitive",
+      "defect": "users are looked up ignoring case",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every email the corpus registers or logs in with is already lower case (ann_r1@flow.test and the others of the flow, auth_r1@test.com in the Bruno collection), so a case-insensitive lookup finds the same user as an exact one."
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users/login returns 422 on nestjs; spring returns 200",
+      "findings": 3,
+      "top": [
+        "POST /users/login returns 422 on nestjs; spring returns 200",
+        "POST /users/login returns 422 on nestjs; spring returns 200",
+        "users.password: stored value differs for 20 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"other(11)\""
+      ]
+    },
+    {
+      "id": "tags-sorted-by-name",
+      "defect": "tag list sorted by name instead of insertion order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /tags: value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]`, `tags[5]` (+3) differs",
+      "findings": 3,
+      "top": [
+        "GET /tags: value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]`, `tags[5]` (+3) differs",
+        "GET /tags/: value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[3]`, `tags[4]`, `tags[5]` (+4) differs",
+        "GET /tags: value of `tags[1]`, `tags[2]` differs"
+      ]
+    }
+  ]
+}
