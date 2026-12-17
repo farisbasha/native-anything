@@ -9,7 +9,15 @@ Status comes from the proof ledger, not from this file: this application counts 
 
 ## Result
 
-RESULT
+Hosted run 50161914860 (GitHub-hosted ubuntu runner, the branch of the pull request judging itself, a preview):
+1024 of 1024 items, 0 findings, no waiver; noise floor 0 of 901 requests. 243 requests, 658 probes, 89 access-matrix
+rows (156 isolated write trials a pass), 34 database items (33 logical tables, among them the schema catalogue, and a
+count of sessions). The same numbers locally (this Mac, `uv`, PostgreSQL 17). Report:
+[results/proof-report.v0.json](../../../../examples/api-django-to-fastapi-babybuddy/results/proof-report.v0.json).
+
+Hosted runs before this one: 50126061060 cancelled at the job's 45 minute limit (corpus reordered), 50139153339 every
+answer a 502 from the proxy while a side started (rig fixed), 50146170596 974 of 1024 (port fixed, port log entry
+23). Planted defects: [DEFECTS.md](DEFECTS.md).
 
 ## Not covered
 

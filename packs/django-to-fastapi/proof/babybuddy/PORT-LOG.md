@@ -137,6 +137,9 @@ Hosted runs are named by their id.
     `CommonMiddleware`'s redirect, which returns before that middleware), and the config compares them all (PREREG
     amendment). Replay: 0 of 243. Rules `drf.10`, `sess.09`.
 
+27. **Hosted preview 50161914860: 1024 of 1024, noise floor 0 of 901**, the same as the local run, with every
+    middleware header compared. `proof-meta.json` names the pack, `app: babybuddy` and the Baby Buddy original.
+
 ## Turned into rules
 
 - `lists.01`: from entry 3
