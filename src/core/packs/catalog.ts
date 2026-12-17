@@ -240,7 +240,7 @@ export interface PackIndexEntry {
   url: string;
 }
 
-/** Copies shippable packs (verified or stable) into `outDir/<id>` and writes `outDir/index.json`. */
+/** Copies shippable packs (verified or stable), without their `examples/`, into `outDir/<id>` and writes `outDir/index.json`. */
 export function stagePacks(
   root: string,
   outDir: string,
@@ -253,7 +253,13 @@ export function stagePacks(
   const skipped: string[] = [];
   for (const e of entries) {
     if (isShipped(e.status) && !e.flags.includes('archived')) {
-      fs.cpSync(path.join(root, e.path), path.join(outDir, e.id), { recursive: true });
+      // examples/ stays in the repository: it holds sample ports, some under their original's copyleft licence (card
+      // contrib.pack.07), and nothing in an installed package reads it
+      const src = path.join(root, e.path);
+      fs.cpSync(src, path.join(outDir, e.id), {
+        recursive: true,
+        filter: (f) => path.relative(src, f).split(path.sep)[0] !== 'examples',
+      });
       shipped.push(e.id);
     } else skipped.push(e.id);
   }
