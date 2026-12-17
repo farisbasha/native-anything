@@ -2,6 +2,71 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.8 (2026-12-17)
+
+### Added
+
+- `rwa detect`: a Vue 2 application (the `vue` package at major version 2) is detected as `vue2`, so the plan offers the
+  packs that start from Vue 2 (`vue2-to-vue3`). Vue 3 applications are unchanged.
+- `jquery-to-react`: a second application (EmpAdmin, a one-page admin with a Bootstrap 3 modal and pagination.js), and the rules it proves:
+  the Bootstrap modal (`modal.01`, no longer docs only), pagination.js (`pagination.01`), inline handlers a selector needs (`dom.21`), a
+  hydrated body with nothing after `</body>` (`dom.22`) and templates read as the DOM they produce (`dom.23`).
+- Proof ledger: entries record the original they ran against (repository and pinned commit), and `pack.yaml` can declare `applicationAliases` for entries recorded under a wrong application name. An alias counts only when both entries have the same original (recorded, or read with git at the judge commit of an older entry); otherwise `rwa pack check` reports an error. `nextjs-to-laravel` declares the first alias and reads `verified`.
+- New pack `django-to-axum`: port a Django (django-ninja) backend to Rust (Axum, Tokio, sqlx with PostgreSQL), with a RealWorld port proven against the original including its mails and webhook calls, its pre-registration, port log and planted defects.
+- New pack `flask-to-axum`: port a Flask backend (webargs, marshmallow, flask-jwt-extended, SQLAlchemy) to Rust (Axum, Tokio, sqlx), with a RealWorld port proven against the original on SQLite, its pre-registration, port log and planted defects.
+- `symfony-to-laravel`: the Symfony Demo application ported to Laravel 13, with a web proof (27 states, phone and desktop) and an API proof (135 requests, the schema, mail, cookies, the access matrix), 87 rules from the port log, and planted defects on both proofs.
+- Trust: planted-defect lists, written and committed before any run, for five more API packs (express-to-fastify, django-to-fastapi, flask-to-fastapi, laravel-to-express, spring-to-nestjs: 14 each) and seven more web defects for angular-to-react and react-vite-to-nextjs. A hosted workflow (web-mutants.yml) runs a web example's mutants.sh and keeps the table as an artifact. The API rigs gained `restart new` for the seeded-defect runner.
+
+  App ports: the Streakly Compose port gains 15 planted defects (`defect-patches.json`, scored through `defects.json` by the hosted emulator proof with `defects: true`), planted by `scripts/android-defect-patch.mjs` when `build.sh` runs with `RWA_DEFECT=<id>`.
+  The Streakly Flutter port gets 15 as well (its `build.sh` rebuilds instead of reusing an earlier APK when a defect is planted or restored).
+  The Streakly SwiftUI port gets 16, run by a new `defects` input of the hosted iOS proof (`scripts/ios-defects.sh`).
+- Trust: committed caught/missed tables with the reason for every miss for the planted defects of express-to-fastify (10 of 14), flask-to-fastapi (11 of 14), spring-to-nestjs (11 of 14), laravel-to-express (12 of 14), django-to-fastapi (12 of 14), angular-to-react (13 of 15), react-vite-to-nextjs (14 of 16), expo-to-compose and expo-to-flutter (see each `DEFECTS.md`, hosted runs linked inside). The web defect script writes its compare output to a file and starts with an unmodified control row.
+- `vue2-to-vue3` pack (experimental): rules written before the port, and the pre-registered web proof of its first application,
+  the Real World Vue.js Boilerplate (Vue 2.6, Vuex, Vue Router 3, Vue CLI 4).
+- `wordpress-to-nextjs`: the first application, the Theme Unit Test site on WordPress 7.2 with Twenty Twenty-One, moved to a Next.js
+  application with its content in the application (example port under GPL-2.0-or-later, like the original). New rules for the content
+  export (`export.01`-`export.10`), templates and styles (`templates.01`-`templates.08`), feeds and sitemaps (`feeds.01`-`feeds.10`) and
+  the Next.js server (`server.01`-`server.06`), and the API proof folder `examples/api-wordpress-to-nextjs` (1,272 addresses).
+
+### Fixed
+
+- Android captures: a focused text field's blinking cursor no longer lands at a random phase. Both apps are captured with the cursor visible, and the cursor is compared; a cursor on one side only stays a difference.
+- `angularjs-to-react`: the Conduit proof is the pack's first application, so its config has no `app`.
+- Security: the seeded-defect workflow uploaded the whole runner temp folder, which included the checkout's git credentials file (the job token, valid only while the job runs). It now uploads only its results and checks out without persisting credentials; a test forbids uploading the whole temp folder.
+- `rwa pr ready` copies the "Not covered" list of a pack's `proof/README.md` into the pull request body; a starter pair stays valid after it gets its pack.
+- `rwa report convert`: a config without flat colours (`flats` absent, shown as "auto") now gives a valid proof report (an empty `flats` list and a note that flats were detected per screen) instead of failing validation with "expected array, got string".
+- Web to Expo capture on Android: a flow's tap goes to the control the app declares in its in-app tree (a pressable Text link is a control even when uiautomator does not call it clickable), scrolls it into view first as the web driver does, and typing no longer leaves the device out of touch mode (which made the next launch focus and scroll a table).
+- Web capture: CSS generated text (`::before`, `::after` literal strings) is part of an element's accessible name, its shown and own text and its look, as browsers compute accessible names; counters, `attr()`, quote marks and icon-font glyphs are left out. Evidence: docs/trust/expo-generated-content.md.
+- `jquery-to-react`: the job board proof is the pack's first application, so its config has no `app` (only a later application sets one).
+- `jquery-to-react`: the job board port hydrates its sign-in and sign-up pages without rewriting input attributes, so their pixels no longer depend on the machine (rule `dom.24`).
+- `angularjs-to-react`, `jquery-to-react`: the entries whose web proof named the first application by mistake (`conduit`, `job-listing`) count as the first application (`applicationAliases`), so each pack shows its real number of applications.
+- `rwa pack check`: fails a pack whose web proofs do not name exactly one first application (the one web-proof.json without `app`; every later application sets its own).
+- Posters: the overview scales its rows to the tallest column so nothing overlaps at any size, the build now fails on any layout problem, and the Rust target is labelled "Rust (Axum)" everywhere.
+
+### Changed
+
+- Packs: a copyleft original (WordPress is GPL) is allowed when the pre-registration names its licence, the example folder fetches it at its pin and carries that licence in its own LICENSE file (card contrib.pack.07, `rwa pack done`, `rwa pack check`). A shipped pack never includes its `examples/` folder.
+- react-web-to-expo pack: rules from the eighth sample: `text.13` (an icon inside a title stays a nested Text in the title), `form.11` (a dialog's scrolling body keeps its submit button inside a ScrollView), `form.12` (a date field without a width gets Chrome's measured date width, `snippets/date-width.mjs`).
+- Reports: the reason for missing elements now names them and what the port has instead (`1 RN element(s) missing in the native hierarchy: "Title"; the port has "Name"`). Verdicts and thresholds are unchanged.
+- Web structure check: matched images must have the same accessible name (`alt`, `aria-label`) on both sides when both trees come from the web driver; an emptied alt was not seen before (#306). Stricter only; no committed verdict flips.
+
+### Docs
+
+- React (Vite) to Next.js: a third application, Actual Budget's web client, is pre-registered before its port, with 12 states at two
+  viewports, its own sync-server and a made-up budget, and the original's noise floor (0 px in 24 of 24)
+  (`examples/api-react-vite-to-nextjs/actual-budget/PREREG.md`).
+- react-web-to-expo: the eighth sample's port (GroceryMart, 15 states), written from the pack alone, with its port log and a no-copying audit, before its one run.
+- Web to Expo: the eighth sample (GroceryMart, 15 states, the web drawn at the hosted emulator's app area) is pre-registered before its port, with its judge commit, flow hash, criteria and the search that found it (`packs/react-web-to-expo/proof/grocery/PREREG.md`).
+- Web to Expo: the eighth sample's one run (GroceryMart, run 50081006297) is recorded: 0 of 15 states pass, NO-GO, with what failed (`packs/react-web-to-expo/proof/grocery/run`).
+- Posters: the tennis-shop capture on the web hero is replaced by four illustrated posters, one per kind of migration (a finance console, an API console, a shop admin and a banking application on phones). The applications are invented and drawn in `brand/src/illustrations.mjs`; each poster is labelled "Illustration", names a verified pair and shows only totals from the proof ledger. The web one is also the GitHub social preview. The Driftnote capture poster is unchanged.
+- `jquery-to-react`: the EmpAdmin proof page records its hosted preview.
+- `jquery-to-react`: the showcase report is the passing first-application ledger run after the hydration fix (run 50101104715, 36 of 36).
+- `jquery-to-react`: the showcase report is the newest first-application ledger run (run 50076864470: fail, 35 of 36), as the ledger records it.
+
+### Internal
+
+- react-vite-to-nextjs: the tennis shop's first local and hosted branch reports move to `examples/api-react-vite-to-nextjs/tennis-shop/results/`, so the pack stays under 1 MB and can take a third application.
+
 ## 0.4.0-alpha.7 (2026-12-17)
 
 ### Breaking
