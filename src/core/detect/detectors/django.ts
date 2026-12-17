@@ -16,7 +16,7 @@ export const django: Detector = {
   language: 'Python',
   frameworkId: 'django',
   kind: 'backend',
-  supersedes: ['flask', 'fastapi', 'react-web', 'vue', 'svelte'],
+  supersedes: ['flask', 'fastapi', 'react-web', 'vue', 'vue2', 'svelte'],
   manifests: [
     'manage.py',
     'requirements.txt',
