@@ -79,7 +79,11 @@ describe('Android capture script', () => {
     assert.match(fs.readFileSync(path.join(out, 'gone.failed.json'), 'utf8'), /No such button/);
     const sent = fs.readFileSync(log, 'utf8').split('\n');
     assert.equal(sent.filter((l) => l === 'shell pm clear dev.test').length, 3, 'once per state');
-    assert.equal(sent.filter((l) => l.startsWith('shell am start')).length, 3, 'one start per state when the app comes to the front');
+    assert.equal(
+      sent.filter((l) => l.startsWith('shell am start')).length,
+      3,
+      'one start per state when the app comes to the front',
+    );
     assert.ok(
       sent.includes(`shell input text 'Ann%sO'\\''Hara;%srm'`),
       sent.filter((l) => l.includes('input text')).join('\n'),
