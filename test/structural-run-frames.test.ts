@@ -83,6 +83,24 @@ describe('text runs: the gap between neighbours is measured on the text frame on
     assert.equal(r.verdict, 'pass', JSON.stringify(r.findings));
   });
 
+  it('three touching parts on the web are one run, measured from the run so far, not from its first part', () => {
+    const web = tree(
+      [
+        item('w1', 'Total', { x: 40, y: 100, w: 40, h: 20 }, { textRect: { x: 40, y: 100, w: 40, h: 20 } }),
+        item('w2', '12', { x: 84, y: 100, w: 18, h: 20 }, { textRect: { x: 84, y: 100, w: 18, h: 20 } }),
+        item('w3', 'items', { x: 106, y: 100, w: 40, h: 20 }, { textRect: { x: 106, y: 100, w: 40, h: 20 } }),
+      ],
+      'web',
+    );
+    assert.deepEqual(
+      normalise(web, [], undefined, true, true).map((n) => n.label),
+      ['Total 12 items'],
+    );
+    const port = tree([line('p1', 'Total 12 items', 40, 106, 100)], 'rn-tree');
+    const r = compareTrees(web, port);
+    assert.equal(r.verdict, 'pass', JSON.stringify(r.findings));
+  });
+
   it('a port that draws the two badges as one Text still fails', () => {
     const port = tree([line('p1', 'HighTo Do', 43, 60)], 'rn-tree');
     const r = compareTrees(WEB_BADGES(), port);
