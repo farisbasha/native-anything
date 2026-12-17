@@ -48,6 +48,10 @@ on:
         default: swiftui
         type: choice
         options: [swiftui, flutter]
+      defects:
+        description: After the proof, build and prove each planted defect of defects.json next to the config (RWA_DEFECT=<id>, only the screen it touches; scripts/ios-defects.sh)
+        default: false
+        type: boolean
       matrix:
         description: Appearance matrix (rwa matrix run). Variant ids separated by commas (see `rwa matrix plan`), or "all" for the default matrix. Empty = off.
         default: ''
@@ -107,6 +111,7 @@ env:
   PFX: ${{ inputs.env_prefix || 'STREAKLY' }}
   INSTALL_CMD: ${{ inputs.install_cmd || 'npm ci' }}
   RWA_DEVICE: 'RWA CI iPhone 16'
+  DEFECTS: ${{ inputs.defects || 'false' }}
   TO_FRAMEWORK: ${{ inputs.to_framework || 'swiftui' }}
   FLUTTER_VERSION: '3.50.3'
 
@@ -259,6 +264,13 @@ jobs:
           echo "compare exit $exit_code"
           exit $exit_code
 
+      - name: Planted defects, one by one
+        if: always() && env.DEFECTS == 'true'
+        timeout-minutes: 60
+        run: |
+          export "${PFX}_APP=$RUNNER_TEMP/streakly-app/$APP_NAME.app"
+          bash scripts/ios-defects.sh
+
       - name: Upload the board and the reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -272,7 +284,7 @@ jobs:
       - name: Proof metadata for the ledger (data only; the publish workflow recomputes the verdict)
         # Judge = this checkout (rwa built from it); `rwa ledger add` refuses a judge commit that is not on main, so only a run
         # dispatched on main counts. The simulator app runs as the runner's own user, hence isolation shared-user.
-        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.LEDGER_RECORD == 'true' && env.FLOWS == '' && env.MATRIX == ''
+        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.LEDGER_RECORD == 'true' && env.FLOWS == '' && env.MATRIX == '' && env.DEFECTS != 'true'
         env:
           KIND: ${{ inputs.kind || 'prove' }}
           PR: ${{ inputs.pr }}
@@ -302,7 +314,7 @@ jobs:
             fs.writeFileSync(e.RUNNER_TEMP + "/ledger-out/proof-meta.json", JSON.stringify(meta, null, 2) + "\n");
           ' 
       - name: Upload the ledger artifact
-        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.LEDGER_RECORD == 'true' && env.FLOWS == '' && env.MATRIX == ''
+        if: always() && github.event_name != 'pull_request' && env.APPEARANCE == 'light' && env.SCREENS == '' && env.LEDGER_RECORD == 'true' && env.FLOWS == '' && env.MATRIX == '' && env.DEFECTS != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ios-proof-ledger
