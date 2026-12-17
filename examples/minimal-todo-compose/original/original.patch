@@ -1,0 +1,186 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 865b277..5b9c34a 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -1,5 +1,6 @@
+ apply plugin: 'com.android.application'
+-apply plugin: 'com.google.gms.google-services'
++// rewrite-anything: not applied. It only turns google-services.json (made for another package name) into string resources;
++// the Analytics tracker reads res/xml/global_tracker.xml. The plugin version this app used is no longer published.
+ 
+ android {
+     signingConfigs {
+@@ -21,6 +22,9 @@ android {
+     }
+     buildTypes {
+         release {
++            // rewrite-anything: debug-signed and debuggable so adb can install it and seed its data (run-as)
++            signingConfig signingConfigs.debug
++            debuggable true
+             minifyEnabled true
+             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+         }
+@@ -37,7 +41,7 @@ dependencies {
+     implementation 'uk.co.chrisjenx:calligraphy:2.1.0'
+     implementation 'com.github.ganfra:material-spinner:1.1.0'
+     implementation 'com.wdullaer:materialdatetimepicker:1.5.1'
+-    implementation 'com.amulyakhare:com.amulyakhare.textdrawable:1.0.1'
++    // rewrite-anything: TextDrawable 1.0.1 is no longer published; build-original.sh copies its source (amulyakhare/TextDrawable@558677ea31, MIT) into src/main/java
+     implementation 'com.github.ganfra:material-spinner:1.1.0'
+     implementation 'com.android.support:recyclerview-v7:23.1.0'
+     implementation 'com.android.support:design:23.1.0'
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index a7d00cb..500fce6 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -46,6 +46,17 @@
+             />
+         <service android:name=".Utility.DeleteNotificationService"
+             />
++        <!-- rewrite-anything route hook (proof only): minimaltodo://<screen> -->
++        <activity android:name=".RwaRouteActivity"
++            android:theme="@android:style/Theme.NoDisplay"
++            android:exported="true">
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.BROWSABLE" />
++                <data android:scheme="minimaltodo" />
++            </intent-filter>
++        </activity>
+         <activity android:name=".Settings.SettingsActivity"
+             android:parentActivityName=".Main.MainActivity"
+ 
+diff --git a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java
+index 01ea89a..6c64c5c 100644
+--- a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java
++++ b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java
+@@ -326,6 +326,15 @@ public class AddToDoFragment extends AppDefaultFragment implements DatePickerDia
+ 
+             }
+         });
++        // rewrite-anything route hook (proof only): minimaltodo://date?id=<id> opens the date picker
++        if ("date".equals(getActivity().getIntent().getStringExtra(com.example.avjindersinghsekhon.minimaltodo.RwaRouteActivity.OPEN))) {
++            view.post(new Runnable() {
++                @Override
++                public void run() {
++                    mDateEditText.performClick();
++                }
++            });
++        }
+ 
+ 
+         mTimeEditText.setOnClickListener(new View.OnClickListener() {
+diff --git a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java
+index a981c20..f6ef6d9 100644
+--- a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java
++++ b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java
+@@ -23,6 +23,15 @@ public class MainActivity extends AppDefaultActivity {
+         if (actionBar != null) {
+             actionBar.setDisplayHomeAsUpEnabled(false);
+         }
++        // rewrite-anything route hook (proof only): minimaltodo://menu shows the overflow menu
++        if ("menu".equals(getIntent().getStringExtra(com.example.avjindersinghsekhon.minimaltodo.RwaRouteActivity.OPEN))) {
++            toolbar.postDelayed(new Runnable() {
++                @Override
++                public void run() {
++                    toolbar.showOverflowMenu();
++                }
++            }, 300);
++        }
+     }
+ 
+     @Override
+diff --git a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/RwaRouteActivity.java b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/RwaRouteActivity.java
+new file mode 100644
+index 0000000..9d1f7c8
+--- /dev/null
++++ b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/RwaRouteActivity.java
+@@ -0,0 +1,74 @@
++package com.example.avjindersinghsekhon.minimaltodo;
++
++import android.app.Activity;
++import android.content.Intent;
++import android.net.Uri;
++import android.os.Bundle;
++
++import com.example.avjindersinghsekhon.minimaltodo.About.AboutActivity;
++import com.example.avjindersinghsekhon.minimaltodo.AddToDo.AddToDoActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Main.MainActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Main.MainFragment;
++import com.example.avjindersinghsekhon.minimaltodo.Reminder.ReminderActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Settings.SettingsActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Utility.StoreRetrieveData;
++import com.example.avjindersinghsekhon.minimaltodo.Utility.ToDoItem;
++import com.example.avjindersinghsekhon.minimaltodo.Utility.TodoNotificationService;
++
++import java.util.ArrayList;
++
++/**
++ * rewrite-anything route hook (added for the proof, not part of the original app): opens one screen from a
++ * minimaltodo://<screen>?id=<todo id> link with the same extras the app's own code passes. Screens: list, menu (the list with its
++ * overflow menu open), add, edit, date (the edit form with its date picker open), reminder, settings, about. One query
++ * parameter at most, so the link needs no quoting in a device shell.
++ */
++public class RwaRouteActivity extends Activity {
++    public static final String OPEN = "rwa_open";
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        Uri uri = getIntent().getData();
++        String screen = uri == null || uri.getHost() == null ? "" : uri.getHost();
++        String id = uri == null ? null : uri.getQueryParameter("id");
++        Intent next;
++        switch (screen) {
++            case "add":
++                next = new Intent(this, AddToDoActivity.class);
++                next.putExtra(MainFragment.TODOITEM, new ToDoItem("", "", false, null));
++                break;
++            case "edit":
++            case "date":
++                next = new Intent(this, AddToDoActivity.class);
++                next.putExtra(MainFragment.TODOITEM, find(id));
++                if (screen.equals("date")) next.putExtra(OPEN, "date");
++                break;
++            case "reminder":
++                next = new Intent(this, ReminderActivity.class);
++                next.putExtra(TodoNotificationService.TODOUUID, find(id).getIdentifier());
++                break;
++            case "settings":
++                next = new Intent(this, SettingsActivity.class);
++                break;
++            case "about":
++                next = new Intent(this, AboutActivity.class);
++                break;
++            default:
++                next = new Intent(this, MainActivity.class);
++                if (screen.equals("menu")) next.putExtra(OPEN, "menu");
++        }
++        next.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
++        startActivity(next);
++        finish();
++        overridePendingTransition(0, 0);
++    }
++
++    private ToDoItem find(String id) {
++        ArrayList<ToDoItem> items = MainFragment.getLocallyStoredData(new StoreRetrieveData(this, MainFragment.FILENAME));
++        for (ToDoItem item : items) {
++            if (item.getIdentifier().toString().equals(id)) return item;
++        }
++        throw new IllegalArgumentException("no to-do with id " + id);
++    }
++}
+diff --git a/build.gradle b/build.gradle
+index f1b98cf..88c7bf6 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -6,7 +6,7 @@ buildscript {
+     }
+     dependencies {
+         classpath 'com.android.tools.build:gradle:3.2.1'
+-        classpath 'com.google.gms:google-services:1.3.0-beta1'
++        // rewrite-anything: the google-services plugin (1.3.0-beta1) is no longer published and is not applied, see app/build.gradle
+ 
+         // NOTE: Do not place your application dependencies here; they belong
+         // in the individual module build.gradle files
