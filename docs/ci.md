@@ -227,6 +227,8 @@ The job uploads the board, the proof report (schema v0), the run folders and the
 
 A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`), or `examples/streaks-expo/rewrite-anything.config.json` with `to_framework=react-native-expo`, `original_build`, and the pinned Streaks `source_repo` and `source_sha` (`flutter-to-expo`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
 
+`examples/minimal-todo-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose`, `emu_profile=pixel_2` and the pinned Minimal-Todo source is recorded for `android-views-to-compose`. The entry's stack is written by `scripts/android-proof-meta.mjs` and names what was measured: an Expo original's Expo and React Native versions, a Flutter pack's Flutter version, an Android Views original's views library, language and targetSdk (read from its `app/build.gradle` at the pinned commit) with the port's Compose BOM and Kotlin. Never Expo for a Views original.
+
 ## Reproducing the iOS proof on a hosted runner
 
 `.github/workflows/ios-proof.yml` (manual dispatch, also on changes to the example) builds the Streakly original (Expo
