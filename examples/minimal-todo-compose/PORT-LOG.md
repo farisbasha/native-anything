@@ -122,3 +122,9 @@ The whole-pixel size rule (10) moved list, add, edit, settings, about and remind
     caret on or off. Count so far: the original's caret was on in 1 of 15 captures of `add` and `edit` (runs 4 to 7, light and dark, and
     the 3-capture noise floors). With the caret drawn on both sides, a screen still fails when the two captures land in different phases.
     That is a limit of the capture, reported with every result, not hidden: no mask, no threshold change, no rerun until green.
+
+## Result of iteration 7 (light 50009525925 with defects, dark 50009556985)
+
+Light 8 of 8, dark 7 of 8 (`add` on caret phase, see 22). Planted defects 8 of 10 caught; d6 missed, d9 "other finding only". Numbers and
+table: `packs/android-views-to-compose/proof/README.md`, `defects-result.md`. First complete run: 0 of 8 at 60.99 to 98.37 % ink; seven
+iterations; the rules each one produced are in the pack's mappings.
