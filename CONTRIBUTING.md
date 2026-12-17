@@ -144,8 +144,8 @@ application to prove it on.
 
 1. **Pick one** whose status is `wanted`. A row marked "not provable yet" can still get a pack, but it stays
    experimental until the judge can check that kind of migration; say in the issue that you know.
-2. **Claim it on its issue.** Every pair has an issue labelled `pack-wanted` (search for its id). Comment "I'll take this"
-   there; if the pair has no issue yet, open one with the [new pack form](https://github.com/farisbasha/rewrite-anything/issues/new?template=new_pack.yml)
+2. **Claim it on its issue.** Once the catalogue issues are opened, each pair has one labelled `pack-wanted` (search for
+   its id). Comment "I'll take this" there; if the pair has no issue yet, open one with the [new pack form](https://github.com/farisbasha/rewrite-anything/issues/new?template=new_pack.yml)
    and put the id in the title. A maintainer adds `claim:` to the entry, and the row shows as claimed.
 3. **Start from the entry**: `rwa new pack <id>` fills the names, mode and sample application from it and prints the card
    to follow first. Then follow [If you add a pack](#if-you-add-a-pack).

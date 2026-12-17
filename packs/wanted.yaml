@@ -14,7 +14,7 @@
 # - proof: web, api or app when the judge can prove the pair today; gap (with gap: why) when it cannot.
 # - why: one factual line; `source:` points to where it can be checked (an end-of-life notice, official docs).
 # - sample: a permissively licensed original application. Licence and existence checked with the GitHub API when the
-#   entry was added (18 Dec 2026); check again before you build on it. Leave it out rather than guess.
+#   entry was added (17 Dec 2026); check again before you build on it. Leave it out rather than guess.
 # - claim: {by, since, pr}: set by a maintainer when someone claims the pair on its issue (CONTRIBUTING.md,
 #   "Claim a wanted migration"). A claim with no pull request expires after 30 days.
 version: 1
@@ -164,7 +164,7 @@ entries:
     proof: web
     difficulty: L
     difficulty_why: "Ember Data, the router and services are conventions with no one-to-one React counterpart."
-    why: "A common request when a team standardises on React; Ember's conventions have to be replaced explicitly."
+    why: "Ember's implicit conventions (Ember Data, route model hooks, services) become explicit React components and hooks."
     sample: {url: "https://github.com/tastejs/todomvc/tree/master/examples/emberjs", licence: MIT}
   - id: ember-to-vue
     category: legacy-web
@@ -368,7 +368,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "Services and DI become modules and stores; RxJS streams need to be unwound."
-    why: "Teams move from Angular to Svelte for smaller bundles and less framework code per component."
+    why: "Svelte compiles components to plain JavaScript, with no runtime dependency injection or zone."
     sample: {url: "https://github.com/realworld-apps/angular-realworld-example-app", licence: MIT}
   - id: angular-to-solid
     category: modern-web
@@ -388,7 +388,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "Templates are close; DI, modules and RxJS-based services need rework."
-    why: "A frequent move for teams that want Angular-like templates with less framework structure."
+    why: "Vue keeps HTML templates like Angular's, without modules and dependency injection."
     sample: {url: "https://github.com/realworld-apps/angular-realworld-example-app", licence: MIT}
   - id: react-to-svelte
     category: modern-web
@@ -417,7 +417,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "JSX to templates, hooks to composables, context to provide/inject."
-    why: "The reverse of the verified Vue to React pack, often asked for by teams that standardise on Vue."
+    why: "The reverse of the Vue to React pack: JSX components become Vue single-file components."
     sample: {url: "https://github.com/gothinkster/react-redux-realworld-example-app", licence: MIT}
   - id: vue-to-svelte
     category: modern-web
@@ -437,7 +437,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "Reactive statements become hooks; transitions and stores need libraries."
-    why: "Asked for when a Svelte application has to join a React codebase or hiring pool."
+    why: "Moves Svelte components into the React ecosystem of component libraries and tooling."
     sample: {url: "https://github.com/sveltejs/realworld", licence: MIT}
   - id: svelte4-to-svelte5
     category: modern-web
@@ -457,7 +457,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "Load functions and form actions map to server components and server actions; components are rewritten."
-    why: "Requested when a team consolidates on React."
+    why: "Moves a SvelteKit application to React while keeping file routing and server loading."
     sample: {url: "https://github.com/sveltejs/realworld", licence: MIT}
   - id: remix-to-react-router7
     category: modern-web
@@ -476,7 +476,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "File routing carries over; useFetch, middleware and Vue components are rewritten."
-    why: "Requested when a team moves its Vue front end to React."
+    why: "Moves a Nuxt application to React while keeping file routing and server rendering."
   - id: redux-to-zustand
     category: modern-web
     from: {framework: redux, name: Redux, stack: react-web}
@@ -555,7 +555,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "Server components and route handlers become loaders and actions."
-    why: "Requested by teams that want to run on any Node host without Next.js-specific features."
+    why: "React Router 7 framework mode runs on any Node host with loaders and actions instead of Next.js-specific APIs."
     sample: {url: "https://github.com/yukicountry/realworld-nextjs-rsc", licence: MIT}
   - id: nextjs-to-sveltekit
     category: modern-web
@@ -780,8 +780,7 @@ entries:
     proof: api
     difficulty: S
     difficulty_why: "Route configs and Joi validation map to Fastify routes and JSON Schema."
-    why: "hapi's last minor release was in February 2023; Fastify has a similar plugin and schema model."
-    source: https://github.com/hapijs/hapi/releases
+    why: "Fastify has a similar plugin and route-schema model, with JSON Schema validation and serialisation."
   - id: loopback3-to-nestjs
     category: backend
     from: {framework: loopback3, name: LoopBack 3}
@@ -817,7 +816,7 @@ entries:
     proof: api
     difficulty: M
     difficulty_why: "Decorators, pipes and class-validator rules become explicit Go code with the same error bodies."
-    why: "Requested for services where a single Go binary is easier to operate than a Node runtime."
+    why: "Moves a TypeScript service to one static Go binary with no Node runtime to ship."
     sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
   - id: nestjs-to-axum
     category: backend
@@ -1036,7 +1035,6 @@ entries:
     difficulty_why: "Service managers, MVC modules and Zend_Db tables all need replacements."
     why: "Zend Framework reached end of life when it moved to the Linux Foundation as Laminas."
     source: https://getlaminas.org/about/foundation
-    sample: {url: "https://github.com/laminas/laminas-mvc-skeleton", licence: BSD-3-Clause}
   - id: laminas-to-symfony
     category: backend
     from: {framework: laminas, name: Laminas MVC}
@@ -1081,36 +1079,36 @@ entries:
     from: {framework: aspnet-mvc, name: ASP.NET MVC 5 (.NET Framework)}
     to: {framework: aspnet-core, name: ASP.NET Core}
     needs_stack: [from]
-    proof: web
+    proof: gap
+    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
     difficulty: M
     difficulty_why: "System.Web is gone: HttpContext, Global.asax, web.config and bundling all change."
     why: "ASP.NET MVC 5 runs only on .NET Framework on Windows; ASP.NET Core runs on Linux containers."
     source: https://learn.microsoft.com/en-us/aspnet/core/migration/mvc
     sample: {url: "https://github.com/dotnet-architecture/eShopModernizing", licence: MIT}
-    note: "The original needs a Windows runner with .NET Framework to run."
   - id: aspnet-webforms-to-aspnet-core
     category: backend
     from: {framework: aspnet-webforms, name: ASP.NET Web Forms}
     to: {framework: aspnet-core, name: ASP.NET Core (Razor Pages or Blazor)}
     needs_stack: [from]
-    proof: web
+    proof: gap
+    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
     difficulty: L
     difficulty_why: "ViewState, postbacks and server controls have no counterpart; each page is rebuilt."
     why: "Web Forms is not available on .NET Core or .NET 5 and later."
     source: https://learn.microsoft.com/en-us/dotnet/architecture/blazor-for-web-forms-developers/
     sample: {url: "https://github.com/dotnet-architecture/eShopModernizing", licence: MIT}
-    note: "The original needs a Windows runner with .NET Framework to run."
   - id: aspnet-webapi2-to-aspnet-core
     category: backend
     from: {framework: aspnet-webapi, name: ASP.NET Web API 2}
     to: {framework: aspnet-core, name: ASP.NET Core}
     needs_stack: [from]
-    proof: api
+    proof: gap
+    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
     difficulty: M
     difficulty_why: "Controllers carry over; JSON serialisation defaults (Newtonsoft to System.Text.Json) change responses."
     why: "Web API 2 runs only on .NET Framework; ASP.NET Core is cross-platform."
     source: https://learn.microsoft.com/en-us/aspnet/core/migration/webapi
-    note: "The original needs a Windows runner with .NET Framework to run."
   - id: wcf-to-aspnet-core
     category: backend
     from: {framework: wcf, name: WCF}
@@ -1197,6 +1195,52 @@ entries:
     difficulty: M
     difficulty_why: "Routes become procedures; clients change with the server."
     why: "Gives end-to-end types between a TypeScript client and server without a schema file."
+  # Pairs that already have a pack: their rows show its status (in progress, experimental or verified).
+  - id: spring-to-nestjs
+    category: backend
+    from: {framework: spring, name: Spring Boot}
+    to: {framework: nestjs, name: NestJS}
+    proof: api
+    difficulty: M
+    difficulty_why: "Annotations map closely to NestJS decorators; Jackson's JSON and error defaults must be matched."
+    why: "NestJS has the same controller, service and DI structure as Spring, in TypeScript."
+    sample: {url: "https://github.com/gothinkster/spring-boot-realworld-example-app", licence: MIT}
+  - id: express-to-hono
+    category: backend
+    from: {framework: express, name: Express}
+    to: {framework: hono, name: Hono}
+    proof: api
+    difficulty: S
+    difficulty_why: "Routes and middleware map one to one; body parsing and error responses differ by default."
+    why: "Hono uses Web standard Request and Response and runs on Node, Bun, Deno and edge runtimes."
+    source: https://hono.dev/docs/
+    sample: {url: "https://github.com/TonyMckes/conduit-realworld-example-app", licence: MIT}
+  - id: django-to-fastapi
+    category: backend
+    from: {framework: django, name: Django}
+    to: {framework: fastapi, name: FastAPI}
+    proof: api
+    difficulty: M
+    difficulty_why: "The ORM and serializers move to SQLAlchemy and Pydantic; validation error bodies must be kept."
+    why: "FastAPI generates the OpenAPI document from type hints and runs on ASGI servers."
+    sample: {url: "https://github.com/c4ffein/realworld-django-ninja", licence: MIT}
+  - id: flask-to-fastapi
+    category: backend
+    from: {framework: flask, name: Flask}
+    to: {framework: fastapi, name: FastAPI}
+    proof: api
+    difficulty: S
+    difficulty_why: "Blueprints become routers; FastAPI's own 422 errors must be replaced to keep Flask's bodies."
+    why: "FastAPI adds typed request models and generated OpenAPI to the same Python stack."
+    sample: {url: "https://github.com/gothinkster/flask-realworld-example-app", licence: MIT}
+  - id: rails-to-express
+    category: backend
+    from: {framework: rails, name: Ruby on Rails}
+    to: {framework: express, name: Express}
+    proof: api
+    difficulty: M
+    difficulty_why: "Strong params, callbacks and Rails error formats are implicit and must be written out."
+    why: "Lets a team run its API in the same language as its JavaScript front end."
   # ---------------- full-stack ----------------
   - id: nextjs-to-laravel
     category: full-stack
@@ -1466,97 +1510,98 @@ entries:
     from: {framework: cordova, name: Apache Cordova}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Cordova applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "WebView screens become native views; every Cordova plugin needs an Expo module."
     why: "Native views instead of a WebView, and Expo modules instead of Cordova plugins."
     sample: {url: "https://github.com/apache/cordova-app-hello-world", licence: Apache-2.0}
-    note: "App mode has profiles for Expo, Flutter, SwiftUI and Compose; the Cordova original needs its own build steps."
   - id: cordova-to-flutter
     category: mobile
     from: {framework: cordova, name: Apache Cordova}
     to: {framework: flutter, name: Flutter}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Cordova applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "HTML and CSS screens are rebuilt as widgets; plugins become Flutter packages."
     why: "Replaces a WebView application with Flutter's own renderer on both platforms."
     sample: {url: "https://github.com/apache/cordova-app-hello-world", licence: Apache-2.0}
-    note: "App mode has profiles for Expo, Flutter, SwiftUI and Compose; the Cordova original needs its own build steps."
   - id: phonegap-to-expo
     category: mobile
     from: {framework: phonegap, name: PhoneGap}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run PhoneGap applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "Same as Cordova, often with older plugins that no longer build."
     why: "Adobe ended PhoneGap and shut down PhoneGap Build on 1 October 2020."
     source: https://blog.phonegap.com/update-for-customers-using-phonegap-and-phonegap-build-cc701c77502c
-    note: "App mode has profiles for Expo, Flutter, SwiftUI and Compose; the PhoneGap original needs its own build steps."
   - id: ionic-to-expo
     category: mobile
     from: {framework: ionic, name: Ionic (Angular)}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Ionic applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "Ionic components and Angular services are rebuilt as React Native views and hooks."
     why: "Native views instead of a WebView for the same screens."
     sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
-    note: "App mode has profiles for Expo, Flutter, SwiftUI and Compose; the Ionic original needs its own build steps."
   - id: ionic-to-flutter
     category: mobile
     from: {framework: ionic, name: Ionic (Angular)}
     to: {framework: flutter, name: Flutter}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Ionic applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "Every Ionic component needs a matching widget; Capacitor plugins become packages."
     why: "Replaces WebView rendering with Flutter's own renderer."
     sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
-    note: "App mode has profiles for Expo, Flutter, SwiftUI and Compose; the Ionic original needs its own build steps."
   - id: xamarin-to-maui
     category: mobile
     from: {framework: xamarin, name: Xamarin.Forms}
     to: {framework: maui, name: .NET MAUI}
     needs_stack: [from, to]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Xamarin or .NET MAUI applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: M
     difficulty_why: "Renderers become handlers and namespaces change; most XAML carries over."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
     source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
     sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
-    note: "No app-mode profile for Xamarin or .NET MAUI yet."
   - id: xamarin-to-flutter
     category: mobile
     from: {framework: xamarin, name: Xamarin.Forms}
     to: {framework: flutter, name: Flutter}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Xamarin applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "XAML pages and C# view models are rebuilt as widgets and Dart state."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
     source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
     sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
-    note: "No app-mode profile for Xamarin yet; the Flutter side has one."
   - id: xamarin-to-expo
     category: mobile
     from: {framework: xamarin, name: Xamarin.Forms}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Xamarin applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "XAML layouts become flexbox views; C# services become TypeScript."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
     source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
     sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
-    note: "No app-mode profile for Xamarin yet; the Expo side has one."
   - id: android-views-to-compose
     category: mobile
     from: {framework: android-views, name: Android Views (XML layouts)}
     to: {framework: jetpack-compose, name: Jetpack Compose}
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Android Views applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: M
     difficulty_why: "Each XML layout and adapter becomes a composable; Fragments and ViewModels can stay."
     why: "Jetpack Compose is Android's recommended toolkit for building native UI."
@@ -1566,7 +1611,8 @@ entries:
     category: mobile
     from: {framework: android-java, name: Android in Java, stack: jetpack-compose}
     to: {framework: android-kotlin, name: Android in Kotlin, stack: jetpack-compose}
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Android Views applications written in Java yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: M
     difficulty_why: "Android Studio converts files, but nullability and idioms need a human pass per file."
     why: "Kotlin is Android's preferred language; new Jetpack libraries are Kotlin-first."
@@ -1576,7 +1622,8 @@ entries:
     from: {framework: uikit, name: UIKit}
     to: {framework: swiftui, name: SwiftUI}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run UIKit applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "View controllers, delegates and Auto Layout become views and state; navigation changes model."
     why: "SwiftUI is Apple's declarative UI framework and the base of its newest APIs."
@@ -1586,7 +1633,8 @@ entries:
     category: mobile
     from: {framework: objc, name: Objective-C (iOS), stack: swiftui}
     to: {framework: swift, name: Swift (iOS), stack: swiftui}
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Objective-C applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "No automatic converter; bridging headers let the port go class by class."
     why: "New Apple frameworks and APIs are designed for Swift first."
@@ -1605,21 +1653,21 @@ entries:
     from: {framework: nativescript, name: NativeScript}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run NativeScript applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "NativeScript XML or Angular templates become React Native components."
     why: "Moves to the React Native ecosystem and its larger set of maintained modules."
-    note: "App mode has no NativeScript profile; the original needs its own build steps."
   - id: titanium-to-expo
     category: mobile
     from: {framework: titanium, name: Titanium (Alloy)}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Titanium applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: L
     difficulty_why: "Alloy views and controllers become components; Titanium modules need replacements."
     why: "Moves to the React Native ecosystem and its maintained Expo modules."
-    note: "App mode has no Titanium profile; the original needs its own build steps."
   - id: flutter-to-swiftui
     category: mobile
     from: {framework: flutter, name: Flutter}
@@ -1657,12 +1705,28 @@ entries:
     from: {framework: jetpack-compose, name: Jetpack Compose (Android)}
     to: {framework: compose-multiplatform, name: Compose Multiplatform (iOS)}
     needs_stack: [to]
-    proof: app
+    proof: gap
+    gap: "App mode has no profile to build and run Compose Multiplatform on iOS yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: M
     difficulty_why: "Shared UI code moves to common modules; Android-only APIs need expect/actual."
     why: "Compose Multiplatform runs the same Compose UI code on iOS."
     source: https://www.jetbrains.com/compose-multiplatform/
-    note: "The iOS side has no Compose Multiplatform profile yet."
+  - id: expo-to-flutter
+    category: mobile
+    from: {framework: react-native-expo, name: React Native / Expo, stack: expo}
+    to: {framework: flutter, name: Flutter}
+    proof: app
+    difficulty: M
+    difficulty_why: "Flexbox views become widgets; text metrics and platform fonts need tuning to look the same."
+    why: "Flutter draws every pixel itself, so both platforms render the same."
+  - id: flutter-to-expo
+    category: mobile
+    from: {framework: flutter, name: Flutter}
+    to: {framework: react-native-expo, name: React Native / Expo, stack: expo}
+    proof: app
+    difficulty: M
+    difficulty_why: "Material widgets become React Native views; Material 3 looks have to be rebuilt to match."
+    why: "Moves a Dart application to TypeScript and the React Native ecosystem."
   # ---------------- desktop ----------------
   - id: electron-to-tauri
     category: desktop
@@ -1781,7 +1845,7 @@ entries:
     difficulty: M
     difficulty_why: "Schema-less documents get a schema; populate() and middleware hooks become explicit queries."
     why: "Prisma generates types from one schema file, so queries are checked at compile time."
-    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+    note: "Responses are compared through the HTTP API. There is no MongoDB database adapter yet, so stored documents are not compared (a db-adapter contribution would add it)."
   - id: mongoose-to-drizzle
     category: database
     from: {framework: mongoose, name: Mongoose (MongoDB), stack: express}
@@ -1790,7 +1854,7 @@ entries:
     difficulty: L
     difficulty_why: "A document-to-relational move: embedded documents become tables and joins."
     why: "Moves from MongoDB documents to typed SQL tables with migrations."
-    note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
+    note: "Responses are compared through the HTTP API. There is no MongoDB database adapter yet, so stored documents are not compared (a db-adapter contribution would add it)."
   - id: sequelize-to-prisma
     category: database
     from: {framework: sequelize, name: Sequelize, stack: express}
@@ -1855,7 +1919,7 @@ entries:
     difficulty: L
     difficulty_why: "Data model and data both move; ObjectIds, embedded arrays and loose types need a plan."
     why: "Moves to a relational database with transactions, joins and constraints across tables."
-    note: "Proved through the HTTP API in front of the database; the data copy itself is not judged."
+    note: "Responses are compared through the HTTP API. There is no MongoDB database adapter yet, so stored documents are not compared (a db-adapter contribution would add it)."
   - id: mysql-to-postgresql
     category: database
     from: {framework: mysql, name: MySQL, stack: laravel}
@@ -1863,7 +1927,7 @@ entries:
     proof: api
     difficulty: M
     difficulty_why: "Case-insensitive collations, zero dates and implicit casts change query results."
-    why: "Teams move for PostgreSQL's types (JSONB, arrays) and extensions."
+    why: "Moves to PostgreSQL's stricter types and its JSONB, array and extension support."
     note: "Proved through the HTTP API in front of the database; the data copy itself is not judged."
   - id: ef6-to-ef-core
     category: database
@@ -1933,8 +1997,7 @@ entries:
     proof: web
     difficulty: M
     difficulty_why: "Task configuration becomes module imports; script order in HTML becomes the import graph."
-    why: "Grunt's last release was in January 2023; Vite replaces the whole task pipeline."
-    source: https://github.com/gruntjs/grunt/releases
+    why: "Vite replaces a hand-written task pipeline with a standard dev server and bundler."
     note: "The judge compares the built application, not the build: same pages before and after."
   - id: browserify-to-vite
     category: build-tooling
@@ -2105,12 +2168,12 @@ entries:
     category: language
     from: {framework: dotnet-framework, name: .NET Framework 4.x, stack: aspnet-core}
     to: {framework: dotnet, name: .NET 8 or later, stack: aspnet-core}
-    proof: api
+    proof: gap
+    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
     difficulty: L
     difficulty_why: "System.Web, AppDomains and WCF are gone; the upgrade assistant only covers part."
     why: "New .NET features and performance work land only in .NET 5 and later."
     source: https://learn.microsoft.com/en-us/dotnet/core/porting/
-    note: "The original needs a Windows runner with .NET Framework to run."
   - id: node-legacy-to-node-lts
     category: language
     from: {framework: node14, name: Node.js 14, stack: express}
@@ -2150,7 +2213,6 @@ entries:
     difficulty: M
     difficulty_why: "Implicits become given/using; macros must be rewritten."
     why: "Scala 3 is the current major version; Scala 2 macros do not run on it."
-    source: https://docs.scala-lang.org/scala3/guides/migration/compatibility-intro.html
     note: "For a service: `rwa upgrade` replays the same requests before and after."
   - id: moment-to-date-fns
     category: language

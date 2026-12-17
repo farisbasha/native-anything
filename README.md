@@ -181,10 +181,10 @@ stay in the repository; `rwa pack catalog` lists all of them.
 
 ### Pick a migration to build
 
-[`packs/wanted.yaml`](packs/wanted.yaml) lists migrations nobody has built yet (AngularJS, jQuery and Backbone front ends,
+[`packs/wanted.yaml`](packs/wanted.yaml) lists the migrations we want built, most with no pack yet (AngularJS, jQuery and Backbone front ends,
 Spring Boot, Struts, Django, Rails and PHP back ends, WordPress and Drupal sites, Cordova, Xamarin and UIKit applications, and
 moves to Rust and Go), each with why it matters, how hard it is, how the judge would prove it (or that it cannot yet)
-and a permissively licensed original to prove it on. Browse it on the [wanted migrations page](https://farisbasha.github.io/rewrite-anything/migrations/wanted/)
+and, where one is known, a permissively licensed original to prove it on. Browse it on the [wanted migrations page](https://farisbasha.github.io/rewrite-anything/migrations/wanted/)
 or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of them is supported until its row says verified.
 
 ## Proof, by showcase

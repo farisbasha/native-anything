@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 
 import type { CatalogEntry } from '../src/core/packs/catalog.js';
 import { buildCatalog } from '../src/core/packs/catalog.js';
+import { parseManifest } from '../src/core/packs/manifest.js';
 import { renderPack } from '../src/core/packs/scaffold.js';
 import {
   CATEGORIES,
@@ -121,6 +122,15 @@ describe('wanted catalogue (packs/wanted.yaml)', () => {
     assert.match(bad, /p-to-q: duplicate id/);
     assert.match(bad, /not-a-pack-id: .*-to-/);
     assert.match(bad, /r-to-s: sample.licence "GPL-3.0"/);
+  });
+
+  it('every entry scaffolds a pack.yaml that parses (names with brackets and slashes included)', () => {
+    for (const e of file.entries) {
+      const y = renderPack({ name: e.id, wanted: e }).files.get('pack.yaml') ?? '';
+      const m = parseManifest(y);
+      assert.ok(m.ok, `${e.id}: ${m.ok ? '' : m.errors.join('; ')}`);
+      if (m.ok) assert.equal(m.manifest.title, `${e.from.name} to ${e.to.name}`, e.id);
+    }
   });
 
   it('rwa new pack <id> fills the pack from its entry; other ids render as before', () => {

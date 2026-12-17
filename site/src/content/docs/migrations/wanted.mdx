@@ -9,11 +9,11 @@ sidebar:
 
 import WantedMigrations from '../../../components/WantedMigrations.astro';
 
-**Pick a migration to build.** Every row is a pair that has no pack yet, or one that is on its way. Nothing here is supported until its row says **verified**: that status, like **experimental** and **in progress**, is computed from the packs and the [proof ledger](/rewrite-anything/evidence/) when the site is built, never typed by hand.
+**Pick a migration to build.** Most rows are pairs that have no pack yet; a few already have one, and their row shows how far it got. Nothing here is supported until its row says **verified**: that status, like **experimental** and **in progress**, is computed from the packs and the [proof ledger](/rewrite-anything/evidence/) when the site is built, never typed by hand.
 
 **Proof** says how the judge would check the port today: pages in a browser (web), the same HTTP requests on both sides (backend), or screens on a simulator or emulator (application). **Not provable yet** means the judge cannot check that kind of migration today; the row says what is missing, and a pack for it stays experimental.
 
-To take one: open (or comment on) the issue of the pair to claim it, then run `rwa new pack <id>` in a checkout. It fills the new pack from the entry and names the card to follow first. The claim rules are in [Contributing](/rewrite-anything/guides/contributing/#claim-a-wanted-migration). From the command line: `rwa wanted --category backend`.
+To take one: comment on the issue of the pair (or open one) to claim it, then run `rwa new pack <id>` in a checkout. It fills the new pack from the entry and names the card to follow first. The claim rules are in [Contributing](/rewrite-anything/guides/contributing/#claim-a-wanted-migration). From the command line: `rwa wanted --category backend`.
 
 <WantedMigrations />
 
