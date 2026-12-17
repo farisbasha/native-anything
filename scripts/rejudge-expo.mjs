@@ -94,13 +94,15 @@ for (const [sample, ...dirs] of SAMPLES) {
     web2 && fs.existsSync(web2) && port2 && fs.existsSync(port2)
       ? ['--noise', `${web},${web2}`, '--noise', `${a},${placed(port2, rawOf(sample, 'b')).dir}`]
       : [];
-  const r = spawnSync(process.execPath, [rwa, 'web', 'compare', web, a, ...noise, '--json'], {
+  // the report goes to a file: a large report on stdout is cut short when the CLI exits before the pipe is drained
+  const report = path.join(tmp, `${sample.replace(/[^a-z0-9]+/gi, '-')}.json`);
+  const r = spawnSync(process.execPath, [rwa, 'web', 'compare', web, a, ...noise, '--out', report], {
     encoding: 'utf8',
     maxBuffer: 1 << 28,
   });
   let states;
   try {
-    ({ states } = JSON.parse(r.stdout));
+    ({ states } = read(report));
   } catch {
     console.error(`${sample}: no report (${r.stderr.trim()})`);
     process.exitCode = 1;
