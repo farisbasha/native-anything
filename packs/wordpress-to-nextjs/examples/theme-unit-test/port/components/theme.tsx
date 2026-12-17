@@ -372,10 +372,10 @@ function Comments({ post }: { post: Post }) {
   const descendants = (id: number): Comment[] => kids(id).flatMap((k) => [k, ...descendants(k.id)]);
   let n = 0;
   const top = { even: 0 };
-  const item = (c: Comment, depth: number, threadParity: string): React.ReactNode => {
-    const parity = n++ % 2 === 0 ? 'even' : 'odd alt';
+  const item = (c: Comment, depth: number, threadOddEven: string): React.ReactNode => {
+    const oddEven = n++ % 2 === 0 ? 'even' : 'odd alt';
     const sub = kids(c.id);
-    const cls = ['comment', ...(c.type === 'pingback' ? ['pingback'] : []), parity, ...(depth === 1 ? [threadParity] : []), `depth-${depth}`];
+    const cls = ['comment', ...(c.type === 'pingback' ? ['pingback'] : []), oddEven, ...(depth === 1 ? [threadOddEven] : []), `depth-${depth}`];
     if (sub.length) cls.push('parent');
     if (c.type === 'pingback' || c.type === 'trackback')
       return (
