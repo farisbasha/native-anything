@@ -69,6 +69,11 @@ on:
         description: Noise probe instead of a proof (scripts/android-noise-probe.sh, screens = the screens to probe, empty = today habit)
         default: false
         type: boolean
+      emu_profile:
+        description: 'Emulator device profile. pixel_6 (1080 x 2400) is the default; pixel_2 (1080 x 1920, 16:9) for an original that targets an SDK below 26, which Android letterboxes at a 1.86 aspect ratio on a taller screen'
+        default: pixel_6
+        type: choice
+        options: [pixel_6, pixel_2]
       kind:
         description: 'What this run is for the ledger: prove (maintainer proof), repro or fresh. Only a light, all-screens run of the Compose pack config on main, with the original built here, is recorded.'
         default: prove
@@ -104,7 +109,7 @@ env:
   LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
   API_LEVEL: '34'
   EMU_TARGET: google_apis
-  EMU_PROFILE: pixel_6
+  EMU_PROFILE: ${{ inputs.emu_profile || 'pixel_6' }}
   EMU_ARCH: x86_64
 
 jobs:
@@ -146,7 +151,7 @@ jobs:
       - name: Prepare the config (appearance override, device = emulator)
         run: |
           CFGDIR=$(dirname "$CONFIG")
-          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";j.statusBarPt=48;j.launchWaitMs=6000;fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
+          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";if(process.env.EMU_PROFILE==="pixel_6")j.statusBarPt=48;j.launchWaitMs=6000;fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
           echo "CI_CONFIG=$GITHUB_WORKSPACE/$CFGDIR/ci.config.json" >> "$GITHUB_ENV"
           echo "CI_DIR=$GITHUB_WORKSPACE/$CFGDIR" >> "$GITHUB_ENV"
           echo "RWA_OUT=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"

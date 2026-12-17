@@ -49,6 +49,8 @@ app data is reachable through `adb shell run-as` only if the APKs are debuggable
 | install | `adb install -r -t -d <apk>` |
 | cold start a screen | `am force-stop` both apps, then `am start -S -W` |
 | capture | `adb exec-out screencap -p` until three identical frames; black and one-colour (splash) frames never count; a lock screen (keyguard reported by `dumpsys window`) stops the run |
+| old target SDK | once after the original is installed: when its `targetSdk` is below the device's minimum supported one (28 on Android 14), the driver opens it, taps OK on Android's "built for an older version" warning and closes it, so no capture shows the warning. Android remembers the answer until the app is uninstalled. The app is not changed |
+| system dialog guard | a capture whose front window is a system dialog (package `android` or the permission controller) fails with the dialog's text instead of being judged as the screen |
 | element frames | `adb exec-out uiautomator dump`, labels = content description else text, converted to dp |
 | device state | night mode (`cmd uimode night`), font scale 1.0, status-bar demo mode; saved to `.rewrite-anything/device-state.json` and put back by `rwa shutdown` |
 
@@ -64,7 +66,8 @@ from `dumpsys window`.
 
 The same driver runs on an Android emulator. `.github/workflows/android-proof.yml` boots an API 34 x86_64 emulator on a hosted runner, builds
 the apps for x86_64, runs `rwa prove` and uploads the board and report ([docs/ci.md](ci.md#reproducing-an-android-proof-on-a-hosted-emulator)).
-Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
+An original that targets an SDK below 26 is letterboxed by Android at a 1.86 aspect ratio on a taller screen such as the Pixel 6; dispatch
+with `emu_profile=pixel_2` (1080 x 1920) so it fills the screen as it did on the phones it was written for. Set `ANDROID_SERIAL=emulator-5554` (or `"device": "emulator-5554"`) to run it on a local emulator. Emulator numbers and physical-device numbers are kept
 apart. Flutter apps: [docs/flutter.md](flutter.md).
 
 ## Porting tip: layout and text helpers
