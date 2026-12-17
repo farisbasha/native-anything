@@ -72,8 +72,8 @@
     },
     {
       "id": "streakly-flutter-emulator",
-      "what": "Streakly Flutter port, hosted Android emulator, light, android-proof run 49854046830.",
-      "report": "packs/expo-to-flutter/proof/proof-report.v0.json",
+      "what": "Streakly Flutter port, hosted Android emulator, light, android-proof run 49854046830 (branch run, before the baseline fix: settings close 97.4). Kept for the research notes that measured it; the pack's showcase is the ledger run below.",
+      "report": "examples/streakly-flutter/aa-captures/proof-report.v0.json",
       "judgeVersion": "0.4.0-alpha.2",
       "captures": {
         "original": "examples/streakly-flutter/aa-captures/{screen}/original.png",
@@ -84,6 +84,22 @@
         "topPt": 32,
         "bottomPt": 0,
         "source": "RECOVERED, not recorded: 420 dpi, 32 dp status bar, no bottom mask reproduce all 5 screens exactly."
+      }
+    },
+    {
+      "id": "streakly-flutter-emulator-ledger",
+      "what": "Streakly Flutter port, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 50029703965 on main (ledger entry expo-to-flutter/2026-12-17-50029703965). All five screens pass.",
+      "report": "packs/expo-to-flutter/proof/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.6",
+      "captures": {
+        "original": "examples/streakly-flutter/proof-emulator/captures/{screen}/original.png",
+        "native": "examples/streakly-flutter/proof-emulator/captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 2.625,
+        "topPt": 32,
+        "bottomPt": 0,
+        "source": "RECOVERED, not recorded: the same geometry as the earlier Flutter and Compose emulator sets (420 dpi, 32 dp status bar, no bottom mask); reproduces all 5 screens exactly."
       }
     },
     {

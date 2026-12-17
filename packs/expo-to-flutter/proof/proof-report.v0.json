@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 17:12",
+  "generated": "2026-12-17 10:37",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.2"
+    "version": "0.4.0-alpha.6"
   },
   "title": "Streakly: React Native to Flutter",
   "mode": "app",
@@ -83,13 +83,13 @@
   "results": [
     {
       "id": "settings",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 97.4,
-        "firstInkMatch": 97.4,
-        "contentMatch": 99.83,
-        "rawMatch": 99.85,
+        "inkMatch": 99.66,
+        "firstInkMatch": 99.66,
+        "contentMatch": 99.98,
+        "rawMatch": 99.91,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 21,
@@ -101,16 +101,38 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:11:47.779Z"
+      "at": "2026-12-17T10:36:07.141Z"
     },
     {
       "id": "new",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.62,
-        "firstInkMatch": 99.62,
-        "contentMatch": 99.96,
+        "inkMatch": 99.47,
+        "firstInkMatch": 99.47,
+        "contentMatch": 99.95,
+        "rawMatch": 99.89,
+        "largestClusterPx": 0,
+        "frames": {
+          "rnElements": 69,
+          "nativeElements": 69,
+          "matched": 69,
+          "missing": 0,
+          "withinPt": 69,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-17T10:36:24.608Z"
+    },
+    {
+      "id": "edit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.67,
+        "firstInkMatch": 99.67,
+        "contentMatch": 99.97,
         "rawMatch": 99.9,
         "largestClusterPx": 0,
         "frames": {
@@ -123,39 +145,17 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:12:04.308Z"
-    },
-    {
-      "id": "edit",
-      "status": "pass",
-      "iterations": 1,
-      "metrics": {
-        "inkMatch": 99.33,
-        "firstInkMatch": 99.33,
-        "contentMatch": 99.94,
-        "rawMatch": 99.88,
-        "largestClusterPx": 0,
-        "frames": {
-          "rnElements": 69,
-          "nativeElements": 69,
-          "matched": 69,
-          "missing": 0,
-          "withinPt": 69,
-          "textBox": 0,
-          "worstDeltaPt": 0
-        }
-      },
-      "at": "2026-12-16T17:12:20.708Z"
+      "at": "2026-12-17T10:36:41.840Z"
     },
     {
       "id": "today",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.08,
-        "firstInkMatch": 99.08,
-        "contentMatch": 99.9,
-        "rawMatch": 99.87,
+        "inkMatch": 99.77,
+        "firstInkMatch": 99.77,
+        "contentMatch": 99.97,
+        "rawMatch": 99.91,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 43,
@@ -167,17 +167,17 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:12:36.892Z"
+      "at": "2026-12-17T10:36:59.420Z"
     },
     {
       "id": "habit",
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.17,
-        "firstInkMatch": 99.17,
-        "contentMatch": 99.83,
-        "rawMatch": 99.82,
+        "inkMatch": 99.95,
+        "firstInkMatch": 99.95,
+        "contentMatch": 99.99,
+        "rawMatch": 99.91,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 72,
@@ -189,16 +189,16 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:12:53.779Z"
+      "at": "2026-12-17T10:37:16.725Z"
     }
   ],
   "summary": {
     "total": 5,
-    "pass": 4,
+    "pass": 5,
     "candidate": 0,
-    "close": 1,
+    "close": 0,
     "fail": 0,
-    "verdict": "fail"
+    "verdict": "pass"
   },
   "waivers": [
     {
