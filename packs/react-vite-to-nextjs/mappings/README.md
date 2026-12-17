@@ -2,7 +2,9 @@
 
 Every mapping in this pack must point at evidence. The first five files were written from the Next.js and React Router
 documentation and from reading the Conduit sample, then used to port it ([proof/README.md](../proof/README.md));
-[what-the-check-sees.md](what-the-check-sees.md) holds what only the checks saw while doing so. A contributor who ports another
+[what-the-check-sees.md](what-the-check-sees.md) holds what only the checks saw while doing so. The second application
+([examples/tennis-shop](../examples/tennis-shop/README.md), `next start`) corrected `styles.02`, `state.02` and `routing.15` and added
+`routing.16`, `routing.17`, `config.07`, `check.09` and `check.10`; its README lists each place with its evidence. A contributor who ports another
 Vite app adds a row where the mappings were wrong and the evidence for it.
 
 | Mapping | What it covers | Evidence |

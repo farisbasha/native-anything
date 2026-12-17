@@ -17,7 +17,8 @@ Notes for whoever builds another Vite-to-Next.js proof:
 - The user menu is a `div` with a click handler (not a link or a button), so a flow cannot tap it; the flow sets the hash
   address instead.
 
-## Second application: online-tennis-shop (not proven yet)
+## Second application: online-tennis-shop
 
 [tennis-shop/](tennis-shop) holds the [pre-registration](tennis-shop/PREREG.md) of a second, different application: CSS Modules,
-data-router loaders, images, a sign-in cookie and `next start`. The states and the pass criteria were published before the port.
+data-router loaders, images, a sign-in cookie and `next start`. The states and the pass criteria were published before the port;
+the port, its runs and what the pack got wrong are in [tennis-shop/README.md](tennis-shop/README.md).
