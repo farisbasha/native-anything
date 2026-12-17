@@ -8,7 +8,7 @@ a missed defect needs a reason in "Why missed". Keep every row, the missed ones 
 |---|---|---|---|---|---|
 | no-author-check-article-write | any user can update or delete any article | `port/src/articles.go` | PUT /api/articles/{{slug}} returns 200 on go; express returns 403 | caught |  |
 | comment-delete-any-author | any logged-in user can delete someone else's comment | `port/src/articles.go` | DELETE /api/articles/{{slug}}/comments/{{cid}} returns 200 on go; express returns 403 | caught |  |
-| tags-not-stored | tags of a new article are not linked to it | `port/src/articles.go` | articles.tags: stored value differs for 2 row(s), e.g. {author=edge_r1, title=  Édge Spaced Tags r1 😀  }: ",edge-dup,edg | caught |  |
+| tags-not-stored | tags of a new article are not linked to it | `port/src/articles.go` | articles.tags: stored value differs for 2 row(s), e.g. {author=edge_r1, title=  Édge Spaced Tags r1 (emoji)  }: ",edge-dup,edg | caught |  |
 | password-stored-plain | password stored without hashing at registration | `port/src/handlers.go` | POST /api/users/login returns 422 on go; express returns 200 | caught |  |
 | error-envelope | error body key renamed | `port/src/out.go` | GET /api/articles/{{slug}}: error body shape differs (status 404) | caught |  |
 | unauthorized-403 | 401 answered as 403 | `port/src/out.go` | POST /api/articles returns 403 on go; express returns 401 | caught |  |
