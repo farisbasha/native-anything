@@ -71,8 +71,18 @@ original: [port/files/](port/files) are added to `packages/desktop-client`, [por
 
 ## Turned into rules
 
-(after the first complete run)
+- `render.09`: from entry 1 (a client-only application under the App Router).
+- `routing.18`: from entry 2 (react-router inside components: one adapter instead of 64 rewritten files).
+- `routing.19`: from entry 3 (location state).
+- `config.08`: from entry 4 (Vite-only module features).
+- `config.09`: from entry 5 (build steps inside Vite plugins).
+- `render.10`: from entries 6 and 10 (a nonce policy needs rendering per request).
+- `config.10`: from entry 7 (the backend's paths on the client's origin).
+- `config.11`: from entry 9 (an overlay port; `git apply` from a subfolder).
+- `check.11`: from entry 11 (an application that prints its own origin).
 
 ## Not turned into rules
 
-(after the first complete run)
+- Entry 8 (the service worker): not ported, listed under "Not measured"; one application, no evidence of how a port should do it.
+- The sync-server's own rate limit (500 requests a minute, static files included), found before the pre-registration: a property of
+  this application's deployment, handled in the proof setup (`serve.mjs`), not in the port.
