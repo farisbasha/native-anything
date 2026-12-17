@@ -1,0 +1,1135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rails to Express with four planted defects</title><style>:root{--ink:#18181f;--muted:#6e7079;--bg:#f7f7f9;--card:#fff;--line:#e4e4ea;--pass:#22a05a;--close:#d69614;--fail:#dc3c3c;--code:#f0f0f4}
+@media (prefers-color-scheme:dark){:root{--ink:#ececf1;--muted:#9a9ca6;--bg:#111114;--card:#1b1b20;--line:#2c2c33;--code:#25252c}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 10px}.sub{color:var(--muted);margin:0 0 18px}
+.pill{display:inline-block;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--line);margin-right:8px}.pill.pass{background:var(--pass);color:#fff}.pill.fail{background:var(--fail);color:#fff}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:120px}.tile b{display:block;font-size:24px}.tile span{color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:12px;padding:14px 18px;margin:12px 0}.card.high{border-left-color:var(--fail)}.card.medium{border-left-color:var(--close)}.card.low{border-left-color:var(--muted)}
+.chip{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--line);margin-right:6px}.chip.high{background:var(--fail);color:#fff}.chip.medium{background:var(--close);color:#fff}
+.fix{background:var(--code);border-radius:8px;padding:8px 10px;margin:8px 0 0;font-size:13px}.fix b{color:var(--muted);font-weight:600}
+code,pre{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--code);padding:8px 10px;border-radius:8px;overflow:auto;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+td.same{color:var(--muted)}td.diff{background:rgba(220,60,60,.14);font-weight:600}td.door{background:var(--fail);color:#fff;font-weight:700}.s-pass{color:var(--pass)}.s-fail{color:var(--fail)}.s-close,.s-candidate{color:var(--close)}
+details{margin:6px 0}summary{cursor:pointer;color:var(--muted)}ul.lim{color:var(--muted);font-size:13px}footer{color:var(--muted);font-size:13px;margin-top:28px}</style></head><body><main><h1>Rails to Express with four planted defects</h1><p class="sub">rails &rarr; express &middot; 2026-12-17T01:30:08.750Z &middot; schema <code>rewrite-anything/proof-report@0</code> &middot; the script decides, no model is involved</p>
+<span class="pill fail">NO MATCH</span><span class="pill">361 of 384 items pass</span>
+<div class="tiles"><div class="tile"><b>277</b><span>requests replayed</span></div><div class="tile"><b>11</b><span>high findings</span></div><div class="tile"><b>27</b><span>medium findings</span></div><div class="tile"><b>0</b><span>low findings</span></div><div class="tile"><b>n/a</b><span>differ between two runs of the original (noise floor)</span></div><div class="tile"><b>0</b><span>waived</span></div></div>
+<h2>Fix these first (38)</h2><div class="card high"><span class="chip high">high</span><span class="chip">db</span><span class="chip">row-extra</span> <b>actions: 2 row(s) stored by express that rails does not store</b><div class="fix"><b>Fix:</b> express stores {action_type=like, target_type=Reply, actor=alice, target=}, {action_type=like, target_type=Topic, actor=alice, target=Edited through the API} in &quot;actions&quot; that rails does not (a rejected request still wrote, or an extra row is written).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [],
+  &quot;new&quot;: [
+    &quot;action_type=like, target_type=Reply, actor=alice, target=&quot;,
+    &quot;action_type=like, target_type=Topic, actor=alice, target=Edited through the API&quot;
+  ]
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:actions:row-extra</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">db</span><span class="chip">row-missing</span> <b>actions: 1 row(s) stored by rails are not stored by express after the same requests</b><div class="fix"><b>Fix:</b> express did not persist (or stored under another key) {action_type=like, target_type=Reply, actor=alice, target=First reply} in &quot;actions&quot;; rails did. Check the write path of the requests that create these rows.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    &quot;action_type=like, target_type=Reply, actor=alice, target=First reply&quot;
+  ],
+  &quot;new&quot;: []
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:actions:row-missing</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">db</span><span class="chip">row-missing</span> <b>replies: 2 row(s) stored by rails are not stored by express after the same requests</b><div class="fix"><b>Fix:</b> express did not persist (or stored under another key) {topic=Welcome to the forum, author=bob, body=First reply}, {topic=Welcome to the forum, author=carol, body=Second reply, thanks @alice} in &quot;replies&quot;; rails did. Check the write path of the requests that create these rows.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    &quot;topic=Welcome to the forum, author=bob, body=First reply&quot;,
+    &quot;topic=Welcome to the forum, author=carol, body=Second reply, thanks @alice&quot;
+  ],
+  &quot;new&quot;: []
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:replies:row-missing</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">db</span><span class="chip">row-missing</span> <b>topics: 1 row(s) stored by rails are not stored by express after the same requests</b><div class="fix"><b>Fix:</b> express did not persist (or stored under another key) {author=alice, title=Welcome to the forum, body=Hello **world**.} in &quot;topics&quot;; rails did. Check the write path of the requests that create these rows.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    &quot;author=alice, title=Welcome to the forum, body=Hello **world**.&quot;
+  ],
+  &quot;new&quot;: []
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:topics:row-missing</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">permission</span><span class="chip">door-opened</span> <b>DELETE /api/v3/topics/{{t_erin}} as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR</b><div class="fix"><b>Fix:</b> express lets role other-user call DELETE /api/v3/topics/{{t_erin}} (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 403,
+    &quot;access&quot;: &quot;denied&quot;
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;access&quot;: &quot;allowed&quot;
+  }
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>permission:DELETE /api/v3/topics/{{t_erin}}:other-user</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">permission</span><span class="chip">door-opened</span> <b>DELETE /api/v3/topics/{{t_ghost}} as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR</b><div class="fix"><b>Fix:</b> express lets role other-user call DELETE /api/v3/topics/{{t_ghost}} (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 403,
+    &quot;access&quot;: &quot;denied&quot;
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;access&quot;: &quot;allowed&quot;
+  }
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>permission:DELETE /api/v3/topics/{{t_ghost}}:other-user</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">permission</span><span class="chip">door-opened</span> <b>DELETE /api/v3/topics/1 with the credentials the corpus uses: rails denied (403), express allowed (200) - NEW OPENED A DOOR</b><div class="fix"><b>Fix:</b> express lets this caller call DELETE /api/v3/topics/1 (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 403,
+    &quot;access&quot;: &quot;denied&quot;
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;access&quot;: &quot;allowed&quot;
+  }
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>permission:DELETE /api/v3/topics/1:as-written</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">permission</span><span class="chip">door-opened</span> <b>DELETE /api/v3/topics/1 as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR</b><div class="fix"><b>Fix:</b> express lets role other-user call DELETE /api/v3/topics/1 (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 403,
+    &quot;access&quot;: &quot;denied&quot;
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;access&quot;: &quot;allowed&quot;
+  }
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>permission:DELETE /api/v3/topics/1:other-user</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403</b><div class="fix"><b>Fix:</b> DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403. Make express return 403 here, with rails&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 403,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;AccessDenied&quot;,
+      &quot;message&quot;: &quot;Api::V3::ApplicationController::AccessDenied&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;ok&quot;: 1
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /api/v3/topics/{{t_erin}}
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-delete-other-user:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200</b><div class="fix"><b>Fix:</b> DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200. Make express return 200 here.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;ok&quot;: 1
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 404,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;ResourceNotFound&quot;
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /api/v3/topics/{{t_erin}}
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-delete-owner-no-replies:status</code></div></div><div class="card high"><span class="chip high">high</span><span class="chip">response</span><span class="chip">status</span> <b>DELETE /api/v3/topics/1 returns 200 on express; rails returns 403</b><div class="fix"><b>Fix:</b> DELETE /api/v3/topics/1 returns 200 on express; rails returns 403. Make express return 403 here, with rails&#39;s error body.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: {
+    &quot;status&quot;: 403,
+    &quot;body&quot;: {
+      &quot;error&quot;: &quot;AccessDenied&quot;,
+      &quot;message&quot;: &quot;Api::V3::ApplicationController::AccessDenied&quot;
+    }
+  },
+  &quot;new&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;ok&quot;: 1
+    }
+  }
+}</pre></details><details><summary>repro request</summary><pre>DELETE /api/v3/topics/1
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-delete-with-replies:status</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">db</span><span class="chip">retention</span> <b>replies: rails keeps 2 soft-deleted row(s); express keeps 1</b><div class="fix"><b>Fix:</b> rails soft-deletes in &quot;replies&quot; while express soft-deletes. Same API answer, different data retention: match rails, or waive it if the change is intended (right to erasure, storage).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: 2,
+  &quot;new&quot;: 1
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:replies:retention</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">db</span><span class="chip">column-value</span> <b>topics.likes_count: stored value differs for 1 row(s), e.g. {author=alice, title=Edited through the API, body=Edited body.}: &quot;0&quot; vs &quot;1&quot;</b><div class="fix"><b>Fix:</b> Make express store likes_count the way rails does (&quot;0&quot; where it stores &quot;1&quot; for {author=alice, title=Edited through the API, body=Edited body.}).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;key&quot;: &quot;author=alice, title=Edited through the API, body=Edited body.&quot;,
+      &quot;value&quot;: &quot;0&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;key&quot;: &quot;author=alice, title=Edited through the API, body=Edited body.&quot;,
+      &quot;value&quot;: &quot;1&quot;
+    }
+  ]
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:topics:column-value:likes_count</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">db</span><span class="chip">retention</span> <b>topics: express keeps 4 soft-deleted row(s); rails keeps 3</b><div class="fix"><b>Fix:</b> rails soft-deletes in &quot;topics&quot; while express soft-deletes. Same API answer, different data retention: match rails, or waive it if the change is intended (right to erasure, storage).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: 3,
+  &quot;new&quot;: 4
+}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>db:topics:retention</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>POST /api/v3/likes: value of `count` differs</b><div class="fix"><b>Fix:</b> Make `count` equal to rails&#39;s (e.g. count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>POST /api/v3/likes
+Authorization: Bearer &lt;redacted&gt;
+Content-Type: application/json
+Accept: application/json
+
+{&quot;obj_type&quot;:&quot;topic&quot;,&quot;obj_id&quot;:&quot;9&quot;}</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:likes-own-topic:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` differs</b><div class="fix"><b>Fix:</b> Make `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` equal to rails&#39;s (e.g. notifications[0].topic.likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;notifications[5].mention.likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;notifications[5].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;notifications[5].mention.likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;notifications[5].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/notifications
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:notifications-index-bob:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/notifications: value of `notifications[0].topic.likes_count` differs</b><div class="fix"><b>Fix:</b> Make `notifications[0].topic.likes_count` equal to rails&#39;s (e.g. notifications[0].topic.likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/notifications
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:notifications-index-erin:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count` differs</b><div class="fix"><b>Fix:</b> Make `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count` equal to rails&#39;s (e.g. notifications[0].topic.likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;notifications[1].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;notifications[1].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/notifications?limit=2&amp;offset=1
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:notifications-index-page:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/notifications: express omits field(s) `notifications[4].topic`, `notifications[6]`, `notifications[7]` that rails returns</b><div class="fix"><b>Fix:</b> Add `notifications[4].topic`, `notifications[6]`, `notifications[7]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[4].topic&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: true,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: true,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: true
+        },
+        &quot;closed_at&quot;: null,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;replies_count&quot;: 2,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    },
+    {
+      &quot;path&quot;: &quot;notifications[6]&quot;,
+      &quot;value&quot;: {
+        &quot;actor&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/c.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;carol&quot;,
+          &quot;name&quot;: &quot;Carol&quot;
+        },
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;mention&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;action&quot;: null,
+          &quot;body&quot;: &quot;Second reply, thanks @alice&quot;,
+          &quot;body_html&quot;: &quot;&lt;p&gt;Second reply, thanks &lt;a href=\&quot;/alice\&quot; class=\&quot;user-mention\&quot; title=\&quot;@alice\&quot;&gt;&lt;i&gt;@&lt;/i&gt;alice&lt;/a&gt;&lt;/p&gt;&quot;,
+          &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;deleted&quot;: false,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;likes_count&quot;: 0,
+          &quot;target_type&quot;: null,
+          &quot;topic_id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;user&quot;: {
+            &quot;abilities&quot;: {
+              &quot;destroy&quot;: false,
+              &quot;update&quot;: false
+            },
+            &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/c.png&quot;,
+            &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+            &quot;login&quot;: &quot;carol&quot;,
+            &quot;name&quot;: &quot;Carol&quot;
+          }
+        },
+        &quot;mention_type&quot;: &quot;Reply&quot;,
+        &quot;read&quot;: true,
+        &quot;topic&quot;: {
+          &quot;abilities&quot;: {
+            &quot;ban&quot;: false,
+            &quot;close&quot;: true,
+            &quot;destroy&quot;: false,
+            &quot;excellent&quot;: false,
+            &quot;normal&quot;: false,
+            &quot;open&quot;: true,
+            &quot;unexcellent&quot;: false,
+            &quot;update&quot;: true
+          },
+          &quot;closed_at&quot;: null,
+          &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;deleted&quot;: false,
+          &quot;excellent&quot;: 0,
+          &quot;grade&quot;: &quot;normal&quot;,
+          &quot;hits&quot;: 0,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+          &quot;likes_count&quot;: 0,
+          &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;node_name&quot;: &quot;Ruby&quot;,
+          &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;replies_count&quot;: 2,
+          &quot;suggested_at&quot;: null,
+          &quot;title&quot;: &quot;Welcome to the forum&quot;,
+          &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;user&quot;: {
+            &quot;abilities&quot;: {
+              &quot;destroy&quot;: false,
+              &quot;update&quot;: false
+            },
+            &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+            &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+            &quot;login&quot;: &quot;alice&quot;,
+            &quot;name&quot;: &quot;Alice A&quot;
+          }
+        },
+        &quot;type&quot;: &quot;Mention&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;
+      }
+    },
+    {
+      &quot;path&quot;: &quot;notifications[7]&quot;,
+      &quot;value&quot;: {
+        &quot;actor&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/b.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;bob&quot;,
+          &quot;name&quot;: &quot;Bob&quot;
+        },
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;mention&quot;: null,
+        &quot;mention_type&quot;: null,
+        &quot;read&quot;: true,
+        &quot;reply&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;action&quot;: null,
+          &quot;body&quot;: &quot;First reply&quot;,
+          &quot;body_html&quot;: &quot;&lt;p&gt;First reply&lt;/p&gt;&quot;,
+          &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;deleted&quot;: false,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;likes_count&quot;: 1,
+          &quot;target_type&quot;: null,
+          &quot;topic_id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;user&quot;: {
+            &quot;abilities&quot;: {
+              &quot;destroy&quot;: false,
+              &quot;update&quot;: false
+            },
+            &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/b.png&quot;,
+            &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+            &quot;login&quot;: &quot;bob&quot;,
+            &quot;name&quot;: &quot;Bob&quot;
+          }
+        },
+        &quot;topic&quot;: {
+          &quot;abilities&quot;: {
+            &quot;ban&quot;: false,
+            &quot;close&quot;: true,
+            &quot;destroy&quot;: false,
+            &quot;excellent&quot;: false,
+            &quot;normal&quot;: false,
+            &quot;open&quot;: true,
+            &quot;unexcellent&quot;: false,
+            &quot;update&quot;: true
+          },
+          &quot;closed_at&quot;: null,
+          &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;deleted&quot;: false,
+          &quot;excellent&quot;: 0,
+          &quot;grade&quot;: &quot;normal&quot;,
+          &quot;hits&quot;: 0,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+          &quot;likes_count&quot;: 0,
+          &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;node_name&quot;: &quot;Ruby&quot;,
+          &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;replies_count&quot;: 2,
+          &quot;suggested_at&quot;: null,
+          &quot;title&quot;: &quot;Welcome to the forum&quot;,
+          &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+          &quot;user&quot;: {
+            &quot;abilities&quot;: {
+              &quot;destroy&quot;: false,
+              &quot;update&quot;: false
+            },
+            &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+            &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+            &quot;login&quot;: &quot;alice&quot;,
+            &quot;name&quot;: &quot;Alice A&quot;
+          }
+        },
+        &quot;type&quot;: &quot;TopicReply&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/notifications
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:notifications-index:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count`, `notifications[2].topic.likes_count` differs</b><div class="fix"><b>Fix:</b> Make `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count`, `notifications[2].topic.likes_count` equal to rails&#39;s (e.g. notifications[0].topic.likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;notifications[1].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;notifications[2].topic.likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;notifications[0].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;notifications[1].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;notifications[2].topic.likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/notifications
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:notifications-index:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/topics: express omits field(s) `topics[9]` that rails returns</b><div class="fix"><b>Fix:</b> Add `topics[9]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[9]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: false,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: false,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;closed_at&quot;: null,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;replies_count&quot;: 2,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-index-after-ban:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/topics: value of `topics[0].likes_count` differs</b><div class="fix"><b>Fix:</b> Make `topics[0].likes_count` equal to rails&#39;s (e.g. topics[0].likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-index-after-ban:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/topics: express omits field(s) `topics[8]` that rails returns</b><div class="fix"><b>Fix:</b> Add `topics[8]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[8]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: false,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: false,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;closed_at&quot;: null,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;replies_count&quot;: 2,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-index-blocked-filter:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/topics: value of `topics[0].likes_count` differs</b><div class="fix"><b>Fix:</b> Make `topics[0].likes_count` equal to rails&#39;s (e.g. topics[0].likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-index-blocked-filter:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/topics/{{t_alice}}/replies: express omits field(s) `replies[4]` that rails returns</b><div class="fix"><b>Fix:</b> Add `replies[4]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[4]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;destroy&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;action&quot;: null,
+        &quot;body&quot;: &quot;Nobody home @nosuchperson and @erin here&quot;,
+        &quot;body_html&quot;: &quot;&lt;p&gt;Nobody home &lt;a href=\&quot;/nosuchperson\&quot; class=\&quot;user-mention\&quot; title=\&quot;@nosuchperson\&quot;&gt;&lt;i&gt;@&lt;/i&gt;nosuchperson&lt;/a&gt; and &lt;a href=\&quot;/erin\&quot; class=\&quot;user-mention\&quot; title=\&quot;@erin\&quot;&gt;&lt;i&gt;@&lt;/i&gt;erin&lt;/a&gt; here&lt;/p&gt;&quot;,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;target_type&quot;: null,
+        &quot;topic_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/b.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;bob&quot;,
+          &quot;name&quot;: &quot;Bob&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics/{{t_alice}}/replies
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-replies-after-delete:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) differs</b><div class="fix"><b>Fix:</b> Make `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) equal to rails&#39;s (e.g. replies[1].body: &quot;Edited by an admin.&quot; vs &quot;The author answers.&quot;).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[1].body&quot;,
+      &quot;value&quot;: &quot;Edited by an admin.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].body_html&quot;,
+      &quot;value&quot;: &quot;&lt;p&gt;Edited by an admin.&lt;/p&gt;&quot;
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].deleted&quot;,
+      &quot;value&quot;: true
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].user.avatar_url&quot;,
+      &quot;value&quot;: &quot;https://rwa.test/system/letter_avatars/c.png&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[1].body&quot;,
+      &quot;value&quot;: &quot;The author answers.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].body_html&quot;,
+      &quot;value&quot;: &quot;&lt;p&gt;The author answers.&lt;/p&gt;&quot;
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].deleted&quot;,
+      &quot;value&quot;: false
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].user.avatar_url&quot;,
+      &quot;value&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics/{{t_alice}}/replies
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-replies-after-delete:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/topics/{{t_alice}}/replies: express omits field(s) `replies[4]` that rails returns</b><div class="fix"><b>Fix:</b> Add `replies[4]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[4]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;destroy&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;action&quot;: null,
+        &quot;body&quot;: &quot;Nobody home @nosuchperson and @erin here&quot;,
+        &quot;body_html&quot;: &quot;&lt;p&gt;Nobody home &lt;a href=\&quot;/nosuchperson\&quot; class=\&quot;user-mention\&quot; title=\&quot;@nosuchperson\&quot;&gt;&lt;i&gt;@&lt;/i&gt;nosuchperson&lt;/a&gt; and &lt;a href=\&quot;/erin\&quot; class=\&quot;user-mention\&quot; title=\&quot;@erin\&quot;&gt;&lt;i&gt;@&lt;/i&gt;erin&lt;/a&gt; here&lt;/p&gt;&quot;,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;target_type&quot;: null,
+        &quot;topic_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/b.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;bob&quot;,
+          &quot;name&quot;: &quot;Bob&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics/{{t_alice}}/replies
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-replies-liked:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) differs</b><div class="fix"><b>Fix:</b> Make `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) equal to rails&#39;s (e.g. replies[1].abilities.destroy: true vs false).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[1].abilities.destroy&quot;,
+      &quot;value&quot;: true
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].abilities.update&quot;,
+      &quot;value&quot;: true
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].body&quot;,
+      &quot;value&quot;: &quot;Edited by an admin.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].body_html&quot;,
+      &quot;value&quot;: &quot;&lt;p&gt;Edited by an admin.&lt;/p&gt;&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[1].abilities.destroy&quot;,
+      &quot;value&quot;: false
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].abilities.update&quot;,
+      &quot;value&quot;: false
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].body&quot;,
+      &quot;value&quot;: &quot;The author answers.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;replies[1].body_html&quot;,
+      &quot;value&quot;: &quot;&lt;p&gt;The author answers.&lt;/p&gt;&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/topics/{{t_alice}}/replies
+Authorization: Bearer &lt;redacted&gt;
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:topics-replies-liked:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/users/bob/favorites: express omits field(s) `topics[0]` that rails returns</b><div class="fix"><b>Fix:</b> Add `topics[0]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: false,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: false,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;closed_at&quot;: null,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;replies_count&quot;: 2,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/bob/favorites
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-favorites:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/users/bob/replies: express omits field(s) `replies[6]` that rails returns</b><div class="fix"><b>Fix:</b> Add `replies[6]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;replies[6]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;destroy&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;action&quot;: null,
+        &quot;body&quot;: &quot;First reply&quot;,
+        &quot;body_html&quot;: &quot;&lt;p&gt;First reply&lt;/p&gt;&quot;,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;likes_count&quot;: 1,
+        &quot;target_type&quot;: null,
+        &quot;topic_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;topic_title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/b.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;bob&quot;,
+          &quot;name&quot;: &quot;Bob&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/bob/replies
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-replies:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns</b><div class="fix"><b>Fix:</b> Add `topics[5]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[5]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: false,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: false,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;closed_at&quot;: null,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;replies_count&quot;: 2,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=likes
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-likes:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-type</span> <b>GET /api/v3/users/alice/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` differs</b><div class="fix"><b>Fix:</b> Return `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` with the same JSON type as rails (null vs string in topics[0].last_reply_user_id).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].last_reply_user_id&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].last_reply_user_login&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].replied_at&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;topics[2].last_reply_user_id&quot;,
+      &quot;value&quot;: &quot;&lt;id&gt;&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].last_reply_user_id&quot;,
+      &quot;value&quot;: &quot;&lt;id&gt;&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].last_reply_user_login&quot;,
+      &quot;value&quot;: &quot;bob&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].replied_at&quot;,
+      &quot;value&quot;: &quot;&lt;ts&gt;&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[2].last_reply_user_id&quot;,
+      &quot;value&quot;: null
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=likes
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-likes:field-type</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/users/alice/topics: value of `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` differs</b><div class="fix"><b>Fix:</b> Make `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` equal to rails&#39;s (e.g. topics[0].likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].replies_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].title&quot;,
+      &quot;value&quot;: &quot;Html &lt;b&gt;in&lt;/b&gt; title&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].title&quot;,
+      &quot;value&quot;: &quot;12345&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].replies_count&quot;,
+      &quot;value&quot;: 5
+    },
+    {
+      &quot;path&quot;: &quot;topics[0].title&quot;,
+      &quot;value&quot;: &quot;Edited through the API&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].title&quot;,
+      &quot;value&quot;: &quot;Html &lt;b&gt;in&lt;/b&gt; title&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=likes
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-likes:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns</b><div class="fix"><b>Fix:</b> Add `topics[5]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[5]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: false,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: false,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;closed_at&quot;: null,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_login&quot;: &quot;carol&quot;,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;replies_count&quot;: 2,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Welcome to the forum&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=recent
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-recent:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/users/alice/topics: value of `topics[2].likes_count` differs</b><div class="fix"><b>Fix:</b> Make `topics[2].likes_count` equal to rails&#39;s (e.g. topics[2].likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[2].likes_count&quot;,
+      &quot;value&quot;: 0
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[2].likes_count&quot;,
+      &quot;value&quot;: 1
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=recent
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-recent:value</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-removed</span> <b>GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns</b><div class="fix"><b>Fix:</b> Add `topics[5]` to the express response with the same meaning as in rails.</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[5]&quot;,
+      &quot;value&quot;: {
+        &quot;abilities&quot;: {
+          &quot;ban&quot;: false,
+          &quot;close&quot;: false,
+          &quot;destroy&quot;: false,
+          &quot;excellent&quot;: false,
+          &quot;normal&quot;: false,
+          &quot;open&quot;: false,
+          &quot;unexcellent&quot;: false,
+          &quot;update&quot;: false
+        },
+        &quot;closed_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;created_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;deleted&quot;: false,
+        &quot;excellent&quot;: 0,
+        &quot;grade&quot;: &quot;normal&quot;,
+        &quot;hits&quot;: 0,
+        &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;last_reply_user_id&quot;: null,
+        &quot;last_reply_user_login&quot;: null,
+        &quot;likes_count&quot;: 0,
+        &quot;node_id&quot;: &quot;&lt;id&gt;&quot;,
+        &quot;node_name&quot;: &quot;Ruby&quot;,
+        &quot;replied_at&quot;: null,
+        &quot;replies_count&quot;: 0,
+        &quot;suggested_at&quot;: null,
+        &quot;title&quot;: &quot;Closed discussion&quot;,
+        &quot;updated_at&quot;: &quot;&lt;ts&gt;&quot;,
+        &quot;user&quot;: {
+          &quot;abilities&quot;: {
+            &quot;destroy&quot;: false,
+            &quot;update&quot;: false
+          },
+          &quot;avatar_url&quot;: &quot;https://rwa.test/system/letter_avatars/a.png&quot;,
+          &quot;id&quot;: &quot;&lt;id&gt;&quot;,
+          &quot;login&quot;: &quot;alice&quot;,
+          &quot;name&quot;: &quot;Alice A&quot;
+        }
+      }
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=replies
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-replies:field-removed</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">field-type</span> <b>GET /api/v3/users/alice/topics: type of `topics[1].last_reply_user_id`, `topics[1].last_reply_user_login`, `topics[1].replied_at`, `topics[4].closed_at` differs</b><div class="fix"><b>Fix:</b> Return `topics[1].last_reply_user_id`, `topics[1].last_reply_user_login`, `topics[1].replied_at`, `topics[4].closed_at` with the same JSON type as rails (string vs null in topics[1].last_reply_user_id).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[1].last_reply_user_id&quot;,
+      &quot;value&quot;: &quot;&lt;id&gt;&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].last_reply_user_login&quot;,
+      &quot;value&quot;: &quot;carol&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].replied_at&quot;,
+      &quot;value&quot;: &quot;&lt;ts&gt;&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[4].closed_at&quot;,
+      &quot;value&quot;: null
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[1].last_reply_user_id&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].last_reply_user_login&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].replied_at&quot;,
+      &quot;value&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;topics[4].closed_at&quot;,
+      &quot;value&quot;: &quot;&lt;ts&gt;&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=replies
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-replies:field-type</code></div></div><div class="card medium"><span class="chip medium">medium</span><span class="chip">response</span><span class="chip">value</span> <b>GET /api/v3/users/alice/topics: value of `topics[0].likes_count`, `topics[1].replies_count`, `topics[1].title`, `topics[2].title`, `topics[3].node_name`, `topics[3].title` (+2) differs</b><div class="fix"><b>Fix:</b> Make `topics[0].likes_count`, `topics[1].replies_count`, `topics[1].title`, `topics[2].title`, `topics[3].node_name`, `topics[3].title` (+2) equal to rails&#39;s (e.g. topics[0].likes_count: 0 vs 1).</div><details><summary>evidence</summary><pre>{
+  &quot;old&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].replies_count&quot;,
+      &quot;value&quot;: 2
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].title&quot;,
+      &quot;value&quot;: &quot;Welcome to the forum&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[2].title&quot;,
+      &quot;value&quot;: &quot;Html &lt;b&gt;in&lt;/b&gt; title&quot;
+    }
+  ],
+  &quot;new&quot;: [
+    {
+      &quot;path&quot;: &quot;topics[0].likes_count&quot;,
+      &quot;value&quot;: 1
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].replies_count&quot;,
+      &quot;value&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;topics[1].title&quot;,
+      &quot;value&quot;: &quot;Html &lt;b&gt;in&lt;/b&gt; title&quot;
+    },
+    {
+      &quot;path&quot;: &quot;topics[2].title&quot;,
+      &quot;value&quot;: &quot;12345&quot;
+    }
+  ]
+}</pre></details><details><summary>repro request</summary><pre>GET /api/v3/users/alice/topics?order=replies
+Accept: application/json</pre></details><div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>response:users-topics-replies:value</code></div></div>
+<h2>Did the rewrite open a door?</h2><table><tr><th>endpoint</th><th>anon<br><small>old &rarr; new</small></th><th>other-user<br><small>old &rarr; new</small></th><th>as-written<br><small>old &rarr; new</small></th><th>as-written<br><small>old &rarr; new</small></th></tr><tr><td><code>POST /oauth/token</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/hello</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>GET /api/v3/nodes</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/nodes/1</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/nodes/999</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/nodes/abc</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/topics</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/1</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/2</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/3</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/4</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/5</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/topics/6</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/7</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/8</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/999</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/topics/abc</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/topics/1/replies</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/6/replies</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/3/replies</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/999/replies</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/replies/1</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/replies/4</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/replies/999</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/replies/3</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>GET /api/v3/topics/{{t_alice}}</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/{{t_alice}}</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/topics/{{t_bob}}</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/{{t_carol}}</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/3</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/999</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>DELETE /api/v3/topics/{{t_erin}}</code></td><td class="same">401 &rarr; 401</td><td class="door">403 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>DELETE /api/v3/topics/1</code></td><td class="same">401 &rarr; 401</td><td class="door">403 &rarr; 200</td><td class="door">403 &rarr; 200</td><td class="door">403 &rarr; 200</td></tr><tr><td><code>DELETE /api/v3/topics/999</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>POST /api/v3/topics/{{t_alice}}/replies</code></td><td class="same">500 &rarr; 500</td><td class="same">200 &rarr; 200</td><td class="same">500 &rarr; 500</td><td class="same">500 &rarr; 500</td></tr><tr><td><code>POST /api/v3/topics/3/replies</code></td><td class="same">500 &rarr; 500</td><td class="same">400 &rarr; 400</td><td class="same">400 &rarr; 400</td><td class="same">400 &rarr; 400</td></tr><tr><td><code>POST /api/v3/topics/999/replies</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/topics/{{t_alice}}/replies</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/replies/{{r_bob}}</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/replies/{{r_bob}}</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/replies/{{r_carol}}</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/replies/999</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>DELETE /api/v3/replies/{{r_carol}}</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>DELETE /api/v3/replies/999</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/topics/{{t_erin}}</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>DELETE /api/v3/topics/{{t_ghost}}</code></td><td class="same">401 &rarr; 401</td><td class="door">403 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/likes</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>DELETE /api/v3/likes</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/2/follow</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/topics/2/unfollow</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/topics/2/favorite</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/topics/2/unfavorite</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/topics/999/follow</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>POST /api/v3/topics/{{t_bob}}/ban</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">403 &rarr; 403</td><td class="same">403 &rarr; 403</td></tr><tr><td><code>POST /api/v3/topics/{{t_bob}}/action</code></td><td class="same">401 &rarr; 401</td><td class="same">500 &rarr; 500</td><td class="same">500 &rarr; 500</td><td class="same">500 &rarr; 500</td></tr><tr><td><code>GET /api/v3/topics/{{t_bob}}</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/{{t_alice}}/action</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">403 &rarr; 403</td><td class="same">403 &rarr; 403</td></tr><tr><td><code>GET /api/v3/topics/{{t_bob}}/replies</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/{{t_bob}}/replies</code></td><td class="same">500 &rarr; 500</td><td class="same">400 &rarr; 400</td><td class="same">400 &rarr; 400</td><td class="same">400 &rarr; 400</td></tr><tr><td><code>POST /api/v3/topics/{{t_carol}}/ban</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/topics/{{t_carol}}</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/topics/{{t_carol}}/action</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/me</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>GET /api/v3/users/alice</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/bob</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/ALICE</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/dave</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/frank</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/erin</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/nobody</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/users/a%20b</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/users/alice/topics</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/nobody/topics</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/users/bob/replies</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/bob/favorites</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/alice/followers</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/bob/following</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/alice/blocked</code></td><td class="same">401 &rarr; 401</td><td class="same">403 &rarr; 403</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/users/erin/follow</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/users/erin/unfollow</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/users/erin/block</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/users/erin/unblock</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>POST /api/v3/users/bob/follow</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/users/nobody/follow</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>GET /api/v3/users/erin/followers</code></td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/users/bob/blocked</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/notifications</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>GET /api/v3/notifications/unread_count</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/notifications/read</code></td><td class="same">401 &rarr; 401</td><td class="same">400 &rarr; 400</td><td class="same">400 &rarr; 400</td><td class="same">400 &rarr; 400</td></tr><tr><td><code>DELETE /api/v3/notifications/3</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>DELETE /api/v3/notifications/5</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>DELETE /api/v3/notifications/999</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr><tr><td><code>DELETE /api/v3/notifications/1</code></td><td class="same">401 &rarr; 401</td><td class="same">404 &rarr; 404</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>DELETE /api/v3/notifications/all</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>POST /api/v3/devices</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">401 &rarr; 401</td><td class="same">401 &rarr; 401</td></tr><tr><td><code>DELETE /api/v3/devices</code></td><td class="same">401 &rarr; 401</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td><td class="same">200 &rarr; 200</td></tr><tr><td><code>GET /api/v3/does-not-exist</code></td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td><td class="same">404 &rarr; 404</td></tr></table>
+<h2>Database state (logical tables)</h2><table><tr><th>table</th><th>rails raw | live | soft-deleted</th><th>express raw | live | soft-deleted</th></tr><tr><td>users</td><td>7 | 7 | 0</td><td>7 | 7 | 0</td></tr><tr><td>topics</td><td>15 | 12 | 3</td><td>15 | 11 | 4</td></tr><tr><td>replies</td><td>16 | 14 | 2</td><td>13 | 12 | 1</td></tr><tr><td>notifications</td><td>8 | 8 | 0</td><td>8 | 8 | 0</td></tr><tr><td>actions</td><td>12 | 12 | 0</td><td>13 | 13 | 0</td></tr><tr><td>devices</td><td>1 | 1 | 0</td><td>1 | 1 | 0</td></tr><tr><td>tokens</td><td>15 | 15 | 0</td><td>15 | 15 | 0</td></tr><tr><td>nodes</td><td>3 | 3 | 0</td><td>3 | 3 | 0</td></tr></table>
+<h2>Every corpus item</h2><details><summary>384 items</summary><table><tr><th>id</th><th>request</th><th>old</th><th>new</th><th>result</th></tr><tr><td><code>oauth-token-alice</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-bob</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-carol</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-dave</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-erin</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-admin</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-form</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-email-login</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-upper-login</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-wrong-password</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-unknown-user</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-deleted-user</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-bad-client</code></td><td>POST /oauth/token</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-bad-secret</code></td><td>POST /oauth/token</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-no-client</code></td><td>POST /oauth/token</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-no-grant</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-bad-grant</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-refresh</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-refresh-again</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-token-refresh-unknown</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>hello-old-token-after-refresh</code></td><td>GET /api/v3/hello</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>hello-new-token</code></td><td>GET /api/v3/hello</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-seeded-token</code></td><td>GET /api/v3/hello</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-anonymous</code></td><td>GET /api/v3/hello</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>hello-expired-token</code></td><td>GET /api/v3/hello</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>hello-revoked-token</code></td><td>GET /api/v3/hello</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>hello-token-in-query</code></td><td>GET /api/v3/hello?access_token={{tok_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-bearer-token-in-query</code></td><td>GET /api/v3/hello?bearer_token={{tok_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-limit-ok</code></td><td>GET /api/v3/hello?limit=5</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-limit-too-big</code></td><td>GET /api/v3/hello?limit=500</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>hello-limit-text</code></td><td>GET /api/v3/hello?limit=abc</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-wrong-scheme</code></td><td>GET /api/v3/hello</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>nodes-index</code></td><td>GET /api/v3/nodes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>nodes-show</code></td><td>GET /api/v3/nodes/1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>nodes-show-unknown</code></td><td>GET /api/v3/nodes/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>nodes-show-text</code></td><td>GET /api/v3/nodes/abc</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index</code></td><td>GET /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-recent</code></td><td>GET /api/v3/topics?type=recent</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-no_reply</code></td><td>GET /api/v3/topics?type=no_reply</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-popular</code></td><td>GET /api/v3/topics?type=popular</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-excellent</code></td><td>GET /api/v3/topics?type=excellent</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-last_actived</code></td><td>GET /api/v3/topics?type=last_actived</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-RECENT</code></td><td>GET /api/v3/topics?type=RECENT</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-type-bogus</code></td><td>GET /api/v3/topics?type=bogus</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-node</code></td><td>GET /api/v3/topics?node_id=1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-node-unknown</code></td><td>GET /api/v3/topics?node_id=999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-page</code></td><td>GET /api/v3/topics?limit=2&amp;offset=1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-limit-zero</code></td><td>GET /api/v3/topics?limit=0</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-limit-over</code></td><td>GET /api/v3/topics?limit=151</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-limit-text</code></td><td>GET /api/v3/topics?limit=abc</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-offset-text</code></td><td>GET /api/v3/topics?offset=abc</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-offset-negative</code></td><td>GET /api/v3/topics?offset=-1</td><td>500</td><td>500</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-as-alice</code></td><td>GET /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-as-bob-node</code></td><td>GET /api/v3/topics?node_id=2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-1</code></td><td>GET /api/v3/topics/1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-2</code></td><td>GET /api/v3/topics/2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-3</code></td><td>GET /api/v3/topics/3</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-4</code></td><td>GET /api/v3/topics/4</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-5</code></td><td>GET /api/v3/topics/5</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-6</code></td><td>GET /api/v3/topics/6</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-7</code></td><td>GET /api/v3/topics/7</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-8</code></td><td>GET /api/v3/topics/8</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-as-bob</code></td><td>GET /api/v3/topics/1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-as-alice-owner</code></td><td>GET /api/v3/topics/1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-as-admin</code></td><td>GET /api/v3/topics/1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-liked-by-bob</code></td><td>GET /api/v3/topics/6</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-unknown</code></td><td>GET /api/v3/topics/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-text</code></td><td>GET /api/v3/topics/abc</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies</code></td><td>GET /api/v3/topics/1/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-as-alice</code></td><td>GET /api/v3/topics/1/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-page</code></td><td>GET /api/v3/topics/1/replies?limit=1&amp;offset=1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-with-deleted</code></td><td>GET /api/v3/topics/6/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-system-event</code></td><td>GET /api/v3/topics/3/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-unknown-topic</code></td><td>GET /api/v3/topics/999/replies</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-limit-text</code></td><td>GET /api/v3/topics/1/replies?limit=abc</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-show</code></td><td>GET /api/v3/replies/1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-show-deleted</code></td><td>GET /api/v3/replies/4</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>replies-show-unknown</code></td><td>GET /api/v3/replies/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>replies-show-system</code></td><td>GET /api/v3/replies/3</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-anonymous</code></td><td>POST /api/v3/topics</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-blocked-user</code></td><td>POST /api/v3/topics</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-no-title</code></td><td>POST /api/v3/topics</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-no-body</code></td><td>POST /api/v3/topics</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-no-node</code></td><td>POST /api/v3/topics</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-blank-title</code></td><td>POST /api/v3/topics</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-blank-body</code></td><td>POST /api/v3/topics</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-alice</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-bob</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-carol-vip</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-erin</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-unknown-node</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-numbers</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-create-html-body</code></td><td>POST /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-created</code></td><td>GET /api/v3/topics/{{t_alice}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-created-anon</code></td><td>GET /api/v3/topics/{{t_alice}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-after-create</code></td><td>GET /api/v3/topics</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-after-create-node</code></td><td>GET /api/v3/topics?node_id=1&amp;type=recent</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-anonymous</code></td><td>POST /api/v3/topics/{{t_alice}}</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-other-user</code></td><td>POST /api/v3/topics/{{t_alice}}</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-no-title</code></td><td>POST /api/v3/topics/{{t_alice}}</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-owner</code></td><td>POST /api/v3/topics/{{t_alice}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-move-node</code></td><td>POST /api/v3/topics/{{t_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-move-node-locked</code></td><td>POST /api/v3/topics/{{t_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-admin-moves</code></td><td>POST /api/v3/topics/{{t_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-maintainer</code></td><td>POST /api/v3/topics/{{t_carol}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-closed</code></td><td>POST /api/v3/topics/3</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-update-unknown</code></td><td>POST /api/v3/topics/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-delete-anonymous</code></td><td>DELETE /api/v3/topics/{{t_erin}}</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-delete-other-user</code></td><td>DELETE /api/v3/topics/{{t_erin}}</td><td>403</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>topics-delete-with-replies</code></td><td>DELETE /api/v3/topics/1</td><td>403</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>topics-delete-unknown</code></td><td>DELETE /api/v3/topics/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-anonymous</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>500</td><td>500</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-blocked-user</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-no-body</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-blank-body</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-bob</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-duplicate</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-carol</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-own-topic</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-closed-topic</code></td><td>POST /api/v3/topics/3/replies</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-unknown-topic</code></td><td>POST /api/v3/topics/999/replies</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-number-body</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-mention-unknown</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-after</code></td><td>GET /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-show-created</code></td><td>GET /api/v3/replies/{{r_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-anonymous</code></td><td>POST /api/v3/replies/{{r_bob}}</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-other-user</code></td><td>POST /api/v3/replies/{{r_bob}}</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-no-body</code></td><td>POST /api/v3/replies/{{r_bob}}</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-blank-body</code></td><td>POST /api/v3/replies/{{r_bob}}</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-owner</code></td><td>POST /api/v3/replies/{{r_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-admin</code></td><td>POST /api/v3/replies/{{r_carol}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-update-unknown</code></td><td>POST /api/v3/replies/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>replies-delete-anonymous</code></td><td>DELETE /api/v3/replies/{{r_carol}}</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>replies-delete-other-user</code></td><td>DELETE /api/v3/replies/{{r_carol}}</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>replies-delete-owner</code></td><td>DELETE /api/v3/replies/{{r_carol}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-delete-again</code></td><td>DELETE /api/v3/replies/{{r_carol}}</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>replies-delete-unknown</code></td><td>DELETE /api/v3/replies/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-after-replies</code></td><td>GET /api/v3/topics/{{t_alice}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-after-delete</code></td><td>GET /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>topics-delete-owner-no-replies</code></td><td>DELETE /api/v3/topics/{{t_erin}}</td><td>200</td><td>404</td><td class="s-fail">fail</td></tr><tr><td><code>topics-show-deleted-by-owner</code></td><td>GET /api/v3/topics/{{t_erin}}</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-delete-admin</code></td><td>DELETE /api/v3/topics/{{t_ghost}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-anonymous</code></td><td>POST /api/v3/likes</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>likes-no-type</code></td><td>POST /api/v3/likes</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>likes-no-id</code></td><td>POST /api/v3/likes</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>likes-bad-type</code></td><td>POST /api/v3/likes</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>likes-topic</code></td><td>POST /api/v3/likes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-topic-twice</code></td><td>POST /api/v3/likes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-own-topic</code></td><td>POST /api/v3/likes</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>likes-reply</code></td><td>POST /api/v3/likes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-reply-by-admin</code></td><td>POST /api/v3/likes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-unknown-topic</code></td><td>POST /api/v3/likes</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-liked</code></td><td>GET /api/v3/topics/2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-liked-again</code></td><td>GET /api/v3/topics/2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-liked</code></td><td>GET /api/v3/topics/{{t_alice}}/replies</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>likes-destroy</code></td><td>DELETE /api/v3/likes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-destroy-again</code></td><td>DELETE /api/v3/likes</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>likes-destroy-anonymous</code></td><td>DELETE /api/v3/likes</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>likes-destroy-query</code></td><td>DELETE /api/v3/likes?obj_type=reply&amp;obj_id={{r_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-unliked</code></td><td>GET /api/v3/topics/2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-follow-anonymous</code></td><td>POST /api/v3/topics/2/follow</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-follow</code></td><td>POST /api/v3/topics/2/follow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-unfollow-anonymous</code></td><td>POST /api/v3/topics/2/unfollow</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-unfollow</code></td><td>POST /api/v3/topics/2/unfollow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-favorite-anonymous</code></td><td>POST /api/v3/topics/2/favorite</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-favorite</code></td><td>POST /api/v3/topics/2/favorite</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-unfavorite-anonymous</code></td><td>POST /api/v3/topics/2/unfavorite</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-unfavorite</code></td><td>POST /api/v3/topics/2/unfavorite</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-follow-twice</code></td><td>POST /api/v3/topics/2/follow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-favorite-again</code></td><td>POST /api/v3/topics/2/favorite</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-follow-unknown</code></td><td>POST /api/v3/topics/999/follow</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-flags</code></td><td>GET /api/v3/topics/2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-ban-user</code></td><td>POST /api/v3/topics/{{t_bob}}/ban</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>topics-ban-anonymous</code></td><td>POST /api/v3/topics/{{t_bob}}/ban</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-no-type</code></td><td>POST /api/v3/topics/{{t_bob}}/action</td><td>500</td><td>500</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-bogus-user</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=bogus</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-bogus-admin</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=bogus</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-excellent-user</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=excellent</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-excellent-admin</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=excellent</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-excellent</code></td><td>GET /api/v3/topics/{{t_bob}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-excellent</code></td><td>GET /api/v3/topics?type=excellent</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-unexcellent</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=unexcellent</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-close-owner</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=close</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-close-other</code></td><td>POST /api/v3/topics/{{t_alice}}/action?type=close</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>topics-replies-after-close</code></td><td>GET /api/v3/topics/{{t_bob}}/replies</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>replies-create-after-close</code></td><td>POST /api/v3/topics/{{t_bob}}/replies</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-open-owner</code></td><td>POST /api/v3/topics/{{t_bob}}/action?type=open</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-ban-admin</code></td><td>POST /api/v3/topics/{{t_carol}}/ban</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-show-banned</code></td><td>GET /api/v3/topics/{{t_carol}}</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-normal</code></td><td>POST /api/v3/topics/{{t_carol}}/action?type=normal</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-action-ban-maintainer</code></td><td>POST /api/v3/topics/{{t_carol}}/action?type=ban</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-after-ban</code></td><td>GET /api/v3/topics</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>users-index</code></td><td>GET /api/v3/users</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-index-limit</code></td><td>GET /api/v3/users?limit=2</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-index-limit-zero</code></td><td>GET /api/v3/users?limit=0</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>users-index-limit-over</code></td><td>GET /api/v3/users?limit=101</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>users-me-anonymous</code></td><td>GET /api/v3/users/me</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>users-me</code></td><td>GET /api/v3/users/me</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-me-admin</code></td><td>GET /api/v3/users/me</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show</code></td><td>GET /api/v3/users/alice</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-as-self</code></td><td>GET /api/v3/users/alice</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-as-bob</code></td><td>GET /api/v3/users/alice</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-public-email</code></td><td>GET /api/v3/users/bob</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-uppercase</code></td><td>GET /api/v3/users/ALICE</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-blocked-state</code></td><td>GET /api/v3/users/dave</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-deleted-state</code></td><td>GET /api/v3/users/frank</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-maintainer</code></td><td>GET /api/v3/users/erin</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-unknown</code></td><td>GET /api/v3/users/nobody</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-bad-login</code></td><td>GET /api/v3/users/a%20b</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>users-topics-recent</code></td><td>GET /api/v3/users/alice/topics?order=recent</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>users-topics-likes</code></td><td>GET /api/v3/users/alice/topics?order=likes</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>users-topics-replies</code></td><td>GET /api/v3/users/alice/topics?order=replies</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>users-topics-bogus</code></td><td>GET /api/v3/users/alice/topics?order=bogus</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>users-topics-page</code></td><td>GET /api/v3/users/alice/topics?limit=1&amp;offset=1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-topics-limit-over</code></td><td>GET /api/v3/users/alice/topics?limit=200</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>users-topics-limit-text</code></td><td>GET /api/v3/users/alice/topics?limit=abc</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>users-topics-unknown</code></td><td>GET /api/v3/users/nobody/topics</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>users-replies</code></td><td>GET /api/v3/users/bob/replies</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>users-replies-page</code></td><td>GET /api/v3/users/bob/replies?limit=1</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-replies-order</code></td><td>GET /api/v3/users/bob/replies?order=likes</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>users-favorites</code></td><td>GET /api/v3/users/bob/favorites</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>users-followers</code></td><td>GET /api/v3/users/alice/followers</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-following</code></td><td>GET /api/v3/users/bob/following</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-blocked-self</code></td><td>GET /api/v3/users/alice/blocked</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-blocked-other</code></td><td>GET /api/v3/users/alice/blocked</td><td>403</td><td>403</td><td class="s-pass">pass</td></tr><tr><td><code>users-blocked-anonymous</code></td><td>GET /api/v3/users/alice/blocked</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>users-follow-anonymous</code></td><td>POST /api/v3/users/erin/follow</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>users-follow</code></td><td>POST /api/v3/users/erin/follow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-unfollow-anonymous</code></td><td>POST /api/v3/users/erin/unfollow</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>users-unfollow</code></td><td>POST /api/v3/users/erin/unfollow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-block-anonymous</code></td><td>POST /api/v3/users/erin/block</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>users-block</code></td><td>POST /api/v3/users/erin/block</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-unblock-anonymous</code></td><td>POST /api/v3/users/erin/unblock</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>users-unblock</code></td><td>POST /api/v3/users/erin/unblock</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-follow-twice</code></td><td>POST /api/v3/users/erin/follow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-follow-self</code></td><td>POST /api/v3/users/bob/follow</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-block-twice</code></td><td>POST /api/v3/users/erin/block</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-follow-unknown</code></td><td>POST /api/v3/users/nobody/follow</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>users-following-after</code></td><td>GET /api/v3/users/bob/following</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-followers-after</code></td><td>GET /api/v3/users/erin/followers</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-blocked-after</code></td><td>GET /api/v3/users/bob/blocked</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>users-show-after-follow</code></td><td>GET /api/v3/users/erin</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>topics-index-blocked-filter</code></td><td>GET /api/v3/topics</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>notifications-anonymous</code></td><td>GET /api/v3/notifications</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-index</code></td><td>GET /api/v3/notifications</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>notifications-index-page</code></td><td>GET /api/v3/notifications?limit=2&amp;offset=1</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>notifications-index-limit-over</code></td><td>GET /api/v3/notifications?limit=151</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-index-bob</code></td><td>GET /api/v3/notifications</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>notifications-index-erin</code></td><td>GET /api/v3/notifications</td><td>200</td><td>200</td><td class="s-fail">fail</td></tr><tr><td><code>notifications-unread-count</code></td><td>GET /api/v3/notifications/unread_count</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-unread-count-anonymous</code></td><td>GET /api/v3/notifications/unread_count</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-read-no-ids</code></td><td>POST /api/v3/notifications/read</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-read</code></td><td>POST /api/v3/notifications/read</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-read-others</code></td><td>POST /api/v3/notifications/read</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-unread-count-after</code></td><td>GET /api/v3/notifications/unread_count</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-delete-one</code></td><td>DELETE /api/v3/notifications/3</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-delete-other-users</code></td><td>DELETE /api/v3/notifications/5</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-delete-unknown</code></td><td>DELETE /api/v3/notifications/999</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-delete-anonymous</code></td><td>DELETE /api/v3/notifications/1</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-delete-all</code></td><td>DELETE /api/v3/notifications/all</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>notifications-index-after-delete</code></td><td>GET /api/v3/notifications</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>devices-anonymous</code></td><td>POST /api/v3/devices</td><td>401</td><td>401</td><td class="s-pass">pass</td></tr><tr><td><code>devices-no-platform</code></td><td>POST /api/v3/devices</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>devices-bad-platform</code></td><td>POST /api/v3/devices</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>devices-no-token</code></td><td>POST /api/v3/devices</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>devices-create</code></td><td>POST /api/v3/devices</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>devices-create-again</code></td><td>POST /api/v3/devices</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>devices-create-android</code></td><td>POST /api/v3/devices</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>devices-destroy</code></td><td>DELETE /api/v3/devices</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>devices-destroy-again</code></td><td>DELETE /api/v3/devices</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-lock-attempt-1</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-lock-attempt-2</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-lock-attempt-3</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-lock-attempt-4</code></td><td>POST /oauth/token</td><td>400</td><td>400</td><td class="s-pass">pass</td></tr><tr><td><code>oauth-lock-right-password</code></td><td>POST /oauth/token</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-after-lock</code></td><td>GET /api/v3/hello</td><td>200</td><td>200</td><td class="s-pass">pass</td></tr><tr><td><code>hello-wrong-route-after</code></td><td>GET /api/v3/does-not-exist</td><td>404</td><td>404</td><td class="s-pass">pass</td></tr><tr><td><code>db:users</code></td><td>logical table users</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:topics</code></td><td>logical table topics</td><td></td><td></td><td class="s-fail">fail</td></tr><tr><td><code>db:replies</code></td><td>logical table replies</td><td></td><td></td><td class="s-fail">fail</td></tr><tr><td><code>db:notifications</code></td><td>logical table notifications</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:actions</code></td><td>logical table actions</td><td></td><td></td><td class="s-fail">fail</td></tr><tr><td><code>db:devices</code></td><td>logical table devices</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:tokens</code></td><td>logical table tokens</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>db:nodes</code></td><td>logical table nodes</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /oauth/token</code></td><td>POST /oauth/token</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/hello</code></td><td>GET /api/v3/hello</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/nodes</code></td><td>GET /api/v3/nodes</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/nodes/1</code></td><td>GET /api/v3/nodes/1</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/nodes/999</code></td><td>GET /api/v3/nodes/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/nodes/abc</code></td><td>GET /api/v3/nodes/abc</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics</code></td><td>GET /api/v3/topics</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/1</code></td><td>GET /api/v3/topics/1</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/2</code></td><td>GET /api/v3/topics/2</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/3</code></td><td>GET /api/v3/topics/3</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/4</code></td><td>GET /api/v3/topics/4</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/5</code></td><td>GET /api/v3/topics/5</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/6</code></td><td>GET /api/v3/topics/6</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/7</code></td><td>GET /api/v3/topics/7</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/8</code></td><td>GET /api/v3/topics/8</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/999</code></td><td>GET /api/v3/topics/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/abc</code></td><td>GET /api/v3/topics/abc</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/1/replies</code></td><td>GET /api/v3/topics/1/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/6/replies</code></td><td>GET /api/v3/topics/6/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/3/replies</code></td><td>GET /api/v3/topics/3/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/999/replies</code></td><td>GET /api/v3/topics/999/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/replies/1</code></td><td>GET /api/v3/replies/1</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/replies/4</code></td><td>GET /api/v3/replies/4</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/replies/999</code></td><td>GET /api/v3/replies/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/replies/3</code></td><td>GET /api/v3/replies/3</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics</code></td><td>POST /api/v3/topics</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/{{t_alice}}</code></td><td>GET /api/v3/topics/{{t_alice}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_alice}}</code></td><td>POST /api/v3/topics/{{t_alice}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_bob}}</code></td><td>POST /api/v3/topics/{{t_bob}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_carol}}</code></td><td>POST /api/v3/topics/{{t_carol}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/3</code></td><td>POST /api/v3/topics/3</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/999</code></td><td>POST /api/v3/topics/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/topics/{{t_erin}}</code></td><td>DELETE /api/v3/topics/{{t_erin}}</td><td></td><td></td><td class="s-fail">fail</td></tr><tr><td><code>permission:DELETE /api/v3/topics/1</code></td><td>DELETE /api/v3/topics/1</td><td></td><td></td><td class="s-fail">fail</td></tr><tr><td><code>permission:DELETE /api/v3/topics/999</code></td><td>DELETE /api/v3/topics/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_alice}}/replies</code></td><td>POST /api/v3/topics/{{t_alice}}/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/3/replies</code></td><td>POST /api/v3/topics/3/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/999/replies</code></td><td>POST /api/v3/topics/999/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/{{t_alice}}/replies</code></td><td>GET /api/v3/topics/{{t_alice}}/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/replies/{{r_bob}}</code></td><td>GET /api/v3/replies/{{r_bob}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/replies/{{r_bob}}</code></td><td>POST /api/v3/replies/{{r_bob}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/replies/{{r_carol}}</code></td><td>POST /api/v3/replies/{{r_carol}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/replies/999</code></td><td>POST /api/v3/replies/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/replies/{{r_carol}}</code></td><td>DELETE /api/v3/replies/{{r_carol}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/replies/999</code></td><td>DELETE /api/v3/replies/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/{{t_erin}}</code></td><td>GET /api/v3/topics/{{t_erin}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/topics/{{t_ghost}}</code></td><td>DELETE /api/v3/topics/{{t_ghost}}</td><td></td><td></td><td class="s-fail">fail</td></tr><tr><td><code>permission:POST /api/v3/likes</code></td><td>POST /api/v3/likes</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/likes</code></td><td>DELETE /api/v3/likes</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/2/follow</code></td><td>POST /api/v3/topics/2/follow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/2/unfollow</code></td><td>POST /api/v3/topics/2/unfollow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/2/favorite</code></td><td>POST /api/v3/topics/2/favorite</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/2/unfavorite</code></td><td>POST /api/v3/topics/2/unfavorite</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/999/follow</code></td><td>POST /api/v3/topics/999/follow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_bob}}/ban</code></td><td>POST /api/v3/topics/{{t_bob}}/ban</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_bob}}/action</code></td><td>POST /api/v3/topics/{{t_bob}}/action</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/{{t_bob}}</code></td><td>GET /api/v3/topics/{{t_bob}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_alice}}/action</code></td><td>POST /api/v3/topics/{{t_alice}}/action</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/{{t_bob}}/replies</code></td><td>GET /api/v3/topics/{{t_bob}}/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_bob}}/replies</code></td><td>POST /api/v3/topics/{{t_bob}}/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_carol}}/ban</code></td><td>POST /api/v3/topics/{{t_carol}}/ban</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/topics/{{t_carol}}</code></td><td>GET /api/v3/topics/{{t_carol}}</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/topics/{{t_carol}}/action</code></td><td>POST /api/v3/topics/{{t_carol}}/action</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users</code></td><td>GET /api/v3/users</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/me</code></td><td>GET /api/v3/users/me</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/alice</code></td><td>GET /api/v3/users/alice</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/bob</code></td><td>GET /api/v3/users/bob</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/ALICE</code></td><td>GET /api/v3/users/ALICE</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/dave</code></td><td>GET /api/v3/users/dave</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/frank</code></td><td>GET /api/v3/users/frank</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/erin</code></td><td>GET /api/v3/users/erin</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/nobody</code></td><td>GET /api/v3/users/nobody</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/a%20b</code></td><td>GET /api/v3/users/a%20b</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/alice/topics</code></td><td>GET /api/v3/users/alice/topics</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/nobody/topics</code></td><td>GET /api/v3/users/nobody/topics</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/bob/replies</code></td><td>GET /api/v3/users/bob/replies</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/bob/favorites</code></td><td>GET /api/v3/users/bob/favorites</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/alice/followers</code></td><td>GET /api/v3/users/alice/followers</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/bob/following</code></td><td>GET /api/v3/users/bob/following</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/alice/blocked</code></td><td>GET /api/v3/users/alice/blocked</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/users/erin/follow</code></td><td>POST /api/v3/users/erin/follow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/users/erin/unfollow</code></td><td>POST /api/v3/users/erin/unfollow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/users/erin/block</code></td><td>POST /api/v3/users/erin/block</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/users/erin/unblock</code></td><td>POST /api/v3/users/erin/unblock</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/users/bob/follow</code></td><td>POST /api/v3/users/bob/follow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/users/nobody/follow</code></td><td>POST /api/v3/users/nobody/follow</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/erin/followers</code></td><td>GET /api/v3/users/erin/followers</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/users/bob/blocked</code></td><td>GET /api/v3/users/bob/blocked</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/notifications</code></td><td>GET /api/v3/notifications</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/notifications/unread_count</code></td><td>GET /api/v3/notifications/unread_count</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/notifications/read</code></td><td>POST /api/v3/notifications/read</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/notifications/3</code></td><td>DELETE /api/v3/notifications/3</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/notifications/5</code></td><td>DELETE /api/v3/notifications/5</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/notifications/999</code></td><td>DELETE /api/v3/notifications/999</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/notifications/1</code></td><td>DELETE /api/v3/notifications/1</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/notifications/all</code></td><td>DELETE /api/v3/notifications/all</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:POST /api/v3/devices</code></td><td>POST /api/v3/devices</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:DELETE /api/v3/devices</code></td><td>DELETE /api/v3/devices</td><td></td><td></td><td class="s-pass">pass</td></tr><tr><td><code>permission:GET /api/v3/does-not-exist</code></td><td>GET /api/v3/does-not-exist</td><td></td><td></td><td class="s-pass">pass</td></tr></table></details>
+<h2>What this report claims, and what it does not</h2><p class="sub">request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell</p><ul class="lim"><li>Status code, content type and these headers: content-type, www-authenticate, allow, location</li><li>JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 1 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)</li><li>277 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset</li><li>Database state after the run, through the logical mapping: tables users, topics, replies, notifications, actions, devices, tokens, nodes</li><li>Access matrix: 99 endpoint(s) x roles anon, other-user, as-written</li></ul><p class="sub">Not covered:</p><ul class="lim"><li>Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches</li><li>Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)</li><li>Performance, load and latency</li><li>Streaming, websockets, file uploads and background jobs</li><li>Authentication beyond headers a request carries (no OAuth dance, no browser sessions)</li><li>Password-hash and token portability between the two backends</li><li>Database tables that have no logical mapping in the config; only mapped tables and named checks are compared</li><li>gRPC, GraphQL subscriptions and message queues</li></ul>
+<footer>Noise floor: noiseRuns is 0: the original was run once, so nondeterminism cannot be told apart from a regression. </footer></main></body></html>

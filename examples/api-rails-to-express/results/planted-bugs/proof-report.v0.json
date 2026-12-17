@@ -1,0 +1,7140 @@
+{
+  "schema": "rewrite-anything/proof-report@0",
+  "generated": "2026-12-17T01:30:08.750Z",
+  "tool": {
+    "name": "rewrite-anything",
+    "version": "0.4.0-alpha.4"
+  },
+  "title": "Rails to Express with four planted defects",
+  "mode": "api",
+  "direction": {
+    "from": {
+      "framework": "rails"
+    },
+    "to": {
+      "framework": "express"
+    }
+  },
+  "boundary": {
+    "unit": "request (one HTTP exchange), plus logical DB table, side effect and endpoint-by-role cell",
+    "covers": [
+      "Status code, content type and these headers: content-type, www-authenticate, allow, location",
+      "JSON bodies after normalisation (ids, timestamps, tokens, uuids, values captured per side; 0 mask and 1 ignore rule(s); float tolerance 1e-9; extra fields in NEW reported)",
+      "277 corpus request(s) and 0 generated edge probe(s), replayed on both sides from a clean reset",
+      "Database state after the run, through the logical mapping: tables users, topics, replies, notifications, actions, devices, tokens, nodes",
+      "Access matrix: 99 endpoint(s) x roles anon, other-user, as-written"
+    ],
+    "excludes": [
+      "Anything the corpus does not request: endpoints, roles and states that no request or generated probe reaches",
+      "Live traffic capture and replay (use Diffy, Keploy or GoReplay for that; this tool replays a corpus)",
+      "Performance, load and latency",
+      "Streaming, websockets, file uploads and background jobs",
+      "Authentication beyond headers a request carries (no OAuth dance, no browser sessions)",
+      "Password-hash and token portability between the two backends",
+      "Database tables that have no logical mapping in the config; only mapped tables and named checks are compared",
+      "gRPC, GraphQL subscriptions and message queues"
+    ]
+  },
+  "corpus": {
+    "kind": "requests",
+    "count": 384,
+    "items": [
+      {
+        "id": "oauth-token-alice",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-bob",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-carol",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-dave",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-erin",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-admin",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-form",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-email-login",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-upper-login",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-wrong-password",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-unknown-user",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-deleted-user",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-bad-client",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-bad-secret",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-no-client",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-no-grant",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-bad-grant",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-refresh",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-refresh-again",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-token-refresh-unknown",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "hello-old-token-after-refresh",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-new-token",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-seeded-token",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-anonymous",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-expired-token",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-revoked-token",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-token-in-query",
+        "locator": "GET /api/v3/hello?access_token={{tok_bob}}"
+      },
+      {
+        "id": "hello-bearer-token-in-query",
+        "locator": "GET /api/v3/hello?bearer_token={{tok_bob}}"
+      },
+      {
+        "id": "hello-limit-ok",
+        "locator": "GET /api/v3/hello?limit=5"
+      },
+      {
+        "id": "hello-limit-too-big",
+        "locator": "GET /api/v3/hello?limit=500"
+      },
+      {
+        "id": "hello-limit-text",
+        "locator": "GET /api/v3/hello?limit=abc"
+      },
+      {
+        "id": "hello-wrong-scheme",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "nodes-index",
+        "locator": "GET /api/v3/nodes"
+      },
+      {
+        "id": "nodes-show",
+        "locator": "GET /api/v3/nodes/1"
+      },
+      {
+        "id": "nodes-show-unknown",
+        "locator": "GET /api/v3/nodes/999"
+      },
+      {
+        "id": "nodes-show-text",
+        "locator": "GET /api/v3/nodes/abc"
+      },
+      {
+        "id": "topics-index",
+        "locator": "GET /api/v3/topics"
+      },
+      {
+        "id": "topics-index-type-recent",
+        "locator": "GET /api/v3/topics?type=recent"
+      },
+      {
+        "id": "topics-index-type-no_reply",
+        "locator": "GET /api/v3/topics?type=no_reply"
+      },
+      {
+        "id": "topics-index-type-popular",
+        "locator": "GET /api/v3/topics?type=popular"
+      },
+      {
+        "id": "topics-index-type-excellent",
+        "locator": "GET /api/v3/topics?type=excellent"
+      },
+      {
+        "id": "topics-index-type-last_actived",
+        "locator": "GET /api/v3/topics?type=last_actived"
+      },
+      {
+        "id": "topics-index-type-RECENT",
+        "locator": "GET /api/v3/topics?type=RECENT"
+      },
+      {
+        "id": "topics-index-type-bogus",
+        "locator": "GET /api/v3/topics?type=bogus"
+      },
+      {
+        "id": "topics-index-node",
+        "locator": "GET /api/v3/topics?node_id=1"
+      },
+      {
+        "id": "topics-index-node-unknown",
+        "locator": "GET /api/v3/topics?node_id=999"
+      },
+      {
+        "id": "topics-index-page",
+        "locator": "GET /api/v3/topics?limit=2&offset=1"
+      },
+      {
+        "id": "topics-index-limit-zero",
+        "locator": "GET /api/v3/topics?limit=0"
+      },
+      {
+        "id": "topics-index-limit-over",
+        "locator": "GET /api/v3/topics?limit=151"
+      },
+      {
+        "id": "topics-index-limit-text",
+        "locator": "GET /api/v3/topics?limit=abc"
+      },
+      {
+        "id": "topics-index-offset-text",
+        "locator": "GET /api/v3/topics?offset=abc"
+      },
+      {
+        "id": "topics-index-offset-negative",
+        "locator": "GET /api/v3/topics?offset=-1"
+      },
+      {
+        "id": "topics-index-as-alice",
+        "locator": "GET /api/v3/topics"
+      },
+      {
+        "id": "topics-index-as-bob-node",
+        "locator": "GET /api/v3/topics?node_id=2"
+      },
+      {
+        "id": "topics-show-1",
+        "locator": "GET /api/v3/topics/1"
+      },
+      {
+        "id": "topics-show-2",
+        "locator": "GET /api/v3/topics/2"
+      },
+      {
+        "id": "topics-show-3",
+        "locator": "GET /api/v3/topics/3"
+      },
+      {
+        "id": "topics-show-4",
+        "locator": "GET /api/v3/topics/4"
+      },
+      {
+        "id": "topics-show-5",
+        "locator": "GET /api/v3/topics/5"
+      },
+      {
+        "id": "topics-show-6",
+        "locator": "GET /api/v3/topics/6"
+      },
+      {
+        "id": "topics-show-7",
+        "locator": "GET /api/v3/topics/7"
+      },
+      {
+        "id": "topics-show-8",
+        "locator": "GET /api/v3/topics/8"
+      },
+      {
+        "id": "topics-show-as-bob",
+        "locator": "GET /api/v3/topics/1"
+      },
+      {
+        "id": "topics-show-as-alice-owner",
+        "locator": "GET /api/v3/topics/1"
+      },
+      {
+        "id": "topics-show-as-admin",
+        "locator": "GET /api/v3/topics/1"
+      },
+      {
+        "id": "topics-show-liked-by-bob",
+        "locator": "GET /api/v3/topics/6"
+      },
+      {
+        "id": "topics-show-unknown",
+        "locator": "GET /api/v3/topics/999"
+      },
+      {
+        "id": "topics-show-text",
+        "locator": "GET /api/v3/topics/abc"
+      },
+      {
+        "id": "topics-replies",
+        "locator": "GET /api/v3/topics/1/replies"
+      },
+      {
+        "id": "topics-replies-as-alice",
+        "locator": "GET /api/v3/topics/1/replies"
+      },
+      {
+        "id": "topics-replies-page",
+        "locator": "GET /api/v3/topics/1/replies?limit=1&offset=1"
+      },
+      {
+        "id": "topics-replies-with-deleted",
+        "locator": "GET /api/v3/topics/6/replies"
+      },
+      {
+        "id": "topics-replies-system-event",
+        "locator": "GET /api/v3/topics/3/replies"
+      },
+      {
+        "id": "topics-replies-unknown-topic",
+        "locator": "GET /api/v3/topics/999/replies"
+      },
+      {
+        "id": "topics-replies-limit-text",
+        "locator": "GET /api/v3/topics/1/replies?limit=abc"
+      },
+      {
+        "id": "replies-show",
+        "locator": "GET /api/v3/replies/1"
+      },
+      {
+        "id": "replies-show-deleted",
+        "locator": "GET /api/v3/replies/4"
+      },
+      {
+        "id": "replies-show-unknown",
+        "locator": "GET /api/v3/replies/999"
+      },
+      {
+        "id": "replies-show-system",
+        "locator": "GET /api/v3/replies/3"
+      },
+      {
+        "id": "topics-create-anonymous",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-blocked-user",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-no-title",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-no-body",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-no-node",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-blank-title",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-blank-body",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-alice",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-bob",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-carol-vip",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-erin",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-unknown-node",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-numbers",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-create-html-body",
+        "locator": "POST /api/v3/topics"
+      },
+      {
+        "id": "topics-show-created",
+        "locator": "GET /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-show-created-anon",
+        "locator": "GET /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-index-after-create",
+        "locator": "GET /api/v3/topics"
+      },
+      {
+        "id": "topics-index-after-create-node",
+        "locator": "GET /api/v3/topics?node_id=1&type=recent"
+      },
+      {
+        "id": "topics-update-anonymous",
+        "locator": "POST /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-update-other-user",
+        "locator": "POST /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-update-no-title",
+        "locator": "POST /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-update-owner",
+        "locator": "POST /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-update-move-node",
+        "locator": "POST /api/v3/topics/{{t_bob}}"
+      },
+      {
+        "id": "topics-update-move-node-locked",
+        "locator": "POST /api/v3/topics/{{t_bob}}"
+      },
+      {
+        "id": "topics-update-admin-moves",
+        "locator": "POST /api/v3/topics/{{t_bob}}"
+      },
+      {
+        "id": "topics-update-maintainer",
+        "locator": "POST /api/v3/topics/{{t_carol}}"
+      },
+      {
+        "id": "topics-update-closed",
+        "locator": "POST /api/v3/topics/3"
+      },
+      {
+        "id": "topics-update-unknown",
+        "locator": "POST /api/v3/topics/999"
+      },
+      {
+        "id": "topics-delete-anonymous",
+        "locator": "DELETE /api/v3/topics/{{t_erin}}"
+      },
+      {
+        "id": "topics-delete-other-user",
+        "locator": "DELETE /api/v3/topics/{{t_erin}}"
+      },
+      {
+        "id": "topics-delete-with-replies",
+        "locator": "DELETE /api/v3/topics/1"
+      },
+      {
+        "id": "topics-delete-unknown",
+        "locator": "DELETE /api/v3/topics/999"
+      },
+      {
+        "id": "replies-create-anonymous",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-blocked-user",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-no-body",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-blank-body",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-bob",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-duplicate",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-carol",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-own-topic",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-closed-topic",
+        "locator": "POST /api/v3/topics/3/replies"
+      },
+      {
+        "id": "replies-create-unknown-topic",
+        "locator": "POST /api/v3/topics/999/replies"
+      },
+      {
+        "id": "replies-create-number-body",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-create-mention-unknown",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "topics-replies-after",
+        "locator": "GET /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "replies-show-created",
+        "locator": "GET /api/v3/replies/{{r_bob}}"
+      },
+      {
+        "id": "replies-update-anonymous",
+        "locator": "POST /api/v3/replies/{{r_bob}}"
+      },
+      {
+        "id": "replies-update-other-user",
+        "locator": "POST /api/v3/replies/{{r_bob}}"
+      },
+      {
+        "id": "replies-update-no-body",
+        "locator": "POST /api/v3/replies/{{r_bob}}"
+      },
+      {
+        "id": "replies-update-blank-body",
+        "locator": "POST /api/v3/replies/{{r_bob}}"
+      },
+      {
+        "id": "replies-update-owner",
+        "locator": "POST /api/v3/replies/{{r_bob}}"
+      },
+      {
+        "id": "replies-update-admin",
+        "locator": "POST /api/v3/replies/{{r_carol}}"
+      },
+      {
+        "id": "replies-update-unknown",
+        "locator": "POST /api/v3/replies/999"
+      },
+      {
+        "id": "replies-delete-anonymous",
+        "locator": "DELETE /api/v3/replies/{{r_carol}}"
+      },
+      {
+        "id": "replies-delete-other-user",
+        "locator": "DELETE /api/v3/replies/{{r_carol}}"
+      },
+      {
+        "id": "replies-delete-owner",
+        "locator": "DELETE /api/v3/replies/{{r_carol}}"
+      },
+      {
+        "id": "replies-delete-again",
+        "locator": "DELETE /api/v3/replies/{{r_carol}}"
+      },
+      {
+        "id": "replies-delete-unknown",
+        "locator": "DELETE /api/v3/replies/999"
+      },
+      {
+        "id": "topics-show-after-replies",
+        "locator": "GET /api/v3/topics/{{t_alice}}"
+      },
+      {
+        "id": "topics-replies-after-delete",
+        "locator": "GET /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "topics-delete-owner-no-replies",
+        "locator": "DELETE /api/v3/topics/{{t_erin}}"
+      },
+      {
+        "id": "topics-show-deleted-by-owner",
+        "locator": "GET /api/v3/topics/{{t_erin}}"
+      },
+      {
+        "id": "topics-delete-admin",
+        "locator": "DELETE /api/v3/topics/{{t_ghost}}"
+      },
+      {
+        "id": "likes-anonymous",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-no-type",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-no-id",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-bad-type",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-topic",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-topic-twice",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-own-topic",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-reply",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-reply-by-admin",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "likes-unknown-topic",
+        "locator": "POST /api/v3/likes"
+      },
+      {
+        "id": "topics-show-liked",
+        "locator": "GET /api/v3/topics/2"
+      },
+      {
+        "id": "topics-show-liked-again",
+        "locator": "GET /api/v3/topics/2"
+      },
+      {
+        "id": "topics-replies-liked",
+        "locator": "GET /api/v3/topics/{{t_alice}}/replies"
+      },
+      {
+        "id": "likes-destroy",
+        "locator": "DELETE /api/v3/likes"
+      },
+      {
+        "id": "likes-destroy-again",
+        "locator": "DELETE /api/v3/likes"
+      },
+      {
+        "id": "likes-destroy-anonymous",
+        "locator": "DELETE /api/v3/likes"
+      },
+      {
+        "id": "likes-destroy-query",
+        "locator": "DELETE /api/v3/likes?obj_type=reply&obj_id={{r_bob}}"
+      },
+      {
+        "id": "topics-show-unliked",
+        "locator": "GET /api/v3/topics/2"
+      },
+      {
+        "id": "topics-follow-anonymous",
+        "locator": "POST /api/v3/topics/2/follow"
+      },
+      {
+        "id": "topics-follow",
+        "locator": "POST /api/v3/topics/2/follow"
+      },
+      {
+        "id": "topics-unfollow-anonymous",
+        "locator": "POST /api/v3/topics/2/unfollow"
+      },
+      {
+        "id": "topics-unfollow",
+        "locator": "POST /api/v3/topics/2/unfollow"
+      },
+      {
+        "id": "topics-favorite-anonymous",
+        "locator": "POST /api/v3/topics/2/favorite"
+      },
+      {
+        "id": "topics-favorite",
+        "locator": "POST /api/v3/topics/2/favorite"
+      },
+      {
+        "id": "topics-unfavorite-anonymous",
+        "locator": "POST /api/v3/topics/2/unfavorite"
+      },
+      {
+        "id": "topics-unfavorite",
+        "locator": "POST /api/v3/topics/2/unfavorite"
+      },
+      {
+        "id": "topics-follow-twice",
+        "locator": "POST /api/v3/topics/2/follow"
+      },
+      {
+        "id": "topics-favorite-again",
+        "locator": "POST /api/v3/topics/2/favorite"
+      },
+      {
+        "id": "topics-follow-unknown",
+        "locator": "POST /api/v3/topics/999/follow"
+      },
+      {
+        "id": "topics-show-flags",
+        "locator": "GET /api/v3/topics/2"
+      },
+      {
+        "id": "topics-ban-user",
+        "locator": "POST /api/v3/topics/{{t_bob}}/ban"
+      },
+      {
+        "id": "topics-ban-anonymous",
+        "locator": "POST /api/v3/topics/{{t_bob}}/ban"
+      },
+      {
+        "id": "topics-action-no-type",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action"
+      },
+      {
+        "id": "topics-action-bogus-user",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=bogus"
+      },
+      {
+        "id": "topics-action-bogus-admin",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=bogus"
+      },
+      {
+        "id": "topics-action-excellent-user",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=excellent"
+      },
+      {
+        "id": "topics-action-excellent-admin",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=excellent"
+      },
+      {
+        "id": "topics-show-excellent",
+        "locator": "GET /api/v3/topics/{{t_bob}}"
+      },
+      {
+        "id": "topics-index-excellent",
+        "locator": "GET /api/v3/topics?type=excellent"
+      },
+      {
+        "id": "topics-action-unexcellent",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=unexcellent"
+      },
+      {
+        "id": "topics-action-close-owner",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=close"
+      },
+      {
+        "id": "topics-action-close-other",
+        "locator": "POST /api/v3/topics/{{t_alice}}/action?type=close"
+      },
+      {
+        "id": "topics-replies-after-close",
+        "locator": "GET /api/v3/topics/{{t_bob}}/replies"
+      },
+      {
+        "id": "replies-create-after-close",
+        "locator": "POST /api/v3/topics/{{t_bob}}/replies"
+      },
+      {
+        "id": "topics-action-open-owner",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action?type=open"
+      },
+      {
+        "id": "topics-ban-admin",
+        "locator": "POST /api/v3/topics/{{t_carol}}/ban"
+      },
+      {
+        "id": "topics-show-banned",
+        "locator": "GET /api/v3/topics/{{t_carol}}"
+      },
+      {
+        "id": "topics-action-normal",
+        "locator": "POST /api/v3/topics/{{t_carol}}/action?type=normal"
+      },
+      {
+        "id": "topics-action-ban-maintainer",
+        "locator": "POST /api/v3/topics/{{t_carol}}/action?type=ban"
+      },
+      {
+        "id": "topics-index-after-ban",
+        "locator": "GET /api/v3/topics"
+      },
+      {
+        "id": "users-index",
+        "locator": "GET /api/v3/users"
+      },
+      {
+        "id": "users-index-limit",
+        "locator": "GET /api/v3/users?limit=2"
+      },
+      {
+        "id": "users-index-limit-zero",
+        "locator": "GET /api/v3/users?limit=0"
+      },
+      {
+        "id": "users-index-limit-over",
+        "locator": "GET /api/v3/users?limit=101"
+      },
+      {
+        "id": "users-me-anonymous",
+        "locator": "GET /api/v3/users/me"
+      },
+      {
+        "id": "users-me",
+        "locator": "GET /api/v3/users/me"
+      },
+      {
+        "id": "users-me-admin",
+        "locator": "GET /api/v3/users/me"
+      },
+      {
+        "id": "users-show",
+        "locator": "GET /api/v3/users/alice"
+      },
+      {
+        "id": "users-show-as-self",
+        "locator": "GET /api/v3/users/alice"
+      },
+      {
+        "id": "users-show-as-bob",
+        "locator": "GET /api/v3/users/alice"
+      },
+      {
+        "id": "users-show-public-email",
+        "locator": "GET /api/v3/users/bob"
+      },
+      {
+        "id": "users-show-uppercase",
+        "locator": "GET /api/v3/users/ALICE"
+      },
+      {
+        "id": "users-show-blocked-state",
+        "locator": "GET /api/v3/users/dave"
+      },
+      {
+        "id": "users-show-deleted-state",
+        "locator": "GET /api/v3/users/frank"
+      },
+      {
+        "id": "users-show-maintainer",
+        "locator": "GET /api/v3/users/erin"
+      },
+      {
+        "id": "users-show-unknown",
+        "locator": "GET /api/v3/users/nobody"
+      },
+      {
+        "id": "users-show-bad-login",
+        "locator": "GET /api/v3/users/a%20b"
+      },
+      {
+        "id": "users-topics-recent",
+        "locator": "GET /api/v3/users/alice/topics?order=recent"
+      },
+      {
+        "id": "users-topics-likes",
+        "locator": "GET /api/v3/users/alice/topics?order=likes"
+      },
+      {
+        "id": "users-topics-replies",
+        "locator": "GET /api/v3/users/alice/topics?order=replies"
+      },
+      {
+        "id": "users-topics-bogus",
+        "locator": "GET /api/v3/users/alice/topics?order=bogus"
+      },
+      {
+        "id": "users-topics-page",
+        "locator": "GET /api/v3/users/alice/topics?limit=1&offset=1"
+      },
+      {
+        "id": "users-topics-limit-over",
+        "locator": "GET /api/v3/users/alice/topics?limit=200"
+      },
+      {
+        "id": "users-topics-limit-text",
+        "locator": "GET /api/v3/users/alice/topics?limit=abc"
+      },
+      {
+        "id": "users-topics-unknown",
+        "locator": "GET /api/v3/users/nobody/topics"
+      },
+      {
+        "id": "users-replies",
+        "locator": "GET /api/v3/users/bob/replies"
+      },
+      {
+        "id": "users-replies-page",
+        "locator": "GET /api/v3/users/bob/replies?limit=1"
+      },
+      {
+        "id": "users-replies-order",
+        "locator": "GET /api/v3/users/bob/replies?order=likes"
+      },
+      {
+        "id": "users-favorites",
+        "locator": "GET /api/v3/users/bob/favorites"
+      },
+      {
+        "id": "users-followers",
+        "locator": "GET /api/v3/users/alice/followers"
+      },
+      {
+        "id": "users-following",
+        "locator": "GET /api/v3/users/bob/following"
+      },
+      {
+        "id": "users-blocked-self",
+        "locator": "GET /api/v3/users/alice/blocked"
+      },
+      {
+        "id": "users-blocked-other",
+        "locator": "GET /api/v3/users/alice/blocked"
+      },
+      {
+        "id": "users-blocked-anonymous",
+        "locator": "GET /api/v3/users/alice/blocked"
+      },
+      {
+        "id": "users-follow-anonymous",
+        "locator": "POST /api/v3/users/erin/follow"
+      },
+      {
+        "id": "users-follow",
+        "locator": "POST /api/v3/users/erin/follow"
+      },
+      {
+        "id": "users-unfollow-anonymous",
+        "locator": "POST /api/v3/users/erin/unfollow"
+      },
+      {
+        "id": "users-unfollow",
+        "locator": "POST /api/v3/users/erin/unfollow"
+      },
+      {
+        "id": "users-block-anonymous",
+        "locator": "POST /api/v3/users/erin/block"
+      },
+      {
+        "id": "users-block",
+        "locator": "POST /api/v3/users/erin/block"
+      },
+      {
+        "id": "users-unblock-anonymous",
+        "locator": "POST /api/v3/users/erin/unblock"
+      },
+      {
+        "id": "users-unblock",
+        "locator": "POST /api/v3/users/erin/unblock"
+      },
+      {
+        "id": "users-follow-twice",
+        "locator": "POST /api/v3/users/erin/follow"
+      },
+      {
+        "id": "users-follow-self",
+        "locator": "POST /api/v3/users/bob/follow"
+      },
+      {
+        "id": "users-block-twice",
+        "locator": "POST /api/v3/users/erin/block"
+      },
+      {
+        "id": "users-follow-unknown",
+        "locator": "POST /api/v3/users/nobody/follow"
+      },
+      {
+        "id": "users-following-after",
+        "locator": "GET /api/v3/users/bob/following"
+      },
+      {
+        "id": "users-followers-after",
+        "locator": "GET /api/v3/users/erin/followers"
+      },
+      {
+        "id": "users-blocked-after",
+        "locator": "GET /api/v3/users/bob/blocked"
+      },
+      {
+        "id": "users-show-after-follow",
+        "locator": "GET /api/v3/users/erin"
+      },
+      {
+        "id": "topics-index-blocked-filter",
+        "locator": "GET /api/v3/topics"
+      },
+      {
+        "id": "notifications-anonymous",
+        "locator": "GET /api/v3/notifications"
+      },
+      {
+        "id": "notifications-index",
+        "locator": "GET /api/v3/notifications"
+      },
+      {
+        "id": "notifications-index-page",
+        "locator": "GET /api/v3/notifications?limit=2&offset=1"
+      },
+      {
+        "id": "notifications-index-limit-over",
+        "locator": "GET /api/v3/notifications?limit=151"
+      },
+      {
+        "id": "notifications-index-bob",
+        "locator": "GET /api/v3/notifications"
+      },
+      {
+        "id": "notifications-index-erin",
+        "locator": "GET /api/v3/notifications"
+      },
+      {
+        "id": "notifications-unread-count",
+        "locator": "GET /api/v3/notifications/unread_count"
+      },
+      {
+        "id": "notifications-unread-count-anonymous",
+        "locator": "GET /api/v3/notifications/unread_count"
+      },
+      {
+        "id": "notifications-read-no-ids",
+        "locator": "POST /api/v3/notifications/read"
+      },
+      {
+        "id": "notifications-read",
+        "locator": "POST /api/v3/notifications/read"
+      },
+      {
+        "id": "notifications-read-others",
+        "locator": "POST /api/v3/notifications/read"
+      },
+      {
+        "id": "notifications-unread-count-after",
+        "locator": "GET /api/v3/notifications/unread_count"
+      },
+      {
+        "id": "notifications-delete-one",
+        "locator": "DELETE /api/v3/notifications/3"
+      },
+      {
+        "id": "notifications-delete-other-users",
+        "locator": "DELETE /api/v3/notifications/5"
+      },
+      {
+        "id": "notifications-delete-unknown",
+        "locator": "DELETE /api/v3/notifications/999"
+      },
+      {
+        "id": "notifications-delete-anonymous",
+        "locator": "DELETE /api/v3/notifications/1"
+      },
+      {
+        "id": "notifications-delete-all",
+        "locator": "DELETE /api/v3/notifications/all"
+      },
+      {
+        "id": "notifications-index-after-delete",
+        "locator": "GET /api/v3/notifications"
+      },
+      {
+        "id": "devices-anonymous",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-no-platform",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-bad-platform",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-no-token",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-create",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-create-again",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-create-android",
+        "locator": "POST /api/v3/devices"
+      },
+      {
+        "id": "devices-destroy",
+        "locator": "DELETE /api/v3/devices"
+      },
+      {
+        "id": "devices-destroy-again",
+        "locator": "DELETE /api/v3/devices"
+      },
+      {
+        "id": "oauth-lock-attempt-1",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-lock-attempt-2",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-lock-attempt-3",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-lock-attempt-4",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "oauth-lock-right-password",
+        "locator": "POST /oauth/token"
+      },
+      {
+        "id": "hello-after-lock",
+        "locator": "GET /api/v3/hello"
+      },
+      {
+        "id": "hello-wrong-route-after",
+        "locator": "GET /api/v3/does-not-exist"
+      },
+      {
+        "id": "db:users",
+        "locator": "logical table users"
+      },
+      {
+        "id": "db:topics",
+        "locator": "logical table topics"
+      },
+      {
+        "id": "db:replies",
+        "locator": "logical table replies"
+      },
+      {
+        "id": "db:notifications",
+        "locator": "logical table notifications"
+      },
+      {
+        "id": "db:actions",
+        "locator": "logical table actions"
+      },
+      {
+        "id": "db:devices",
+        "locator": "logical table devices"
+      },
+      {
+        "id": "db:tokens",
+        "locator": "logical table tokens"
+      },
+      {
+        "id": "db:nodes",
+        "locator": "logical table nodes"
+      },
+      {
+        "id": "permission:POST /oauth/token",
+        "locator": "POST /oauth/token",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/hello",
+        "locator": "GET /api/v3/hello",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/nodes",
+        "locator": "GET /api/v3/nodes",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/nodes/1",
+        "locator": "GET /api/v3/nodes/1",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/nodes/999",
+        "locator": "GET /api/v3/nodes/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/nodes/abc",
+        "locator": "GET /api/v3/nodes/abc",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics",
+        "locator": "GET /api/v3/topics",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/1",
+        "locator": "GET /api/v3/topics/1",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/2",
+        "locator": "GET /api/v3/topics/2",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/3",
+        "locator": "GET /api/v3/topics/3",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/4",
+        "locator": "GET /api/v3/topics/4",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/5",
+        "locator": "GET /api/v3/topics/5",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/6",
+        "locator": "GET /api/v3/topics/6",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/7",
+        "locator": "GET /api/v3/topics/7",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/8",
+        "locator": "GET /api/v3/topics/8",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/999",
+        "locator": "GET /api/v3/topics/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/abc",
+        "locator": "GET /api/v3/topics/abc",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/1/replies",
+        "locator": "GET /api/v3/topics/1/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/6/replies",
+        "locator": "GET /api/v3/topics/6/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/3/replies",
+        "locator": "GET /api/v3/topics/3/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/999/replies",
+        "locator": "GET /api/v3/topics/999/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/replies/1",
+        "locator": "GET /api/v3/replies/1",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/replies/4",
+        "locator": "GET /api/v3/replies/4",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/replies/999",
+        "locator": "GET /api/v3/replies/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/replies/3",
+        "locator": "GET /api/v3/replies/3",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics",
+        "locator": "POST /api/v3/topics",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/{{t_alice}}",
+        "locator": "GET /api/v3/topics/{{t_alice}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_alice}}",
+        "locator": "POST /api/v3/topics/{{t_alice}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_bob}}",
+        "locator": "POST /api/v3/topics/{{t_bob}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_carol}}",
+        "locator": "POST /api/v3/topics/{{t_carol}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/3",
+        "locator": "POST /api/v3/topics/3",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/999",
+        "locator": "POST /api/v3/topics/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/topics/{{t_erin}}",
+        "locator": "DELETE /api/v3/topics/{{t_erin}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/topics/1",
+        "locator": "DELETE /api/v3/topics/1",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/topics/999",
+        "locator": "DELETE /api/v3/topics/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_alice}}/replies",
+        "locator": "POST /api/v3/topics/{{t_alice}}/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/3/replies",
+        "locator": "POST /api/v3/topics/3/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/999/replies",
+        "locator": "POST /api/v3/topics/999/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/{{t_alice}}/replies",
+        "locator": "GET /api/v3/topics/{{t_alice}}/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/replies/{{r_bob}}",
+        "locator": "GET /api/v3/replies/{{r_bob}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/replies/{{r_bob}}",
+        "locator": "POST /api/v3/replies/{{r_bob}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/replies/{{r_carol}}",
+        "locator": "POST /api/v3/replies/{{r_carol}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/replies/999",
+        "locator": "POST /api/v3/replies/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/replies/{{r_carol}}",
+        "locator": "DELETE /api/v3/replies/{{r_carol}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/replies/999",
+        "locator": "DELETE /api/v3/replies/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/{{t_erin}}",
+        "locator": "GET /api/v3/topics/{{t_erin}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/topics/{{t_ghost}}",
+        "locator": "DELETE /api/v3/topics/{{t_ghost}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/likes",
+        "locator": "POST /api/v3/likes",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/likes",
+        "locator": "DELETE /api/v3/likes",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/2/follow",
+        "locator": "POST /api/v3/topics/2/follow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/2/unfollow",
+        "locator": "POST /api/v3/topics/2/unfollow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/2/favorite",
+        "locator": "POST /api/v3/topics/2/favorite",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/2/unfavorite",
+        "locator": "POST /api/v3/topics/2/unfavorite",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/999/follow",
+        "locator": "POST /api/v3/topics/999/follow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_bob}}/ban",
+        "locator": "POST /api/v3/topics/{{t_bob}}/ban",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_bob}}/action",
+        "locator": "POST /api/v3/topics/{{t_bob}}/action",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/{{t_bob}}",
+        "locator": "GET /api/v3/topics/{{t_bob}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_alice}}/action",
+        "locator": "POST /api/v3/topics/{{t_alice}}/action",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/{{t_bob}}/replies",
+        "locator": "GET /api/v3/topics/{{t_bob}}/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_bob}}/replies",
+        "locator": "POST /api/v3/topics/{{t_bob}}/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_carol}}/ban",
+        "locator": "POST /api/v3/topics/{{t_carol}}/ban",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/topics/{{t_carol}}",
+        "locator": "GET /api/v3/topics/{{t_carol}}",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/topics/{{t_carol}}/action",
+        "locator": "POST /api/v3/topics/{{t_carol}}/action",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users",
+        "locator": "GET /api/v3/users",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/me",
+        "locator": "GET /api/v3/users/me",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/alice",
+        "locator": "GET /api/v3/users/alice",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/bob",
+        "locator": "GET /api/v3/users/bob",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/ALICE",
+        "locator": "GET /api/v3/users/ALICE",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/dave",
+        "locator": "GET /api/v3/users/dave",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/frank",
+        "locator": "GET /api/v3/users/frank",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/erin",
+        "locator": "GET /api/v3/users/erin",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/nobody",
+        "locator": "GET /api/v3/users/nobody",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/a%20b",
+        "locator": "GET /api/v3/users/a%20b",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/alice/topics",
+        "locator": "GET /api/v3/users/alice/topics",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/nobody/topics",
+        "locator": "GET /api/v3/users/nobody/topics",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/bob/replies",
+        "locator": "GET /api/v3/users/bob/replies",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/bob/favorites",
+        "locator": "GET /api/v3/users/bob/favorites",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/alice/followers",
+        "locator": "GET /api/v3/users/alice/followers",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/bob/following",
+        "locator": "GET /api/v3/users/bob/following",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/alice/blocked",
+        "locator": "GET /api/v3/users/alice/blocked",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/users/erin/follow",
+        "locator": "POST /api/v3/users/erin/follow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/users/erin/unfollow",
+        "locator": "POST /api/v3/users/erin/unfollow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/users/erin/block",
+        "locator": "POST /api/v3/users/erin/block",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/users/erin/unblock",
+        "locator": "POST /api/v3/users/erin/unblock",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/users/bob/follow",
+        "locator": "POST /api/v3/users/bob/follow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/users/nobody/follow",
+        "locator": "POST /api/v3/users/nobody/follow",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/erin/followers",
+        "locator": "GET /api/v3/users/erin/followers",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/users/bob/blocked",
+        "locator": "GET /api/v3/users/bob/blocked",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/notifications",
+        "locator": "GET /api/v3/notifications",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/notifications/unread_count",
+        "locator": "GET /api/v3/notifications/unread_count",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/notifications/read",
+        "locator": "POST /api/v3/notifications/read",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/notifications/3",
+        "locator": "DELETE /api/v3/notifications/3",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/notifications/5",
+        "locator": "DELETE /api/v3/notifications/5",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/notifications/999",
+        "locator": "DELETE /api/v3/notifications/999",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/notifications/1",
+        "locator": "DELETE /api/v3/notifications/1",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/notifications/all",
+        "locator": "DELETE /api/v3/notifications/all",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:POST /api/v3/devices",
+        "locator": "POST /api/v3/devices",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:DELETE /api/v3/devices",
+        "locator": "DELETE /api/v3/devices",
+        "note": "roles: anon, other-user, as-written"
+      },
+      {
+        "id": "permission:GET /api/v3/does-not-exist",
+        "locator": "GET /api/v3/does-not-exist",
+        "note": "roles: anon, other-user, as-written"
+      }
+    ]
+  },
+  "noiseFloor": {
+    "status": "not-measured",
+    "note": "noiseRuns is 0: the original was run once, so nondeterminism cannot be told apart from a regression."
+  },
+  "comparator": {
+    "id": "api-differential",
+    "description": "Black-box replay of one corpus against OLD and NEW; normalised status/header/body diff, DB state diff through a logical mapping, side-effect diff, access matrix. The script decides, no model is involved. OLD is the reference.",
+    "thresholds": {
+      "floatTolerance": 1e-9,
+      "allowExtraFields": false,
+      "nullEqualsMissing": false,
+      "probesPerRequest": 0,
+      "noiseRuns": 0
+    }
+  },
+  "results": [
+    {
+      "id": "oauth-token-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-carol",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-dave",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-erin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-form",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-email-login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-upper-login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-wrong-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-unknown-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-deleted-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-bad-client",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-bad-secret",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-no-client",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-no-grant",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-bad-grant",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-refresh",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-refresh-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-token-refresh-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-old-token-after-refresh",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-new-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-seeded-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-expired-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-revoked-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-token-in-query",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-bearer-token-in-query",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-limit-ok",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-limit-too-big",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-limit-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-wrong-scheme",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "nodes-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "nodes-show",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "nodes-show-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "nodes-show-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-recent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-no_reply",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-popular",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-excellent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-last_actived",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-RECENT",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-type-bogus",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-node",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-node-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-limit-zero",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-limit-over",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-limit-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-offset-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-offset-negative",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-as-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-as-bob-node",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-7",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-8",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-as-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-as-alice-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-as-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-liked-by-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-as-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-with-deleted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-system-event",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-unknown-topic",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-limit-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-show",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-show-deleted",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-show-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-show-system",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-blocked-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-no-title",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-no-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-no-node",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-blank-title",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-blank-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-carol-vip",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-erin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-unknown-node",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-numbers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-create-html-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-created",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-created-anon",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-after-create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-after-create-node",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-other-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-no-title",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-move-node",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-move-node-locked",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-admin-moves",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-maintainer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-closed",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-update-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-delete-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-delete-other-user",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:topics-delete-other-user:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /api/v3/topics/{{t_erin}} returns 200 on express; rails returns 403. Make express return 403 here, with rails's error body."
+      ]
+    },
+    {
+      "id": "topics-delete-with-replies",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:topics-delete-with-replies:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /api/v3/topics/1 returns 200 on express; rails returns 403"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /api/v3/topics/1 returns 200 on express; rails returns 403. Make express return 403 here, with rails's error body."
+      ]
+    },
+    {
+      "id": "topics-delete-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-blocked-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-no-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-blank-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-duplicate",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-carol",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-own-topic",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-closed-topic",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-unknown-topic",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-number-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-mention-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-show-created",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-other-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-no-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-blank-body",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-update-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-delete-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-delete-other-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-delete-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-delete-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-delete-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-after-replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-after-delete",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:topics-replies-after-delete:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/topics/{{t_alice}}/replies: express omits field(s) `replies[4]` that rails returns"
+          },
+          {
+            "id": "response:topics-replies-after-delete:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `replies[4]` to the express response with the same meaning as in rails.",
+        "Make `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url`, `replies[1].user.login`, `replies[1].user.name` (+7) equal to rails's (e.g. replies[1].body: \"Edited by an admin.\" vs \"The author answers.\")."
+      ]
+    },
+    {
+      "id": "topics-delete-owner-no-replies",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 404,
+        "findings": [
+          {
+            "id": "response:topics-delete-owner-no-replies:status",
+            "severity": "high",
+            "category": "status",
+            "summary": "DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200"
+          }
+        ]
+      },
+      "reasons": [
+        "DELETE /api/v3/topics/{{t_erin}} returns 404 on express; rails returns 200. Make express return 200 here."
+      ]
+    },
+    {
+      "id": "topics-show-deleted-by-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-delete-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-no-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-no-id",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-bad-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-topic",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-topic-twice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-own-topic",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:likes-own-topic:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "POST /api/v3/likes: value of `count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Make `count` equal to rails's (e.g. count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "likes-reply",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-reply-by-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-unknown-topic",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-liked",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-liked-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-liked",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:topics-replies-liked:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/topics/{{t_alice}}/replies: express omits field(s) `replies[4]` that rails returns"
+          },
+          {
+            "id": "response:topics-replies-liked:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/topics/{{t_alice}}/replies: value of `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `replies[4]` to the express response with the same meaning as in rails.",
+        "Make `replies[1].abilities.destroy`, `replies[1].abilities.update`, `replies[1].body`, `replies[1].body_html`, `replies[1].deleted`, `replies[1].user.avatar_url` (+9) equal to rails's (e.g. replies[1].abilities.destroy: true vs false)."
+      ]
+    },
+    {
+      "id": "likes-destroy",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-destroy-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-destroy-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "likes-destroy-query",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-unliked",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-follow-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-unfollow-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-unfollow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-favorite-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-favorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-unfavorite-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-unfavorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-follow-twice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-favorite-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-follow-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-flags",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-ban-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-ban-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-no-type",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 500,
+        "newStatus": 500,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-bogus-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-bogus-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-excellent-user",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-excellent-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-excellent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-excellent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-unexcellent",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-close-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-close-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-replies-after-close",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "replies-create-after-close",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-open-owner",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-ban-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-show-banned",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-normal",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-action-ban-maintainer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-after-ban",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:topics-index-after-ban:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/topics: express omits field(s) `topics[9]` that rails returns"
+          },
+          {
+            "id": "response:topics-index-after-ban:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/topics: value of `topics[0].likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `topics[9]` to the express response with the same meaning as in rails.",
+        "Make `topics[0].likes_count` equal to rails's (e.g. topics[0].likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "users-index",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-index-limit",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-index-limit-zero",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-index-limit-over",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-me-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-me",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-me-admin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-as-self",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-as-bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-public-email",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-uppercase",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-blocked-state",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-deleted-state",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-maintainer",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-bad-login",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-topics-recent",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:users-topics-recent:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns"
+          },
+          {
+            "id": "response:users-topics-recent:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/users/alice/topics: value of `topics[2].likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `topics[5]` to the express response with the same meaning as in rails.",
+        "Make `topics[2].likes_count` equal to rails's (e.g. topics[2].likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "users-topics-likes",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:users-topics-likes:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns"
+          },
+          {
+            "id": "response:users-topics-likes:field-type",
+            "severity": "medium",
+            "category": "field-type",
+            "summary": "GET /api/v3/users/alice/topics: type of `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` differs"
+          },
+          {
+            "id": "response:users-topics-likes:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/users/alice/topics: value of `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `topics[5]` to the express response with the same meaning as in rails.",
+        "Return `topics[0].last_reply_user_id`, `topics[0].last_reply_user_login`, `topics[0].replied_at`, `topics[2].last_reply_user_id`, `topics[2].last_reply_user_login`, `topics[2].replied_at` with the same JSON type as rails (null vs string in topics[0].last_reply_user_id).",
+        "Make `topics[0].likes_count`, `topics[0].replies_count`, `topics[0].title`, `topics[1].title`, `topics[2].replies_count`, `topics[2].title` equal to rails's (e.g. topics[0].likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "users-topics-replies",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:users-topics-replies:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/users/alice/topics: express omits field(s) `topics[5]` that rails returns"
+          },
+          {
+            "id": "response:users-topics-replies:field-type",
+            "severity": "medium",
+            "category": "field-type",
+            "summary": "GET /api/v3/users/alice/topics: type of `topics[1].last_reply_user_id`, `topics[1].last_reply_user_login`, `topics[1].replied_at`, `topics[4].closed_at` differs"
+          },
+          {
+            "id": "response:users-topics-replies:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/users/alice/topics: value of `topics[0].likes_count`, `topics[1].replies_count`, `topics[1].title`, `topics[2].title`, `topics[3].node_name`, `topics[3].title` (+2) differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `topics[5]` to the express response with the same meaning as in rails.",
+        "Return `topics[1].last_reply_user_id`, `topics[1].last_reply_user_login`, `topics[1].replied_at`, `topics[4].closed_at` with the same JSON type as rails (string vs null in topics[1].last_reply_user_id).",
+        "Make `topics[0].likes_count`, `topics[1].replies_count`, `topics[1].title`, `topics[2].title`, `topics[3].node_name`, `topics[3].title` (+2) equal to rails's (e.g. topics[0].likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "users-topics-bogus",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-topics-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-topics-limit-over",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-topics-limit-text",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-topics-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-replies",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:users-replies:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/users/bob/replies: express omits field(s) `replies[6]` that rails returns"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `replies[6]` to the express response with the same meaning as in rails."
+      ]
+    },
+    {
+      "id": "users-replies-page",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-replies-order",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-favorites",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:users-favorites:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/users/bob/favorites: express omits field(s) `topics[0]` that rails returns"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `topics[0]` to the express response with the same meaning as in rails."
+      ]
+    },
+    {
+      "id": "users-followers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-following",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-blocked-self",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-blocked-other",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 403,
+        "newStatus": 403,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-blocked-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-follow-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-unfollow-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-unfollow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-block-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-block",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-unblock-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-unblock",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-follow-twice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-follow-self",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-block-twice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-follow-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-following-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-followers-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-blocked-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "users-show-after-follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "topics-index-blocked-filter",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:topics-index-blocked-filter:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/topics: express omits field(s) `topics[8]` that rails returns"
+          },
+          {
+            "id": "response:topics-index-blocked-filter:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/topics: value of `topics[0].likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `topics[8]` to the express response with the same meaning as in rails.",
+        "Make `topics[0].likes_count` equal to rails's (e.g. topics[0].likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "notifications-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-index",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:notifications-index:field-removed",
+            "severity": "medium",
+            "category": "field-removed",
+            "summary": "GET /api/v3/notifications: express omits field(s) `notifications[4].topic`, `notifications[6]`, `notifications[7]` that rails returns"
+          },
+          {
+            "id": "response:notifications-index:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count`, `notifications[2].topic.likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Add `notifications[4].topic`, `notifications[6]`, `notifications[7]` to the express response with the same meaning as in rails.",
+        "Make `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count`, `notifications[2].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "notifications-index-page",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:notifications-index-page:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Make `notifications[0].topic.likes_count`, `notifications[1].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "notifications-index-limit-over",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-index-bob",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:notifications-index-bob:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Make `notifications[0].topic.likes_count`, `notifications[5].mention.likes_count`, `notifications[5].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "notifications-index-erin",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": [
+          {
+            "id": "response:notifications-index-erin:value",
+            "severity": "medium",
+            "category": "value",
+            "summary": "GET /api/v3/notifications: value of `notifications[0].topic.likes_count` differs"
+          }
+        ]
+      },
+      "reasons": [
+        "Make `notifications[0].topic.likes_count` equal to rails's (e.g. notifications[0].topic.likes_count: 0 vs 1)."
+      ]
+    },
+    {
+      "id": "notifications-unread-count",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-unread-count-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-read-no-ids",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-read",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-read-others",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-unread-count-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-delete-one",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-delete-other-users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-delete-unknown",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-delete-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-delete-all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "notifications-index-after-delete",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-anonymous",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 401,
+        "newStatus": 401,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-no-platform",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-bad-platform",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-no-token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-create",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-create-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-create-android",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-destroy",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "devices-destroy-again",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-lock-attempt-1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-lock-attempt-2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-lock-attempt-3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-lock-attempt-4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 400,
+        "newStatus": 400,
+        "findings": []
+      }
+    },
+    {
+      "id": "oauth-lock-right-password",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-after-lock",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 200,
+        "newStatus": 200,
+        "findings": []
+      }
+    },
+    {
+      "id": "hello-wrong-route-after",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "oldStatus": 404,
+        "newStatus": 404,
+        "findings": []
+      }
+    },
+    {
+      "id": "db:users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 7,
+          "live": 7,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:topics",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 15,
+          "live": 12,
+          "softDeleted": 3
+        },
+        "new": {
+          "raw": 15,
+          "live": 11,
+          "softDeleted": 4
+        },
+        "findings": [
+          {
+            "id": "db:topics:row-missing",
+            "severity": "high",
+            "category": "row-missing",
+            "summary": "topics: 1 row(s) stored by rails are not stored by express after the same requests"
+          },
+          {
+            "id": "db:topics:column-value:likes_count",
+            "severity": "medium",
+            "category": "column-value",
+            "summary": "topics.likes_count: stored value differs for 1 row(s), e.g. {author=alice, title=Edited through the API, body=Edited body.}: \"0\" vs \"1\""
+          },
+          {
+            "id": "db:topics:retention",
+            "severity": "medium",
+            "category": "retention",
+            "summary": "topics: express keeps 4 soft-deleted row(s); rails keeps 3"
+          }
+        ]
+      },
+      "reasons": [
+        "express did not persist (or stored under another key) {author=alice, title=Welcome to the forum, body=Hello **world**.} in \"topics\"; rails did. Check the write path of the requests that create these rows.",
+        "Make express store likes_count the way rails does (\"0\" where it stores \"1\" for {author=alice, title=Edited through the API, body=Edited body.}).",
+        "rails soft-deletes in \"topics\" while express soft-deletes. Same API answer, different data retention: match rails, or waive it if the change is intended (right to erasure, storage)."
+      ]
+    },
+    {
+      "id": "db:replies",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 16,
+          "live": 14,
+          "softDeleted": 2
+        },
+        "new": {
+          "raw": 13,
+          "live": 12,
+          "softDeleted": 1
+        },
+        "findings": [
+          {
+            "id": "db:replies:row-missing",
+            "severity": "high",
+            "category": "row-missing",
+            "summary": "replies: 2 row(s) stored by rails are not stored by express after the same requests"
+          },
+          {
+            "id": "db:replies:retention",
+            "severity": "medium",
+            "category": "retention",
+            "summary": "replies: rails keeps 2 soft-deleted row(s); express keeps 1"
+          }
+        ]
+      },
+      "reasons": [
+        "express did not persist (or stored under another key) {topic=Welcome to the forum, author=bob, body=First reply}, {topic=Welcome to the forum, author=carol, body=Second reply, thanks @alice} in \"replies\"; rails did. Check the write path of the requests that create these rows.",
+        "rails soft-deletes in \"replies\" while express soft-deletes. Same API answer, different data retention: match rails, or waive it if the change is intended (right to erasure, storage)."
+      ]
+    },
+    {
+      "id": "db:notifications",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 8,
+          "live": 8,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 8,
+          "live": 8,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:actions",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 12,
+          "live": 12,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 13,
+          "live": 13,
+          "softDeleted": 0
+        },
+        "findings": [
+          {
+            "id": "db:actions:row-missing",
+            "severity": "high",
+            "category": "row-missing",
+            "summary": "actions: 1 row(s) stored by rails are not stored by express after the same requests"
+          },
+          {
+            "id": "db:actions:row-extra",
+            "severity": "high",
+            "category": "row-extra",
+            "summary": "actions: 2 row(s) stored by express that rails does not store"
+          }
+        ]
+      },
+      "reasons": [
+        "express did not persist (or stored under another key) {action_type=like, target_type=Reply, actor=alice, target=First reply} in \"actions\"; rails did. Check the write path of the requests that create these rows.",
+        "express stores {action_type=like, target_type=Reply, actor=alice, target=}, {action_type=like, target_type=Topic, actor=alice, target=Edited through the API} in \"actions\" that rails does not (a rejected request still wrote, or an extra row is written)."
+      ]
+    },
+    {
+      "id": "db:devices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 1,
+          "live": 1,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:tokens",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "db:nodes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /oauth/token",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/hello",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/nodes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/nodes/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/nodes/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/nodes/abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/2",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/6",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/7",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/8",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/abc",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/1/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/6/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/3/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/999/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/replies/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/replies/4",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/replies/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/replies/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/{{t_alice}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_alice}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_bob}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_carol}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/{{t_erin}}",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": [
+          {
+            "id": "permission:DELETE /api/v3/topics/{{t_erin}}:other-user",
+            "severity": "high",
+            "category": "door-opened",
+            "summary": "DELETE /api/v3/topics/{{t_erin}} as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR"
+          }
+        ]
+      },
+      "reasons": [
+        "express lets role other-user call DELETE /api/v3/topics/{{t_erin}} (200); rails refuses with 403. Add the same authentication/authorization check to this route in express."
+      ]
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/1",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 200
+          },
+          "as-written": {
+            "old": 403,
+            "new": 200
+          }
+        },
+        "findings": [
+          {
+            "id": "permission:DELETE /api/v3/topics/1:other-user",
+            "severity": "high",
+            "category": "door-opened",
+            "summary": "DELETE /api/v3/topics/1 as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR"
+          },
+          {
+            "id": "permission:DELETE /api/v3/topics/1:as-written",
+            "severity": "high",
+            "category": "door-opened",
+            "summary": "DELETE /api/v3/topics/1 with the credentials the corpus uses: rails denied (403), express allowed (200) - NEW OPENED A DOOR"
+          }
+        ]
+      },
+      "reasons": [
+        "express lets role other-user call DELETE /api/v3/topics/1 (200); rails refuses with 403. Add the same authentication/authorization check to this route in express.",
+        "express lets this caller call DELETE /api/v3/topics/1 (200); rails refuses with 403. Add the same authentication/authorization check to this route in express."
+      ]
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_alice}}/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 500,
+            "new": 500
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/3/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 500,
+            "new": 500
+          },
+          "other-user": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/999/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/{{t_alice}}/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/replies/{{r_bob}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/replies/{{r_bob}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/replies/{{r_carol}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/replies/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/replies/{{r_carol}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/replies/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/{{t_erin}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/topics/{{t_ghost}}",
+      "status": "fail",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": [
+          {
+            "id": "permission:DELETE /api/v3/topics/{{t_ghost}}:other-user",
+            "severity": "high",
+            "category": "door-opened",
+            "summary": "DELETE /api/v3/topics/{{t_ghost}} as other-user: rails denied (403), express allowed (200) - NEW OPENED A DOOR"
+          }
+        ]
+      },
+      "reasons": [
+        "express lets role other-user call DELETE /api/v3/topics/{{t_ghost}} (200); rails refuses with 403. Add the same authentication/authorization check to this route in express."
+      ]
+    },
+    {
+      "id": "permission:POST /api/v3/likes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/likes",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/2/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/2/unfollow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/2/favorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/2/unfavorite",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/999/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_bob}}/ban",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_bob}}/action",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 500,
+            "new": 500
+          },
+          "as-written": {
+            "old": 500,
+            "new": 500
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/{{t_bob}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_alice}}/action",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 403,
+            "new": 403
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/{{t_bob}}/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_bob}}/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 500,
+            "new": 500
+          },
+          "other-user": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_carol}}/ban",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/topics/{{t_carol}}",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/topics/{{t_carol}}/action",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/me",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/alice",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/bob",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/ALICE",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/dave",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/frank",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/erin",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/nobody",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/a%20b",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/alice/topics",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/nobody/topics",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/bob/replies",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/bob/favorites",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/alice/followers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/bob/following",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/alice/blocked",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 403,
+            "new": 403
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/users/erin/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/users/erin/unfollow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/users/erin/block",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/users/erin/unblock",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/users/bob/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/users/nobody/follow",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/erin/followers",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 200,
+            "new": 200
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/users/bob/blocked",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/notifications",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/notifications/unread_count",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/notifications/read",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 400,
+            "new": 400
+          },
+          "as-written": {
+            "old": 400,
+            "new": 400
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/notifications/3",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/notifications/5",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/notifications/999",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/notifications/1",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/notifications/all",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:POST /api/v3/devices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 401,
+            "new": 401
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:DELETE /api/v3/devices",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 401,
+            "new": 401
+          },
+          "other-user": {
+            "old": 200,
+            "new": 200
+          },
+          "as-written": {
+            "old": 200,
+            "new": 200
+          }
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "permission:GET /api/v3/does-not-exist",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "cells": {
+          "anon": {
+            "old": 404,
+            "new": 404
+          },
+          "other-user": {
+            "old": 404,
+            "new": 404
+          },
+          "as-written": {
+            "old": 404,
+            "new": 404
+          }
+        },
+        "findings": []
+      }
+    }
+  ],
+  "summary": {
+    "total": 384,
+    "pass": 361,
+    "candidate": 0,
+    "close": 0,
+    "fail": 23,
+    "verdict": "fail"
+  },
+  "waivers": [],
+  "environment": {
+    "tools": {
+      "node": "v22.24.0",
+      "rewrite-anything": "0.4.0-alpha.4",
+      "old": "rails (http://127.0.0.1:18231)",
+      "new": "express (http://127.0.0.1:18232)"
+    }
+  }
+}

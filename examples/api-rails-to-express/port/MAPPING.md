@@ -56,3 +56,11 @@ Made with the `rails-to-express` pack. One row per original file, then the decis
   no ban words, no hidden nodes).
 - **D12 Not covered.** Format suffixes (`/topics.json`), CORS preflight, `HEAD`, ETag and `Cache-Control` headers,
   the web pages, uploads, WebSocket.
+- **D13 Same-second ordering.** `last_active_mark` is a whole second and the topic list has no tie-break, so the order of
+  topics that share a second depends on how fast the application answers. The rig patch `0002-stable-order.patch` makes
+  the original use `max(now, highest mark + 1)` and a tie-break on `id`; the port does the same when
+  `RWA_STRICT_ACTIVE_MARK=1` (the rig sets it) and keeps the original's plain seconds otherwise. Without this the
+  faster port listed a new topic ahead of a topic that had just been replied to.
+- **D14 Raw HTML in Markdown.** Tags of the sanitizer's allow list without attributes pass through; other tags are
+  removed and their text stays (`<script>x</script>` gives `x`). Attributes on allowed tags are dropped, which the
+  original would keep for `class`, `href` and others.

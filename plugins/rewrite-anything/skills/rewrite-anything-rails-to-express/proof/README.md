@@ -1,0 +1,18 @@
+# Proof
+
+Report: [proof-report.v0.json](../../../examples/api-rails-to-express/results/rails-vs-express/proof-report.v0.json) (schema v0, check it
+with `rwa report validate <file>`), board: [report.html](../../../examples/api-rails-to-express/results/rails-vs-express/report.html),
+agent file: `findings.json` next to them.
+
+Measured 17 Dec 2026 on a Linux box with Docker: Ruby China (commit `0bad08a`, Rails 8.0.3, plus two fixture patches)
+against the Express port. 818 requests per run (277 written for this application, 541 generated probes), database mapped
+to eight logical tables, an anonymous and a second-user role with isolated write trials.
+
+- 925 of 925 items pass; 0 counted findings. The noise floor (a second run of Rails itself) differs in 0 of 818 requests.
+- No waiver was needed.
+- Two fixture patches change the original so that two runs agree (inline jobs, a stable topic order). They are listed in the
+  example `patches/README.md`.
+- One corpus, one pair, JSON only; the Markdown renderer is a documented subset. The limits are written in the example README.
+
+Status comes from the proof ledger, not from this file: `rwa ledger pull`, then `rwa pack check packs/rails-to-express`.
+See [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
