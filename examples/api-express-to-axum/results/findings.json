@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/api-findings@0",
-  "generated": "2026-12-17T10:04:54.677Z",
+  "generated": "2026-12-17T04:41:06.911Z",
   "title": "RealWorld (Conduit): Express 5 to Axum 0.8",
   "verdict": "pass",
   "old": {
@@ -12,7 +12,7 @@
     "baseUrl": "http://127.0.0.1:18242"
   },
   "totals": {
-    "requests": 630,
+    "requests": 501,
     "findings": {
       "high": 0,
       "medium": 0,
@@ -24,7 +24,7 @@
   },
   "noiseFloor": {
     "runs": 1,
-    "total": 630,
+    "total": 501,
     "differing": 0,
     "steps": [],
     "ids": []
@@ -598,39 +598,39 @@
       {
         "table": "users",
         "old": {
-          "raw": 24,
-          "live": 24,
+          "raw": 21,
+          "live": 21,
           "softDeleted": 0
         },
         "new": {
-          "raw": 24,
-          "live": 24,
+          "raw": 21,
+          "live": 21,
           "softDeleted": 0
         }
       },
       {
         "table": "articles",
         "old": {
-          "raw": 9,
-          "live": 9,
+          "raw": 2,
+          "live": 2,
           "softDeleted": 0
         },
         "new": {
-          "raw": 9,
-          "live": 9,
+          "raw": 2,
+          "live": 2,
           "softDeleted": 0
         }
       },
       {
         "table": "comments",
         "old": {
-          "raw": 2,
-          "live": 2,
+          "raw": 1,
+          "live": 1,
           "softDeleted": 0
         },
         "new": {
-          "raw": 2,
-          "live": 2,
+          "raw": 1,
+          "live": 1,
           "softDeleted": 0
         }
       },
@@ -650,26 +650,26 @@
       {
         "table": "favorites",
         "old": {
-          "raw": 2,
-          "live": 2,
+          "raw": 1,
+          "live": 1,
           "softDeleted": 0
         },
         "new": {
-          "raw": 2,
-          "live": 2,
+          "raw": 1,
+          "live": 1,
           "softDeleted": 0
         }
       },
       {
         "table": "tags",
         "old": {
-          "raw": 12,
-          "live": 12,
+          "raw": 6,
+          "live": 6,
           "softDeleted": 0
         },
         "new": {
-          "raw": 12,
-          "live": 12,
+          "raw": 6,
+          "live": 6,
           "softDeleted": 0
         }
       }
@@ -1080,44 +1080,8 @@
         }
       },
       {
-        "endpoint": "GET /api/articles/-dge-spaced-tags-{{uid}}----",
-        "step": "edge/25-get-spaced",
-        "cells": {
-          "anon": {
-            "old": {
-              "status": 404,
-              "access": "rejected"
-            },
-            "new": {
-              "status": 404,
-              "access": "rejected"
-            }
-          },
-          "other-user": {
-            "old": {
-              "status": 404,
-              "access": "rejected"
-            },
-            "new": {
-              "status": 404,
-              "access": "rejected"
-            }
-          },
-          "as-written": {
-            "old": {
-              "status": 404,
-              "access": "rejected"
-            },
-            "new": {
-              "status": 404,
-              "access": "rejected"
-            }
-          }
-        }
-      },
-      {
-        "endpoint": "GET /API/TAGS",
-        "step": "edge/41-upper-case-path",
+        "endpoint": "GET /API/Tags",
+        "step": "quirks/01-case-insensitive-path",
         "cells": {
           "anon": {
             "old": {
@@ -1153,115 +1117,7 @@
       },
       {
         "endpoint": "GET /api/tags/",
-        "step": "edge/42-trailing-slash",
-        "cells": {
-          "anon": {
-            "old": {
-              "status": 200,
-              "access": "allowed"
-            },
-            "new": {
-              "status": 200,
-              "access": "allowed"
-            }
-          },
-          "other-user": {
-            "old": {
-              "status": 200,
-              "access": "allowed"
-            },
-            "new": {
-              "status": 200,
-              "access": "allowed"
-            }
-          },
-          "as-written": {
-            "old": {
-              "status": 200,
-              "access": "allowed"
-            },
-            "new": {
-              "status": 200,
-              "access": "allowed"
-            }
-          }
-        }
-      },
-      {
-        "endpoint": "GET /",
-        "step": "edge/44-root",
-        "cells": {
-          "anon": {
-            "old": {
-              "status": 200,
-              "access": "allowed"
-            },
-            "new": {
-              "status": 200,
-              "access": "allowed"
-            }
-          },
-          "other-user": {
-            "old": {
-              "status": 200,
-              "access": "allowed"
-            },
-            "new": {
-              "status": 200,
-              "access": "allowed"
-            }
-          },
-          "as-written": {
-            "old": {
-              "status": 200,
-              "access": "allowed"
-            },
-            "new": {
-              "status": 200,
-              "access": "allowed"
-            }
-          }
-        }
-      },
-      {
-        "endpoint": "GET /api/articles/%E0%A4%A",
-        "step": "edge/45-bad-percent-in-slug",
-        "cells": {
-          "anon": {
-            "old": {
-              "status": 500,
-              "access": "error"
-            },
-            "new": {
-              "status": 500,
-              "access": "error"
-            }
-          },
-          "other-user": {
-            "old": {
-              "status": 500,
-              "access": "error"
-            },
-            "new": {
-              "status": 500,
-              "access": "error"
-            }
-          },
-          "as-written": {
-            "old": {
-              "status": 500,
-              "access": "error"
-            },
-            "new": {
-              "status": 500,
-              "access": "error"
-            }
-          }
-        }
-      },
-      {
-        "endpoint": "GET /API/Tags",
-        "step": "quirks/01-case-insensitive-path",
+        "step": "quirks/02-trailing-slash",
         "cells": {
           "anon": {
             "old": {
