@@ -19,7 +19,12 @@ const dump = (top: number) =>
 /** A clock that advances by the waited time, so the timeout is tested without sleeping. */
 function clock() {
   let t = 0;
-  return { now: () => t, wait: async (ms: number) => void (t += ms) };
+  return {
+    now: () => t,
+    wait: async (ms: number) => {
+      t += ms;
+    },
+  };
 }
 
 describe('flow settle: system-bar insets', () => {
@@ -41,7 +46,11 @@ describe('flow settle: system-bar insets', () => {
     const c = clock();
     let reads = 0;
     const r = await waitForInsets(
-      { statusBar: async () => 63, contentTop: async () => (reads++, 63) },
+      { statusBar: async () => 63, contentTop: async () => {
+          reads++;
+          return 63;
+        },
+      },
       { wait: c.wait, now: c.now },
     );
     assert.deepEqual([r.settled, r.contentTop, reads], [true, 63, 1]);
