@@ -9,6 +9,10 @@ import './globals.css';
 
 export const metadata: Metadata = { title: 'Actual' };
 
+// The content security policy carries a fresh nonce per response (proxy.ts); Next.js can only put it on its inline scripts when
+// the page is rendered per request. A page prerendered at build time has scripts without it, and the browser blocks them.
+export const dynamic = 'force-dynamic';
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,

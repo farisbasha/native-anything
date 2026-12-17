@@ -51,6 +51,15 @@ original: [port/files/](port/files) are added to `packages/desktop-client`, [por
    `build-port.sh` now applies with `--directory` from the top and stops when FinancesApp is unchanged. Build time otherwise:
    3 min 49 s, `next build` 70 s. Not a run of the port (nothing was captured).
 
+10. **Second hosted run ([50112628561](https://github.com/farisbasha/rewrite-anything/actions/runs/50112628561)): the port built
+    (patch applied, 70 s `next build`, 151 MB archive) and every page stayed blank.** Not judged: the capture job stopped after 10
+    of 12 states could not be reached; the run uploaded no captures. A debug run of the same build
+    ([50117448930](https://github.com/farisbasha/rewrite-anything/actions/runs/50117448930), branch only) showed
+    React error 412, "Connection closed", on every page, and the HTML came from the prerender cache (`x-nextjs-cache: HIT`). The
+    pages were prerendered at build time, so their inline scripts (the App Router's page data) had no nonce, and the content
+    security policy of entry 6 blocked them. Fix: the root layout renders per request (`dynamic = 'force-dynamic'`). **Pack wrong
+    by omission** (`render.*` says nothing about a nonce policy): a nonce needs dynamic rendering.
+
 ## Turned into rules
 
 (after the first complete run)
