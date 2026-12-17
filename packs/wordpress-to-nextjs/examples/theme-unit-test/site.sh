@@ -168,6 +168,9 @@ case "${1:-}" in
     wp eval-file /work/wp-export.php /work/content.json
     wp eval-file /work/wp-export.php /work/content.json feeds
     rm -f "$dest/wp-export.php"
+    # the content of each post as WordPress serves it on the post's own page (see the comment in the script)
+    docker run --rm --user 0 -v "$dest:/d" --entrypoint chown "$CLI_IMAGE" -R "$(id -u):$(id -g)" /d
+    node "$HERE/../../snippets/wp-content-from-pages.mjs" "$ORIGIN" "$dest/content.json"
     mkdir -p "$dest/uploads" && cp -R "$out/wp-content/uploads/." "$dest/uploads/"
     docker run --rm --user 0 -v "$dest:/d" --entrypoint chown "$CLI_IMAGE" -R "$(id -u):$(id -g)" /d
     echo "exported: $dest/content.json, $dest/uploads/"
