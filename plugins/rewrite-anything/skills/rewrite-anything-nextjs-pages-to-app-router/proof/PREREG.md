@@ -74,8 +74,9 @@ the `i18n` key of `next.config.js` (not supported by the App Router), and where 
 - The original is built from the pinned commit **unchanged**; the port is the same application moved to the App Router. Its
   components, hooks, models, Prisma schema, styles and texts are the original's, changed only where the router change needs it.
 - Web: headless Chrome on the hosted ubuntu runner, phone 384 x 762 (`galaxy-a22-5g`) and desktop 1280 x 900, light,
-  page clock frozen at the default, `pageChecks.console` on, `pageChecks.withoutJavaScript` for `landing` and `not-found`
-  (the two pages whose content the server renders without a session), reset of the database before every capture run.
+  page clock frozen at the default, `pageChecks.console` on, `pageChecks.withoutJavaScript` for `landing`
+  (the one compared page the server renders with its content: pages in the account shell render a spinner on the server until
+  the session is known, `components/shared/shell/AppShell.tsx`), reset of the database before every capture run.
 - API: `rwa prove api` with the requests below, generated probes, the access matrix with roles Ada, Bob and Cara, the database
   diff (users, teams, team members, invitations, API keys, password resets), the SMTP sink, `normalise.cookies: true`, one noise run.
 
@@ -108,7 +109,7 @@ state signs in through the login form first.
 | account-name-saved | account saved | Ada, change the name, save | `PUT /api/users`, toast, the session updated |
 | security | security settings | Ada, `/settings/security` | password form |
 | invitation-unknown | unknown invitation | `/invitations/no-such-token`, signed out | dynamic `[token]` route, allowed by the middleware |
-| not-found | unknown page | `/no-such-page` | custom `pages/404.tsx`; server-rendered (checked without JavaScript) |
+| not-found | unknown page | Ada, `/no-such-page` | custom `pages/404.tsx` in the account shell (signed out, the middleware sends the visitor to sign-in) |
 
 `team-settings` is the page `dashboard-redirect` lands on, captured from its own address too.
 
@@ -132,7 +133,7 @@ API: about 60 requests in these groups, each group with signed-out, wrong-user a
 ## Pass criteria
 
 - Web: every state at both viewports (46 results, 23 states) passes structure at the default same-browser tolerances, replica at
-  the original's own noise floor, the console check, and for `landing` and `not-found` the check without JavaScript; no waiver, no
+  the original's own noise floor, the console check, and for `landing` the check without JavaScript; no waiver, no
   ignore rule, no hand-typed tolerance; a state that is not captured fails.
 - API: every request, probe, table and access-matrix cell passes at the defaults with no waiver; the noise run of the original is
   clean or its differences are fixed in the setup (seed, clock, sort), never waived.
@@ -186,7 +187,7 @@ the OAuth/OIDC endpoints of the embedded Jackson, Stripe checkout and webhooks, 
 allowed user, Slack, Mixpanel, reCAPTCHA, Sentry, the `database` session strategy and `/api/sessions`, dark mode
 (`NEXT_PUBLIC_DARK_MODE=false`), `HIDE_LANDING_PAGE=true`, the response headers of `next.config.js` and the CSP of the middleware
 (the API comparator reads status, content type, `Allow`, `Location`, `WWW-Authenticate` and cookies only), the HTML the server sends
-for pages other than `landing` and `not-found`, the part of a page below the first screen, hover, focus, scrolling, animation,
+for pages other than `landing`, the part of a page below the first screen, hover, focus, scrolling, animation,
 other browsers, viewports between 384 and 1280 px, load and concurrency, the `/500` page, and the document title.
 
 ## Amendments
