@@ -15,7 +15,13 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 <p align="center">
-  <a href="packs/react-vite-to-nextjs/examples/tennis-shop"><img src="brand/posters/hero/web.png" alt="An online tennis shop rewritten from React (Vite) to Next.js: the product page, left half from the original and right half from the port, with no visible seam. 34 of 34 page states match, 0 px different on every one." width="100%"></a>
+  <img src="brand/posters/hero/web.png" alt="Illustration: an invented finance console split down the middle, the left half labelled Angular original and the right half React rewrite. Your web application, on a new framework." width="100%">
+</p>
+
+<p align="center">
+  <img src="brand/posters/hero/backend.png" alt="Illustration: an invented API console, Spring Boot original and Rust (Axum) rewrite. Your API, rewritten in Rust or Go." width="32%">
+  <img src="brand/posters/hero/fullstack.png" alt="Illustration: an invented shop admin, Next.js original and Laravel rewrite. Your shop or CMS, moved to a new stack." width="32%">
+  <img src="brand/posters/hero/mobile-illustrated.png" alt="Illustration: an invented banking application on three phones, Expo original and Flutter rewrite. Your mobile application, on a new platform." width="32%">
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are

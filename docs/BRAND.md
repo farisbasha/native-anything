@@ -65,14 +65,15 @@ writes from the proof ledger. `scripts/check-proofs.mjs` fails when that file an
 | File | What |
 | --- | --- |
 | `posters/general.png` | The tagline and the mark. |
-| `posters/overview.png` | The overview hero: "Rewrite any application.", the verified count, and the stacks with a pack, grouped by kind (Web, Backend, Mobile, CMS), old to new, logos only. Also the GitHub social preview. |
+| `posters/overview.png` | The overview hero: "Rewrite any application.", the verified count, and the stacks with a pack, grouped by kind (Web, Backend, Mobile, CMS), old to new, logos only. |
 | `posters/overview-all.png` | Every verified migration by kind, with its result. |
 | `posters/kinds/*.png` | One per kind of migration: web frontend, backend and API (server frameworks; other languages; to Rust and Go), mobile, full-stack and CMS. |
 | `posters/packs/pack-<id>.png` | One per verified pack: its two technologies, the result and what was compared. |
-| `posters/hero/web.png`, `posters/hero/mobile.png` | The result on real captures from our proofs, original next to port (sources and licences in `brand/captures.json`). |
-| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the overview hero; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
+| `posters/hero/mobile.png` | The result on a real capture from our proofs, original next to port (source and licence in `brand/captures.json`). |
+| `posters/hero/web.png`, `hero/backend.png`, `hero/fullstack.png`, `hero/mobile-illustrated.png` | Illustrations, one per kind of migration: an invented application (`src/illustrations.mjs`) split down the middle, the left half labelled with an old stack and the right half with a new one (a verified pair). Labelled "Illustration", with ledger totals only, never one run's result. |
+| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the web illustration; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
 | `posters/og/*.png`, `posters/og/packs/*.png` | Docs-site social cards (1200 x 630), per section and per pack. |
-| `../launch/*.png` | Launch sizes of the general, overview and kind posters (1600 x 900, 1200 x 627). |
+| `../launch/*.png` | Launch sizes of the general, overview, hero, illustrated and kind posters (1600 x 900, 1200 x 627). |
 
 Rules, checked by `npm run check` on every poster:
 
