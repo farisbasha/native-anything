@@ -99,3 +99,10 @@ The whole-pixel size rule (10) moved list, add, edit, settings, about and remind
 16. **The picker buttons' +14.5 dp of iteration 2 was the gravity bug (6) seen from the other side**: with gravity fixed, the labels are
     centred in their frames like the original's. Removed.
 17. **Popup menu items are as wide as the popup** (164.2 dp text frames): the port's text-wide frames made `menu` "close" at 100 % ink.
+
+### Iteration 5 (light 49997890785: 6 of 8, dark 49997916971: 7 of 8)
+
+18. The `AndroidView` with the picker's header nodes was itself a semantics sibling covering the THURSDAY header, which Compose then
+    dropped (38 of 39 frames). It now starts below the header.
+19. **Popup elevation is 16 dp** (`floating_window_z`, `android:popupElevation` of the platform's popup menu style). At 8 dp the light
+    menu's shadow was half as long: 100 % ink but a 13,841 px² flat surface in the wrong colour.

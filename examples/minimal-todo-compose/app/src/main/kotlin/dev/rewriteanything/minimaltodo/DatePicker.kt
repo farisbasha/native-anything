@@ -57,10 +57,10 @@ fun DatePicker(millis: Long, dark: Boolean) {
         // the uncovered part of overlapping semantics siblings, so these nodes are real Views, which the accessibility tree keeps whole.
         HeaderNodes(
             listOf(
-                Triple(SimpleDateFormat("MMMM d", Locale.getDefault()).format(d), 41.2f, 132.6f),
-                Triple(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 41.2f, 35f),
-                Triple(SimpleDateFormat("d", Locale.getDefault()).format(d), 66.3f, 107.4f),
-                Triple(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 173.7f, 35f),
+                Triple(SimpleDateFormat("MMMM d", Locale.getDefault()).format(d), 0f, 132.6f),
+                Triple(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 0f, 35f),
+                Triple(SimpleDateFormat("d", Locale.getDefault()).format(d), 25.1f, 107.4f),
+                Triple(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 132.5f, 35f),
             ),
         )
         MonthGrid(d, dark, accent, medium, Modifier.at(8.dp, 220.1.dp).size(254.dp, 252.dp))
@@ -153,6 +153,7 @@ private fun HeaderNodes(nodes: List<Triple<String, Float, Float>>) {
                 }
             }
         },
-        modifier = Modifier.size(270.1.dp, 250.dp),
+        // starts below the THURSDAY header: an AndroidView is itself a semantics sibling and would hide what it covers
+        modifier = Modifier.at(0.dp, 41.2.dp).size(270.1.dp, 167.6.dp),
     )
 }
