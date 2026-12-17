@@ -6,6 +6,10 @@ schema_version: 0
 id: jquery-to-react
 title: "jQuery to React"
 mode: app
+# The web proof of run 50051469800 named this first application "job-listing" by mistake (fixed in #435).
+# Accepted only because that entry is the same original as the first application's (docs/proof-ledger.md).
+applicationAliases:
+  job-listing: ""
 from:
   framework: jquery
   tested_versions: ["jQuery 3.4 with Bootstrap 4 (carousel), $.ajax against json-server, multi-page, no build step", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]

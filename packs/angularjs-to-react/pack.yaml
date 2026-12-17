@@ -4,6 +4,10 @@ schema_version: 0
 id: angularjs-to-react
 title: AngularJS to React
 mode: app
+# The web proof of run 50004294299 named this first application "conduit" by mistake (fixed in #436).
+# Accepted only because that entry is the same original as the first application's (docs/proof-ledger.md).
+applicationAliases:
+  conduit: ""
 from:
   framework: angularjs
   tested_versions: ["AngularJS 1.5.11 (components, angular-ui-router 0.4.3, $http interceptors, hash addresses), gulp 3 build", "headless Chrome (desktop 1280 x 900 and phone 384 x 762)"]
