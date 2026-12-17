@@ -46,7 +46,7 @@ for (const d of planted) {
     if (verdict !== 'pass') stops++;
   }
   // a note explains a miss or a row not judged; a caught row needs none (notes outlive the run they were written for)
-  if (notes[d.id] && result !== "caught") why = `${notes[d.id]} (${why})`;
+  if (notes[d.id] && result !== 'caught') why = `${notes[d.id]} (${why})`;
   rows.push(`| ${d.id} | ${cell(d.what)} | ${d.screen} | ${result} | ${verdict} | ${r?.ink ?? '-'} | ${cell(why)} |`);
 }
 const out = `# Planted defects: ${opt('title') ?? path.basename(dir)}
