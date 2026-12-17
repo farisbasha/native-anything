@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
 }
 $rwa_out = isset( $args[0] ) ? $args[0] : 'content.json';
+// Run a second time with the word feeds after the file, on the file the first run wrote: WordPress renders a feed in its own request, and some blocks
+// count their instances per request (the Navigation block labels a second one "Navigation 2"), so feeds get a fresh process.
+$rwa_feeds_pass = in_array( 'feeds', $args, true );
 
 /** A rendered string with the site address replaced by a placeholder, so the new application can live at any address. */
 function rwa_rel( $s ) {
@@ -37,6 +40,7 @@ function rwa_path( $url ) {
 function rwa_as_request( $post ) {
 	global $year, $monthnum, $day;
 	$_SERVER['REQUEST_URI'] = rwa_path( get_permalink( $post ) );
+	$_SERVER['HTTP_HOST']   = (string) wp_parse_url( home_url(), PHP_URL_HOST ) . ( wp_parse_url( home_url(), PHP_URL_PORT ) ? ':' . wp_parse_url( home_url(), PHP_URL_PORT ) : '' );
 	$year                   = (int) mysql2date( 'Y', $post->post_date ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	$monthnum               = (int) mysql2date( 'n', $post->post_date ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	$day                    = (int) mysql2date( 'j', $post->post_date ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
@@ -168,6 +172,18 @@ function rwa_excerpt( $post ) {
 	return rwa_rel( $html );
 }
 
+if ( $rwa_feeds_pass ) {
+	$rwa_done = json_decode( file_get_contents( $rwa_out ), true );
+	foreach ( $rwa_done['posts'] as $i => $rwa_p ) {
+		if ( 'publish' === $rwa_p['status'] ) {
+			$rwa_done['posts'][ $i ]['feed'] = rwa_render_feed( get_post( $rwa_p['id'] ) );
+		}
+	}
+	file_put_contents( $rwa_out, wp_json_encode( $rwa_done, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
+	WP_CLI::success( 'feeds added to ' . $rwa_out );
+	return;
+}
+
 $rwa = array(
 	'schema' => 'rewrite-anything/wordpress-export@0',
 	'site'   => array(
@@ -265,7 +281,9 @@ foreach ( $all as $p ) {
 		'blocks'        => 'publish' === $p->post_status ? rwa_first_blocks( $p ) : array(),
 		// what WordPress's search reads: the stored title, excerpt and content (block comments and shortcodes included)
 		'search'        => array( 'title' => $p->post_title, 'excerpt' => $p->post_excerpt, 'content' => $p->post_content, 'password' => '' !== $p->post_password ),
-		'feed'          => 'publish' === $p->post_status ? rwa_render_feed( $p ) : null,
+		'feed'          => null,
+		// the document title (wp_get_document_title() for the single view): the stored title through single_post_title
+		'titleDoc'      => apply_filters( 'single_post_title', $p->post_title, $p ),
 		'excerpt'       => 'publish' === $p->post_status ? rwa_excerpt( $p ) : '',
 		'bodyClass'     => array(),
 	);

@@ -166,6 +166,7 @@ case "${1:-}" in
     cp "$HERE/../../snippets/wp-export.php" "$dest/wp-export.php"
     chmod a+rw "$dest" "$dest/wp-export.php"
     wp eval-file /work/wp-export.php /work/content.json
+    wp eval-file /work/wp-export.php /work/content.json feeds
     rm -f "$dest/wp-export.php"
     mkdir -p "$dest/uploads" && cp -R "$out/wp-content/uploads/." "$dest/uploads/"
     docker run --rm --user 0 -v "$dest:/d" --entrypoint chown "$CLI_IMAGE" -R "$(id -u):$(id -g)" /d
