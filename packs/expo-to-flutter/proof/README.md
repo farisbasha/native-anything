@@ -1,5 +1,14 @@
 # Proof
 
+Showcase run: 49985433958
+
+[`proof-report.v0.json`](proof-report.v0.json) is the report of the ledger run on `main`: iOS (hosted macOS simulator, iOS 26.5,
+Flutter 3.50.3, original = Streakly on React Native 0.88.1), light mode, all 5 screens pass (settings 100 %, new 99.96 %,
+edit 99.95 %, today 99.91 %, habit 99.97 % ink). The pack claims iOS and Android, so it stays `experimental` until Android has a
+passing ledger run as well (docs/proof-ledger.md, "More than one platform").
+
+## Android (emulator, branch run, not in the ledger)
+
 [`proof-report.v0.json`](proof-report.v0.json) (schema v0) is the proof report of the Streakly port to Flutter, produced by
 the hosted workflow [`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49854046830 (`ubuntu-latest`,
 Android emulator API 34 `google_apis` x86_64, profile `pixel_6`, default animation scales, light mode, Flutter 3.50.3, original =
