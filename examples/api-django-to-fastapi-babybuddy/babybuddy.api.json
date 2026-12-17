@@ -1373,6 +1373,10 @@
             {
               "var": "hook_tmp",
               "from": "body.id"
+            },
+            {
+              "var": "hook_tmp_secret",
+              "from": "body.secret"
             }
           ]
         },
@@ -2757,7 +2761,7 @@
             "Authorization": "Token {{tok_admin}}"
           },
           "json": {
-            "name": "Bath time"
+            "name": "Doctor visit"
           }
         },
         {

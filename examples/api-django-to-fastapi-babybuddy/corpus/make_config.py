@@ -246,7 +246,7 @@ req(
     "/api/webhook-endpoints/",
     tok="tok_admin",
     json_body={"name": "Another", "url": "https://hooks.example.test/in?x=1", "secret": "a-secret-of-20-chars"},
-    captures={"hook_2": "body.id"},
+    captures={"hook_2": "body.id"},  # its secret was sent, so it is not in the answer
 )
 req(
     "webhook-endpoints/create-bad",
@@ -276,7 +276,7 @@ req(
     "/api/webhook-endpoints/",
     tok="tok_admin",
     json_body={"name": "Temporary", "url": "http://127.0.0.1:9/tmp"},
-    captures={"hook_tmp": "body.id"},
+    captures={"hook_tmp": "body.id", "hook_tmp_secret": "body.secret"},
 )
 req("webhook-endpoints/delete", "DELETE", "/api/webhook-endpoints/{{hook_tmp}}/", tok="tok_admin")
 
@@ -740,7 +740,7 @@ req("tags/create", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Do
 req("tags/create-default-color", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Bath time"},
     captures={"tag_bath": "body.slug"})
 req("tags/create-bad-color", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Red", "color": "red"})
-req("tags/create-duplicate", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Bath time"})
+req("tags/create-duplicate", "POST", "/api/tags/", tok="tok_admin", json_body={"name": "Doctor visit"})
 req("tags/patch-color", "PATCH", "/api/tags/{{tag_doctor}}/", tok="tok_admin", json_body={"color": "#000000"})
 req("tags/list-ordered", "GET", "/api/tags/?ordering=-name", tok="tok_admin")
 req(

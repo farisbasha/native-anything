@@ -152,3 +152,9 @@ ORM with migrations (SQLAlchemy 2.0 and Alembic) on the port side.
   literal slugs became captured slugs. 8,220 replayed requests a pass. One webhook endpoint now stays active from
   there to the end, so every later write also queues its event (more of R11, not less). The run had compared the
   first two passes; no result of it is used.
+- 18 Dec 2026, correcting the amendment above: the reorder also added one request (243 in all):
+  `webhook-endpoints/create-temporary`, an endpoint made only to be deleted, so `hook_1` can stay active; the delete
+  request now targets it. Children and tags are addressed by captured slugs (five requests). A replay of the original
+  in the old and the new order (local) gives the same status for every request but two: `head-circumference/patch`
+  (404 before, because its capture name had a `-` and was never substituted; 200 now) and the new request. The
+  duplicate-tag request names a tag that still exists at that point (`Doctor visit`), so it still answers 400.

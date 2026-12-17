@@ -92,6 +92,10 @@ Hosted runs are named by their id.
     amendment); a pass now replays 8,220 requests instead of 22,416. The dev comparison stayed 0 of 243. Not a rule:
     corpus. Advice for the next proof of a pair: count the replayed requests (sum of the first-request positions of
     the write endpoints, times the roles plus one) before the first hosted run.
+21. **The reorder audited.** The original replayed in both orders (local, 243 requests) differs in status for two:
+    `head-circumference/patch`, which never had its id substituted (a `-` in the capture name; now `_`), and the
+    added request. A first try had moved the tag delete before the duplicate-tag request and turned its 400 into a
+    201; the duplicate now names a tag that stays. Not a rule: corpus.
 
 ## Turned into rules
 
@@ -112,5 +116,5 @@ Hosted runs are named by their id.
 
 ## Not turned into rules
 
-- Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips), entries 19 and 20 (setup and
+- Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips), entries 19 to 21 (setup and
   corpus).
