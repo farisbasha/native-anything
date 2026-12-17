@@ -379,8 +379,11 @@ export class WebSession {
         const mine = sid === undefined || sid === this.sessionId;
         if (mine && (p as { frameId: string }).frameId === mainFrame) w.started = true;
       }),
-      this.cdp.on('Page.loadEventFired', (_p, sid) => {
-        if (sid === undefined || sid === this.sessionId) w.loaded = true;
+      // Stopped, not the load event: a same-document navigation (a hash route, pushState) also starts and stops loading
+      // but never fires a load event. For a new document, the frame stops loading after its load event.
+      this.cdp.on('Page.frameStoppedLoading', (p, sid) => {
+        const mine = sid === undefined || sid === this.sessionId;
+        if (mine && (p as { frameId: string }).frameId === mainFrame) w.loaded = true;
       }),
     );
     return w;

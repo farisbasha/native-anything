@@ -435,4 +435,28 @@ describe('web driver: actions that load a new page (Chrome)', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('a click that only changes the hash (a single-page router) does not wait for a page load', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 60_000,
+  }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-hash-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><title>t</title><a href="#/next">Next</a><p id="r"></p><script>addEventListener('hashchange', () => { document.getElementById('r').textContent = 'route ' + location.hash; history.pushState(null, '', '#/pushed'); });</script>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['desktop-1280'] });
+    try {
+      await s.goto(srv.url);
+      const t0 = Date.now();
+      await s.tapText('Next');
+      assert.ok(Date.now() - t0 < 10_000, 'the click waited for a page load that never comes');
+      assert.equal(await s.eval('document.getElementById("r").textContent'), 'route #/next');
+    } finally {
+      await s.close();
+      await srv.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
