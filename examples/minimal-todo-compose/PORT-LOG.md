@@ -5,10 +5,12 @@ Every place where the pack was wrong or silent, in order, with the run that show
 
 ## Deviation from the plan (stated plainly)
 
-The pre-registration (PR #343) was opened at 04:58 UTC on 17 Dec, before any port capture, but merged at 06:09, after the first port run
-(05:16) had been captured. Its screens, appearances and defect list were not changed after the first port result; two commits landed
-between opening and merge, both before that result was read: d3's row height corrected from a measurement of the original (64 dp, not
-72) and `defects.json` (the region of each defect). Nothing in it was changed to suit the port.
+The pre-registration was meant to be **merged before porting started. It was not.** Times (UTC, 17 Dec 2026, from GitHub): PR #343 opened
+04:56; the first draft of the port was written after that and committed 05:05; its first hosted run went from 05:05 to 05:19; PR #343
+merged 06:09, after three port runs. What limits the damage: the screens, appearances and the ten defects are those of the version
+opened at 04:56. Two commits were added to the PR while the first run was still going, before its result existed: d3's row height
+corrected from a measurement of the original (05:11), and `defects.json` with each defect's region and the catch rule (05:14). Nothing was
+changed after a result was seen. A reader who wants strict pre-registration should count this as written first, published late.
 
 ## First complete run (kept as it is, before any fix)
 
