@@ -11,6 +11,9 @@ to:
   framework: laravel
   tested_versions: ["Laravel 12 (to be pinned by the port)", "PHP 8.3"]
 profiles: []
+# What the pack claims to port: the pages (web proof) and the endpoints and form posts (API proof). verified needs the newest proof of
+# both to pass.
+surfaces: [web, api]
 maintainers:
   - farisbasha
 targets_schema:
