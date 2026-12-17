@@ -1,0 +1,35 @@
+{
+  "name": "taxhacker-hono",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hono (TypeScript) service for the server actions, uploads and auth of vas3k/TaxHacker (MIT). Reuses its Prisma schema, models, form schemas and action code.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "prisma generate && tsc --noEmit -p tsconfig.json",
+    "start": "tsx src/server.ts",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fast-csv/format": "5.0.7",
+    "@hono/node-server": "^1.19.14",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@radix-ui/colors": "3.0.0",
+    "better-auth": "1.7.19",
+    "date-fns": "4.4.0",
+    "hono": "^4.10.0",
+    "mime-types": "3.0.2",
+    "pdf2pic": "^3.2.0",
+    "sharp": "0.35.5",
+    "slugify": "1.6.9",
+    "tsx": "4.23.1",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/mime-types": "3.0.1",
+    "@types/node": "^26",
+    "prisma": "7.10.1",
+    "typescript": "6.0.3"
+  }
+}

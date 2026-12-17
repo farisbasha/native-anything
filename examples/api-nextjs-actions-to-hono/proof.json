@@ -1,0 +1,16 @@
+{
+  "schema": 0,
+  "id": "nextjs-actions-to-hono",
+  "title": "Next.js 16 app (server actions, better-auth, uploads, Prisma 7) to Hono 4",
+  "pack": "nextjs-actions-to-hono",
+  "config": "nextjs-actions-vs-hono.api.json",
+  "newImage": "rwa-th-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "hono", "version": "4.x", "probe": "node -p \"require('./node_modules/hono/package.json').version\"" },
+    { "id": "better-auth", "version": "1.7.x", "probe": "node -p \"require('./node_modules/better-auth/package.json').version\"" },
+    { "id": "prisma-client", "version": "7.x", "probe": "node -p \"require('./node_modules/@prisma/client/package.json').version\"" }
+  ]
+}

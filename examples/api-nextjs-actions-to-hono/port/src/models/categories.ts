@@ -1,0 +1,64 @@
+// Copied from vas3k/TaxHacker at 97f8a59af4361b8e772752204617098e17f299e2 (MIT, see ../LICENSE-original and NOTICE.md).
+// Changes: 'use server' removed, React's cache() replaced by an identity function (lib/react-cache.ts)
+import { prisma } from "@/lib/db"
+import { codeFromName } from "@/lib/utils"
+import { Prisma } from "@/prisma/client"
+import { cache } from "@/lib/react-cache"
+
+export type CategoryData = {
+  [key: string]: unknown
+}
+
+export const getCategories = cache(async (userId: string) => {
+  return await prisma.category.findMany({
+    where: { userId },
+    orderBy: {
+      name: "asc",
+    },
+  })
+})
+
+export const getCategoryByCode = cache(async (userId: string, code: string) => {
+  return await prisma.category.findUnique({
+    where: { userId_code: { userId, code } },
+  })
+})
+
+export const createCategory = async (userId: string, category: CategoryData) => {
+  if (!category.code) {
+    category.code = codeFromName(category.name as string)
+  }
+  return await prisma.category.create({
+    data: {
+      ...category,
+      user: {
+        connect: {
+          id: userId,
+        },
+      },
+    } as Prisma.CategoryCreateInput,
+  })
+}
+
+export const updateCategory = async (userId: string, code: string, category: CategoryData) => {
+  return await prisma.category.update({
+    where: { userId_code: { userId, code } },
+    data: category,
+  })
+}
+
+export const deleteCategory = async (userId: string, code: string) => {
+  await prisma.transaction.updateMany({
+    where: {
+      userId,
+      categoryCode: code,
+    },
+    data: {
+      categoryCode: null,
+    },
+  })
+
+  return await prisma.category.delete({
+    where: { userId_code: { userId, code } },
+  })
+}

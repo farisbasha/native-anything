@@ -1,0 +1,145 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "nextjs-actions->hono",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "cookie-not-httponly",
+      "defect": "the session cookies lose HttpOnly",
+      "file": "lib/auth.ts",
+      "old": "    cookiePrefix: \"taxhacker\",\n",
+      "new": "    cookiePrefix: \"taxhacker\",\n    defaultCookieAttributes: { httpOnly: false },\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "cookie-samesite-strict",
+      "defect": "the session cookies become SameSite=Strict",
+      "file": "lib/auth.ts",
+      "old": "    cookiePrefix: \"taxhacker\",\n",
+      "new": "    cookiePrefix: \"taxhacker\",\n    defaultCookieAttributes: { sameSite: \"strict\" },\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "cookie-lifetime",
+      "defect": "the session lasts 7 days instead of 180 (the Max-Age value changes)",
+      "file": "lib/auth.ts",
+      "old": "expiresIn: 180 * 24 * 60 * 60, // 365 days\n    updateAge",
+      "new": "expiresIn: 7 * 24 * 60 * 60, // 365 days\n    updateAge",
+      "expectedCaught": false,
+      "missReason": "The cookie comparison reads which attributes a cookie has (Max-Age present or not), not their values, and the corpus never waits for an expiry."
+    },
+    {
+      "id": "upload-drops-last-byte",
+      "defect": "an upload is stored one byte short",
+      "file": "actions/files.ts",
+      "old": "buffer: Buffer.from(arrayBuffer),",
+      "new": "buffer: Buffer.from(arrayBuffer).subarray(0, Math.max(1, arrayBuffer.byteLength - 1)),",
+      "expectedCaught": true
+    },
+    {
+      "id": "upload-loses-extension",
+      "defect": "an uploaded file is stored without its extension",
+      "file": "lib/files.ts",
+      "old": "return safePathJoin(FILE_UNSORTED_DIRECTORY_NAME, `${fileUuid}${fileExtension}`)",
+      "new": "return safePathJoin(FILE_UNSORTED_DIRECTORY_NAME, `${fileUuid}`)",
+      "expectedCaught": true
+    },
+    {
+      "id": "upload-filename-uppercased",
+      "defect": "the original file name is stored in capitals",
+      "file": "lib/uploads.ts",
+      "old": "filename: input.filename,",
+      "new": "filename: input.filename.toUpperCase(),",
+      "expectedCaught": true
+    },
+    {
+      "id": "action-failure-is-http-400",
+      "defect": "an action that answers success false answers HTTP 400",
+      "file": "routes/helpers.ts",
+      "old": "return c.json(result ?? null)",
+      "new": "return c.json(result ?? null, (result as { success?: boolean } | null)?.success === false ? 400 : 200)",
+      "expectedCaught": true
+    },
+    {
+      "id": "anonymous-goes-to-login",
+      "defect": "a request without a session cookie is sent to /login, not /enter",
+      "file": "routes/helpers.ts",
+      "old": "new Response(config.auth.loginUrl, { status: 307, headers: { location: config.auth.loginUrl } })",
+      "new": "new Response(\"/login\", { status: 307, headers: { location: \"/login\" } })",
+      "expectedCaught": true
+    },
+    {
+      "id": "bulk-delete-any-owner",
+      "defect": "bulk delete removes transactions of other users",
+      "file": "models/transactions.ts",
+      "old": "where: { id: { in: ids }, userId },",
+      "new": "where: { id: { in: ids } },",
+      "expectedCaught": true
+    },
+    {
+      "id": "download-any-owner",
+      "defect": "any user can download any file",
+      "file": "models/files.ts",
+      "old": "export const getFileById = cache(async (id: string, userId: string) => {\n  return await prisma.file.findFirst({\n    where: { id, userId },",
+      "new": "export const getFileById = cache(async (id: string, userId: string) => {\n  return await prisma.file.findFirst({\n    where: { id },",
+      "expectedCaught": true
+    },
+    {
+      "id": "project-name-limit-256",
+      "defect": "the project name limit is 256 characters, not 128",
+      "file": "forms/settings.ts",
+      "old": "export const projectFormSchema = z.object({\n  name: z.string().max(128),",
+      "new": "export const projectFormSchema = z.object({\n  name: z.string().max(256),",
+      "expectedCaught": true
+    },
+    {
+      "id": "duplicates-not-detected",
+      "defect": "duplicate transactions are not detected",
+      "file": "models/transactions.ts",
+      "old": "if (standard.total && standard.merchant && standard.issuedAt) {",
+      "new": "if (false && standard.total && standard.merchant && standard.issuedAt) {",
+      "expectedCaught": true
+    },
+    {
+      "id": "duplicate-default-currency",
+      "defect": "the default currency of the duplicate check is EUR, not USD",
+      "file": "models/transactions.ts",
+      "old": "const currencyCode = standard.currencyCode || \"USD\"",
+      "new": "const currencyCode = standard.currencyCode || \"EUR\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "setting-not-saved",
+      "defect": "one setting (default_type) is not saved",
+      "file": "actions/settings.ts",
+      "old": "    if (value !== undefined) {\n      await updateSettings(user.id, key, value)",
+      "new": "    if (value !== undefined && key !== \"default_type\") {\n      await updateSettings(user.id, key, value)",
+      "expectedCaught": true
+    },
+    {
+      "id": "deleted-file-row-kept",
+      "defect": "deleting a transaction file leaves its row in the database",
+      "file": "models/files.ts",
+      "old": "  return await prisma.file.delete({\n    where: { id, userId },\n  })",
+      "new": "  return file",
+      "expectedCaught": true
+    },
+    {
+      "id": "avatar-size-limit",
+      "defect": "avatars are cut to 50 px, not 500 px",
+      "file": "actions/settings.ts",
+      "old": "uploadStaticImage(user, avatarFile, \"avatar.webp\", 500, 500)",
+      "new": "uploadStaticImage(user, avatarFile, \"avatar.webp\", 50, 50)",
+      "expectedCaught": false,
+      "missReason": "The corpus avatar is a 2 by 2 pixel PNG, smaller than both limits, so the resize never happens. A picture larger than 50 px would show it."
+    },
+    {
+      "id": "csv-without-bom",
+      "defect": "the CSV export has no byte order mark",
+      "file": "routes/export.ts",
+      "old": "writeBOM: true",
+      "new": "writeBOM: false",
+      "expectedCaught": true
+    }
+  ]
+}

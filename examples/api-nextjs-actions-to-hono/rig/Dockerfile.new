@@ -1,0 +1,21 @@
+# The port. Built from the port directory (port/). This Dockerfile always comes from the judge checkout.
+# Same base image and system packages as the original's Dockerfile, so uploads, image previews and PDF previews run on
+# the same Node, sharp, GraphicsMagick and Ghostscript.
+FROM node:26.13.1-slim
+ENV PORT=7331 \
+    NODE_ENV=production \
+    DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates ghostscript graphicsmagick libwebp-dev openssl postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY package.json ./
+RUN npm install --include=dev --no-audit --no-fund --loglevel=error
+COPY prisma ./prisma/
+COPY prisma.config.ts ./
+RUN npx prisma generate
+COPY . .
+RUN npm run build
+RUN mkdir -p /app/upload
+# The original's entrypoint migrates, then starts; so does this.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node_modules/.bin/tsx src/server.ts"]

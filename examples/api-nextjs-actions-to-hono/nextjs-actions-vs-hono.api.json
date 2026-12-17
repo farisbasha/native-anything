@@ -1,0 +1,3009 @@
+{
+  "title": "TaxHacker: Next.js server actions to Hono",
+  "outDir": "results",
+  "old": {
+    "name": "nextjs",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_OLD:-18195}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/auth/ok",
+      "timeoutMs": 120000
+    }
+  },
+  "new": {
+    "name": "hono",
+    "baseUrl": "http://127.0.0.1:${RWA_RIG_PORT_NEW:-18196}",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/auth/ok",
+      "timeoutMs": 120000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "requests",
+      "requests": [
+        {
+          "id": "auth/health",
+          "method": "GET",
+          "path": "/api/auth/ok"
+        },
+        {
+          "id": "auth/session-anonymous",
+          "method": "GET",
+          "path": "/api/auth/get-session"
+        },
+        {
+          "id": "auth/otp-unknown-user",
+          "method": "POST",
+          "path": "/api/auth/email-otp/send-verification-otp",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "email": "nobody@rwa.test",
+            "type": "sign-in"
+          }
+        },
+        {
+          "id": "auth/otp-ann",
+          "method": "POST",
+          "path": "/api/auth/email-otp/send-verification-otp",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "email": "ann@rwa.test",
+            "type": "sign-in"
+          }
+        },
+        {
+          "id": "auth/peek-otp-ann",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/otp?side=new&email=ann@rwa.test",
+          "captures": [
+            {
+              "var": "otp_ann",
+              "from": "body.otp"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/otp?side=old&email=ann@rwa.test"
+            }
+          }
+        },
+        {
+          "id": "auth/login-wrong-code",
+          "method": "POST",
+          "path": "/api/auth/sign-in/email-otp",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "email": "ann@rwa.test",
+            "otp": "1234567"
+          }
+        },
+        {
+          "id": "auth/login-ann",
+          "method": "POST",
+          "path": "/api/auth/sign-in/email-otp",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "email": "ann@rwa.test",
+            "otp": "{{otp_ann}}"
+          },
+          "captures": [
+            {
+              "var": "tok_ann",
+              "from": "cookie.taxhacker.session_token"
+            },
+            {
+              "var": "dat_ann",
+              "from": "cookie.taxhacker.session_data"
+            }
+          ]
+        },
+        {
+          "id": "auth/otp-bob",
+          "method": "POST",
+          "path": "/api/auth/email-otp/send-verification-otp",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "email": "bob@rwa.test",
+            "type": "sign-in"
+          }
+        },
+        {
+          "id": "auth/peek-otp-bob",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/otp?side=new&email=bob@rwa.test",
+          "captures": [
+            {
+              "var": "otp_bob",
+              "from": "body.otp"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/otp?side=old&email=bob@rwa.test"
+            }
+          }
+        },
+        {
+          "id": "auth/login-bob",
+          "method": "POST",
+          "path": "/api/auth/sign-in/email-otp",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "email": "bob@rwa.test",
+            "otp": "{{otp_bob}}"
+          },
+          "captures": [
+            {
+              "var": "tok_bob",
+              "from": "cookie.taxhacker.session_token"
+            },
+            {
+              "var": "dat_bob",
+              "from": "cookie.taxhacker.session_data"
+            }
+          ]
+        },
+        {
+          "id": "auth/session-ann",
+          "method": "GET",
+          "path": "/api/auth/get-session",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "anon/add-project",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "json": {
+            "name": "Anon",
+            "color": "#111111"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Anon\",\"color\":\"#111111\"}]"
+            }
+          }
+        },
+        {
+          "id": "bad-cookie/add-project",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token=garbage.value"
+          },
+          "json": {
+            "name": "Anon",
+            "color": "#111111"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token=garbage.value",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Anon\",\"color\":\"#111111\"}]"
+            }
+          }
+        },
+        {
+          "id": "anon/create-transaction",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Anon",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Anon"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Anon",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Anon"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "bad-cookie/create-transaction",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token=garbage.value"
+          },
+          "form": {
+            "fields": {
+              "name": "Anon",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Anon"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token=garbage.value",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Anon",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Anon"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "anon/upload",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "anon.txt",
+                "contentType": "text/plain",
+                "text": "anon"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "anon.txt",
+                    "contentType": "text/plain",
+                    "text": "anon"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "anon/export",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,total",
+          "headers": {}
+        },
+        {
+          "id": "bad-cookie/export",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,total",
+          "headers": {
+            "Cookie": "taxhacker.session_token=garbage.value"
+          }
+        },
+        {
+          "id": "anon/download",
+          "method": "GET",
+          "path": "/files/download/00000000-0000-4000-8000-000000000001",
+          "headers": {}
+        },
+        {
+          "id": "projects/add",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Project One",
+            "color": "#ff0000"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Project One\",\"color\":\"#ff0000\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/add-name-too-long",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "color": "#ff0000"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"color\":\"#ff0000\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/add-duplicate",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Project One",
+            "color": "#00ff00"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Project One\",\"color\":\"#00ff00\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/edit",
+          "method": "PUT",
+          "path": "/api/projects/project_one",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Project 1",
+            "color": "#0000ff",
+            "llm_prompt": "p1"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_editProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"project_one\",{\"name\":\"Project 1\",\"color\":\"#0000ff\",\"llm_prompt\":\"p1\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/edit-missing",
+          "method": "PUT",
+          "path": "/api/projects/nope",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "X",
+            "color": "#0000ff"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_editProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"nope\",{\"name\":\"X\",\"color\":\"#0000ff\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/edit-other-user",
+          "method": "PUT",
+          "path": "/api/projects/project_one",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "json": {
+            "name": "Stolen",
+            "color": "#0000ff"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_editProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"project_one\",{\"name\":\"Stolen\",\"color\":\"#0000ff\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/delete-other-user",
+          "method": "DELETE",
+          "path": "/api/projects/project_one",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"project_one\"]"
+            }
+          }
+        },
+        {
+          "id": "projects/add-second",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Second",
+            "color": "#abcdef"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Second\",\"color\":\"#abcdef\"}]"
+            }
+          }
+        },
+        {
+          "id": "projects/delete",
+          "method": "DELETE",
+          "path": "/api/projects/second",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"second\"]"
+            }
+          }
+        },
+        {
+          "id": "projects/delete-missing",
+          "method": "DELETE",
+          "path": "/api/projects/second",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"second\"]"
+            }
+          }
+        },
+        {
+          "id": "currencies/add",
+          "method": "POST",
+          "path": "/api/currencies",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "code": "XTS",
+            "name": "Test"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/currencies",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCurrencyAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"code\":\"XTS\",\"name\":\"Test\"}]"
+            }
+          }
+        },
+        {
+          "id": "currencies/add-code-too-long",
+          "method": "POST",
+          "path": "/api/currencies",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "code": "TOOLONGCODE",
+            "name": "Test"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/currencies",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCurrencyAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"code\":\"TOOLONGCODE\",\"name\":\"Test\"}]"
+            }
+          }
+        },
+        {
+          "id": "currencies/add-duplicate",
+          "method": "POST",
+          "path": "/api/currencies",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "code": "XTS",
+            "name": "Again"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/currencies",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCurrencyAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"code\":\"XTS\",\"name\":\"Again\"}]"
+            }
+          }
+        },
+        {
+          "id": "currencies/edit",
+          "method": "PUT",
+          "path": "/api/currencies/XTS",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "code": "XTS",
+            "name": "Renamed"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/currencies",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_editCurrencyAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"XTS\",{\"code\":\"XTS\",\"name\":\"Renamed\"}]"
+            }
+          }
+        },
+        {
+          "id": "currencies/delete",
+          "method": "DELETE",
+          "path": "/api/currencies/XTS",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/currencies",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteCurrencyAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"XTS\"]"
+            }
+          }
+        },
+        {
+          "id": "currencies/delete-missing",
+          "method": "DELETE",
+          "path": "/api/currencies/XTS",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/currencies",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteCurrencyAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"XTS\"]"
+            }
+          }
+        },
+        {
+          "id": "categories/add",
+          "method": "POST",
+          "path": "/api/categories",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Travel Test",
+            "color": "#123456",
+            "llm_prompt": "trips"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Travel Test\",\"color\":\"#123456\",\"llm_prompt\":\"trips\"}]"
+            }
+          }
+        },
+        {
+          "id": "categories/add-duplicate",
+          "method": "POST",
+          "path": "/api/categories",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Travel Test",
+            "color": "#123456"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Travel Test\",\"color\":\"#123456\"}]"
+            }
+          }
+        },
+        {
+          "id": "categories/add-color-too-long",
+          "method": "POST",
+          "path": "/api/categories",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Bad",
+            "color": "#12345678"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Bad\",\"color\":\"#12345678\"}]"
+            }
+          }
+        },
+        {
+          "id": "categories/edit",
+          "method": "PUT",
+          "path": "/api/categories/travel_test",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Travel Edited",
+            "color": "#654321"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_editCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"travel_test\",{\"name\":\"Travel Edited\",\"color\":\"#654321\"}]"
+            }
+          }
+        },
+        {
+          "id": "categories/delete-other-user",
+          "method": "DELETE",
+          "path": "/api/categories/travel_test",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"travel_test\"]"
+            }
+          }
+        },
+        {
+          "id": "categories/add-for-delete",
+          "method": "POST",
+          "path": "/api/categories",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Gone Soon",
+            "color": "#222222"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Gone Soon\",\"color\":\"#222222\"}]"
+            }
+          }
+        },
+        {
+          "id": "categories/delete",
+          "method": "DELETE",
+          "path": "/api/categories/gone_soon",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/categories",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteCategoryAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"gone_soon\"]"
+            }
+          }
+        },
+        {
+          "id": "fields/add",
+          "method": "POST",
+          "path": "/api/fields",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Custom Note",
+            "type": "string",
+            "isVisibleInList": true,
+            "isRequired": false
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/fields",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addFieldAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Custom Note\",\"type\":\"string\",\"isVisibleInList\":true,\"isRequired\":false}]"
+            }
+          }
+        },
+        {
+          "id": "fields/add-name-too-long",
+          "method": "POST",
+          "path": "/api/fields",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/fields",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addFieldAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]"
+            }
+          }
+        },
+        {
+          "id": "fields/edit",
+          "method": "PUT",
+          "path": "/api/fields/custom_note",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "name": "Custom Note 2",
+            "type": "number",
+            "isRequired": true
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/fields",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_editFieldAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"custom_note\",{\"name\":\"Custom Note 2\",\"type\":\"number\",\"isRequired\":true}]"
+            }
+          }
+        },
+        {
+          "id": "fields/visibility",
+          "method": "PUT",
+          "path": "/api/fields/custom_note/visibility",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "isVisible": false
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_updateFieldVisibilityAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"custom_note\",false]"
+            }
+          }
+        },
+        {
+          "id": "fields/visibility-missing",
+          "method": "PUT",
+          "path": "/api/fields/nope/visibility",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "isVisible": true
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_updateFieldVisibilityAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"nope\",true]"
+            }
+          }
+        },
+        {
+          "id": "fields/delete",
+          "method": "DELETE",
+          "path": "/api/fields/custom_note",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/fields",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteFieldAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"custom_note\"]"
+            }
+          }
+        },
+        {
+          "id": "settings/save",
+          "method": "PUT",
+          "path": "/api/settings",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "default_currency": "GBP",
+              "default_type": "income"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/llm",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveSettingsAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_default_currency": "GBP",
+                  "_1_default_type": "income"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "settings/save-invalid-format",
+          "method": "PUT",
+          "path": "/api/settings",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "llm_attachment_format": "gif"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/llm",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveSettingsAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_llm_attachment_format": "gif"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "settings/save-self-hosted-only-ignored",
+          "method": "PUT",
+          "path": "/api/settings",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "openai_api_key": "sk-test",
+              "default_project": "personal"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/llm",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveSettingsAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_openai_api_key": "sk-test",
+                  "_1_default_project": "personal"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "profile/save-text",
+          "method": "PUT",
+          "path": "/api/profile",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Ann Lee",
+              "businessName": "Ann Ltd",
+              "businessAddress": "1 Road",
+              "businessBankDetails": "IBAN 123"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/profile",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveProfileAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Ann Lee",
+                  "_1_businessName": "Ann Ltd",
+                  "_1_businessAddress": "1 Road",
+                  "_1_businessBankDetails": "IBAN 123"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "profile/name-too-long",
+          "method": "PUT",
+          "path": "/api/profile",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/profile",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveProfileAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "profile/avatar-and-logo",
+          "method": "PUT",
+          "path": "/api/profile",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Ann Lee"
+            },
+            "files": [
+              {
+                "field": "avatar",
+                "filename": "me.png",
+                "contentType": "image/png",
+                "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+              },
+              {
+                "field": "businessLogo",
+                "filename": "logo.png",
+                "contentType": "image/png",
+                "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/profile",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveProfileAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Ann Lee"
+                },
+                "files": [
+                  {
+                    "field": "_1_avatar",
+                    "filename": "me.png",
+                    "contentType": "image/png",
+                    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+                  },
+                  {
+                    "field": "_1_businessLogo",
+                    "filename": "logo.png",
+                    "contentType": "image/png",
+                    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "profile/avatar-not-an-image",
+          "method": "PUT",
+          "path": "/api/profile",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Ann Lee"
+            },
+            "files": [
+              {
+                "field": "avatar",
+                "filename": "me.txt",
+                "contentType": "text/plain",
+                "text": "this is not an image"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/profile",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveProfileAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Ann Lee"
+                },
+                "files": [
+                  {
+                    "field": "_1_avatar",
+                    "filename": "me.txt",
+                    "contentType": "text/plain",
+                    "text": "this is not an image"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Lunch",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Lunch"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Lunch",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Lunch"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-duplicate",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Lunch again",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Lunch again"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Lunch again",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Lunch again"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-duplicate-default-currency",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Lunch no currency",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Lunch no currency"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Lunch no currency",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Lunch no currency"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-duplicate-forced",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Lunch forced",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Lunch forced",
+              "forceSave": "true"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Lunch forced",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Lunch forced",
+                  "_1_forceSave": "true"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-second",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Taxi",
+              "merchant": "Cab",
+              "total": "30",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-02",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Taxi",
+              "type": "expense"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Taxi",
+                  "_1_merchant": "Cab",
+                  "_1_total": "30",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-02",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Taxi",
+                  "_1_type": "expense"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-bad-total",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Broken",
+              "merchant": "Cafe",
+              "total": "abc",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Broken"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Broken",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "abc",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Broken"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-name-too-long",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/create-for-bob",
+          "method": "POST",
+          "path": "/api/transactions",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Bob lunch",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Bob lunch"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_createTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_name": "Bob lunch",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Bob lunch"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/peek-lunch",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=new&kind=transaction&email=ann@rwa.test&name=Lunch",
+          "captures": [
+            {
+              "var": "tx_lunch",
+              "from": "body.id"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=old&kind=transaction&email=ann@rwa.test&name=Lunch"
+            }
+          }
+        },
+        {
+          "id": "transactions/peek-taxi",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=new&kind=transaction&email=ann@rwa.test&name=Taxi",
+          "captures": [
+            {
+              "var": "tx_taxi",
+              "from": "body.id"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=old&kind=transaction&email=ann@rwa.test&name=Taxi"
+            }
+          }
+        },
+        {
+          "id": "transactions/peek-bob",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=new&kind=transaction&email=bob@rwa.test&name=Bob lunch",
+          "captures": [
+            {
+              "var": "tx_bob",
+              "from": "body.id"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=old&kind=transaction&email=bob@rwa.test&name=Bob lunch"
+            }
+          }
+        },
+        {
+          "id": "transactions/save",
+          "method": "PUT",
+          "path": "/api/transactions/{{tx_lunch}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Lunch",
+              "merchant": "Cafe",
+              "total": "15.75",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "edited"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions/{{tx_lunch}}",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "{{tx_lunch}}",
+                  "_1_name": "Lunch",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "15.75",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "edited"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/save-missing",
+          "method": "PUT",
+          "path": "/api/transactions/00000000-0000-4000-8000-000000000009",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Ghost",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Ghost"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions/00000000-0000-4000-8000-000000000009",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "00000000-0000-4000-8000-000000000009",
+                  "_1_name": "Ghost",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Ghost"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/save-other-user",
+          "method": "PUT",
+          "path": "/api/transactions/{{tx_lunch}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "form": {
+            "fields": {
+              "name": "Hijacked",
+              "merchant": "Cafe",
+              "total": "12.5",
+              "currencyCode": "USD",
+              "issuedAt": "2024-05-01",
+              "categoryCode": "food",
+              "projectCode": "personal",
+              "note": "note Hijacked"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions/{{tx_lunch}}",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_saveTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "{{tx_lunch}}",
+                  "_1_name": "Hijacked",
+                  "_1_merchant": "Cafe",
+                  "_1_total": "12.5",
+                  "_1_currencyCode": "USD",
+                  "_1_issuedAt": "2024-05-01",
+                  "_1_categoryCode": "food",
+                  "_1_projectCode": "personal",
+                  "_1_note": "note Hijacked"
+                },
+                "trailingFields": {
+                  "0": "[null,\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/delete-other-user",
+          "method": "DELETE",
+          "path": "/api/transactions/{{tx_lunch}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[null,\"{{tx_lunch}}\"]"
+            }
+          }
+        },
+        {
+          "id": "transactions/delete-missing",
+          "method": "DELETE",
+          "path": "/api/transactions/00000000-0000-4000-8000-000000000009",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[null,\"00000000-0000-4000-8000-000000000009\"]"
+            }
+          }
+        },
+        {
+          "id": "transaction-files/upload-one",
+          "method": "POST",
+          "path": "/api/transactions/{{tx_lunch}}/files",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "receipt-a.txt",
+                "contentType": "text/plain",
+                "text": "receipt A {{uid}}\n"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadTransactionFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "{{tx_lunch}}"
+                },
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "receipt-a.txt",
+                    "contentType": "text/plain",
+                    "text": "receipt A {{uid}}\n"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transaction-files/upload-two",
+          "method": "POST",
+          "path": "/api/transactions/{{tx_lunch}}/files",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "receipt-b.txt",
+                "contentType": "text/plain",
+                "text": "receipt B {{uid}}\n"
+              },
+              {
+                "field": "files",
+                "filename": "photo.png",
+                "contentType": "image/png",
+                "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadTransactionFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "{{tx_lunch}}"
+                },
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "receipt-b.txt",
+                    "contentType": "text/plain",
+                    "text": "receipt B {{uid}}\n"
+                  },
+                  {
+                    "field": "_1_files",
+                    "filename": "photo.png",
+                    "contentType": "image/png",
+                    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transaction-files/upload-other-user",
+          "method": "POST",
+          "path": "/api/transactions/{{tx_lunch}}/files",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "bob.txt",
+                "contentType": "text/plain",
+                "text": "bob {{uid}}"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadTransactionFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "{{tx_lunch}}"
+                },
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "bob.txt",
+                    "contentType": "text/plain",
+                    "text": "bob {{uid}}"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transaction-files/upload-missing-transaction",
+          "method": "POST",
+          "path": "/api/transactions/00000000-0000-4000-8000-000000000009/files",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "x.txt",
+                "contentType": "text/plain",
+                "text": "x"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadTransactionFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_transactionId": "00000000-0000-4000-8000-000000000009"
+                },
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "x.txt",
+                    "contentType": "text/plain",
+                    "text": "x"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transaction-files/peek-receipt-a",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=new&kind=file&email=ann@rwa.test&name=receipt-a.txt",
+          "captures": [
+            {
+              "var": "file_a",
+              "from": "body.id"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=old&kind=file&email=ann@rwa.test&name=receipt-a.txt"
+            }
+          }
+        },
+        {
+          "id": "transaction-files/peek-receipt-b",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=new&kind=file&email=ann@rwa.test&name=receipt-b.txt",
+          "captures": [
+            {
+              "var": "file_b",
+              "from": "body.id"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=old&kind=file&email=ann@rwa.test&name=receipt-b.txt"
+            }
+          }
+        },
+        {
+          "id": "transaction-files/peek-photo",
+          "method": "GET",
+          "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=new&kind=file&email=ann@rwa.test&name=photo.png",
+          "captures": [
+            {
+              "var": "file_png",
+              "from": "body.id"
+            }
+          ],
+          "sides": {
+            "old": {
+              "path": "http://127.0.0.1:${RWA_RIG_PORT_PEEK:-18197}/id?side=old&kind=file&email=ann@rwa.test&name=photo.png"
+            }
+          }
+        },
+        {
+          "id": "files/download-own",
+          "method": "GET",
+          "path": "/files/download/{{file_a}}",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "files/download-other-user",
+          "method": "GET",
+          "path": "/files/download/{{file_a}}",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          }
+        },
+        {
+          "id": "files/download-malformed-id",
+          "method": "GET",
+          "path": "/files/download/xyz",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "files/preview-text",
+          "method": "GET",
+          "path": "/files/preview/{{file_a}}",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "files/preview-image",
+          "method": "GET",
+          "path": "/files/preview/{{file_png}}",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "files/preview-page-out-of-range",
+          "method": "GET",
+          "path": "/files/preview/{{file_a}}?page=3",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "files/static-avatar",
+          "method": "GET",
+          "path": "/files/static/avatar.webp",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "files/static-missing",
+          "method": "GET",
+          "path": "/files/static/nothing.png",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "transaction-files/delete-other-user",
+          "method": "DELETE",
+          "path": "/api/transactions/{{tx_lunch}}/files/{{file_b}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions/{{tx_lunch}}",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteTransactionFileAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"{{tx_lunch}}\",\"{{file_b}}\"]"
+            }
+          }
+        },
+        {
+          "id": "transaction-files/delete",
+          "method": "DELETE",
+          "path": "/api/transactions/{{tx_lunch}}/files/{{file_b}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions/{{tx_lunch}}",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteTransactionFileAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"{{tx_lunch}}\",\"{{file_b}}\"]"
+            }
+          }
+        },
+        {
+          "id": "transaction-files/delete-again",
+          "method": "DELETE",
+          "path": "/api/transactions/{{tx_lunch}}/files/{{file_b}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions/{{tx_lunch}}",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteTransactionFileAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[\"{{tx_lunch}}\",\"{{file_b}}\"]"
+            }
+          }
+        },
+        {
+          "id": "files/upload-single",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "invoice-1.txt",
+                "contentType": "text/plain",
+                "text": "invoice one {{uid}}\n"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "invoice-1.txt",
+                    "contentType": "text/plain",
+                    "text": "invoice one {{uid}}\n"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "files/upload-multiple",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "invoice-2.txt",
+                "contentType": "text/plain",
+                "text": "invoice two {{uid}}\n"
+              },
+              {
+                "field": "files",
+                "filename": "scan.png",
+                "contentType": "image/png",
+                "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "invoice-2.txt",
+                    "contentType": "text/plain",
+                    "text": "invoice two {{uid}}\n"
+                  },
+                  {
+                    "field": "_1_files",
+                    "filename": "scan.png",
+                    "contentType": "image/png",
+                    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8Dwn+E/EDAwMDAAAA0RAgIAK3tnVwAAAABJRU5ErkJggg=="
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "files/upload-same-name-twice",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "invoice-1.txt",
+                "contentType": "text/plain",
+                "text": "invoice one, second copy {{uid}}\n"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "invoice-1.txt",
+                    "contentType": "text/plain",
+                    "text": "invoice one, second copy {{uid}}\n"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "files/upload-none",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {
+              "note": "no files here"
+            }
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {
+                  "_1_note": "no files here"
+                },
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "files/upload-empty-file",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "empty.txt",
+                "contentType": "text/plain",
+                "text": ""
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "empty.txt",
+                    "contentType": "text/plain",
+                    "text": ""
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "files/upload-as-bob",
+          "method": "POST",
+          "path": "/api/files/upload",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "form": {
+            "fields": {},
+            "files": [
+              {
+                "field": "files",
+                "filename": "invoice-1.txt",
+                "contentType": "text/plain",
+                "text": "bob invoice {{uid}}\n"
+              }
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_uploadFilesAction}}",
+                "Accept": "text/x-component"
+              },
+              "form": {
+                "fields": {},
+                "files": [
+                  {
+                    "field": "_1_files",
+                    "filename": "invoice-1.txt",
+                    "contentType": "text/plain",
+                    "text": "bob invoice {{uid}}\n"
+                  }
+                ],
+                "trailingFields": {
+                  "0": "[\"$K1\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "transactions/bulk-delete-other-user",
+          "method": "POST",
+          "path": "/api/transactions/bulk-delete",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          },
+          "json": {
+            "ids": [
+              "{{tx_taxi}}"
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_bulkDeleteTransactionsAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[[\"{{tx_taxi}}\"]]"
+            }
+          }
+        },
+        {
+          "id": "transactions/bulk-delete",
+          "method": "POST",
+          "path": "/api/transactions/bulk-delete",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {
+            "ids": [
+              "{{tx_taxi}}",
+              "00000000-0000-4000-8000-000000000009"
+            ]
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/transactions",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_bulkDeleteTransactionsAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[[\"{{tx_taxi}}\",\"00000000-0000-4000-8000-000000000009\"]]"
+            }
+          }
+        },
+        {
+          "id": "transactions/delete",
+          "method": "DELETE",
+          "path": "/api/transactions/{{tx_lunch}}",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/unsorted",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_deleteTransactionAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[null,\"{{tx_lunch}}\"]"
+            }
+          }
+        },
+        {
+          "id": "export/csv",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,merchant,total,currencyCode,issuedAt,categoryCode,projectCode,note&ordering=name",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "export/csv-search",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,total&search=Lunch",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "export/csv-unknown-field",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,nope",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          }
+        },
+        {
+          "id": "export/csv-bob",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,total",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+          }
+        },
+        {
+          "id": "auth/sign-out-ann",
+          "method": "POST",
+          "path": "/api/auth/sign-out",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
+          },
+          "json": {}
+        },
+        {
+          "id": "after-sign-out/add-project",
+          "method": "POST",
+          "path": "/api/projects",
+          "headers": {
+            "Origin": "{{baseUrl}}",
+            "Cookie": "taxhacker.session_token={{tok_ann}}"
+          },
+          "json": {
+            "name": "Late",
+            "color": "#111111"
+          },
+          "sides": {
+            "old": {
+              "method": "POST",
+              "path": "/settings/projects",
+              "headers": {
+                "Cookie": "taxhacker.session_token={{tok_ann}}",
+                "Origin": "{{baseUrl}}",
+                "Next-Action": "{{act_addProjectAction}}",
+                "Accept": "text/x-component"
+              },
+              "contentType": "text/plain;charset=UTF-8",
+              "body": "[{\"name\":\"Late\",\"color\":\"#111111\"}]"
+            }
+          }
+        },
+        {
+          "id": "after-sign-out/export",
+          "method": "GET",
+          "path": "/export/transactions?fields=name,total",
+          "headers": {
+            "Cookie": "taxhacker.session_token={{tok_ann}}"
+          }
+        }
+      ]
+    }
+  ],
+  "probes": {
+    "enabled": false
+  },
+  "matrix": {
+    "enabled": false
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 30000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "chain": {
+    "varsFile": "${RIG_DIR}/vars.json"
+  },
+  "normalise": {
+    "headers": [
+      "content-type",
+      "location",
+      "x-action-redirect",
+      "content-disposition"
+    ],
+    "body": {
+      "ids": true,
+      "timestamps": true,
+      "tokens": true,
+      "uuids": true,
+      "captured": true,
+      "flight": true
+    }
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "email"
+        ]
+      },
+      "sessions": {
+        "key": [
+          "email"
+        ]
+      },
+      "settings": {
+        "key": [
+          "owner",
+          "code"
+        ]
+      },
+      "categories": {
+        "key": [
+          "owner",
+          "code"
+        ]
+      },
+      "projects": {
+        "key": [
+          "owner",
+          "code"
+        ]
+      },
+      "currencies": {
+        "key": [
+          "owner",
+          "code"
+        ]
+      },
+      "fields": {
+        "key": [
+          "owner",
+          "code"
+        ]
+      },
+      "files": {
+        "key": [
+          "owner",
+          "filename",
+          "path"
+        ]
+      },
+      "transactions": {
+        "key": [
+          "owner",
+          "name"
+        ]
+      },
+      "uploaded_files": {
+        "key": [
+          "path",
+          "sha256"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq.sh old_db"
+      },
+      "tables": {
+        "users": "select email, name, avatar, business_name, business_address, business_bank_details, business_logo, storage_used from users",
+        "sessions": "select u.email, count(*) as sessions from sessions s join users u on u.id = s.user_id group by u.email",
+        "settings": "select u.email as owner, s.code, s.value from settings s join users u on u.id = s.user_id",
+        "categories": "select u.email as owner, c.code, c.name, c.color, c.llm_prompt from categories c join users u on u.id = c.user_id",
+        "projects": "select u.email as owner, p.code, p.name, p.color, p.llm_prompt from projects p join users u on u.id = p.user_id",
+        "currencies": "select u.email as owner, c.code, c.name from currencies c join users u on u.id = c.user_id",
+        "fields": "select u.email as owner, f.code, f.name, f.type, f.llm_prompt, f.is_visible_in_list, f.is_visible_in_analysis, f.is_required, f.is_extra, f.options::text as options from fields f join users u on u.id = f.user_id",
+        "files": "select u.email as owner, f.filename, f.mimetype, f.is_reviewed, f.is_splitted, regexp_replace(f.path, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '<uuid>', 'g') as path, f.metadata->>'size' as size from files f join users u on u.id = f.user_id",
+        "transactions": "select u.email as owner, t.name, t.description, t.merchant, t.total, t.currency_code, t.converted_total, t.converted_currency_code, t.type, t.items::text as items, t.note, (select string_agg(f.filename, ',' order by f.filename) from files f where t.files @> to_jsonb(f.id::text)) as file_names, t.extra::text as extra, t.category_code, t.project_code, to_char(t.issued_at, 'YYYY-MM-DD\"T\"HH24:MI:SS') as issued_at, t.text from transactions t join users u on u.id = t.user_id",
+        "uploaded_files": "select 'rwa:uploads'"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq.sh new_db"
+      },
+      "tables": {
+        "users": "select email, name, avatar, business_name, business_address, business_bank_details, business_logo, storage_used from users",
+        "sessions": "select u.email, count(*) as sessions from sessions s join users u on u.id = s.user_id group by u.email",
+        "settings": "select u.email as owner, s.code, s.value from settings s join users u on u.id = s.user_id",
+        "categories": "select u.email as owner, c.code, c.name, c.color, c.llm_prompt from categories c join users u on u.id = c.user_id",
+        "projects": "select u.email as owner, p.code, p.name, p.color, p.llm_prompt from projects p join users u on u.id = p.user_id",
+        "currencies": "select u.email as owner, c.code, c.name from currencies c join users u on u.id = c.user_id",
+        "fields": "select u.email as owner, f.code, f.name, f.type, f.llm_prompt, f.is_visible_in_list, f.is_visible_in_analysis, f.is_required, f.is_extra, f.options::text as options from fields f join users u on u.id = f.user_id",
+        "files": "select u.email as owner, f.filename, f.mimetype, f.is_reviewed, f.is_splitted, regexp_replace(f.path, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '<uuid>', 'g') as path, f.metadata->>'size' as size from files f join users u on u.id = f.user_id",
+        "transactions": "select u.email as owner, t.name, t.description, t.merchant, t.total, t.currency_code, t.converted_total, t.converted_currency_code, t.type, t.items::text as items, t.note, (select string_agg(f.filename, ',' order by f.filename) from files f where t.files @> to_jsonb(f.id::text)) as file_names, t.extra::text as extra, t.category_code, t.project_code, to_char(t.issued_at, 'YYYY-MM-DD\"T\"HH24:MI:SS') as issued_at, t.text from transactions t join users u on u.id = t.user_id",
+        "uploaded_files": "select 'rwa:uploads'"
+      }
+    }
+  },
+  "waivers": [
+    {
+      "id": "action-content-type",
+      "area": "response",
+      "category": "content-type",
+      "match": "text/x-component",
+      "reason": "The original answers a server action as a React Flight stream (text/x-component). The port answers the same action as a plain JSON route (application/json) with the action result as the body; the body is compared after decoding the Flight stream, so only the wire label differs."
+    }
+  ]
+}

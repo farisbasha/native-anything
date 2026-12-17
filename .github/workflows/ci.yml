@@ -170,6 +170,10 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: examples/api-nextjs-api-to-fastify/port
         run: npm install --no-audit --no-fund && npm run build && npm test
+      - name: "examples/api-nextjs-actions-to-hono/port: install, build and test"
+        if: ${{ !cancelled() }}
+        working-directory: examples/api-nextjs-actions-to-hono/port
+        run: npm install --no-audit --no-fund && npm run build && npm test
 
   # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
   # Its own job because it holds a write token, and no `needs:` because a second hop waits for a second slot.

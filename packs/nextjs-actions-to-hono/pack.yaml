@@ -1,0 +1,33 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+schema_version: 0
+id: nextjs-actions-to-hono
+title: Next.js server actions to Hono
+mode: api
+from:
+  framework: nextjs-actions
+  tested_versions: ["Next.js 16.4 (App Router, server actions with FormData and file uploads, proxy.ts)", "better-auth 1.7 (email OTP plugin, cookie sessions)", "Prisma 7.10 on PostgreSQL 17"]
+to:
+  framework: hono
+  tested_versions: ["Hono 4 with @hono/node-server on Node 26 (TypeScript, run by tsx)", "better-auth 1.7 mounted on Hono", "Prisma 7.10 on PostgreSQL 17"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/vas3k/TaxHacker
+commands:
+  - run: npx rewrite-anything assess <next-app-dir>
+    purpose: List pages, route handlers, server actions, middleware and the database layer of the Next.js app before porting.
+  - run: npx rewrite-anything prove api --plan --config nextjs-actions-vs-hono.api.json
+    purpose: Show what would be replayed against the original and the Hono service, touching nothing.
+  - run: npx rewrite-anything prove api --config nextjs-actions-vs-hono.api.json
+    purpose: Replay the same calls against both services (server action on the original, explicit route on Hono), diff responses, cookies, database rows and uploaded files, write the report.
+  - run: npx rewrite-anything report validate results/proof-report.v0.json
+    purpose: Check the report against the proof report schema.
+proof:
+  report: proof/proof-report.v0.json
