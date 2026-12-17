@@ -20,7 +20,9 @@ const chrome = (() => {
  * sees (seventh sample, run 50015560229). Adjacent text nodes join as they are; a comment between them (server-rendered React
  * writes `<!-- -->`) draws nothing; an element between them keeps the separating space it always had.
  */
-describe('web driver: the text of an element is its text nodes as drawn', { skip: chrome ? false : 'Chrome not installed' }, () => {
+describe('web driver: the text of an element is its text nodes as drawn', {
+  skip: chrome ? false : 'Chrome not installed',
+}, () => {
   it('joins adjacent text nodes without adding a space', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-textnodes-'));
     fs.writeFileSync(
