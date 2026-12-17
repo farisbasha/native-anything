@@ -38,7 +38,7 @@ jobs:
           node scripts/api-proof/mutants.mjs "examples/$PAIR" --out "$RUNNER_TEMP/mutants.json" \
             ${ONLY:+--only "$ONLY"} --rwa-args "$RWA_ARGS" 2>&1 | tee "$RUNNER_TEMP/mutants.log"
           echo "### Seeded defects: $PAIR" >> "$GITHUB_STEP_SUMMARY"
-          node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));for(const d of r.defects??[])console.log(`| ${d.id} | ${d.caught?"caught":"missed"} | ${d.expectedCaught===false?"expected miss":"expected caught"} |`)' "$RUNNER_TEMP/mutants.json" >> "$GITHUB_STEP_SUMMARY" || true
+          node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));for(const d of r.mutants??[])console.log(`| ${d.id} | ${d.caught===undefined?"error":d.caught?"caught":"missed"} | ${d.expectedCaught===false?"expected miss":"expected caught"} |`)' "$RUNNER_TEMP/mutants.json" >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

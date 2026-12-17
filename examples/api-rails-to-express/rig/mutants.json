@@ -6,7 +6,7 @@
   {
    "id": "topic-delete-no-owner-check",
    "defect": "any user can delete any topic",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "  if (!can(me, 'destroy', { kind: 'Topic', topic })) throw new AccessDenied();\n  await destroyTopicBy",
    "new": "  await destroyTopicBy",
    "expectedCaught": true
@@ -14,7 +14,7 @@
   {
    "id": "reply-hard-delete",
    "defect": "a deleted reply is removed from the table instead of soft deleted",
-   "file": "src/topics.ts",
+   "file": "topics.ts",
    "old": "await q.query('update replies set deleted_at = $1, updated_at = $1 where id = $2', [t, reply.id]);",
    "new": "await q.query('delete from replies where id = $1', [reply.id]);",
    "expectedCaught": true
@@ -22,7 +22,7 @@
   {
    "id": "json-time-without-milliseconds",
    "defect": "JSON times lose their milliseconds (2026-01-01T00:00:00Z)",
-   "file": "src/rails.ts",
+   "file": "rails.ts",
    "old": "  return `${m[1]}T${m[2]}.${ms}Z`;",
    "new": "  void ms;\n  return `${m[1]}T${m[2]}Z`;",
    "expectedCaught": true
@@ -30,7 +30,7 @@
   {
    "id": "like-own-topic-allowed",
    "defect": "a user can like their own topic or reply",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "      if (target.user_id !== me.id) await createAction(",
    "new": "      await createAction(",
    "expectedCaught": true
@@ -38,7 +38,7 @@
   {
    "id": "access-denied-as-404",
    "defect": "403 AccessDenied answers 404",
-   "file": "src/app.ts",
+   "file": "app.ts",
    "old": "sendJson(res, 403, { error: 'AccessDenied'",
    "new": "sendJson(res, 404, { error: 'AccessDenied'",
    "expectedCaught": true
@@ -46,7 +46,7 @@
   {
    "id": "topic-node-name-missing",
    "defect": "topic JSON has no node_name",
-   "file": "src/serializers.ts",
+   "file": "serializers.ts",
    "old": "      node_name: await nodeNameOf(topic.node_id),\n",
    "new": "",
    "expectedCaught": true
@@ -54,7 +54,7 @@
   {
    "id": "last-reply-login-missing-not-null",
    "defect": "last_reply_user_login is omitted instead of null",
-   "file": "src/serializers.ts",
+   "file": "serializers.ts",
    "old": "last_reply_user_login: topic.last_reply_user_login,",
    "new": "last_reply_user_login: topic.last_reply_user_login ?? undefined,",
    "expectedCaught": true
@@ -62,7 +62,7 @@
   {
    "id": "recent-topics-oldest-first",
    "defect": "type=recent lists the oldest topic first",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "if (type === 'recent') order = 'id desc';",
    "new": "if (type === 'recent') order = 'id asc';",
    "expectedCaught": true
@@ -70,7 +70,7 @@
   {
    "id": "ban-without-ability",
    "defect": "any signed in user can ban a topic",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "  if (!can(me, 'ban', { kind: 'Topic', topic })) throw new AccessDenied(\"The current user does not have the authority to block other people's topics.\");\n",
    "new": "",
    "expectedCaught": true
@@ -78,7 +78,7 @@
   {
    "id": "reply-update-without-ability",
    "defect": "any signed in user can edit any reply",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "  if (!can(me, 'update', { kind: 'Reply', reply, topicClosed })) throw new AccessDenied();\n",
    "new": "",
    "expectedCaught": true
@@ -86,7 +86,7 @@
   {
    "id": "offset-off-by-one",
    "defect": "the topic list skips its first row",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "offset ${page.offset}`, args);\n  const v: View = { me };\n  const out = [];\n  for (const t of rows) out.push(await topicJson(v, t));",
    "new": "offset ${page.offset + 1}`, args);\n  const v: View = { me };\n  const out = [];\n  for (const t of rows) out.push(await topicJson(v, t));",
    "expectedCaught": true
@@ -94,7 +94,7 @@
   {
    "id": "ban-error-text",
    "defect": "the ban refusal message reads differently",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "The current user does not have the authority to block other people's topics.",
    "new": "You may not ban topics.",
    "expectedCaught": true
@@ -102,7 +102,7 @@
   {
    "id": "replies-count-as-string",
    "defect": "topic replies_count is a string",
-   "file": "src/serializers.ts",
+   "file": "serializers.ts",
    "old": "      replies_count: topic.replies_count,\n      node_id: topic.node_id,",
    "new": "      replies_count: String(topic.replies_count),\n      node_id: topic.node_id,",
    "expectedCaught": true
@@ -110,7 +110,7 @@
   {
    "id": "popular-includes-five-likes",
    "defect": "type=popular lists topics with exactly 5 likes",
-   "file": "src/routes.ts",
+   "file": "routes.ts",
    "old": "where.push('likes_count > 5');",
    "new": "where.push('likes_count >= 5');",
    "expectedCaught": false,
@@ -119,7 +119,7 @@
   {
    "id": "email-always-visible",
    "defect": "every user's email is shown, not only to the owner or when public",
-   "file": "src/serializers.ts",
+   "file": "serializers.ts",
    "old": "o.email = (v.me && user.id === v.me.id) || user.email_public ? user.email : '';",
    "new": "o.email = user.email;",
    "expectedCaught": true
