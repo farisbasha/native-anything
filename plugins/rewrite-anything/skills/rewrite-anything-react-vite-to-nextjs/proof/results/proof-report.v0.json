@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16T21:38:19.998Z",
+  "generated": "2026-12-17T09:22:13.631Z",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.4"
+    "version": "0.4.0-alpha.6"
   },
   "title": "RealWorld (Conduit): React 19 + Vite 7 to Next.js 16",
   "mode": "app",
@@ -273,16 +273,16 @@
   },
   "comparator": {
     "id": "web-same-browser",
-    "description": "Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when both pass. The script decides, no model is involved.",
+    "description": "Structure (element tree) and replica (pixel) comparison of a web original and its web port captured by the same browser; a state passes only when every check in `comparators` passes. The script decides, no model is involved.",
     "thresholds": {
       "pixelBudgetPx": 0,
       "pixelBudgetSource": "noise-floor",
-      "structure.position": 8,
-      "structure.textSize": 0.15,
-      "structure.boxSize": 0.1,
-      "structure.sizeSlack": 4,
-      "structure.color": 14,
-      "structure.typeScale": 0.12
+      "structure.position": 1,
+      "structure.textSize": 0.02,
+      "structure.boxSize": 0.02,
+      "structure.sizeSlack": 1,
+      "structure.color": 3,
+      "structure.typeScale": 0.02
     }
   },
   "comparators": [
@@ -298,12 +298,12 @@
       "id": "structure",
       "description": "Element trees matched by content and reading order; texts, controls (name, role), positions, sizes and colours within tolerances derived from the noise pairs.",
       "thresholds": {
-        "position": 8,
-        "textSize": 0.15,
-        "boxSize": 0.1,
-        "sizeSlack": 4,
-        "color": 14,
-        "typeScale": 0.12
+        "position": 1,
+        "textSize": 0.02,
+        "boxSize": 0.02,
+        "sizeSlack": 1,
+        "color": 3,
+        "typeScale": 0.02
       }
     }
   ],
@@ -875,7 +875,7 @@
       "chrome": "Google Chrome 159.0.8154.58",
       "node": "v22.24.0",
       "runner": "ubuntu26 20261214.36.1",
-      "rewrite-anything": "0.4.0-alpha.4"
+      "rewrite-anything": "0.4.0-alpha.6"
     }
   }
 }
