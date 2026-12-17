@@ -1,44 +1,47 @@
-# Example: Ruby China JSON API: Rails to Axum
+# Example: Ruby China (Rails 8) JSON API to Axum 0.8 (Rust)
 
-A Axum port of a Rails backend, checked with `rwa prove api`. Pack: [packs/rails-to-axum](../../packs/rails-to-axum).
+A Rust port (Axum, Tokio, sqlx with PostgreSQL) of the JSON API of [ruby-china/ruby-china](https://github.com/ruby-china/ruby-china)
+(MIT, commit `0bad08a`, Rails 8.0.3, Ruby 3.4, Doorkeeper, Devise, CanCan, jbuilder), proven by `rwa prove api` **in this
+repository's CI on a GitHub-hosted ubuntu runner** against Ruby China itself. The port covers `/api/v3/*` and
+`POST /oauth/token`; the web pages, uploads and WebSocket are not ported.
 
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+| | |
+|---|---|
+| requests per run | 818 (277 written for this application, imported from `examples/api-rails-to-express`, 541 generated probes) |
+| items passing | 925 of 925 (818 requests, 99 endpoint access rows, 8 database tables) |
+| counted findings | 0 high, 0 medium, 0 low; no waiver |
+| noise floor | Rails differs from itself on 0 of 818 requests |
+| compared | responses, 8 logical DB tables, access matrix (anonymous, a second user, as written) with isolated write trials |
 
-| old | new | items passing | findings (high / medium / low) | noise floor |
-|---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
-
-## What is compared
-
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-rails-to-express): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+Board: [results/report.html](results/report.html). Agent file: `results/findings.json`. Hosted run 50104492232 produced
+them. Pre-registration, port log and planted defects: [packs/rails-to-axum/proof](../../packs/rails-to-axum/proof).
 
 ## How the port was made
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+The Express port of the same original (`examples/api-rails-to-express`, 925 of 925) was the map and the original's
+recorded answers the specification; Ruby China's API controllers, ability and jbuilder views were read at the pin to
+check the port against the original. One Axum fallback handler walks the original's route table (`port/src/main.rs`,
+`port/src/routes.rs`), rows travel as maps with typed binds (`port/src/db.rs`), the views keep jbuilder's keys and the
+fragment cache's staleness (`port/src/views.rs`, `port/src/rails.rs`), and the callbacks and jobs run as SQL in their
+order (`port/src/topics.rs`, `port/src/models.rs`). Ruby China does not run on the porting Mac, so the local loop used
+the Express port as a stand-in; only the hosted run judges against Rails.
 
-## Reproduce it
+## Reproduce
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+In CI: Actions tab, workflow "API proof (hosted)", `pair` = `rails-to-axum`; planted defects: "API seeded defects
+(hosted)", `pair` = `api-rails-to-axum` (split the table with `only`: one job holds about 14 defects). Locally, with
+Docker (bash 4: run it on Linux):
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-rails-to-axum out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-rails-to-axum out
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-ra-*`
-and the host ports are 18291 (original) and 18292 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+## Limits
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/rails-to-axum/pack.yaml`, and run `rwa report validate` on the report.
+Same as the Express port of this original: one corpus, JSON only, the Markdown subset, two fixture patches of the
+original (inline jobs, a stable topic order; `patches/README.md`), `RWA_STRICT_ACTIVE_MARK=1`. Not measured: Devise
+mails, the search index, ActionCable, uploads, `HEAD`, CORS, ETag, concurrency, timing. Nothing here says Axum is
+faster or better than Rails.
 
-## Limits and licences
-
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-rails-to-express: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+The Axum port is MIT licensed like the original (`port/LICENSE-original`); `port/public/*.html` are the original's pages.
