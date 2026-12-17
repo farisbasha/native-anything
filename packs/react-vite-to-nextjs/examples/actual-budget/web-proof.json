@@ -27,7 +27,7 @@
   },
   "portServer": {
     "script": "../../../../examples/api-react-vite-to-nextjs/actual-budget/start-port.sh",
-    "port": 18098,
+    "port": 18097,
     "startSeconds": 120
   },
   "pageChecks": {

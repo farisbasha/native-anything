@@ -20,7 +20,8 @@ for (const [k, v] of Object.entries(process.env)) if (k.startsWith('REACT_APP_')
 
 // Actual's sync-server answers on the same address as the client (it serves both in a deployment). Its paths
 // (packages/sync-server/src/app.ts) are passed to it; everything else is the client's.
-const syncServer = process.env.RWA_SYNC_SERVER ?? 'http://127.0.0.1:18198';
+// the proof runs the port at the original's address (web-proof.json), so its sync-server is on the same port + 100
+const syncServer = process.env.RWA_SYNC_SERVER ?? 'http://127.0.0.1:18197';
 const serverPaths = ['sync', 'account', 'api-keys', 'gocardless', 'simplefin', 'pluggyai', 'akahu', 'secret', 'cors-proxy', 'admin', 'openid'];
 
 /** @type {import('next').NextConfig} */

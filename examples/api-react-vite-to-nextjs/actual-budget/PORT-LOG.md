@@ -60,6 +60,15 @@ original: [port/files/](port/files) are added to `packages/desktop-client`, [por
     security policy of entry 6 blocked them. Fix: the root layout renders per request (`dynamic = 'force-dynamic'`). **Pack wrong
     by omission** (`render.*` says nothing about a nonce policy): a nonce needs dynamic rendering.
 
+11. **First complete run: third hosted run, [50118129227](https://github.com/farisbasha/rewrite-anything/actions/runs/50118129227)**
+    (branch, `fail_on: none`, judge and port at the branch head). **9 of 12 states pass at each viewport, 18 of 24 results**: every
+    signed-in state (budget, register, search, reports, settings, the theme menu, the three Dark states) at 0 px, structure
+    100 %, no console message. The three signed-out states (sign-in, deep-link-signed-out, files) fail at both viewports, 3153 px,
+    and the structure check names the one text that differs: the footer "Using server: http://127.0.0.1:18097" against
+    "...:18098". The client prints its own origin, and the proof ran the port on another port than the original. Not a defect of
+    the port; the setup. `web-proof.json` now runs the port at the original's address (the two sides are captured one after the
+    other, docs/web-proofs.md), and its sync-server moves with it. Kept as the first run's numbers.
+
 ## Turned into rules
 
 (after the first complete run)
