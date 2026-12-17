@@ -7,7 +7,7 @@
 //                                      [--no-up] [--keep] [--list]
 //
 // The patch table is <proof-dir>/rig/mutants.json (schema rewrite-anything/seeded-defect-patches@0): per defect an id,
-// a file under port/, the `old` text (must occur exactly once) and its `new` text, a description and `expectedCaught`
+// a file under the port's `root` folder (table field `root`, default `src`; `.` for a port without src/, such as Laravel), the `old` text (must occur exactly once) and its `new` text, a description and `expectedCaught`
 // (false needs a `missReason`). A patch that does not apply, or a port that no longer builds, is an ERROR (exit 1):
 // fix the table, it is never counted as a miss. A baseline run (no defect) always goes first and must be green.
 // Exit codes: 0 every defect behaves as expected, 1 error (patch, build, run), 2 a result differs from `expectedCaught`.
@@ -30,6 +30,8 @@ const pair = path.resolve(dirArg);
 const proof = JSON.parse(fs.readFileSync(path.join(pair, 'proof.json'), 'utf8'));
 const table = JSON.parse(fs.readFileSync(path.join(pair, 'rig/mutants.json'), 'utf8'));
 const rig = path.join(pair, 'rig/rig.sh');
+// the folder of the port the `file` of each defect is relative to; the same field test/api-mutants-table.test.ts reads
+const srcRoot = typeof table.root === 'string' && table.root ? table.root : 'src';
 const outFile = path.resolve(opt('out') ?? path.join(pair, proof.outDir, 'mutants.json'));
 const only = opt('only') ? new Set(opt('only').split(',')) : undefined;
 const rwa = (process.env.RWA ?? `node ${path.join(root, 'dist/src/cli.js')}`).split(' ');
