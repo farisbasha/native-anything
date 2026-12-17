@@ -1,0 +1,55 @@
+name: Web seeded defects (hosted)
+
+# Runs the mutants.sh of a web pack example (packs/<pack>/examples/<name>/mutants.sh): one planted defect at a time in a copy of
+# the port, built and captured with the Chrome of the runner, judged by the structural check, the default pixel check and the
+# strict pixel check. Run by a maintainer on a ref; the table (results.tsv) is an artifact, never a ledger entry. The port
+# runs in this job only because the maintainer chose the ref (it is the repository's own code, not a contributor's).
+on:
+  workflow_dispatch:
+    inputs:
+      example:
+        description: 'Folder of the example, for example packs/angular-to-react/examples/conduit'
+        required: true
+      extra:
+        description: 'Optional file of more defects that mutants.sh sources (scripts/web-proof/extra-mutants/...)'
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      RWA: ${{ github.workspace }}/dist/src/cli.js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts && npm run build
+      - name: Run the seeded defects
+        env:
+          EXAMPLE: ${{ inputs.example }}
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          set +e
+          EXTRA=${EXTRA:+$GITHUB_WORKSPACE/$EXTRA} bash "$EXAMPLE/mutants.sh" "$RUNNER_TEMP/work" 2>&1 | tee "$RUNNER_TEMP/mutants.log"
+          code=${PIPESTATUS[0]}
+          echo "### Seeded defects: $EXAMPLE (exit $code)" >> "$GITHUB_STEP_SUMMARY"
+          echo '| defect | structural | pixel | pixel-strict |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          awk -F'\t' '{print "| "$1" | "$2" | "$3" | "$4" |"}' "$RUNNER_TEMP/work/mutants/results.tsv" >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$code"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: web-mutants
+          path: |
+            ${{ runner.temp }}/work/mutants/results.tsv
+            ${{ runner.temp }}/mutants.log
+          retention-days: 30

@@ -34,6 +34,26 @@ describe('web-proof plan.mjs and check.mjs', () => {
     assert.match(node('plan.mjs', 'nope').stderr, /Known: .*vue-to-react/);
   });
 
+  it('a plan may hold several packs, but two proofs of one pack must name different applications', async () => {
+    const { planConflict } = await import(script('plan.mjs'));
+    const conduit = JSON.parse(node('plan.mjs', 'conduit').stdout) as { pack: string }[];
+    assert.ok(conduit.length >= 4, 'conduit matches the Conduit proof of every pack that has one');
+    assert.equal(
+      new Set(conduit.map((p) => p.pack)).size,
+      conduit.length,
+      'one proof per pack: each its own ledger entry',
+    );
+    assert.equal(node('plan.mjs', 'react-vite-to-nextjs').status, 0, 'two applications of one pack');
+    assert.equal(planConflict([]), '');
+    const p = (dir: string, app?: string) => ({ pack: 'alpha-to-beta', dir, ...(app ? { app } : {}) });
+    assert.equal(planConflict([p('a'), p('b', 'shop')]), '');
+    assert.match(
+      planConflict([p('a'), p('b')]),
+      /a and b both prove the first application of pack alpha-to-beta/,
+    );
+    assert.match(planConflict([p('a', 'shop'), p('b', 'shop')]), /application "shop"/);
+  });
+
   it('check.mjs accepts the shipped proof folder', () => {
     const r = node('check.mjs');
     assert.equal(r.status, 0, r.stderr + r.stdout);
@@ -160,6 +180,28 @@ describe('web-proof meta.mjs', () => {
       JSON.parse(out.stdout)[0].portTree,
       git('rev-parse', 'HEAD:packs/p/examples/x/port').stdout.trim(),
     );
+  });
+
+  it('trees: a port folder named with .. (shared with an API proof) resolves to its normal path', () => {
+    const r = path.join(tmp, 'portsrc-shared');
+    fs.mkdirSync(path.join(r, 'examples/api-p/port'), { recursive: true });
+    fs.mkdirSync(path.join(r, 'packs/p/examples/x'), { recursive: true });
+    fs.writeFileSync(path.join(r, 'examples/api-p/port/a.php'), '1');
+    fs.writeFileSync(path.join(r, 'packs/p/examples/x/flow.json'), '{}');
+    const git = (...a: string[]) => spawnSync('git', ['-C', r, ...a], { encoding: 'utf8' });
+    git('init', '-q');
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x');
+    const out = node(
+      'meta.mjs',
+      'trees',
+      r,
+      JSON.stringify([{ id: 'x', dir: 'packs/p/examples/x', portDir: '../../../../examples/api-p/port' }]),
+    );
+    assert.equal(out.status, 0, out.stderr);
+    const want = git('rev-parse', 'HEAD:examples/api-p/port').stdout.trim();
+    assert.ok(want);
+    assert.equal(JSON.parse(out.stdout)[0].portTree, want);
   });
 
   it('write: mode web, pack, judge commit, the judge-written stack, no port-supplied versions', () => {

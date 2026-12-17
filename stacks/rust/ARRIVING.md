@@ -24,10 +24,11 @@ Don't: copy 0.7 paths into a 0.8 port.
 - level: must
 - check: G16
 
-Axum: handle `JsonRejection` in a custom extractor and set `.fallback`. Actix: set `JsonConfig::error_handler`,
-`PathConfig::error_handler` and `default_service`. Use the original's status codes and bodies.
-Do: copy the shape from the original's handler or from the findings of the first run.
-Don't: leave the framework's plain-text rejections where the original answers JSON.
+Axum: read the body yourself, set `.fallback` and `.method_not_allowed_fallback`; Axum still adds its `Allow` after
+a 405 fallback, so set the original's in an outer layer (examples/api-django-to-axum/port/src/main.rs). Actix:
+`JsonConfig`, `PathConfig`, `default_service`. Run extractors in the original's middleware order (auth, then body).
+Do: copy status, headers and body from the original's handler or the findings of the first run.
+Don't: leave the framework's plain-text rejections or its `Allow` where the original answers otherwise.
 
 ## setup.04 Reset with the original's data
 - level: must
@@ -40,6 +41,20 @@ Don't: seed with values that change per run.
 ## setup.05 Name fields with serde attributes
 - level: should
 - check: review
+`#[serde(rename_all)]` on response types, `skip_serializing_if` only where the original drops the key; untyped bodies
+as `serde_json::Value` with `preserve_order`.
 
-Put `#[serde(rename_all = "...")]` on every response type to match the original's keys, and `skip_serializing_if`
-only where the original leaves the key out.
+## setup.06 Depend on sqlx-core and one driver crate, not the sqlx facade
+- level: must
+- check: G8
+
+The facade puts `sqlx-mysql` and `rsa` into `Cargo.lock` (packs/express-to-axum/mappings/build.md). Use runtime `query`.
+Do: `sqlx-core` (`_rt-tokio`) plus `sqlx-postgres`, or `sqlx-sqlite` (`bundled`) when the original is SQLite.
+Don't: switch the database engine of the original; keep its tables, names and DDL, created at start.
+
+## setup.07 Build in two stages keyed on Cargo.lock
+- level: should
+- check: review
+
+Copy `Cargo.toml` and `Cargo.lock`, build a stub `main`, then `src/` with `--locked`; in a proof add `"buildCache":
+"Cargo.lock"` and `docker buildx build --load` (examples/api-django-to-axum/rig/Dockerfile.new).

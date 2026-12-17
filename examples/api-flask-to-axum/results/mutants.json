@@ -1,0 +1,222 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "flask->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any signed-in user can delete any comment (the original finds no comment of theirs and answers 500)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 1 row(s) stored by flask are not stored by axum after the same requests",
+      "findings": 27,
+      "top": [
+        "articles: 1 row(s) stored by flask are not stored by axum after the same requests",
+        "comments: 1 row(s) stored by flask are not stored by axum after the same requests",
+        "DELETE /api/articles/{{slug}}/comments/{{comment_id}} returns 200 on axum; flask returns 500",
+        "DELETE /api/articles/{{slug}} returns 200 on axum; flask returns 500"
+      ]
+    },
+    {
+      "id": "register-duplicate-409",
+      "defect": "a taken username or email answers 409 instead of the original's 422",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users returns 409 on axum; flask returns 422",
+      "findings": 3,
+      "top": [
+        "POST /api/users returns 409 on axum; flask returns 422",
+        "POST /api/users returns 409 on axum; flask returns 422",
+        "POST /api/users returns 409 on axum; flask returns 422"
+      ]
+    },
+    {
+      "id": "login-wrong-password-401",
+      "defect": "a wrong password or unknown email answers 401 instead of the original's 404 `User not found`",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/login returns 401 on axum; flask returns 404",
+      "findings": 4,
+      "top": [
+        "POST /api/users/login returns 401 on axum; flask returns 404",
+        "POST /api/users/login returns 401 on axum; flask returns 404",
+        "POST /api/users/login returns 401 on axum; flask returns 404",
+        "POST /api/users/login returns 401 on axum; flask returns 404"
+      ]
+    },
+    {
+      "id": "bcrypt-cost-10",
+      "defect": "passwords are hashed with bcrypt cost 10 instead of the original's BCRYPT_LOG_ROUNDS 13",
+      "expectedCaught": true,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "feed-implemented",
+      "defect": "the feed answers an empty list instead of the original's 500",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/feed returns 200 on axum; flask returns 500",
+      "findings": 11,
+      "top": [
+        "GET /api/articles/feed returns 200 on axum; flask returns 500",
+        "GET /api/articles/feed returns 200 on axum; flask returns 500",
+        "GET /api/articles/feed returns 200 on axum; flask returns 500",
+        "GET /api/articles/feed returns 200 on axum; flask returns 500"
+      ]
+    },
+    {
+      "id": "favorite-per-article",
+      "defect": "favoriting checks the article itself, so a second article can be favorited (the original checks any favorite)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{sb}}/favorite: value of `article.favorited`, `article.favoritesCount` differs",
+      "findings": 7,
+      "top": [
+        "POST /api/articles/{{sb}}/favorite: value of `article.favorited`, `article.favoritesCount` differs",
+        "GET /api/articles/{{sa}}: value of `article.favorited` differs",
+        "GET /api/articles/{{sb}}: value of `article.favorited`, `article.favoritesCount` differs",
+        "GET /api/articles: axum adds field(s) `articles[1]` that flask does not return"
+      ]
+    },
+    {
+      "id": "favorited-this-article",
+      "defect": "`favorited` says whether the reader favorited this article (the original: whether they have exactly one favorite)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{sb}}/favorite: value of `article.favorited` differs",
+      "findings": 3,
+      "top": [
+        "POST /api/articles/{{sb}}/favorite: value of `article.favorited` differs",
+        "GET /api/articles/{{sb}}: value of `article.favorited` differs",
+        "GET /api/articles: value of `articles[0].favorited`, `articles[1].favorited`, `articles[2].favorited`, `articles[3].favorited`, `articles[4].favorited`, `articles[5].favorited` (+3) differs"
+      ]
+    },
+    {
+      "id": "trailing-slash-404",
+      "defect": "a trailing slash is not ignored, so `/api/tags/` is a 404",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/tags/ returns 404 on axum; flask returns 200",
+      "findings": 16,
+      "top": [
+        "GET /api/tags/ returns 404 on axum; flask returns 200",
+        "GET /api/tags/ (limit=0) returns 404 on axum; flask returns 200",
+        "GET /api/tags/ (limit=-1) returns 404 on axum; flask returns 200",
+        "GET /api/tags/ (limit=1000000) returns 404 on axum; flask returns 200"
+      ]
+    },
+    {
+      "id": "options-405",
+      "defect": "OPTIONS is answered by the router (405) instead of Flask's automatic 200",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "OPTIONS /api/articles returns 405 on axum; flask returns 200",
+      "findings": 1,
+      "top": [
+        "OPTIONS /api/articles returns 405 on axum; flask returns 200"
+      ]
+    },
+    {
+      "id": "delete-article-with-comments",
+      "defect": "deleting an article that has comments succeeds and deletes them (the original fails with 500 and keeps everything)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 4 row(s) stored by flask are not stored by axum after the same requests",
+      "findings": 40,
+      "top": [
+        "articles: 4 row(s) stored by flask are not stored by axum after the same requests",
+        "comments: 4 row(s) stored by flask are not stored by axum after the same requests",
+        "DELETE /api/articles/{{slug}} returns 200 on axum; flask returns 500",
+        "DELETE /api/articles/{{slug}} returns 200 on axum; flask returns 500"
+      ]
+    },
+    {
+      "id": "delete-missing-404",
+      "defect": "deleting a missing or foreign article answers 404 JSON instead of the original's 500",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/unknown-slug-{{uid}} returns 404 on axum; flask returns 500",
+      "findings": 18,
+      "top": [
+        "DELETE /api/articles/unknown-slug-{{uid}} returns 404 on axum; flask returns 500",
+        "DELETE /api/articles/{{slug}} returns 404 on axum; flask returns 500",
+        "DELETE /api/articles/{{sa}} returns 404 on axum; flask returns 500",
+        "DELETE /api/articles/-1 (resource id is a negative number) returns 404 on axum; flask returns 500"
+      ]
+    },
+    {
+      "id": "bearer-accepted",
+      "defect": "the `Bearer` scheme is accepted as well as `Token`",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 1 row(s) stored by axum that flask does not store",
+      "findings": 82,
+      "top": [
+        "articles: 1 row(s) stored by axum that flask does not store",
+        "comments: 2 row(s) stored by axum that flask does not store",
+        "POST /api/articles (Authorization uses the scheme Bearer) returns 200 on axum; flask returns 422",
+        "PUT /api/articles/{{slug}} (Authorization uses the scheme Bearer) returns 200 on axum; flask returns 422"
+      ]
+    },
+    {
+      "id": "empty-email-validated",
+      "defect": "an empty email is validated (422) instead of dropped by `make_user` (then the original's 500)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users returns 422 on axum; flask returns 500",
+      "findings": 7,
+      "top": [
+        "POST /api/users returns 422 on axum; flask returns 500",
+        "POST /api/users/login returns 422 on axum; flask returns 500",
+        "PUT /api/user returns 422 on axum; flask returns 200",
+        "PUT /api/user returns 422 on axum; flask returns 200"
+      ]
+    },
+    {
+      "id": "slug-ascii-only",
+      "defect": "slugs keep only ASCII letters and digits (the original keeps letters of any script)",
+      "expectedCaught": true,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "negative-limit-clamped",
+      "defect": "a negative limit is clamped to 0 (the original passes it to SQLite, where -1 means no limit)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles (limit=-1): axum omits field(s) `articles[0]`, `articles[1]`, `articles[2]`, `articles[3]`, `articles[4]`, `articles[5]` (+3) that flask returns",
+      "findings": 2,
+      "top": [
+        "GET /api/articles (limit=-1): axum omits field(s) `articles[0]`, `articles[1]`, `articles[2]`, `articles[3]`, `articles[4]`, `articles[5]` (+3) that flask returns",
+        "GET /api/articles (limit=-1): value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "tags-by-name",
+      "defect": "GET /api/tags lists tags by name instead of the table's order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[4]`, `tags[5]`, `tags[6]` differs",
+      "findings": 13,
+      "top": [
+        "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[4]`, `tags[5]`, `tags[6]` differs",
+        "GET /api/tags/: value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[4]`, `tags[5]`, `tags[6]` differs",
+        "GET /api/tags/ (limit=0): value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[4]`, `tags[5]`, `tags[6]` differs",
+        "GET /api/tags/ (limit=-1): value of `tags[0]`, `tags[1]`, `tags[2]`, `tags[4]`, `tags[5]`, `tags[6]` differs"
+      ]
+    }
+  ]
+}

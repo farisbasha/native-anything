@@ -251,6 +251,23 @@ describe('rwa eval: harness suite (task 14 acceptance, no model)', () => {
     assert.equal((await runEval({ ...base, tasks: ['long-port'], done: [mk(1, false)] })).length, 1);
   });
 
+  it('the session limit counts every session of a task, and stops before a run that would pass it', async () => {
+    const suite = await loadSuite('harness-long', repo);
+    const base = { suite, root: repo, agents: ['scripted-good'], arms: ['bare'], runs: 1, log: () => {} };
+    const row = (task: string, valid = true): EvalRow => ({
+      agent: 'scripted-good',
+      arm: 'bare',
+      task,
+      run: 1,
+      valid,
+    });
+    // long-resume has two sessions: one used plus two is past a limit of 2, so nothing starts
+    assert.deepEqual(
+      await runEval({ ...base, tasks: ['long-resume'], done: [row('long-port', false)], maxSessions: 2 }),
+      [],
+    );
+  });
+
   it('rwa new eval-task scaffolds a card that only lacks its TODOs', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-eval-new-'));
     fs.mkdirSync(path.join(dir, 'evals/harness/fixtures/notes-api/project'), { recursive: true });

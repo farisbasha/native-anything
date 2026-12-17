@@ -1,0 +1,134 @@
+name: Ledger facts
+
+# The numbers the repository shows (README pack table, verified-packs badge, brand/posters/*.png, facts.json, pack-status.json)
+# come from the proof ledger, and the ledger moves without a pull request. This keeps them current: after every ledger publish
+# and once a day it regenerates them from the ledger and opens or updates ONE pull request (branch bot/ledger-facts, label
+# ledger-facts). Nothing is weakened: the drift checks stay as strict as they were, and this run itself runs them (brand check,
+# check-proofs in the strict main mode, readme-facts) on the regenerated files before it pushes anything.
+#
+# Trust: it runs the default branch's code only, never a pull request's. The ledger is read, never written. The only thing it
+# pushes is its own branch, which contains generated files (checked against an allow-list of paths below).
+#
+# A pull request opened with the default GITHUB_TOKEN does not start `pull_request` workflows, so its `ci-ok` would never appear.
+# This workflow therefore starts ci.yml on the branch with workflow_dispatch (the one event GitHub does start with that
+# token); that run reports a normal `ci-ok` on the pull request's head commit. A maintainer merges the pull request when it
+# is green. docs/ci.md#ledger-facts
+on:
+  workflow_run:
+    workflows: ['Proof ledger (publish)']
+    types: [completed]
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Regenerate and check only: push nothing, open nothing'
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One queue, newest waits: every run starts from the whole current ledger, so a dropped waiting run loses nothing.
+concurrency:
+  group: ledger-facts
+  cancel-in-progress: false
+
+jobs:
+  facts:
+    # a publish run that recorded nothing (a pull request's proof) is skipped; a failed one has nothing new to show
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the bot branch
+      pull-requests: write # open, update, label and close the one pull request
+      issues: write # create the label on first use
+      actions: write # start ci.yml on the branch (workflow_dispatch)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: bot/ledger-facts
+      LABEL: ledger-facts
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      DRY_RUN: ${{ inputs.dry_run || github.event_name == 'push' }}
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts && npm run build
+      - name: Pull the proof ledger (without it there is nothing to regenerate from, so this must work)
+        run: node dist/src/cli.js ledger pull
+      - name: Regenerate the numbers (README pack table, badge, facts, pack status)
+        run: |
+          (cd brand && npm ci --ignore-scripts && node build.mjs facts)
+          node scripts/readme-facts.mjs --packs --write
+          git status --short
+          if [ -n "$(git status --porcelain)" ]; then echo "changed=true" >> "$GITHUB_ENV"; else echo "changed=false" >> "$GITHUB_ENV"; fi
+      - name: Render the posters in Chrome (only when a number changed)
+        if: env.changed == 'true'
+        run: (cd brand && node build.mjs)
+      - name: Only generated files may differ
+        if: env.changed == 'true'
+        run: |
+          bad=$(git status --porcelain --untracked-files=all | cut -c4- | grep -Ev '^(README\.md|brand/posters/|docs/badges/|\.github/assets/|site/src/assets/|launch/|brand/logo/|brand/tech/)' || true)
+          [ -z "$bad" ] || { echo "::error::unexpected files changed by the regeneration:"; echo "$bad"; exit 1; }
+          git status --short | tee "$RUNNER_TEMP/changed.txt"
+      - name: The same checks the drift check and CI run, on the regenerated files
+        if: env.changed == 'true'
+        run: |
+          (cd brand && node build.mjs --check)
+          node scripts/readme-facts.mjs
+          node scripts/readme-facts.mjs --packs
+          # strict, as on main: every disagreement fails. A finding left here is one this workflow cannot fix (a showcase report).
+          if node scripts/check-proofs.mjs --json "$RUNNER_TEMP/findings.json"; then echo "remaining=0" >> "$GITHUB_ENV"
+          else echo "remaining=$(node -p 'require(process.env.RUNNER_TEMP+"/findings.json").length')" >> "$GITHUB_ENV"; fi
+      - name: Dry run (nothing is pushed)
+        if: env.DRY_RUN == 'true'
+        run: |
+          {
+            echo "### Ledger facts (dry run)"
+            echo "changed: $changed, findings left after regeneration: ${remaining:-n/a}"
+            echo '```'; git status --short; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "${remaining:-0}" = 0 ] || exit 1
+      - name: Open or update the one pull request, and start CI on it
+        if: env.DRY_RUN != 'true' && env.changed == 'true'
+        run: |
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git config --local http.https://github.com/.extraheader "$AUTH"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add -A
+          git commit -q -m "facts: regenerate README table, badge and posters from the proof ledger"
+          # the branch is this workflow's own: it is rebuilt from the default branch every time
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "Regenerated from the [proof ledger](../blob/$DEFAULT_BRANCH/docs/proof-ledger.md) by [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            echo
+            echo "Files:"
+            sed 's/^/    /' "$RUNNER_TEMP/changed.txt"
+            echo
+            if [ "$remaining" = 0 ]; then echo "Checked before pushing: brand check, readme-facts, and check-proofs in the strict (main) mode all pass."
+            else echo "**$remaining disagreement(s) are left that regeneration cannot fix** (for example a committed showcase report); see the ledger-drift issue. This pull request does not turn CI green on its own."; fi
+            echo
+            echo "A pull request opened by the default token does not start CI itself, so this run started CI on the branch (workflow_dispatch): its \`ci-ok\` shows on the latest commit. Merge when it is green. A newer ledger run rebuilds this branch from main."
+            echo
+            echo "no-changelog: generated from the proof ledger"
+          } > "$RUNNER_TEMP/body.md"
+          gh label create "$LABEL" --color 0E8A16 --description "Opened by the bot: numbers regenerated from the proof ledger" 2>/dev/null || true
+          num=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then gh pr edit "$num" --body-file "$RUNNER_TEMP/body.md" --add-label "$LABEL"
+          else gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH" --label "$LABEL" --title 'Posters, README table and badge from the current proof ledger' --body-file "$RUNNER_TEMP/body.md"; fi
+          gh workflow run ci.yml --ref "$BRANCH"
+      - name: Nothing changed, so close the pull request that is not needed any more
+        if: env.DRY_RUN != 'true' && env.changed == 'false'
+        run: |
+          num=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          [ -z "$num" ] || gh pr close "$num" --delete-branch --comment "main already shows what the ledger backs. Closing."
+          echo "the numbers are current" >> "$GITHUB_STEP_SUMMARY"

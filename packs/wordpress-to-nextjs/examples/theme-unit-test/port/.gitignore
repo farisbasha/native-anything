@@ -1,0 +1,9 @@
+# written at build time, never committed: dependencies, build output, the content export of the site (no licence to commit it)
+# and the files copied from the pinned theme zip and WordPress image
+node_modules/
+.next/
+content/
+public/wp-content/
+public/wp-includes/
+next-env.d.ts
+tsconfig.tsbuildinfo

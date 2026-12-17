@@ -1,0 +1,92 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "root": ".",
+  "defects": [
+    {
+      "id": "voter-any-author",
+      "defect": "security.09: the post voter lets any admin through",
+      "file": "app/Policies/PostPolicy.php",
+      "old": "return $user->id === $post->author_id;",
+      "new": "return true;"
+    },
+    {
+      "id": "session-every-page",
+      "defect": "security.01: the session cookie is sent on every response",
+      "file": "app/Http/Middleware/SymfonySession.php",
+      "old": "$changed = $store->all() != $before || $store->getId() !== $firstId;",
+      "new": "$changed = true;"
+    },
+    {
+      "id": "plural-count-lost",
+      "defect": "i18n.01: the comment count loses its parameter",
+      "file": "resources/views/blog/post_show.blade.php",
+      "old": "t('post.num_comments', ['count' => $post->comments->count()])",
+      "new": "t('post.num_comments', ['count' => 0])"
+    },
+    {
+      "id": "flash-missing",
+      "defect": "keep.04 and the flash rules: no flash after creating a post",
+      "file": "app/Http/Controllers/Admin/BlogController.php",
+      "old": "            add_flash('success', 'post.created_successfully');\n",
+      "new": "\n"
+    },
+    {
+      "id": "bcrypt-cost-12",
+      "defect": "security.11: new password hashes with cost 12",
+      "file": "config/hashing.php",
+      "old": "'rounds' => 13",
+      "new": "'rounds' => 12"
+    },
+    {
+      "id": "fk-index-missing",
+      "defect": "orm.02: no index on comment.post_id",
+      "file": "database/migrations/2026_12_17_000000_create_symfony_demo_tables.php",
+      "old": "$table->foreignId('post_id')->index()->constrained('symfony_demo_post');",
+      "new": "$table->foreignId('post_id')->constrained('symfony_demo_post');"
+    },
+    {
+      "id": "csrf-origin-ignored",
+      "defect": "security.03: a foreign Origin is accepted",
+      "file": "app/Security/Csrf.php",
+      "old": "        return 'null' === $source ? null : false;",
+      "new": "        return true;"
+    },
+    {
+      "id": "redirect-302",
+      "defect": "keep.04: a created post answers 302 instead of 303",
+      "file": "app/Http/Controllers/Admin/BlogController.php",
+      "old": "            return new RedirectResponse(path('admin_post_index'), 303);\n        }\n\n        return response()->view('admin.blog.new'",
+      "new": "            return new RedirectResponse(path('admin_post_index'), 302);\n        }\n\n        return response()->view('admin.blog.new'"
+    },
+    {
+      "id": "cache-not-private",
+      "defect": "http.03: pages that read the token stay no-cache",
+      "file": "app/Http/Middleware/CacheHeaders.php",
+      "old": "if ($ctx->firewallRan && $ctx->sessionUsed) {",
+      "new": "if (false) {"
+    },
+    {
+      "id": "delete-token-unchecked",
+      "defect": "security.04: delete without checking the token",
+      "file": "app/Http/Controllers/Admin/BlogController.php",
+      "old": "if (! Csrf::isValid('delete', $request->request->get('token'), $request)) {",
+      "new": "if (false) {"
+    },
+    {
+      "id": "mail-to-commenter",
+      "defect": "events.01: the notification goes to the commenter",
+      "file": "app/Listeners/NotifyPostAuthor.php",
+      "old": "->to($post->author->email)",
+      "new": "->to($comment->author->email)"
+    },
+    {
+      "id": "remember-me-unsigned",
+      "defect": "security.07: the remember-me cookie is not signed",
+      "file": "app/Security/Security.php",
+      "old": "return $user && hash_equals(self::signature($user, (int) $parts[1]), $parts[2]) ? $user : null;",
+      "new": "return $user;",
+      "expectedCaught": false,
+      "missReason": "Cookie values are masked and no request comes back with only a remember-me cookie; the corpus cannot see an unsigned cookie being accepted."
+    }
+  ]
+}

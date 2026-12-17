@@ -5,6 +5,8 @@
 #   build-new [port-dir]  docker build the port (default: ../port next to this rig); extra `docker build` flags
 #                         come from $DOCKER_BUILD_FLAGS (the fresh re-proof passes --pull --no-cache --build-arg RWA_FRESH=1)
 #   up                    start both sides (each with its own SQLite file in $RIG_DIR/data/<side>)
+#   restart new           recreate ONLY the port from its current image with a fresh SQLite file (the original keeps running);
+#                         the seeded-defect runner calls it after build-new
 #   reset old|new         fresh database, service running and ready
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
@@ -60,6 +62,10 @@ case "${1:-}" in
     mkdir -p "$DATA/old" "$DATA/new"
     for s in old new; do stop_side $s; start_app $s; done
     wait_ready old; wait_ready new ;;
+  restart)
+    [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    docker network inspect $NET >/dev/null 2>&1 || docker network create $NET >/dev/null
+    stop_side new; start_app new; wait_ready new ;;
   reset)
     s=${2:?usage: rig.sh reset old|new}
     docker network inspect $NET >/dev/null 2>&1 || docker network create $NET >/dev/null
@@ -68,5 +74,5 @@ case "${1:-}" in
   down)
     for s in old new; do stop_side $s; done
     docker network rm $NET >/dev/null 2>&1 || true ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|restart new|reset old|new|logs <dir>|down" >&2; exit 2 ;;
 esac

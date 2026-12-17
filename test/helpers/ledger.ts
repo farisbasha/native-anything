@@ -18,6 +18,8 @@ export interface EntryOptions {
   pack?: string;
   /** The application slug (absent = the pack's first reference application). */
   app?: string;
+  /** The recorded original (repository and pinned commit); absent = an entry from before the field. */
+  original?: { repo: string; sha: string };
   kind?: ProofKind;
   /** `app` (default), `api` or `web`. */
   mode?: string;
@@ -56,6 +58,7 @@ export function writeEntry(root: string, o: EntryOptions = {}): string {
     schema: ENTRY_SCHEMA,
     pack,
     ...(o.app ? { app: o.app } : {}),
+    ...(o.original ? { original: o.original } : {}),
     kind: o.kind ?? 'prove',
     mode: o.mode ?? 'app',
     recorded,

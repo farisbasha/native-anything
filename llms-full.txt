@@ -271,6 +271,66 @@ after a user action is invisible unless a flow state performs that action.
 
 ---
 
+## Pack skill: rewrite-anything-django-to-axum
+
+# Django to Axum
+
+You port a running Django service to Rust with Axum. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows, side effects (mail and
+webhooks) and the permission matrix. A route group is done when the same requests return the same responses from both
+services, the rows and side effects are the same, and the access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one pair (the Django Ninja RealWorld backend with mail and webhook side effects, PostgreSQL, 19 routes).
+It does not cover the Django admin, CORS, uploads, background jobs or performance.
+
+## Guardrails
+
+- Do not change the original service. It is the reference.
+- Commit `proof/PREREG.md` before any port file.
+- pydantic does not run in the port: write each validation decision and message from the original's recorded answers
+  or the original itself (`ninja.*`), never from memory.
+- Keep Django's schema, its reversed follower table and its missing transactions (`data.*`).
+- Side effects run inside the request after the write; a failure is Django's 500 page (`effects.*`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+1. **Inventory.** `config/urls.py` (the exception handlers), each app's `api.py`, `schemas.py` and `models.py`,
+   `settings.py` (auth, hashers, mail), and every call that sends mail or calls out (`pre-port.*`).
+2. **Run the original** from its pinned commit with its own database, and keep its recorded answers.
+3. **Scaffold**: the URL resolution and error pages (`routing.*`), the body reader and validators (`ninja.*`), the
+   schema and pool (`data.*`), passwords and tokens (`auth.*`), the side effects (`effects.*`), the Dockerfile (`build.*`).
+4. **Port one route group** in the original's order (`per-unit.*`).
+5. **Compare.** `npx rewrite-anything prove api --config <config>`, with the mail and HTTP sinks on.
+6. **Plant defects** one at a time and expect a finding; give every miss a reason (`proof/DEFECTS.md`).
+7. **Report.** Keep the report, the board, the port log and the defect table with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `django-to-axum/<id>`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (4) |
+| [mappings/build.md](mappings/build.md) | scaffold, prove | global, build | `build.*` (3) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (9) |
+| [mappings/effects.md](mappings/effects.md) | port, fix | effects | `effects.*` (4) |
+| [mappings/ninja.md](mappings/ninja.md) | port, fix | handlers, validation, serialization | `ninja.*` (6) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, errors | `routing.*` (6) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes, deletes
+and sends mail. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow.
+
+---
+
 ## Pack skill: rewrite-anything-django-to-express
 
 # Django to Express
@@ -920,6 +980,64 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 
 ---
 
+## Pack skill: rewrite-anything-flask-to-axum
+
+# Flask to Axum
+
+You port a running Flask service to Rust with Axum. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission matrix.
+A view is done when the same requests return the same responses from both services, the rows are the same, and the
+access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one pair (the Flask RealWorld backend on SQLite, 19 routes). It does not cover CORS headers, uploads,
+background jobs or performance.
+
+## Guardrails
+
+- Do not change the original service. It is the reference.
+- Commit `proof/PREREG.md` before any port file.
+- marshmallow and webargs do not run in the port: write each decision from the library at the original's pinned
+  version and from its recorded answers, never from memory or from another port (`marsh.*`, `auth.04`).
+- Keep the original's database engine, tables and statements (`data.*`, `stacks/rust` `setup.06`).
+- Where Python raises, answer Werkzeug's 500 page at the same point (`marsh.05`, `data.08`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+1. **Inventory.** `app.py` (blueprints, error handlers, `strict_slashes`), each blueprint's `views.py` with its
+   decorators, `serializers.py`, `models.py`, `settings.py` (JWT and bcrypt settings) (`pre-port.*`).
+2. **Run the original** from its pinned commit with its own database, keep its recorded answers, and log its SQL once.
+3. **Scaffold**: the front layer and error pages (`routing.*`), the body loader (`marsh.*`), the token checks
+   (`auth.*`), the schema and statements (`data.*`), the Dockerfile (`stacks/rust` `setup.07`).
+4. **Port one view** in the original's order (`per-unit.*`).
+5. **Compare.** `npx rewrite-anything prove api --config <config>`.
+6. **Plant defects** one at a time and expect a finding; give every miss a reason (`proof/DEFECTS.md`).
+7. **Report.** Keep the report, the board, the port log and the defect table with the port.
+
+## Rules in this pack
+
+Ids are short; the full id is `flask-to-axum/<id>`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (7) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (8) |
+| [mappings/marshmallow.md](mappings/marshmallow.md) | port, fix | handlers, validation, serialization | `marsh.*` (9) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, errors | `routing.*` (7) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow.
+
+---
+
 ## Pack skill: rewrite-anything-flask-to-fastapi
 
 # Flask to FastAPI
@@ -1037,6 +1155,52 @@ the layout is right, report it as `close` instead of tuning against the diff.
   `mappings/native-modules.md`, `mappings/theming-and-assets.md`, `mappings/measured-on-emulator.md`.
 - `checklists/`: pre-port, per-screen, fixtures, thresholds, done-when.
 - `snippets/`: original-side changes and the build workflow.
+
+---
+
+## Pack skill: rewrite-anything-jquery-to-react
+
+# rewrite-anything pack: jQuery to React, checked in the same browser
+
+Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to jQuery.
+
+Status: experimental. The first application (a multi-page jQuery job board with `$.ajax` against a REST API, MIT) is
+pre-registered in `proof/PREREG.md`; the pack's status comes from the proof ledger (`rwa ledger show jquery-to-react`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the jQuery original, a tolerance or an ignore rule to get a pass (K2, K4).
+
+## Method
+
+1. List the plugins and the handlers (`pre-port.01`, `pre-port.02`). jQuery keeps state in the DOM: name where each piece goes
+   (`pre-port.04`).
+2. Write a flow: a state per page, plus a state for every handler a person can trigger: typed fields (with `keys`), submitted and
+   rejected forms, pages reached by a click or a redirect, opened and closed panels. Use `"clock": "running"` when the page animates
+   with jQuery (`fadeIn`, `slideUp`) and `reset` when the API keeps what the flow writes.
+3. Capture the original twice at a phone and a desktop size, with `--console`.
+4. Scaffold React with Vite. Keep the original's stylesheets, the plugins' stylesheets included, unchanged (`plugins.02`).
+5. Port each plugin by `plugins.01` to `plugins.05`, then the handlers by `dom-and-events.md`, then the requests by `ajax.md`.
+6. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+7. Plant defects, behaviour ones included, with an unchanged control copy. Write down what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `jquery-to-react/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/dom-and-events.md](mappings/dom-and-events.md) | port, fix | all | `dom.*` (20) |
+| [mappings/ajax.md](mappings/ajax.md) | port, fix | all | `ajax.*` (8) |
+| [mappings/plugins.md](mappings/plugins.md) | port, fix | all | `plugins.*` (5), `carousel.*` (1), `table.*` (3), `modal.*` (2), `datepicker.*` (1), `validation.*` (1) |
+
+## What the check cannot see
+
+A browser `alert()`, a file chooser, a download, hover and focus styles, and any behaviour the flow does not script.
 
 ---
 
@@ -1402,6 +1566,71 @@ Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping r
 
 ---
 
+## Pack skill: rewrite-anything-nextjs-to-laravel
+
+# rewrite-anything pack: full-stack Next.js to Laravel
+
+One Laravel application replaces the whole Next.js application. Two judges decide: the web proof compares every page state in the same
+browser at a phone and a desktop size, and the API proof replays every route handler and every server action against both and compares
+responses, cookies and database rows. The pack's status needs both (`surfaces: [web, api]`).
+
+Status: experimental. First application: `nextjs/saas-starter` (MIT), ported to Laravel 12 + Inertia 2 + React 19. Its numbers and
+limits are in `proof/README.md`; every place this pack was wrong or silent during that port is in `proof/PORT-LOG.md`. The status
+itself comes from the proof ledger (`rwa ledger show nextjs-to-laravel`), not from this file.
+
+Requirements: PHP 8.2+ with `pdo_pgsql`, Composer, Node 22, Docker for the proofs, Chrome or Chromium (`CHROME_BIN`). Run
+`npx rewrite-anything doctor`.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, widen a tolerance, add a waiver or an ignore rule to get a pass, or "fix" a bug of the original (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit you port.
+
+## Method
+
+1. **Inventory.** List page folders, layouts, `'use client'` files, server actions (`'use server'`), route handlers, `middleware.ts`
+   and its matcher, the session cookie, environment variables, third-party calls (build time too), the ORM schema and migrations.
+2. **Choose the shape** (`mappings/stack-choice.md`): Blade for a server-rendered original, Inertia + React for a client-heavy one.
+3. **Run the original once, untouched.** Environment variables and test doubles only (`check.06`). Make the seed dump (`data.06`).
+   Capture it twice at both viewports with waits for streamed pages (`check.02`); the two runs must agree.
+4. **Fix the lists.** Write the flow (one state per screen and per form result) and the request list (every handler and action,
+   success and each error). Do not change them once the port starts.
+5. **Scaffold Laravel.** Migration with the same schema (`data.01` to `data.04`, check with `pg_dump`), the global middleware
+   trimmed (`http.02`, `http.04`, `validation.02`), the session helper (`auth.01` to `auth.05`), the Blade root view and the
+   Vite build with the original's CSS and fonts (`styles.01`, `styles.02`).
+6. **Port one unit at a time.** Pages (`routing.*`), actions (`actions.*`, `validation.*`), handlers (`http.*`). Run its states
+   and requests, fix one cause per run, log where the pack was wrong.
+7. **Prove.** API proof with `normalise.cookies` and `x-action-redirect` (`check.07`); web proof with `originalServer`,
+   `portServer` and `reset` (`check.04`). Plant defects on both and report caught and missed with the reason for each miss.
+
+## Rules in this pack
+
+Ids are short; the full id is `nextjs-to-laravel/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [mappings/stack-choice.md](mappings/stack-choice.md) | plan, scaffold | all | `choose.*` (5) |
+| [mappings/routing-and-pages.md](mappings/routing-and-pages.md) | port, fix | routing, pages | `routing.*` (8) |
+| [mappings/actions.md](mappings/actions.md) | port, fix | actions, forms | `actions.*` (7) |
+| [mappings/http.md](mappings/http.md) | port, fix | all | `http.*` (7) |
+| [mappings/auth-and-sessions.md](mappings/auth-and-sessions.md) | port, fix | auth | `auth.*` (7) |
+| [mappings/data-and-schema.md](mappings/data-and-schema.md) | scaffold, port, fix | data | `data.*` (7) |
+| [mappings/validation.md](mappings/validation.md) | port, fix | forms, actions | `validation.*` (5) |
+| [mappings/rendering-and-styles.md](mappings/rendering-and-styles.md) | scaffold, port, fix | render, styles, assets | `styles.*` (3), `render.*` (4) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
+
+## What the proofs cannot see
+
+The HTML the server sends (an Inertia port renders in the browser), Stripe-hosted pages, webhooks with a valid signature, hover, focus,
+scrolling and animation after the first frame, other browsers, load. Say so in the report.
+
+---
+
 ## Pack skill: rewrite-anything-rails-to-express
 
 # Rails to Express
@@ -1557,6 +1786,13 @@ build of your port). Run `npx rewrite-anything doctor` first.
 The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
 Don't: edit the web app, a tolerance, the viewport or an ignore rule to get a pass (K2, K4).
 
+**No copying the answer.** Every number in the port (position, size, gap, width, colour, text) comes from the original's source (its
+CSS, theme, markup and data) and from the platform rules in this pack, each of which has its evidence. The web captures show where
+things ended up: read them to understand the structure and to check your port, never to paste a coordinate, a width, a colour or a
+string out of them. When a check against a capture is off, find the source value or the platform rule that explains it; if there is
+none, write the gap in your log instead of the number. A port that contains numbers read from the captures is not a port, and a
+proof from it does not count.
+
 With `rwa next` the step and this pack's rules for the unit are printed; otherwise follow the method and the rule files below.
 
 ## Method
@@ -1566,7 +1802,8 @@ With `rwa next` the step and this pack's rules for the unit are printed; otherwi
    (`snippets/README.md`). Every state starts from a fresh load; do not rely on the previous state.
 2. **Capture the original.** Build the web app, then
    `npx rewrite-anything web capture <built-dir> --flow flow.json --out web-ref`. The default device
-   profile is the test phone in dp; pass `--device` for another one. Open the screenshots and read them.
+   profile is the test phone in dp; pass `--device` for another one (`pre-port.05`). Open the screenshots and read them:
+   they are a reference to read and to check against, not a source of numbers (see "No copying the answer").
 3. **Scaffold the Expo app.** Port the theme tokens first (colours, radii, type scale) with the names
    the web code uses. Reuse data files and pure TypeScript (`utils/`, `types/`, data) unchanged.
 4. **Port one state at a time.** First read the state's web tree (`snippets/web-outline.mjs`): which texts are runs, which are
@@ -1593,16 +1830,16 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
-| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (6) |
+| [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (7) |
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
 | [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (8) |
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
-| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (9) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (10) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
 | [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (12) |
-| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (8) |
+| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (9) |
 | [mappings/tailwind.md](mappings/tailwind.md) | plan, scaffold, port, fix | styling, theme | `tw.*` (10) |
-| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (11) |
+| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (12) |
 
 ## What the check can and cannot see
 
@@ -1612,6 +1849,7 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 - Text no user can see (`sr-only`) must exist as an `accessibilityLabel`, not as text.
 - `uiautomator` cannot see painted boxes, font sizes or headings; a `Modal` is a separate window. Draw dialogs you want compared as an overlay.
 - Inline runs: sibling inline elements are one text with spans on the web side, so the port needs one `Text` with nested `Text` (`text.02`).
+- Colours under a blurring backdrop (`backdrop-filter`, a dialog's blurred scrim) are compared like any other: the original draws them the same every time, so a port without the blur, or with another scrim colour, is reported (seventh sample: dE 18 behind a dialog). This pack has no tested mapping for a backdrop blur yet (`expo-blur` is untested here): say so in your log if the original uses one.
 - Colour differences below about 14 (CIE76) are not detected. A 5 % wider string in another font is not a defect.
 - Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
 
@@ -1817,7 +2055,7 @@ deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the h
 
 Port a Symfony application to Laravel route by route, keeping the HTML, the status codes, the cookies and the database the same, and
 prove it with `rwa prove api` and a web proof. This pack is pre-registered on the Symfony Demo application and its port has not
-started: it lists what the original does that a port must keep, and the Laravel rules come from the port log.
+started from the Symfony Demo application: `mappings/` hold what its port needed, each row with its evidence.
 
 ## Guardrails
 
@@ -1843,8 +2081,15 @@ Ids are short; the full id is `symfony-to-laravel/<id>`. Cite them in your mappi
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (6) |
+| [mappings/twig-to-blade.md](mappings/twig-to-blade.md) | port, fix | templates | `twig.*` (11) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | routing | `routing.*` (9) |
+| [mappings/http.md](mappings/http.md) | port, fix | http | `http.*` (7) |
+| [mappings/security.md](mappings/security.md) | port, fix | auth | `security.*` (12) |
+| [mappings/forms-and-validation.md](mappings/forms-and-validation.md) | port, fix | forms | `forms.*` (11) |
+| [mappings/doctrine-to-eloquent.md](mappings/doctrine-to-eloquent.md) | port, fix | data | `orm.*` (8) |
+| [mappings/i18n-events-console.md](mappings/i18n-events-console.md) | port, fix | i18n | `i18n.*`, `events.*`, `console.*` (8) |
 
 ---
 
@@ -1925,6 +2170,126 @@ Ids are short; the full id is `vue-to-react/<id>`. Cite them in your mapping row
 - Neither runs your event handlers. Favourite, follow, comment and editor behaviour need their own tests.
 - Accessible names are part of the tree. A wrapper in the Vue app can give every link a name by accident; see
   `mappings/what-the-check-sees.md`.
+
+---
+
+## Pack skill: rewrite-anything-vue2-to-vue3
+
+# rewrite-anything pack: Vue 2 to Vue 3, checked in the same browser
+
+Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to Vue 2 and Vue 3.
+
+Status: one application pre-registered, the Real World Vue.js Boilerplate (MIT), in `proof/PREREG.md`. The rules below were written
+from the migration guides and that application's source before its port. The pack's status comes from the proof ledger
+(`rwa ledger show vue2-to-vue3`), not from this file.
+
+Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the original's own build tools. Run `npx rewrite-anything doctor`.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Vue 2 app beyond recorded one-line substitutions (an API address, a dead or remote stylesheet), a tolerance or an
+ignore rule to get a pass (K2, K4). Don't ship `@vue/compat`: it is a tool to find rules, not a target.
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit you port.
+
+## Method
+
+1. Read the lockfile: Vue 2.6 or 2.7, Vuex, Vue Router 3, the build tool (`pre-port.04`). Build the original with its own toolchain;
+   Vue CLI 4 with node-sass needs node 14 for the build step only (`pre-port.01`).
+2. List every removed API the code uses (`pre-port.05`) and who listens on a global bus (`pre-port.06`).
+3. Write a flow file: one state per route, plus a state for every binding and behaviour: type into each component with `v-model`,
+   change each `.sync` value, open and close each modal and menu, sign in and out, hit each guard, an unknown address (`per-unit.06`).
+4. Capture the original twice at a phone and a desktop size, with `--console`.
+5. Scaffold Vue 3 with Vite (`build.*`). Copy `index.html`'s links, the SCSS and the assets unchanged.
+6. Port bottom-up: the app instance and plugins (`app.*`), stores (`store.*`), router (`router.*`), then components (`comp.*`).
+   Keep each template and `<style>` as it is; change only what a rule names (`per-unit.05`).
+7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+8. Seed defects, behaviour ones included (a binding that no longer updates, a guard that lets through), and confirm each check
+   fails them. Write down what is not covered.
+
+## Rules in this pack
+
+Ids are short; the full id is `vue2-to-vue3/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/app-and-plugins.md](mappings/app-and-plugins.md) | port, fix | all | `app.*` (8) |
+| [mappings/components.md](mappings/components.md) | port, fix | all | `comp.*` (15) |
+| [mappings/router-and-store.md](mappings/router-and-store.md) | port, fix | all | `router.*` (10), `store.*` (6) |
+| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (7) |
+
+## What the check cannot see
+
+Transitions (captures switch them off, so renamed `.x-enter` classes are invisible), hover and focus styles, scrolling,
+`console.log` output, and any behaviour the flow does not script. A binding that only changes after user input is invisible unless
+a flow state performs that input.
+
+---
+
+## Pack skill: rewrite-anything-wordpress-to-nextjs
+
+# WordPress to Next.js
+
+Export the site's content once into the new application's own files, rebuild the theme's templates as React components that write
+the same markup, answer every old address of the site the way WordPress did (the same page with 200, or the same 301 target), and
+prove it two ways against the running original: every address with `rwa prove api`, the pages with the web capture and compare.
+A template is done when its addresses and its states pass.
+
+Status: experimental, proof pending. The first application is pre-registered in
+[examples/theme-unit-test/PREREG.md](examples/theme-unit-test/PREREG.md); the port is not written yet. The pack's status comes from
+the proof ledger (`rwa ledger show wordpress-to-nextjs`), not from this file.
+
+Requirements: Docker (the original runs in containers), Node 20.9+ (Next 16), Chrome or Chromium (`CHROME_BIN`).
+
+## Guardrails
+
+- Do not change the original beyond the setup the pre-registration lists (comments closed, avatars off, frozen dates). It is the reference.
+- Content leaves WordPress as data. Never call WordPress from the new application at build or request time; that is a different pack
+  (headless WordPress).
+- WordPress, most themes and most content are GPL or unlicensed: the new application's code is yours, the theme's stylesheet and the content
+  are the site owner's. Do not paste theme PHP into the port; write the components from the markup the site renders.
+- Old addresses are part of the site. Never drop one from the list to get a pass; a removed address is a decision the owner signs.
+
+## Method
+
+1. **Inventory.** Build the original (`examples/theme-unit-test/site.sh build`), start it, and list every address it answers with
+   `crawl.mjs` and the old-address variants (`variants.php`): status, `Location`, `Content-Type`. Write down what you leave out and why.
+   Ask the original against itself (`rwa prove api`, a second base URL): every difference there is randomness in the original to fix
+   in its setup first (a shuffled gallery, two terms with one name), never in the port.
+2. **Pre-register.** Pick the page states (two viewports) and freeze the address list before the first line of the port.
+3. **Export.** `wp eval-file snippets/wp-export.php content.json`, then the feeds pass (one process per post), then
+   `snippets/wp-content-from-pages.mjs` for the content as WordPress serves it (`mappings/content-export.md`). Copy
+   `wp-content/uploads`. Keep a mirror of every answer (`mirror.mjs`): it lets you port and compare without WordPress running.
+4. **Scaffold.** Next.js App Router: a root layout that reads the address and writes the body classes, a catch-all page generated at
+   build time from the export, `proxy.ts` for redirects and rewrites, a dynamic route for query addresses and searches, a route
+   handler for redirects, 404s, feeds and sitemaps (`mappings/nextjs-server.md`). Load the theme's and WordPress's CSS unchanged.
+5. **Port one template at a time.** Write the markup the theme writes (`mappings/templates-and-styles.md`), then the addresses of that
+   template (`mappings/addresses.md`), then its feeds (`mappings/feeds-and-sitemaps.md`).
+6. **Check loop.** Compare every address with the mirror the way the API proof does (`page-facts.mjs` for HTML, feeds byte for byte),
+   then a structural diff of one page's body, then captures of both sides at the same address. Fix one cause per run and log it.
+7. **Planted defects.** Put each defect of the pre-registration into a copy of the port (`examples/api-wordpress-to-nextjs/rig/mutants.json`)
+   and confirm the check it names catches it.
+
+## Rules in this pack
+
+Ids are short; the full id is `wordpress-to-nextjs/<id>`. Cite them in your mapping rows. Every file below starts with front matter
+(`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/addresses.md](mappings/addresses.md) | plan, port, fix | all | `addresses.*` (15) |
+| [mappings/content-export.md](mappings/content-export.md) | plan, scaffold, port, fix | all | `export.*` (8) |
+| [mappings/templates-and-styles.md](mappings/templates-and-styles.md) | port, fix | all | `templates.*` (8) |
+| [mappings/feeds-and-sitemaps.md](mappings/feeds-and-sitemaps.md) | port, fix | all | `feeds.*` (7) |
+| [mappings/nextjs-server.md](mappings/nextjs-server.md) | scaffold, port, fix | all | `server.*` (6) |
 
 ---
 

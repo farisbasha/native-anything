@@ -88,5 +88,5 @@ export const encodeRequest = (r: AdapterRequest): string => `${JSON.stringify(r)
 /** Default time limits (ms). Every adapter call has one; a call that exceeds it kills the adapter. */
 export const DEFAULT_TIMEOUTS = { handshake: 15_000, call: 60_000, close: 2_000 } as const;
 
-/** Largest response line or total stdout accepted from an adapter (bytes). */
+/** Most stdout accepted from an adapter for one call (a whole one-shot run is one call). */
 export const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;

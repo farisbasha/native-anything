@@ -37,7 +37,7 @@ Why:   `rwa pack done <id>` checks that each named id exists.
 - level: should
 - check: rwa pack check packs/<id> --strict
 
-Imperative, one behaviour per row, a concrete name or number, the pitfall in "why". Read `docs/packs/STYLE.md`.
+Imperative, one behaviour per row, a concrete name or number, the pitfall in "why". A rule file holds at most 60 lines: split by area early, ids stay. Read `docs/packs/STYLE.md`.
 Do:    "Return 422 with `{errors: {field: [msg]}}` for a failed validation."
 Don't: "Handle errors appropriately."
 Why:   agents follow concrete rules and skim vague ones.

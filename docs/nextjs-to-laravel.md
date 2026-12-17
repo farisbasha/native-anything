@@ -1,8 +1,8 @@
 # Full-stack Next.js to Laravel
 
-Experimental, nothing ported yet. This page holds the design of the `nextjs-to-laravel` pack and the pre-registration of its first
-application, written on 17 December 2026 **before any line of the port exists**. Results will be added below the pre-registration,
-never in place of it.
+Experimental. This page holds the design of the `nextjs-to-laravel` pack and the pre-registration of its first application, written
+on 17 December 2026 **before any line of the port existed** (merged in pull request 315); the deviations found while porting are listed
+at the end, below it. The port and its numbers: [packs/nextjs-to-laravel/proof/README.md](../packs/nextjs-to-laravel/proof/README.md).
 
 ## What the pack is for
 
@@ -177,3 +177,19 @@ Each is applied alone to a correct port and must make its judge fail. Caught and
 
 Stripe-hosted checkout and the billing portal pages, the webhook with a valid signature (its timestamp must be fresh), email (the
 original sends none), hover, focus, scrolling, animations after the first frame, other browsers, load and concurrency.
+
+## Deviations and corrections (added after the pre-registration)
+
+Written while porting. The state list, the request list, the comparators and their tolerances are as registered, apart from what is
+listed here.
+
+| What | Registered | Now | Why |
+|---|---|---|---|
+| Number of requests | 43 | 42 | The registered table adds up to 42 (9 + 4 + 6 + 5 + 1 + 3 + 5 + 2 + 4 + 1 + 1 + 1); "43" was a counting mistake. No request was dropped. |
+| Reason for `reset` | "the activity page grew from 41 to 51 elements between two runs" | withdrawn | That measurement was mixed with a capture-timing race on streamed pages (`check.02` in the pack). The reason that stands: a state that invites a member shows "Invitation sent" in the first run and "already been sent" in the second. |
+| Flow mechanics | not specified | every state waits 1000 ms after each page load; the avatar menu is opened with `press: Enter` on its trigger | the original's streamed pages reveal about 300 ms after load (`check.02`), and `click` does not open a Radix menu (`check.03`). The states themselves are unchanged. |
+| Foreign `Origin` | the pre-registration did not say what the original answers | 500 with a Flight error row on every replay | one manual request while preparing showed 400; the replays never did |
+| Judge | no change planned | the Flight decoder reads Next.js 15.6's redirect page payload (`{b, f, S}`) as `null` (pull request 358, merged) | without it four redirect-only actions differed between two runs of the original itself (noise 4 of 42, then 0 of 42) |
+| Waits on the home page | 1000 ms after each load | 4000 ms on `home`, `home-signed-in` and `signed-out` | the home page's terminal types one line every 500 ms with `setTimeout`, which the capture does not freeze. After 1000 ms the line it showed depended on timing: the ledger's web run on `main` (50033988775) failed `home-signed-in` at one viewport ("$" against "$ pnpm db:migrate"), 37 of 38. After 4000 ms the animation has ended on both sides. That run stays in the ledger as a failure. |
+| Page defects | judged on the whole flow | judged on the states where each defect is visible (listed per defect in `mutants.json`) | a defect run of 19 states at two viewports takes about 20 minutes on the Mac; another state can only add failures, so the verdict "caught" is the same |
+| Web proof `app` field | not registered | removed | `web-proof.json` named the application (`app: saas-starter`) although it is the pack's first one; an entry without `app` is the first application (docs/proof-ledger.md). The web pass of run 50053039493 was filed under a second application with no API proof, so the pack stayed `experimental`. Without the field, web and API entries are the same application. |

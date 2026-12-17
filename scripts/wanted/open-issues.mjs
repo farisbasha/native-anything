@@ -5,7 +5,9 @@
 //   npm run build
 //   node scripts/wanted/open-issues.mjs                 # dry run (default): what it would open, nothing is sent
 //   node scripts/wanted/open-issues.mjs --body <id>     # print the body of one issue
-//   node scripts/wanted/open-issues.mjs --apply [--limit N] [--only id,id] [--repo owner/name]
+//   node scripts/wanted/open-issues.mjs --apply [--limit N] [--only id,id | --starters] [--repo owner/name]
+//
+// --starters: only the starter pairs in scripts/wanted/starters.txt (they also get the label `wanted:starter`).
 //
 // --apply needs `gh` logged in with write access. It is safe to run again: an entry with `issue:` is skipped, and an
 // open or closed `pack-wanted` issue whose title carries the id is reused instead of opening a second one. It waits
@@ -27,7 +29,12 @@ const value = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const apply = flag('--apply');
 const repo = value('--repo') ?? 'farisbasha/rewrite-anything';
 const limit = Number(value('--limit') ?? Infinity);
-const only = value('--only')?.split(',').filter(Boolean);
+const starters = fs
+  .readFileSync(path.join(root, 'scripts/wanted/starters.txt'), 'utf8')
+  .split('\n')
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith('#'));
+const only = flag('--starters') ? starters : value('--only')?.split(',').filter(Boolean);
 const PAUSE_MS = Number(process.env.RWA_ISSUE_PAUSE_MS ?? 4000);
 
 const file = loadWanted(root);
@@ -38,7 +45,12 @@ if (errs.length) {
 }
 const rows = wantedRows(file, buildCatalog(root));
 const titleOf = (r) => `Wanted migration: ${r.from.name} to ${r.to.name} (${r.id})`;
-const labelsOf = (r) => ['pack-wanted', `wanted:${r.category}`, `difficulty:${r.difficulty}`];
+const labelsOf = (r) => [
+  'pack-wanted',
+  `wanted:${r.category}`,
+  `difficulty:${r.difficulty}`,
+  ...(starters.includes(r.id) ? ['wanted:starter'] : []),
+];
 const blob = (p) => `https://github.com/${repo}/blob/main/${p}`;
 
 function bodyOf(r) {
@@ -102,7 +114,7 @@ for (const i of existing) {
   if (m) byId.set(m[1], i.number);
 }
 const labels = new Set(todo.flatMap(labelsOf));
-for (const l of labels) gh(['label', 'create', l, '--repo', repo, '--force', '--color', l === 'pack-wanted' ? '0e8a16' : l.startsWith('wanted:') ? 'bfdadc' : 'd4c5f9']);
+for (const l of labels) gh(['label', 'create', l, '--repo', repo, '--force', '--color', l === 'pack-wanted' ? '0e8a16' : l === 'wanted:starter' ? '7057ff' : l.startsWith('wanted:') ? 'bfdadc' : 'd4c5f9']);
 
 let opened = 0;
 for (const r of todo) {

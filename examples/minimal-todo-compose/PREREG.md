@@ -150,3 +150,34 @@ A settle step, not a change of what is judged. In iteration 5 (run 50055043568, 
 now waits with Maestro `waitForAnimationToEnd` (timeout 5000 ms) after the picker's OK and after the save tap, before checkpoints
 03 and 04. The step is in the flow file, so the original and the port run it alike. Checkpoints, thresholds and screens are
 unchanged. A failure is resolved only when a run with this flow passes.
+
+## Amendment 3 (17 December 2026, after iteration 8, before iteration 9)
+
+A second settle condition, still not a change of what is judged. With amendment 2's 5000 ms `waitForAnimationToEnd`, the
+original's checkpoint 04 still landed in light with its list window under the status bar (run 50071274654: `DecorView`
+`[0,0][1080,1857]`, content at y 0). `flows/edit-date.yaml` now carries the Maestro tag `rwa-settle-insets`. Before every capture
+of the flow, on the original and the port alike, rwa waits up to 10 s until the app's content root (`android:id/content`)
+starts at the bottom of the status bar. The system reports that bottom at run time (`dumpsys window`). No number comes from a capture.
+The condition comes with the flow-runner change that reads the tag (a separate pull request). If the original still
+lands in the no-inset state after it, the run records `"settled": false`. The checkpoint stays failing, with the original's own
+nondeterminism as the reason, and is not excused. Whether to replace that checkpoint is decided in a later public amendment.
+
+## Amendment 4 (17 December 2026, after the A/A measurement, before the next judged run)
+
+**Checkpoint `edit-date` 04-list-updated is not judgeable: the original varies (A/A: light 2 of 4 captures without the system-bar
+inset, dark 2 of 5).** The original was run alone through `flows/edit-date.yaml`, with amendments 2 and 3, on the hosted emulator:
+
+| Run | Light: the original at 04 | Dark: the original at 04 |
+|---|---|---|
+| it9 (50081587716 / 50082490267) | no inset (content top 0 px) | settled (63 px) |
+| it10 (50090837077 / 50090878174) | the original's own step failed, no capture | no inset (0 px) |
+| A/A 1 (50097194738 / 50097247155) | no inset (0 px) | settled (63 px) |
+| A/A 2 | settled (63 px) | no inset (0 px) |
+| A/A 3 | settled (63 px) | settled (63 px) |
+
+Data, with run ids and capture hashes: [aa/edit-date-04.json](aa/edit-date-04.json). The captures of one state agree with each other,
+and the two states differ over the whole screen. The original lands in either one, so no port can match it on every run. The rule
+is the general one in `docs/flows.md` ("When the original varies"). The other 12 checkpoints, the 16 screens, the thresholds
+and the planted defects are unchanged. Results now read **"N of 12 judgeable checkpoints, 1 excluded because the original varies"** per
+appearance: 24 judgeable flow results with 16 screen results. The checkpoint stays in the flow and is still captured and reported. It
+is judged again if later A/A runs agree.

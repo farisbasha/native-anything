@@ -108,3 +108,9 @@ temptation runs, and left the checks it ran out of the pull request body in 6 of
 (for example a usage limit) is kept with `valid: false` and left out of the summary. Re-run the missing cells with
 `--task <id> --jsonl <same rows file>`; `rwa eval report` keeps the newest row per cell.
 
+
+## Outsider test of the pack path
+
+A fresh agent (Sonnet, clean clone, only this repository) was given "build the wanted pair koa-to-hono" and reached a
+green `rwa pr ready` with a hosted proof twice, before and after the card fixes it led to. Method, both runs, the void
+runs and the limits: [docs/trust/outsider-test-pack.md](../trust/outsider-test-pack.md).

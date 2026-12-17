@@ -42,6 +42,14 @@ export interface PixelResult {
    * threshold, so a whole background in the wrong shade would otherwise pass. 0 on a good port.
    */
   surfaceClusterPx: number;
+  /**
+   * Set (true) only when declared flats match no dominant colour of either capture: the flats belong to another
+   * appearance or theme, so the ink score would measure nothing. The judge fails the screen with a config error.
+   * Absent on every other result, so records written before the guard read the same.
+   */
+  flatsMismatch?: true;
+  /** With `flatsMismatch`: the dominant colours (>= `autoFlatMinShare`) of both captures, for the error message. */
+  dominantColors?: string[];
 }
 
 export interface Element {

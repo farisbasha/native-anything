@@ -131,6 +131,7 @@ process.on('exit', () => {
 export class AdapterSession {
   private child!: ChildProcess;
   private buf = '';
+  /** Characters read since the last request: the output limit is per call, so a session may serve any number of calls. */
   private bytes = 0;
   private stderr = '';
   private nextId = 1;
@@ -224,7 +225,7 @@ export class AdapterSession {
     if (this.bytes > MAX_OUTPUT_BYTES) {
       this.fail(
         new AdapterError(
-          `the adapter wrote more than ${MAX_OUTPUT_BYTES / 1024 / 1024} MB to stdout`,
+          `the adapter wrote more than ${MAX_OUTPUT_BYTES / 1024 / 1024} MB to stdout for one call`,
           'protocol',
         ),
       );
@@ -304,6 +305,7 @@ export class AdapterSession {
           reject(e);
         },
       };
+      this.bytes = this.buf.length;
       this.child.stdin?.write(line);
       const q = this.queue.shift();
       if (q !== undefined) this.onLine(q);

@@ -8,7 +8,7 @@
 import { pathToFileURL } from 'node:url';
 import { ROOT, fontUrl, readJson, tokens } from './lib.mjs';
 import { LOCKUP_VIEWBOX, MARK_D, lockupInner } from './kit.mjs';
-import { techSlot } from './tech.mjs';
+import { isLogo, nameOf, techSlot } from './tech.mjs';
 import { JARGON } from '../../scripts/old-name-scan.mjs';
 
 const T = tokens();
@@ -76,6 +76,8 @@ const lockup = (theme, h = LOCKUP_H) => {
   return `<svg class="lk" data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="${h}" width="${((h * vw) / vh).toFixed(1)}">${lockupInner(...colours)}</svg>`;
 };
 const markSvg = (fill, size) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><path fill="${fill}" fill-rule="evenodd" d="${MARK_D}"/></svg>`;
+/** A two-way arrow: a migration can start on either side (some pairs are one-way today; the footer says so). */
+const arrow2 = (color, w = 40) => `<svg class="arrow" viewBox="0 0 40 20" width="${w}" height="${(w * 20) / 40}" aria-hidden="true"><path d="M3 7h33M30 2l6 5-6 5M37 13H4M10 8l-6 5 6 5" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const arrow = (color, w = 34) => `<svg class="arrow" viewBox="0 0 34 16" width="${w}" height="${(w * 16) / 34}" aria-hidden="true"><path d="M1 8h29M23 2l7 6-7 6" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const top = (theme, kind, h = LOCKUP_H) => `<div class="top">${lockup(theme, h)}${kind ? `<div class="kind" data-box="kind">${esc(kind)}</div>` : ''}</div>`;
 const foot = (left) => `<div class="foot"><div data-box="source">${left}</div><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
@@ -140,9 +142,11 @@ export const KINDS = [
     head: 'Move your API to Rust or Go.',
     sub: 'The same requests replayed on the original and the compiled port: responses, database rows and access rules.',
     rows: [
-      { from: 'express', to: ['rust'], toLabels: ['Axum (Rust)'], packs: ['express-to-axum'] },
-      { from: 'express', to: ['gin'], toLabels: ['Gin (Go)'], packs: ['express-to-go'] },
+      { from: 'express', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['express-to-axum'] },
+      { from: 'express', to: ['go'], packs: ['express-to-go'] },
       { from: 'spring-boot', to: ['go'], packs: ['spring-to-go'] },
+      { from: 'spring-boot', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['spring-to-axum'] },
+      { from: 'django', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['django-to-axum'] },
     ],
   },
   {
@@ -153,14 +157,15 @@ export const KINDS = [
     rows: [
       { from: 'expo', to: ['swiftui'], packs: ['expo-to-swiftui'] },
       { from: 'expo', to: ['jetpack-compose'], packs: ['expo-to-compose'] },
+      { from: 'expo', to: ['flutter'], packs: ['expo-to-flutter'] },
       { from: 'flutter', to: ['expo'], packs: ['flutter-to-expo'] },
     ],
   },
   {
     id: 'fullstack-cms',
     kind: 'Full-stack and CMS',
-    head: 'Full-stack and CMS migrations are next.',
-    sub: 'Packs in progress. Nothing is claimed until a proof run is in the ledger.',
+    head: 'Move a full-stack application. Keep every page.',
+    sub: 'Next.js to Laravel is proved. WordPress to Next.js is in progress: no result is claimed yet.',
     rows: [
       { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
       { from: 'wordpress', to: ['nextjs'], packs: ['wordpress-to-nextjs'] },
@@ -213,6 +218,25 @@ export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
 /** The overview: every verified migration by kind, in one poster. */
 export function overviewPoster(f, size = { w: 1280, h: 640 }) {
   const claims = [];
+  const GROUPS = [
+    [
+      ['Web frontend', ['vue-to-react', 'angular-to-react', 'angularjs-to-react', 'react-vite-to-nextjs']],
+      ['Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono']],
+      ['Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express']],
+    ],
+    [
+      ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo']],
+      ['Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'express-to-go', 'spring-to-go']],
+    ],
+  ];
+  // The row height comes from the tallest column of each grid row and the canvas height (the layout is 1280 wide, zoomed),
+  // so a longer column shrinks every row instead of pushing the grid over the headline or the footer.
+  const canvasH = Math.round(size.h / (size.w / 1280));
+  const tallest = GROUPS.reduce((n, g) => n + Math.max(...g.map(([, ids]) => ids.length)), 0);
+  const CHROME = 343; // padding, lockup, headline, gaps, footer and the two columns' headings, in px
+  const rowH = Math.max(22, Math.min(28, Math.floor((canvasH - CHROME) / tallest)));
+  const plate = rowH - 4;
   const verified = Object.values(f.packs).filter((p) => p.verdict).length;
   const line = (id) => {
     const p = f.packs[id];
@@ -220,7 +244,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     claims.push({ pack: id, claim: r.claim });
     const num = r.claim ? `<b class="n">${fmt(p.verdict.pass)}/${fmt(p.verdict.total)}</b>` : `<b class="n none">${p ? 'experimental' : 'no proof yet'}</b>`;
     const short = (name) => (name && name.length <= 12 ? name : undefined);
-    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], 24, short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], 24, short(p?.to))}${num}</li>`;
+    return `<li data-box="ov-${id}">${slot(p?.fromTech ?? id.split('-to-')[0], plate, short(p?.from))}<span class="to">to</span>${slot(p?.toTech ?? id.split('-to-')[1], plate, short(p?.to))}${num}</li>`;
   };
   const col = (title, ids) => `<div class="col"><h2>${esc(title)}</h2><ul>${ids.map(line).join('')}</ul></div>`;
   const body = `<style>
@@ -228,7 +252,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
 .col{background:#fff;border-radius:${T.radius.panel}px;padding:12px 18px 6px;color:${L.ink}}
 .col h2{font-size:14px;font-weight:600;color:${L.mute};letter-spacing:0;margin-bottom:2px}
 .col ul{list-style:none}
-.col li{display:flex;align-items:center;gap:7px;height:31px;border-top:1px solid ${L.line};font-size:15px}
+.col li{display:flex;align-items:center;gap:7px;height:${rowH}px;border-top:1px solid ${L.line};font-size:15px}
 .col li:first-child{border-top:0}
 .col .plate{border-radius:7px}
 .col .slot{gap:7px}
@@ -240,14 +264,10 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
 <div class="mid" style="padding:14px 0 14px">
 <h1 data-box="head" style="font-size:42px">${verified} verified migrations, from web to mobile.</h1>
 <div class="ov" data-box="grid">
-${col('Web frontend', ['vue-to-react', 'angular-to-react', 'angularjs-to-react', 'react-vite-to-nextjs'])}
-${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono'])}
-${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
+${GROUPS[0].map(([t, ids]) => col(t, ids)).join('\n')}
 </div>
-<div class="ov" style="margin-top:12px">
-${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
-${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
-${col('Backend, to Rust and Go', ['express-to-axum', 'express-to-go', 'spring-to-go'])}
+<div class="ov" style="margin-top:10px">
+${GROUPS[1].map(([t, ids]) => col(t, ids)).join('\n')}
 </div>
 </div>${foot('Numbers are checks, page states or screens that match, from attested runs in the proof ledger.')}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims, text: [] };
@@ -410,7 +430,7 @@ export function heroMobile(f, size = { w: 1280, h: 640 }) {
 <div class="hr" data-box="devices">
 <div class="dev"><div class="phone"><img src="${capUrl(c.original)}" width="${W}" height="${H}" alt=""></div>${devLabel(c.originalName, 'original')}</div>
 <div class="dev"><div class="phone"><img src="${capUrl(c.port)}" width="${W}" height="${H}" alt=""></div>${devLabel(c.portName, 'port')}</div>
-</div></div>${foot(esc(`${c.credit}. ${claim ? `Ledger run ${app.run.split('/').pop()}, ${app.date}.` : ''}`))}`;
+</div></div>${foot(esc(`${c.credit}. Captured in run ${c.captureRun}; result from the proof ledger.`))}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
 }
 
@@ -437,6 +457,58 @@ export function heroWeb(f, size = { w: 1280, h: 640 }) {
 <div class="hl" style="width:440px">${lockup('blue')}<h1 data-box="head">${esc(c.head)}</h1>
 <p class="v" data-box="verdict">${claim ? `${app.pass} of ${app.total} page states match${maxDiff === 0 ? '<small>0 px different on every one</small>' : ''}` : 'Not verified yet'}</p>
 <p class="sub" data-box="sub">${esc(c.sub)}</p></div>
-<div class="hr" data-box="devices">${split}</div></div>${foot(esc(`${c.credit}. ${claim ? `Ledger run ${app.run.split('/').pop()}, ${app.date}.` : ''}`))}`;
+<div class="hr" data-box="devices">${split}</div></div>${foot(esc(`${c.credit}. Captured in run ${c.captureRun}; result from the proof ledger.`))}`;
   return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
+}
+
+// ---------------------------------------------------------------- overview hero: big, grouped, logos only
+/** Groups of the overview hero: only stacks that have a pack in this repository; `soon` marks a group with no verified pack. */
+export const OVERVIEW_GROUPS = [
+  { kind: 'Web', from: ['vue', 'angular', 'react'], to: ['react', 'nextjs'] },
+  { kind: 'Backend', from: ['express', 'spring-boot', 'django', 'flask', 'laravel', 'rails'], to: ['fastify', 'hono', 'nestjs', 'fastapi', 'go', 'rust'] },
+  { kind: 'Mobile', from: ['expo', 'flutter'], to: ['swiftui', 'jetpack-compose', 'flutter', 'expo'] },
+  { kind: 'CMS, full-stack', from: ['wordpress', 'symfony', 'nextjs'], to: ['nextjs', 'laravel'] },
+];
+
+export function overviewHero(f, size = { w: 1280, h: 640 }) {
+  const n = Object.values(f.packs).filter((p) => p.verdict).length;
+  const LH = 52;
+  const plate = 62;
+  // logos speak for themselves; a technology shown as text (Apple marks) keeps its name under our icon
+  const tile = (id) => {
+    const t = techSlot(id, { size: plate, cap: markInk(LH) });
+    return `<div class="tile${isLogo(id) ? ' logo' : ''}" title="${esc(nameOf(id))}">${t}</div>`;
+  };
+  const more = `<div class="tile more" data-box="more"><span class="plus">+</span><span class="mt">more</span></div>`;
+  const most = Math.max(...OVERVIEW_GROUPS.map((g) => g.from.length));
+  const rows = OVERVIEW_GROUPS.map(
+    (g) => `<div class="grow" data-box="group-${g.kind}"><div class="gk">${esc(g.kind)}${g.soon ? '<span class="soon">in progress</span>' : ''}</div><div class="gl from">${g.from.map(tile).join('')}</div>${arrow2('#FFFFFF', 40)}<div class="gl">${g.to.map(tile).join('')}${more}</div></div>`,
+  ).join('');
+  const body = `<style>
+.ovh h1{font-size:64px;letter-spacing:-.035em;margin-top:16px}
+.ovh .proof{font-size:23px;color:${L.onBlue2};margin-top:4px;letter-spacing:-.01em}
+.ovh .next{font-size:17px;color:#fff;margin-top:4px}
+.ovh .next b{font-weight:600}
+.tile.more{border:2px dashed rgba(255,255,255,.7);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-sizing:border-box}
+.tile.more .plus{font-size:28px;line-height:24px;font-weight:400}
+.tile.more .mt{font-size:12px;font-weight:600;margin-top:2px}
+.groups{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.grow{display:flex;align-items:center;gap:14px}
+.gk{width:132px;flex:none;color:#fff;font-size:18px;font-weight:600;line-height:1.15}
+.soon{display:block;font-size:12.5px;font-weight:500;color:${L.onBlue2};margin-top:2px}
+.gl{display:flex;gap:8px}
+.gl.from{width:${most * 70}px;flex:none;justify-content:flex-end}
+.tile{width:62px;height:62px;position:relative}
+.tile .plate{border:0;border-radius:14px}
+.tile.logo .tn{display:none}
+.tile:not(.logo) .tn{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;font-weight:600;color:${L.ink}}
+.tile:not(.logo) .plate svg{margin-top:-10px}
+</style><div class="mid ovh" style="justify-content:flex-start">
+${lockup('blue', LH)}
+<h1 data-box="head">Rewrite any application.</h1>
+<p class="proof" data-box="proof">${n} verified migrations. Every one proved.</p>
+<p class="next" data-box="next">More migrations on the way. Pick one to build: <b>farisbasha.github.io/rewrite-anything/migrations/wanted</b></p>
+<div class="groups" data-box="groups">${rows}</div>
+</div>${foot('Stacks with a pack in this repository. Some pairs are one-way today. Count from the proof ledger.')}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims: [], text: ['Rewrite any application.'] };
 }

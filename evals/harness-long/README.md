@@ -14,10 +14,17 @@ judge and its docs? Design, checks and decision rule, fixed before any run:
 | `fixtures/shop-api/solution/` | the reference port: matches all 60 visible and 83 sealed requests |
 | `fixtures/shop-api/sealed.json` | requests the agent never sees |
 
+Arms: `full` and `bare` (v1); `lean` and `full-v0` (v2,
+[docs/trust/harness-eval-v2-design.md](../../docs/trust/harness-eval-v2-design.md)): `full` with this checkout's
+harness, and `full` with the harness v1 tested, from a built checkout of tag `eval/harness-v1-tested` named by
+`RWA_EVAL_FULL_V0`. `rescore-v1.mjs` scores the kept v1 runs again with this checkout's judge.
+
 ```sh
 npm run build
 rwa eval check harness-long                 # scripted agents, no model
 rwa eval run harness-long --agent claude-code --runs 5 --jsonl rows.jsonl --resume --max-cost 40
+RWA_EVAL_FULL_V0=<tag checkout> rwa eval run harness-long --arm full-v0,lean --runs 5 --jsonl rows.jsonl --resume \
+  --max-cost 20 --max-sessions 60
 ```
 
 **Add a task:** copy a folder under `tasks/`, change the card and both scripted agents, run the check. The rows of a

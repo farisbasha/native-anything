@@ -1,0 +1,28 @@
+[package]
+name = "conduit-axum-django-port"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "RealWorld (Conduit) backend: an Axum port of c4ffein/realworld-django-ninja (Django 5.2, django-ninja, PostgreSQL), with its mail and webhook side effects."
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+getrandom = "0.3"
+hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+# sqlx-core and sqlx-postgres directly, not the `sqlx` facade (rsa in Cargo.lock; express-to-axum build.07)
+sqlx-core = { version = "=0.8.6", default-features = false, features = ["_rt-tokio"] }
+sqlx-postgres = { version = "=0.8.6", default-features = false, features = ["chrono"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
+unicode-normalization = "0.1"
+
+[profile.release]
+codegen-units = 16
+debug = false
+incremental = false

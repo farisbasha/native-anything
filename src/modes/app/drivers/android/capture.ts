@@ -10,12 +10,28 @@ import { sleep } from '../../../../core/util/exec.js';
 import { warn } from '../../../../core/util/log.js';
 import { dominantShare, lumaStdDev } from '../../../../core/util/png.js';
 import type { Adb } from './adb.js';
+import { type CursorPhase, cursorVisibleFrame, focusedEditable } from './cursor.js';
+import { parseUiDump } from './uidump.js';
 
 export interface StableShot {
   file: string;
   captures: number;
   stable: boolean;
   ms: number;
+  /** Phase of a focused field's cursor in the kept frame (see cursor.ts); absent when the step did not run. */
+  cursor?: CursorPhase;
+}
+
+/**
+ * After a capture: when the screen has a focused editable field, retakes until its cursor is in the visible phase and
+ * keeps that frame (cursor.ts). The same step runs for the original and the port.
+ */
+export async function withVisibleCursor(adb: Adb, shot: StableShot): Promise<StableShot> {
+  const box = focusedEditable(parseUiDump(await adb.uiDump().catch(() => '')));
+  if (!box || !fs.existsSync(shot.file)) return { ...shot, cursor: 'none' };
+  const r = await cursorVisibleFrame(() => adb.screenshot(), fs.readFileSync(shot.file), box);
+  fs.writeFileSync(shot.file, r.png);
+  return { ...shot, captures: shot.captures + r.frames - 1, cursor: r.phase };
 }
 
 /** A cold launch is black and a splash is one colour with a logo: neither may count as a settled frame. */
@@ -94,7 +110,10 @@ export async function captureScreen(
       await adb.launch(cfg.native.bundleId, Object.fromEntries(routeKeys().map((k) => [k, route])));
     }
   }
-  const shot = await stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800);
+  const shot = await withVisibleCursor(
+    adb,
+    await stableShot(adb, out, cfg.settleTimeout, 600, 3, cfg.launchWaitMs ?? 800),
+  );
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
   return shot;

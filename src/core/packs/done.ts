@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { c } from '../util/log.js';
-import { COPYLEFT, checkPack, PERMISSIVE, TODO_MARK } from './check.js';
+import { COPYLEFT, checkPack, licenceIdsIn, PERMISSIVE, TODO_MARK } from './check.js';
 import { boundaryRoot, findPacksRoot } from './manifest.js';
 
 export interface DoneLine {
@@ -210,6 +210,43 @@ function preregOrder(
   return unchanged(before, `complete before the first port commit ${port.slice(0, 7)}`);
 }
 
+/**
+ * A copyleft original (card contrib.pack.07): allowed when the pre-registration states the licence (the "Licence:" line names it),
+ * the original is fetched at its pin and never vendored (a file of the example folder other than the notes names a repository of the
+ * Application section), and the example folder carries the original's licence (a LICENSE file naming the same SPDX id). The example
+ * folder is the folder of the pre-registration when it is one of `packs/<id>/examples/<name>/`, else `examples/api-<id>/`.
+ * Returns the problem, or undefined.
+ */
+function copyleftOriginal(
+  root: string,
+  id: string,
+  preregRel: string,
+  app: string,
+  ids: string[],
+): string | undefined {
+  const own = path.dirname(preregRel);
+  const folder = new RegExp(`^packs/${id}/examples/[^/]+$`).test(own) ? own : `examples/api-${id}`;
+  const abs = path.join(root, folder);
+  const have = new Set(fs.existsSync(abs) ? licenceIdsIn(abs) : []);
+  const missing = ids.filter((x) => !have.has(x));
+  if (missing.length)
+    return `copyleft original (${ids.join(', ')}): ${folder}/ needs its own LICENSE naming ${missing.join(', ')} (the port of a copyleft original carries its licence)`;
+  const repos =
+    (/^\s*[-*]?\s*repository\s*:(.*)$/im.exec(app)?.[1] ?? '').match(/https?:\/\/[^\s)>\]]+/g) ?? [];
+  const keys = repos.map((u) => u.replace(/^https?:\/\//, '').replace(/\/$/, ''));
+  const notes = new Set([...Object.values(PROOF_NOTES), 'LICENSE', 'LICENSE.md', 'LICENSE.txt']);
+  const files = fs.existsSync(abs)
+    ? fs.readdirSync(abs, { withFileTypes: true }).filter((e) => e.isFile() && !notes.has(e.name))
+    : [];
+  const fetched = files.some((e) => {
+    const t = read(path.join(abs, e.name)) ?? '';
+    return keys.some((k) => t.includes(k));
+  });
+  if (!fetched)
+    return `copyleft original (${ids.join(', ')}): no script or pins file in ${folder}/ fetches a repository of the "Repository:" line (the original is fetched at its pin, never copied in)`;
+  return undefined;
+}
+
 type Check = Omit<DoneLine, 'blocking'>;
 
 const SHA = /\b[0-9a-f]{40}\b/;
@@ -269,14 +306,20 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneRes
         .match(/[a-z0-9.-]+/g) ?? []
     ).map((w) => w.replace(/\.$/, ''));
     const licence = words.find((w) => PERMISSIVE.has(w));
-    const copyleft = words.some((w) => COPYLEFT.test(w));
+    const copyleftIds = words.filter((w) => COPYLEFT.test(w));
+    const copyleft = copyleftIds.length > 0;
+    const copyleftProblem = copyleft ? copyleftOriginal(root, id, preregRel, app, copyleftIds) : undefined;
     const problems = [
       ...missing.map((k) => `"## ${k}" is empty`),
       ...(/https?:\/\/\S+/.test(app) ? [] : ['no URL of the application']),
       ...(SHA.test(app) ? [] : ['no full 40-character commit']),
-      ...(licence && !copyleft
-        ? []
-        : ['no permissive licence id on the "Licence:" line (MIT, Apache-2.0, BSD-3-Clause, ISC ...)']),
+      ...(copyleft
+        ? copyleftProblem
+          ? [copyleftProblem]
+          : []
+        : licence
+          ? []
+          : ['no permissive licence id on the "Licence:" line (MIT, Apache-2.0, BSD-3-Clause, ISC ...)']),
       ...(tableRows(s.get('what will be compared') ?? '').rows.length >= 3
         ? []
         : ['"## What will be compared" needs a table with at least 3 states or requests']),

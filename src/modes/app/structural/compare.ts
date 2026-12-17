@@ -235,14 +235,24 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
       );
     });
   const free = texts.filter((t) => !owned(t));
+  // Whether two texts touch is measured on what both sides measure the same way: the text's own frame, never an element box
+  // that holds padding on one side only (a web badge's box is its padded pill, a port's Text is the line; seventh sample).
+  // Line boxes (`at`) give the row and the line height. The gap is measured on the text frame (`ink`: the line boxes in
+  // lines mode, the drawn ink otherwise), which a run keeps as the union of its parts. Ink height follows the glyphs ("+" is
+  // lower than "12"), so without line boxes the row and the line height stay on the element box.
+  const row = (n: Norm): Rect => n.at ?? n.rect;
+  const drawn = (n: Norm): Rect => n.ink ?? n.rect;
   const runs: Norm[] = [];
-  for (const t of readingOrder(free)) {
+  for (const t of readingOrder(free, true)) {
     const last = runs[runs.length - 1];
     const plain = (n: Norm) => n.item.role === 'text';
-    if (last && plain(last) && plain(t) && sameRow(last.rect, t.rect)) {
-      const gap = t.rect.x - (last.rect.x + last.rect.w);
-      if (gap >= -3 && gap <= Math.max(last.rect.h, t.rect.h)) {
-        const text = `${last.label}${gap > Math.max(last.rect.h, t.rect.h) * 0.3 ? ' ' : ''}${t.label}`;
+    if (last && plain(last) && plain(t) && sameRow(row(last), row(t))) {
+      const a = drawn(last);
+      const b = drawn(t);
+      const gap = b.x - (a.x + a.w);
+      const lineH = Math.max(row(last).h, row(t).h);
+      if (gap >= -3 && gap <= lineH) {
+        const text = `${last.label}${gap > lineH * 0.3 ? ' ' : ''}${t.label}`;
         runs[runs.length - 1] = {
           ...last,
           label: text,
@@ -972,6 +982,24 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
         cand: refOf(c),
       });
     }
+    // An image's accessible name (alt, aria-label, aria-labelledby) is what a screen reader says for it and what shows when
+    // it does not load; an emptied or changed alt draws nothing, so neither the pixels nor the geometry see it (#306).
+    // Web trees on both sides only: there `name` is the same accessible-name computation.
+    if (same && r.kind === 'image' && c.kind === 'image') {
+      const rn = normName(r.item.name);
+      const cn = normName(c.item.name);
+      if (rn !== cn)
+        findings.push({
+          kind: 'text',
+          severity: 'error',
+          message: `image ${rn ? q(rn) : '(no name)'} is ${cn ? `named ${q(cn)}` : 'without a name'} in the port (alt or aria-label)`,
+          hint: rn
+            ? `Give the image the original's alt text (or aria-label for an icon): ${q(rn)}.`
+            : 'The original image has no accessible name (empty alt or none): remove the alt or aria-label the port added.',
+          ref: refOf(r),
+          cand: refOf(c),
+        });
+    }
     if (foldSpans && r.kind === 'text' && c.kind === 'text' && p.how === 'exact')
       findings.push(...spanFindings(r, c, tol));
     if (r.kind === 'control' && roles.limited(r.item.role, c.item.role)) {
@@ -1075,10 +1103,10 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     }
     if (same) findings.push(...sameBrowserFindings(r, c, p.how, tol, detail, !!opts.skipColors));
 
-    // Colours sampled from the screenshot under a blurring backdrop are the blur's, not the item's (measured on the seventh sample's
-    // dialogs: up to dE 21 between the same page with and without backdrop-filter). Declared colours are still compared above.
-    const sampledUnderBlur = r.item.underBackdrop && r.item.style?.source === 'pixels';
-    if (!opts.skipColors && !sampledUnderBlur) {
+    // Colours sampled under a blurring backdrop are compared like any other: the original draws them the same every time (dE 0.00
+    // on 258 colours, web twice, docs/trust/expo-blur-noise.md), so a port that draws them differently (no blur, another scrim)
+    // looks different and is reported.
+    if (!opts.skipColors) {
       const rs = r.item.style;
       const cs = c.item.style;
       if (r.kind === 'text' && rs?.fg && cs?.fg) {

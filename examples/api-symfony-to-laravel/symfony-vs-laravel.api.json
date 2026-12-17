@@ -1077,7 +1077,10 @@
         "id": "source-code",
         "command": "node normalisers/source-code.mjs"
       }
-    ]
+    ],
+    "body": {
+      "tokens": false
+    }
   },
   "sinks": {
     "smtp": {},

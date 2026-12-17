@@ -1,0 +1,12 @@
+Licences of this folder (packs/wordpress-to-nextjs/examples/theme-unit-test/)
+
+- port/: GPL-2.0-or-later. The Next.js port reproduces the markup, styles, icons and feed whitespace of Twenty Twenty-One and of
+  WordPress's own templates (both GPL-2.0-or-later); a port of GPL code may be a derivative work. Full text in port/LICENSE.
+  Nothing from port/ is copied into the rest of the pack or into src/.
+- Everything else in this folder (site.sh, prepare-port.sh, build and start scripts, crawl.mjs, mirror.mjs, variants.php,
+  page-facts.mjs, api-config.mjs, flow.json, urls.json, PREREG.md, PORT-LOG.md, DEFECTS.md): MIT, as the rest of rewrite-anything,
+  see examples/LICENSE.md of this pack.
+- The original is never copied here: WordPress (GPL-2.0-or-later), the theme (GPL-2.0-or-later), the importer (GPL-2.0-or-later)
+  and the Theme Unit Test content (no licence file) are fetched at their pins (pins.env) when a proof runs.
+
+SPDX-License-Identifier: GPL-2.0-or-later (port/) AND MIT (the rest)

@@ -4,7 +4,7 @@ import type { RwaConfig } from '../../../core/config.js';
 import { info, step } from '../../../core/util/log.js';
 import { readPng } from '../../../core/util/png.js';
 import { type Element, extractElements } from '../comparators/frames.js';
-import { stableShot as androidShot } from '../drivers/android/capture.js';
+import { stableShot as androidShot, withVisibleCursor } from '../drivers/android/capture.js';
 import { extractAndroidElements, parseUiDump } from '../drivers/android/uidump.js';
 import { stableShot as iosShot } from '../drivers/ios/capture.js';
 import { hierarchy, runFlow } from '../drivers/ios/maestro.js';
@@ -92,7 +92,7 @@ export async function runFlowsAndroid(o: LiveOptions): Promise<SideRun[]> {
       return { ok: r.code === 0, log: maestroLog(r) };
     },
     async capture(png, hierFile) {
-      const shot = await androidShot(adb, png, cfg.settleTimeout);
+      const shot = await withVisibleCursor(adb, await androidShot(adb, png, cfg.settleTimeout));
       const xml = await adb.uiDump();
       fs.writeFileSync(hierFile, JSON.stringify({ format: 'uiautomator-xml', xml }));
       const elements = extractAndroidElements(parseUiDump(xml), cfg.scale, s.screen, {

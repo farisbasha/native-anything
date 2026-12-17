@@ -4,9 +4,11 @@
   "verified": [
     "angular-to-react",
     "angularjs-to-react",
+    "django-to-axum",
     "django-to-express",
     "django-to-fastapi",
     "expo-to-compose",
+    "expo-to-flutter",
     "expo-to-swiftui",
     "express-to-axum",
     "express-to-fastify",
@@ -18,8 +20,10 @@
     "nextjs-api-to-express",
     "nextjs-api-to-fastify",
     "nextjs-api-to-hono",
+    "nextjs-to-laravel",
     "rails-to-express",
     "react-vite-to-nextjs",
+    "spring-to-axum",
     "spring-to-go",
     "spring-to-nestjs",
     "vue-to-react"

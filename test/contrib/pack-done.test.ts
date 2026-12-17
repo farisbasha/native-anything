@@ -158,6 +158,33 @@ test('after the port began only "Amendments" may change', (t) => {
   assert.ok(packDone(dir, ID, { base: 'base' }).lines.every((l) => l.ok));
 });
 
+test('a copyleft original passes only with its licence carried by the example folder and the original fetched, not copied', (t) => {
+  const gpl = PREREG.replace(
+    '- Licence: MIT, LICENSE file at that commit',
+    '- Licence: GPL-2.0-or-later, LICENSE file at that commit',
+  );
+  const dir = setup('prereg-first', gpl);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const folder = path.join(dir, 'examples', `api-${ID}`);
+  const licenceLine = () =>
+    packDone(dir, ID, { base: 'base' }).lines.find((l) => /PREREG\.md: /.test(l.label));
+  // no LICENSE in the example folder: fails, and says which licence it must carry
+  assert.equal(licenceLine()?.ok, false);
+  assert.match(
+    licenceLine()?.label ?? '',
+    /examples\/api-express-to-fastify\/ needs its own LICENSE naming gpl-2.0-or-later/,
+  );
+  // a LICENSE with another licence is not the original's
+  fs.writeFileSync(path.join(folder, 'LICENSE'), 'MIT License\n');
+  assert.match(licenceLine()?.label ?? '', /needs its own LICENSE naming gpl-2.0-or-later/);
+  // the right LICENSE, but nothing in the folder fetches the original: it could have been copied in
+  fs.writeFileSync(path.join(folder, 'LICENSE'), 'SPDX-License-Identifier: GPL-2.0-or-later\n');
+  assert.match(licenceLine()?.label ?? '', /no script or pins file .* fetches a repository/);
+  // a pins file that fetches it at the pinned commit
+  fs.writeFileSync(path.join(folder, 'pins.env'), `REPO=https://github.com/example/app\nAPP_SHA=${SHA}\n`);
+  assert.equal(licenceLine()?.ok, true, licenceLine()?.label);
+});
+
 test('an unfilled scaffold committed before the port does not count as a pre-registration', (t) => {
   const dir = setup('prereg-first', PREREG.replace('- uploads', '- TODO(pack)'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

@@ -44,3 +44,9 @@ changes nothing. Rules: `mappings/text-structure.md`, `mappings/stacking.md`, `m
 `capture-android.mjs` writes `<state>.png` and `<state>.tree.json` for every state of the flow from a port running against Metro: in Expo Go
 (default) or as your own debug build (`RWA_APP_PACKAGE`, `RWA_APP_SCHEME`). With `RWA_TREE=1` it asks the in-app tree source (`docs/rn-tree.md`) for
 the tree. The hosted-emulator workflow `.github/workflows/expo-dev-proof.yml` runs it without a phone (`docs/web-to-expo.md`, Hosted emulator).
+
+## Measure how wide Chrome draws a select
+
+`select-width.mjs` measures, in the local Chrome, how much wider a `<select>` sized by its options is than its widest option, its padding and its
+border (`form.10`). Run it from a built rewrite-anything checkout: `CI=1 node packs/react-web-to-expo/snippets/select-width.mjs dist`. The
+numbers it printed on Linux and macOS: `proof/platform/select-width.txt`.

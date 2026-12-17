@@ -1,0 +1,491 @@
+{
+  "start": "/",
+  "now": "2026-03-02T09:00:00Z",
+  "clock": "running",
+  "states": [
+    {
+      "name": "home",
+      "note": "job cards built by $.ajax and string templates, descriptions cut to 90 characters, the Bootstrap carousel's first slide"
+    },
+    {
+      "name": "carousel-next",
+      "actions": [
+        {
+          "click": ".carousel-control-next"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "the carousel's next arrow: the second slide"
+    },
+    {
+      "name": "single",
+      "start": "/single.html?id=2",
+      "note": "a deep link with ?id=2: the job's detail page built from GET /jobs"
+    },
+    {
+      "name": "single-from-home",
+      "actions": [
+        {
+          "click": "#job_listing .col-md-6:nth-child(2) .btn-view"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "note": "View on the second card: a page load to single.html?id=2"
+    },
+    {
+      "name": "signin",
+      "start": "/signin.html",
+      "note": "the sign-in page"
+    },
+    {
+      "name": "signup",
+      "start": "/signup.html",
+      "note": "the sign-up page"
+    },
+    {
+      "name": "signin-empty-submit",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "note": "Signin pressed with both fields empty: the browser's required-field message, no request"
+    },
+    {
+      "name": "dashboard-signed-out",
+      "start": "/dashboard.html",
+      "actions": [
+        {
+          "wait": 400
+        }
+      ],
+      "note": "a direct load of the dashboard without a stored user: sent to the sign-in page"
+    },
+    {
+      "name": "dashboard",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "sign-in form filled and sent: GET /users, the admin is stored, the dashboard lists the jobs"
+    },
+    {
+      "name": "create-open",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "#job_registration_btn"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "note": "Create Job: the table fades out, the form fades in"
+    },
+    {
+      "name": "create-empty-submit",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "#job_registration_btn"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": "#createJobForm button[type=submit], #createJobForm input[type=submit]"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "note": "Create Job pressed on the empty form: the browser's required-field message"
+    },
+    {
+      "name": "create-filled",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "#job_registration_btn"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#title",
+            "text": "Data Analyst"
+          }
+        },
+        {
+          "select": {
+            "selector": "#job_type",
+            "value": "3"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#description",
+            "text": "Clean and chart the monthly sales data."
+          }
+        },
+        {
+          "select": {
+            "selector": "#industry",
+            "value": "2"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#company",
+            "text": "Tailspin Learning"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#location",
+            "text": "Ibadan"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#amount",
+            "text": "180000"
+          }
+        }
+      ],
+      "note": "every field typed key by key, two selects chosen"
+    },
+    {
+      "name": "signup-not-admin",
+      "start": "/signup.html",
+      "actions": [
+        {
+          "keys": {
+            "selector": "#first_name",
+            "text": "Kemi"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#last_name",
+            "text": "Adeyemi"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#username",
+            "text": "kemi"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#password",
+            "text": "secret9"
+          }
+        },
+        {
+          "click": "#signupForm input[type=submit], #signupForm button[type=submit]"
+        },
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "sign-up form filled and sent: POST /users, the new user is stored, the dashboard sends a non-admin back to sign-in"
+    },
+    {
+      "name": "create-done",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "#job_registration_btn"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#title",
+            "text": "Data Analyst"
+          }
+        },
+        {
+          "select": {
+            "selector": "#job_type",
+            "value": "3"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#description",
+            "text": "Clean and chart the monthly sales data."
+          }
+        },
+        {
+          "select": {
+            "selector": "#industry",
+            "value": "2"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#company",
+            "text": "Tailspin Learning"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#location",
+            "text": "Ibadan"
+          }
+        },
+        {
+          "keys": {
+            "selector": "#amount",
+            "text": "180000"
+          }
+        },
+        {
+          "click": "#createJobForm button[type=submit], #createJobForm input[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "the filled form sent: POST /jobs, the form fades out, the table is reloaded with the new job, the success message"
+    },
+    {
+      "name": "edit-open",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".edit[data-id='2']"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "note": "Update on job 2: the edit form fades in, filled by GET /jobs/2 (the selected option's text is overwritten, as the original does)"
+    },
+    {
+      "name": "edit-done",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".edit[data-id='2']"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "keys": {
+            "selector": "#title_u",
+            "text": " (remote)"
+          }
+        },
+        {
+          "click": "#editJobForm button[type=submit], #editJobForm input[type=submit]"
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "note": "the title changed and the form sent: PATCH /jobs/2, the table reloaded, the success message"
+    },
+    {
+      "name": "delete-done",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": ".delete[data-id='3']"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "note": "Delete on job 3: DELETE /jobs/3, the row removed, the success message"
+    },
+    {
+      "name": "logout",
+      "start": "/signin.html",
+      "actions": [
+        {
+          "type": {
+            "selector": "#username",
+            "text": "adaadmin"
+          }
+        },
+        {
+          "type": {
+            "selector": "#password",
+            "text": "secret1"
+          }
+        },
+        {
+          "click": "#signinForm input[type=submit]"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "#logout"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "note": "Logout: the stored user removed, the sign-in page"
+    }
+  ]
+}

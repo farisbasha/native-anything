@@ -28,10 +28,10 @@ Why:   access and error paths are where ports differ most.
 - level: must
 - check: rwa pack done <id>
 
-Run `scripts/api-proof/run.sh examples/api-<from>-to-<to> out`; `--no-probes --noise-runs 0` only while fixing. Copy the report, board and findings to `results/`. Put defects in `rig/mutants.json`, run `node scripts/api-proof/mutants.mjs examples/api-<from>-to-<to>` and copy its table into DEFECTS.md.
-Do:    say which flags the final run used.
-Don't: report a fast-loop run.
-Why:   only the full run measures the noise floor and the probes.
+Rebase on `main` first, then run `scripts/api-proof/run.sh examples/api-<from>-to-<to> out`; `--no-probes --noise-runs 0` only while fixing. Copy the report, board and findings to `results/`. Last, plant 5 to 8 defects in `rig/mutants.json` and run `node scripts/api-proof/mutants.mjs examples/api-<from>-to-<to>`: each defect is a rebuild plus a proof run.
+Do:    build every patched port once before the defect run.
+Don't: report a fast-loop run, or a run judged before your last rebase.
+Why:   a judge change on `main` means a new run; a patch that does not build costs a whole rerun.
 
 ## contrib.pack-api.04 Known traps
 - when: type=pack, step=prove

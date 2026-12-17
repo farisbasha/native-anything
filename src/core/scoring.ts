@@ -34,8 +34,45 @@ export interface Verdict {
   reasons: string[];
 }
 
+const quote = (label: string) => `"${label.length > 40 ? `${label.slice(0, 40)}…` : label}"`;
+
+/**
+ * The reason for elements of the original that the port's tree lacks, naming them (up to 4) and the port's unmatched
+ * labels, which are often the changed text: `1 RN element(s) missing in the native hierarchy: "Title"; the port has "Name"`.
+ * Reporting only: the verdict depends on the count, as before.
+ */
+export function missingReason(frames: Pick<FrameResult, 'missing' | 'rows' | 'extra'>): string {
+  const head = `${frames.missing} RN element(s) missing in the native hierarchy`;
+  // records may lack rows (older reports, hand-made fixtures): then the line stays as it was
+  const missing = (frames.rows ?? [])
+    .filter((r) => r.status === 'missing' && typeof r.label === 'string' && r.label !== '')
+    .map((r) => r.label);
+  if (missing.length === 0) return head;
+  const more = (n: number) => (n > 4 ? ` and ${n - 4} more` : '');
+  let reason = `${head}: ${missing.slice(0, 4).map(quote).join(', ')}${more(missing.length)}`;
+  const extra = (frames.extra ?? []).filter((l) => typeof l === 'string' && l !== '');
+  if (extra.length)
+    reason += `; the port has ${extra.slice(0, 4).map(quote).join(', ')}${more(extra.length)}`;
+  return reason;
+}
+
 export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresholds): Verdict {
   const reasons: string[] = [];
+  if (pixel.flatsMismatch) {
+    const dom = pixel.dominantColors ?? [];
+    return {
+      status: 'fail',
+      reasons: [
+        dom.length
+          ? `config error: none of the declared flats (${pixel.flats.join(', ')}) is a dominant colour of either capture ` +
+            `(${dom.join(', ')}). The flats belong to another appearance or theme, so the ink score would measure nothing. ` +
+            'Use the config whose flats match this appearance (for dark: its dark config).'
+          : `config error: flats are declared (${pixel.flats.join(', ')}) but no colour covers 10 % or more of either ` +
+            'capture, so they exclude nothing and the ink score would measure nothing. Check the screen and the flats ' +
+            '(the surface colours of this appearance), or declare no flats.',
+      ],
+    };
+  }
   const inkOk = pixel.inkMatch >= t.inkMatch;
   const clusterOk = pixel.largestClusterPx <= t.maxClusterPx;
   // Records written before the surface check have no value: treated as 0.
@@ -59,7 +96,7 @@ export function judge(pixel: PixelResult, frames: FrameResult | null, t: Thresho
     const ok = frames.rows.filter((r) => r.status === 'ok' || r.status === 'text-box').length;
     frameShare = frames.rnElements === 0 ? 1 : ok / frames.rnElements;
     framesOk = frames.missing === 0 && ok === frames.rnElements;
-    if (frames.missing > 0) reasons.push(`${frames.missing} RN element(s) missing in the native hierarchy`);
+    if (frames.missing > 0) reasons.push(missingReason(frames));
     const off = frames.rows.filter((r) => r.status === 'off');
     if (off.length > 0) {
       reasons.push(

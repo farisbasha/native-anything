@@ -27,7 +27,7 @@ those of PR #140 (role capability model) and were **not changed during this run*
 | rewards | **FAIL** | 22 of 25 (88 %) | 1.7 dp | 4 % | 32 | 3 missing, 2 extra, 2 `text`, 2 `color` | note (4 pairs) |
 
 No state has a `role` finding; every state carries the info note "role precision limited by platform" (links against Android).
-Raw output: [compare.txt](compare.txt), [faithful-report.json](faithful-report.json) (`rwa.structural-report.v0`, with `notes`), element trees in [captures](captures); screenshots are not committed.
+Raw output: [compare.txt](compare.txt), [faithful-report.json](faithful-report.json) (`rwa.structural-report.v0`, with `notes`), element trees in [captures](../../../../examples/expo-trust/habit-tracker/captures); screenshots are not committed.
 
 ### The two failures
 
@@ -92,7 +92,7 @@ Not run as a second full independent campaign: the second Android capture (and-b
 
 ## Re-run with the in-app tree source (16 Dec 2026, report only, not an independent test)
 
-The same port and the same web captures judged with the in-app tree (`rwa-rn-tree`, docs/rn-tree.md) instead of `uiautomator`. Three full captures on the phone (A22, Expo Go 58, dev bundle): [rn-tree](rn-tree) (`rn-a`, `rn-b`, `rn-c`; trees only), judge output [compare-rn-a.txt](rn-tree/compare-rn-a.txt). Web recaptured on the Linux box with the phone's Roboto and NotoColorEmoji (emoji font added: the first web recapture had none and drew the logo as an empty box).
+The same port and the same web captures judged with the in-app tree (`rwa-rn-tree`, docs/rn-tree.md) instead of `uiautomator`. Three full captures on the phone (A22, Expo Go 58, dev bundle): [rn-tree](../../../../examples/expo-trust/habit-tracker/rn-tree) (`rn-a`, `rn-b`, `rn-c`; trees only), judge output [compare-rn-a.txt](../../../../examples/expo-trust/habit-tracker/rn-tree/compare-rn-a.txt). Web recaptured on the Linux box with the phone's Roboto and NotoColorEmoji (emoji font added: the first web recapture had none and drew the logo as an empty box).
 
 - **Noise.** The three in-app trees are identical in all 5 states (same items, frames equal to 0.1 dp). The 29 % screenshot-ink difference of the third sample came from the `uiautomator` path (ink measured on the screenshot of a heading at the bottom edge); in-app frames are the layout frames and the ink is not measured for them, so that noise does not exist with this source. The noise runs (web twice, `rn-a,rn-b`, `rn-a,rn-c`, `rn-b,rn-c`) leave the tolerances at the floor and the verdicts unchanged.
 - **Judge, faithful port, in-app tree against web.** 5 of 5 states still fail, for these reasons: (1) rewards: "11 days" and "Gold" are bold in the original and regular in the port (`span` findings) and their colours differ: a **real port defect that `uiautomator` could not see**. Fixed in the port (nested `<Text>`), recaptured: rewards then has 0 span or colour findings. (2) An unnamed logo image with exactly its link's frame was listed as `extra` (adapter now drops it, test added). (3) The logo link is an emoji: the control background is sampled from the emoji's own pixels on the web side (dE 70): a limit of the colour sampling, not changed. (4) `Newest first`, `Health`, `Every day`, `Check in with family members`, `Last 30 days` are native-select texts that the web tree does not list: a web-driver limit, not changed. (5) new-habit: the dialog case of the third sample (text behind the dialog) remains.

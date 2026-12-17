@@ -7,7 +7,7 @@ export const nuxt: Detector = {
   language: 'TypeScript',
   frameworkId: 'nuxt',
   kind: 'web-app',
-  supersedes: ['vue'],
+  supersedes: ['vue', 'vue2'],
   manifests: ['package.json'],
   detect(v) {
     const pages = ['pages', 'app/pages'].find((d) => v.isDir(d));

@@ -224,6 +224,19 @@ describe('pack check: evidence and licences', () => {
     assert.ok(has(checkPack(dir), 'evidence'));
   });
 
+  it('a copyleft sample licence passes only when an example folder carries that licence', () => {
+    const withLicence = (text: string) =>
+      checkPack(
+        mk((m, dir) => {
+          m.examples = { licence: 'MIT AND GPL-2.0-or-later', source: 'x/y' };
+          fs.mkdirSync(path.join(dir, 'examples/site'), { recursive: true });
+          fs.writeFileSync(path.join(dir, 'examples/site/LICENSE'), text);
+        }),
+      );
+    assert.ok(has(withLicence('MIT License'), 'licence-copyleft', 'error'));
+    assert.ok(!has(withLicence('GNU GENERAL PUBLIC LICENSE, GPL-2.0-or-later'), 'licence-copyleft'));
+  });
+
   it('copyleft sample licences fail, NOASSERTION and unknown licences warn', () => {
     assert.ok(
       has(
@@ -585,5 +598,41 @@ describe('pack check: rules (manifest version, rules, evals; docs/rules/STYLE.md
         id,
       );
     }
+  });
+});
+
+describe('pack check: the first application', () => {
+  const withWebProofs = (apps: (string | undefined)[]) =>
+    mk((_m, dir) => {
+      apps.forEach((app, i) => {
+        const folder = path.join(dir, 'examples', `sample${i}`);
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(
+          path.join(folder, 'web-proof.json'),
+          JSON.stringify({ id: `alpha-to-beta-sample${i}`, ...(app ? { app } : {}) }),
+        );
+      });
+    });
+  const codes = (dir: string) => checkPack(dir).findings.filter((f) => f.code === 'first-application');
+
+  it('accepts a first application without "app" and later ones with their own', () => {
+    assert.deepEqual(codes(withWebProofs([undefined])), []);
+    assert.deepEqual(codes(withWebProofs([undefined, 'empadmin', 'shop'])), []);
+  });
+
+  it('fails a pack whose only web proof sets "app"', () => {
+    const f = codes(withWebProofs(['conduit']));
+    assert.equal(f.length, 1);
+    assert.equal(f[0].level, 'error');
+    assert.match(f[0].message, /every web proof sets "app"/);
+  });
+
+  it('fails a pack where every application names itself, so none is the first', () => {
+    assert.equal(codes(withWebProofs(['job-listing', 'empadmin'])).length, 1);
+  });
+
+  it('fails two web proofs without "app", and two with the same one', () => {
+    assert.match(codes(withWebProofs([undefined, undefined]))[0].message, /2 web proofs have no "app"/);
+    assert.match(codes(withWebProofs([undefined, 'shop', 'shop']))[0].message, /is set by both/);
   });
 });

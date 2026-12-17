@@ -4,6 +4,11 @@
 # the "Flutter build" GitHub workflow (workflow_dispatch) or set FLUTTER_BUILD_HOST=user@host.
 set -eu
 cd "$(dirname "$0")"
+# RWA_DEFECT=<id> plants one defect of defect-patches.json (the planted-defect proof, scripts/android-defects.sh); empty restores the source.
+# A planted defect, and the build that follows it, never reuse an earlier APK.
+node ../../scripts/android-defect-patch.mjs defect-patches.json "${RWA_DEFECT:-}"
+if [ -n "${RWA_DEFECT:-}" ]; then REBUILD=1; mkdir -p build && touch build/.rwa-defect-built
+elif [ -f build/.rwa-defect-built ]; then REBUILD=1; rm -f build/.rwa-defect-built; fi
 APK=build/app/outputs/flutter-apk/app-release.apk
 [ -f "$APK" ] && [ -z "${REBUILD:-}" ] && { echo "$APK exists (REBUILD=1 to rebuild)"; exit 0; }
 if [ -n "${FLUTTER_BUILD_HOST:-}" ]; then

@@ -29,6 +29,7 @@ for (const f of files) {
   if (f.startsWith('packs/')) problems.push(`source pack folder in package: ${f}`);
   const m = /^dist\/packs\/([^/]+)\//.exec(f);
   if (m && m[1] !== 'index.json' && !shipped.has(m[1])) problems.push(`experimental pack shipped: ${f}`);
+  if (/^dist\/packs\/[^/]+\/examples\//.test(f)) problems.push(`pack example in package (sample ports may be copyleft, card contrib.pack.07): ${f}`);
 }
 for (const id of shipped)
   if (!files.some((f) => f.startsWith(`dist/packs/${id}/`))) problems.push(`shipped pack missing: ${id}`);

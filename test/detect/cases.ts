@@ -23,6 +23,7 @@ export const CASES: DetectCase[] = [
   { fixture: 'next-pages-api', about: 'Next.js Pages Router with API routes', expect: ['. nextjs web-app'] },
   { fixture: 'nuxt', about: 'Nuxt 3', expect: ['. nuxt web-app'] },
   { fixture: 'vue', about: 'Vue 3 + Vite + vue-router', expect: ['. vue web-app'] },
+  { fixture: 'vue2', about: 'Vue 2 + Vue CLI + vue-router + Vuex', expect: ['. vue2 web-app'] },
   { fixture: 'angular', about: 'Angular standalone routes', expect: ['. angular web-app'] },
   { fixture: 'jquery', about: 'jQuery page with no manifest (script tag)', expect: ['. jquery web-app'] },
   { fixture: 'jquery-npm', about: 'jQuery from package.json', expect: ['. jquery web-app'] },

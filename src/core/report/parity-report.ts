@@ -6,7 +6,8 @@ import { TEXT_BOX_REASON, TEXT_BOX_RULE } from '../waivers/builtin.js';
 export interface BoardJson {
   title: string;
   thresholds: Record<string, number>;
-  flats: string[];
+  /** The config's flat surface colours, or 'auto' when the config names none (detected per screen). */
+  flats: string[] | 'auto';
   generated: string;
   screens: {
     screen: string;
@@ -124,10 +125,14 @@ export function boardToParityReport(board: BoardJson, o: ConvertOptions): Record
     },
     comparator: {
       id: 'replica',
-      description:
-        'Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.',
+      description: `Pixel ink match + solid diff clusters + element frames; the script decides PASS, no model is involved.${
+        Array.isArray(board.flats)
+          ? ''
+          : ' Flat surfaces were detected per screen (no flat colours in the config).'
+      }`,
       thresholds: board.thresholds,
-      flats: board.flats,
+      // the schema lists colours; "auto" (no colours configured) is an empty list, and the description says so
+      flats: Array.isArray(board.flats) ? board.flats : [],
     },
     results,
     summary: {
