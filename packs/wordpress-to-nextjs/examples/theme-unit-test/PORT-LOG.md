@@ -43,6 +43,25 @@ Written while porting, entry by entry, as it happened. Times are UTC+5:30, 17 to
 - 12. Feeds are compared byte for byte: the port writes WordPress's feed templates, whitespace included (PHP drops the newline after
   `?>`). RSS 0.92 and RDF name WordPress (`<!-- generator="WordPress/7.2" -->`, `admin:generatorAgent`) outside a `<generator>`
   element, so the port writes the same text.
+- 13. A feed is one request, so what WordPress counts per request is counted again over the feed's items: `wp_unique_id()` is one
+  counter for every prefix (Navigation modals, Archives and Search block ids, Gallery classes, block style variation instances,
+  custom duotone filters), the Categories block has its own counter that a list also advances without writing it, and image loading
+  (`fetchpriority`, `loading="lazy"`, `sizes="auto, …"`) is decided once per distinct tag (`wp_filter_content_tags()` replaces every
+  copy). Measured on the home feed: the Button post's `is-style-outline--10` follows a gallery (8) and a duotone filter (9).
+- 14. Some blocks write the request itself, and the export rendered a post as a single view: the Post Navigation Link writes nothing
+  in a feed (not singular), the Query Title and Term Description write the archive's title and description, the Page List marks the
+  page whose id equals the queried object's (a category with id 2 marks the page with id 2), the Categories list marks the queried
+  category, the Search block shows the search words and Log in returns to the feed's address. The export now leaves markers for the
+  Query Title and Term Description; the port fills all of these per feed.
+- 15. Once a post with blocks went through `the_content`, `do_blocks()` puts `wpautop()` back after `shortcode_unautop()`, so in
+  every later classic post of the same request a shortcode alone in a paragraph keeps its `<p>` (a `[gallery]`, a `[caption]`).
+  Measured on `/tag/gallery/feed/` and `/tag/image/feed/`. The export renders each classic post a second time after one block
+  (`contentAfterBlocks`, kept where it differs) and the port picks that text after the first post with blocks.
+- 16. A search feed is ordered by date; the search page by relevance. `/search/lorem/feed/rss2/` lists the page "Lorem Ipsum" last.
+- 17. React writes `Published<!-- --> ` for `Published{' '}`: two text nodes. Chrome shapes each node apart, which moved letters by a
+  fraction of a pixel in six states of the first hosted web proof (12 to 49 pixels each). Text and values are joined into one string.
+- 18. Twenty Twenty-One's submenu toggles call `twentytwentyoneExpandSubMenu(this)` from an `onclick` attribute, which React does not
+  write; the menu-open state did not open. A small script binds the same function. The current menu link carries `aria-current`.
 
 ## Turned into rules
 
