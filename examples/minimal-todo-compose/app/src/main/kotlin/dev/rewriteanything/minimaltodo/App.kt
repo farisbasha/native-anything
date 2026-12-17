@@ -45,7 +45,16 @@ class EditState(val original: ToDo, val isNew: Boolean, picker: Boolean = false)
     }
 }
 
-class AppState(private val store: Store, start: List<Screen>, menu: Boolean, picker: Boolean) {
+/** The original's keyboard calls, made on the real InputMethodManager (set by MainActivity). */
+interface Ime {
+    /** AddToDoFragment.onViewCreated: imm.toggleSoftInput(SHOW_FORCED, HIDE_IMPLICIT_ONLY). */
+    fun forceShow()
+
+    /** AddToDoFragment.hideKeyboard: imm.hideSoftInputFromWindow(token, 0). */
+    fun hide()
+}
+
+class AppState(private val store: Store, start: List<Screen>, menu: Boolean, picker: Boolean, val ime: Ime) {
     val items = mutableStateListOf<ToDo>().apply { addAll(store.load()) }
     var dark by mutableStateOf(store.dark)
     val palette get() = Palette(dark)
@@ -78,13 +87,15 @@ class AppState(private val store: Store, start: List<Screen>, menu: Boolean, pic
     fun save(s: EditState) {
         if (s.text.isEmpty()) return
         val now = System.currentTimeMillis()
-        if (s.date != null && s.date!! < now) { back(); return }
+        // the send FAB: makeResult + finish, then hideKeyboard(title) and hideKeyboard(description), in that order
+        if (s.date != null && s.date!! < now) { back(); ime.hide(); return }
         val text = s.text.replaceFirstChar { it.uppercaseChar() }
         val item = s.original.copy(text = text, description = s.description, hasReminder = s.hasReminder, date = s.date)
         val i = items.indexOfFirst { it.id == item.id }
         if (i >= 0) items[i] = item else items.add(item)
         store.save(items)
         back()
+        ime.hide()
     }
 
     /** SettingsFragment: the checkbox writes the theme and recreates the activity. */

@@ -210,6 +210,7 @@ fun EditField(
     onClick: (() -> Unit)? = null,
     fixedHeight: Boolean = true,
     showKeyboard: Boolean = true,
+    onForceShow: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val d = LocalDensity.current.density
@@ -235,8 +236,9 @@ fun EditField(
     }
     if (focused && !readOnly) LaunchedEffect(Unit) {
         focus.requestFocus()
-        // AddToDoFragment shows the keyboard once, in onViewCreated; after the picker (hideKeyboard) the field keeps focus without it
-        if (showKeyboard) keyboard?.show()
+        // AddToDoFragment shows the keyboard once, in onViewCreated, with toggleSoftInput(SHOW_FORCED); after the picker
+        // (hideKeyboard) the field keeps focus without it
+        if (showKeyboard) onForceShow()
     }
 }
 
@@ -257,6 +259,7 @@ fun LabelledField(
     topPadding: Dp = 0.dp,
     showKeyboard: Boolean = true,
     caretColor: Color? = null,
+    onForceShow: () -> Unit = {},
 ) {
     val d = LocalDensity.current
     val labelH = remember(d) {
@@ -272,6 +275,7 @@ fun LabelledField(
             value, onValue, hint, Modifier.fillMaxWidth().height(fieldHeight), sizeSp, Color.White, labelColor,
             if (focused) Palette.manifest.accent else Palette.manifest.textSecondary, focused, VGravity.Bottom, maxLines = maxLines,
             caret = if (caret && focused) caretColor else null, showHint = !collapsed, showKeyboard = showKeyboard,
+            onForceShow = onForceShow,
         )
     }
 }
@@ -283,13 +287,13 @@ fun EditScreen(app: AppState, s: EditState) {
     val m = Palette.manifest
     BoxWithConstraints(Modifier.fillMaxSize().background(m.background)) {
         Column(Modifier.fillMaxSize()) {
-            AppToolbar(null, Color.White, nav = R.drawable.ic_clear_white_24dp, navTint = Color.White, onNav = { app.back() })
+            AppToolbar(null, Color.White, nav = R.drawable.ic_clear_white_24dp, navTint = Color.White, onNav = { app.back(); app.ime.hide() })
             // fragment_add_to_do.xml: panel (weight .5), description (wrap), reminder container (weight 1.5)
             FloorCenter(Modifier.fillMaxWidth().weight(0.5f).background(m.primary).onGloballyPositioned { s.panelBottomPx = it.boundsInParent().bottom.toInt() }) {
                 // the caret's tint (colorControlActivated) resolves when it is drawn, after the fragment's setTheme: the app's accent
                 LabelledField(if (Defect.on("d6-hint")) "Name" else "Title", s.text, { s.text = it }, 50.dp, 18f,
                     focused = !s.picker, p = p, caret = true, maxLines = 3, labelColor = Color.White,
-                    showKeyboard = !s.keyboardHidden, caretColor = p.accent)
+                    showKeyboard = !s.keyboardHidden, caretColor = p.accent, onForceShow = { app.ime.forceShow() })
             }
             LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
                 focused = false, p = p, caret = false, maxLines = 3, labelColor = Color(0xFFC1C1C1), topPadding = 20.dp)
@@ -305,7 +309,7 @@ fun EditScreen(app: AppState, s: EditState) {
         // a click on the date field calls hideKeyboard before the picker opens (AddToDoFragment), so the window regains its full height
         val keyboard = LocalSoftwareKeyboardController.current
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-        LaunchedEffect(s.picker) { if (s.picker) { s.keyboardHidden = true; keyboard?.hide(); focusManager.clearFocus() } }
+        LaunchedEffect(s.picker) { if (s.picker) { s.keyboardHidden = true; app.ime.hide() } }
         if (s.picker) DatePicker(s, p)
     }
 }

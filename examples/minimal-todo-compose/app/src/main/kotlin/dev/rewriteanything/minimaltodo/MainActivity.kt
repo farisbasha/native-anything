@@ -30,6 +30,13 @@ class MainActivity : ComponentActivity() {
             else -> listOf(Screen.List)
         }
         val store = Store(applicationContext)
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        val ime = object : Ime {
+            @Suppress("DEPRECATION")
+            override fun forceShow() = imm.toggleSoftInput(android.view.inputmethod.InputMethodManager.SHOW_FORCED,
+                android.view.inputmethod.InputMethodManager.HIDE_IMPLICIT_ONLY)
+            override fun hide() { imm.hideSoftInputFromWindow(window.decorView.windowToken, 0) }
+        }
         setContent {
           // a View's touch target and accessibility frame are its own bounds; Compose would widen clickables to 48 dp
           val vc = androidx.compose.ui.platform.LocalViewConfiguration.current
@@ -39,7 +46,16 @@ class MainActivity : ComponentActivity() {
               }
           }
           androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides noMin) {
-            val app = remember { AppState(store, start, menu = path == "menu", picker = path == "date") }
+            val app = remember { AppState(store, start, menu = path == "menu", picker = path == "date", ime = ime) }
+            // each original Activity sets no windowSoftInputMode; the system resizes the form's window (its EditTexts) and pans the
+            // others. One activity here, so the mode follows the screen.
+            val top = app.stack.last()
+            androidx.compose.runtime.LaunchedEffect(top) {
+                window.setSoftInputMode(
+                    if (top is Screen.Add || top is Screen.Edit) android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                    else android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN,
+                )
+            }
             BackHandler { if (!app.back()) finish() }
             when (val s = app.stack.last()) {
                 Screen.List -> ListScreen(app)
