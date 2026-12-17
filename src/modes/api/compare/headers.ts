@@ -131,7 +131,12 @@ export const BEHAVIOUR_HEADERS: BehaviourHeader[] = [
   },
   { name: 'content-language', family: 'media', canon: lowerSet, why: 'the language a client presents' },
   // what the server accepts
-  { name: 'allow', family: 'negotiation', canon: trim, why: 'the methods a client may use (405 answers)' },
+  {
+    name: 'allow',
+    family: 'negotiation',
+    canon: upperSet,
+    why: 'the methods a client may use (405 answers)',
+  },
   { name: 'accept', family: 'negotiation', canon: lowerSet, why: 'the media types a 415 answer accepts' },
   { name: 'accept-patch', family: 'negotiation', canon: lowerSet, why: 'the media types PATCH accepts' },
   { name: 'accept-post', family: 'negotiation', canon: lowerSet, why: 'the media types POST accepts' },

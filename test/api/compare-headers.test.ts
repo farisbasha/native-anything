@@ -110,6 +110,12 @@ describe('response headers: which are compared', () => {
     // the four of before stay text when the config lists nothing
     assert.deepEqual(cfgOf().normalise.rawHeaders, ['content-type', 'www-authenticate', 'allow', 'location']);
   });
+  it('allow is a method set when the config lists names without it, text when it lists it or lists nothing', () => {
+    const c = { id: 'a', what: 'a', old: { allow: 'POST, GET' }, new: { allow: 'GET,POST' }, status: 405 };
+    assert.equal(judgeCase(c, cfgOf({ headers: ['content-type', 'location'] })).length, 0);
+    assert.equal(judgeCase(c, cfgOf({ headers: ['allow'] })).length, 1);
+    assert.equal(judgeCase(c).length, 1);
+  });
   it('a header added by the config is compared as text', () => {
     const c = cfgOf({ headers: ['x-action-redirect'] });
     const f = judgeCase({ id: 'x', what: 'x', old: { 'x-action-redirect': '/a;push' }, new: {} }, c);
