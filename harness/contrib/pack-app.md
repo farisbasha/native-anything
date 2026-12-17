@@ -48,15 +48,7 @@ Why:   a text rule from the wrong version shifts every label.
 - level: must
 - check: review
 
-Before the one registered run, launch the port on the same kind of device the run uses, open every route the registration names, reach every
-registered state with its flow, and look at the screenshots of your own port. Record the result in the sample's proof folder as `LAUNCH.md`:
-the table "Route | Opens" and "State | Reached" from the launch run, with its run id. A route that does not open or a state that is not reached is
-fixed before the registered run: that is the normal loop of a developer, not copying, because the launch shows only the port. Never look at a
-capture of the original or at a comparison while you do this.
-Do:    Expo ports: dispatch `.github/workflows/port-launch.yml` with your `ci.json` on your branch; it builds the port, opens each route and
-       reaches each state on the hosted emulator, and uploads `opens.md`, `opens.json`, `states.json` and the screenshots, nothing else.
-       Native ports (SwiftUI, Compose, Flutter): launch the port on a local simulator or emulator and fill the same table by hand; a hosted
-       launch-only mode for `ios-proof.yml` and `android-proof.yml` does not exist yet.
-Don't: run the comparison, `rwa prove` or the proof workflow to see whether the port passes; don't open the original's captures.
-Why:   the ninth web-to-Expo sample never opened its first screen (an `src/app` folder hid its routes); `tsc` and a bundle export cannot see
-       that, and the registered run then measured nothing.
+Before the registered run, open every registered route and reach every registered state on the run's kind of device, looking only at your port. Fix what does not open, then record the table as `LAUNCH.md` in the proof folder.
+Do:    Expo: dispatch `port-launch.yml` with your `ci.json`; native ports: launch on a local simulator and fill the same table.
+Don't: compare, run the proof, or open the original's captures.
+Why:   the ninth web-to-Expo port never opened; `tsc` and a bundle export cannot see that.

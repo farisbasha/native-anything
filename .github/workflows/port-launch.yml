@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       sample:
-        description: Sample file in the repo (ci.json: flow, port, android package, scheme, device)
+        description: 'Sample file in the repo (ci.json with the flow, port, android package, scheme and device)'
         required: true
 
 permissions:
