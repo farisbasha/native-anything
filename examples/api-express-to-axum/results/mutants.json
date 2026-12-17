@@ -85,10 +85,15 @@
       "defect": "createdAt and updatedAt lose their milliseconds (2026-12-17T01:18:00Z)",
       "expectedCaught": false,
       "missReason": "the comparator replaces ISO timestamps by a placeholder before it compares (createdAt and updatedAt are <ts> on both sides), so the format of a date is not compared",
-      "caught": false,
-      "firstFinding": "",
-      "findings": 0,
-      "top": []
+      "caught": true,
+      "firstFinding": "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+      "findings": 43,
+      "top": [
+        "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs"
+      ]
     },
     {
       "id": "token-scheme-required",

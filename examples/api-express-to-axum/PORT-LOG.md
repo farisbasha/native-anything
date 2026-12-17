@@ -76,5 +76,5 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
 - CORS headers: the comparison reads status, content type, `www-authenticate`, `allow` and `location`. Seeded defect
   `cors-header-dropped` is a miss by design.
 - `ETag` and 304: not compared, and the judge's HTTP client sends `Cache-Control: no-cache` with `If-None-Match`.
-- Timestamp formats: ISO dates are masked before comparing, so `2026-12-17T01:18:00Z` and `...00.493Z` match. Seeded
-  defect `dates-without-millis` is a miss.
+- Timestamp formats: missed in the first defect run (dates were masked whole); since #345 the mask keeps the shape,
+  and `dates-without-millis` is caught (hosted run 49998996626).

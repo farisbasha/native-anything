@@ -49,8 +49,7 @@
       "file": "db.rs",
       "old": "\"%Y-%m-%dT%H:%M:%S%.3fZ\"",
       "new": "\"%Y-%m-%dT%H:%M:%SZ\"",
-      "expectedCaught": false,
-      "missReason": "the comparator replaces ISO timestamps by a placeholder before it compares (createdAt and updatedAt are <ts> on both sides), so the format of a date is not compared"
+      "expectedCaught": true
     },
     {
       "id": "token-scheme-required",
