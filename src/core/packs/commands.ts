@@ -164,7 +164,7 @@ export function newCommand(rest: string[], flags: NewFlags): number {
         `\nFilled from the wanted catalogue (packs/wanted.yaml): ${wanted.from.name} to ${wanted.to.name}, proof ${wanted.proof}, difficulty ${wanted.difficulty}.`,
       );
       if (card) console.log(`Follow this card first: ${c.bold(card)}`);
-      if (wanted.proof === 'gap')
+      if (wanted.gap)
         console.log(
           c.yellow(
             `The judge cannot prove this pair today: ${wanted.gap} The pack stays experimental until that gap is closed.`,

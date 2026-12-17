@@ -48,7 +48,7 @@ function bodyOf(r) {
   L.push('| | |', '| --- | --- |');
   L.push(`| Category | ${CATEGORIES[r.category]} |`);
   L.push(`| Difficulty | ${r.difficulty}: ${r.difficulty_why} |`);
-  L.push(`| Proof | ${r.proof === 'gap' ? `**not provable with the judge today**: ${r.gap}` : PROOF_MODES[r.proof]} |`);
+  L.push(`| Proof | ${r.proof === 'gap' ? '' : PROOF_MODES[r.proof]}${r.gap ? `${r.proof === 'gap' ? '' : '. '}**Not provable with the judge today**: ${r.gap}` : ''} |`);
   if (r.note) L.push(`| Note | ${r.note} |`);
   L.push(`| Original to prove it on | ${r.sample ? `${r.sample.url} (${r.sample.licence}, checked when the entry was added; check it again)` : 'none suggested yet: pick a permissively licensed one and say which in this issue'} |`);
   if (r.needs_stack?.length) L.push(`| Stack playbooks | none yet for ${r.needs_stack.map((s) => r[s].name).join(' and ')}: a \`stack\` contribution can come first |`);

@@ -180,7 +180,7 @@ function fillFromWanted(text: string, w: WantedEntry, mode: PackMode): string {
   }
   const head = [
     `# From the wanted catalogue (packs/wanted.yaml, entry ${w.id}): ${w.why}`,
-    `# Proof: ${w.proof}${w.proof === 'gap' ? ` (not provable with the judge today: ${w.gap})` : ''}. Difficulty ${w.difficulty}: ${w.difficulty_why}`,
+    `# Proof: ${w.proof}${w.gap ? ` (not provable with the judge today: ${w.gap})` : ''}. Difficulty ${w.difficulty}: ${w.difficulty_why}`,
     ...(w.note ? [`# Note: ${w.note}`] : []),
   ];
   return `${head.join('\n')}\n${out}`;

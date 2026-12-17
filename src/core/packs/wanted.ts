@@ -29,12 +29,12 @@ export const CATEGORIES = {
 } as const;
 export type WantedCategory = keyof typeof CATEGORIES;
 
-/** How the judge would prove the pair today. `gap` = it cannot yet; the entry says why. */
+/** The mode that fits the pair; `gap` = none does. A row can also carry `gap:` on a mode that fits but is blocked today. */
 export const PROOF_MODES = {
   web: 'web: pages captured in a browser and compared',
   api: 'api: the same HTTP requests replayed on both sides, responses and database rows compared',
   app: 'app: screens on an iOS simulator or Android emulator compared',
-  gap: 'gap: not provable with the judge today',
+  gap: 'none of the modes fits',
 } as const;
 export type WantedProof = keyof typeof PROOF_MODES;
 
@@ -64,7 +64,7 @@ export interface WantedEntry {
   from: WantedSide;
   to: WantedSide;
   proof: WantedProof;
-  /** Required when proof is `gap`: what the judge cannot do yet. */
+  /** What stops a proof today. Required when proof is `gap`; on web, api or app it means the mode fits but is blocked. */
   gap?: string;
   /** Anything a contributor must know about the proof (a missing profile, a Windows runner). */
   note?: string;
@@ -177,7 +177,6 @@ export function validateWanted(file: WantedFile, root: string, playbooks = listP
     if (!(e.proof in PROOF_MODES)) err(id, `proof must be one of ${Object.keys(PROOF_MODES).join(', ')}`);
     if (e.proof === 'gap' && !e.gap?.trim())
       err(id, 'a gap entry must say what the judge cannot do (gap: ...)');
-    if (e.proof !== 'gap' && e.gap) err(id, 'gap is only for proof: gap (use note for remarks)');
     if (!DIFFICULTIES.includes(e.difficulty)) err(id, 'difficulty must be S, M or L');
     for (const k of ['why', 'difficulty_why'] as const) {
       const v = e[k];

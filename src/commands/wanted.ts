@@ -59,7 +59,7 @@ export function cmdWanted(values: Values, _rest: string[]): number {
     (r) =>
       (!category || r.category === category) &&
       (!difficulty || r.difficulty === difficulty) &&
-      (!proof || r.proof === proof) &&
+      (!proof || (proof === 'gap' ? Boolean(r.gap) : r.proof === proof)) &&
       (!status || r.status === status),
   );
   if (values.json) {
@@ -84,8 +84,8 @@ function line(r: WantedRow): string {
   const st =
     r.status === 'wanted' ? r.status : r.status === 'verified' ? c.green(r.status) : c.yellow(r.status);
   const claim = r.claim ? ` by @${r.claim.by}${r.claimExpired ? ' (expired)' : ''}` : '';
-  const proof = r.proof === 'gap' ? c.dim('gap: not provable yet') : r.proof;
-  return `  ${r.id.padEnd(36)} ${r.difficulty}  ${proof.padEnd(5)}  ${st}${claim}`;
+  const proof = r.proof === 'gap' ? '-' : r.proof;
+  return `  ${r.id.padEnd(36)} ${r.difficulty}  ${proof.padEnd(5)}  ${st}${claim}${r.gap ? c.yellow('  (not provable yet)') : ''}`;
 }
 
 /** Write all of `text` to stdout before returning, also when stdout is a non-blocking pipe (EAGAIN). */

@@ -5,7 +5,7 @@ import rows from '../generated/wanted.json';
 
 const uniq = (xs: string[]) => [...new Set(xs)];
 const categories = uniq(rows.map((r) => r.category)).map((id) => ({ id, label: rows.find((r) => r.category === id)?.categoryLabel ?? id }));
-const proofs = uniq(rows.map((r) => r.proof)).map((id) => ({ id, label: rows.find((r) => r.proof === id)?.proofLabel ?? id }));
+const proofs = uniq(rows.map((r) => r.proof).filter((p) => p !== 'gap')).map((id) => ({ id, label: rows.find((r) => r.proof === id)?.proofLabel ?? id }));
 const statuses = uniq(rows.map((r) => r.status));
 const open = rows.filter((r) => r.status === 'wanted').length;
 const pill = (s: string) => (s === 'verified' ? 'ok' : s === 'wanted' ? '' : 'warn');
@@ -22,57 +22,51 @@ const pill = (s: string) => (s === 'verified' ? 'ok' : s === 'wanted' ? '' : 'wa
       <select id="w-difficulty"><option value="">All</option><option value="S">S (small)</option><option value="M">M (medium)</option><option value="L">L (large)</option></select>
     </label>
     <label><span>Proof</span>
-      <select id="w-proof"><option value="">All</option>{proofs.map((p) => <option value={p.id}>{p.label}</option>)}</select>
+      <select id="w-proof"><option value="">All</option>{proofs.map((p) => <option value={p.id}>{p.label}</option>)}<option value="gap">not provable yet</option></select>
     </label>
     <label><span>Status</span>
       <select id="w-status"><option value="">All</option>{statuses.map((s) => <option value={s}>{s}</option>)}</select>
     </label>
   </form>
-  <div class="scroll" tabindex="0" role="region" aria-label="Wanted migrations">
-    <table>
-      <thead>
-        <tr><th scope="col">Migration</th><th scope="col">Why</th><th scope="col">Proof</th><th scope="col">Difficulty</th><th scope="col">Original to prove it on</th><th scope="col">Status</th></tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr
-            data-text={`${r.id} ${r.from} ${r.to} ${r.categoryLabel}`.toLowerCase()}
-            data-category={r.category}
-            data-difficulty={r.difficulty}
-            data-proof={r.proof}
-            data-status={r.status}
-          >
-            <th scope="row">
-              {r.page ? <a href={r.page}>{r.from} to {r.to}</a> : <>{r.from} to {r.to}</>}
-              <small><code>{r.id}</code> · {r.categoryLabel}</small>
-            </th>
-            <td data-label="Why">{r.why}{r.source ? <> <a href={r.source}>Source</a></> : null}</td>
-            <td data-label="Proof">
-              <span class={`pill ${r.proof === 'gap' ? 'warn' : ''}`}>{r.proofLabel}</span>
-              {r.gap ? <small>{r.gap}</small> : null}
-              {r.note ? <small>{r.note}</small> : null}
-              {r.needsStack.length ? <small>Needs a stack playbook for {r.needsStack.join(' and ')}.</small> : null}
-            </td>
-            <td data-label="Difficulty"><strong>{r.difficulty}</strong> <small>{r.difficultyWhy}</small></td>
-            <td data-label="Original">{r.sample ? <><a href={r.sample.url}>{r.sample.name}</a> <small>{r.sample.licence}</small></> : <small>none suggested yet</small>}</td>
-            <td data-label="Status">
-              <span class={`pill ${pill(r.status)}`}>{r.status}</span>
-              {r.claimedBy ? <small>by <a href={`https://github.com/${r.claimedBy}`}>@{r.claimedBy}</a></small> : null}
-              {r.issue ? <small><a href={r.issue}>Issue</a></small> : null}
-              <small><a href={r.card}>Card to follow</a></small>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <ul class="list" aria-label="Wanted migrations">
+    {rows.map((r) => (
+      <li
+        class="item"
+        data-text={`${r.id} ${r.from} ${r.to} ${r.categoryLabel}`.toLowerCase()}
+        data-category={r.category}
+        data-difficulty={r.difficulty}
+        data-proof={r.proof}
+        data-status={r.status}
+        data-gap={r.gap ? 'yes' : undefined}
+      >
+        <div class="head">
+          <h3>{r.page ? <a href={r.page}>{r.from} to {r.to}</a> : <>{r.from} to {r.to}</>}</h3>
+          <span class="pills">
+            <span class={`pill ${pill(r.status)}`}>{r.status}{r.claimedBy ? ` by @${r.claimedBy}` : ''}</span>
+            {r.proof === 'gap' ? null : <span class="pill">{r.proofLabel}</span>}
+            {r.gap ? <span class="pill warn">not provable yet</span> : null}
+            <span class="pill" title={r.difficultyWhy}>size {r.difficulty}</span>
+          </span>
+        </div>
+        <p class="why">{r.why}{r.source ? <> <a href={r.source}>Source</a></> : null}</p>
+        <dl>
+          <dt>Size {r.difficulty}</dt><dd>{r.difficultyWhy}</dd>
+          {r.gap ? <><dt>Not provable yet</dt><dd>{r.gap}</dd></> : null}
+          {r.note ? <><dt>Note</dt><dd>{r.note}</dd></> : null}
+          {r.needsStack.length ? <><dt>Stack playbook</dt><dd>none yet for {r.needsStack.join(' and ')}</dd></> : null}
+          <dt>Original</dt><dd>{r.sample ? <><a href={r.sample.url}>{r.sample.name}</a> ({r.sample.licence})</> : 'none suggested yet'}</dd>
+        </dl>
+        <p class="meta"><code>rwa new pack {r.id}</code> · {r.categoryLabel} · <a href={r.card}>card to follow</a>{r.issue ? <> · <a href={r.issue}>issue</a></> : null}</p>
+      </li>
+    ))}
+  </ul>
   <p class="empty" id="wanted-empty" hidden>Nothing matches these filters.</p>
 </div>
 
 <script>
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
   const fields = ['category', 'difficulty', 'proof', 'status'] as const;
-  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.wanted tbody tr'));
+  const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.wanted .item'));
   const count = document.getElementById('wanted-count');
   const empty = document.getElementById('wanted-empty');
   const total = count?.textContent ?? '';
@@ -81,7 +75,7 @@ const pill = (s: string) => (s === 'verified' ? 'ok' : s === 'wanted' ? '' : 'wa
     const want = Object.fromEntries(fields.map((f) => [f, $(`w-${f}`)?.value ?? '']));
     let shown = 0;
     for (const r of rows) {
-      const hit = (!q || (r.dataset.text ?? '').includes(q)) && fields.every((f) => !want[f] || r.dataset[f] === want[f]);
+      const hit = (!q || (r.dataset.text ?? '').includes(q)) && fields.every((f) => !want[f] || r.dataset[f] === want[f] || (f === 'proof' && want[f] === 'gap' && r.dataset.gap === 'yes'));
       r.hidden = !hit;
       if (hit) shown++;
     }
@@ -92,20 +86,24 @@ const pill = (s: string) => (s === 'verified' ? 'ok' : s === 'wanted' ? '' : 'wa
 </script>
 
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; font-size: var(--sl-text-sm); }
-  .filters label { display: grid; gap: 0.3rem; min-width: 10rem; }
-  .filters input, .filters select { min-height: 44px; padding: 0 0.75rem; border: 2px solid var(--sl-color-white); background: var(--sl-color-bg); color: var(--sl-color-white); font: inherit; border-radius: 0; }
-  .scroll { overflow-x: auto; }
-  .wanted table { width: 100%; }
-  .wanted td, .wanted th { vertical-align: top; }
-  .wanted small { display: block; color: var(--sl-color-gray-3); }
-  .wanted tr[hidden] { display: none; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 1rem 0; font-size: var(--sl-text-sm); }
+  .filters label { display: grid; grid-template-rows: auto 44px; gap: 0.3rem; min-width: 0; margin: 0; }
+  .filters label:first-child { grid-column: 1 / -1; }
+  .filters input, .filters select { width: 100%; min-width: 0; min-height: 44px; padding: 0 0.75rem; border: 2px solid var(--sl-color-white); background: var(--sl-color-bg); color: var(--sl-color-white); font: inherit; border-radius: 0; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .item { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
+  .item[hidden] { display: none; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .head h3 { margin: 0; font-size: var(--sl-text-lg); }
+  .pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; }
+  .pills .pill { white-space: nowrap; margin: 0; }
+  .why { margin: 0.4rem 0 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.75rem; margin: 0.4rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+  dt { margin: 0; font-weight: 600; color: var(--sl-color-gray-3); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .meta { margin: 0.4rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); overflow-wrap: anywhere; }
   @media (max-width: 40rem) {
-    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .wanted table, .wanted tbody, .wanted tr, .wanted th, .wanted td { display: block; }
-    .wanted tr { padding: 0.75rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
-    .wanted tbody th { padding: 0 0 0.25rem; font-size: var(--sl-text-lg); border: 0; }
-    .wanted td { display: flex; gap: 0.75rem; padding: 0.15rem 0; border: 0; }
-    .wanted td::before { content: attr(data-label); flex: 0 0 5.5rem; color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+    dl { grid-template-columns: 1fr; }
+    dt { margin-top: 0.25rem; }
   }
 </style>

@@ -210,7 +210,7 @@ export function evidencePage(model) {
 }
 
 // Category labels come from src/core/packs/wanted.ts through the model, so they are typed once.
-const PROOF_LABEL = { web: 'web', api: 'backend (API)', app: 'application (iOS, Android)', gap: 'not provable yet' };
+const PROOF_LABEL = { web: 'web', api: 'backend (API)', app: 'application (iOS, Android)', gap: 'no mode fits' };
 
 /** One row per wanted pair for the "Wanted migrations" page (src/generated/wanted.json). Status is the computed one. */
 export function wantedPageRows(model) {
@@ -218,7 +218,7 @@ export function wantedPageRows(model) {
   const cats = model.wantedCategories ?? {};
   const order = Object.keys(cats);
   return [...model.wanted]
-    .sort((x, y) => order.indexOf(x.category) - order.indexOf(y.category) || x.id.localeCompare(y.id))
+    .sort((x, y) => order.indexOf(x.category) - order.indexOf(y.category))
     .map((w) => ({
       id: w.id,
       from: w.from.name,

@@ -11,7 +11,9 @@
 # - from / to: framework ids as a pack manifest writes them, with the real product names. `stack:` names the stack
 #   playbook (stacks/) when it is not the framework id; `needs_stack:` lists the sides that have none yet (the check
 #   computes it and fails when the two disagree).
-# - proof: web, api or app when the judge can prove the pair today; gap (with gap: why) when it cannot.
+# - proof: the mode that fits the pair: web, api or app; `gap` when none does (desktop, test tooling).
+# - gap: what stops the judge today, for `proof: gap` and for a pair whose mode fits but is blocked. A row with a gap is
+#   shown as "not provable yet". `note:` is for work or limits that do not block a proof.
 # - why: one factual line; `source:` points to where it can be checked (an end-of-life notice, official docs).
 # - sample: a permissively licensed original application. Licence and existence checked with the GitHub API when the
 #   entry was added (17 Dec 2026); check again before you build on it. Leave it out rather than guess.
@@ -468,7 +470,6 @@ entries:
     difficulty_why: "The Remix team documents it as a mostly import-path upgrade."
     why: "Remix 2 was merged into React Router 7, which is its documented upgrade path."
     source: https://remix.run/blog/merging-remix-and-react-router
-    sample: {url: "https://github.com/joma1021/realworld-remix", licence: MIT}
   - id: nuxt-to-nextjs
     category: modern-web
     from: {framework: nuxt, name: Nuxt}
@@ -1050,11 +1051,12 @@ entries:
     from: {framework: symfony, name: Symfony}
     to: {framework: laravel, name: Laravel}
     needs_stack: [from]
-    proof: web
+    proof: api
     difficulty: M
     difficulty_why: "Doctrine entities become Eloquent models; Twig becomes Blade; forms and security change."
     why: "Both are mature PHP frameworks; teams consolidate on one to share packages and people."
     sample: {url: "https://github.com/symfony/demo", licence: MIT}
+    note: "The JSON and form endpoints are proved in api mode; the rendered pages would be a separate web proof."
   - id: lumen-to-laravel
     category: backend
     from: {framework: lumen, name: Lumen}
@@ -1079,8 +1081,8 @@ entries:
     from: {framework: aspnet-mvc, name: ASP.NET MVC 5 (.NET Framework)}
     to: {framework: aspnet-core, name: ASP.NET Core}
     needs_stack: [from]
-    proof: gap
-    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
+    proof: web
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
     difficulty: M
     difficulty_why: "System.Web is gone: HttpContext, Global.asax, web.config and bundling all change."
     why: "ASP.NET MVC 5 runs only on .NET Framework on Windows; ASP.NET Core runs on Linux containers."
@@ -1091,8 +1093,8 @@ entries:
     from: {framework: aspnet-webforms, name: ASP.NET Web Forms}
     to: {framework: aspnet-core, name: ASP.NET Core (Razor Pages or Blazor)}
     needs_stack: [from]
-    proof: gap
-    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
+    proof: web
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
     difficulty: L
     difficulty_why: "ViewState, postbacks and server controls have no counterpart; each page is rebuilt."
     why: "Web Forms is not available on .NET Core or .NET 5 and later."
@@ -1103,8 +1105,8 @@ entries:
     from: {framework: aspnet-webapi, name: ASP.NET Web API 2}
     to: {framework: aspnet-core, name: ASP.NET Core}
     needs_stack: [from]
-    proof: gap
-    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
+    proof: api
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
     difficulty: M
     difficulty_why: "Controllers carry over; JSON serialisation defaults (Newtonsoft to System.Text.Json) change responses."
     why: "Web API 2 runs only on .NET Framework; ASP.NET Core is cross-platform."
@@ -1246,12 +1248,11 @@ entries:
     category: full-stack
     from: {framework: nextjs, name: Next.js}
     to: {framework: laravel, name: Laravel}
-    proof: web
+    proof: api
     difficulty: L
     difficulty_why: "Server components, route handlers and server actions become controllers, Blade or Inertia pages and form requests."
     why: "Moves a full-stack JavaScript application onto a PHP stack with built-in queues, auth and an ORM."
-    sample: {url: "https://github.com/yukicountry/realworld-nextjs-rsc", licence: MIT}
-    note: "Pages are proved in web mode; route handlers can also be proved in api mode."
+    note: "Route handlers are proved in api mode; the rendered pages would be a separate web proof."
   - id: laravel-to-nextjs
     category: full-stack
     from: {framework: laravel, name: Laravel}
@@ -1260,7 +1261,6 @@ entries:
     difficulty: L
     difficulty_why: "Blade views, Eloquent, queues and auth each need a JavaScript replacement."
     why: "Moves a PHP application to one TypeScript codebase for server and client."
-    sample: {url: "https://github.com/yukicountry/realworld-laravel-layered-architecture", licence: MIT}
   - id: symfony-to-nextjs
     category: full-stack
     from: {framework: symfony, name: Symfony}
@@ -1510,63 +1510,63 @@ entries:
     from: {framework: cordova, name: Apache Cordova}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Cordova applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "WebView screens become native views; every Cordova plugin needs an Expo module."
     why: "Native views instead of a WebView, and Expo modules instead of Cordova plugins."
     sample: {url: "https://github.com/apache/cordova-app-hello-world", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: cordova-to-flutter
     category: mobile
     from: {framework: cordova, name: Apache Cordova}
     to: {framework: flutter, name: Flutter}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Cordova applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "HTML and CSS screens are rebuilt as widgets; plugins become Flutter packages."
     why: "Replaces a WebView application with Flutter's own renderer on both platforms."
     sample: {url: "https://github.com/apache/cordova-app-hello-world", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: phonegap-to-expo
     category: mobile
     from: {framework: phonegap, name: PhoneGap}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run PhoneGap applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "Same as Cordova, often with older plugins that no longer build."
     why: "Adobe ended PhoneGap and shut down PhoneGap Build on 1 October 2020."
     source: https://blog.phonegap.com/update-for-customers-using-phonegap-and-phonegap-build-cc701c77502c
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: ionic-to-expo
     category: mobile
     from: {framework: ionic, name: Ionic (Angular)}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Ionic applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "Ionic components and Angular services are rebuilt as React Native views and hooks."
     why: "Native views instead of a WebView for the same screens."
     sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: ionic-to-flutter
     category: mobile
     from: {framework: ionic, name: Ionic (Angular)}
     to: {framework: flutter, name: Flutter}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Ionic applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "Every Ionic component needs a matching widget; Capacitor plugins become packages."
     why: "Replaces WebView rendering with Flutter's own renderer."
     sample: {url: "https://github.com/ionic-team/ionic-conference-app", licence: MIT}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: xamarin-to-maui
     category: mobile
     from: {framework: xamarin, name: Xamarin.Forms}
     to: {framework: maui, name: .NET MAUI}
     needs_stack: [from, to]
-    proof: gap
-    gap: "App mode has no profile to build and run Xamarin or .NET MAUI applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
+    gap: "There is no profile that builds and runs a .NET MAUI port yet (profiles today: Expo, Flutter, SwiftUI, Compose)."
     difficulty: M
     difficulty_why: "Renderers become handlers and namespaces change; most XAML carries over."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
@@ -1577,68 +1577,68 @@ entries:
     from: {framework: xamarin, name: Xamarin.Forms}
     to: {framework: flutter, name: Flutter}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Xamarin applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "XAML pages and C# view models are rebuilt as widgets and Dart state."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
     source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
     sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: xamarin-to-expo
     category: mobile
     from: {framework: xamarin, name: Xamarin.Forms}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Xamarin applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "XAML layouts become flexbox views; C# services become TypeScript."
     why: "Support for all Xamarin SDKs ended on 1 May 2024."
     source: https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin
     sample: {url: "https://github.com/xamarin/xamarin-forms-samples", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: android-views-to-compose
     category: mobile
     from: {framework: android-views, name: Android Views (XML layouts)}
     to: {framework: jetpack-compose, name: Jetpack Compose}
-    proof: gap
-    gap: "App mode has no profile to build and run Android Views applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: M
     difficulty_why: "Each XML layout and adapter becomes a composable; Fragments and ViewModels can stay."
     why: "Jetpack Compose is Android's recommended toolkit for building native UI."
     source: https://developer.android.com/compose
     sample: {url: "https://github.com/nickbutcher/plaid", licence: Apache-2.0}
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: android-java-to-kotlin
     category: mobile
     from: {framework: android-java, name: Android in Java, stack: jetpack-compose}
     to: {framework: android-kotlin, name: Android in Kotlin, stack: jetpack-compose}
-    proof: gap
-    gap: "App mode has no profile to build and run Android Views applications written in Java yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: M
     difficulty_why: "Android Studio converts files, but nullability and idioms need a human pass per file."
     why: "Kotlin is Android's preferred language; new Jetpack libraries are Kotlin-first."
     source: https://developer.android.com/kotlin/first
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: uikit-to-swiftui
     category: mobile
     from: {framework: uikit, name: UIKit}
     to: {framework: swiftui, name: SwiftUI}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run UIKit applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "View controllers, delegates and Auto Layout become views and state; navigation changes model."
     why: "SwiftUI is Apple's declarative UI framework and the base of its newest APIs."
     source: https://developer.apple.com/xcode/swiftui/
     sample: {url: "https://github.com/wikimedia/wikipedia-ios", licence: MIT}
+    note: "The hosted iOS proof builds only Expo originals today, so a step that builds this original has to be added there before the pack can be verified."
   - id: objc-to-swift
     category: mobile
     from: {framework: objc, name: Objective-C (iOS), stack: swiftui}
     to: {framework: swift, name: Swift (iOS), stack: swiftui}
-    proof: gap
-    gap: "App mode has no profile to build and run Objective-C applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "No automatic converter; bridging headers let the port go class by class."
     why: "New Apple frameworks and APIs are designed for Swift first."
     source: https://developer.apple.com/documentation/swift/importing-objective-c-into-swift
+    note: "The hosted iOS proof builds only Expo originals today, so a step that builds this original has to be added there before the pack can be verified."
   - id: react-native-to-expo
     category: mobile
     from: {framework: react-native, name: bare React Native, stack: expo}
@@ -1653,21 +1653,21 @@ entries:
     from: {framework: nativescript, name: NativeScript}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run NativeScript applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "NativeScript XML or Angular templates become React Native components."
     why: "Moves to the React Native ecosystem and its larger set of maintained modules."
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: titanium-to-expo
     category: mobile
     from: {framework: titanium, name: Titanium (Alloy)}
     to: {framework: expo, name: Expo (React Native)}
     needs_stack: [from]
-    proof: gap
-    gap: "App mode has no profile to build and run Titanium applications yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
     difficulty: L
     difficulty_why: "Alloy views and controllers become components; Titanium modules need replacements."
     why: "Moves to the React Native ecosystem and its maintained Expo modules."
+    note: "Prove it on Android: the hosted Android proof builds any original from a command you give it (original_build), so no profile is needed for the original."
   - id: flutter-to-swiftui
     category: mobile
     from: {framework: flutter, name: Flutter}
@@ -1676,6 +1676,7 @@ entries:
     difficulty: M
     difficulty_why: "Widgets become views; Material looks have to be rebuilt by hand to match."
     why: "A fully native iOS application uses the platform's own controls and accessibility."
+    note: "The hosted iOS proof builds only Expo originals today, so a step that builds this original has to be added there before the pack can be verified."
   - id: flutter-to-compose
     category: mobile
     from: {framework: flutter, name: Flutter}
@@ -1689,6 +1690,7 @@ entries:
     from: {framework: jetpack-compose, name: Jetpack Compose}
     to: {framework: swiftui, name: SwiftUI}
     proof: app
+    gap: "The original and the port run on different platforms (Android and iOS); the judge compares two applications on the same device."
     difficulty: M
     difficulty_why: "Both are declarative; Material components must be matched in SwiftUI by hand."
     why: "Bring an Android-first application to iOS with native code on both."
@@ -1697,6 +1699,7 @@ entries:
     from: {framework: swiftui, name: SwiftUI}
     to: {framework: jetpack-compose, name: Jetpack Compose}
     proof: app
+    gap: "The original and the port run on different platforms (Android and iOS); the judge compares two applications on the same device."
     difficulty: M
     difficulty_why: "Both are declarative; iOS-styled controls must be matched in Compose by hand."
     why: "Bring an iOS-first application to Android with native code on both."
@@ -1705,8 +1708,8 @@ entries:
     from: {framework: jetpack-compose, name: Jetpack Compose (Android)}
     to: {framework: compose-multiplatform, name: Compose Multiplatform (iOS)}
     needs_stack: [to]
-    proof: gap
-    gap: "App mode has no profile to build and run Compose Multiplatform on iOS yet: a profile contribution comes first (profiles today: Expo, Flutter, SwiftUI, Compose)."
+    proof: app
+    gap: "The original and the port run on different platforms (Android and iOS); the judge compares two applications on the same device."
     difficulty: M
     difficulty_why: "Shared UI code moves to common modules; Android-only APIs need expect/actual."
     why: "Compose Multiplatform runs the same Compose UI code on iOS."
@@ -1883,6 +1886,7 @@ entries:
     difficulty: M
     difficulty_why: "Decorated entities become a schema; lazy relations and listeners need explicit code."
     why: "Prisma's generated client gives typed results for every query, including relations."
+    sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
     note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
   - id: typeorm-to-drizzle
     category: database
@@ -1892,6 +1896,7 @@ entries:
     difficulty: M
     difficulty_why: "Entities become table definitions; cascades and relation loading are written out."
     why: "Drizzle keeps queries close to SQL with full types and no decorators."
+    sample: {url: "https://github.com/hhsadiq/realworld-nestjs-medium-blog", licence: MIT}
     note: "Proved through the HTTP API in front of the database: responses and database rows on both sides."
   - id: knex-to-drizzle
     category: database
@@ -1948,7 +1953,6 @@ entries:
     difficulty_why: "The 1.4 deprecation warnings list every change; Query becomes select()."
     why: "SQLAlchemy 2.0 removes the legacy Query API style and autocommit behaviour."
     source: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
-    sample: {url: "https://github.com/miguelgrinberg/microblog", licence: MIT}
     note: "An in-place upgrade: `rwa upgrade` replays the same requests before and after."
   - id: firebase-to-supabase
     category: database
@@ -2168,8 +2172,8 @@ entries:
     category: language
     from: {framework: dotnet-framework, name: .NET Framework 4.x, stack: aspnet-core}
     to: {framework: dotnet, name: .NET 8 or later, stack: aspnet-core}
-    proof: gap
-    gap: "The proof workflows run on Linux; the .NET Framework original needs a Windows runner, which no proof workflow has yet."
+    proof: api
+    gap: "The .NET Framework original needs Windows; the proof workflows run on Linux and none has a Windows runner yet."
     difficulty: L
     difficulty_why: "System.Web, AppDomains and WCF are gone; the upgrade assistant only covers part."
     why: "New .NET features and performance work land only in .NET 5 and later."
