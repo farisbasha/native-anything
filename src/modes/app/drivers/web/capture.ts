@@ -313,7 +313,7 @@ export class WebSession {
    * without aria-hidden parts, like the element tree), or whose full text equals it.
    */
   async tapText(label: string, nth = 0): Promise<void> {
-    const nav = this.watchNavigation();
+    const nav = await this.watchNavigation();
     const ok = await this.evalOrNavigated<boolean>(
       nav,
       `(() => {
@@ -348,7 +348,7 @@ export class WebSession {
   }
 
   async clickSelector(selector: string): Promise<void> {
-    const nav = this.watchNavigation();
+    const nav = await this.watchNavigation();
     const ok = await this.evalOrNavigated<boolean>(
       nav,
       `(() => {
@@ -369,11 +369,15 @@ export class WebSession {
    * application) replaces the document, and an evaluation running at that moment fails with "Inspected target
    * navigated or closed". Call before the action, then `settleAfterAction`.
    */
-  private watchNavigation(): NavigationWatch {
+  private async watchNavigation(): Promise<NavigationWatch> {
+    // The load event is the top frame's only: an iframe that starts loading must not count, or the wait never ends.
+    const { frameTree } = await this.send<{ frameTree: { frame: { id: string } } }>('Page.getFrameTree');
+    const mainFrame = frameTree.frame.id;
     const w: NavigationWatch = { started: false, loaded: false, offs: [] };
     w.offs.push(
-      this.cdp.on('Page.frameStartedLoading', (_p, sid) => {
-        if (sid === undefined || sid === this.sessionId) w.started = true;
+      this.cdp.on('Page.frameStartedLoading', (p, sid) => {
+        const mine = sid === undefined || sid === this.sessionId;
+        if (mine && (p as { frameId: string }).frameId === mainFrame) w.started = true;
       }),
       this.cdp.on('Page.loadEventFired', (_p, sid) => {
         if (sid === undefined || sid === this.sessionId) w.loaded = true;

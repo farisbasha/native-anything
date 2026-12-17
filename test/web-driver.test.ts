@@ -410,4 +410,29 @@ describe('web driver: actions that load a new page (Chrome)', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('a click that loads an iframe is not taken for a page load', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 60_000,
+  }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-frame-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><title>t</title><button onclick="const f = document.createElement('iframe'); f.src = '/frame.html'; document.body.append(f)">Open</button>`,
+    );
+    fs.writeFileSync(path.join(dir, 'frame.html'), '<!doctype html><p>inside</p>');
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['desktop-1280'] });
+    try {
+      await s.goto(srv.url);
+      const t0 = Date.now();
+      await s.clickSelector('button');
+      assert.ok(Date.now() - t0 < 10_000, 'the click waited for a page load that never comes');
+      assert.equal(await s.eval('document.querySelectorAll("iframe").length'), 1);
+    } finally {
+      await s.close();
+      await srv.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
