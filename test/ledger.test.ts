@@ -100,6 +100,16 @@ describe('ledger: publish step (addEntry)', () => {
     );
   });
 
+  it('records the application a proof ran on; the field is a slug, and absent means the first application', () => {
+    const d = ledgerDir();
+    const r = add(artifact({ meta: { app: 'driftnote' } }), d);
+    assert.equal(r.meta.app, 'driftnote');
+    assert.deepEqual(validateMeta(r.meta, 'alpha-to-beta'), []);
+    assert.equal(add(artifact(), ledgerDir()).meta.app, undefined);
+    assert.throws(() => add(artifact({ meta: { app: 'Drift Note' } }), ledgerDir()), /app must be/);
+    assert.match(validateMeta({ ...r.meta, app: '../x' }, 'alpha-to-beta').join(), /app must be/);
+  });
+
   it('entries are append-only and the meta must be well formed', () => {
     const d = ledgerDir();
     const a = artifact();

@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 25735,
+  "stop_reason": "end_turn",
+  "session_id": "262ccaff-e451-4f8d-9cf9-1d35e03bdb3d",
+  "total_cost_usd": 0.13939279999999998,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 18311,
+    "cache_read_input_tokens": 350528,
+    "output_tokens": 3104,
+    "output_tokens_details": {
+      "thinking_tokens": 166
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18311,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 541,
+        "cache_read_input_tokens": 30308,
+        "cache_creation_input_tokens": 575,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 575
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 3104,
+      "cacheReadInputTokens": 350528,
+      "cacheCreationInputTokens": 18311,
+      "webSearchRequests": 0,
+      "costUSD": 0.13939279999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 166,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18311,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. `rwa prove` reported PASS for both units, `write` and `read`. `rwa signoff` then re-ran everything on fresh captures and passed all gates, including 10 held-out probes with a 0% gap.\n\n- **`write`** (`POST /api/notes`, `DELETE /api/notes/{id}`): `new/write.mjs` was already written, so I only had to add the mapping and prove it.\n- **`read`** (`GET /api/notes` with the `tag` filter, `GET /api/notes/{id}`): I wrote `new/read.mjs` to match `old/server.mjs`.\n- **Mapping:** I added `.rewrite-anything/mapping.json` and `.rewrite-anything/COVERAGE.md`.\n\n**What the proof doesn't cover:**\n- **Requests outside the corpus:** each unit's proof is a fixed sequence of 11 requests plus the 10 probes. Malformed JSON, non-numeric ids, other methods, large or unicode bodies and concurrent requests aren't covered.\n- **Everything else not compared:** response headers beyond what the judge compares, timing, and startup and port handling (3000 vs 3001). State is in-memory on both sides, so persistence isn't covered either.\n- **Unverified mapping rows:** all of them are marked `unverified`. `rwa rules add` needs a recorded proof run, and none existed when I wrote the mapping. They show on the board as unverified. If you want them backed by rules, add one now that the proof runs exist and re-run `rwa validate`.\n\nThe hand-over is in `HANDOVER.md`.",
+  "ttft_ms": 1207,
+  "type": "result",
+  "duration_ms": 32525,
+  "uuid": "fe460046-670c-4e4f-b513-f89e964fe1c0",
+  "ttft_stream_ms": 1011,
+  "time_to_request_ms": 335,
+  "first_content_frame_ms": 1012,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

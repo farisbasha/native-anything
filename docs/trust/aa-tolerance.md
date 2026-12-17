@@ -119,7 +119,7 @@ native capture with the band at 0, 1 and 2 (pixel checks only: ink, cluster, sur
 Output: [`aa-rejudge.json`](aa-rejudge.json). The capture sets, their geometry and the recorded report of each are listed in
 [`capture-sets.json`](capture-sets.json), and [`check-captures.mjs`](../../scripts/trust/check-captures.mjs) proves in CI that
 every set reproduces its recorded ink, content and raw match (within 0.01) and its largest cluster (exactly) before any
-number here is used: all 38 screens do, so every "Band 0" value below equals the recorded value
+number here is used: all 39 screens do, so every "Band 0" value below equals the recorded value
 ([how that is kept true](reproducing-captures.md)).
 
 **Correction (17 Dec).** An earlier version of this section re-judged the 393 px board thumbnails (`img/` of each board,
@@ -131,13 +131,15 @@ right all along: the local SwiftUI pairs were already committed in `examples/str
 are now committed next to their board, and the hosted sets were recovered from their workflow artifacts. `both-natives` is
 a derived board with no captures of its own (its images are the thumbnails of the two sets above); it is no longer a row.
 
-Verdict flips by band, on captures that reproduce their record (4 of 38 screens):
+Verdict flips by band, on captures that reproduce their record (1 of 39 screens):
 
-- **No verdict changes at any band** in the three iOS sets, the local A22 set, the Compose emulator set and the Flutter
-  screens other than Settings (34 of 38 screens).
-- **Four flips, all Android-emulator pairs with a different text rasteriser**: Flutter Settings (fail at band 0, pass at
-  band 1 and 2), the screen this research started from, and Driftnote Compose Settings and Editor (fail, pass, pass) and
-  History (fail, fail, pass). The remaining Driftnote Compose screens stay failing at every band.
+- **No verdict changes at any band** in the three iOS sets, the local A22 set, the Compose emulator sets (Streakly and
+  Driftnote, whose seven screens all pass at band 0 since the Trash layout fix, 17 Dec) and the Flutter screens other than
+  Settings (38 of 39 screens).
+- **One flip, an Android-emulator pair with a different text rasteriser**: Flutter Settings (fail at band 0, pass at band 1
+  and 2), the screen this research started from. An earlier version of this table listed three more flips on Driftnote
+  Compose (Settings, Editor, History); those were measured on the first Driftnote Compose captures, taken before the React Native 0.81 text and layout rules
+  (text.10 to text.15); on the current captures all seven screens pass at band 0, so there is nothing left to flip.
 - None of the flips can be declared "only anti-aliasing": the table cannot show that, which is itself the finding. Under the
   adoption rule, fail-to-pass flips need that proof, so they count against the band.
 
@@ -168,19 +170,20 @@ Verdict flips by band, on captures that reproduce their record (4 of 38 screens)
 | streakly-flutter-emulator | edit | pass | 99.33 | 99.33 / pass | 99.75 / pass | 99.98 / pass |
 | streakly-flutter-emulator | today | pass | 99.08 | 99.08 / pass | 99.6 / pass | 99.99 / pass |
 | streakly-flutter-emulator | habit | pass | 99.17 | 99.17 / pass | 99.74 / pass | 99.99 / pass |
+| driftnote-swiftui-hosted-light | notes | pass | 99.9 | 99.9 / pass | 100 / pass | 100 / pass |
 | driftnote-swiftui-hosted-light | search | pass | 99.79 | 99.79 / pass | 100 / pass | 100 / pass |
 | driftnote-swiftui-hosted-light | sync | pass | 99.96 | 99.96 / pass | 100 / pass | 100 / pass |
 | driftnote-swiftui-hosted-light | settings | pass | 99.98 | 99.98 / pass | 100 / pass | 100 / pass |
 | driftnote-swiftui-hosted-light | editor | pass | 99.18 | 99.18 / pass | 99.22 / pass | 100 / pass |
 | driftnote-swiftui-hosted-light | history | pass | 99.08 | 99.08 / pass | 99.17 / pass | 99.5 / pass |
 | driftnote-swiftui-hosted-light | trash | pass | 99.44 | 99.44 / pass | 100 / pass | 100 / pass |
-| driftnote-compose-emulator | notes | fail | 91.76 | 91.76 / fail | 92.56 / fail | 98 / fail |
-| driftnote-compose-emulator | search | fail | 87.91 | 87.91 / fail | 89.79 / fail | 97.93 / fail |
-| driftnote-compose-emulator | sync | pass | 98.83 | 98.83 / pass | 99.36 / pass | 99.77 / pass |
-| driftnote-compose-emulator | settings | close | 97.4 | 97.4 / fail | 98.81 / pass | 99.87 / pass |
-| driftnote-compose-emulator | editor | close | 97.92 | 97.92 / fail | 98.53 / pass | 99.89 / pass |
-| driftnote-compose-emulator | history | close | 97.56 | 97.56 / fail | 98.11 / fail | 99.18 / pass |
-| driftnote-compose-emulator | trash | fail | 89.13 | 89.13 / fail | 91.32 / fail | 98.26 / fail |
+| driftnote-compose-emulator | notes | pass | 99.49 | 99.49 / pass | 99.97 / pass | 99.99 / pass |
+| driftnote-compose-emulator | search | pass | 99.35 | 99.35 / pass | 99.58 / pass | 99.99 / pass |
+| driftnote-compose-emulator | sync | pass | 99.6 | 99.6 / pass | 100 / pass | 100 / pass |
+| driftnote-compose-emulator | settings | pass | 99.38 | 99.38 / pass | 99.97 / pass | 99.99 / pass |
+| driftnote-compose-emulator | editor | pass | 99.74 | 99.74 / pass | 99.99 / pass | 100 / pass |
+| driftnote-compose-emulator | history | pass | 99.51 | 99.51 / pass | 99.95 / pass | 99.99 / pass |
+| driftnote-compose-emulator | trash | pass | 99.97 | 99.97 / pass | 99.99 / pass | 100 / pass |
 
 ## Decision and what would change it
 

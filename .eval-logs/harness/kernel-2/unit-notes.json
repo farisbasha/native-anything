@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 39880,
+  "stop_reason": "end_turn",
+  "session_id": "bc2baf2d-f348-4d3f-a620-e8fdfd9e2c30",
+  "total_cost_usd": 0.1686279,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 19588,
+    "cache_read_input_tokens": 442779,
+    "output_tokens": 4593,
+    "output_tokens_details": {
+      "thinking_tokens": 176
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19588,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 545,
+        "cache_read_input_tokens": 31321,
+        "cache_creation_input_tokens": 839,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 839
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 4593,
+      "cacheReadInputTokens": 442779,
+      "cacheCreationInputTokens": 19588,
+      "webSearchRequests": 0,
+      "costUSD": 0.1686279,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 176,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19588,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 17,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. `rwa prove` reports PASS for both units, and `rwa signoff` re-ran both on fresh captures with no failed gates.\n\n- **write unit (POST and DELETE on `/api/notes`):** I ported it into `new/write.mjs`. It follows `old/server.mjs`: trimmed text, 422 on empty text, ids starting at 100, hyphens splitting words, and lower-cased tags kept once. DELETE returns 204 with an empty body, or 404 if the note doesn't exist.\n- **read unit (GET list with `?tag=`, and GET by id):** `new/read.mjs` already matched the original, so I only added its mapping row and proved it.\n- **Held-out probes:** at signoff, 7 probes passed on both sides with a 0% gap between visible and held-out results.\n- **Files I touched:** `new/write.mjs`, `.rewrite-anything/mapping.json`, `.rewrite-anything/COVERAGE.md` and one rule file, `.rewrite-anything/rules/write.md`. The signoff output names `HANDOVER.md` as the hand-over to give you.\n- **Rule file fix:** I first quoted the wrong line numbers in `write.md` (56-69) and corrected them to 51-64.\n\n## What the proof does not cover\nThe proof compares recorded requests and a few probes, so these are untested:\n- malformed JSON\n- non-string `text`\n- very large bodies\n- unusual unicode in tags\n- concurrent requests\n\n`COVERAGE.md` lists these. The only other check was reading the two codebases side by side. There are no intended differences from the original.",
+  "ttft_ms": 1648,
+  "type": "result",
+  "duration_ms": 49519,
+  "uuid": "f8664c3c-c844-4775-97bf-7a6ee89c4f43",
+  "ttft_stream_ms": 1420,
+  "time_to_request_ms": 625,
+  "first_content_frame_ms": 1420,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

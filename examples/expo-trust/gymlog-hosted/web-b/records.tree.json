@@ -1,0 +1,1213 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "web",
+  "viewport": {
+    "w": 384,
+    "h": 762,
+    "scale": 2.8125
+  },
+  "contentTop": 0,
+  "contentBottom": 762,
+  "items": [
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 109
+      },
+      "id": "n0",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "header"
+    },
+    {
+      "role": "link",
+      "name": "🏋️ Gymlog",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 16,
+        "y": 10,
+        "w": 91.171875,
+        "h": 32
+      },
+      "id": "n1",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 62,
+        "w": 289.296875,
+        "h": 32
+      },
+      "id": "n2",
+      "depth": 3,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "nav"
+    },
+    {
+      "role": "link",
+      "name": "Workouts",
+      "text": "Workouts",
+      "rect": {
+        "x": 16,
+        "y": 62,
+        "w": 80.046875,
+        "h": 32
+      },
+      "id": "n3",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Records",
+      "text": "Records",
+      "rect": {
+        "x": 108.046875,
+        "y": 62,
+        "w": 70.40625,
+        "h": 32
+      },
+      "id": "n4",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#e3e6ea",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "link",
+      "name": "Lessons",
+      "text": "Lessons",
+      "rect": {
+        "x": 190.453125,
+        "y": 62,
+        "w": 71.84375,
+        "h": 32
+      },
+      "id": "n5",
+      "depth": 4,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 6,
+        "source": "css"
+      },
+      "kind": "a"
+    },
+    {
+      "role": "button",
+      "name": "KG",
+      "text": "KG",
+      "rect": {
+        "x": 321.296875,
+        "y": 58,
+        "w": 46.703125,
+        "h": 40
+      },
+      "id": "n6",
+      "depth": 3,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "button"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 0,
+        "y": 109,
+        "w": 384,
+        "h": 54
+      },
+      "id": "n7",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#5c4400",
+        "bg": "#fff3bf",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 20.609375,
+        "y": 114.5,
+        "w": 342.78125,
+        "h": 42
+      }
+    },
+    {
+      "role": "landmark",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "w": 384,
+        "h": 583
+      },
+      "id": "n8",
+      "depth": 2,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "main"
+    },
+    {
+      "role": "heading",
+      "name": "Personal records",
+      "text": "Personal records",
+      "rect": {
+        "x": 16,
+        "y": 187,
+        "w": 352,
+        "h": 48
+      },
+      "id": "n9",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "h1",
+      "textRect": {
+        "x": 16,
+        "y": 187,
+        "w": 244.921875,
+        "h": 48
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Heaviest weight per exercise, counting completed exercises only.",
+      "rect": {
+        "x": 16,
+        "y": 251,
+        "w": 352,
+        "h": 48
+      },
+      "id": "n10",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "p",
+      "textRect": {
+        "x": 16,
+        "y": 250.5,
+        "w": 272.578125,
+        "h": 48
+      }
+    },
+    {
+      "role": "textbox",
+      "name": "Search…",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 315,
+        "w": 240,
+        "h": 40
+      },
+      "id": "n11",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "input"
+    },
+    {
+      "role": "textbox",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 363,
+        "w": 134,
+        "h": 37
+      },
+      "id": "n12",
+      "depth": 5,
+      "interactive": true,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 8,
+        "source": "css"
+      },
+      "kind": "select"
+    },
+    {
+      "role": "list",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 410,
+        "w": 352,
+        "h": 310
+      },
+      "id": "n13",
+      "depth": 4,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#f6f7f9",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "ol"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 410,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n14",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "🥇",
+      "rect": {
+        "x": 31,
+        "y": 425,
+        "w": 162.34375,
+        "h": 24
+      },
+      "id": "n15",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "🥇 ",
+          "fg": "#1c1f23",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "Deadlift",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "textRect": {
+        "x": 31,
+        "y": 424.5,
+        "w": 162.34375,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Deadlift",
+      "rect": {
+        "x": 54.9375,
+        "y": 427,
+        "w": 56.28125,
+        "h": 19
+      },
+      "id": "n16",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n15",
+      "textRect": {
+        "x": 54.9375,
+        "y": 424.5,
+        "w": 56.28125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· logged 1 ×",
+      "rect": {
+        "x": 111.21875,
+        "y": 427,
+        "w": 82.125,
+        "h": 19
+      },
+      "id": "n17",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n15",
+      "textRect": {
+        "x": 111.21875,
+        "y": 424.5,
+        "w": 82.125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "120 kg",
+      "rect": {
+        "x": 305.109375,
+        "y": 425,
+        "w": 47.890625,
+        "h": 24
+      },
+      "id": "n18",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 305.109375,
+        "y": 424.5,
+        "w": 47.890625,
+        "h": 24
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 474,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n19",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "",
+      "text": "Squat · logged 1×",
+      "rect": {
+        "x": 31,
+        "y": 489,
+        "w": 123.953125,
+        "h": 24
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Squat",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 488.5,
+        "w": 123.953125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Squat",
+      "rect": {
+        "x": 31,
+        "y": 491,
+        "w": 41.828125,
+        "h": 19
+      },
+      "id": "n21",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n20",
+      "textRect": {
+        "x": 31,
+        "y": 488.5,
+        "w": 41.828125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· logged 1 ×",
+      "rect": {
+        "x": 72.828125,
+        "y": 491,
+        "w": 82.125,
+        "h": 19
+      },
+      "id": "n22",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n20",
+      "textRect": {
+        "x": 72.828125,
+        "y": 488.5,
+        "w": 82.125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "100 kg",
+      "rect": {
+        "x": 305.109375,
+        "y": 489,
+        "w": 47.890625,
+        "h": 24
+      },
+      "id": "n23",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 305.109375,
+        "y": 488.5,
+        "w": 47.890625,
+        "h": 24
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 538,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n24",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "id": "n25",
+      "role": "text",
+      "name": "",
+      "text": "Bench Press · logged 1×",
+      "rect": {
+        "x": 31,
+        "y": 553,
+        "w": 172.390625,
+        "h": 24
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Bench Press",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 552.5,
+        "w": 172.390625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Bench Press",
+      "rect": {
+        "x": 31,
+        "y": 555,
+        "w": 90.265625,
+        "h": 19
+      },
+      "id": "n26",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n25",
+      "textRect": {
+        "x": 31,
+        "y": 552.5,
+        "w": 90.265625,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· logged 1 ×",
+      "rect": {
+        "x": 121.265625,
+        "y": 555,
+        "w": 82.125,
+        "h": 19
+      },
+      "id": "n27",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n25",
+      "textRect": {
+        "x": 121.265625,
+        "y": 552.5,
+        "w": 82.125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "80 kg",
+      "rect": {
+        "x": 314.109375,
+        "y": 553,
+        "w": 38.890625,
+        "h": 24
+      },
+      "id": "n28",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 314.109375,
+        "y": 552.5,
+        "w": 38.890625,
+        "h": 24
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 602,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n29",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "id": "n30",
+      "role": "text",
+      "name": "",
+      "text": "Overhead Press · logged 1×",
+      "rect": {
+        "x": 31,
+        "y": 617,
+        "w": 196,
+        "h": 24
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Overhead Press",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 616.5,
+        "w": 196,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Overhead Press",
+      "rect": {
+        "x": 31,
+        "y": 619,
+        "w": 113.875,
+        "h": 19
+      },
+      "id": "n31",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n30",
+      "textRect": {
+        "x": 31,
+        "y": 616.5,
+        "w": 113.875,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· logged 1 ×",
+      "rect": {
+        "x": 144.875,
+        "y": 619,
+        "w": 82.125,
+        "h": 19
+      },
+      "id": "n32",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n30",
+      "textRect": {
+        "x": 144.875,
+        "y": 616.5,
+        "w": 82.125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "40 kg",
+      "rect": {
+        "x": 314.109375,
+        "y": 617,
+        "w": 38.890625,
+        "h": 24
+      },
+      "id": "n33",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 314.109375,
+        "y": 616.5,
+        "w": 38.890625,
+        "h": 24
+      }
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 666,
+        "w": 352,
+        "h": 54
+      },
+      "id": "n34",
+      "depth": 5,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 10,
+        "source": "css"
+      },
+      "kind": "li"
+    },
+    {
+      "id": "n35",
+      "role": "text",
+      "name": "",
+      "text": "Pull-up · logged 1×",
+      "rect": {
+        "x": 31,
+        "y": 681,
+        "w": 134.078125,
+        "h": 24
+      },
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spans": [
+        {
+          "text": "Pull-up",
+          "fg": "#1c1f23",
+          "fontWeight": 700,
+          "italic": false
+        },
+        {
+          "text": " · logged ",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "1",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        },
+        {
+          "text": "×",
+          "fg": "#6b7280",
+          "fontWeight": 400,
+          "italic": false
+        }
+      ],
+      "inlineRun": true,
+      "textRect": {
+        "x": 31,
+        "y": 680.5,
+        "w": 134.078125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "Pull-up",
+      "rect": {
+        "x": 31,
+        "y": 683,
+        "w": 51.953125,
+        "h": 19
+      },
+      "id": "n36",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#1c1f23",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 700,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "strong",
+      "spanOf": "n35",
+      "textRect": {
+        "x": 31,
+        "y": 680.5,
+        "w": 51.953125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "· logged 1 ×",
+      "rect": {
+        "x": 82.953125,
+        "y": 683,
+        "w": 82.125,
+        "h": 19
+      },
+      "id": "n37",
+      "depth": 7,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "spanOf": "n35",
+      "textRect": {
+        "x": 82.953125,
+        "y": 680.5,
+        "w": 82.125,
+        "h": 24
+      }
+    },
+    {
+      "role": "text",
+      "name": "",
+      "text": "body weight",
+      "rect": {
+        "x": 266.890625,
+        "y": 681,
+        "w": 86.109375,
+        "h": 24
+      },
+      "id": "n38",
+      "depth": 6,
+      "interactive": false,
+      "style": {
+        "fg": "#6b7280",
+        "bg": "#ffffff",
+        "fontSize": 16,
+        "fontWeight": 400,
+        "radius": 0,
+        "source": "css"
+      },
+      "kind": "span",
+      "textRect": {
+        "x": 266.890625,
+        "y": 680.5,
+        "w": 86.109375,
+        "h": 24
+      }
+    }
+  ],
+  "capabilities": {
+    "textBox": "lines"
+  },
+  "meta": {
+    "doc": {
+      "w": 384,
+      "h": 762
+    },
+    "profile": {
+      "width": 384,
+      "height": 762,
+      "scale": 2.8125,
+      "mobile": true
+    }
+  }
+}

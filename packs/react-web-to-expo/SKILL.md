@@ -36,7 +36,7 @@ With `rwa next` the step and this pack's rules for the unit are printed; otherwi
    the web code uses. Reuse data files and pure TypeScript (`utils/`, `types/`, data) unchanged.
 4. **Port one state at a time.** First read the state's web tree (`snippets/web-outline.mjs`): which texts are runs, which are
    blocks, what sits in a row or a stack. Then use `mappings/text-structure.md`, `stacking.md`, `forms.md`, `layout-and-text.md`,
-   `accessibility.md` and `routing.md`. Every control gets the web's accessible name.
+   `accessibility.md` and `routing.md`, and `tailwind.md` when the web code uses Tailwind. Every control gets the web's accessible name.
 5. **Fidelity check, before you capture.** Run `checklists/fidelity.md` for the state: the same strings (none invented), the same
    text structure (block = own `Text`, inline run = nested `Text`), the same row or stack, labels, names, insets, colours.
 6. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
@@ -60,13 +60,14 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
 | [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (6) |
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
-| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (5) |
+| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (8) |
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
-| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (5) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (9) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
-| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (9) |
-| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (5) |
-| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (6) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (12) |
+| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (8) |
+| [mappings/tailwind.md](mappings/tailwind.md) | plan, scaffold, port, fix | styling, theme | `tw.*` (10) |
+| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (11) |
 
 ## What the check can and cannot see
 

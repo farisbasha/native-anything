@@ -45,7 +45,7 @@ if [ ! -d "$base/node_modules" ]; then
 fi
 
 verdict() { # compare command output (json) -> pass|fail over every state
-  python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || echo error
+  python3 -c 'import json,sys; d=json.load(sys.stdin)["states"]; print("error" if any(v.get("notCaptured") for v in d.values()) else "fail" if any(v["verdict"]=="fail" for v in d.values()) else "pass")' || echo error
 }
 
 mutate() { # name, file, text to find, text to put in its place   (ONLY="name name" runs just those, and keeps the other rows)
@@ -68,9 +68,9 @@ PY
     [ "$attempt" = 3 ] && return 1
   done
   local s p q
-  s=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --json 2>/dev/null | verdict || true)
-  p=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --tolerant --json 2>/dev/null | verdict || true)
-  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --pixel --device $device --noise "$orig/original-a,$orig/original-b" --json 2>/dev/null | verdict || true)
+  s=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --json 2>/dev/null | verdict || true)
+  p=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --tolerant --json 2>/dev/null | verdict || true)
+  q=$(node "$RWA" web compare "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --noise "$orig/original-a,$orig/original-b" --json 2>/dev/null | verdict || true)
   printf '%s\t%s\t%s\t%s\n' "$name" "$s" "$p" "$q" | tee -a "$work/mutants/results.tsv"
 }
 [ -n "${ONLY:-}" ] || : > "$work/mutants/results.tsv"

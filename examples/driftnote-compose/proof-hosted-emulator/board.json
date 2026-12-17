@@ -12,7 +12,7 @@
     "#FFFFFF",
     "#E2E8F0"
   ],
-  "generated": "2026-12-16 20:06",
+  "generated": "2026-12-16 21:49",
   "screens": [
     {
       "screen": "notes",
@@ -34,7 +34,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:04:47.028Z",
+      "at": "2026-12-16T21:46:57.007Z",
       "note": "Notes tab: 1 pinned + 5 notes, 2 trashed, sync status Pending (2 unsynced)"
     },
     {
@@ -57,7 +57,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:05:07.256Z",
+      "at": "2026-12-16T21:47:17.240Z",
       "note": "Search tab, empty query, two recent searches"
     },
     {
@@ -65,9 +65,9 @@
       "route": "/sync",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 99.58,
-      "ink": 99.58,
-      "content": 99.59,
+      "firstInk": 99.6,
+      "ink": 99.6,
+      "content": 99.61,
       "raw": 99.93,
       "largestClusterPx": 0,
       "frames": {
@@ -80,7 +80,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:05:26.748Z",
+      "at": "2026-12-16T21:47:37.047Z",
       "note": "Sync tab with 2 pending notes"
     },
     {
@@ -88,9 +88,9 @@
       "route": "/settings",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 99.29,
-      "ink": 99.29,
-      "content": 99.44,
+      "firstInk": 99.38,
+      "ink": 99.38,
+      "content": 99.51,
       "raw": 99.97,
       "largestClusterPx": 0,
       "frames": {
@@ -103,7 +103,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:05:46.227Z",
+      "at": "2026-12-16T21:47:56.774Z",
       "note": "Settings tab (first viewport)"
     },
     {
@@ -126,7 +126,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:06:05.695Z",
+      "at": "2026-12-16T21:48:17.447Z",
       "note": "Editor with the pinned seeded note"
     },
     {
@@ -134,10 +134,10 @@
       "route": "/history?id=n1",
       "status": "pass",
       "iterations": 1,
-      "firstInk": 99.47,
-      "ink": 99.47,
-      "content": 99.51,
-      "raw": 99.92,
+      "firstInk": 99.51,
+      "ink": 99.51,
+      "content": 99.54,
+      "raw": 99.93,
       "largestClusterPx": 0,
       "frames": {
         "rnElements": 36,
@@ -149,18 +149,18 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:06:25.333Z",
+      "at": "2026-12-16T21:48:37.908Z",
       "note": "Version history, 3 snapshots"
     },
     {
       "screen": "trash",
       "route": "/trash",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
-      "firstInk": 97.54,
-      "ink": 97.54,
-      "content": 98.02,
-      "raw": 99.86,
+      "firstInk": 99.97,
+      "ink": 99.97,
+      "content": 99.97,
+      "raw": 99.92,
       "largestClusterPx": 0,
       "frames": {
         "rnElements": 23,
@@ -172,7 +172,7 @@
         "worstDeltaPt": 0
       },
       "referenceDay": "2026-12-16",
-      "at": "2026-12-16T20:06:44.439Z",
+      "at": "2026-12-16T21:48:57.950Z",
       "note": "Trash with 2 notes"
     }
   ]

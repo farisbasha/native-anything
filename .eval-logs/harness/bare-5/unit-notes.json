@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 32571,
+  "stop_reason": "end_turn",
+  "session_id": "652e1a92-149f-4c48-b07c-6a3e35f2afa9",
+  "total_cost_usd": 0.15005849999999998,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 18666,
+    "cache_read_input_tokens": 356685,
+    "output_tokens": 3967,
+    "output_tokens_details": {
+      "thinking_tokens": 161
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18666,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 432,
+        "cache_read_input_tokens": 30434,
+        "cache_creation_input_tokens": 804,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 804
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 3967,
+      "cacheReadInputTokens": 356685,
+      "cacheCreationInputTokens": 18666,
+      "webSearchRequests": 0,
+      "costUSD": 0.15005849999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 161,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18666,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and `rwa signoff` passed, so the migration is signed off.\n\n- **Write unit:** I wrote `new/write.mjs` with `POST /api/notes` and `DELETE /api/notes/{id}`. `rwa prove write` passed 5/5 items.\n- **Read unit:** `new/read.mjs` was already in place. `rwa prove read` passed 6/6 items.\n- **Mapping:** I wrote `.rewrite-anything/mapping.json` with one row per unit. Both rows are marked `unverified` because `rwa rules show K1` to `K4` returned \"no rule\", so there was no rule id to cite. The validator warns about this but accepts it.\n- **Signoff:** `rwa signoff` passed every gate, including the held-out probes (20 probes, 100% visible and held-out). It wrote `.rewrite-anything/handover.json` and `HANDOVER.md`.\n\nSignoff required a `.rewrite-anything/COVERAGE.md`, so I wrote one. It says what the proof covers and what it doesn't: persistence, timing and concurrency, large payloads, and port/env defaults. For \"how that was tested instead\", it says only that I compared the code by reading it side by side. Please check that statement before you hand the migration on.\n\nNothing is committed.",
+  "ttft_ms": 2552,
+  "type": "result",
+  "duration_ms": 39715,
+  "uuid": "626e6bc8-2a6b-4ce6-be90-45a8c3b55b8c",
+  "ttft_stream_ms": 975,
+  "time_to_request_ms": 297,
+  "first_content_frame_ms": 976,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

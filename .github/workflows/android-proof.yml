@@ -90,6 +90,10 @@ env:
   FLUTTER_VERSION: '3.50.3'
   LEDGER_COMPOSE_CONFIG: examples/streakly-compose/rewrite-anything.config.json
   LEDGER_FLUTTER_CONFIG: examples/streakly-flutter/rewrite-anything.config.json
+  # A second application for the Compose pack (the ledger entry carries `app`): recorded only for its pinned source.
+  LEDGER_DRIFTNOTE_CONFIG: examples/driftnote-compose/rewrite-anything.config.json
+  LEDGER_DRIFTNOTE_REPO: https://github.com/kelvinagyareyeboah/Driftnote
+  LEDGER_DRIFTNOTE_SHA: daccc98c084e329bdb5a4d86e68f7bf20590e1f3
   API_LEVEL: '34'
   EMU_TARGET: google_apis
   EMU_PROFILE: pixel_6
@@ -146,6 +150,10 @@ jobs:
         run: |
           case "$CONFIG|${{ inputs.to_framework || 'flutter' }}" in
             "$LEDGER_COMPOSE_CONFIG|jetpack-compose") echo "LEDGER_PACK=expo-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-compose/app" >> "$GITHUB_ENV" ;;
+            "$LEDGER_DRIFTNOTE_CONFIG|jetpack-compose")
+              if [ "$SOURCE_REPO" = "$LEDGER_DRIFTNOTE_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_DRIFTNOTE_SHA" ]; then
+                echo "LEDGER_PACK=expo-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_APP=driftnote" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/driftnote-compose/app" >> "$GITHUB_ENV"
+              else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_FLUTTER_CONFIG|flutter") echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV" ;;
             *) echo "LEDGER_PACK=" >> "$GITHUB_ENV" ;;
           esac
@@ -256,7 +264,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ledger-out"
           cp "$RWA_OUT/report/proof-report.v0.json" "$RUNNER_TEMP/ledger-out/" || true
           export PORT_TREE="$(git rev-parse HEAD:$LEDGER_PORT_DIR)"
-          export UP="https://raw.githubusercontent.com/TanturliMatteo/streakly/$SOURCE_SHA/package.json"
+          export UP="$(echo "$SOURCE_REPO" | sed 's#https://github.com/#https://raw.githubusercontent.com/#')/$SOURCE_SHA/package.json"
           curl -fsSL "$UP" -o "$RUNNER_TEMP/streakly-package.json" || echo '{}' > "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
           node -e '
@@ -264,7 +272,7 @@ jobs:
             const e = process.env;
             const dep = JSON.parse(fs.readFileSync(e.PKG_JSON, "utf8")).dependencies ?? {};
             const meta = {
-              pack: e.LEDGER_PACK, kind: e.KIND, mode: "app",
+              pack: e.LEDGER_PACK, app: e.LEDGER_APP || undefined, kind: e.KIND, mode: "app",
               judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
               pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
               stack: [

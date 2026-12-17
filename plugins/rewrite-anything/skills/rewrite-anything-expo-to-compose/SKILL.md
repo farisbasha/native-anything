@@ -36,11 +36,15 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
    `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:
    Compose rounds each size on its own and drifts 1 to 3 px against RN (`mappings/layout-rules.md`).
+   Pick the rules for the app's React Native version once, at the root (`layout-rules.md`, "depend on the React Native
+   version"): RN 0.81 uses `LocalRNLayoutRules provides RNLayoutRules(floatDp = true, borderStroke = true)` and
+   `RNTextRules(linearText = false)`; the defaults are the RN 0.88 arithmetic.
 4. **Capture references.** `rwa capture` opens every route in the original app with its deep link and
    saves a screenshot plus the uiautomator element list (cached per day: dates on screen change at midnight).
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
    Translate layout with `mappings/layout-rules.md`: RN `View` -> `RNView(row, gap, pad, margin, align, justify, flex,
-   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
+   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Mirror RN's view tree: no wrapper `RNView` the
+   original does not have (each one rounds its offset once more, text.15). Do not add
    per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
 6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.

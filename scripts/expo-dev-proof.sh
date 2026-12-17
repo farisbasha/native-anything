@@ -75,7 +75,7 @@ case "$CMD" in
   compare)
     cd "$OUT"
     NOISE="--noise web-a,web-b --noise native-a,native-b"
-    $RWA web compare web-a native-a $NOISE --out structural-report.json || true
-    $RWA web compare web-a native-a $NOISE 2>&1 | tee structural.txt || true ;;
+    $RWA web compare web-a native-a --flow "$FLOW" $NOISE --out structural-report.json || true
+    $RWA web compare web-a native-a --flow "$FLOW" $NOISE 2>&1 | tee structural.txt || true ;;
   *) echo "unknown step $CMD"; exit 2 ;;
 esac

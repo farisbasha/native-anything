@@ -1,0 +1,90 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "text",
+      "name": "Histórico",
+      "text": "Histórico",
+      "rect": {
+        "x": 117.68888888888888,
+        "y": 40.17777777777778,
+        "w": 148.62222222222223,
+        "h": 40.17777777777778
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "Nenhum registro encontrado!",
+      "text": "Nenhum registro encontrado!",
+      "rect": {
+        "x": 16,
+        "y": 112.35555555555555,
+        "w": 352,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Voltar ao início",
+      "text": "",
+      "rect": {
+        "x": 123.02222222222223,
+        "y": 136.53333333333333,
+        "w": 138.3111111111111,
+        "h": 48.355555555555554
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Voltar ao início",
+      "text": "Voltar ao início",
+      "rect": {
+        "x": 139.0222222222222,
+        "y": 148.26666666666668,
+        "w": 106.31111111111112,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ],
+    "spans": false
+  },
+  "meta": {
+    "device": "emulator-5554",
+    "variant": "b",
+    "flowState": "history"
+  }
+}
