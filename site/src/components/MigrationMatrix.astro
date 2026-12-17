@@ -22,7 +22,7 @@ const verified = rows.filter((r) => r.verified).length;
             <td data-label="To"><a href={r.page}>{r.to}</a></td>
             <td data-label="Kind">{r.mode}</td>
             <td data-label="Status"><span class={`pill ${r.verified ? 'ok' : 'warn'}`}>{r.status}</span></td>
-            <td data-label="Proof">{r.pass === null ? 'no report' : <><strong>{r.pass} of {r.total}</strong> {r.unit}</>}{r.provenOn ? <small> {r.provenOn}</small> : null}</td>
+            <td data-label="Proof">{r.pass === null ? 'no report' : <><strong>{r.pass} of {r.total}</strong> {r.unit}</>}{r.applications ? <small> {r.applications}</small> : r.provenOn ? <small> {r.provenOn}</small> : null}</td>
             <td data-label="Evidence">
               {r.report || r.evidence ? <>{r.report ? <a href={r.report}>Report</a> : null}{r.report && r.evidence ? ' · ' : null}{r.evidence ? <a href={r.evidence}>Run</a> : null}</> : <a href={r.page}>Details</a>}
             </td>

@@ -29,6 +29,7 @@ export function matrixRows(model) {
     total: p.report?.total ?? null,
     unit: p.unit,
     proof: proofLine(p),
+    applications: p.applicationsLine || null,
     provenOn: p.provenOn ?? p.report?.generated ?? null,
     page: `${b}/migrations/${p.id}/`,
     evidence: p.run?.url ?? null,
@@ -62,6 +63,7 @@ export function packPage(p, model) {
   L.push('## At a glance', '', '| | |', '| --- | --- |');
   L.push(`| From | ${cell(p.from)} |`, `| To | ${cell(p.to)} |`, `| Kind | ${cell(modeLabel(p.mode))} |`);
   L.push(`| Result | ${r ? `**${proofLine(p)}**` : 'no proof report'} |`);
+  if (p.applicationsLine) L.push(`| Applications | ${cell(p.applicationsLine)} |`);
   if (p.provenOn) L.push(`| Last proven | ${p.provenOn} |`);
   L.push(`| Maintainers | ${p.maintainers.map((m) => `[@${m}](https://github.com/${m})`).join(', ')} |`);
   L.push(`| Pack folder | [\`${p.path}\`](${model.repo}/tree/main/${p.path}) |`, '');
@@ -82,6 +84,12 @@ export function packPage(p, model) {
   }
   if (p.freshness?.items) L.push(`- **Recent runs:** ${p.freshness.items.passed} of ${p.freshness.items.total} items pass over the last ${plural(p.freshness.items.runs, p.freshness.items.runs === 1 ? 'run' : 'runs')}${p.freshness.flaky.length ? `; flaky: ${p.freshness.flaky.map((f) => `${esc(f.id)} (${f.passed} of ${f.runs})`).join(', ')}` : ''}.`);
   L.push('');
+
+  if (p.applications.length) {
+    L.push('### Applications this pack was proved on', '', '| Application | Result | Date | Run |', '| --- | --- | --- | --- |');
+    for (const a of p.applications) L.push(`| ${cell(a.name)} | ${cell(a.result)} | ${a.provenOn} | [${cell(a.run)}](${model.repo}/actions/runs/${a.run}) |`);
+    L.push('');
+  }
 
   L.push('## What is covered', '');
   L.push(r?.covers.length ? bullets(r.covers) : 'The report names no boundary. Read the pack folder for what its method handles.', '');
@@ -180,11 +188,11 @@ export function evidencePage(model) {
     const arms = ev.summary.map((a) => `${a.arm} ${a.score.mean}`).join(' / ');
     const c = ev.comparison;
     const reading = c.same_sign ? 'a measured effect, on one agent and model' : 'no effect shown: the difference changes sign between rounds';
-    L.push(`| ${cell(ev.suite)} (${ev.runs_per_arm} runs per arm) | ${cell(arms)} | ${c.mean_diff > 0 ? '+' : ''}${c.mean_diff} | ${c.same_sign ? 'yes' : '**no**'} | ${reading} |`);
+    L.push(`| ${cell(ev.id.replace(/-eval$/, ''))} (${ev.runs_per_arm} runs per arm) | ${cell(arms)} | ${c.mean_diff > 0 ? '+' : ''}${c.mean_diff} | ${c.same_sign ? 'yes' : '**no**'} | ${reading} |`);
   }
   L.push('');
   for (const ev of t.evals) {
-    L.push(`**${esc(ev.suite)}.** Agent: ${ev.agents.map((a) => `${esc(a.agent)} ${esc(a.version)}, ${esc(a.model)}`).join('; ')}. Limits: ${ev.limits.map(esc).join(' ')}`, '');
+    L.push(`**${esc(ev.id.replace(/-eval$/, ''))}.** Agent: ${ev.agents.map((a) => `${esc(a.agent)} ${esc(a.version)}, ${esc(a.model)}`).join('; ')}. Limits: ${ev.limits.map(esc).join(' ')}`, '');
   }
   L.push('Only Claude Code has been run live. Codex and Cursor adapters exist but have not been run end to end; see [evals](' + model.repo + '/blob/main/docs/evals.md).', '');
 

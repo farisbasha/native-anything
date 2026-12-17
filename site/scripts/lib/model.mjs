@@ -105,6 +105,8 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
       driver: manifest.driver,
       unit,
       status: e.status,
+      applications: e.applications ?? [],
+      applicationsLine: e.applicationsLine ?? '',
       flags: e.flags,
       demotions: e.demotions ?? [],
       freshness: e.freshness,
@@ -148,9 +150,12 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
     comparators: ['comparator-web-pixel', 'comparator-a11y', 'comparator-flow']
       .filter((n) => exists(path.join(root, `docs/trust/${n}.json`)))
       .map((n) => ({ id: n, ...readJson(path.join(root, `docs/trust/${n}.json`)) })),
-    evals: ['contributor-eval', 'discover-eval']
-      .filter((n) => exists(path.join(root, `docs/trust/${n}.json`)))
-      .map((n) => ({ id: n, ...readJson(path.join(root, `docs/trust/${n}.json`)) })),
+    // Every committed eval report, so a new suite or a re-score shows up without a site edit.
+    evals: fs
+      .readdirSync(path.join(root, 'docs/trust'))
+      .filter((n) => n.endsWith('-eval.json'))
+      .sort()
+      .map((n) => ({ id: n.replace(/\.json$/, ''), ...readJson(path.join(root, 'docs/trust', n)) })),
   };
   const aa = path.join(root, 'docs/trust/aa-tolerance.md');
   const notAdopted = exists(aa) ? [{ title: firstLine(fs.readFileSync(aa, 'utf8'), /^#\s+(.+)$/m), path: 'docs/trust/aa-tolerance.md' }] : [];
