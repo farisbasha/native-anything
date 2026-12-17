@@ -125,11 +125,7 @@ What whole-text equality asks of the port, said now so nobody is surprised later
 - the original's own behaviour, mistakes included: a post submitted with no date answers **500** in the original
   (`jane-new-no-date`: Symfony's property accessor refuses a null date); the port must answer the same, not repair it.
 
-**Both proofs in the ledger.** The ledger keeps the newest entry per pack and application, whatever the mode (`src/core/ledger/status.ts`
-on 17 December 2026): a later API pass would hide an earlier web failure of the same pack. Until the ledger tells modes apart, the
-`verified` claim for this pack is made only by reading both newest runs, and the ledger run is dispatched only after both pass on the
-same commit. The `nextjs-to-laravel` lane has the same two-proof shape; the fix (the newest entry per application **and mode**) is a
-change to the ledger rules that goes in its own pull request with its own evidence, not in this one.
+`verified` needs both the web and the API proof.
 
 **One declared difference, and only this one.** The original shows its own source code in a hidden modal on most pages ("Show code":
 the PHP controller and the Twig template that rendered the page, read from disk). The port shows *its* source (the Laravel controller and
