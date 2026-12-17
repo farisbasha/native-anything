@@ -1,0 +1,56 @@
+{
+  "schema": 0,
+  "id": "vue2-to-vue3-beauty-boilerplate",
+  "title": "Real World Vue.js Boilerplate: Vue 2.6 to Vue 3.5",
+  "pack": "vue2-to-vue3",
+  "from": {
+    "framework": "vue2",
+    "version": "2.6"
+  },
+  "to": {
+    "framework": "vue",
+    "version": "3.5"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "failOn": "any",
+  "original": {
+    "repo": "https://github.com/zmts/beauty-vuejs-boilerplate",
+    "sha": "a6f8b7a06e9212b2ff25f52e9c7d75b4d728ec49"
+  },
+  "mockApi": {
+    "script": "mock-api/server.mjs",
+    "port": 18095
+  },
+  "pageChecks": {
+    "console": true
+  },
+  "stack": [
+    {
+      "id": "vue",
+      "version": "3.5",
+      "package": "vue"
+    },
+    {
+      "id": "pinia",
+      "version": "3",
+      "package": "pinia"
+    },
+    {
+      "id": "vue-router",
+      "version": "4",
+      "package": "vue-router"
+    },
+    {
+      "id": "vite",
+      "version": "6",
+      "package": "vite"
+    }
+  ]
+}

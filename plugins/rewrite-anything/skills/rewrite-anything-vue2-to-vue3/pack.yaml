@@ -10,7 +10,7 @@ from:
 to:
   framework: vue
   platform: web
-  tested_versions: ["Vue 3.5 (<script setup>), Pinia 3, Vue Router 4, Vite 6, Sass", "headless Chrome (same build as the original)"]
+  tested_versions: ["Vue 3.5.47 (<script setup>), Pinia 3.0.4, Vue Router 4.6.5, Vite 6.4.6, Sass 1.109", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural
@@ -36,4 +36,5 @@ commands:
   - run: npx rewrite-anything web compare out/desktop/vue2 out/desktop/vue3 --flow flow.json --noise out/desktop/vue2,out/desktop/vue2-b
     purpose: Structural check (texts, controls, order, geometry, colours) with the noise floor from a second capture of the original.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/results/local-run.proof-report.v0.json   # the final port, local; the first complete run is kept in proof/results/first-local-run.*; the ledger entry comes from the hosted run on main

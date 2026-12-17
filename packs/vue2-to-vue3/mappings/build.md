@@ -15,5 +15,7 @@ evidence: https://vite.dev/config/shared-options
 | build.05 | node-sass (libsass) | `sass` (Dart Sass) | Some output differs (colour notation, division, deprecated functions); compare the compiled CSS of a page, not only the look. |
 | build.06 | `<style scoped>` with `/deep/` or `>>>` | `:deep(...)` | The old combinators are not supported by the Vue 3 compiler. |
 | build.07 | static files in `public/`, assets imported from `src/assets` (fonts in a CSS file) | the same places; Vite rewrites `url()` in imported CSS | |
+| build.08 | Node built-ins and `process` used by dependencies (`util`, `process.env.X`) that webpack 4 shimmed | list the browser package (`util`) and `define: { 'process.env': '{}' }` (or remove the use) | Vite shims nothing: the build passes and the page throws `process is not defined` at load. |
+| build.09 | a package imported by the app but missing from `package.json` (`lodash/forEach`, present through Vue CLI) | list it with the range the lockfile resolved | Without Vue CLI the transitive copy is gone and the build fails to resolve it. |
 
 Sample: [vue.config.js](https://github.com/zmts/beauty-vuejs-boilerplate/blob/a6f8b7a06e9212b2ff25f52e9c7d75b4d728ec49/vue.config.js), [package.json](https://github.com/zmts/beauty-vuejs-boilerplate/blob/a6f8b7a06e9212b2ff25f52e9c7d75b4d728ec49/package.json), [public/index.html](https://github.com/zmts/beauty-vuejs-boilerplate/blob/a6f8b7a06e9212b2ff25f52e9c7d75b4d728ec49/public/index.html).
