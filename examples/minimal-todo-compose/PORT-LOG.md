@@ -352,3 +352,6 @@ the docs. No port change follows from this checkpoint.
 - Timing note: amendment 4 (#471) merged at 17:18 UTC; iteration 11 was dispatched at 16:49, before the exclusion was public. It is
   recorded as supporting evidence only. The two runs that count at the full bar are taken after the amendment: iteration 12 (17:22)
   and iteration 13.
+- Iteration 12 (after amendment 4; light 50112801655, dark 50112931527): **16/16 screens; 24 of 24 judgeable checkpoints**, 1 excluded
+  because the original varies. In both appearances only the excluded 04 fails: the original `settled: false`, the port settled.
+  First of the two counted runs.
