@@ -1,0 +1,39 @@
+# Starter pairs: the wanted migrations that get an issue first (node scripts/wanted/open-issues.mjs --starters).
+# Popular, size S or M, provable today, spread across web, backend, Rust and Go, mobile and data. One id per line;
+# test/wanted-starters.test.ts checks each one against packs/wanted.yaml. The other pairs are claimed with the issue
+# form "Claim a wanted migration".
+
+# web
+jquery-to-vue
+backbone-to-react
+knockout-to-vue
+cra-to-vite
+class-components-to-hooks
+gatsby-to-astro
+react-to-vue
+vue-to-svelte
+ghost-to-astro
+
+# backend
+koa-to-hono
+flask-to-express
+gin-to-express
+express4-to-express5
+hapi-to-fastify
+django-to-nestjs
+
+# Rust and Go
+flask-to-axum
+fastapi-to-axum
+gin-to-axum
+nestjs-to-go
+fastapi-to-go
+
+# mobile
+react-native-to-expo
+flutter-to-compose
+android-views-to-compose
+
+# data
+sequelize-to-prisma
+knex-to-drizzle

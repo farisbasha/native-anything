@@ -17,7 +17,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles returns 201 on axum; express returns 500",
-      "findings": 48,
+      "findings": 50,
       "top": [
         "POST /api/articles returns 201 on axum; express returns 500",
         "POST /api/articles/{{slug}}/comments returns 201 on axum; express returns 404",
@@ -31,11 +31,12 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles returns 500 on axum; express returns 422",
-      "findings": 3,
+      "findings": 5,
       "top": [
         "POST /api/articles returns 500 on axum; express returns 422",
         "GET /api/articles returns 200 on axum; express returns 500",
-        "GET /api/articles (limit=0): value of `articlesCount` differs"
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs"
       ]
     },
     {
@@ -44,7 +45,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/users (body is not valid JSON) returns 422 on axum; express returns 500",
-      "findings": 25,
+      "findings": 31,
       "top": [
         "POST /api/users (body is not valid JSON) returns 422 on axum; express returns 500",
         "POST /api/users (body is null) returns 422 on axum; express returns 500",
@@ -58,7 +59,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/users: axum omits field(s) `user.bio` that express returns",
-      "findings": 59,
+      "findings": 66,
       "top": [
         "POST /api/users: axum omits field(s) `user.bio` that express returns",
         "POST /api/articles: axum omits field(s) `article.author.bio` that express returns",
@@ -72,22 +73,21 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return",
-      "findings": 54,
+      "findings": 70,
       "top": [
         "POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return",
         "POST /api/articles: axum omits field(s) `article.author.followersCount` that express returns",
-        "POST /api/profiles/feedc_{{uid}}/follow: axum adds field(s) `profile.followers_count` that express does not return",
-        "POST /api/profiles/feedc_{{uid}}/follow: axum omits field(s) `profile.followersCount` that express returns"
+        "POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return",
+        "POST /api/articles: axum omits field(s) `article.author.followersCount` that express returns"
       ]
     },
     {
       "id": "dates-without-millis",
       "defect": "createdAt and updatedAt lose their milliseconds (2026-12-17T01:18:00Z)",
-      "expectedCaught": false,
-      "missReason": "the comparator replaces ISO timestamps by a placeholder before it compares (createdAt and updatedAt are <ts> on both sides), so the format of a date is not compared",
+      "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
-      "findings": 43,
+      "findings": 59,
       "top": [
         "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
         "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
@@ -101,7 +101,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "articles: 1 row(s) stored by express are not stored by axum after the same requests",
-      "findings": 41,
+      "findings": 47,
       "top": [
         "articles: 1 row(s) stored by express are not stored by axum after the same requests",
         "comments: 1 row(s) stored by express are not stored by axum after the same requests",
@@ -114,24 +114,28 @@
       "defect": "the Express path matching layer is dropped: routes become case-sensitive and a trailing slash no longer matches",
       "expectedCaught": true,
       "caught": true,
-      "firstFinding": "GET /API/Tags (limit=0) returns 404 on axum; express returns 200",
-      "findings": 30,
+      "firstFinding": "GET /API/TAGS returns 404 on axum; express returns 200",
+      "findings": 40,
       "top": [
-        "GET /API/Tags (limit=0) returns 404 on axum; express returns 200",
-        "GET /API/Tags (limit=-1) returns 404 on axum; express returns 200",
-        "GET /API/Tags (limit=1000000) returns 404 on axum; express returns 200",
-        "GET /API/Tags (limit=abc) returns 404 on axum; express returns 200"
+        "GET /API/TAGS returns 404 on axum; express returns 200",
+        "GET /api/tags/ returns 404 on axum; express returns 200",
+        "GET /API/TAGS (limit=0) returns 404 on axum; express returns 200",
+        "GET /API/TAGS (limit=-1) returns 404 on axum; express returns 200"
       ]
     },
     {
       "id": "cors-header-dropped",
       "defect": "responses no longer carry Access-Control-Allow-Origin",
-      "expectedCaught": false,
-      "missReason": "the comparison reads status, content type, www-authenticate, allow and location only; CORS headers are not compared",
-      "caught": false,
-      "firstFinding": "",
-      "findings": 0,
-      "top": []
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users: header access-control-allow-origin is \"(absent)\" on axum, \"*\" on express",
+      "findings": 604,
+      "top": [
+        "POST /api/users: header access-control-allow-origin is \"(absent)\" on axum, \"*\" on express",
+        "POST /api/articles: header access-control-allow-origin is \"(absent)\" on axum, \"*\" on express",
+        "GET /api/articles: header access-control-allow-origin is \"(absent)\" on axum, \"*\" on express",
+        "GET /api/articles: header access-control-allow-origin is \"(absent)\" on axum, \"*\" on express"
+      ]
     },
     {
       "id": "negative-limit-clamped",
@@ -151,7 +155,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "GET /api/articles: value of `articlesCount` differs",
-      "findings": 8,
+      "findings": 10,
       "top": [
         "GET /api/articles: value of `articlesCount` differs",
         "GET /api/articles: value of `articlesCount` differs",
@@ -191,7 +195,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles returns 403 on axum; express returns 401",
-      "findings": 66,
+      "findings": 71,
       "top": [
         "POST /api/articles returns 403 on axum; express returns 401",
         "PUT /api/articles/some-slug returns 403 on axum; express returns 401",
@@ -221,7 +225,7 @@
       "top": [
         "POST /api/users/login returns 422 on axum; express returns 200",
         "POST /api/users/login returns 422 on axum; express returns 200",
-        "users.password: stored value differs for 18 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"other(11)\""
+        "users.password: stored value differs for 20 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"other(11)\""
       ]
     },
     {
@@ -230,12 +234,12 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "DELETE /api/profiles/%E0%A4%A (DELETE on a GET route) returns 405 on axum; express returns 500",
-      "findings": 12,
+      "findings": 18,
       "top": [
         "DELETE /api/profiles/%E0%A4%A (DELETE on a GET route) returns 405 on axum; express returns 500",
-        "DELETE /api/articles (DELETE on a GET route): content type is \"none\" on axum, \"text/html\" on express",
-        "DELETE /api/articles (DELETE on a GET route) returns 405 on axum; express returns 404",
-        "PUT /api/articles/some-slug/favorite (PUT on a DELETE route): content type is \"none\" on axum, \"text/html\" on express"
+        "PATCH /api/tags: content type is \"none\" on axum, \"text/html\" on express",
+        "PATCH /api/tags returns 405 on axum; express returns 404",
+        "DELETE /api/articles (DELETE on a GET route): content type is \"none\" on axum, \"text/html\" on express"
       ]
     },
     {

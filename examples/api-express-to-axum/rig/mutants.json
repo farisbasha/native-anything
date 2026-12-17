@@ -73,8 +73,7 @@
       "file": "express.rs",
       "old": "    r.headers_mut().insert(\"access-control-allow-origin\", HeaderValue::from_static(\"*\"));\n",
       "new": "",
-      "expectedCaught": false,
-      "missReason": "the comparison reads status, content type, www-authenticate, allow and location only; CORS headers are not compared"
+      "expectedCaught": true
     },
     {
       "id": "negative-limit-clamped",

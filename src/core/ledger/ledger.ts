@@ -7,8 +7,10 @@ import path from 'node:path';
  * (`.github/workflows/prove-publish.yml`). Status is computed from it, never from a field a contributor types.
  *
  * Layout of a ledger folder (the root of the `proofs` branch, or a checkout of it):
- *   <pack-id>/<date>-<run-id>/meta.json     who ran what, on which commits, with which stack versions
- *   <pack-id>/<date>-<run-id>/report.json   the proof report, covered by a GitHub artifact attestation
+ *   <pack-id>/<date>-<run-id>[-<app>]/meta.json     who ran what, on which commits, with which stack versions
+ *   <pack-id>/<date>-<run-id>[-<app>]/report.json   the proof report, covered by a GitHub artifact attestation
+ * `-<app>` is there when the entry names an application, so one run can prove several applications of a pack. Readers take
+ * any folder name; the entry's own meta.json says which application it is.
  *
  * Internal module: the stable surface is `rwa ledger` and `rwa pack check --ledger`.
  */
@@ -277,6 +279,9 @@ export const decidingEntries = (l: Ledger, pack: string): LedgerEntry[] =>
 export const proofEntries = (l: Ledger, pack: string): LedgerEntry[] =>
   l.forPack(pack).filter((e) => e.counts && (e.meta.kind === 'prove' || e.meta.kind === 'repro'));
 
-/** Folder name for a new entry: `2026-12-16-<run-id>`. */
-export const entryFolder = (recorded: string, runId: string): string =>
-  `${recorded.slice(0, 10)}-${runId.replace(/[^0-9a-z]/gi, '')}`;
+/**
+ * Folder name for a new entry: `2026-12-16-<run-id>`, plus `-<app>` for a proof of a named application (one run of the web proof
+ * can prove two applications of the same pack, and each needs its own entry). Entries of the first application keep the old name.
+ */
+export const entryFolder = (recorded: string, runId: string, app?: string): string =>
+  `${recorded.slice(0, 10)}-${runId.replace(/[^0-9a-z]/gi, '')}${app ? `-${app.replace(/[^0-9a-z-]/gi, '')}` : ''}`;

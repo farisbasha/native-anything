@@ -10,7 +10,9 @@ agents work better is not shown: two evaluations, 120 short and 50 long runs wit
 harness makes an agent better ([long tasks](trust/harness-eval-v1-result.md), [short tasks](trust/harness-eval.md)).
 The result lists the parts no evaluation supports, and the harness was made shorter after it: the phase and mode
 cards became one page per mode, the per-unit claim and mapping steps left the single-agent loop, `rwa init` no longer
-writes a skill, and the discovery playbooks lost the rules no validator checks. Every check `rwa` enforces stayed.
+writes a skill, and the discovery playbooks lost the rules no validator checks. Every check `rwa` enforces stayed. A
+third evaluation compared the shorter harness with the one before it: not lower in any of five rounds, 8.7 turns per
+run against 10.9 ([v2 result](trust/harness-eval-v2-result.md)).
 
 ## When a difference cannot be removed
 

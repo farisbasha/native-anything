@@ -17,3 +17,4 @@ evidence: https://github.com/an-apluss/job-listing/blob/fc2b91ef239bc589ccde86f3
 | ajax.05 | `$.ajax(...).done().fail().always()` | `try / catch / finally` | The job board uses `.done` only. |
 | ajax.06 | A hard-coded API address (`http://localhost:3000`) | The same address, or one setting read at build time, defaulting to it | The proof's mock listens on the original's address so the original needs no change. |
 | ajax.07 | `success` that appends rows without clearing, after a call that was preceded by `.empty()` | Replace the list from the response | Order matters: `.empty()` then a new GET shows the server's order, not the order of the edits. |
+| ajax.08 | A GET with `data: 'text'` (a string) | Append `&text` to the URL | jQuery adds string data to the query of a GET: the job board's sign-up asks for `/users?userName=kemi&kemi`. |

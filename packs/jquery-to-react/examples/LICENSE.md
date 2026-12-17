@@ -6,3 +6,7 @@
 - `job-listing/mock-api/`: written for this pack; `fixtures.json` holds invented people and companies (the upstream `db.json` names
   real ones). MIT, like the repository.
 - `job-listing/placeholders/*.jpg`: generated for this pack by `placeholders/make.py` (solid grey and a file name), MIT.
+- The second original (fetched at build time, not copied): https://github.com/asrinivas61/EmpAdmin_JqueryAjax, MIT, (c) 2016
+  asrinivas61, pinned at commit 7c35f41d4bfc99274030a780ccf0dad2e982bc0b. Vendored there: jQuery 3.1.1, Bootstrap 3.3.7, pagination.js
+  2.0.7, Mustache, all MIT. Its logo is replaced in every build by a neutral placeholder and never stored or captured.
+- `empadmin/mock-api/` and `empadmin/placeholders/`: written or generated for this pack (invented people; a grey picture), MIT.

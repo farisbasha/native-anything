@@ -31,6 +31,34 @@ Written while preparing the pre-registration and, later, during the port. The fi
 10. The home carousel shows three photographs of a person. Proof artifacts must not hold them: both builds replace them with
     pinned neutral pictures of the same size and format (placeholders/), so layout is still compared and the photos are not.
 
+11. Port written whole before any comparison (pre-registration). The detail page's `<p><h6>Label</h6>value</p>` is parsed into an
+    empty `<p>`, the heading, the text and another empty `<p>` (DOM dump of the original): the port renders that.
+12. The nav's `<img src="" alt="">`: React 19 drops the empty `src`; the page looks the same.
+13. Each page's markup sits in `<body>`: the port renders into `document.body`, with no wrapper element.
+14. jQuery's `fadeIn` on a shown element does nothing; the first version of the port's fade animated the shown table to `display:
+    block`. Fixed before the first run (no run had been made).
+15. The sign-up's GET sends `data: userName`, which jQuery appends to the query: `/users?userName=kemi&kemi`. Kept.
+16. The templates put API text into HTML strings; the port renders text (React escapes it). Not visible with the fixtures.
+17. First complete run: 36 of 36 at 0 px, no console error. Nothing fixed after it.
+18. The element tree holds no select's shown text: the renamed option in `edit-open` is checked by pixels only.
+19. First planted-defect run: `option-value-sent` came out "caught" because its state, `edit-done`, was captured alone, without the
+    job that `create-done` writes before it in the flow; the original's capture has that job. The catch was the missing row, not the
+    defect. Every defect now replays the writing states that precede its state, in flow order, and the control row covers that path.
+
+20. Hosted preview (run 50036061205, ubuntu, judge and port at the pull request): 33 of 36. Three phone states failed by 1, 2 and 44 px:
+    `signin`, `signup`, `signin-empty-submit`, all in the anti-aliased text of the submit button, with identical boxes; the original's
+    own noise there was 0 px, and the same states were 0 px on macOS. The DOMs differed only in whitespace-only text nodes (the original
+    has them around every element, the port had them only between inline elements), `src=""` and how the transform is written.
+    Hypothesis: the whitespace nodes. Change (one): the sign-in and sign-up forms now carry the original's whitespace nodes exactly.
+    Result: hosted run 50041615288, the same three states, the same 2, 44 and 1 px. Hypothesis refuted; the change is kept (it only makes
+    the DOM closer to the original's).
+21. Reproduced on Linux (Debian Chromium 156 in Docker on the fb box): original against itself 0 px, port 2 and 5 px. Bisected with
+    variants of the original's sign-in page: without its scripts 0 px, with `<img alt="">` 0 px, with the transform written as React
+    writes it 0 px, and **the port's own rendered DOM saved as static HTML 0 px**. The DOM is the same; what differs is that the port
+    builds it with a script after load. Change: sign-in and sign-up are rendered into their HTML at build time (`renderToString`,
+    `scripts/prerender.mjs`) and hydrated. Linux: 0 px in both runs; macOS: the 5 sign-in and sign-up states 0 px, no console error. Hosted preview 50046629128:
+    36 of 36.
+
 ## Turned into rules
 
 - dom.12: from entries 3 and 4
@@ -41,7 +69,17 @@ Written while preparing the pre-registration and, later, during the port. The fi
 - dom.14: from entry 8
 - dom.15: from entry 9
 - pre-port.07: from entry 10
+- dom.16: from entry 11
+- dom.17: from entry 12
+- dom.18: from entry 13
+- dom.13: from entry 14
+- ajax.08: from entry 15
+- dom.19: from entry 16
+- dom.14: from entry 18
+- done-when.05: from entry 19
+- dom.20: from entries 20 and 21
 
 ## Not turned into rules
 
 - Entry 1: the choice of this application, not a rule of the pair.
+- Entry 17: a result, not a rule.

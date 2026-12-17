@@ -34,11 +34,16 @@ jobs:
           PAIR: ${{ inputs.pair }}
           ONLY: ${{ inputs.only }}
           RWA_ARGS: ${{ inputs.rwa_args }}
+        # The runner's exit code decides the job (0 as expected, 1 a defect could not be planted or run, 2 a result
+        # differs from the table). Without this, `| tee` hid it: a run where every defect was an error ended green (#380).
         run: |
+          set +e
           node scripts/api-proof/mutants.mjs "examples/$PAIR" --out "$RUNNER_TEMP/mutants.json" \
             ${ONLY:+--only "$ONLY"} --rwa-args "$RWA_ARGS" 2>&1 | tee "$RUNNER_TEMP/mutants.log"
-          echo "### Seeded defects: $PAIR" >> "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          echo "### Seeded defects: $PAIR (runner exit $code)" >> "$GITHUB_STEP_SUMMARY"
           node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));for(const d of r.mutants??[])console.log(`| ${d.id} | ${d.caught===undefined?"error":d.caught?"caught":"missed"} | ${d.expectedCaught===false?"expected miss":"expected caught"} |`)' "$RUNNER_TEMP/mutants.json" >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$code"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

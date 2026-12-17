@@ -49,7 +49,7 @@ Ids are short; the full id is `nextjs-to-laravel/<id>`. Cite them in your mappin
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
-| [mappings/stack-choice.md](mappings/stack-choice.md) | plan, scaffold | all | `choose.*` (4) |
+| [mappings/stack-choice.md](mappings/stack-choice.md) | plan, scaffold | all | `choose.*` (5) |
 | [mappings/routing-and-pages.md](mappings/routing-and-pages.md) | port, fix | routing, pages | `routing.*` (8) |
 | [mappings/actions.md](mappings/actions.md) | port, fix | actions, forms | `actions.*` (7) |
 | [mappings/http.md](mappings/http.md) | port, fix | all | `http.*` (7) |
@@ -57,7 +57,7 @@ Ids are short; the full id is `nextjs-to-laravel/<id>`. Cite them in your mappin
 | [mappings/data-and-schema.md](mappings/data-and-schema.md) | scaffold, port, fix | data | `data.*` (7) |
 | [mappings/validation.md](mappings/validation.md) | port, fix | forms, actions | `validation.*` (5) |
 | [mappings/rendering-and-styles.md](mappings/rendering-and-styles.md) | scaffold, port, fix | render, styles, assets | `styles.*` (3), `render.*` (4) |
-| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (9) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
 
 ## What the proofs cannot see
 

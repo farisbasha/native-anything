@@ -20,8 +20,9 @@ first: [PREREG.md](PREREG.md).
 | after the build fixes (workspace root, smaller archive) | same | 17 x 2 | 34 of 34, 0 px | none | 24 of 24 |
 | hosted, `next start` on the runner, [run 49965594383](https://github.com/farisbasha/rewrite-anything/actions/runs/49965594383) (branch, before the `ShopName` rename) | GitHub runner ubuntu26, Chrome 158, Node 22.23, React 19.3.1, Next 16.5.2 | 17 x 2 | **34 of 34**, 0 px | none | 24 of 24 |
 | **ledger run on `main`**, [run 49970122300](https://github.com/farisbasha/rewrite-anything/actions/runs/49970122300), attested, `app: tennis-shop` | GitHub runner ubuntu26, Chrome 159, Node 22.24, React 19.3.1, Next 16.5.2 | 17 x 2 | **34 of 34**, 0 px | none | 24 of 24 |
-
-Reports: [results/](results) (first local run, hosted branch run, the ledger run on `main` with its ledger metadata). The first run is the first one where all four checks ran. Before it, `next build` failed once (CSS Modules, below): that is a build
+| ledger run on `main` after the port's dependency update (zod 4, uuid 11, resolvers 5), [run 50011671912](https://github.com/farisbasha/rewrite-anything/actions/runs/50011671912), judge and port at `c4b2ebf` | GitHub runner ubuntu26, Chrome 158, Node 22.23, React 19.3.1, Next 16.5.2 | 17 x 2 | **34 of 34**, 0 px | pass in every state | pass (all four comparators, verdict pass) |
+| same code, run again so that the pack's newest ledger entry is the tennis shop (see the pull request), [run 50021401053](https://github.com/farisbasha/rewrite-anything/actions/runs/50021401053), judge and port at `2d30563` | GitHub runner ubuntu26, Chrome 159, Node 22.24, React 19.3.1, Next 16.5.2 | 17 x 2 | **34 of 34**, 0 px | pass in every state | pass (all four comparators, verdict pass) |
+Reports: [results/](results) (first local run, hosted branch run, the first ledger run on `main` with its ledger metadata; the two later ledger runs are in the proof ledger, linked above, and their reports are not copied here to keep the pack small). The first run is the first one where all four checks ran. Before it, `next build` failed once (CSS Modules, below): that is a build
 error, not a run, and it is in the log. Each side was captured twice per viewport and the two captures agreed to the pixel.
 
 ## Seeded defects

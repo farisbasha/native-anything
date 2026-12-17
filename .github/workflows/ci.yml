@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Started by ledger-facts.yml on its branch: a pull request opened with the default GITHUB_TOKEN does not start a
+  # pull_request run, and a run started with workflow_dispatch is the one exception GitHub makes. Its `ci-ok` is a check on
+  # the pull request's head commit. Every check runs, in the strict (main) mode. docs/ci.md#ledger-facts
+  workflow_dispatch:
 
 # Main: one queue. The running run always finishes and only the newest waiting one is kept: GitHub drops the waiting runs
 # between, whose commits the newest one contains. Only for CI: a dropped proof, ledger, label or evidence run loses data.
@@ -12,7 +16,7 @@ on:
 # ci-ok keeps `if: always()`, so it survives a cancelled run, and a group on the run would hold the new push back until that old
 # ci-ok got a runner. docs/ci.md#fast-ci
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.run_id || 'main' }}
+  group: ci-${{ github.event_name == 'push' && 'main' || github.run_id }}
   cancel-in-progress: false
 
 # Few jobs on purpose: the account runs 20 jobs at once, shared by every workflow, and each job (and each `needs:` hop) waits
