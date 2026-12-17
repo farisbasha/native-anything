@@ -1,0 +1,7 @@
+{
+  "title": "WordPress to Next.js",
+  "subtitle": "Every old address answers the same way; every page looks the same",
+  "from": { "label": "WordPress" },
+  "to": { "label": "Next.js" },
+  "example": "Theme Unit Test site, Twenty Twenty-One"
+}
