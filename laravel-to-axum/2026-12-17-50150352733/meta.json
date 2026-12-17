@@ -1,0 +1,57 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "laravel-to-axum",
+  "original": {
+    "repo": "https://github.com/f1amy/laravel-realworld-example-app",
+    "sha": "c14fb8370b71a42a3a74b8ea936a1f96b2af9d69"
+  },
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-17T22:33:47.354Z",
+  "result": "pass",
+  "run": {
+    "id": "50150352733",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50150352733",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "3e815f7d4e7f16f94e59dd779132f6bd0ead01ec"
+  },
+  "port": {
+    "sha": "3e815f7d4e7f16f94e59dd779132f6bd0ead01ec",
+    "tree": "45766e7f8931e4a6b3527f8ae2ffeef5fd39f960"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "f8838be53362eae27249a357f66799e88de3081be9edbaf353f4cef32a4bb68d",
+    "verdict": "pass",
+    "generated": "2026-12-17T22:31:42.021Z"
+  },
+  "stack": [
+    {
+      "id": "rust",
+      "version": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "id": "axum",
+      "version": "0.8.9"
+    },
+    {
+      "id": "sqlx-postgres",
+      "version": "0.8.6"
+    },
+    {
+      "id": "tokio",
+      "version": "1.54.2"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:f8838be53362eae27249a357f66799e88de3081be9edbaf353f4cef32a4bb68d"
+  },
+  "waivers": 2
+}
