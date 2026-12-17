@@ -5,9 +5,9 @@ import { loadLedgerFor } from '../ledger/ledger.js';
 import { c } from '../util/log.js';
 import { buildCatalog, renderCatalog, renderIndex } from './catalog.js';
 import { type CheckOptions, checkPack, type PackCheckResult } from './check.js';
+import { packDoneCommand } from './done.js';
 import { boundaryRoot, findPacksRoot, listPackDirs, type PackMode } from './manifest.js';
 import { type ProofLang, scaffoldProof } from './proof-scaffold.js';
-import { packDoneCommand } from './done.js';
 import { packReady, staleGenerated } from './ready.js';
 import {
   scaffoldAdapter,
