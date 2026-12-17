@@ -38,6 +38,7 @@ import { swiftui } from './detectors/swiftui.js';
 import { symfony } from './detectors/symfony.js';
 import { uikit } from './detectors/uikit.js';
 import { vue } from './detectors/vue.js';
+import { wordpress } from './detectors/wordpress.js';
 import type { Detector } from './types.js';
 
 /**
@@ -74,6 +75,7 @@ for (const d of [
   fastapi,
   flask,
   laravel,
+  wordpress,
   symfony,
   rails,
   springBoot,

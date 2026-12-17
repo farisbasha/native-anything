@@ -45,6 +45,16 @@ export const CASES: DetectCase[] = [
   { fixture: 'fastapi', about: 'FastAPI in a package, uv, SQLModel', expect: ['. fastapi backend'] },
   // PHP, Ruby
   { fixture: 'laravel', about: 'Laravel + Sanctum, Vue in package.json', expect: ['. laravel backend'] },
+  {
+    fixture: 'wordpress',
+    about: 'WordPress core, a classic and a block theme',
+    expect: ['. wordpress web-app'],
+  },
+  {
+    fixture: 'wordpress-bedrock',
+    about: 'WordPress through Composer (Bedrock)',
+    expect: ['. wordpress web-app'],
+  },
   { fixture: 'symfony', about: 'Symfony + Doctrine', expect: ['. symfony backend'] },
   { fixture: 'rails', about: 'Rails + Devise + PostgreSQL', expect: ['. rails backend'] },
   // JVM, Apple, Dart
