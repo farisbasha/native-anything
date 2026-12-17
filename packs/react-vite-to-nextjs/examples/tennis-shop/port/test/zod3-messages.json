@@ -1,0 +1,72 @@
+{
+ "login": [
+  [
+   "email: Required",
+   "password: Required"
+  ],
+  [
+   "email: Invalid email",
+   "password: String must contain at least 4 character(s)"
+  ],
+  [
+   "email: Expected string, received null",
+   "password: Expected string, received number"
+  ],
+  "ok"
+ ],
+ "reg": [
+  [
+   "name: Required",
+   "address: Required",
+   "email: Required",
+   "password: Required",
+   "role: Required"
+  ],
+  [
+   "name: String must contain at least 1 character(s)",
+   "address.street: String must contain at least 2 character(s)",
+   "address.zipCode: String must contain at least 5 character(s)",
+   "address.city: String must contain at least 2 character(s)",
+   "email: Invalid email",
+   "password: String must contain at least 4 character(s)",
+   "role: Invalid enum value. Expected 'admin' | 'customer', received 'zz'"
+  ],
+  [
+   "name: Expected string, received number",
+   "address: Expected object, received null",
+   "email: Expected string, received array",
+   "password: Expected string, received object",
+   "role: Expected 'admin' | 'customer', received null"
+  ]
+ ],
+ "edit": [
+  [
+   "name: Required",
+   "price: Required",
+   "stockQuantity: Required",
+   "category: Required"
+  ],
+  [
+   "name: String must contain at least 1 character(s)",
+   "price: Number must be greater than or equal to 1",
+   "stockQuantity: Number must be greater than or equal to 1",
+   "category: String must contain at least 1 character(s)"
+  ],
+  [
+   "price: Expected number, received string",
+   "stockQuantity: Expected number, received nan"
+  ]
+ ],
+ "add": [
+  [
+   "category: Required",
+   "price: Required",
+   "description: Required"
+  ],
+  [
+   "category: Invalid enum value. Expected 'Rackets' | 'Shoes', received 'x'",
+   "price: String must contain at least 1 character(s)",
+   "description: Expected string, received number"
+  ]
+ ]
+}
