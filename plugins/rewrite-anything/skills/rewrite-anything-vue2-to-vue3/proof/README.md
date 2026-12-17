@@ -37,6 +37,13 @@ of the port (port log, entry 15). [results/local-run.txt](results/local-run.txt)
 | noise floor (original against itself, running clock) | 0 px | 0 px |
 
 **42 of 42**, no waiver, no ignore rule, no hand-typed tolerance. An earlier run with only the first two changes also gave 42 of 42.
+The report above is the run of 18 December after the port moved to axios 1.22 (port log, entry 16): again 42 of 42, 0 px.
+
+## Hosted run on main (the ledger)
+
+GitHub-hosted ubuntu, Chrome 158, run 50130649453, judge and port at the merge commit of #482: **42 of 42 pass**, no waiver,
+attested ledger entry `vue2-to-vue3/2026-12-17-50130649453`. That run used axios 0.19.2; the axios 1.x port is judged by the next
+run from main.
 
 ## Seeded defects
 
