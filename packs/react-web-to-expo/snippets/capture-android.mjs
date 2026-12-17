@@ -253,6 +253,20 @@ async function captureState(state) {
   console.log(state.name, tree.items.length, 'items');
 }
 
+// Warm-up: the first launches after an install were the ones that hung on the splash screen (three hosted runs, always the second launch
+// of the first pass). Two launches of the start page before the first state; nothing is captured and their outcome is only logged.
+if (SCHEME && collector) {
+  for (let i = 1; i <= 2; i++) {
+    launch(flow.start ?? '/');
+    try {
+      await settle(`warm-up ${i}`, 180000);
+      console.log(`warm-up ${i}: up`);
+    } catch (e) {
+      console.error(`warm-up ${i}: ${e.message}`);
+    }
+  }
+}
+
 const failed = [];
 for (const state of flow.states) {
   const base = path.join(outDir, state.name);
