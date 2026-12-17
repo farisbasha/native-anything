@@ -1,0 +1,7 @@
+{
+  "require": {
+    "php": ">=8.2",
+    "pocketarc/codeigniter": "3.4",
+    "phpmailer/phpmailer": "^6.12"
+  }
+}
