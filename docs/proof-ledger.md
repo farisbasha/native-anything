@@ -1,7 +1,8 @@
 # The proof ledger
 
 A pack's status (`experimental`, `verified`, `stable`) is **computed from a ledger of proof runs**. Nobody types it
-into `pack.yaml`, and nothing a contributor writes in a pack can raise it.
+into `pack.yaml`, and nothing a contributor writes in a pack can raise it. The same rules without the jargon:
+[the proof rules in plain words](proof-rules.md).
 
 ## Where it lives
 
