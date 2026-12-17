@@ -293,6 +293,10 @@ fun EditScreen(app: AppState, s: EditState) {
         }
         // FAB anchored to the panel: right edge at the screen's right minus marginEnd 16 dp, centred on the panel's bottom edge
         PanelFab(app, s)
+        // a click on the date field calls hideKeyboard before the picker opens (AddToDoFragment), so the window regains its full height
+        val keyboard = LocalSoftwareKeyboardController.current
+        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+        LaunchedEffect(s.picker) { if (s.picker) { keyboard?.hide(); focusManager.clearFocus() } }
         if (s.picker) DatePicker(s, p)
     }
 }
@@ -409,10 +413,10 @@ fun AboutScreen(app: AppState) {
             onNav = { app.back() })
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Drawn(R.mipmap.ic_launcher, Modifier.padding(top = 50.dp).size(100.dp))
-            ViewText("Minimal", 24f, p.textPrimary, Modifier.fillMaxWidth(), hGravity = HGravity.Center)
-            ViewText("Version: 0.1", 14f, p.textPrimary, Modifier.padding(top = 4.dp).fillMaxWidth(), hGravity = HGravity.Center)
-            ViewText("Made by Avjinder", 20f, p.textPrimary, Modifier.padding(top = 16.dp).fillMaxWidth(), hGravity = HGravity.Center)
-            ViewText("You can contact me at", 16f, p.textPrimary, Modifier.padding(top = 4.dp).fillMaxWidth(), hGravity = HGravity.Center)
+            ViewText("Minimal", 24f, p.viewDefaultText, Modifier.fillMaxWidth(), hGravity = HGravity.Center)
+            ViewText("Version: 0.1", 14f, p.viewDefaultText, Modifier.padding(top = 4.dp).fillMaxWidth(), hGravity = HGravity.Center)
+            ViewText("Made by Avjinder", 20f, p.viewDefaultText, Modifier.padding(top = 16.dp).fillMaxWidth(), hGravity = HGravity.Center)
+            ViewText("You can contact me at", 16f, p.viewDefaultText, Modifier.padding(top = 4.dp).fillMaxWidth(), hGravity = HGravity.Center)
             ViewText("avisekhon2@gmail.com", 16f, p.accent, Modifier.padding(top = 4.dp))
         }
     }

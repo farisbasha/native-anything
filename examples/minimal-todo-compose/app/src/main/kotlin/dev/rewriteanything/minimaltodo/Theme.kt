@@ -18,6 +18,8 @@ data class Palette(val dark: Boolean) {
     val textPrimary = foreground.copy(alpha = if (dark) 1f else 0.87f)
     val textSecondary = foreground.copy(alpha = if (dark) 0.7f else 0.60f)
     val divider = foreground.copy(alpha = 0.12f)
+    /** A TextView with no textColor: textAppearanceSmall = AppCompat textColorSecondary (secondary_text_default_material_*). */
+    val viewDefaultText = if (dark) Color(0xB3FFFFFF) else Color(0x8A000000)
 
     companion object {
         /** Activities whose theme the manifest fixes (CustomStyle.DarkTheme) before their fragment calls setTheme too late. */
