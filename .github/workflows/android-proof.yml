@@ -113,6 +113,10 @@ env:
   LEDGER_STREAKS_CONFIG: examples/streaks-expo/rewrite-anything.config.json
   LEDGER_STREAKS_REPO: https://github.com/lenivalestevao/flutter-habit-tracker
   LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
+  # android-views-to-compose: Minimal-Todo (XML layouts, Java), recorded only for its pinned source on the pre-registered pixel_2 profile.
+  LEDGER_MINIMALTODO_CONFIG: examples/minimal-todo-compose/rewrite-anything.config.json
+  LEDGER_MINIMALTODO_REPO: https://github.com/avjinder/Minimal-Todo
+  LEDGER_MINIMALTODO_SHA: 83bf4c6f56b808149481b0c4b5a88e8a2215e16b
   API_LEVEL: '34'
   EMU_TARGET: google_apis
   EMU_PROFILE: ${{ inputs.emu_profile || 'pixel_6' }}
@@ -176,6 +180,10 @@ jobs:
             "$LEDGER_STREAKS_CONFIG|react-native-expo")
               if [ "$SOURCE_REPO" = "$LEDGER_STREAKS_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_STREAKS_SHA" ]; then
                 echo "LEDGER_PACK=flutter-to-expo" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streaks-expo" >> "$GITHUB_ENV"
+              else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
+            "$LEDGER_MINIMALTODO_CONFIG|jetpack-compose")
+              if [ "$SOURCE_REPO" = "$LEDGER_MINIMALTODO_REPO" ] && [ "$SOURCE_SHA" = "$LEDGER_MINIMALTODO_SHA" ] && [ "$EMU_PROFILE" = pixel_2 ]; then
+                echo "LEDGER_PACK=android-views-to-compose" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/minimal-todo-compose" >> "$GITHUB_ENV"
               else echo "LEDGER_PACK=" >> "$GITHUB_ENV"; fi ;;
             "$LEDGER_FLUTTER_CONFIG|flutter") echo "LEDGER_PACK=expo-to-flutter" >> "$GITHUB_ENV"; echo "LEDGER_PORT_DIR=examples/streakly-flutter" >> "$GITHUB_ENV" ;;
             *) echo "LEDGER_PACK=" >> "$GITHUB_ENV" ;;
@@ -307,23 +315,11 @@ jobs:
           # a Flutter original has no package.json: the Expo stack is the port's
           [ "$LEDGER_PACK" = "flutter-to-expo" ] && cp "$LEDGER_PORT_DIR/package.json" "$RUNNER_TEMP/streakly-package.json"
           export PKG_JSON="$RUNNER_TEMP/streakly-package.json"
-          node -e '
-            const fs = require("node:fs");
-            const e = process.env;
-            const dep = JSON.parse(fs.readFileSync(e.PKG_JSON, "utf8")).dependencies ?? {};
-            const meta = {
-              pack: e.LEDGER_PACK, app: e.LEDGER_APP || undefined, kind: e.KIND, mode: "app",
-              judgeSha: e.GITHUB_SHA, portSha: e.GITHUB_SHA, portTree: e.PORT_TREE || undefined,
-              pr: /^[1-9][0-9]*$/.test(e.PR || "") ? Number(e.PR) : undefined,
-              stack: [
-                { id: "expo", version: dep.expo ?? "unknown" }, { id: "react-native", version: dep["react-native"] ?? "unknown" },
-                ...(e.LEDGER_PACK === "expo-to-flutter" || e.LEDGER_PACK === "flutter-to-expo" ? [{ id: "flutter", version: e.FLUTTER_VERSION }] : []),
-                { id: "android", version: "API " + e.API_LEVEL + " " + e.EMU_TARGET + " " + e.EMU_ARCH + " (emulator, " + e.EMU_PROFILE + ")" },
-                { id: "runner", version: (e.ImageOS || "ubuntu") + " " + (e.ImageVersion || "") }
-              ]
-            };
-            fs.writeFileSync(e.RUNNER_TEMP + "/ledger-out/proof-meta.json", JSON.stringify(meta, null, 2) + "\n");
-          '
+          # an Android Views original: its app/build.gradle at the pinned commit names its views library, language and targetSdk
+          RAW="$(echo "$SOURCE_REPO" | sed 's#https://github.com/#https://raw.githubusercontent.com/#')/$SOURCE_SHA"
+          curl -fsSL "$RAW/app/build.gradle" -o "$RUNNER_TEMP/original-build.gradle" || curl -fsSL "$RAW/app/build.gradle.kts" -o "$RUNNER_TEMP/original-build.gradle" || true
+          export ORIGINAL_GRADLE="$RUNNER_TEMP/original-build.gradle"
+          node scripts/android-proof-meta.mjs "$RUNNER_TEMP/ledger-out/proof-meta.json"
       - name: Upload the ledger artifact
         if: >-
           always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' &&
