@@ -10,8 +10,9 @@ this repository's CI on a GitHub-hosted ubuntu runner**.
 | Laravel 9.17 + PHP 8.1 + PostgreSQL 17 | Axum 0.8 + Tokio + sqlx + PostgreSQL (Rust 1.92), same schema | 455 of 455 (verdict `pass`) | 0 / 0 / 0, two inherited waivers | 0 of 403 requests differ between two runs of the original |
 
 The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
-[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50095376966 produced
-them. Pre-registration, port log and planted defects: [packs/laravel-to-axum/proof](../../packs/laravel-to-axum/proof).
+[results/report.html](results/report.html), the agent file `results/findings.json`. They are the artifact of the
+ledger run 50150352733 from `main` (ledger entry `laravel-to-axum/2026-12-17-50150352733`); the branch run 50095376966
+gave the same numbers. Pre-registration, port log and planted defects: [packs/laravel-to-axum/proof](../../packs/laravel-to-axum/proof).
 
 ## What is compared
 
