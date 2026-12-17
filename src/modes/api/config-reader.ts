@@ -1,5 +1,5 @@
-import { isBase64 } from './replay/multipart.js';
 import { matchPatternError } from './replay/http.js';
+import { isBase64 } from './replay/multipart.js';
 import type { CommandSpec, FormSpec, RequestInput, SideOverride } from './types.js';
 
 /** Small helpers the API config parser and the registered adapters use to read and validate JSON config. Internal. */
