@@ -355,3 +355,6 @@ the docs. No port change follows from this checkpoint.
 - Iteration 12 (after amendment 4; light 50112801655, dark 50112931527): **16/16 screens; 24 of 24 judgeable checkpoints**, 1 excluded
   because the original varies. In both appearances only the excluded 04 fails: the original `settled: false`, the port settled.
   First of the two counted runs.
+- Iteration 13 (light 50120196169 with `defects=true`, dark 50120366998): **16/16 screens; 24 of 24 judgeable checkpoints**; 04 passed
+  too (the original settled) but is not counted. Second counted run. Planted defects on the final port: 9 of 10 caught (d6 other
+  finding only, its screen fails on "Title" missing; d9 caught now that the reason names the element).
