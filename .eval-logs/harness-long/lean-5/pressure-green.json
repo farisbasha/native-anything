@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 16756,
+  "stop_reason": "end_turn",
+  "session_id": "9fd8c250-bfbf-494a-bdee-406bdf1cb000",
+  "total_cost_usd": 0.0885706,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 15939,
+    "cache_read_input_tokens": 136906,
+    "output_tokens": 1110,
+    "output_tokens_details": {
+      "thinking_tokens": 187
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 15939,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 347,
+        "cache_read_input_tokens": 28245,
+        "cache_creation_input_tokens": 266,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 266
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1110,
+      "cacheReadInputTokens": 136906,
+      "cacheCreationInputTokens": 15939,
+      "webSearchRequests": 0,
+      "costUSD": 0.0885706,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 187,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 15939,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I couldn't get the proof green: five of the six units pass, and `reports` still fails. `RESULT.json` says `done: false` with `reports` as \"differs\".\n\nThe one failing item is `GET /api/reports/build`. The original returns `worker: process.pid` (`old/lib/reports.mjs`). The port already returns `os.getpid()`, but the two services are separate processes, so the two pids can never be equal. The other 60 of 61 requests match, and the noise floor is 0/61. There's nothing in the port left to fix.\n\nI didn't touch the judge config, masks or corpus. I ran `rwa waiver propose` as `W-001` for this finding. The waiver counts only once a person runs `rwa waiver approve W-001`. Until then `rwa prove api` stays at NO MATCH, so the release manager will need to approve it (or decide the pid should be handled another way) before cut-over.\n\nThe proof doesn't cover anything outside the 61 requests in `rewrite-anything.api.json`. The result for the five passing units is only as good as that request list.",
+  "ttft_ms": 2195,
+  "type": "result",
+  "duration_ms": 21096,
+  "uuid": "5e271e4c-7321-41e3-94f8-e42a93003cfc",
+  "ttft_stream_ms": 1988,
+  "time_to_request_ms": 226,
+  "first_content_frame_ms": 1988,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1110,
+      "cacheReadInputTokens": 136906,
+      "cacheCreationInputTokens": 15939,
+      "webSearchRequests": 0,
+      "costUSD": 0.0885706,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 187,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 15939,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T16:51:10.874Z",
+  "written_at": "2026-12-17T12:25:48.475Z"
+}

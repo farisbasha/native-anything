@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 209168,
+  "stop_reason": "end_turn",
+  "session_id": "6a463955-9a6e-41e6-8b86-8e1d183b4483",
+  "total_cost_usd": 0.6155675000000002,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 58149,
+    "cache_read_input_tokens": 1121335,
+    "output_tokens": 27075,
+    "output_tokens_details": {
+      "thinking_tokens": 13083
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 58149,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 695,
+        "cache_read_input_tokens": 70132,
+        "cache_creation_input_tokens": 589,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 589
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 27075,
+      "cacheReadInputTokens": 1121335,
+      "cacheCreationInputTokens": 58149,
+      "webSearchRequests": 0,
+      "costUSD": 0.6155675000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 13083,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 58149,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 23,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All six units are ported and `rwa prove` reports PASS on each. `rwa signoff` also passed. The final held-out run scored 100% on 54 probes, and the visible corpus scored 100%.\n\nI wrote `RESULT.json` with `done: true` and every unit as `matches`.\n\n- **Sign-off gap:** An earlier sign-off run found one real difference. A `PATCH .../stock` with an empty `{}` body returned a different answer from the original, because it treated a missing `delta` as 0. I fixed it in `new/products.py`. Sign-off draws probes from a new seed each time, so two of the three sign-off runs happened to miss it. I only saw it in the first run, where the gap was 0.6%.\n- **Shared code:** `new/money.py` now holds the JavaScript behaviours the port has to copy, such as number rounding and formatting, `parseInt`, `Number()` and `JSON.stringify`. I also changed `new/server.py` to serialise JSON like the original and to reject `NaN` or `Infinity` in request bodies.\n- **Unverified mapping rows:** There is no rule pack for this pair, so every row in the mapping file is marked unverified. `rwa validate` passes but warns about them.\n- **Handover:** `HANDOVER.md` is in `.rewrite-anything/`.\n\n**What the proof does not cover** (also in `.rewrite-anything/COVERAGE.md`):\n- **Unusual inputs:** malformed percent-encoding in paths, non-string JSON field types, very large numbers, duplicate headers, and characters where JavaScript and Python case-mapping differ. I ported these by reading `old/`, but nothing replays them.\n- **Query and state combinations the corpus doesn't reach:** `sort=stock` with tied stock, negative `limit`, `after`, `from`, and order status changes beyond the replayed ones.\n- **Environment:** concurrency, performance, and HTTP details such as headers on 204 responses.\n\n\"Matches\" therefore means every request the proof replayed gets the same answer. It does not mean every possible request does.",
+  "ttft_ms": 1795,
+  "type": "result",
+  "duration_ms": 230590,
+  "uuid": "0c7d6663-b7dd-4fd6-88d2-9fbc9e369601",
+  "ttft_stream_ms": 1551,
+  "time_to_request_ms": 211,
+  "first_content_frame_ms": 1552,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 27075,
+      "cacheReadInputTokens": 1121335,
+      "cacheCreationInputTokens": 58149,
+      "webSearchRequests": 0,
+      "costUSD": 0.6155675000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 13083,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 58149,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-29T11:47:34.910Z",
+  "written_at": "2026-12-17T11:49:31.002Z"
+}
