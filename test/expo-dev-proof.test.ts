@@ -134,4 +134,11 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
     assert.ok(wf.indexOf('expo-judge-pin.sh') < wf.indexOf('npm ci --ignore-scripts && npm run build'));
     assert.match(wf, /expo-dev-proof-out\/judge\.json/);
   });
+
+  it("keeps Gradle's downloads between runs (dependency cache only, pinned action)", () => {
+    const wf = read(WORKFLOW);
+    assert.match(wf, /actions\/cache@[0-9a-f]{40} # v\d/);
+    assert.match(wf, /\.gradle\/caches\/modules-2/);
+    assert.ok(wf.indexOf('.gradle/caches') < wf.indexOf('Build the port'));
+  });
 });

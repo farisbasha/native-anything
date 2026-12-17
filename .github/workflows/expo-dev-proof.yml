@@ -65,6 +65,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # Gradle's downloads, kept between runs: the plugin portal does not always answer hosted runners (a run lost 10 minutes and
+      # its build to "plugin not found" on 17 Dec). Restored by later runs of the same branch or of main; it holds no build output.
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: expo-dev-proof-gradle-v1-${{ github.run_id }}
+          restore-keys: expo-dev-proof-gradle-v1-
       - name: Build the port (debug APK, x86_64)
         timeout-minutes: 45
         run: bash scripts/expo-dev-proof.sh build "$SAMPLE"
