@@ -15,7 +15,7 @@ API proof sends the same request to both and finds no difference in status, body
 
 - Do not change the original. It is the reference, built from its pinned commit.
 - Port behaviour, not taste: keep the original's status codes, error texts, redirects (307 or 308) and its bugs.
-- The App Router needs React 19: upgrade `react` and `react-dom` with the move and keep every other library version.
+- Upgrade `react` and `react-dom` to 19 with the move (Next.js 15: "The minimum versions of `react` and `react-dom` is now 19", https://nextjs.org/docs/app/guides/upgrading/version-15; its migration checklist asks that React "meet the React 19 requirements for the app's router") and keep every other library version.
 - Leave no `pages/` folder at the end, or say in the mapping which routes stay there and why.
 - Keep the Prisma schema, the seed and the environment the same on both sides; compare against a database reset before each run.
 - Keep a `MAPPING.md` next to the port: every original file, the new file, every rule used.

@@ -22,8 +22,9 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - 2. Before the port: `lib/env.ts` turns features on when a variable is missing (`FEATURE_TEAM_WEBHOOK !== 'false'`) and payments on
   only when Stripe keys exist; `NEXT_PUBLIC_DARK_MODE` is read in the browser, so it is fixed at build time. Both sides get the same
   environment at build and at start. Rule: `pre-port.05`.
-- 3. Before the port: the original runs Next.js 15.5.14 with React 18.3.1. Next.js 15's App Router needs React 19, while its
-  Pages Router still runs on 18, so the move upgrades React too; every other library keeps its version. Written into the pass
+- 3. Before the port: the original runs Next.js 15.5.14 with React 18.3.1. The Next.js 15 upgrade guide says "The minimum versions of `react` and
+  `react-dom` is now 19" (https://nextjs.org/docs/app/guides/upgrading/version-15), while `next@15.5.14`'s `peerDependencies` still accept `^18.2.0` (`npm view`), the range the
+  original's Pages Router runs on; the move upgrades React too; every other library keeps its version. Written into the pass
   criteria (PREREG.md) and the guardrails of `SKILL.md`; it becomes a rule once the port shows what the upgrade touched.
 
 ## Turned into rules

@@ -1,7 +1,8 @@
 # Pre-registration: nextjs-pages-to-app-router
 
-Written 18 December 2026, **before any line of the port exists**. The original was read (pages, API routes, middleware,
-layouts, hooks, models, the i18n set-up); it was not built or captured for this file, so no noise floor is claimed here.
+Written 18 December 2026, **before any line of the port exists**. The original was read (every page, the API routes listed
+below, the middleware, layouts, hooks, the models they call, the i18n set-up); it was not built or captured for this file, so no
+noise floor is claimed here, and a state that turns out to be unreachable is dropped by a dated amendment, never silently.
 
 Why this pair: the Pages Router is still how a very large share of Next.js applications are written, and React Server
 Components, nested layouts, the Metadata API and streaming exist only in the App Router. The two routers share a framework
@@ -20,9 +21,9 @@ the `i18n` key of `next.config.js` (not supported by the App Router), and where 
   teams with members, roles and invitations, API keys, webhooks (Svix), audit logs (Retraced), SAML SSO and directory sync
   (embedded SAML Jackson), Stripe billing. Next.js 15.5.14 Pages Router, React 18.3.1, `next-i18next` 15.4, Prisma 6.10 on
   PostgreSQL, Tailwind 3.4 with daisyUI 4, SWR, Formik.
-- Size: 33 pages (2,600 lines) and 44 API routes (about 3,100 lines) under `pages/`, a `middleware.ts`, about 9,700 lines of
-  components, hooks, models and `lib/` that the pages share. 30 pages have `getServerSideProps` or `getStaticProps`; 19 set a
-  `getLayout`; 17 component and hook files read `next/router`; 54 read `next-i18next`.
+- Size: 33 files under `pages/` outside `pages/api` (2,600 lines) and 42 API routes under `pages/api`, a `middleware.ts`, about 9,700 lines of
+  components, hooks, models and `lib/` that the pages share. 26 pages have `getServerSideProps` and 4 `getStaticProps`; 19 set a
+  `getLayout`; 8 files import `next/head`; 17 component and hook files read `next/router`; 54 read `next-i18next`.
 - Candidates you looked at and why you did not use them:
   - umami-software/umami (MIT, about 40,900 stars): its `src/app/` shows the App Router is already in place at `master`; an old Pages
     Router pin would mean porting against a code base its own team has since ported (the answer in the same history), and its
@@ -36,18 +37,18 @@ the `i18n` key of `next.config.js` (not supported by the App Router), and where 
 | Pages Router feature | Where in the original |
 |---|---|
 | `getServerSideProps` with `serverSideTranslations`, server-only props (`env.teamFeatures`, `csrfToken`, `authProviders`) | almost every page, for example `pages/auth/login.tsx`, `pages/teams/[slug]/members.tsx` |
-| `getServerSideProps` returning `notFound: true` | `pages/teams/[slug]/billing.tsx`, `webhooks.tsx`, `audit-logs.tsx`, `sso.tsx`, `directory-sync.tsx` (feature switches) |
-| `getServerSideProps` returning `redirect` | `pages/index.tsx` (`HIDE_LANDING_PAGE`), `pages/invitations/[token].tsx`, `pages/auth/verify-email-token.tsx` |
+| `getServerSideProps` returning `notFound: true` | `pages/teams/[slug]/billing.tsx`, `webhooks.tsx`, `audit-logs.tsx`, `sso.tsx`, `directory-sync.tsx`, `api-keys.tsx` (feature switches), `pages/settings/account.tsx`, `pages/auth/unlock-account.tsx`, `pages/auth/verify-email-token.tsx` |
+| `getServerSideProps` returning `redirect` | `pages/index.tsx` (`HIDE_LANDING_PAGE`), `pages/auth/unlock-account.tsx`, `pages/auth/verify-email-token.tsx`, `pages/auth/sso/idp-select.tsx` |
 | `getServerSideProps` reading the session and the database | `pages/teams/[slug]/audit-logs.tsx` (`getSession`, `getTeamMember`, `throwIfNotAllowed`), `pages/settings/account.tsx` |
-| `getStaticProps` | `pages/dashboard.tsx`, `pages/404.tsx`, `pages/500.tsx`, `pages/auth/verify-email.tsx` |
+| `getStaticProps` | `pages/dashboard.tsx`, `pages/teams/index.tsx`, `pages/404.tsx`, `pages/500.tsx` |
 | `_app.tsx`: `appWithTranslation`, `SessionProvider`, `Toaster`, `Themer`, global CSS, `getLayout` per page with `AccountLayout` as default | `pages/_app.tsx` |
 | `_document.tsx`: `<Html lang="en" className="h-full" data-theme="boxyhq">`, `<body className="h-full">` | `pages/_document.tsx` |
-| `next/head` (title, favicon) | `_app.tsx` and 9 pages |
+| `next/head` (title, favicon) | `_app.tsx` and 7 pages |
 | dynamic routes `[slug]`, `[token]`, `[id]`, catch-alls `[...nextauth]`, `[...directory]` | `pages/teams/[slug]/*`, `pages/invitations/[token].tsx`, `pages/api/**` |
 | `next/router`: `useRouter().query`, `isReady`, `push`, `asPath` | `hooks/useTeam.ts`, `components/shared/shell/*`, `pages/teams/index.tsx` (`?newTeam=true`), `pages/auth/login.tsx` (`?error`, `?token`) |
-| `pages/api` handlers: `req.method` switch, 405 with `Allow`, `req.body` parsed by Next, `req.query`, `res.status().json()` | all 44 API routes |
+| `pages/api` handlers: `req.method` switch, 405 with `Allow`, `req.body` parsed by Next, `req.query`, `res.status().json()` | all 42 API routes |
 | `middleware.ts`: guard with `micromatch` and `getToken`, redirect to `/auth/login?callbackUrl=...`, CSP request header | `middleware.ts` |
-| `i18n` in `next.config.js` (`locales: ['en']`): `/en/...` serves the same page | `next-i18next.config.js`, `next.config.js` |
+| `i18n` in `next.config.js` (`locales: ['en']`, default `en`): the router also knows locale-prefixed paths such as `/en/...` | `next-i18next.config.js`, `next.config.js` |
 | `rewrites` and `headers` in `next.config.js` | `/.well-known/saml.cer`, `/.well-known/saml-configuration`; HSTS, `X-Frame-Options`, `X-Content-Type-Options` |
 | **Not exercised by the proof** | OAuth providers (GitHub, Google), magic link, SAML SSO, directory sync, SCIM, Stripe, Svix, Retraced, Slack, Mixpanel, reCAPTCHA, Sentry: each needs an account or a service that the offline run does not have. The port still moves their pages and handlers. |
 
@@ -61,7 +62,11 @@ the `i18n` key of `next.config.js` (not supported by the App Router), and where 
   `prisma generate` and `next build` in the image, the schema applied with the original's migrations, then **our own SQL seed**
   (the original's `prisma/seed.ts` uses faker and random passwords, so it is not used). The seed: three users (Ada, owner of team
   `acme`; Bob, member of `acme` and owner of `bobs-lab`; Cara, in no team), one pending invitation, one API key, fixed dates and
-  bcrypt hashes of cost 12, each user with a `data:` avatar so no page reads an outside address for it.
+  bcrypt hashes of cost 12.
+- Outside addresses: the shell's logo is `next/image` with `https://boxyhq.com/img/logo.png`, so the server's image optimizer
+  fetches it; the account page shows a `api.dicebear.com` avatar for a user without an image. Both containers get
+  `--add-host` entries that send `boxyhq.com` and `api.dicebear.com` to an address where nothing answers, so those requests fail
+  the same way on both sides on every run (the browser's own favicon request is not drawn and not compared).
 - Environment, the same on both sides: `AUTH_PROVIDERS=credentials`, `NEXTAUTH_SESSION_STRATEGY=jwt`, a fixed `NEXTAUTH_SECRET`,
   `NEXTAUTH_URL` and `APP_URL` at the container's own address, `CONFIRM_EMAIL=false`, `NEXT_PUBLIC_DARK_MODE=false`, no Stripe,
   Svix, Retraced, Jackson, Sentry, Mixpanel or reCAPTCHA keys (so payments are off by the original's own rule), SMTP pointed at the
@@ -84,7 +89,7 @@ state signs in through the login form first.
 | landing | landing page | `/` | `getServerSideProps` + translations, the page's own `getLayout` (no shell); server-rendered (checked without JavaScript) |
 | login | sign-in form | `/auth/login` | `csrfToken` and `authProviders` from `getServerSideProps`, `AuthLayout`, `useSession` |
 | login-wrong-password | sign-in error | wrong password, submit | NextAuth credentials error shown in the alert |
-| login-en-prefix | sign-in under the locale prefix | `/en/auth/login` | the old `i18n` config serves `/en/...`; the App Router has no `i18n` key |
+| login-en-prefix | sign-in under the locale prefix | `/en/auth/login` | what the original's `i18n` routing answers there; the App Router has no `i18n` key |
 | join | sign-up form | `/auth/join` | form with team name |
 | join-existing-email | sign-up error | Ada's email, submit | `POST /api/auth/join` error shown as a toast |
 | forgot-password | password reset request form | `/auth/forgot-password` | a signed-out page of the `AuthLayout` |
@@ -116,7 +121,7 @@ API: about 60 requests in these groups, each group with signed-out, wrong-user a
 | guard | anonymous `GET /api/teams`, `/teams/acme/settings`, `/en/teams`, a garbage session cookie | no session | middleware redirect status and `Location` with its `callbackUrl` |
 | teams | `GET`/`POST /api/teams`, `GET`/`PUT`/`DELETE /api/teams/[slug]`, duplicate name, unknown slug, another user's team | Ada, Bob, Cara | the `[slug]` handlers, access checks, 405 with `Allow` |
 | members | `GET`/`PATCH`/`DELETE`/`PUT /api/teams/[slug]/members` | owner, member, outsider | role rules, the `memberId` in the query string |
-| invitations | `GET`/`POST`/`DELETE /api/teams/[slug]/invitations`, `GET`/`PUT /api/invitations/[token]` | Ada; Cara accepts; unknown token | mail to the sink, database rows |
+| invitations | `GET`/`POST`/`PUT` (accept)/`DELETE /api/teams/[slug]/invitations`, `GET /api/invitations/[token]` | Ada; Cara accepts; unknown token | mail to the sink, database rows |
 | api-keys | `GET`/`POST /api/teams/[slug]/api-keys`, `DELETE .../[apiKeyId]` | Ada, Bob | created key masked as a token; access |
 | permissions | `GET /api/teams/[slug]/permissions` | each role | the role table |
 | account | `PUT /api/users`, `PUT /api/password` (right and wrong current password) | Ada | validation messages, bcrypt cost in the database |
@@ -131,7 +136,8 @@ API: about 60 requests in these groups, each group with signed-out, wrong-user a
   ignore rule, no hand-typed tolerance; a state that is not captured fails.
 - API: every request, probe, table and access-matrix cell passes at the defaults with no waiver; the noise run of the original is
   clean or its differences are fixed in the setup (seed, clock, sort), never waived.
-- The port: Next.js 15.5.14 with the App Router only (no `pages/` folder left), React 19 (the App Router's minimum), route handlers
+- The port: Next.js 15.5.14 with the App Router only (no `pages/` folder left), React 19 ([upgrade guide](https://nextjs.org/docs/app/guides/upgrading/version-15): "The minimum versions of `react` and `react-dom` is now 19"; the
+  `peerDependencies` of `next@15.5.14` still accept `^18.2.0`, which the original's Pages Router uses), route handlers
   (`app/api/**/route.ts`) for every API route, the Metadata API for every `next/head`, layouts for `_app`, `_document` and
   `getLayout`, server components for what `getServerSideProps` / `getStaticProps` computed on the server, `next/navigation` for
   `next/router`, and the translations without `next-i18next`. NextAuth 4, Prisma, SWR, Formik and the components stay.
@@ -163,7 +169,7 @@ Planted defects, fixed before the port:
 | A6 invitation-mail-dropped | api | the invitation handler no longer sends the mail | invitations (mail sink) |
 | A7 bcrypt-cost-10 | api | `POST /api/auth/join` hashes with cost 10 | join (database, `bcrypt-cost`) |
 | A8 guard-308 | api | the middleware redirects with 308 instead of 307 | guard |
-| A9 bad-json-500 | api | a route handler lets `await req.json()` throw on a bad body where `pages/api` answered 400 | `body-bad-json` probes |
+| A9 bad-json-unhandled | api | a route handler lets `await req.json()` throw on a bad body instead of answering what the original's body parser answers | `body-bad-json` probes |
 | A10 session-max-age-1-day | api | NextAuth `session.maxAge` set to one day | predicted **missed**: the cookie comparison reads whether an expiry is present, not its date |
 
 Rules for the port: written from this pack's files, the original's source, the official Next.js App Router migration guide and
