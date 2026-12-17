@@ -1572,9 +1572,9 @@ Ids are short; the full id is `nextjs-pages-to-app-router/<id>`. Cite them in yo
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
-| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (5) |
 | [mappings/pages-and-layouts.md](mappings/pages-and-layouts.md) | port, fix | pages | `layout.*` (8) |
 | [mappings/data-fetching.md](mappings/data-fetching.md) | port, fix | pages | `data.*` (6) |
 | [mappings/navigation.md](mappings/navigation.md) | port, fix | pages | `nav.*` (7) |

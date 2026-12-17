@@ -1,11 +1,10 @@
 # Planted defects
 
-A proof that cannot fail proves nothing. Plant small, realistic bugs in a copy of the port, one at a time, run the
-proof on each and write down what it found. Card: `harness/contrib/pack/4-prove.md`. The Result cell holds exactly `caught` or `missed`
-(put counts and finding text below the table); a missed defect needs a reason in "Why missed". Keep every row, the missed ones too.
+The 22 defects (W1 to W12 for the pages, A1 to A10 for the endpoints) were written in [PREREG.md](PREREG.md) before the port.
+Each will go into a copy of the finished port, one at a time, with the unchanged port as a control. The table is filled when they
+have run; a missed defect keeps its row with the reason.
 
 | Id | Defect | Where | Expected finding | Result | Why missed |
 |---|---|---|---|---|---|
-| TODO(pack) | | | | | |
 
-How it ran: TODO(pack) the command, the date and the machine kind (for example "Linux, Docker 27").
+How it ran: not run yet (pre-registration).

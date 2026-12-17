@@ -1,6 +1,7 @@
 # Licence of the sample
 
-TODO(pack): name the sample, its author and its licence, and link the licence text. The sample must
-be this project's own reference or third-party code under a permissive licence (MIT, Apache-2.0,
-BSD, ISC, CC0, CC-BY). No copyleft. Read the licence of fonts, images and brand terms separately.
-Then set `examples.licence` and `examples.source` in `pack.yaml` to match.
+The sample is [boxyhq/saas-starter-kit](https://github.com/boxyhq/saas-starter-kit) by BoxyHQ, under the Apache License 2.0
+([LICENSE at the pinned commit](https://github.com/boxyhq/saas-starter-kit/blob/abc9b686823cbfb4973c79bc36fea37a3244be6c/LICENSE)).
+The original is cloned at its pinned commit when a proof runs and is never copied here. The port is a derived work under the same
+licence and carries the original's licence text as `LICENSE-original` next to its source. No BoxyHQ logo or image is part of this
+pack; the original loads its favicon and logo from boxyhq.com at run time.
