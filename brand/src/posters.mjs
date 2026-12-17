@@ -87,12 +87,15 @@ const foot = (left) => `<div class="foot"><div data-box="source">${left}</div><d
 const appName = (n) => (/ /.test(n) ? n : n[0].toUpperCase() + n.slice(1));
 const UNIT_WORD = { checks: 'checks', states: 'page states', screens: 'screens' };
 /** The result cell of a row: a verdict for a verified pack, otherwise the honest status. Returns { html, claim }. */
+/** Distinct applications of a pack: a web and an API proof of one application are two ledger entries, not two applications. */
+const appCount = (p) => new Set((p.applications ?? []).map((a) => a.name)).size;
+
 function result(f, id, { size = 30 } = {}) {
   const p = f.packs[id];
   if (!p) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">No proof yet</b><span style="font-size:15px">pack in progress</span></div>` };
   if (!p.verdict) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">Experimental</b><span style="font-size:15px">not verified yet</span></div>` };
   const v = p.verdict;
-  const apps = p.applications.length > 1 ? ` on the first of ${p.applications.length} applications` : '';
+  const apps = appCount(p) > 1 ? ` on the first of ${appCount(p)} applications` : '';
   return {
     claim: true,
     html: `<div class="res" data-box="res-${id}"><b style="font-size:${size}px">${fmt(v.pass)} of ${fmt(v.total)}</b><span style="font-size:15px">${UNIT_WORD[p.unit] ?? p.unit} match${apps}</span></div>`,
@@ -165,9 +168,10 @@ export const KINDS = [
     id: 'fullstack-cms',
     kind: 'Full-stack and CMS',
     head: 'Move a full-stack application. Keep every page.',
-    sub: 'Next.js to Laravel is proved. WordPress to Next.js is in progress: no result is claimed yet.',
+    sub: 'Next.js to Laravel and Symfony to Laravel are proved. WordPress to Next.js is in progress: no result is claimed yet.',
     rows: [
       { from: 'nextjs', to: ['laravel'], packs: ['nextjs-to-laravel'] },
+      { from: 'symfony', to: ['laravel'], packs: ['symfony-to-laravel'] },
       { from: 'wordpress', to: ['nextjs'], packs: ['wordpress-to-nextjs'] },
     ],
   },
@@ -226,7 +230,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     ],
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo']],
-      ['Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs']],
+      ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs']],
       ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'express-to-go', 'spring-to-go']],
     ],
   ];
@@ -318,9 +322,9 @@ export function packPoster(id, f, size = { w: 1280, h: 640 }, override) {
       ...p.applications.map((a) => [a.pass != null ? `${a.pass} of ${a.total}` : a.result, `${unit}, ${appName(a.name)}`]),
       [v.waivers || 'none', v.waivers === 1 ? 'waiver, listed' : 'waivers'],
     ].slice(0, 4);
-  const verdictLine = verified ? `${fmt(v.pass)} of ${fmt(v.total)} ${unit} match${p.applications.length > 1 ? ', first application' : v.waivers ? '' : ', no waivers'}` : 'Experimental: not verified in the proof ledger yet, so no result is claimed.';
+  const verdictLine = verified ? `${fmt(v.pass)} of ${fmt(v.total)} ${unit} match${appCount(p) > 1 ? ', first application' : v.waivers ? '' : ', no waivers'}` : 'Experimental: not verified in the proof ledger yet, so no result is claimed.';
   const kind = verified ? 'Verified migration' : 'Experimental migration';
-  const src = verified ? `Run ${p.run.id}, ${p.run.date}${p.applications.length > 1 ? `. Proven on ${p.applications.length} applications.` : '.'}` : REPO_URL;
+  const src = verified ? `Run ${p.run.id}, ${p.run.date}${appCount(p) > 1 ? `. Proven on ${appCount(p)} applications.` : '.'}` : REPO_URL;
   const plate = 72;
   const LH = 52;
   const body = `<style>

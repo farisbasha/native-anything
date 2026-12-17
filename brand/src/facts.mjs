@@ -20,6 +20,7 @@ export const TECH = {
   nestjs: 'nestjs',
   flask: 'flask',
   laravel: 'laravel',
+  symfony: 'symfony',
   'nextjs-api': 'nextjs',
   nextjs: 'nextjs',
   spring: 'spring-boot',
