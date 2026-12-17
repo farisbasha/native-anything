@@ -1,6 +1,6 @@
 # Rule style guide
 
-How to write the rules an agent follows during a migration: the kernel, the phase and mode cards in `harness/`, the
+How to write the rules an agent follows during a migration: the kernel and the mode pages in `harness/`, the
 stack playbooks in `stacks/`, and the rules inside packs. This page is the format `rwa rules lint` reads, and the
 voice every rule file uses. [docs/harness.md](../harness.md) explains where each layer is loaded. For pack folder
 shape, licences and status, see the [pack style guide](../packs/STYLE.md).
@@ -10,8 +10,7 @@ shape, licences and status, see the [pack style guide](../packs/STYLE.md).
 | Layer | Path | Cap | Rule ids |
 |---|---|---|---|
 | L0 kernel | `harness/kernel.md` | 300 words | `K1` to `K10` |
-| L1 phase cards | `harness/phases/<phase>.md` | 400 words, 60 lines | `<phase>.<nn>`, e.g. `fix.01` |
-| L2 mode cards | `harness/modes/<app or api or web>/<phase>.md` | 300 words, 60 lines | `<mode>.<phase>.<nn>`, e.g. `api.prove.03` |
+| L1-L2 mode pages | `harness/modes/<app or api or web>.md`: every phase of the mode on one page, checklist lines | 400 words, 60 lines | `<mode>.<phase>.<nn>`, e.g. `api.prove.03` |
 | L3 stack playbooks | `stacks/<id>/DISCOVER.md`, `LEAVING.md`, `ARRIVING.md` | 60 lines a file (`DISCOVER.md` 62: it opens with the shared quoting note) | `<area>.<nn>`, full id `<stack id>/<area>.<nn>` |
 | L4 packs | `packs/<from>-to-<to>/mappings/*.md`, `checklists/*.md` | 60 lines a file | `<area>.<nn>`, full id `<pack id>/<area>.<nn>` |
 | L5 local rules | `.rewrite-anything/rules/*.md` in your project | none | written by `rwa rules add` |

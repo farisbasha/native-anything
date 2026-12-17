@@ -122,8 +122,8 @@ describe('rules: the bundle for a step', () => {
   it('a fixture bundle: when filter, layer order, must first, budget overflow listed (snapshot)', () => {
     const root = tree({
       'harness/phases/fix.md': GOOD_FIX,
-      'harness/modes/api/fix.md': `---\nwhen: phase=fix, mode=api\n---\n## api.fix.01 Status before body\n- level: should\n- check: review\n\nFix the status first.\n`,
-      'harness/modes/app/fix.md': `---\nwhen: phase=fix, mode=app\n---\n## app.fix.01 Not for api\n- level: should\n- check: review\n\nx\n`,
+      'harness/modes/api.md': `---\nwhen: mode=api\nlevel: should\ncheck: review\n---\n# API mode\n\n## Fix\n- api.fix.01 Fix the status first.\n`,
+      'harness/modes/app.md': `---\nwhen: mode=app\nlevel: should\ncheck: review\n---\n# App mode\n\n- app.fix.01 Not for api.\n`,
       'stacks/express/LEAVING.md': `---\nwhen: phase=plan|port|fix\nevidence: e\n---\n## keep.01 Keep the parser\n- level: should\n- check: review\n\nExpress parses qs.\n`,
       'packs/express-to-fastify/mappings/query.md': `---\nwhen: phase=port|fix, mode=api, area=query\nlevel: should\ncheck: review\nevidence: e\n---\n| id | Express | Fastify | Why |\n|---|---|---|---|\n| query.01 | qs | querystringParser | nested keys |\n${Array.from({ length: 40 }, (_, i) => `| query.${String(i + 2).padStart(2, '0')} | ${'a '.repeat(10)}| ${'b '.repeat(10)}| c |`).join('\n')}\n`,
       'packs/express-to-fastify/mappings/forms.md': `---\nwhen: phase=port|fix, mode=api, area=forms\nlevel: should\ncheck: review\nevidence: e\n---\n- forms.01 Not for a query unit.\n`,
@@ -137,7 +137,10 @@ describe('rules: the bundle for a step', () => {
         pack: 'express-to-fastify',
         stacks: { leaving: 'express', arriving: 'fastify' },
       });
-      assert.ok(!b.rules.some((r) => r.id.includes('forms') || r.id.startsWith('app.')));
+      assert.ok(
+        !b.rules.some((r) => r.id.includes('forms') || /^(api|app)\./.test(r.id)),
+        'mode pages are read whole',
+      );
       assert.ok(b.more.length > 0, 'the budget cuts the long pack table');
       const text = `${b.rules.map((r) => `${r.id} ${r.level}`).join('\n')}\nmore: ${b.more.length}\nwords: ${b.words}\n`;
       const f = path.join(repo, 'test/expected/harness-rules-bundle.txt');
@@ -179,10 +182,12 @@ describe('rules in a migration', () => {
       ids.some((x) => x.startsWith('hono/')),
       'ARRIVING of the target',
     );
+    // the mode page is pointed to, not cut into the step
     assert.ok(
-      ids.some((x) => /^port\.\d\d$/.test(x)),
-      'the phase card',
+      n.inputs.some((x: string) => /^rwa rules show (api|app|web) /.test(x)),
+      n.inputs.join('\n'),
     );
+    assert.ok(!ids.some((x) => /^(api|app|web)\./.test(x)), 'no mode rules in the bundle');
     p.done();
   });
 

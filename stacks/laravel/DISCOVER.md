@@ -53,10 +53,4 @@ Reset is `php artisan migrate:fresh --seed --force` when `database/seeders/Datab
 Do: quote `php artisan migrate:fresh --force` (examples/api-laravel-express/rig/laravel-entrypoint.sh).
 Don't: run it yourself during discover; it erases the database it points at.
 
-## traps.01 Record what the global middleware does
-- level: should
-- check: review
-
-Note `TrimStrings`, `ConvertEmptyStringsToNull`, `throttle:api` (`app/Http/Kernel.php` or `bootstrap/app.php`).
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

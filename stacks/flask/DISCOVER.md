@@ -48,10 +48,4 @@ Flask-Migrate gives `flask db upgrade` as `migrate`. Seeds are `@app.cli.command
 Do: `{"question": "No seed command: may we load the data the proof creates through the API?", "blocks": "scaffold"}`.
 Don't: invent `flask seed`.
 
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note `strict_slashes`, `@app.errorhandler`, `JSON_SORT_KEYS` or `app.json`, and CORS (`flask_cors`). LEAVING.md uses them.
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

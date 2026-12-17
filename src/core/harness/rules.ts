@@ -72,7 +72,7 @@ export function classify(rel: string): { layer: Layer; namespace?: string } | un
   const p = rel.split(path.sep).join('/');
   if (/(^|\/)harness\/kernel\.md$/.test(p)) return { layer: 'kernel' };
   if (/(^|\/)harness\/phases\/[^/]+\.md$/.test(p)) return { layer: 'phase' };
-  if (/(^|\/)harness\/modes\/[^/]+\/[^/]+\.md$/.test(p)) return { layer: 'mode' };
+  if (/(^|\/)harness\/modes\/[^/]+\.md$/.test(p)) return { layer: 'mode' };
   if (/(^|\/)harness\/contrib\/[^/]+\.md$/.test(p)) return { layer: 'contrib' };
   let m = /(^|\/)stacks\/([^/]+)\/(DISCOVER|LEAVING|ARRIVING)\.md$/.exec(p);
   if (m) return { layer: 'stack', namespace: m[2] };
@@ -243,7 +243,7 @@ export interface LintIssue {
 export const CAPS: Record<Layer, { words?: number; lines?: number }> = {
   kernel: { words: 300 },
   phase: { words: 400, lines: 60 },
-  mode: { words: 300, lines: 60 },
+  mode: { words: 400, lines: 60 },
   stack: { lines: 60 },
   pack: { lines: 60 },
   local: {},
@@ -451,7 +451,8 @@ export function matches(r: Rule, s: StepFacts): boolean {
 }
 
 function layerFits(r: Rule, s: StepFacts): boolean {
-  if (r.layer === 'kernel' || r.layer === 'contrib') return false; // the agent already has the kernel
+  // the agent already has the kernel; the mode page is read whole (`rwa rules show <mode>`), not cut into steps
+  if (r.layer === 'kernel' || r.layer === 'contrib' || r.layer === 'mode') return false;
   if (r.layer === 'stack') {
     const file = path.basename(r.file);
     if (file === 'DISCOVER.md') return r.namespace === s.stacks?.leaving;

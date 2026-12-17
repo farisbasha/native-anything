@@ -48,10 +48,4 @@ Don't: mark a route `auth: true` without a `permission_classes` or `login_requir
 Do: `"seed": {"command": "python manage.py loaddata demo.json", ...}` quoting the fixture's first `"model":` line.
 Don't: invent a `seed` management command.
 
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note `DEBUG`, `ALLOWED_HOSTS`, `APPEND_SLASH`, `DEFAULT_PAGINATION_CLASS`, `EXCEPTION_HANDLER` and CSRF settings. LEAVING.md uses them.
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

@@ -39,7 +39,7 @@ phases:
   - id: port
     title: Port one unit
     unit_loop: true
-    do: Read the original unit and everything it uses, write the port, add mapping rows.
+    do: Read the original unit and everything it uses, write the port, prove it.
     gates:
       - { id: G11, title: "one unit in progress per claim", check: "rwa claim <unit>" }
       - { id: G12, title: "every original file of the unit has a mapping row and the targets exist", check: "rwa validate .rewrite-anything/mapping.json" }

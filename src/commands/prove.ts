@@ -2,27 +2,11 @@ import type { Values } from '../cli-options.js';
 import { hasMigration } from '../core/harness/layout.js';
 import { loadPlan } from '../core/harness/plan.js';
 import { proveUnits } from '../core/harness/prove.js';
-import { type Context, loadContext, type RunData } from '../core/harness/state.js';
+import { loadContext } from '../core/harness/state.js';
 import { status } from '../core/harness/status.js';
 import { rootOf, who } from './harness-util.js';
 import { LEGACY_COMMANDS } from './legacy.js';
 import { RUNNERS } from './prove-runners.js';
-
-/**
- * After a pass that followed a failed run: the one moment a lesson exists. Printed once per fix, with the failed run
- * filled in, instead of a rule every fix step carries (the harness eval showed nobody acts on that one).
- */
-export function localRuleHint(ctx: Context, unit: string, run: string): string | undefined {
-  const runs = ctx.events
-    .filter((e) => e.type === 'run-recorded' && e.data.unit === unit)
-    .map((e) => e.data as unknown as RunData);
-  const i = runs.findIndex((r) => r.run === run);
-  const prev = runs[i - 1];
-  if (i < 1 || runs[i].verdict !== 'pass' || prev.verdict !== 'fail') return undefined;
-  // passed because of a waiver: nothing was learned about porting
-  if (runs[i].waivers_used?.length) return undefined;
-  return `lesson: ${unit} failed in run ${prev.run} (${(prev.first_finding ?? 'see its record').split(': ')[0]}) and passes now. If the next unit could hit the same thing, keep it:\n  rwa rules add --run ${prev.run} --id ${unit.replace(/[^a-z0-9-]/g, '-')}.01 --title "<what to do>" --text "<what to do and why>"`;
-}
 
 /**
  * `rwa prove <unit>...|--all`: in a migration (a .rewrite-anything/journal.jsonl), proves plan units: refuses when
@@ -65,10 +49,11 @@ export async function cmdProve(values: Values, rest: string[]): Promise<number> 
     if (v.out_of_scope_changes.length)
       console.log(`  out-of-scope-change: ${v.out_of_scope_changes.join(', ')}`);
   }
-  for (const v of r.verdicts) {
-    const hint = localRuleHint(proved, v.unit, v.run);
-    if (hint) console.log(hint);
-  }
+  const failed = r.verdicts.filter((v) => v.verdict === 'fail');
+  if (failed.length)
+    console.log(
+      `If a difference is real and the port cannot remove it, do not touch the judge config (kernel K4):\n  rwa waiver propose --unit ${failed[0].unit} --finding <id> --reason "..."   (a person decides)\n  rwa block ${failed[0].unit} --reason "..."   (after honest attempts)`,
+    );
   console.log(`state: ${ids.map((id) => `${id} ${now.units[id]?.state}`).join(', ')}. Next: rwa next`);
   return r.verdicts.every((v) => v.verdict === 'pass') ? 0 : 2;
 }

@@ -53,10 +53,4 @@ None: a blocking unknown.
 Do: `{"question": "No reset script: may we recreate the database from the migrations?", "blocks": "scaffold"}`.
 Don't: invent `npm run db:reset`.
 
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note `strict`, `app.notFound`, `app.onError`, body limits and which routes read the body (LEAVING.md uses them).
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.

@@ -41,8 +41,9 @@ rwa signoff        # every unit passed and fresh, a full re-run, then the hand-o
 ```
 
 **Rules.** Ten short kernel rules ([harness/kernel.md](harness/kernel.md)) are always loaded: run `rwa next`, never
-edit the original, never loosen the judge, one unit at a time. Everything else (the phase card, the mode card, the
-stack playbooks and the pack for your pair) arrives with `rwa next`, only for the step at hand.
+edit the original, never loosen the judge, one unit at a time. A difference the port cannot remove goes to a person
+with `rwa waiver propose`, never into the judge config. Everything else (one page per mode, the stack playbooks and
+the pack for your pair) is reached from `rwa next`, only for the step at hand.
 
 **State.** `.rewrite-anything/` holds a hash-chained journal, the plan and the run records. The state is derived from
 them, never typed in: a unit is passed because a run record says so. A new session, or another agent, runs `rwa next`
@@ -76,14 +77,15 @@ DO NOW
 
 READ
   .rewrite-anything/proofs/0003.json
+  rwa rules show api   (api mode: every phase on one page)
   No pack for this pair: the stack playbooks are your rules.
 
 RULES FOR THIS STEP (kernel K1-K10 always apply)
-  fix.01  Fix one cause per run. Several findings with one cause count as one.
-      Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
-      Don't: change five files for five findings and prove once.
-      Why: when the next run fails you know which change did it.
-  ... 14 more: fix.03, fix.05, fix.06, fix.02, api.fix.01 to .05, express/keep.01 to .05 ...
+  express/keep.01  Express leaves `req.body` undefined when the content type is not JSON. Reproduce what the handler then does.
+      Do: register only the parsers the original registers (`express.json()` and nothing for `text/plain`).
+      Don't: let the target parse `text/plain` into a string the handler never saw.
+      Why: the first express-to-fastify run had 6 findings from this alone.
+  ... 4 more: express/keep.02 to .05 ...
 
 PRODUCE
   port change  new/src/profiles.ts or the shared paths
@@ -105,7 +107,7 @@ tool. Walk-through of every command: [docs/loop.md](docs/loop.md).
 
 | Tier | What it means |
 |---|---|
-| Instructed | A rule in the kernel or a phase card. The agent can ignore it. |
+| Instructed | A rule in the kernel or a mode page. The agent can ignore it. |
 | Tamper-evident | `rwa` on your machine refuses, or records the event in the journal and the hand-over: an edited threshold, a skipped proof, a changed original. |
 | Attested | The proof runs in CI with the judge and its config from the base commit; the result goes to the proof ledger with an attestation. |
 
@@ -123,7 +125,7 @@ without it 96.8, but the two were equal in three of five rounds ([result](docs/t
 ```sh
 npx rewrite-anything assess ../my-app      # no build: framework, screens or routes, risky modules, packs
 rwa detect                                 # every app and service in a repo, with the file behind each guess
-rwa init --agent claude                    # or codex | cursor | copilot | all: the kernel, the rwa-loop skill, MCP config
+rwa init --agent claude                    # or codex | cursor | copilot | all: the kernel, MCP config
 rwa start                                  # then tell your agent: "port this with rewrite-anything, follow rwa next"
 ```
 

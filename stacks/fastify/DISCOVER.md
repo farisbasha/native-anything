@@ -53,10 +53,4 @@ that builds tables at start is `migrate` evidence. None of them: a blocking unkn
 Do: quote `await sequelize.sync({ alter: true });` (examples/api-express-to-fastify/port/index.js) for `migrate`.
 Don't: invent `npm run db:reset`.
 
-## traps.01 Record the defaults clients depend on
-- level: should
-- check: review
-
-Note `bodyLimit`, router options, content type parsers, response schemas and the error and 404 handlers (LEAVING.md).
-
 Finish: `rwa validate .rewrite-anything/discovery.json` (no `error`), then `rwa start --check`.
