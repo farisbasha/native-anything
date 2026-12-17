@@ -92,9 +92,10 @@ describe('text runs: the gap between neighbours is measured on the text frame on
       ],
       'web',
     );
+    // one run (texts are matched by their characters, without spaces)
     assert.deepEqual(
-      normalise(web, [], undefined, true, true).map((n) => n.label),
-      ['Total 12 items'],
+      normalise(web, [], undefined, true, true).map((n) => n.key),
+      ['Total12items'],
     );
     const port = tree([line('p1', 'Total 12 items', 40, 106, 100)], 'rn-tree');
     const r = compareTrees(web, port);

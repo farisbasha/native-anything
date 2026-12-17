@@ -237,10 +237,11 @@ function coalesce(texts: Norm[], controls: Norm[]): Norm[] {
   const free = texts.filter((t) => !owned(t));
   // Whether two texts touch is measured on what both sides measure the same way: the text's own frame, never an element box
   // that holds padding on one side only (a web badge's box is its padded pill, a port's Text is the line; seventh sample).
-  // Line boxes (`at`) give the row, the gap and the line height. Ink gives only the gap: its height follows the glyphs
-  // ("+" is lower than "12"), so the row and the line height stay on the element box there.
+  // Line boxes (`at`) give the row and the line height. The gap is measured on the text frame (`ink`: the line boxes in
+  // lines mode, the drawn ink otherwise), which a run keeps as the union of its parts. Ink height follows the glyphs ("+" is
+  // lower than "12"), so without line boxes the row and the line height stay on the element box.
   const row = (n: Norm): Rect => n.at ?? n.rect;
-  const drawn = (n: Norm): Rect => n.at ?? n.ink ?? n.rect;
+  const drawn = (n: Norm): Rect => n.ink ?? n.rect;
   const runs: Norm[] = [];
   for (const t of readingOrder(free, true)) {
     const last = runs[runs.length - 1];
@@ -1085,7 +1086,8 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
     if (same) findings.push(...sameBrowserFindings(r, c, p.how, tol, detail, !!opts.skipColors));
 
     // Colours sampled under a blurring backdrop are compared like any other: the original draws them the same every time (dE 0.00
-    // on 258 colours, web twice, docs/trust/expo-blur-noise.md), so a port without the blur looks different and is reported.
+    // on 258 colours, web twice, docs/trust/expo-blur-noise.md), so a port that draws them differently (no blur, another scrim)
+    // looks different and is reported.
     if (!opts.skipColors) {
       const rs = r.item.style;
       const cs = c.item.style;

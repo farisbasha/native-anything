@@ -301,8 +301,8 @@ describe('declared look, web original against native port', () => {
   });
 
   it('colours sampled from the screenshot are compared under a blurring backdrop too: the original draws them the same every time', () => {
-    // The original captured twice gave dE 0.00 on all 258 colours sampled under its two dialogs' backdrop-blur (seventh sample, run
-    // 50015560229, docs/trust/expo-blur-noise.md): what differs is the port's missing blur, which a person sees.
+    // The original captured twice gave dE 0.00 on all 258 colours sampled under its dialogs' backdrop-blur (seventh sample, run
+    // 50015560229, docs/trust/expo-blur-noise.md): a difference there is the port's, and a person sees it.
     const sampled = (under: boolean, bg: string) => ({
       buttonItem: { underBackdrop: under, style: { fg: '#ffffff', bg, source: 'pixels' as const } },
     });
