@@ -1,0 +1,45 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "express-to-go",
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-17T08:15:26.873Z",
+  "result": "pass",
+  "run": {
+    "id": "50005395884",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50005395884",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "4e57be3fed7a45e32e250ff1e28364765ae15b2a"
+  },
+  "port": {
+    "sha": "4e57be3fed7a45e32e250ff1e28364765ae15b2a",
+    "tree": "545bdbda94c04e2d1b265efcb3c4faedcf1b3711"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "be45d4e14dc54f4a2d35270e7ddf72e32f7cca341a2149e8250fa7cf86553425",
+    "verdict": "pass",
+    "generated": "2026-12-17T08:14:44.959Z"
+  },
+  "stack": [
+    {
+      "id": "go",
+      "version": "go1.26.12"
+    },
+    {
+      "id": "pgx",
+      "version": "v5.13.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:be45d4e14dc54f4a2d35270e7ddf72e32f7cca341a2149e8250fa7cf86553425"
+  },
+  "waivers": 1
+}
