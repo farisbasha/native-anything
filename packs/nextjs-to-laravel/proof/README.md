@@ -16,7 +16,7 @@ Every hosted run, in order, numbers as they came. The first complete run of each
 | 50005989381 | API | `085119c1` | **42 of 47 items** (37 of 42 requests, 5 of 5 tables), noise 0 of 42 ([first-hosted-api](first-hosted-api)) | middleware redirect URLs and the external action redirect (port log 18, 19) |
 | 50010523972 | API | `0f36d3d9` | 41 of 47 items ([second-hosted-api](second-hosted-api)) | the redirect fix was half wrong (port log 20) |
 | 50013442912 | API | `86f16022` | **47 of 47 items: 42 of 42 requests, 5 of 5 tables, noise 0 of 42**, Set-Cookie comparison on ([results](../../../examples/api-nextjs-to-laravel/results)) | |
-| 50014421280 | web | `4f75f2af` | WEB_RESULT | |
+| 50014421280 | web | `4f75f2af` | **38 of 38** (19 states x 2 viewports; pixel, structure and console checks), noise floor 0 px ([results](results)) | |
 | 50015734284 | API defects | `2c145a49` | no defect ran | the shared runner looks under `port/src/` (issue 380) |
 | 50017060241 | API defects | `a1c669db` | **9 of 10 caught**, baseline clean, A7 missed as predicted ([mutants.json](../../../examples/api-nextjs-to-laravel/results/mutants.json)) | same table as the local run |
 
