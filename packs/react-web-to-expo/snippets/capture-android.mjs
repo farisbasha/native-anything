@@ -36,6 +36,7 @@ const { uiautomatorToTree } = await import(
 const { rnTreeToTree, calibrateOrigin } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/structural/adapters/rn-tree.js')).href
 );
+const { planTap } = await import(pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/flow-target.js')).href);
 const { startCollector } = await import(
   pathToFileURL(path.join(dist, 'src/modes/app/drivers/android/rn-tree-collector.js')).href
 );
@@ -85,6 +86,14 @@ function dump() {
   return xml.includes('<hierarchy') ? xml : '<?xml version="1.0"?><hierarchy rotation="0"></hierarchy>';
 }
 const treeNow = () => uiautomatorToTree(dump(), opts);
+
+/** The tree the app declares (in-app tree source), placed on the screen like the captured tree. */
+async function inAppTree() {
+  const uia = treeNow();
+  const d = await collector.request(20000);
+  const origin = calibrateOrigin(d, uia) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
+  return rnTreeToTree(d, { ...opts, origin });
+}
 
 async function launch(start = '/') {
   adb('shell', 'am', 'force-stop', APP);
@@ -158,7 +167,35 @@ function find(tree, label, nth, pred) {
   return hit;
 }
 const center = (hit) => [Math.round((hit.rect.x + hit.rect.w / 2) * scale), Math.round((hit.rect.y + hit.rect.h / 2) * scale)];
-const tapText = (tree, label, nth = 0) => adb('shell', 'input', 'tap', ...center(find(tree, label, nth, (i) => i.interactive)).map(String));
+/**
+ * A tap by accessible name, as the web driver clicks: on the control the app declares (the in-app tree, when it runs; uiautomator otherwise,
+ * which does not call a pressable Text clickable), scrolled into view first with a swipe, as a person would.
+ */
+async function tapName(label, nth = 0) {
+  for (let tries = 0; tries < 12; tries++) {
+    const tree = collector ? await inAppTree() : treeNow();
+    const visible = { top: tree.contentTop, bottom: tree.contentBottom, scale };
+    let plan = planTap(tree.items, label, nth, visible);
+    if ('error' in plan && collector) {
+      const uia = treeNow();
+      const p2 = planTap(uia.items, label, nth, { top: uia.contentTop, bottom: uia.contentBottom, scale });
+      if (!('error' in p2)) plan = p2;
+    }
+    if ('error' in plan) throw new Error(plan.error);
+    if ('tap' in plan) {
+      adb('shell', 'input', 'tap', ...plan.tap.map(String));
+      return;
+    }
+    // a swipe over the middle of the app area, 40 % of its height: down = the content moves up
+    const x = Math.round(size[0] / 2);
+    const top = Math.round((visible.top + (visible.bottom - visible.top) * 0.3) * scale);
+    const bottom = Math.round((visible.top + (visible.bottom - visible.top) * 0.7) * scale);
+    const [from, to] = plan.scroll === 'down' ? [bottom, top] : [top, bottom];
+    adb('shell', 'input', 'swipe', String(x), String(from), String(x), String(to), '600');
+    await settle(`scroll to ${label}`);
+  }
+  throw new Error(`"${label}" did not come into view after 12 scrolls`);
+}
 
 function keyboardShown() {
   return /mInputShown=true/.test(adbs('shell', 'dumpsys', 'input_method'));
@@ -192,6 +229,9 @@ async function typeInto(tree, selector, text) {
   const old = hit.text?.length ?? 0;
   if (old) adb('shell', 'input', 'keyevent', '123', ...Array(old + 1).fill('67'));
   adb('shell', `input text ${shellText(text)}`);
+  // typing is key events, which take the device out of touch mode; the next launch would then give focus to a scroll view and scroll
+  // the page. A tap on the field just typed into brings touch mode back and changes nothing else.
+  adb('shell', 'input', 'tap', ...center(hit).map(String));
   await sleep(500);
   await hideKeyboard();
 }
@@ -237,7 +277,7 @@ async function captureState(state) {
   }
   for (const a of state.actions ?? []) {
     if (a.tap) {
-      tapText(tree, a.tap, a.nth ?? 0);
+      await tapName(a.tap, a.nth ?? 0);
       await sleep(600);
       tree = await settle(`${state.name}:after-tap`);
     } else if (a.type) {

@@ -208,6 +208,7 @@ entries:
     difficulty_why: "Filters, event bus, $listeners and Vuex usually change; the migration build helps but plugins may not."
     why: "Vue 2 reached end of life on 31 December 2023."
     source: https://v2.vuejs.org/lts/
+    sample: {url: "https://github.com/zmts/beauty-vuejs-boilerplate", licence: MIT}
   - id: nuxt2-to-nuxt3
     category: legacy-web
     from: {framework: nuxt2, name: Nuxt 2, stack: vue}
@@ -944,6 +945,7 @@ entries:
     difficulty: L
     difficulty_why: "Rails conventions hide a lot: callbacks, validations, serializers and error formats."
     why: "Moves a Ruby API to a compiled, memory-safe service."
+    sample: {url: "https://github.com/ruby-china/ruby-china", licence: MIT}
   - id: rails-to-go
     category: backend
     from: {framework: rails, name: Ruby on Rails}
