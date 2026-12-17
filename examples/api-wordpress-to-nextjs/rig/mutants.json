@@ -1,0 +1,86 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "root": ".",
+  "defects": [
+    {
+      "id": "broken-permalink",
+      "defect": "Posts are linked as /<slug>/ instead of their dated address (the title link of a listing).",
+      "file": "components/theme.tsx",
+      "old": "            <a href={url(post.path ?? '/')} dangerouslySetInnerHTML={{ __html: post.title }} />",
+      "new": "            <a href={url(`/${post.slug}/`)} dangerouslySetInnerHTML={{ __html: post.title }} />",
+      "expectedCaught": true
+    },
+    {
+      "id": "missing-redirect",
+      "defect": "/?p=<id> answers 404 instead of the 301 to the post.",
+      "file": "lib/route.ts",
+      "old": "      return p?.status === 'publish' && p.path ? redirect(p.path) : { kind: 'notfound' };",
+      "new": "      return params.has('p') ? { kind: 'notfound' } : p?.status === 'publish' && p.path ? redirect(p.path) : { kind: 'notfound' };",
+      "expectedCaught": true
+    },
+    {
+      "id": "wrong-pagination",
+      "defect": "Listings show 9 posts per page instead of 10.",
+      "file": "lib/site.ts",
+      "old": "export const PER_PAGE = () => Number(site().site.options.posts_per_page ?? 10);",
+      "new": "export const PER_PAGE = () => Number(site().site.options.posts_per_page ?? 10) - 1;",
+      "expectedCaught": true
+    },
+    {
+      "id": "missing-category",
+      "defect": "Template: Comments loses its second category.",
+      "file": "lib/content.ts",
+      "old": "  cached = JSON.parse(raw.replaceAll('{{origin}}', ORIGIN)) as Export;",
+      "new": "  cached = JSON.parse(raw.replaceAll('{{origin}}', ORIGIN)) as Export;\n  for (const p of cached.posts) if (p.id === 1148) p.categories = p.categories.filter((_, i) => i !== 1);",
+      "expectedCaught": true
+    },
+    {
+      "id": "changed-menu",
+      "defect": "The first two items of the primary menu are swapped.",
+      "file": "components/parts.tsx",
+      "old": "  const items = menu.items.slice().sort((a, b) => a.order - b.order);",
+      "new": "  const items = menu.items.slice().sort((a, b) => a.order - b.order);\n  if (location === 'primary') [items[0], items[1]] = [items[1], items[0]];",
+      "expectedCaught": true
+    },
+    {
+      "id": "missing-feed-item",
+      "defect": "Every posts feed drops its last (oldest) item.",
+      "file": "lib/feeds.ts",
+      "old": "  return all.slice(0, RSS_PER());",
+      "new": "  return all.slice(0, RSS_PER() - 1);",
+      "expectedCaught": true
+    },
+    {
+      "id": "wrong-date-format",
+      "defect": "Dates on the pages are written Y-m-d instead of F j, Y.",
+      "file": "components/dates.ts",
+      "old": "  return `${MONTHS[p.m - 1]} ${p.day}, ${p.y}`;",
+      "new": "  return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;",
+      "expectedCaught": true
+    },
+    {
+      "id": "lost-alt-text",
+      "defect": "Images in the content of a single view lose their alt text.",
+      "file": "components/theme.tsx",
+      "old": "        <div className=\"entry-content\" dangerouslySetInnerHTML={{ __html: (post.pages[page - 1] ?? '') + pageLinks(post, page) }} />",
+      "new": "        <div className=\"entry-content\" dangerouslySetInnerHTML={{ __html: (post.pages[page - 1] ?? '').replace(/alt=\"[^\"]*\"/g, 'alt=\"\"') + pageLinks(post, page) }} />",
+      "expectedCaught": true
+    },
+    {
+      "id": "canonical-without-slash",
+      "defect": "The canonical link of a single view points at the address without its slash.",
+      "file": "lib/head.ts",
+      "old": "    links.push({ rel: 'canonical', href: `${origin}${p.path}${r.page > 1 ? `${r.page}/` : ''}` });",
+      "new": "    links.push({ rel: 'canonical', href: `${origin}${p.path}${r.page > 1 ? `${r.page}/` : ''}`.replace(/\\/$/, '') });",
+      "expectedCaught": true
+    },
+    {
+      "id": "feed-content-type",
+      "defect": "RSS 2 feeds are served as text/xml instead of application/rss+xml.",
+      "file": "lib/feeds.ts",
+      "old": "  return new Response(rss2(f.listing, selfUrl, posts), { headers: xml('application/rss+xml') });",
+      "new": "  return new Response(rss2(f.listing, selfUrl, posts), { headers: xml('text/xml') });",
+      "expectedCaught": true
+    }
+  ]
+}

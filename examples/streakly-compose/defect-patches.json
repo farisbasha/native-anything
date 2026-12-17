@@ -1,0 +1,95 @@
+{
+  "about": "Planted defects of the Streakly Jetpack Compose port (expo-to-compose), written and committed before any run. Planted into the Kotlin source by scripts/android-defect-patch.mjs when build.sh runs with RWA_DEFECT=<id>; scored by scripts/android-defects.mjs against defects.json.",
+  "defects": [
+    {
+      "id": "c01-today-title-regular",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "Txt(\"Today\", Type.LargeTitle)",
+      "new": "Txt(\"Today\", Type.LargeTitle, weight = 400)"
+    },
+    {
+      "id": "c02-date-not-upper",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "p.textSecondary, upper = true, spacing = 0.5f)",
+      "new": "p.textSecondary, upper = false, spacing = 0.5f)"
+    },
+    {
+      "id": "c03-cards-gap-tight",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "RNView(gap = Spacing.three) {\n                items.forEach",
+      "new": "RNView(gap = Spacing.two) {\n                items.forEach"
+    },
+    {
+      "id": "c04-plus-button-smaller",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "width = 48.dp, height = 48.dp, align = RNAlign.Center, justify = RNJustify.Center,\n                    shape = CircleShape, background = p.text,",
+      "new": "width = 44.dp, height = 44.dp, align = RNAlign.Center, justify = RNJustify.Center,\n                    shape = CircleShape, background = p.text,"
+    },
+    {
+      "id": "c05-progress-label-case",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "else -> \"Daily progress\"",
+      "new": "else -> \"Daily Progress\""
+    },
+    {
+      "id": "c06-today-letter-muted",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "if (day.key() == today) p.text else p.textMuted",
+      "new": "p.textMuted"
+    },
+    {
+      "id": "c07-version-text",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "Txt(\"1.0.0\", color = p.textSecondary)",
+      "new": "Txt(\"1.0.1\", color = p.textSecondary)"
+    },
+    {
+      "id": "c08-appearance-label-missing",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "SectionLabel(\"Appearance\")\n",
+      "new": ""
+    },
+    {
+      "id": "c09-reminders-note-text",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "\"Habits with reminders will notify you\"",
+      "new": "\"Habits with reminders notify you\""
+    },
+    {
+      "id": "c10-title-left",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "Txt(title, Type.Heading, maxLines = 1, align = TextAlign.Center, flex = 1f)",
+      "new": "Txt(title, Type.Heading, maxLines = 1, align = TextAlign.Start, flex = 1f)"
+    },
+    {
+      "id": "c12-name-placeholder-text",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "\"e.g. Drink water\"",
+      "new": "\"e.g. Read\""
+    },
+    {
+      "id": "c13-field-height",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "height = 48.dp, margin = margin, pad = rnPad(h = CardPadding)",
+      "new": "height = 44.dp, margin = margin, pad = rnPad(h = CardPadding)"
+    },
+    {
+      "id": "c14-description-label-text",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "SectionLabel(\"Short description\")",
+      "new": "SectionLabel(\"Description\")"
+    },
+    {
+      "id": "c15-stat-label-text",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "StatTile(\"${stats.best}\", \"Best\", accent)",
+      "new": "StatTile(\"${stats.best}\", \"Longest\", accent)"
+    },
+    {
+      "id": "c17-edit-chip-stronger",
+      "file": "app/src/main/kotlin/dev/rewriteanything/streakly/Screens.kt",
+      "old": "background = accent.withAlpha(AlphaSoft),\n        ) { Txt(\"Edit\", Type.BodyStrong, accent) }",
+      "new": "background = accent.withAlpha(AlphaMedium),\n        ) { Txt(\"Edit\", Type.BodyStrong, accent) }"
+    }
+  ]
+}

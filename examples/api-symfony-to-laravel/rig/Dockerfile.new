@@ -1,0 +1,7 @@
+# The Laravel port as built by the web proof's build-port.sh (production vendor/, the original's compiled assets, icons and
+# translation catalogues, compiled views), on the shared PHP image. Each start builds the schema and loads the original's rows.
+ARG PHP_IMAGE=rwa-sl-php
+FROM ${PHP_IMAGE}
+COPY app /app
+WORKDIR /app
+CMD ["sh", "-c", "php artisan migrate:fresh --seed --force -q && LD_PRELOAD=${RWA_FAKETIME_LIB} exec php -S 127.0.0.1:${PORT} -t public public/.rwa-router.php"]

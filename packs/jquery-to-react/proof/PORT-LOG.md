@@ -58,6 +58,17 @@ Written while preparing the pre-registration and, later, during the port. The fi
     builds it with a script after load. Change: sign-in and sign-up are rendered into their HTML at build time (`renderToString`,
     `scripts/prerender.mjs`) and hydrated. Linux: 0 px in both runs; macOS: the 5 sign-in and sign-up states 0 px, no console error. Hosted preview 50046629128:
     36 of 36.
+22. The first ledger run recorded as the first application (run 50076864470, after #435): 35 of 36, `signup` at phone size off by
+    sub-pixel anti-aliasing in the "Signup" label. Same port tree, Chrome 159.0.8154.58 and runner image as the 36 of 36 run
+    50051469800; the two builds' output is byte for byte the same, the original's captures are the same in both runs, the port's
+    element trees are the same; only the port's label pixels changed, and they are the same in both of the run's own port captures.
+    So the port's pixels depended on the machine it was captured on, and **the 36 of 36 runs passed partly by luck**.
+23. Cause, found with a MutationObserver in the run's own built page: while hydrating, React sets `type` and `name` on every input,
+    and `value` on the submit input, again, to the same strings (`INPUT@value=Signup old=Signup`). The browser lays out and repaints
+    those controls after the page has been drawn; when that lands after the first paint, the label is anti-aliased differently. Fix:
+    the inputs of the two hydrated pages are rendered with `type`, `name` and `value` only on the server (`StaticInput` in
+    `src/mount.tsx`); the client render leaves them out, so hydration writes nothing. The same probe on the new build: no attribute
+    written on sign-in or sign-up (only the parser's whitespace after `</body>`, which draws nothing).
 
 ## Turned into rules
 
@@ -78,6 +89,7 @@ Written while preparing the pre-registration and, later, during the port. The fi
 - dom.14: from entry 18
 - done-when.05: from entry 19
 - dom.20: from entries 20 and 21
+- dom.24: from entries 22 and 23
 
 ## Not turned into rules
 

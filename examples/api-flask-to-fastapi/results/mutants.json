@@ -1,0 +1,194 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "flask->fastapi",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "duplicate-register-status-409",
+      "defect": "registering a taken user answers 409 instead of 422",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users returns 409 on fastapi; flask returns 422",
+      "findings": 3,
+      "top": [
+        "POST /api/users returns 409 on fastapi; flask returns 422",
+        "POST /api/users returns 409 on fastapi; flask returns 422",
+        "POST /api/users returns 409 on fastapi; flask returns 422"
+      ]
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article objects lack the description field",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: fastapi omits field(s) `article.description` that flask returns",
+      "findings": 56,
+      "top": [
+        "POST /api/articles: fastapi omits field(s) `article.description` that flask returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0].description` that flask returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0].description` that flask returns",
+        "GET /api/articles: fastapi omits field(s) `articles[0].description` that flask returns"
+      ]
+    },
+    {
+      "id": "user-bio-null-as-empty",
+      "defect": "a user without bio prints an empty string instead of null",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users: type of `user.bio` differs",
+      "findings": 30,
+      "top": [
+        "POST /api/users: type of `user.bio` differs",
+        "POST /api/users: type of `user.bio` differs",
+        "POST /api/users/login: type of `user.bio` differs",
+        "GET /api/user: type of `user.bio` differs"
+      ]
+    },
+    {
+      "id": "article-list-newest-first",
+      "defect": "the article list is sorted newest first",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: fastapi adds field(s) `articles[2].tagList[0]`, `articles[2].tagList[1]`, `articles[3].tagList[0]`, `articles[3].tagList[1]`, `articles[3].tagList[2]` that flask does not return",
+      "findings": 15,
+      "top": [
+        "GET /api/articles: fastapi adds field(s) `articles[2].tagList[0]`, `articles[2].tagList[1]`, `articles[3].tagList[0]`, `articles[3].tagList[1]`, `articles[3].tagList[2]` that flask does not return",
+        "GET /api/articles: fastapi omits field(s) `articles[6].tagList[0]`, `articles[6].tagList[1]`, `articles[6].tagList[2]` that flask returns",
+        "GET /api/articles: type of `articles[0].author.bio`, `articles[0].author.image`, `articles[2].author.bio`, `articles[2].author.image`, `articles[3].author.bio`, `articles[3].author.image` (+2) differs",
+        "GET /api/articles: value of `articles[0].author.email`, `articles[0].author.username`, `articles[0].body`, `articles[0].description`, `articles[0].slug`, `articles[0].title` (+29) differs"
+      ]
+    },
+    {
+      "id": "article-limit-plus-one",
+      "defect": "the article list returns one row more than the limit",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: fastapi adds field(s) `articles[1]` that flask does not return",
+      "findings": 2,
+      "top": [
+        "GET /api/articles: fastapi adds field(s) `articles[1]` that flask does not return",
+        "GET /api/articles: value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "article-not-found-message-changed",
+      "defect": "the 404 text says `Not found` instead of `Article not found`",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles/{{slug}}: error body wording differs (status 404)",
+      "findings": 11,
+      "top": [
+        "GET /api/articles/{{slug}}: error body wording differs (status 404)",
+        "GET /api/articles/unknown-slug-{{uid}}: error body wording differs (status 404)",
+        "PUT /api/articles/unknown-slug-{{uid}}: error body wording differs (status 404)",
+        "POST /api/articles/unknown-slug-{{uid}}/favorite: error body wording differs (status 404)"
+      ]
+    },
+    {
+      "id": "articles-count-as-string",
+      "defect": "articlesCount of the list is serialised as a string",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: type of `articlesCount` differs",
+      "findings": 15,
+      "top": [
+        "GET /api/articles: type of `articlesCount` differs",
+        "GET /api/articles: type of `articlesCount` differs",
+        "GET /api/articles: type of `articlesCount` differs",
+        "GET /api/articles: type of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "timestamps-plain-format",
+      "defect": "createdAt and updatedAt are printed as `YYYY-MM-DD HH:MM:SS`",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users: value of `user.createdAt`, `user.updatedAt` differs",
+      "findings": 120,
+      "top": [
+        "POST /api/users: value of `user.createdAt`, `user.updatedAt` differs",
+        "POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs",
+        "GET /api/articles: value of `articles[0].createdAt`, `articles[0].updatedAt` differs"
+      ]
+    },
+    {
+      "id": "no-author-check-article-update",
+      "defect": "any user can update someone else's article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /api/articles/{{slug}} returns 200 on fastapi; flask returns 404",
+      "findings": 6,
+      "top": [
+        "PUT /api/articles/{{slug}} returns 200 on fastapi; flask returns 404",
+        "PUT /api/articles/{{sa}} returns 200 on fastapi; flask returns 404",
+        "articles.body: stored value differs for 1 row(s), e.g. {author=authz_a_r1, title=Authz Article r1}: \"test\" vs \"hijacked\"",
+        "GET /api/articles: value of `articles[4].body` differs"
+      ]
+    },
+    {
+      "id": "method-not-allowed-without-allow-header",
+      "defect": "the 405 page no longer carries the Allow header",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: no request of the corpus uses a method a route does not allow (no 405 expected anywhere in the RealWorld collection or the flow requests), and this run used --no-probes, which switches off the proof's own wrong-method probes. The `allow` header is on the compared list, so a request that reached the 405 would show it."
+    },
+    {
+      "id": "unfollow-does-nothing",
+      "defect": "unfollow answers success but keeps the follow",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "follows: 2 row(s) stored by fastapi that flask does not store",
+      "findings": 3,
+      "top": [
+        "follows: 2 row(s) stored by fastapi that flask does not store",
+        "DELETE /api/profiles/feedc_{{uid}}/follow: value of `profile.following` differs",
+        "DELETE /api/profiles/ann_{{uid}}/follow: value of `profile.following` differs"
+      ]
+    },
+    {
+      "id": "article-tag-filter-prefix-match",
+      "defect": "the tag filter matches tags that merely start with the value",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every tag filter the corpus sends is a whole tag and no other tag in the data starts with it (tag=flow with tags flow/Test Tag/ab/other; tag=d_r1 with d_r1/t_r1), so a prefix match returns the same articles as an exact match."
+    },
+    {
+      "id": "tag-list-sorted-descending",
+      "defect": "the tag list is sorted by name, descending",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[4]`, `tags[6]` differs",
+      "findings": 3,
+      "top": [
+        "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[4]`, `tags[6]` differs",
+        "GET /api/tags/: value of `tags[0]`, `tags[1]`, `tags[4]`, `tags[6]` differs",
+        "GET /api/tags: value of `tags[0]`, `tags[1]`, `tags[2]` differs"
+      ]
+    },
+    {
+      "id": "password-hashed-lowercased",
+      "defect": "passwords are hashed lower-cased at registration but checked as typed",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": [],
+      "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so hashing the lower-cased password and comparing the lower-case input behaves the same."
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "express->fastify",
+  "root": ".",
+  "note": "One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "article-create-status-200",
+      "defect": "creating an article answers 200 instead of 201",
+      "file": "controllers/articles.js",
+      "old": "  reply.code(201);\n  return { article };",
+      "new": "  return { article };",
+      "expectedCaught": true
+    },
+    {
+      "id": "profile-followers-count-missing",
+      "defect": "profile response has no followersCount",
+      "file": "helper/helpers.js",
+      "old": "    toAppend.dataValues.followersCount = followersCount;\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "feed-order-oldest-first",
+      "defect": "the feed lists oldest articles first",
+      "file": "controllers/articles.js",
+      "old": "    order: [[\"createdAt\", \"DESC\"]],\n    where: { userId",
+      "new": "    order: [[\"createdAt\", \"ASC\"]],\n    where: { userId",
+      "expectedCaught": false,
+      "missReason": "corpus-gap: the feed never holds two articles. The RealWorld collection's article creation sends no tagList, the original answers 500 and the run waives it (cascade on both sides), so feed/05 and feed/06 create nothing; the flow's feed request sees only the one article ann wrote. One item has no order to compare."
+    },
+    {
+      "id": "list-offset-off-by-one",
+      "defect": "article list skips one extra article per page",
+      "file": "controllers/articles.js",
+      "old": "    offset: offset * limit,\n    order: [[\"createdAt\", \"DESC\"]],\n  };",
+      "new": "    offset: offset * limit + 1,\n    order: [[\"createdAt\", \"DESC\"]],\n  };",
+      "expectedCaught": true
+    },
+    {
+      "id": "forbidden-message-text",
+      "defect": "different wording of the not-the-author error",
+      "file": "helper/customErrors.js",
+      "old": "You are not the author of this ${message}",
+      "new": "You are not allowed to change this ${message}",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorites-count-as-string",
+      "defect": "favoritesCount is sent as a string",
+      "file": "helper/helpers.js",
+      "old": "article.dataValues.favoritesCount = favoritesCount;",
+      "new": "article.dataValues.favoritesCount = String(favoritesCount);",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-timestamp-no-millis",
+      "defect": "comment createdAt loses the milliseconds",
+      "file": "models/Comment.js",
+      "old": "        articleId: undefined,\n        userId: undefined,",
+      "new": "        articleId: undefined,\n        userId: undefined,\n        createdAt: this.createdAt && this.createdAt.toISOString().replace(/\\.\\d+Z$/, \"Z\"),",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-update-no-owner-check",
+      "defect": "any logged-in user can edit any article",
+      "file": "controllers/articles.js",
+      "old": "  if (loggedUser.id !== article.author.id) {\n    throw new ForbiddenError(\"article\");\n  }\n\n  const { title",
+      "new": "  const { title",
+      "expectedCaught": true
+    },
+    {
+      "id": "cors-header-missing",
+      "defect": "Access-Control-Allow-Origin header is no longer sent",
+      "file": "index.js",
+      "old": "  reply.header(\"Access-Control-Allow-Origin\", \"*\");\n",
+      "new": "",
+      "expectedCaught": false,
+      "missReason": "comparator-gap: only content-type, www-authenticate, allow and location are compared by default (docs/api-mode.md normalise.headers); Access-Control-Allow-Origin is not on that list and this proof's config does not add it, so the missing header is not looked at."
+    },
+    {
+      "id": "unfavorite-does-nothing",
+      "defect": "DELETE favorite leaves the article favorited",
+      "file": "controllers/favorites.js",
+      "old": "  if (req.method === \"DELETE\") await article.removeUser(loggedUser);\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "list-tag-filter-ignored",
+      "defect": "the tag filter of the article list is ignored",
+      "file": "controllers/articles.js",
+      "old": "        ...(tag && { where: { name: tag } }),\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-list-reversed",
+      "defect": "the tag list comes back in reverse order",
+      "file": "index.js",
+      "old": "appendTagList(tagList)",
+      "new": "appendTagList(tagList.reverse())",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-password-lowercased",
+      "defect": "login compares the lower-cased password",
+      "file": "controllers/users.js",
+      "old": "bcryptCompare(user.password, existentUser.password)",
+      "new": "bcryptCompare(String(user.password).toLowerCase(), existentUser.password)",
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every password the corpus sends is already lower case (password123, nope), so lower-casing it before the compare changes no answer."
+    },
+    {
+      "id": "login-email-lowercased",
+      "defect": "login looks the email up in lower case",
+      "file": "controllers/users.js",
+      "old": "existentUser = await User.findOne({ where: { email: user.email } });",
+      "new": "existentUser = await User.findOne({ where: { email: String(user.email).toLowerCase() } });",
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every email the corpus sends is already lower case (ann_r1@flow.test, auth_r1@test.com; the run id is \"r1\"), so lower-casing it before the lookup changes no answer."
+    }
+  ]
+}

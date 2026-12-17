@@ -16,7 +16,7 @@ orig="$work/original-captures/$device"
 ref="$orig/original-a"
 mkdir -p "$work/mutants"
 cat > "$work/mutants/flow.json" <<'JSON'
-{ "start": "/", "states": [ { "name": "home" }, { "name": "article", "start": "/#/article/bts-army-xcs21l" } ] }
+{ "start": "/", "states": [ { "name": "home" }, { "name": "home-tag", "actions": [{ "tap": "dragons" }] }, { "name": "article", "start": "/#/article/bts-army-xcs21l" } ] }
 JSON
 
 node "$here/mock-api/server.mjs" "$PORT" & mock=$!
@@ -88,4 +88,5 @@ mutate aria-current-dropped src/components/NavLink/NavLink.jsx 'aria-current={is
 mutate hash-redirect-dropped src/app/layout.jsx 'location.replace(location.hash.slice(1));' ''
 # The "active" class of the current link forgotten.
 mutate active-class-dropped src/components/NavItem/NavItem.jsx '`nav-link ${isActive ? "active" : ""}`' '"nav-link "'
+[ -z "${EXTRA:-}" ] || . "$EXTRA" # more defects (scripts/web-proof/extra-mutants/)
 echo "mutant	structural	pixel	pixel-strict"; cat "$work/mutants/results.tsv"

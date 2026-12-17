@@ -1,5 +1,5 @@
 # Starter pairs: the wanted migrations that get an issue first (node scripts/wanted/open-issues.mjs --starters).
-# Popular, size S or M, provable today, spread across web, backend, Rust and Go, mobile and data. One id per line;
+# Popular, size S or M, provable today (a starter stays here after it gets its pack; the script skips it), spread across web, backend, Rust and Go, mobile and data. One id per line;
 # test/wanted-starters.test.ts checks each one against packs/wanted.yaml. The other pairs are claimed with the issue
 # form "Claim a wanted migration".
 

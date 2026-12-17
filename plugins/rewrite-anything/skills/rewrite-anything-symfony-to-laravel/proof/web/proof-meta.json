@@ -1,0 +1,30 @@
+{
+  "pack": "symfony-to-laravel",
+  "kind": "prove",
+  "mode": "web",
+  "judgeSha": "fc0d79060c4af679c7a892ace1a598bfa4e097ab",
+  "portSha": "fc0d79060c4af679c7a892ace1a598bfa4e097ab",
+  "portTree": "37d354761ec85a35e30a4eac3fb298a419501bdf",
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "13"
+    },
+    {
+      "id": "php",
+      "version": "8.3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ]
+}

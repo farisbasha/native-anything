@@ -5,7 +5,20 @@ and EmpAdmin, a one-page admin with a Bootstrap 3 modal and pagination.js ([exam
 pack's status comes from the proof ledger (`rwa ledger show jquery-to-react`), written only by the hosted run on `main`; nothing on
 this page is that run.
 
-Showcase run: 50051469800 (the job board's ledger run; the report linked from pack.yaml shows the job board, 36 of 36).
+## Newest ledger run of the first application: pass, 36 of 36
+
+[results/ledger-50101104715.proof-report.v0.json](results/ledger-50101104715.proof-report.v0.json) is the report of run 50101104715 on `main`, after the
+hydration fix (#449): 36 of 36, noise floor 0 px, attested. Its runner image (20261129) and Chrome (158.0.8127.88) differ from the
+runs before it (20261214, 159.0.8154.58).
+
+## The run before it: fail, 35 of 36
+
+[results/ledger-50076864470.proof-report.v0.json](results/ledger-50076864470.proof-report.v0.json) is the report of run
+50076864470 on `main`, the first ledger run recorded without `app` (the earlier 36 of 36, run 50051469800, was recorded with
+`app: job-listing` by mistake, #435). Same port tree, Chrome and runner image as that run; `signup` at phone size differs from the
+original by sub-pixel anti-aliasing in the button label (1 px at the check's scale), while desktop and every other state match at 0 px. Cause (PORT-LOG 22 and 23, rule `dom.24`): React re-wrote the inputs' `type`, `name` and `value` while hydrating, and the
+repaint landed after the first paint on that run's machine; the 36 of 36 runs passed partly by luck. Fixed in the port; the hosted
+previews of the fix are below.
 
 ## First complete local run (kept as it is)
 
@@ -33,6 +46,8 @@ GitHub-hosted ubuntu, judge and port at the pull request. A preview never writes
 | 50036061205 | as first written | 33 of 36: `signin`, `signup`, `signin-empty-submit` at phone size, 1 to 44 px in the button label |
 | 50041615288 | + the original's whitespace text nodes on those pages | 33 of 36, the same pixels (hypothesis refuted) |
 | 50046629128 | + sign-in and sign-up pre-rendered and hydrated (`dom.20`) | **36 of 36**, noise floor 0 px |
+| 50085611913 | + hydration writes no input attribute (`dom.24`) | **36 of 36**, noise floor 0 px |
+| 50094586479 | the same port, again | **36 of 36**, noise floor 0 px |
 
 The cause was bisected on Linux (port log entries 20 and 21): the port's own DOM saved as static HTML matches at 0 px, while the same
 DOM built by a script after load is drawn a sub-pixel off at a phone's scale. macOS showed nothing; only the hosted run did.

@@ -41,3 +41,20 @@ Don't: seed with factories; Faker gives other values each run.
 - check: review
 
 Force JSON rendering for API routes when the original always answers JSON, so a request without `Accept` still gets it.
+
+## setup.06 Keep a view's leading whitespace when the HTML must match
+- level: should
+- check: G16
+
+Evidence: packs/symfony-to-laravel/examples/symfony-demo/PORT-LOG.md entries 4 and 5. Laravel left-trims every rendered view
+(PhpEngine::evaluatePath); an included partial loses its first line's indentation.
+Do: register a Blade engine whose evaluatePath() returns the buffer untrimmed, as packs/symfony-to-laravel/mappings/twig-to-blade.md twig.01.
+Don't: re-indent every partial by hand to make up for the trim.
+
+## setup.07 Render a layout's default section only when the page does not define it
+- level: should
+- check: G16
+
+Blade runs the default body of `@section ... @show` even when the child replaced it: queries, session reads, flash reads.
+Do: `@if (array_key_exists('name', $__env->getSections()))@yield('name')@else ... @endif` (twig.02).
+Don't: use `@hasSection` for this; it is false for a section defined as empty.

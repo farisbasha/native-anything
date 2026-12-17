@@ -1,0 +1,18 @@
+{
+  "name": "fixture",
+  "private": true,
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build"
+  },
+  "dependencies": {
+    "vue": "^2.6.11",
+    "vue-router": "^3.1.6",
+    "vuex": "^3.3.0"
+  },
+  "devDependencies": {
+    "@vue/cli-service": "~4.2.3",
+    "node-sass": "^4.13.1",
+    "vue-template-compiler": "^2.6.11"
+  }
+}

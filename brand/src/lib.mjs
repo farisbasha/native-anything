@@ -127,6 +127,10 @@ const PROBE = function probe(W, H) {
   }
   return [...new Set(P)];
 }.toString();
+/** Throws when any poster reported a layout problem (a list of "file: problem" strings): the build must not pass with one. */
+export function assertNoLayoutProblems(layout) {
+  if (layout.length) throw new Error(`layout problems (text overflowing its box, outside the canvas, or overlapping):\n${layout.join('\n')}`);
+}
 let n = 0;
 /** Render an HTML document (string) to PNG at w x h CSS px, deviceScaleFactor = scale. */
 export async function htmlToPng(html, pngFile, w, h, { scale = 1, bg = null, wait = 120 } = {}) {

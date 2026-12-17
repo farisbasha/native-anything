@@ -9,7 +9,7 @@ from:
 to:
   framework: nextjs
   platform: web
-  tested_versions: ["Next.js 16 (App Router, pages generated at build time, next start): planned, the port is not written yet"]
+  tested_versions: ["Next.js 16.5.3 (App Router, pages generated at build time, next start)", "React 19.3.1", "Node 22"]
 profiles: []
 driver: web
 surfaces: [web, api]   # pages by the web proof, every old address by the API proof; verified needs both
@@ -22,7 +22,7 @@ entry:
   skill: SKILL.md
   poster: poster.json
 examples:
-  licence: MIT
+  licence: MIT AND GPL-2.0-or-later   # the port folder reproduces the GPL theme's markup: GPL-2.0-or-later (examples/theme-unit-test/LICENSE)
   source: this repository (examples/theme-unit-test); WordPress, the theme and the content are fetched at their pins, never copied
 commands:
   - run: examples/theme-unit-test/site.sh build <out>
@@ -38,4 +38,5 @@ commands:
   - run: npx rewrite-anything prove api --config <config>.api.json
     purpose: Ask both sides every address of the list and compare status, Location, Content-Type and the facts of each body.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/results/proof-report.v0.json   # web proof, branch run 50065988011 (hosted); the proofs that count run on main

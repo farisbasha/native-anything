@@ -1,0 +1,18 @@
+# The port. Built from the port directory (port/). This Dockerfile always comes from the judge checkout.
+# The dependency layer depends only on Cargo.toml and Cargo.lock (proof.json `buildCache`), so a change to src/
+# rebuilds the crate alone and the hosted run can reuse the layer.
+FROM rust:1.92-slim-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir src && echo 'fn main() {}' > src/main.rs \
+ && cargo build --release --locked \
+ && rm -rf src target/release/conduit-axum-flask-port* target/release/deps/conduit_axum_flask_port* target/release/.fingerprint/conduit-axum-flask-port*
+COPY src ./src
+RUN cargo build --release --locked && rustc --version > /src/rustc-version
+
+FROM debian:bookworm-slim
+COPY --from=build /src/target/release/conduit-axum-flask-port /usr/local/bin/conduit-axum-flask-port
+COPY --from=build /src/Cargo.lock /src/rustc-version /app/
+# the SQLite file lives in the mounted data dir (DATABASE_URL from rig.sh), as the original's does
+ENV PORT=8080
+CMD ["conduit-axum-flask-port"]

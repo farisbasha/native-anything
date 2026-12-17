@@ -2,6 +2,6 @@
   "title": "Django to Axum",
   "subtitle": "A Python backend rewritten in Rust: every answer, row, mail and permission checked against the original",
   "from": { "label": "Django" },
-  "to": { "label": "Axum (Rust)" },
+  "to": { "label": "Rust (Axum)" },
   "status": "experimental"
 }

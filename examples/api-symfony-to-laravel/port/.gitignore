@@ -1,0 +1,11 @@
+/vendor/
+# taken from the original's pinned build at build time (build/take-from-original.sh), never committed
+/public/assets/
+/public/favicon.*
+/public/apple-touch-icon.png
+/public/robots.txt
+/public/.rwa-router.php
+/resources/icons/
+/resources/translations/
+/database/seed/
+.env

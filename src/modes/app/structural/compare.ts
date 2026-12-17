@@ -982,6 +982,24 @@ export function compareTrees(ref: ElementTree, cand: ElementTree, opts: CompareO
         cand: refOf(c),
       });
     }
+    // An image's accessible name (alt, aria-label, aria-labelledby) is what a screen reader says for it and what shows when
+    // it does not load; an emptied or changed alt draws nothing, so neither the pixels nor the geometry see it (#306).
+    // Web trees on both sides only: there `name` is the same accessible-name computation.
+    if (same && r.kind === 'image' && c.kind === 'image') {
+      const rn = normName(r.item.name);
+      const cn = normName(c.item.name);
+      if (rn !== cn)
+        findings.push({
+          kind: 'text',
+          severity: 'error',
+          message: `image ${rn ? q(rn) : '(no name)'} is ${cn ? `named ${q(cn)}` : 'without a name'} in the port (alt or aria-label)`,
+          hint: rn
+            ? `Give the image the original's alt text (or aria-label for an icon): ${q(rn)}.`
+            : 'The original image has no accessible name (empty alt or none): remove the alt or aria-label the port added.',
+          ref: refOf(r),
+          cand: refOf(c),
+        });
+    }
     if (foldSpans && r.kind === 'text' && c.kind === 'text' && p.how === 'exact')
       findings.push(...spanFindings(r, c, tol));
     if (r.kind === 'control' && roles.limited(r.item.role, c.item.role)) {

@@ -1,0 +1,35 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "flask->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "bcrypt-cost-10",
+      "defect": "passwords are hashed with bcrypt cost 10 instead of the original's BCRYPT_LOG_ROUNDS 13",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "users.password: stored value differs for 21 row(s), e.g. {username=role_other_r1}: \"bcrypt13\" vs \"bcrypt10\"",
+      "findings": 1,
+      "top": [
+        "users.password: stored value differs for 21 row(s), e.g. {username=role_other_r1}: \"bcrypt13\" vs \"bcrypt10\""
+      ]
+    },
+    {
+      "id": "slug-ascii-only",
+      "defect": "slugs keep only ASCII letters and digits (the original keeps letters of any script)",
+      "expectedCaught": true,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    }
+  ]
+}

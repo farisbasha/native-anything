@@ -79,9 +79,9 @@ start_new() {
   rm -rf "$data" && mkdir -p "$data"
   chmod -R a+rwX "$data"
   # the port builds its own schema (migrations) and loads its own seed, then serves
-  docker run -d --name "$PREFIX-new" --network host -e PORT="$(port_of new)" -e APP_KEY_SEED=$SECRET -e APP_SECRET=$SECRET \
+  docker run -d --name "$PREFIX-new" --network host -e PORT="$(port_of new)" -e APP_SECRET=$SECRET \
     -e "MAILER_DSN=$(smtp_dsn)" -e DB_DATABASE=/data/database.sqlite -e PHP_CLI_SERVER_WORKERS=4 \
-    -e "FAKETIME=$FROZEN" -e FAKETIME_DONT_RESET=1 -e LD_PRELOAD=$FAKETIME_LIB \
+    -e "FAKETIME=$FROZEN" -e FAKETIME_DONT_RESET=1 -e RWA_FAKETIME_LIB=$FAKETIME_LIB \
     -v "$data:/data" "$NEW_IMAGE" >/dev/null
 }
 
@@ -103,8 +103,17 @@ case "$cmd" in
     ;;
   build-new)
     src=${2:-$PAIR_DIR/port}
+    # the monthly fresh run passes --build-arg RWA_FRESH=1: build-port.sh then lets Composer take the newest allowed versions
+    case "${DOCKER_BUILD_FLAGS:-}" in *RWA_FRESH=1*) export RWA_FRESH=1 ;; esac
+    # reuse the original this rig built (build-old), if any: same pin, same assets, no second build
+    RWA_ORIGINAL_APP="$RIG_DIR/old-dist/app.tgz" "$WEB_DIR/build-port.sh" "$src" "$RIG_DIR/new-dist"
+    ctx="$RIG_DIR/new-ctx"
+    rm -rf "$ctx" && mkdir -p "$ctx/app"
+    tar -C "$ctx/app" -xzf "$RIG_DIR/new-dist/app.tgz"
+    cp "$HERE/Dockerfile.new" "$ctx/Dockerfile"
     # shellcheck disable=SC2086
-    docker build -q ${DOCKER_BUILD_FLAGS:-} --build-arg PHP_IMAGE="$(php_image)" -f "$HERE/Dockerfile.new" -t "$NEW_IMAGE" "$src" >/dev/null
+    docker build -q ${DOCKER_BUILD_FLAGS:-} --build-arg PHP_IMAGE="$(php_image)" -t "$NEW_IMAGE" "$ctx" >/dev/null
+    rm -rf "$ctx"
     ;;
   up) start_proxy ;;
   reset)
@@ -120,6 +129,8 @@ case "$cmd" in
     ;;
   restart)
     [ "${2:-}" = new ] || { echo "restart new" >&2; exit 2; }
+    # the proof's own stop step (rig.sh down) removed the proxy after the previous run: bring it back first
+    docker inspect "$PREFIX-proxy" >/dev/null 2>&1 || start_proxy
     stop_side new; start_new; wait_ready new
     ;;
   logs)
