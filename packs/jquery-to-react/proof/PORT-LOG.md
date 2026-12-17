@@ -31,6 +31,17 @@ Written while preparing the pre-registration and, later, during the port. The fi
 10. The home carousel shows three photographs of a person. Proof artifacts must not hold them: both builds replace them with
     pinned neutral pictures of the same size and format (placeholders/), so layout is still compared and the photos are not.
 
+11. Port written whole before any comparison (pre-registration). The detail page's `<p><h6>Label</h6>value</p>` is parsed into an
+    empty `<p>`, the heading, the text and another empty `<p>` (DOM dump of the original): the port renders that.
+12. The nav's `<img src="" alt="">`: React 19 drops the empty `src`; the page looks the same.
+13. Each page's markup sits in `<body>`: the port renders into `document.body`, with no wrapper element.
+14. jQuery's `fadeIn` on a shown element does nothing; the first version of the port's fade animated the shown table to `display:
+    block`. Fixed before the first run (no run had been made).
+15. The sign-up's GET sends `data: userName`, which jQuery appends to the query: `/users?userName=kemi&kemi`. Kept.
+16. The templates put API text into HTML strings; the port renders text (React escapes it). Not visible with the fixtures.
+17. First complete run: 36 of 36 at 0 px, no console error. Nothing fixed after it.
+18. The element tree holds no select's shown text: the renamed option in `edit-open` is checked by pixels only.
+
 ## Turned into rules
 
 - dom.12: from entries 3 and 4
@@ -41,7 +52,15 @@ Written while preparing the pre-registration and, later, during the port. The fi
 - dom.14: from entry 8
 - dom.15: from entry 9
 - pre-port.07: from entry 10
+- dom.16: from entry 11
+- dom.17: from entry 12
+- dom.18: from entry 13
+- dom.13: from entry 14
+- ajax.08: from entry 15
+- dom.19: from entry 16
+- dom.14: from entry 18
 
 ## Not turned into rules
 
 - Entry 1: the choice of this application, not a rule of the pair.
+- Entry 17: a result, not a rule.
