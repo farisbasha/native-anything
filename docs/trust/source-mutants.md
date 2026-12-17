@@ -193,19 +193,19 @@ Web proof `packs/vue-to-react/examples/conduit`, port source `packs/vue-to-react
 | missing-a11y-label-1 | `src/pages/Settings.tsx:66` | `aria-label="Avatar picture url"` to `` | caught | structure |  |
 | colour-token-1 | `public/main.css:33` | `--brand-dark: #237630` to `--brand-dark: #237648` | **missed** |  | corpus-gap: --brand-dark is used only by the a:hover and a:focus colour. The flow never hovers or focuses a link, so no capture shows it. |
 | truncated-text-1 | `src/pages/Settings.tsx:94` | `Or click here to logout.` to `Or click here...` | caught | replica-strict, structure |  |
-| spacing-token-2 | `src/pages/Profile.module.css:3` | `margin-right: 4px` to `margin-right: 8px` | caught | replica-strict |  |
-| font-weight-2 | `public/main.css:1104` | `font-weight: 300` to `font-weight: 400` | caught | replica-strict |  |
+| spacing-token-2 | `src/pages/Profile.module.css:3` | `margin-right: 4px` to `margin-right: 8px` | caught | replica-strict, structure |  |
+| font-weight-2 | `public/main.css:1104` | `font-weight: 300` to `font-weight: 400` | caught | replica-strict, structure |  |
 | swapped-items-2 | `src/components/AppNavigation.tsx:21` | `{ name: 'settings', title: 'Settings', display: 'authorized…` to `{ name: 'profile', params: { username }, title: username \|\|…` | caught | replica-strict, structure |  |
 | missing-a11y-label-2 | `src/components/ArticleDetailComment.tsx:13` | `alt={comment.author.username}` to `` | **missed** |  | comparator-gap: The avatar image of a comment is drawn on the article state, but its alt text is in neither the element tree nor the pixels: the structural comparator records labels of controls and text, not image alternatives, so an image-only link with no alt goes unnoticed. Probe: compare the accessible name of each link and image. |
 | colour-token-2 | `public/main.css:425` | `background-color: #eceeef` to `background-color: #eceed7` | **missed** |  | corpus-gap: The rule styles a read-only form control. No page of the app renders one, so the corpus cannot show it. |
 | truncated-text-2 | `src/pages/EditArticle.tsx:40` | `placeholder="What's this article about?"` to `placeholder="What's this article..."` | caught | replica-strict |  |
-| spacing-token-3 | `src/components/ArticleDetailMeta.module.css:3` | `margin-right: 8px` to `margin-right: 12px` | caught | replica-strict |  |
+| spacing-token-3 | `src/components/ArticleDetailMeta.module.css:3` | `margin-right: 8px` to `margin-right: 12px` | caught | replica-strict, structure |  |
 | font-weight-3 | `public/main.css:1505` | `font-weight: 300` to `font-weight: 400` | **missed** |  | corpus-gap: The rule styles the bio paragraph of a profile. The mock API serves every profile with a null bio, so the paragraph is never rendered. |
 | swapped-items-3 | `src/components/AppNavigation.tsx:17` | `{ name: 'global-feed', title: 'Home', display: 'all' }, { n…` to `{ name: 'login', title: 'Sign in', display: 'anonym' }, { n…` | caught | replica-strict, structure |  |
 | missing-a11y-label-3 | `src/components/AppLink.tsx:48` | `aria-label={rest['aria-label'] ?? name}` to `` | caught | structure |  |
 | colour-token-3 | `public/main.css:31` | `--brand-hover: #2b8e3a` to `--brand-hover: #2b8e52` | **missed** |  | corpus-gap: --brand-hover colours the hover state of buttons and links. The flow has no hover step. |
 | truncated-text-3 | `src/components/ArticleDetailCommentsForm.tsx:29` | `placeholder="Write a comment..."` to `placeholder="Write a..."` | **missed** |  | corpus-gap: The placeholder is on the comment form of the article page, shown only to a signed-in reader; the article is captured signed out. |
-| spacing-token-4 | `public/main.css:328` | `padding-right: 15px` to `padding-right: 19px` | caught | replica-strict |  |
+| spacing-token-4 | `public/main.css:328` | `padding-right: 15px` to `padding-right: 19px` | caught | replica-strict, structure |  |
 | font-weight-4 | `public/main.css:1262` | `font-weight: 700` to `font-weight: 400` | caught | replica-strict, structure |  |
 | swapped-items-4 | `src/components/AppNavigation.tsx:19` | `{ name: 'register', title: 'Sign up', display: 'anonym' }, …` to `{ name: 'create-article', title: 'New Post', display: 'auth…` | **missed** |  | equivalent: The swap exchanges the Sign up and New Post links, which are filtered by the sign-in state and never appear in the same bar, so the rendered order is the same. |
 | missing-a11y-label-4 | `src/components/ArticlesListArticlePreview.tsx:11` | `alt={article.author.username}` to `` | **missed** |  | comparator-gap: Same blind spot as missing-a11y-label-2: the author avatar in an article preview has no alt in the mutant and neither the element tree nor a screenshot differs. |
