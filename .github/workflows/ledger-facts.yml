@@ -46,7 +46,7 @@ jobs:
       actions: write # start ci.yml on the branch (workflow_dispatch)
     env:
       GH_TOKEN: ${{ github.token }}
-      BRANCH: bot/ledger-facts
+      BRANCH: bot/ledger-facts-test
       LABEL: ledger-facts
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       DRY_RUN: ${{ inputs.dry_run || github.event_name == 'push' }}
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: bot/test-facts-pr
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
