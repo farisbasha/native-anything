@@ -130,15 +130,12 @@ export function parseResolvedActivity(text: string): string | null {
 }
 
 /**
- * Package of the window in front, from `dumpsys window`: `mCurrentFocus=Window{… u0 <pkg>/<activity>}`, or while no window
- * has focus (a transition) `mFocusedApp=ActivityRecord{… u0 <pkg>/<activity> t<n>}`. Null when neither line names one.
+ * Package of the app on screen, from a uiautomator dump: the package of its first (root) node, the window the dump (and so
+ * the element tree the judge reads) shows. Null when the dump has no node with a package.
  */
-export function parseFocusedPackage(text: string): string | null {
-  for (const key of ['mCurrentFocus', 'mFocusedApp']) {
-    const m = new RegExp(`${key}=\\S+\\{[^}]*?\\bu\\d+ ([\\w.]+)/`).exec(text);
-    if (m) return m[1];
-  }
-  return null;
+export function parseFocusedPackage(xml: string): string | null {
+  const m = /<node\s[^>]*?\bpackage="([^"]+)"/.exec(xml);
+  return m ? m[1] : null;
 }
 
 /**
@@ -302,9 +299,9 @@ export class Adb {
   }
 
   /** PNG bytes from `exec-out screencap -p`; throws unless the bytes start with the PNG magic. */
-  /** Package of the window in front (`parseFocusedPackage`), null when it cannot be read. */
+  /** Package of the app on screen (`parseFocusedPackage` of a uiautomator dump), null when it cannot be read. */
   async focusedPackage(): Promise<string | null> {
-    return parseFocusedPackage(await this.sh('dumpsys window').catch(() => ''));
+    return parseFocusedPackage(await this.uiDump().catch(() => ''));
   }
 
   async screenshot(): Promise<Buffer> {

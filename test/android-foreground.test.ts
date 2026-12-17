@@ -11,22 +11,14 @@ import { type Adb, parseFocusedPackage } from '../src/modes/app/drivers/android/
 import { captureScreen, notInFrontReason } from '../src/modes/app/drivers/android/capture.js';
 
 describe('parseFocusedPackage', () => {
-  it('reads the package of the focused window', () => {
-    const t = [
-      '  mFocusedApp=ActivityRecord{c0 u0 dev.app/.MainActivity t17}',
-      '  mCurrentFocus=Window{a3b749a u0 dev.app/dev.app.MainActivity}',
-    ].join('\n');
-    assert.equal(parseFocusedPackage(t), 'dev.app');
-  });
-  it('falls back to the focused app while no window has focus', () => {
-    const t = [
-      '  mCurrentFocus=null',
-      '  mFocusedApp=ActivityRecord{c0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t1}',
-    ].join('\n');
-    assert.equal(parseFocusedPackage(t), 'com.google.android.apps.nexuslauncher');
+  it('reads the package of the root node of a uiautomator dump', () => {
+    const xml =
+      '<?xml version="1.0"?><hierarchy rotation="0"><node index="0" text="" package="com.google.android.apps.nexuslauncher" bounds="[0,0][1080,2400]"><node package="com.google.android.apps.nexuslauncher" text="Gmail" bounds="[1,1][2,2]"/></node></hierarchy>';
+    assert.equal(parseFocusedPackage(xml), 'com.google.android.apps.nexuslauncher');
   });
   it('returns null when it cannot tell', () => {
-    assert.equal(parseFocusedPackage('nothing here'), null);
+    assert.equal(parseFocusedPackage(''), null);
+    assert.equal(parseFocusedPackage('<hierarchy></hierarchy>'), null);
   });
 });
 
@@ -41,7 +33,7 @@ function fakeAdb(front: (launch: number) => string, crash = '') {
   let launches = 0;
   const calls: string[] = [];
   const adb = {
-    focusedPackage: async () => parseFocusedPackage(await adb.sh('dumpsys window')),
+    focusedPackage: async () => parseFocusedPackage(await adb.uiDump()),
     isLocked: async () => false,
     terminate: async (p: string) => void calls.push(`stop ${p}`),
     openUrl: async (p: string, u: string) => {
@@ -53,13 +45,15 @@ function fakeAdb(front: (launch: number) => string, crash = '') {
       calls.push(`launch ${p}`);
     },
     screenshot: async () => png,
-    uiDump: async () => '',
+    uiDump: async () =>
+      front(launches)
+        ? `<hierarchy><node package="${front(launches)}" bounds="[0,0][20,20]"/></hierarchy>`
+        : '',
     sh: async (cmd: string) => {
-      if (cmd === 'dumpsys window') return `  mCurrentFocus=Window{1 u0 ${front(launches)}/x.Main}`;
       if (cmd.startsWith('logcat -b crash')) return crash;
       return '';
     },
-  } as unknown as Adb & { sh: (c: string) => Promise<string> };
+  } as unknown as Adb & { uiDump: () => Promise<string> };
   return { adb, calls, launches: () => launches };
 }
 
@@ -108,7 +102,7 @@ describe('captureScreen: the app under test must be in front (#462)', () => {
 
   it('goes on when the focused window cannot be read', async () => {
     const f = fakeAdb(() => '');
-    f.adb.sh = async () => '';
+    f.adb.uiDump = async () => '';
     const shot = await captureScreen(cfg, f.adb, 'native', screen, out());
     assert.equal(shot.stable, true);
     assert.equal(f.launches(), 1);

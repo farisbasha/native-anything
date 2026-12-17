@@ -86,7 +86,8 @@ export type Side = 'original' | 'native';
 
 /**
  * Force-stops both apps, opens `screen` in one of them (cold), captures a stable frame. The app under test must be the window
- * in front when the frame is taken: a launch that ends on the launcher or another app (a crash on start, a lost intent) is
+ * on screen (the root of a uiautomator dump, the same source as the element tree) when the frame is taken: a launch that
+ * ends on the launcher or another app (a crash on start, a lost intent) is
  * opened once more (`reopened`). If it still is not in front, the shot says which package is (`notInFront`) and the last
  * crash log lines are printed; the caller fails the screen instead of judging a picture of another app (#462). When the
  * focused window cannot be read the capture goes on as before.
