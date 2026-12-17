@@ -15,7 +15,7 @@ export const articleInputSchema = z.object({
 });
 
 export const articleUpdateSchema = articleInputSchema.merge(
-  z.object({ slug: z.string({ required_error: 'Slug is required' }) }),
+  z.object({ slug: z.string({ error: 'Slug is required' }) }),
 );
 
 export const commentSchema = z.object({
