@@ -125,7 +125,8 @@ privileged publish step (ledger and attestation) is `.github/workflows/prove-pub
 ### A slow build: `buildCache`
 
 A port with a compiled build (Rust, for example) names a lock file in `proof.json`: `"buildCache": "Cargo.lock"`
-(a path under `portDir`). The hosted run then caches the port's Docker build layers under the hash of that file:
+(a path under `portDir`). The hosted run then caches the port's Docker build layers under the hash of that file (exact key only: a changed lock file builds
+cold, because the layers of an older lock made the build slower than a cold one):
 `build-port` restores them (it never saves, because it builds code from `port_ref`), and a separate `port-cache` job
 builds the dispatched commit's own port and saves them. `port-cache` runs on the default branch only (other branches restore its cache) and is skipped when
 `port_ref` or `judge_ref` names another ref and for the fresh re-proof, so a pull request can never write a cache that a later run restores. With

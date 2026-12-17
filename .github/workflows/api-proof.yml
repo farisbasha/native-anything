@@ -138,14 +138,14 @@ jobs:
           path: port-src
           persist-credentials: false
       # A proof with `buildCache` in proof.json (a slow compiled build, such as Rust) restores the build layers cached
-      # under the hash of that file. Restore only: this job builds untrusted code and never saves; port-cache does.
+      # under the hash of that file. Exact key only: layers of an older lock file made the build slower than a cold one
+      # (81 s against 67 s, examples/api-express-to-axum/README.md). Restore only: this job builds untrusted code and never saves; port-cache does.
       - name: Restore the port's build cache
         if: matrix.proof.buildCache != '' && inputs.kind != 'fresh'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/port-cache
           key: port-build-${{ matrix.proof.id }}-${{ hashFiles(format('port-src/{0}/{1}/{2}', matrix.proof.dir, matrix.proof.portDir, matrix.proof.buildCache)) }}
-          restore-keys: port-build-${{ matrix.proof.id }}-
       - name: Build the port image (Dockerfile from the judge checkout, sources from the port checkout)
         env:
           KIND: ${{ inputs.kind || 'prove' }}
@@ -191,7 +191,6 @@ jobs:
         with:
           path: ${{ runner.temp }}/port-cache
           key: port-build-${{ matrix.proof.id }}-${{ hashFiles(format('{0}/{1}/{2}', matrix.proof.dir, matrix.proof.portDir, matrix.proof.buildCache)) }}
-          restore-keys: port-build-${{ matrix.proof.id }}-
       - name: Build the port and export its build layers
         if: steps.cache.outputs.cache-hit != 'true'
         env:

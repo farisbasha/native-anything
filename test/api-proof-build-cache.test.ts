@@ -14,6 +14,13 @@ const wf: any = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/ap
 // biome-ignore lint/suspicious/noExplicitAny: workflow step
 const uses = (job: string) => (wf.jobs[job].steps as any[]).map((s) => String(s.uses ?? ''));
 
+test('the build cache is restored by its exact key only (an older lock file made the build slower than cold)', () => {
+  // biome-ignore lint/suspicious/noExplicitAny: workflow step
+  for (const job of ['build-port', 'port-cache'])
+    for (const st of wf.jobs[job].steps as any[])
+      assert.ok(!st.with?.['restore-keys'], `${job}: no restore-keys fallback`);
+});
+
 test('build-port only restores the build cache', () => {
   const u = uses('build-port');
   assert.ok(
