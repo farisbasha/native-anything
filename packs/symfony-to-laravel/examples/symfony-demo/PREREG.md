@@ -14,8 +14,10 @@ This file fixes what the `symfony-to-laravel` pack will be judged on. It is the 
 - Locked versions (from its `composer.lock`): Symfony 7.4.3 (framework, form, validator, translation, mailer), security-bundle 7.4.0,
   Doctrine ORM 3.6.0, Twig 3.22.2, Symfony UX Live Component 2.31.0, UX Icons 2.31.0, AssetMapper 7.4.3, league/commonmark 2.8.0.
   PHP 8.3 (the shared image below; the application asks for 8.2 or newer).
-- Untouched in this repository: no pack, proof or port of it exists here, and the lane that ports Next.js to Laravel uses another
-  application.
+- Untouched in this repository: no pack, proof or port of it exists here. The `nextjs-to-laravel` design (docs/nextjs-to-laravel.md,
+  merged in #315) ports a client-heavy Next.js application with Inertia and React and leaves the Blade shape "unproven until a
+  server-rendered application is ported": this port is server-rendered Blade, so its Laravel rules (Blade, sessions, CSRF, forms,
+  translations) are written once in `stacks/laravel` and shared with that pack rather than written twice.
 - Candidates read and not chosen (none was built, captured or ported): `wallabag/wallabag` (MIT, 13k stars) runs on Symfony 5.4 and
   Doctrine ORM 2, outside the Symfony 6 or 7 brief; `Sylius/Sylius` (MIT, 8.6k stars) has about 4,900 PHP files, a framework of its
   own rather than one application; `bolt/core` (MIT, 590 stars) is a CMS on Symfony 6.4 with fewer users; `kimai/kimai` is AGPL-3.0
@@ -37,7 +39,8 @@ What the application exercises, by area of the pack:
 
 ## The two proofs
 
-Both sides run the **same PHP image** (`php/Dockerfile`: PHP 8.3, ICU from Debian bookworm, `libfaketime`), so dates, plurals and
+Both sides run the **same PHP image** (`php/Dockerfile`: PHP 8.3, ICU from Debian bookworm, `libfaketime`; base images pinned by
+digest, the image built from that one Dockerfile in each job that needs it), so dates, plurals and
 sorting come from the same libraries. Both sides read the application's own committed `data/database.sqlite` (the original directly; the
 port loads the same rows after building its own schema with Laravel migrations). The server clock is frozen at 2026-06-01 12:00:00 UTC
 on both sides (`libfaketime`): the original prints "now" in a new post's date field, the footer year and an HTML comment. Configuration
@@ -49,7 +52,8 @@ application's code.
 
 [flow.json](flow.json): phone 384 x 762 (2.8125x, touch) and desktop 1280 x 900, both sides started on their own server
 (`originalServer`, `portServer`). Every state starts from a fresh browser. **No state writes to the database** (states run four times
-on one server without a reset): sign-ins write nothing in this application, and the invalid submissions are refused before saving.
+on one server without a reset): sign-ins write nothing in this application (checked: the database file is byte-identical after two
+remembered sign-ins and a failed one), and the invalid submissions are refused before saving.
 
 | State | Reached by |
 | --- | --- |
@@ -66,35 +70,38 @@ on one server without a reset): sign-ins write nothing in this application, and 
 
 The original against its second capture: **0 px in all 54** (hosted run 49972148323, ubuntu-latest, Chrome of the image).
 
-### API proof (requests): 134 requests, the database, mail, cookies and the access matrix
+### API proof (requests): 135 requests, the database, mail, cookies and the access matrix
 
 [symfony-vs-laravel.api.json](../../../../examples/api-symfony-to-laravel/symfony-vs-laravel.api.json), replayed by `rwa prove api`
 on OLD, NEW and OLD again. Every request is a real browser-shaped request (form bodies, `Origin`, the session cookie); responses are
-whole HTML (or XML, or a Live Component fragment) compared as text after the standard normalisers, plus:
+whole HTML (or XML, or a Live Component fragment) compared **as text, whitespace included**, after the standard normalisers, plus:
 
 - **status and the headers** `content-type`, `location`, `allow`, `cache-control`, `www-authenticate`;
 - **cookies** (`normalise.cookies: true`): names and attributes of every `Set-Cookie`, values masked. The original sets `PHPSESSID`
   only when a session starts and `REMEMBERME` on a remembered sign-in; a port that sets a cookie on every page fails;
-- **the database** through seven logical tables: users (password compared by bcrypt cost), posts, comments, tags, post tags, and
-  **the schema itself** (columns, types, nullability, primary keys and defaults from `pragma_table_info`, and indexes with their
-  columns and uniqueness), so "Eloquent with the same schema" is checked, not assumed;
+- **the database** through eight logical tables: users (password compared by bcrypt cost), posts, comments, tags, post tags, and
+  **the schema itself**: per column its SQLite type affinity, nullability, primary key position and default (`pragma_table_info`);
+  every index by its columns and uniqueness (`pragma_index_list`); every foreign key with its `ON DELETE` action
+  (`pragma_foreign_key_list`). So "Eloquent with the same schema" is checked, not assumed. Declared type names (`VARCHAR(255)`,
+  `CLOB`) and index names (`IDX_58A92E65F675F31B`) are not compared: SQLite enforces neither, and a Laravel migration cannot write
+  Doctrine's names without raw SQL. Everything SQLite does enforce is compared;
 - **mail**: the SMTP sink catches the notification that `CommentCreatedEvent` sends to the post's author;
 - **the access matrix**: every GET and POST of the corpus replayed as anonymous, `john_user` and `tom_admin` (writes isolated, one
   reset each), so a voter or a firewall rule that lets someone through fails.
 
 Both sides answer behind one nginx proxy that sends `Host: demo.test` (the original writes absolute URLs from the host), each on its
-own address. The requests, by group (ids in the config):
+own address. The requests, by group (ids in the config, 135 in all):
 
 | Group | Requests |
 | --- | --- |
-| Pages signed out | home (3, one with `Accept-Language: fr`: the preferred-locale redirect), blog list, pages 2, 9 (past the end) and 0 (refused by the requirement), tag filters (known, unknown), RSS (2), post (known, unknown, a slug the requirement refuses), search (2), the Live Component endpoint (valid, a tampered checksum, no `Accept`), login, an unknown locale, an unknown path |
+| Pages signed out | home (3, one with `Accept-Language: fr`: the preferred-locale redirect), blog list, pages 2, 9 (past the end) and 0 (refused by the requirement), tag filters (known, unknown), RSS (2), post (known, unknown, a slug the requirement refuses), search (2), the Live Component endpoint (its POST with a valid checksum, a tampered checksum, no `Accept`, and a GET it refuses with 405), login, an unknown locale, an unknown path |
 | Translations | the blog list in all 29 other enabled locales; the post page and the sign-in page in de, fr, ar, ja, ru, zh_CN, pt_BR |
 | Firewall | admin, new post, profile and a comment POST signed out |
 | Sign-in | no `Origin` (refused), a foreign `Origin` (refused), a wrong password and the error on the next page, an unknown user, a `_target_path`, the remembered sign-in, the sign-in page when signed in |
 | Admin (`jane_admin`) | every admin page, own and another author's post (voter), an unknown id; new post: invalid (taken title, short content), five tags, no date, a malformed date, no `Origin`, valid (flash, list, then the flash gone), "save and create new"; the new posts on the blog, their slug and the RSS; edit (own, flash; another author's); delete (bad token, another author's, valid with the token read from the page by a `match:` capture); profile (invalid, valid, flash); password (wrong, too short, valid, which signs out), the old and new password, logout with and without a `Referer` |
 | Comments (`john_user`) | the admin refused (two), a comment too short, one with an `@` (the `IsTrue` spam rule), no `Origin`, an unknown post, a valid one in English and one in French (two mails), the post with the comment, a GET on the POST-only route |
 
-A/A run (the original on both addresses, same config): see the result at the end of this file.
+A/A_RESULT
 
 ## What counts
 
@@ -104,15 +111,33 @@ hand-typed tolerance and no change to a comparator or threshold**:
 1. web: every one of the 54 results passes the structure check (default same-browser tolerances) and the replica check with the pixel
    budget equal to the original's noise floor (0 px while the original stays clean); the console check (`pageChecks.console`): no error or
    exception the original does not have;
-2. API: verdict `pass` at `failOn: any` (no finding of any severity) on all 134 requests, the seven tables, the mail, the cookies and
+2. API: verdict `pass` at `failOn: any` (no finding of any severity) on all 135 requests, the eight tables, the mail, the cookies and
    the access matrix.
+
+What whole-text equality asks of the port, said now so nobody is surprised later:
+
+- the same HTML **byte for byte after normalising**, whitespace included: Twig and Blade trim lines differently, and that is expected
+  to be the main source of findings; a text finding is one "body text differs" line per request, so the fix loop reads the raw bodies
+  in `exchanges/` (or the web proof's element tree), not the finding summary;
+- the wire format of the front-end libraries the pages use: the Live Component's `data-live-props-value` with an `@checksum` that
+  matches the original's (same secret, same algorithm), the import map block, the `csrf-token` placeholder values that the stateless
+  CSRF script replaces;
+- the original's own behaviour, mistakes included: a post submitted with no date answers **500** in the original
+  (`jane-new-no-date`: Symfony's property accessor refuses a null date); the port must answer the same, not repair it.
+
+**Both proofs in the ledger.** The ledger keeps the newest entry per pack and application, whatever the mode (`src/core/ledger/status.ts`
+on 17 December 2026): a later API pass would hide an earlier web failure of the same pack. Until the ledger tells modes apart, the
+`verified` claim for this pack is made only by reading both newest runs, and the ledger run is dispatched only after both pass on the
+same commit. The `nextjs-to-laravel` lane has the same two-proof shape; the fix (the newest entry per application **and mode**) is a
+change to the ledger rules that goes in its own pull request with its own evidence, not in this one.
 
 **One declared difference, and only this one.** The original shows its own source code in a hidden modal on most pages ("Show code":
 the PHP controller and the Twig template that rendered the page, read from disk). The port shows *its* source (the Laravel controller and
 the Blade view) in the same place; copying Symfony's code into the port would be wrong, and the text cannot be equal. The API proof
 therefore uses one command normaliser, `normalisers/source-code.mjs`, applied to both sides alike, that replaces the text inside
 `#sourceCodeModal <code>` and `.file-link` with a placeholder. It is listed in every report (`normalise.commands`). The modal is
-closed in every web state, so the web proof needs nothing.
+closed in every web state; whether the element tree still contains its hidden text was checked in the original's 27 desktop trees of
+run 49972148323: none contains a controller file name, so the web proof needs nothing.
 
 Not counted: the front-end build. The port serves the original's compiled assets (`public/assets/`, built by AssetMapper and Sass from
 the pinned commit) unchanged; moving them to Vite is a separate step the pack describes and does not prove here.
