@@ -171,10 +171,71 @@ itself. Every planted trial on Settings becomes "caught", and the two new benign
 - Several trials that were already failing as `close` now fail as `fail`.
 - No trial lost a catch, and no planted defect went from caught to missed.
 
-Re-judge of every committed capture set and the two Flutter iOS pairs: see the table below
-(`flat-swap-rejudge.json`).
+Re-judge of every committed capture set and the two Flutter iOS pairs ([`flat-swap-rejudge.json`](flat-swap-rejudge.json);
+pixel checks only: ink, cluster and surface). The last three rows are the workflow-artifact pairs, which are not committed.
 
-<!-- FLAT-SWAP-TABLE -->
+| Set | Screen | Declared flats cover (orig / port) | Guard (A) | Current judge | `countFlatSwaps` (B) |
+|---|---|---|---|---|---|
+| streakly-swiftui-local | settings | 97.2 / 97.2 % | ok | 98.94 pass | +6781 px, 90.31 fail **flip** |
+| streakly-swiftui-local | new | 92.7 / 92.7 % | ok | 99.83 pass | +665 px, 99.49 pass |
+| streakly-swiftui-local | edit | 92.8 / 92.8 % | ok | 99.82 pass | +678 px, 99.48 pass |
+| streakly-swiftui-local | today | 93.1 / 93.1 % | ok | 98.93 pass | +610 px, 98.61 pass |
+| streakly-swiftui-local | habit | 89.4 / 89.4 % | ok | 99.67 pass | +770 px, 99.4 pass |
+| streakly-swiftui-hosted-dark | settings | 1 / 1 % | fires | 99.85 pass | +282 px, 99.84 pass |
+| streakly-swiftui-hosted-dark | new | 0.2 / 0.2 % | fires | 100 pass | +112 px, 99.99 pass |
+| streakly-swiftui-hosted-dark | edit | 0.3 / 0.3 % | fires | 100 pass | +132 px, 99.99 pass |
+| streakly-swiftui-hosted-dark | today | 1.6 / 1.6 % | fires | 99.93 pass | +53 px, 99.92 pass |
+| streakly-swiftui-hosted-dark | habit | 0.8 / 0.8 % | fires | 99.98 pass | +250 px, 99.97 pass |
+| streakly-compose-a22 | settings | 97.3 / 97.3 % | ok | 99.49 pass | +3066 px, 94.72 fail **flip** |
+| streakly-compose-a22 | new | 92.4 / 92.4 % | ok | 98.64 pass | +7327 px, 94.74 fail **flip** |
+| streakly-compose-a22 | edit | 92.4 / 92.4 % | ok | 98.87 pass | +7327 px, 94.93 fail **flip** |
+| streakly-compose-a22 | today | 93.9 / 93.9 % | ok | 99.95 pass | +562 px, 99.57 pass |
+| streakly-compose-a22 | habit | 89.7 / 89.7 % | ok | 99.8 pass | +1073 px, 99.37 pass |
+| streakly-compose-emulator | settings | 97.6 / 97.5 % | ok | 99.46 pass | +1886 px, 96.41 fail **flip** |
+| streakly-compose-emulator | new | 93.5 / 93.5 % | ok | 99.96 pass | +7170 px, 95.63 fail **flip** |
+| streakly-compose-emulator | edit | 93.5 / 93.5 % | ok | 99.93 pass | +7170 px, 95.57 fail **flip** |
+| streakly-compose-emulator | today | 94.7 / 94.7 % | ok | 99.78 pass | +1109 px, 98.94 pass |
+| streakly-compose-emulator | habit | 87.9 / 87.8 % | ok | 99.81 pass | +1194 px, 99.42 pass |
+| streakly-flutter-emulator | settings | 97.6 / 97.6 % | ok | 97.4 fail | +999 px, 95.87 fail |
+| streakly-flutter-emulator | new | 93.5 / 93.5 % | ok | 99.62 pass | +5150 px, 96.53 fail **flip** |
+| streakly-flutter-emulator | edit | 93.5 / 93.6 % | ok | 99.33 pass | +5106 px, 96.26 fail **flip** |
+| streakly-flutter-emulator | today | 94.7 / 94.8 % | ok | 99.08 pass | +1417 px, 98.04 fail **flip** |
+| streakly-flutter-emulator | habit | 87.9 / 87.9 % | ok | 99.17 pass | +1760 px, 98.6 pass |
+| driftnote-swiftui-hosted-light | notes | 93.7 / 93.9 % | ok | 99.9 pass | +14672 px, 91.24 fail **flip** |
+| driftnote-swiftui-hosted-light | search | 94.3 / 94.2 % | ok | 99.79 pass | +1689 px, 98.71 pass |
+| driftnote-swiftui-hosted-light | sync | 79.5 / 79.5 % | ok | 99.96 pass | +396 px, 99.89 pass |
+| driftnote-swiftui-hosted-light | settings | 95.3 / 95.3 % | ok | 99.98 pass | +64 px, 99.93 pass |
+| driftnote-swiftui-hosted-light | editor | 98.2 / 98.2 % | ok | 99.18 pass | +56 px, 99.06 pass |
+| driftnote-swiftui-hosted-light | history | 84 / 84 % | ok | 99.08 pass | +717 px, 98.91 pass |
+| driftnote-swiftui-hosted-light | trash | 98.1 / 98 % | ok | 99.44 pass | +478 px, 98.55 pass |
+| driftnote-compose-emulator | notes | 92.6 / 92.8 % | ok | 99.49 pass | +11228 px, 93.63 fail **flip** |
+| driftnote-compose-emulator | search | 93.8 / 93.9 % | ok | 99.35 pass | +12242 px, 91.66 fail **flip** |
+| driftnote-compose-emulator | sync | 81.3 / 81.4 % | ok | 99.6 pass | +2730 px, 99.01 pass |
+| driftnote-compose-emulator | settings | 95.9 / 95.9 % | ok | 99.38 pass | +11216 px, 88.92 fail **flip** |
+| driftnote-compose-emulator | editor | 98.1 / 98.4 % | ok | 99.74 pass | +348 px, 99 pass |
+| driftnote-compose-emulator | history | 84.4 / 84.7 % | ok | 99.51 pass | +6477 px, 97.87 fail **flip** |
+| driftnote-compose-emulator | trash | 97.8 / 98 % | ok | 99.97 pass | +1362 px, 97.57 fail **flip** |
+| extra (not committed) | flutter-ios-light-settings | 97.2 / 97.2 % | ok | 99.87 pass | +6249 px, 91.71 fail **flip** |
+| extra (not committed) | flutter-ios-dark-settings | 96.8 / 96.8 % | ok | 95.81 fail | +2235 px, 93.23 fail |
+| extra (not committed) | swiftui-hosted-dark-settings-darkflats | 96.8 / 96.8 % | ok | 95.51 fail | +2426 px, 92.73 fail |
+
+**Result of the re-judge.** Of the 39 committed screens, Fix B would flip **16 from pass to fail**:
+
+- the SwiftUI light Settings (the defect above);
+- 6 of the 10 Streakly Compose screens (A22 and emulator Settings, New and Edit);
+- 3 Flutter emulator screens (New, Edit, Today);
+- Driftnote SwiftUI Notes;
+- 5 of 7 Driftnote Compose screens.
+
+It adds up to 14,672 counted pixels on a screen. Most of these are 1 px surface-edge placements at the Android emulator's
+2.625x scale and on SwiftUI. In light mode they were below pixelmatch's line, exactly like the Streakly card edge, so the
+same blindness hides them all. It flips no fail to pass, and the Flutter iOS light Settings goes from 99.87 pass to
+91.71 fail. **Fix B is consistent but not adoptable as it stands.** It would demote `expo-to-swiftui` and every Compose
+set at once, and the selftest's clean fixture would fail. It stays a research option, off by default
+(`RWA_SELFTEST_FLAT_SWAPS=1 rwa selftest`; `node scripts/trust/flat-swap-rejudge.mjs`). A version that only counts
+long runs of swapped pixels would need a new, calibrated number: that is an RFC, not this note.
+
+Fix A is clean: it fires on the five mis-configured hosted-dark screens and on nothing else.
 
 ### Adoption rule (written before adopting anything)
 

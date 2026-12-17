@@ -1,0 +1,1223 @@
+{
+ "schema": "rewrite-anything/flat-swap-rejudge@0",
+ "rows": [
+  {
+   "set": "streakly-swiftui-local",
+   "screen": "settings",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 97.2,
+    "native": 97.2
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 98.94,
+    "diffPx": 835,
+    "inkPx": 78574,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 90.31,
+    "diffPx": 7616,
+    "added": 6781,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-swiftui-local",
+   "screen": "new",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 92.7,
+    "native": 92.7
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.83,
+    "diffPx": 331,
+    "inkPx": 196424,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.49,
+    "diffPx": 996,
+    "added": 665,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-local",
+   "screen": "edit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 92.8,
+    "native": 92.8
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.82,
+    "diffPx": 345,
+    "inkPx": 195297,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.48,
+    "diffPx": 1023,
+    "added": 678,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-local",
+   "screen": "today",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 93.1,
+    "native": 93.1
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 98.93,
+    "diffPx": 1987,
+    "inkPx": 186375,
+    "cluster": 57,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.61,
+    "diffPx": 2597,
+    "added": 610,
+    "cluster": 57,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-local",
+   "screen": "habit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 89.4,
+    "native": 89.4
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.67,
+    "diffPx": 956,
+    "inkPx": 286047,
+    "cluster": 32,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.4,
+    "diffPx": 1726,
+    "added": 770,
+    "cluster": 32,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-hosted-dark",
+   "screen": "settings",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 1,
+    "native": 1
+   },
+   "flatsMismatch": true,
+   "off": {
+    "ink": 99.85,
+    "diffPx": 3924,
+    "inkPx": 2649962,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.84,
+    "diffPx": 4206,
+    "added": 282,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-hosted-dark",
+   "screen": "new",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 0.2,
+    "native": 0.2
+   },
+   "flatsMismatch": true,
+   "off": {
+    "ink": 100,
+    "diffPx": 85,
+    "inkPx": 2669997,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.99,
+    "diffPx": 197,
+    "added": 112,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-hosted-dark",
+   "screen": "edit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 0.3,
+    "native": 0.3
+   },
+   "flatsMismatch": true,
+   "off": {
+    "ink": 100,
+    "diffPx": 99,
+    "inkPx": 2665512,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.99,
+    "diffPx": 231,
+    "added": 132,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-hosted-dark",
+   "screen": "today",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 1.6,
+    "native": 1.6
+   },
+   "flatsMismatch": true,
+   "off": {
+    "ink": 99.93,
+    "diffPx": 1922,
+    "inkPx": 2630227,
+    "cluster": 120,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.92,
+    "diffPx": 1975,
+    "added": 53,
+    "cluster": 120,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-swiftui-hosted-dark",
+   "screen": "habit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 0.8,
+    "native": 0.8
+   },
+   "flatsMismatch": true,
+   "off": {
+    "ink": 99.98,
+    "diffPx": 658,
+    "inkPx": 2653581,
+    "cluster": 25,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.97,
+    "diffPx": 908,
+    "added": 250,
+    "cluster": 25,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-compose-a22",
+   "screen": "settings",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 97.3,
+    "native": 97.3
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.49,
+    "diffPx": 327,
+    "inkPx": 64291,
+    "cluster": 3,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 94.72,
+    "diffPx": 3393,
+    "added": 3066,
+    "cluster": 3,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-compose-a22",
+   "screen": "new",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 92.4,
+    "native": 92.4
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 98.64,
+    "diffPx": 2560,
+    "inkPx": 187822,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 94.74,
+    "diffPx": 9887,
+    "added": 7327,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-compose-a22",
+   "screen": "edit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 92.4,
+    "native": 92.4
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 98.87,
+    "diffPx": 2102,
+    "inkPx": 186093,
+    "cluster": 1,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 94.93,
+    "diffPx": 9429,
+    "added": 7327,
+    "cluster": 1,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-compose-a22",
+   "screen": "today",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 93.9,
+    "native": 93.9
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.95,
+    "diffPx": 72,
+    "inkPx": 147125,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.57,
+    "diffPx": 634,
+    "added": 562,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-compose-a22",
+   "screen": "habit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 89.7,
+    "native": 89.7
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.8,
+    "diffPx": 487,
+    "inkPx": 247148,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.37,
+    "diffPx": 1560,
+    "added": 1073,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-compose-emulator",
+   "screen": "settings",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 97.6,
+    "native": 97.5
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.46,
+    "diffPx": 333,
+    "inkPx": 61727,
+    "cluster": 6,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 96.41,
+    "diffPx": 2219,
+    "added": 1886,
+    "cluster": 6,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-compose-emulator",
+   "screen": "new",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 93.5,
+    "native": 93.5
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.96,
+    "diffPx": 65,
+    "inkPx": 165503,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 95.63,
+    "diffPx": 7235,
+    "added": 7170,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-compose-emulator",
+   "screen": "edit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 93.5,
+    "native": 93.5
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.93,
+    "diffPx": 113,
+    "inkPx": 164528,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 95.57,
+    "diffPx": 7283,
+    "added": 7170,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-compose-emulator",
+   "screen": "today",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 94.7,
+    "native": 94.7
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.78,
+    "diffPx": 298,
+    "inkPx": 132632,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.94,
+    "diffPx": 1407,
+    "added": 1109,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-compose-emulator",
+   "screen": "habit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 87.9,
+    "native": 87.8
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.81,
+    "diffPx": 581,
+    "inkPx": 305128,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.42,
+    "diffPx": 1775,
+    "added": 1194,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "streakly-flutter-emulator",
+   "screen": "settings",
+   "recorded": "close",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 97.6,
+    "native": 97.6
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 97.4,
+    "diffPx": 1687,
+    "inkPx": 64978,
+    "cluster": 0,
+    "verdict": "fail"
+   },
+   "flatSwaps": {
+    "ink": 95.87,
+    "diffPx": 2686,
+    "added": 999,
+    "cluster": 8,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-flutter-emulator",
+   "screen": "new",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 93.5,
+    "native": 93.5
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.62,
+    "diffPx": 627,
+    "inkPx": 166702,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 96.53,
+    "diffPx": 5777,
+    "added": 5150,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-flutter-emulator",
+   "screen": "edit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 93.5,
+    "native": 93.6
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.33,
+    "diffPx": 1114,
+    "inkPx": 166375,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 96.26,
+    "diffPx": 6220,
+    "added": 5106,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-flutter-emulator",
+   "screen": "today",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 94.7,
+    "native": 94.8
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.08,
+    "diffPx": 1239,
+    "inkPx": 135235,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.04,
+    "diffPx": 2656,
+    "added": 1417,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "streakly-flutter-emulator",
+   "screen": "habit",
+   "recorded": "pass",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 87.9,
+    "native": 87.9
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.17,
+    "diffPx": 2573,
+    "inkPx": 309735,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.6,
+    "diffPx": 4333,
+    "added": 1760,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "notes",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 93.7,
+    "native": 93.9
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.9,
+    "diffPx": 172,
+    "inkPx": 169544,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 91.24,
+    "diffPx": 14844,
+    "added": 14672,
+    "cluster": 4976,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "search",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 94.3,
+    "native": 94.2
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.79,
+    "diffPx": 330,
+    "inkPx": 156183,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.71,
+    "diffPx": 2019,
+    "added": 1689,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "sync",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 79.5,
+    "native": 79.5
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.96,
+    "diffPx": 197,
+    "inkPx": 549839,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.89,
+    "diffPx": 593,
+    "added": 396,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "settings",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 95.3,
+    "native": 95.3
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.98,
+    "diffPx": 20,
+    "inkPx": 126202,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.93,
+    "diffPx": 84,
+    "added": 64,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "editor",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 98.2,
+    "native": 98.2
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.18,
+    "diffPx": 392,
+    "inkPx": 47564,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.06,
+    "diffPx": 448,
+    "added": 56,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "history",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 84,
+    "native": 84
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.08,
+    "diffPx": 3983,
+    "inkPx": 432815,
+    "cluster": 90,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.91,
+    "diffPx": 4700,
+    "added": 717,
+    "cluster": 90,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-swiftui-hosted-light",
+   "screen": "trash",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 98.1,
+    "native": 98
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.44,
+    "diffPx": 301,
+    "inkPx": 53756,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 98.55,
+    "diffPx": 779,
+    "added": 478,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "notes",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 92.6,
+    "native": 92.8
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.49,
+    "diffPx": 980,
+    "inkPx": 191538,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 93.63,
+    "diffPx": 12208,
+    "added": 11228,
+    "cluster": 4086,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "search",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 93.8,
+    "native": 93.9
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.35,
+    "diffPx": 1026,
+    "inkPx": 159013,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 91.66,
+    "diffPx": 13268,
+    "added": 12242,
+    "cluster": 4762,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "sync",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 81.3,
+    "native": 81.4
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.6,
+    "diffPx": 1859,
+    "inkPx": 463143,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99.01,
+    "diffPx": 4589,
+    "added": 2730,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "settings",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 95.9,
+    "native": 95.9
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.38,
+    "diffPx": 660,
+    "inkPx": 107166,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 88.92,
+    "diffPx": 11876,
+    "added": 11216,
+    "cluster": 4940,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "editor",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 98.1,
+    "native": 98.4
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.74,
+    "diffPx": 122,
+    "inkPx": 46897,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 99,
+    "diffPx": 470,
+    "added": 348,
+    "cluster": 0,
+    "verdict": "pass"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "history",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 84.4,
+    "native": 84.7
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.51,
+    "diffPx": 1941,
+    "inkPx": 395365,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 97.87,
+    "diffPx": 8418,
+    "added": 6477,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "driftnote-compose-emulator",
+   "screen": "trash",
+   "recorded": "pass",
+   "flats": [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#E2E8F0"
+   ],
+   "coverage": {
+    "original": 97.8,
+    "native": 98
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.97,
+    "diffPx": 19,
+    "inkPx": 56947,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 97.57,
+    "diffPx": 1381,
+    "added": 1362,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "extra",
+   "screen": "flutter-ios-light-settings",
+   "recorded": null,
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "coverage": {
+    "original": 97.2,
+    "native": 97.2
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 99.87,
+    "diffPx": 102,
+    "inkPx": 76624,
+    "cluster": 0,
+    "verdict": "pass"
+   },
+   "flatSwaps": {
+    "ink": 91.71,
+    "diffPx": 6351,
+    "added": 6249,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "extra",
+   "screen": "flutter-ios-dark-settings",
+   "recorded": null,
+   "flats": [
+    "#000000",
+    "#1A1B1E",
+    "#2E3135"
+   ],
+   "coverage": {
+    "original": 96.8,
+    "native": 96.8
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 95.81,
+    "diffPx": 3644,
+    "inkPx": 86898,
+    "cluster": 0,
+    "verdict": "fail"
+   },
+   "flatSwaps": {
+    "ink": 93.23,
+    "diffPx": 5879,
+    "added": 2235,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  },
+  {
+   "set": "extra",
+   "screen": "swiftui-hosted-dark-settings-darkflats",
+   "recorded": null,
+   "flats": [
+    "#000000",
+    "#1A1B1E",
+    "#2E3135"
+   ],
+   "coverage": {
+    "original": 96.8,
+    "native": 96.8
+   },
+   "flatsMismatch": false,
+   "off": {
+    "ink": 95.51,
+    "diffPx": 3924,
+    "inkPx": 87391,
+    "cluster": 0,
+    "verdict": "fail"
+   },
+   "flatSwaps": {
+    "ink": 92.73,
+    "diffPx": 6350,
+    "added": 2426,
+    "cluster": 0,
+    "verdict": "fail"
+   }
+  }
+ ]
+}
