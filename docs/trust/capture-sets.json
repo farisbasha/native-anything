@@ -21,9 +21,9 @@
     },
     {
       "id": "streakly-swiftui-hosted-dark",
-      "what": "Streakly SwiftUI, hosted macOS runner, iOS 26.5, dark appearance, ios-proof run 49833826615.",
+      "what": "Streakly SwiftUI, hosted macOS runner, iOS 26.5, dark appearance, judged with the dark config's flats (rewrite-anything.dark.config.json), ios-proof run 49987302292. All five screens pass. Replaces run 49833826615, which was judged with the light flats (displayOnly below).",
       "report": "examples/streakly-swiftui/proof-hosted/dark/proof-report.v0.json",
-      "judgeVersion": "0.4.0-alpha.2",
+      "judgeVersion": "0.4.0-alpha.6",
       "captures": {
         "original": "examples/streakly-swiftui/proof-hosted/dark/captures/{screen}/original.png",
         "native": "examples/streakly-swiftui/proof-hosted/dark/captures/{screen}/native.png"

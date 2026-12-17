@@ -23,7 +23,7 @@ judge at `main` 9c54bfe7). Each set reproduces its recorded ink, content, diff a
 | Pair | Original | Port | Flats used by the judge |
 |---|---|---|---|
 | SwiftUI light | `examples/streakly-swiftui/trust/recorded/settings` (local, iOS 26.4, 12 Dec) | same folder | `#FFFFFF #F0F0F3 #E0E1E6` (light) |
-| SwiftUI dark | `examples/streakly-swiftui/proof-hosted/dark/captures/settings` (ios-proof run 49833826615) | same folder | **`#FFFFFF #F0F0F3 #E0E1E6` (light)** |
+| SwiftUI dark | `examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings` (ios-proof run 49833826615) | same folder | **`#FFFFFF #F0F0F3 #E0E1E6` (light)** |
 | Flutter light | ios-proof run 49933919609, artifact `ios-proof-board`, `runs/settings/0001` | same | `#FFFFFF #F0F0F3 #E0E1E6` |
 | Flutter dark | ios-proof run 49936539626, artifact `ios-proof-board`, `runs/settings/0001` | same | `#000000 #1A1B1E #2E3135` (dark) |
 
@@ -140,9 +140,13 @@ Re-judged with the dark flats, the five hosted-dark screens give:
 | habit | pass 99.98 | 99.78, pass |
 
 **Correction (17 Dec):** the committed hosted-dark proof of `expo-to-swiftui`
-(`examples/streakly-swiftui/proof-hosted/dark`) says Settings passes. With the dark flats its own config declares,
+(then `examples/streakly-swiftui/proof-hosted/dark`) says Settings passes. With the dark flats its own config declares,
 Settings fails at 95.51; the other four screens pass. That report is left as recorded (it is the run's output) and this
 note is the correction.
+
+**Update (17 Dec):** that run's files moved to `examples/streakly-swiftui/proof-hosted/dark-49833826615/` (unchanged). The
+port was fixed with rule text.11 and re-run with the dark config: run 49987302292, 5 of 5, Settings 99.57; it is the committed
+dark report in `examples/streakly-swiftui/proof-hosted/dark/`.
 
 ## Verdict: inconsistent, not measuring correctly
 
