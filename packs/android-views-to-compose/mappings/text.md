@@ -31,3 +31,6 @@ label with `snippets/ViewText.kt`, which builds a `StaticLayout` the way `TextVi
 The first draft kept fractional sizes. 12, 14 and 20 sp text (31.5, 36.75 and 52.5 px) came out 1 to 3 % narrow; 16, 18 and 24 sp
 (42, 47.25 and 63 px) matched, because only the first three round up. A calibration `TextView` sized with `setTextSize` in code had the same
 error, which pointed away from the real cause for three runs. Calibrate with a view inflated from XML, as the original's are.
+| text.13 | an `EditText` (scrollable) with bottom gravity whose text is taller than its box | offset = box - text height even when negative, clipped to the padding box | `TextView.bringTextIntoView` scrolls to the gravity edge; a plain TextView would start at the top padding instead (15 px off) |
+| text.14 | `TextInputLayout` hints | drawn by the layout: x = EditText left + compound padding left; collapsed baseline at the top minus ascent; expanded hint baseline at the EditText's bottom minus its compound padding bottom | `CollapsingTextHelper` (design 23.1.0); a hint drawn as the EditText's own text sits one descent higher |
+

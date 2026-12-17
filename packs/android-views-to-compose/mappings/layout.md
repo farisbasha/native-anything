@@ -25,3 +25,5 @@ Minimal-Todo port (PORT-LOG iterations 1 and 2) with `snippets/align.mjs`.
 | layout.12 | a horizontal LinearLayout (baselineAligned defaults to true) | `alignByBaseline` on its children; text helpers must report `FirstBaseline` | "@" between two fields and a label next to a spinner sit on the text baseline, not on the top |
 | layout.13 | `windowSoftInputMode` absent | the system resizes a window with editable fields and pans the others; one Compose activity sets the mode per screen | the original's form shrinks with the keyboard bar while its list pans |
 | layout.14 | `imm.toggleSoftInput(SHOW_FORCED)`, `hideSoftInputFromWindow` | the same calls at the same moments | the keyboard (and so the window's size) follows those calls, not focus alone |
+| layout.15 | a deep link or route hook that opens a dialog (`view.post(performClick)`) | keep the original's order: the screen's own `onViewCreated` effects (focus, forced keyboard) first, then the dialog | opening the picker first left the keyboard forced on (18.87 % on the date screen) |
+
