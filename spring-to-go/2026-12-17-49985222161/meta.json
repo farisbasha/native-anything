@@ -1,0 +1,45 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "spring-to-go",
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-17T06:04:11.019Z",
+  "result": "pass",
+  "run": {
+    "id": "49985222161",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49985222161",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "ef344b7336dd9be230f379d8c05a7e5096401fe5"
+  },
+  "port": {
+    "sha": "ef344b7336dd9be230f379d8c05a7e5096401fe5",
+    "tree": "4a9bd760036b36f59a2cfed2428942d472594c81"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "caf9974ce551f868e4e9423f9254f8f6fda34f1d9046a473e766d32e3caba053",
+    "verdict": "pass",
+    "generated": "2026-12-17T05:54:14.603Z"
+  },
+  "stack": [
+    {
+      "id": "go",
+      "version": "go1.26.12"
+    },
+    {
+      "id": "modernc-sqlite",
+      "version": "v1.64.0"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:caf9974ce551f868e4e9423f9254f8f6fda34f1d9046a473e766d32e3caba053"
+  },
+  "waivers": 1
+}
