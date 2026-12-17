@@ -486,6 +486,10 @@ export class WebSession {
       scroll: { x: number; y: number };
       items: TreeItem[];
     }>(EXTRACT_TREE_SCRIPT);
+    // The web fonts that actually loaded: a page whose font did not arrive is drawn in a fallback, which the trees cannot show otherwise.
+    const fonts = await this.eval<string[]>(
+      "[...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replace(/[\"']/g, '')} ${f.weight} ${f.style}`).sort()",
+    );
     return {
       schema: TREE_SCHEMA,
       source: 'web',
@@ -494,7 +498,12 @@ export class WebSession {
       contentBottom: raw.viewport.h,
       items: raw.items,
       capabilities: { textBox: 'lines', state: true, look: true },
-      meta: { doc: raw.doc, ...(raw.scroll.y ? { scroll: raw.scroll } : {}), profile: this.opts.profile },
+      meta: {
+        doc: raw.doc,
+        ...(raw.scroll.y ? { scroll: raw.scroll } : {}),
+        fonts: [...new Set(fonts)],
+        profile: this.opts.profile,
+      },
     };
   }
 

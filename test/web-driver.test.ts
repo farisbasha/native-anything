@@ -291,6 +291,7 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
       assert.equal(under('Under'), true);
       assert.equal(under('Beside'), false);
       assert.equal(under('Inside'), false, 'the content of the blurring layer itself is not under it');
+      assert.deepEqual(tree.meta?.fonts, [], 'no web font on this page');
     } finally {
       await s.close();
       await srv.close();
