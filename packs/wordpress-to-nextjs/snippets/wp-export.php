@@ -30,8 +30,21 @@ function rwa_path( $url ) {
 	return ( isset( $p['path'] ) ? $p['path'] : '/' ) . ( isset( $p['query'] ) ? '?' . $p['query'] : '' );
 }
 
+/**
+ * Sets what WordPress sets for a request to the post's own address: the request URI (blocks build links from it, such as the
+ * Query Loop's page links) and the date globals of a dated permalink (the Calendar block shows that month).
+ */
+function rwa_as_request( $post ) {
+	global $year, $monthnum, $day;
+	$_SERVER['REQUEST_URI'] = rwa_path( get_permalink( $post ) );
+	$year                   = (int) mysql2date( 'Y', $post->post_date ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	$monthnum               = (int) mysql2date( 'n', $post->post_date ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	$day                    = (int) mysql2date( 'j', $post->post_date ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+}
+
 /** Renders the content of one post the way the single view does: inside the loop, the post set up as the queried object. */
 function rwa_render_content( $post ) {
+	rwa_as_request( $post );
 	// a fresh store per post, so each post gets only its own layout rules
 	if ( class_exists( 'WP_Style_Engine_CSS_Rules_Store' ) ) {
 		WP_Style_Engine_CSS_Rules_Store::remove_all_stores();
@@ -140,8 +153,11 @@ function rwa_render_feed( $post ) {
 }
 
 function rwa_excerpt( $post ) {
+	global $more;
 	setup_postdata( $post );
 	$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	// a listing: the excerpt stops at <!--more--> (setup_postdata() sets $more itself, so after it)
+	$more = 0; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	ob_start();
 	the_excerpt();
 	$html = ob_get_clean();
