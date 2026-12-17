@@ -47,8 +47,8 @@ theme (templates made of blocks, styles from `theme.json`) is the second proof o
 | Theme Unit Test data | `WordPress/theme-test-data` at `b47acf980696897936265182cb684dca648476c7`, `themeunittestdata.wordpress.xml`, SHA-256 checked | no licence file | no |
 | its 37 media files | fetched by the importer from their WordPress.com addresses | as above | no |
 
-Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; this
-box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
+Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; the first
+build box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
 serves the site; [build-original.sh](build-original.sh) and [start-original.sh](start-original.sh) are the two entry points of the web
 proof. The build fails when the importer cannot fetch a media file, and when `wp-content/uploads` (the 37 media files and the sizes
 WordPress makes of them, 173 files) differs from the pinned SHA-256 of their list.
@@ -57,13 +57,13 @@ WordPress makes of them, 173 files) differs from the pinned SHA-256 of their lis
 repository: they are fetched at their pins when a proof runs, as the other proofs fetch their originals. The port is our own code (MIT).
 Two things the port needs at build time come from those inputs and are therefore not committed either: the theme's stylesheet (with
 WordPress's block stylesheets), and the content export, which the port's build writes from the running original. In a real move the export
-is run once and committed with the new application; here it is regenerated at each build because the test content's terms do not allow
-committing it. The port reads the export as data; no WordPress code runs in it.
+is run once and committed with the new application; here it is regenerated at each build because the test content has no
+licence that would allow committing it. The port reads the export as data; no WordPress code runs in it.
 
 **Setup, the same on every build** (in `site.sh build`): fresh install with the site title "Theme Unit Test", the tagline "A WordPress
 site moved to Next.js", timezone UTC, date format `F j, Y`, 10 posts per page, permalinks `/%year%/%monthnum%/%day%/%postname%/`; the
 default content removed; the test data imported with its authors and media; the primary menu set to "All Pages" and the footer menu to
-"Social menu". Three changes made on purpose:
+"Social menu". Four changes made on purpose:
 
 1. **Comments are closed on every post** (existing comments stay visible). The move makes comments read-only; closing them on the
    original makes both sides show the same thing ("Comments are closed.") instead of a form only one side can accept.
@@ -71,21 +71,42 @@ default content removed; the test data imported with its authors and media; the 
    address neither side controls.
 3. **Dates the import stamps with the clock are frozen**: modification dates follow publication dates, menu items get a fixed date. Without
    this, two builds of the original differ and the feeds' `lastBuildDate` changes with every run.
+4. **One gallery no longer shuffles.** "Post Format: Gallery (Tiled)" uses `[gallery ... orderby="rand"]`, so WordPress lists its six
+   pictures in a new order on every request. Asked against itself (run 49992696788), the original differed on 8 of 1,272 addresses, all
+   this post: its page and the 7 feeds that carry it (the noise floor marked all 8). No port can match a shuffle and the rules allow no
+   waiver, so `orderby="rand"` is removed from that post; the pictures keep the order the shortcode lists. The build fails if any shuffled
+   gallery is left.
 
 The footer widget area is empty (`wp widget list sidebar-1` lists nothing after the theme switch). The one scheduled post (2030-01-01) is
 not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
 (`WP_HTTP_BLOCK_EXTERNAL`), so embeds of YouTube, Twitter and others render as links on both sides.
 
-**Two builds with the final scripts** (`b4`, `b5`, the same box, one after the other): DETERMINISM_LINE
+**Two builds with the final scripts** (`b4`, `b5`, on GitHub-hosted runners, in separate jobs of one run of the web-proof workflow) gave the same 173 files in `uploads/` (the pinned SHA-256 `d25f3814...`), the same database content (SHA-256 `c824f2fd...` of the dump without WordPress's own option timestamps and password hashes), and the same address list, byte for byte (`urls.json`, SHA-256 `6a622bd5...`). Run [49983564125](https://github.com/farisbasha/rewrite-anything/actions/runs/49983564125), on the branch `wordpress/selfcheck`, which is never merged.
 
 ## The addresses (API proof)
 
-[urls.json](urls.json): **URL_TOTAL addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`).
+[urls.json](urls.json): **1,272 addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`, hosted runner).
 Made by [crawl.mjs](crawl.mjs) from the running original: every same-site link in `<a>` and `<link>`, every `src`, `srcset` and `poster`
 of `<img>`, `<source>`, `<video>` and `<audio>`, from the home page onwards; every address in the sitemaps; every redirect target; then the
 old-address variants of [variants.php](variants.php), which nothing links to but bookmarks and other sites do use.
 
-URL_TABLE
+| Kind | Count | Statuses |
+|---|---|---|
+| posts (permalink, without the slash, by slug alone, under a wrong date) | 169 | 56 × 200, 56 × 301, 57 × 404 |
+| addresses under a post (attachment addresses: 301 to the file, attachment pages are off; the second page of a split post) | 28 | 5 × 200, 23 × 301 |
+| pages and other root addresses (`/About/`, `/level-3/`, `/index.php`, `/robots.txt`, ...) | 104 | 24 × 200, 79 × 301, 1 × 404 |
+| blog index and its pages (`/page/1/` answers 200, `/page/7/` 404) | 9 | 7 × 200, 2 × 404 |
+| category, tag, post format and author archives with their pages | 210 | 208 × 200, 2 × 404 |
+| date archives | 38 | 35 × 200, 2 × 301, 1 × 404 |
+| feeds: RSS 2 of the site, comments, every category, tag, author and post; Atom and RDF variants | 216 | 216 × 200 |
+| sitemaps (`/wp-sitemap.xml` and its six parts; `/sitemap.xml` 301) | 12 | 7 × 200, 1 × 301, 4 × 404 |
+| search (`/search/lorem/` and a page past its end) | 2 | 1 × 200, 1 × 404 |
+| query-string variants (`?p=`, `?page_id=`, `?cat=`, `?tag=`, `?author=`, `?m=`, `?attachment_id=`, `?feed=`, `?paged=`, `?s=`) | 323 | 18 × 200, 303 × 301, 2 × 404 |
+| media files in `uploads/` that a page loads (`src`, `srcset`, `poster`) | 161 | 161 × 200 |
+| **total** | **1,272** | 738 × 200, 464 × 301, 70 × 404 |
+
+Content types: 884 `text/html`, 211 `application/rss+xml`, 7 `application/atom+xml`, 1 `application/rdf+xml`, 7 `application/xml`, 1
+`text/plain`, 158 `image/jpeg`, 1 `image/gif`, 1 `audio/mpeg`, 1 `video/quicktime`.
 
 **Left out, with the reason:**
 
@@ -94,8 +115,8 @@ URL_TABLE
   script and style files (`/wp-content/themes/`, `/wp-includes/`).
 - `/favicon.ico`: WordPress answers 302 to its own logo in `/wp-includes/` because the site has no icon. The new application serves its own.
 - Same-site links with a query string found in pages are not followed. [urls.dropped.json](urls.dropped.json) counts them by parameter
-  names: DROPPED_LINE
-- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, MEDIA_LINE of them are in the list.
+  names: `ver` 707 (theme and core files with a version string: not content), `rsd` 350 (XML-RPC discovery, gone), `p` 84 (shortlinks, already in the list through the `?p=` variants), `url` and `format&url` 84 each (oEmbed, gone with the REST API), the Query Loop page numbers `query-0-page` to `query-5-page` 16, `w` 3, `s` 2, and one each of `_`, `feed` and `redirect_to`.
+- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, 161 of them are in the list.
 
 **How each address is compared.** [addresses.api.json](addresses.api.json), written from `urls.json` by [api-config.mjs](api-config.mjs):
 one plain `GET` per address, redirects not followed, the original as the reference and a second run of the original as the noise floor.
@@ -107,14 +128,15 @@ one plain `GET` per address, redirects not followed, the original as the referen
    meta, every head link that is canonical, shortlink, prev, next or alternate (not the JSON and oEmbed alternates, which point at
    WordPress's REST API), the page's text in reading order, every link with its text and target, every image with its address and alt
    text, every form with its fields, every `<time>`. Scripts, styles, class names and whitespace between blocks are not compared there: the
-   web proof compares what they change on screen. Any other body (plain text, images, audio, video) whole, as the text the runner decodes;
-   a change inside bytes that are not valid UTF-8 can be missed there, and the size is not compared. The test
+   web proof compares what they change on screen. A plain text body whole. A media body (image, audio, video)
+   as the SHA-256 and the length of the text the runner decodes it to; a change only inside bytes that are not valid UTF-8 can be
+   missed there. The test
    `test/packs/wordpress-page-facts.test.ts` holds a "must still differ" case for each planted defect the facts must see.
 4. The built-in normalisers of `rwa prove api` (timestamps, ids, tokens, UUIDs, captured values) are **switched off**: nothing in this
    site is random, and a date in a feed is exactly what the proof must see. Probes and the access matrix are off: every address is a
    public `GET`.
 
-The original against itself with this config (`rwa prove api`, both sides pointed at build `b4`): API_SELF_LINE
+The original against itself with this config (`rwa prove api`, both sides pointed at build `b4`): API_SELF_PENDING
 
 The two sides answer at the same address: the port is built with the original's address (`http://127.0.0.1:18110`) as its site address,
 as a real move keeps the domain. In the API proof both run at once, so the port listens on 18111; in the web proof each side is captured
@@ -127,9 +149,37 @@ added with the port; it uses this `addresses.api.json` and `page-facts.mjs` unch
 [flow.json](flow.json): **27 states at two viewports** (phone 384 × 762, desktop 1280 × 900), 54 results. A state is a fresh page load;
 an address ending in `#comments` or `#colophon` opens the page scrolled to that part.
 
-STATES_TABLE
+| State | Address | What it shows |
+|---|---|---|
+| home | `/` | blog index, page 1: the sticky post first; Twenty Twenty-One shows each post in full on the index |
+| home-page-2 | `/page/2/` | blog index, page 2 (pagination with both directions) |
+| home-last-page | `/page/6/` | last page of the index |
+| post-markup | `/2013/01/11/markup-html-tags-and-formatting/` | a post: headings, lists, tables, code, quotes |
+| post-featured-image | `/2012/03/15/template-featured-image-horizontal/` | a post with a featured image |
+| post-image-alignment | `/2013/01/10/markup-image-alignment/` | images with alignment, captions and alt text |
+| post-gallery | `/2010/09/10/post-format-gallery/` | [gallery] shortcode |
+| post-blocks-cover | `/2018/11/03/block-cover/` | block content (cover, columns), block-supports styles |
+| post-spacing-presets | `/2023/01/16/wp-6-1-spacing-presets/` | block layout containers with generated class names |
+| post-comments | `/2012/01/03/template-comments/#comments` | threaded comments, read-only (comments are closed) |
+| post-meta-footer | `/2009/07/02/edge-case-many-categories/#colophon` | post footer: date, author, many categories, tags; site footer |
+| post-paginated-2 | `/2012/01/08/template-paginated/2/` | second page of a post split with <!--nextpage--> |
+| post-password | `/2012/01/04/template-password-protected/` | password form instead of the content |
+| post-no-title | `/2009/09/05/edge-case-no-title/` | a post without a title |
+| page-about | `/about/` | a page |
+| page-child | `/level-1/level-2/level-3/` | a child page three levels down |
+| category | `/category/markup/` | category archive |
+| category-page-2 | `/category/classic/page/2/` | category archive, page 2 |
+| category-child | `/category/parent-category/child-category-03/` | child category archive |
+| tag | `/tag/content-2/` | tag archive |
+| date-month | `/2012/01/` | month archive |
+| author | `/author/themedemos/` | author archive |
+| post-format | `/type/aside/` | post format archive |
+| search | `/?s=lorem` | search results |
+| search-none | `/?s=zzzzzz` | search without results |
+| not-found | `/no-such-page/` | the 404 page |
+| menu-open | `/` | one click on the first visible of: the menu button (phone, opens the primary menu) or the first submenu toggle (desktop, the menu button is hidden there) |
 
-The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): NOISE_LINE
+The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): **54 of 54 pass both comparators at 0 px**, and the second build reports no console error the first does not (errors both share are not listed by this check). This was not only a second capture of one build: in the same run the "port" side was the independent second build `b5`, captured in its own job with `portServer` on the same port, and judged against `b4` by the hosted judge. Run 49983564125, judge job report `{"total":54,"pass":54,"verdict":"pass"}`.
 
 ## Planted defects
 
@@ -158,9 +208,7 @@ tolerance:
   original, 0 px if clean), and the port reports no console error the original does not.
 - **The ten planted defects** are each caught by the check named above.
 
-The proof ledger keeps the newest entry per application whatever its mode, so a web entry and an API entry of this pack would each hide
-the other. The ledger run is therefore made only when both pass, one after the other on the same commit, and this limit is reported as an
-issue (a ledger that keys entries by application and mode).
+Verified needs both the web and the API proof: the pack declares both surfaces (#334), and the ledger requires a passing entry of each.
 
 Rules for the port: it is written from this pack's files and the site only (the running original, its export, the theme's files as
 documentation). The numbers of the **first complete run** are kept as they are, before any fix. Every place where the pack was wrong or

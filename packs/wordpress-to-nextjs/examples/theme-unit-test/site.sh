@@ -110,6 +110,10 @@ case "${1:-}" in
       UPDATE wp_posts SET comment_status = 'closed', ping_status = 'closed';
       UPDATE wp_posts SET post_date = '2008-01-01 00:00:00', post_date_gmt = '2008-01-01 00:00:00', post_modified = '2008-01-01 00:00:00',
         post_modified_gmt = '2008-01-01 00:00:00' WHERE post_type = 'nav_menu_item';" >/dev/null
+    # One gallery shuffles its pictures on every request ([gallery ... orderby="rand"], post 1031): no two answers of the original
+    # match, so no port can. The shuffle is removed; the gallery keeps its pictures in the order the shortcode lists them.
+    wp db query "UPDATE wp_posts SET post_content = REPLACE(post_content, ' orderby=\"rand\"', '') WHERE ID = 1031;" >/dev/null
+    [ "$(wp db query "SELECT COUNT(*) FROM wp_posts WHERE post_content LIKE '%orderby=%rand%'" --skip-column-names)" = 0 ] || { echo "a shuffled gallery is left" >&2; exit 1; }
     wp menu location assign all-pages primary >/dev/null
     wp menu location assign social-menu footer >/dev/null
     wp rewrite flush --hard >/dev/null 2>&1 || wp rewrite flush >/dev/null
