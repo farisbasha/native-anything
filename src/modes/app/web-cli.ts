@@ -35,14 +35,10 @@ Usage
       [--no-js]                                 also no-js/<state>.png + .tree.json: the same address with JavaScript off, i.e.
                                                 what a server-rendered page shows before any script runs
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
-<<<<<<< HEAD
-Actions: { "tap": "<text>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" }
+      "now": "<ISO date>" (optional) sets the frozen clock; needed when a sign-in sets a cookie that expires after hours
+Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" }
          { "scroll": <dp from the top> } | { "blur": true } | { "wait": <ms> }
 A state that cannot be reached is reported and the others are still captured (exit code 1); a comparison then fails it.
-=======
-      "now": "<ISO date>" (optional) sets the frozen clock; needed when a sign-in sets a cookie that expires after hours
-Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
->>>>>>> expogate5/look
 
   rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--flow <flow.json>] [--state a,b] [--out <file>] [--diff-dir <dir>]
                                           replica check for web-to-web pairs captured by the same browser: pixel match of
@@ -120,15 +116,12 @@ export async function webCommand(argv: string[]): Promise<number> {
       outDir: out,
       device,
       determinism: values['no-deterministic'] ? false : undefined,
-<<<<<<< HEAD
+      console: values.console,
+      noJs: values['no-js'],
       onFailed: (state, e) => {
         failed.push(state);
         console.error(`${c.red('NOT captured')} ${state}: ${e.message}`);
       },
-=======
-      console: values.console,
-      noJs: values['no-js'],
->>>>>>> expogate5/look
     });
     for (const [name, t] of Object.entries(trees))
       info(`${c.green('captured')} ${name}: ${t.items.length} items -> ${path.join(out, name)}.png`);

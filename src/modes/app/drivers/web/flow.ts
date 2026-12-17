@@ -68,18 +68,15 @@ export interface CaptureFlowOptions {
   determinism?: Determinism | false;
   /** Folder for the private Chrome profiles (one fresh profile per state, removed afterwards). Default: system temp. */
   userDataRoot?: string;
-<<<<<<< HEAD
   /**
    * A state that cannot be reached: called with the error, and the other states are still captured. `<state>.failed.json` is written. Without it the
    * first failure ends the capture. Either way the state has no tree, so a comparison fails it.
    */
   onFailed?: (state: string, error: Error) => void;
-=======
   /** Write `<state>.page.json`: the address, and the console errors and uncaught exceptions of every page the state loaded. */
   console?: boolean;
   /** After each state, load its address once more with JavaScript off and write that into `<outDir>/no-js/`: what the server sent. */
   noJs?: boolean;
->>>>>>> expogate5/look
 }
 
 export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string, ElementTree>> {
@@ -112,7 +109,12 @@ export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string,
           else throw new Error(`unknown action ${JSON.stringify(a)}`);
         }
         trees[state.name] = await s.capture(path.join(o.outDir, state.name));
-<<<<<<< HEAD
+        if (o.console)
+          fs.writeFileSync(
+            path.join(o.outDir, `${state.name}.page.json`),
+            `${JSON.stringify({ schema: PAGE_SCHEMA, ...(await s.pageLog(base)) }, null, 2)}\n`,
+          );
+        if (o.noJs) await s.captureWithoutJs(path.join(o.outDir, 'no-js', state.name));
       } catch (e) {
         const error = e instanceof Error ? e : new Error(String(e));
         if (!o.onFailed) throw error;
@@ -122,14 +124,6 @@ export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string,
           `${JSON.stringify({ state: state.name, error: error.message }, null, 2)}\n`,
         );
         o.onFailed(state.name, error);
-=======
-        if (o.console)
-          fs.writeFileSync(
-            path.join(o.outDir, `${state.name}.page.json`),
-            `${JSON.stringify({ schema: PAGE_SCHEMA, ...(await s.pageLog(base)) }, null, 2)}\n`,
-          );
-        if (o.noJs) await s.captureWithoutJs(path.join(o.outDir, 'no-js', state.name));
->>>>>>> expogate5/look
       } finally {
         await s.close();
         if (userDataDir)
