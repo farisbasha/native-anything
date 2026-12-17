@@ -23,11 +23,15 @@ export function proxy(req: NextRequest) {
     const location = /^https?:/.test(r.location) ? r.location : ORIGIN + r.location;
     return new NextResponse(null, { status: 301, headers: { Location: location, 'Content-Type': 'text/html; charset=UTF-8' } });
   }
-  const internal = (p: string) => NextResponse.rewrite(new URL(p, req.url));
-  const enc = encodeURIComponent;
-  if (r.kind === 'feed' || r.kind === 'sitemap' || r.kind === 'robots') return internal(`/__wp/serve/?u=${enc(target)}`);
-  if (r.kind === 'notfound') return internal(`/__wp/404/?u=${enc(target)}`);
-  // a listing or a page reached by a query string (search, ?paged=, ?post_format=, an author without posts) is rendered by the server
-  if (q) return internal(`/__wp/q/?u=${enc(target)}`);
+  // internal rewrites carry the address as the visitor sent it; the internal routes resolve it again
+  const headers = new Headers(req.headers);
+  headers.set('x-wp-target', target);
+  const internal = (p: string) => NextResponse.rewrite(new URL(p, req.url), { request: { headers } });
+  if (r.kind === 'feed' || r.kind === 'sitemap' || r.kind === 'robots') return internal('/__wp/serve/');
+  // a 404, a search and an address with a query string are answered by the server
+  if (r.kind === 'notfound' || q || (r.kind === 'list' && r.listing.kind === 'search')) return internal('/__wp/q/');
+  // another spelling of a page generated at build time (WordPress looks pages up without case): serve the generated one
+  const canonical = r.kind === 'single' ? `${r.post.path}${r.page > 1 ? `${r.page}/` : ''}` : `${r.base}${r.paged > 1 ? `page/${r.paged}/` : ''}`;
+  if (canonical !== raw) return internal(canonical);
   return NextResponse.next();
 }

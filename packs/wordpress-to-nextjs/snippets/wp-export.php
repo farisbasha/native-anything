@@ -238,6 +238,7 @@ foreach ( $all as $p ) {
 		'tags'          => wp_get_post_tags( $p->ID, array( 'fields' => 'ids' ) ),
 		'featured'      => $thumb ? (int) $thumb : null,
 		'guid'          => $p->guid,
+		'enclosure'     => get_post_meta( $p->ID, 'enclosure' ),
 		'pages'         => 'publish' === $p->post_status ? rwa_render_content( $p ) : array(),
 		'teaser'        => 'publish' === $p->post_status ? rwa_render_teaser( $p ) : '',
 		'blockCss'      => isset( $GLOBALS['rwa_block_css'][ $p->ID ] ) ? $GLOBALS['rwa_block_css'][ $p->ID ] : '',
@@ -346,6 +347,15 @@ $rwa['styles'] = array(
 	'global'  => wp_get_global_stylesheet(),
 	'handles' => array(),
 );
+// Global style rules WordPress adds to a page for each block it renders there (wp_add_global_styles_for_blocks).
+$rwa['styles']['blocks'] = array();
+$rwa_tree                = WP_Theme_JSON_Resolver::get_merged_data();
+foreach ( $rwa_tree->get_styles_block_nodes() as $rwa_node ) {
+	$rwa_css = $rwa_tree->get_styles_for_block( $rwa_node );
+	if ( '' !== $rwa_css && isset( $rwa_node['name'] ) ) {
+		$rwa['styles']['blocks'][] = array( 'name' => $rwa_node['name'], 'path' => implode( '.', $rwa_node['path'] ), 'css' => $rwa_css );
+	}
+}
 foreach ( wp_styles()->queue as $handle ) {
 	$dep                                = wp_styles()->registered[ $handle ];
 	$rwa['styles']['handles'][ $handle ] = array(
