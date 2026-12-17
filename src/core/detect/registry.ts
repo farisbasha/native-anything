@@ -2,6 +2,7 @@ import { Registry } from '../registry.js';
 import { actixWeb } from './detectors/actix-web.js';
 import { androidViews } from './detectors/android-views.js';
 import { angular } from './detectors/angular.js';
+import { angularjs } from './detectors/angularjs.js';
 import { aspnetCore } from './detectors/aspnet-core.js';
 import { axum } from './detectors/axum.js';
 import { django } from './detectors/django.js';
@@ -59,6 +60,7 @@ for (const d of [
   nuxt,
   sveltekit,
   angular,
+  angularjs,
   vue,
   svelte,
   reactWeb,

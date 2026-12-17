@@ -89,6 +89,7 @@
   - PACKS.md
   - SUPPORT.md
   - rfcs/**
+  - packs/wanted.yaml
 "contrib:bugfix":
   - src/**
   - test/**

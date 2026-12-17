@@ -258,10 +258,12 @@ types:
       - PACKS.md
       - SUPPORT.md
       - rfcs/**
+      - packs/wanted.yaml
     guide: CONTRIBUTING.md#your-first-pull-request
     must_pass:
       - rwa docs check
       - rwa agents sync --check
+      - rwa wanted --check
     pr_template: docs.md
     changelog: optional
     talk_first: false

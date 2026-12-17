@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PLACEHOLDER_HANDLE } from './check.js';
 import { findPacksRoot, type PackMode } from './manifest.js';
+import type { WantedEntry } from './wanted.js';
 
 const ID_PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const FRAMEWORK_RE = new RegExp(`^${ID_PART}$`);
@@ -129,6 +130,8 @@ export interface ScaffoldPackOptions {
   /** Folder that holds (or will hold) `packs/`. Default: the repo root found from `cwd`. */
   root?: string;
   cwd?: string;
+  /** The packs/wanted.yaml entry with this id: its names, frameworks, mode and sample application fill the pack. */
+  wanted?: WantedEntry;
 }
 
 export interface ScaffoldResult {
@@ -139,22 +142,48 @@ export interface ScaffoldResult {
 /** Files a new pack would get, without writing anything (also used by the snapshot test). */
 export function renderPack(o: ScaffoldPackOptions): { id: string; files: Map<string, string> } {
   const { id, from, to } = parsePackId(o.name);
-  const mode = o.mode ?? 'app';
+  const w = o.wanted?.id === id ? o.wanted : undefined;
+  const mode = o.mode ?? (w ? (w.proof === 'api' ? 'api' : 'app') : 'app');
   if (mode !== 'app' && mode !== 'api') throw new Error(`--mode must be app or api (got "${mode}")`);
   const maintainer = o.maintainer?.replace(/^@/, '') || PLACEHOLDER_HANDLE;
+  const fromTitle = w?.from.name ?? titleCase(from);
+  const toTitle = w?.to.name ?? titleCase(to);
   const vars = {
     id,
-    from,
-    to,
-    fromTitle: titleCase(from),
-    toTitle: titleCase(to),
-    fromWithArticle: withArticle(titleCase(from)),
-    title: `${titleCase(from)} to ${titleCase(to)}`,
+    from: w?.from.framework ?? from,
+    to: w?.to.framework ?? to,
+    fromTitle,
+    toTitle,
+    fromWithArticle: withArticle(fromTitle),
+    title: `${fromTitle} to ${toTitle}`,
     mode,
     maintainer,
   };
   const t = path.join(templatesDir(), 'pack');
-  return { id, files: renderLayers([path.join(t, 'common'), path.join(t, mode)], vars) };
+  const files = renderLayers([path.join(t, 'common'), path.join(t, mode)], vars);
+  if (w) files.set('pack.yaml', fillFromWanted(files.get('pack.yaml') ?? '', w, mode));
+  return { id, files };
+}
+
+/** pack.yaml with what the wanted entry already knows: real names, web driver, sample application, where it came from. */
+function fillFromWanted(text: string, w: WantedEntry, mode: PackMode): string {
+  const yamlStr = (v: string) => JSON.stringify(v);
+  let out = text.replace(/^(title: .*?)\s+# TODO\(pack\): use the real product names$/m, '$1');
+  out = out.replace(/^title: (.*)$/m, (_m, t: string) => `title: ${yamlStr(t)}`);
+  if (w.proof === 'web' && mode === 'app') out = out.replace(/^(profiles: .*)$/m, '$1\ndriver: web');
+  if (w.sample) {
+    out = out.replace(
+      /^ {2}licence: .*$/m,
+      `  licence: ${w.sample.licence}   # checked when the entry was added; check it again`,
+    );
+    out = out.replace(/^ {2}source: .*$/m, `  source: ${w.sample.url}`);
+  }
+  const head = [
+    `# From the wanted catalogue (packs/wanted.yaml, entry ${w.id}): ${w.why}`,
+    `# Proof: ${w.proof}${w.gap ? ` (not provable with the judge today: ${w.gap})` : ''}. Difficulty ${w.difficulty}: ${w.difficulty_why}`,
+    ...(w.note ? [`# Note: ${w.note}`] : []),
+  ];
+  return `${head.join('\n')}\n${out}`;
 }
 
 export function scaffoldPack(o: ScaffoldPackOptions): ScaffoldResult {

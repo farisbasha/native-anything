@@ -1,0 +1,9 @@
+{
+  "name": "fixture",
+  "private": true,
+  "dependencies": {
+    "angular": "^1.5.0",
+    "angular-ui-router": "^0.4.2",
+    "gulp": "^3.9.1"
+  }
+}

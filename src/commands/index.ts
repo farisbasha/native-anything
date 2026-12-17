@@ -21,6 +21,7 @@ import { cmdStatus } from './status.js';
 import { cmdTrust } from './trust.js';
 import { cmdValidate } from './validate.js';
 import { cmdWaiver } from './waiver.js';
+import { cmdWanted } from './wanted.js';
 
 export type Handler = (values: Values, rest: string[]) => Promise<number> | number;
 
@@ -55,4 +56,5 @@ export const COMMANDS: Record<string, Handler> = {
   rules: cmdRules,
   eval: cmdEval,
   trust: cmdTrust,
+  wanted: cmdWanted,
 };
