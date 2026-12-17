@@ -56,7 +56,8 @@ Written while preparing the pre-registration and, later, during the port. The fi
     variants of the original's sign-in page: without its scripts 0 px, with `<img alt="">` 0 px, with the transform written as React
     writes it 0 px, and **the port's own rendered DOM saved as static HTML 0 px**. The DOM is the same; what differs is that the port
     builds it with a script after load. Change: sign-in and sign-up are rendered into their HTML at build time (`renderToString`,
-    `scripts/prerender.mjs`) and hydrated. Linux: 0 px in both runs; macOS: the 5 sign-in and sign-up states 0 px, no console error.
+    `scripts/prerender.mjs`) and hydrated. Linux: 0 px in both runs; macOS: the 5 sign-in and sign-up states 0 px, no console error. Hosted preview 50046629128:
+    36 of 36.
 
 ## Turned into rules
 

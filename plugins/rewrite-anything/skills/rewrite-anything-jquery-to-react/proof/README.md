@@ -21,6 +21,19 @@ sides. The whole port was written first and compared once, as the pre-registrati
 element, text node and inline style, dumped from Chrome), not only from its templates: the rows that this needed are `dom.13` to
 `dom.19` and `ajax.08`, each with its port-log entry.
 
+## Hosted previews (pull request, not the ledger)
+
+GitHub-hosted ubuntu, judge and port at the pull request. A preview never writes the ledger; the entry comes from the run on `main`.
+
+| Run | Port | Result |
+|---|---|---|
+| 50036061205 | as first written | 33 of 36: `signin`, `signup`, `signin-empty-submit` at phone size, 1 to 44 px in the button label |
+| 50041615288 | + the original's whitespace text nodes on those pages | 33 of 36, the same pixels (hypothesis refuted) |
+| 50046629128 | + sign-in and sign-up pre-rendered and hydrated (`dom.20`) | **36 of 36**, noise floor 0 px |
+
+The cause was bisected on Linux (port log entries 20 and 21): the port's own DOM saved as static HTML matches at 0 px, while the same
+DOM built by a script after load is drawn a sub-pixel off at a phone's scale. macOS showed nothing; only the hosted run did.
+
 ## Planted defects
 
 [DEFECTS.md](DEFECTS.md): **10 of 14 caught**, 7 of them behaviour (a carousel arrow, the sign-in guard, a fade, the request encoding,
