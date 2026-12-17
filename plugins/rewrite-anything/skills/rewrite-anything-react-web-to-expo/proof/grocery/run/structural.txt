@@ -1,0 +1,452 @@
+FAIL bill-detail  not captured
+     not-captured: state "bill-detail" was not captured in the port (native-a) and the noise capture native-b: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL customer-delete-confirm  not captured
+     not-captured: state "customer-delete-confirm" was not captured in the port (native-a) and the noise capture native-b: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL customer-detail  not captured
+     not-captured: state "customer-detail" was not captured in the port (native-a) and the noise capture native-b: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL customer-form-invalid  not captured
+     not-captured: state "customer-form-invalid" was not captured in the port (native-a) and the noise capture native-b: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL settings-reset-confirm  not captured
+     not-captured: state "settings-reset-confirm" was not captured in the port (native-a) and the noise capture native-b: it was not judged, so it fails
+       fix: Read the log of that capture: the state could not be reached or the capture stopped before it. Capture it again; do not drop it from the flow.
+FAIL bills  [text frames: lines]  coverage 96%  matched 22/23  worst: position 140.1 dp, text size 51%, colour dE 1
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "📄" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (147, 359).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (297, 359).
+     size: the box behind "🔍" is 356x156 dp in the port, 356x206 dp in the original
+       fix: Check its padding, width and what is inside it.
+     position: "Invoice" is higher by 49 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=512 x=15.
+     position: the box behind "Invoice" is at (15, 463) in the port, (15, 512) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Date" is higher by 49 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=512 x=98.
+     position: the box behind "Date" is at (99, 463) in the port, (98, 512) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Customer" is higher by 49 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=512 x=159.
+     position: the box behind "Customer" is at (161, 463) in the port, (159, 512) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Items" is higher by 49 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=512 x=254.
+     position: the box behind "Items" is at (257, 463) in the port, (254, 512) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Total" is higher by 49 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=512 x=319.
+     position: the box behind "Total" is at (323, 463) in the port, (319, 512) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Mar 01, 2026 Ananya Sharma 4 ₹1,068.90" is higher by 48.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=553 x=98.
+     position: the box behind "Mar 01, 2026 Ananya Sharma 4 ₹1,068.90" is at (99, 504) in the port, (98, 553) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Feb 28, 2026 Rahul Verma 4 ₹2,636.55" is higher by 48 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=672 x=98.
+     position: the box behind "Feb 28, 2026 Rahul Verma 4 ₹2,636.55" is at (99, 624) in the port, (98, 672) in the original
+       fix: Check margin, padding and gap of the views around it.
+     text: text differs: original "📄 Bills", port "Bills"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "📄 Bills" is 42x33 dp, original 86x33 dp (-51% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "📄 Bills" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "📄 Bills": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "📄 Bills" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "📄 Bills" is 356x181 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+     position: "To date" is right by 140.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=438 x=29.
+     position: the box behind "To date" is at (179, 391) in the port, (29, 438) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "INV-0001" is higher by 49 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=594 x=35.
+     size: "INV-0001" is 50x41 dp, original 32x36 dp (+56% wide, +12% tall)
+       fix: Check width/height/padding of this control.
+     position: the box behind "INV-0001" is at (15, 504) in the port, (15, 553) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "INV-0001" on link "INV-0001" is at (35, 543) in the port, (35, 592) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     size: "INV-0001" on link "INV-0001" is 47x41 dp in the port, 32x41 dp in the original
+       fix: Another line count, font size or line height: check numberOfLines, fontSize, lineHeight and the width of the control.
+     position: "INV-0002" is higher by 48.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=713 x=35.
+     size: "INV-0002" is 50x41 dp, original 35x36 dp (+44% wide, +12% tall)
+       fix: Check width/height/padding of this control.
+     position: the box behind "INV-0002" is at (15, 624) in the port, (15, 672) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "INV-0002" on link "INV-0002" is at (35, 663) in the port, (35, 711) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     size: "INV-0002" on link "INV-0002" is 47x41 dp in the port, 35x41 dp in the original
+       fix: Another line count, font size or line height: check numberOfLines, fontSize, lineHeight and the width of the control.
+     relation: "To date" is below "From date" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL customers  [text frames: lines]  coverage 96%  matched 24/25  worst: position 4.6 dp, text size 29%, colour dE 1
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "👥" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (200, 355).
+     text: text differs: original "👥 Customers", port "Customers"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "👥 Customers" is 107x33 dp, original 151x33 dp (-29% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "👥 Customers" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "👥 Customers": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "👥 Customers" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "👥 Customers" is 356x176 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+     size: "Amit Patel" is 118x20 dp, original 66x16 dp (+79% wide, +27% tall)
+       fix: Check width/height/padding of this control.
+     relation: "Ananya Sharma" is below "+91 98100 11111" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Meera Joshi" is below "+91 98700 77777" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL customers-no-match  [text frames: lines]  coverage 94%  matched 16/17  worst: position 4.6 dp, text size 29%, colour dE 6
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "👥" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (200, 355).
+     text: text differs: original "👥 Customers", port "Customers"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "👥 Customers" is 107x33 dp, original 151x33 dp (-29% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "👥 Customers" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "👥 Customers": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "👥 Customers" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "👥 Customers" is 356x176 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+FAIL menu  [text frames: lines]  coverage 97%  matched 33/34  worst: position 4.6 dp, text size 6%, colour dE 1
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (200, 355).
+     size: "Amit Patel" is 118x20 dp, original 66x16 dp (+79% wide, +27% tall)
+       fix: Check width/height/padding of this control.
+     relation: "Ananya Sharma" is below "+91 98100 11111" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Meera Joshi" is below "+91 98700 77777" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL product-form-invalid  [text frames: lines]  coverage 93%  matched 52/56  worst: position 70.3 dp, text size 31%, colour dE 63
+     missing: text "Product name is required" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=197 (check it is not clipped, hidden or split differently).
+     missing: text "Enter a valid price (≥ 0)" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=506 (check it is not clipped, hidden or split differently).
+     missing: text "Enter valid stock (≥ 0)" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=672 (check it is not clipped, hidden or split differently).
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "📦" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: button "Cancel" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (147, 375).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (188, 423).
+     position: "Product name *" is right by 22.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=134 x=21.
+     position: "SKU / code" is right by 22.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=229 x=21.
+     position: "Category" is right by 22.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=300 x=21.
+     position: "Unit" is right by 22 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=372 x=21.
+     position: "Sale price *" is right by 22.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=443 x=21.
+     position: "Stock quantity *" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=609 x=21.
+     order: "Low stock only" appears in a different reading order
+       fix: Original order index 9, port 10. Reorder the sibling views to match the web DOM order.
+     order: "Cost price" appears in a different reading order
+       fix: Original order index 16, port 12. Reorder the sibling views to match the web DOM order.
+     position: "Cost price" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=538 x=21.
+     order: "Low-stock alert at" appears in a different reading order
+       fix: Original order index 29, port 23. Reorder the sibling views to match the web DOM order.
+     position: "Low-stock alert at" is higher by 66.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=704 x=21.
+     order: "🎁 Accessory item — can be added as a..." appears in a different reading order
+       fix: Original order index 35, port 29. Reorder the sibling views to match the web DOM order.
+     position: "🎁 Accessory item — can be added as a..." is higher by 66.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=777 x=21.
+     text: text differs: original "📦 Inventory", port "Inventory"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "📦 Inventory" is 98x33 dp, original 142x33 dp (-31% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "📦 Inventory" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "📦 Inventory": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "📦 Inventory" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "📦 Inventory" is 356x197 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+     position: "e.g. Basmati Rice" is right by 22.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=156 x=21.
+     position: the box behind "e.g. Basmati Rice" is at (43, 157) in the port, (21, 156) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "STP-RICE-5" is right by 22.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=250 x=21.
+     position: the box behind "STP-RICE-5" is at (43, 228) in the port, (21, 250) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "kg pcs ltr pack..." is right by 22.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=393 x=21.
+     position: the box behind "kg pcs ltr pack..." is at (43, 372) in the port, (21, 393) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "0.00" is right by 22.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=465 x=21.
+     position: the box behind "0.00" is at (43, 444) in the port, (21, 465) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "0.00" is higher by 44.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=559 x=21.
+     position: the box behind "0.00" is at (43, 515) in the port, (21, 559) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "0" is higher by 43.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=631 x=21.
+     position: the box behind "0" is at (43, 587) in the port, (21, 631) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "10" is higher by 66.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=725 x=21.
+     position: the box behind "10" is at (43, 659) in the port, (21, 725) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🎁 Accessory item — can be added as a..." is higher by 66.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=781 x=21.
+     background: control "🎁 Accessory item — can be added as a..." background #ffffff vs #585859 in the original (dE 63)
+       fix: Use backgroundColor: '#585859'.
+     order: "+ Add product" appears in a different reading order
+       fix: Original order index 43, port 42. Reorder the sibling views to match the web DOM order.
+     order: "Staples" appears in a different reading order
+       fix: Original order index 45, port 44. Reorder the sibling views to match the web DOM order.
+     position: "Staples" is right by 22.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=322 x=21.
+     position: the box behind "Staples" is at (43, 300) in the port, (21, 322) in the original
+       fix: Check margin, padding and gap of the views around it.
+     relation: "⬇ Export CSV" is beside "SKU / code" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "STP-RICE-5" is below "+ Add product" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Staples" is below "🔍" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Filter category" is beside "Unit" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "kg pcs ltr pack..." is below "Filter category" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Sort products" is beside "kg pcs ltr pack..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Sale price *" is below "Low stock only" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Cost price" is below "Price" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Apples" is beside "Cost price" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "0.00" is below "₹180.00" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "SKU PRD-APP" is beside "0.00" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Stock quantity *" is below "SKU PRD-APP" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "0" is below "Bananas" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Produce" is beside "0" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Low-stock alert at" is below "SKU PRD-BAN" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "10" is below "Basmati Rice" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Staples" is beside "10" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "🎁 Accessory item — can be added as a..." is below "SKU STP-RICE-5" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL products  [text frames: lines]  coverage 97%  matched 32/33  worst: position 4.6 dp, text size 31%, colour dE 6
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "📦" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (147, 375).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (188, 423).
+     text: text differs: original "📦 Inventory", port "Inventory"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "📦 Inventory" is 98x33 dp, original 142x33 dp (-31% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "📦 Inventory" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "📦 Inventory": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "📦 Inventory" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "📦 Inventory" is 356x197 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+FAIL products-scrolled  [text frames: lines]  coverage 100%  matched 41/41  worst: position 7.0 dp, text size 14%, colour dE 0
+     missing: accessibility label "🔍" (visually hidden in the original) is not in the port
+       fix: Add accessibilityLabel="🔍" to the control or view it names; the original hides this text from sight but a screen reader reads it. Do not render it as visible text.
+     extra: text "Dairy" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "kg" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "₹520.00" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+FAIL reports  [text frames: lines]  coverage 95%  matched 20/21  worst: position 232.7 dp, text size 36%, colour dE 3
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "📊" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (234, 213).
+     size: the box behind "Sales insights, top products & customers" is 356x178 dp in the port, 356x224 dp in the original
+       fix: Check its padding, width and what is inside it.
+     position: "Total sales" is higher by 45.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=366 x=64.
+     position: the box behind "Total sales" is at (31, 299) in the port, (31, 344) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "💰" is higher by 45.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=363 x=317.
+     position: "₹8,337.05" is higher by 44.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=396 x=50.
+     position: "8 bills" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=432 x=50.
+     position: "Avg. bill" is higher by 44.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=500 x=64.
+     position: the box behind "Avg. bill" is at (31, 433) in the port, (31, 478) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧾" is higher by 44.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=497 x=317.
+     position: "₹1,042.13" is higher by 44 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=530 x=50.
+     position: "Tax collected" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=612 x=64.
+     position: the box behind "Tax collected" is at (31, 546) in the port, (31, 590) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧮" is higher by 44.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=609 x=317.
+     position: "₹388.05" is higher by 43.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=642 x=50.
+     position: "Discounts given" is higher by 43.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=725 x=64.
+     position: the box behind "Discounts given" is at (31, 659) in the port, (31, 703) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🏷" is higher by 43.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=722 x=317.
+     position: "₹304.00" is higher by 42.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=755 x=50.
+     text: text differs: original "📊 Reports", port "Reports"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "📊 Reports" is 77x33 dp, original 121x33 dp (-36% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "📊 Reports" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "📊 Reports": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "📊 Reports" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "📊 Reports" is 356x178 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+     position: "⬇ Export" is right by 230.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=244 x=33.
+     position: the box behind "⬇ Export" is at (266, 198) in the port, (33, 244) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "⬇ Export" on button "⬇ Export" is at (282, 208) in the port, (49, 254) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     relation: "⬇ Export" is below "Date range" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL reports-scrolled  [text frames: lines]  coverage 94%  matched 16/17  worst: position 44.3 dp, text size 2%, colour dE 0
+     missing: text "8 bills" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=2 (check it is not clipped, hidden or split differently).
+     position: "Avg. bill" is higher by 44.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=70 x=64.
+     position: the box behind "Avg. bill" is at (31, 3) in the port, (31, 48) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧾" is higher by 44.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=67 x=317.
+     position: "₹1,042.13" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=100 x=50.
+     position: "Tax collected" is higher by 43.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=182 x=64.
+     position: the box behind "Tax collected" is at (31, 116) in the port, (31, 160) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🧮" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=179 x=317.
+     position: "₹388.05" is higher by 43.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=212 x=50.
+     position: "Discounts given" is higher by 43.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=295 x=64.
+     position: the box behind "Discounts given" is at (31, 230) in the port, (31, 273) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "🏷" is higher by 43.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=292 x=317.
+     position: "₹304.00" is higher by 42.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=325 x=50.
+     position: "Collected" is higher by 42.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=407 x=64.
+     position: the box behind "Collected" is at (31, 342) in the port, (31, 385) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "✅" is higher by 43.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=404 x=317.
+     position: "₹6,752.80" is higher by 42.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=437 x=50.
+     position: "Outstanding" is higher by 42.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=520 x=64.
+     position: the box behind "Outstanding" is at (31, 455) in the port, (31, 498) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "⏳" is higher by 42.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=517 x=317.
+     position: "₹1,584.25" is higher by 42 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=550 x=50.
+     position: "Sales over time" is higher by 41.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=639 x=52.
+     position: the box behind "Sales over time" is at (31, 576) in the port, (31, 618) in the original
+       fix: Check margin, padding and gap of the views around it.
+FAIL settings  [text frames: lines]  coverage 95%  matched 21/22  worst: position 4.0 dp, text size 34%, colour dE 1
+     missing: link "" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "" at about y=19.
+     extra: text "⚙" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: link "+ Bill" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     text: text differs: original "⚙ Settings", port "Settings"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     size: "⚙ Settings" is 79x33 dp, original 120x33 dp (-34% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 16px: use fontSize: 16.
+     style: the box behind "⚙ Settings" has corners of 14 dp in the port, 10 dp in the original
+       fix: Use borderRadius: 10.
+     style: the box behind "⚙ Settings": border is 1 dp #d9d2eb in the port, 1 dp #eaeaeb in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "⚙ Settings" is at (14, 82) in the port, (33, 106) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "⚙ Settings" is 356x120 dp in the port, 40x40 dp in the original
+       fix: Check its padding, width and what is inside it.
+15 of 15 states fail
