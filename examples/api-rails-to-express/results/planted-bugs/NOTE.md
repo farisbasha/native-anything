@@ -8,8 +8,9 @@ Two sets are kept here.
    `api-mutants.yml`, run with `--no-probes --noise-runs 0`, 277 corpus requests plus the isolated write trials per run). The first
    four are the same defects as in (1). Run on 17 Dec 2026 with the judge that keeps the timestamp shape (PR 345).
 
-Result: 14 of 15 measured, 13 caught, 1 missed with its reason; the baseline (no defect) is clean. The 15th
-(`email-always-visible`) did not finish: the hosted job hit its 340 minute limit after the 14th, so it is listed as not measured.
+Result: 14 of 15 caught, 1 missed with its reason; the baseline (no defect) is clean. The whole list does not fit the 340 minute
+limit of one hosted job (about 20 minutes per defect), so it ran as one full job that stopped after 14 and a second job with the last five
+(the `email-always-visible` row comes from that second job).
 
 | Defect | What is planted | Result | First finding, or why it was missed |
 |---|---|---|---|
@@ -30,5 +31,5 @@ Result: 14 of 15 measured, 13 caught, 1 missed with its reason; the baseline (no
 | email-always-visible | every user's email is shown, not only to the owner or when public | not measured yet | |
 
 Kinds covered: wrong status, missing field, null versus missing, wrong order, auth bypass (3), pagination off by one, error
-message text, number as string, timestamp format, soft delete, business rule (like own topic), data leak (pending).
+message text, number as string, timestamp format, soft delete, business rule (like own topic), data leak.
 The one miss is a boundary the corpus never reaches (a topic with exactly five likes); a test case for it would catch it.

@@ -14,4 +14,4 @@
 | ban-error-text | the ban refusal message reads differently | caught (1 findings) | POST /api/v3/topics/{{t_bob}}/ban: error body wording differs (status 403) |
 | replies-count-as-string | topic replies_count is a string | caught (60 findings) | GET /api/v3/notifications: type of `notifications[0].topic.replies_count`, `notifications[1].topic.replies_cou |
 | popular-includes-five-likes | type=popular lists topics with exactly 5 likes | MISSED (0 findings) | the corpus has no topic with exactly five likes, so the boundary between more than five and five or more is never reached |
-| email-always-visible | every user's email is shown, not only to the owner or when public | not measured yet | |
+| email-always-visible | every user's email is shown, not only to the owner or when public | caught (4 findings) | GET /api/v3/users/erin: value of `user.email` differs |
