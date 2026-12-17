@@ -2,7 +2,7 @@
 # Run `rwa pack ready express-to-axum` after every change: it lists what is still open. Each unfinished marker is a warning.
 schema_version: 0
 id: express-to-axum
-title: Express to Axum (Rust)
+title: Express to Rust (Axum)
 mode: api
 from:
   framework: express

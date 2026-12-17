@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const brand = path.join(root, 'brand');
+const hasBrand = fs.existsSync(path.join(brand, 'node_modules'));
+// biome-ignore lint/suspicious/noExplicitAny: the brand generator is plain JavaScript outside the TypeScript project
+const load = (f: string): Promise<any> => import(path.join(brand, f));
+
+test('the poster build fails on any layout problem', {
+  skip: !hasBrand && 'run npm ci in brand/',
+}, async () => {
+  const { assertNoLayoutProblems } = await load('src/lib.mjs');
+  assert.doesNotThrow(() => assertNoLayoutProblems([]));
+  assert.throws(
+    () => assertNoLayoutProblems(['overview-all.png: overlap: "head" and "lockup"']),
+    /layout problems[\s\S]*overlap/,
+  );
+});
+
+test('the overview and kind posters have no overlap or overflow at every size', {
+  skip: !hasBrand && 'run npm ci in brand/',
+}, async () => {
+  const lib = await load('src/lib.mjs');
+  const posters = await load('src/posters.mjs');
+  const { loadFacts } = await load('src/facts.mjs');
+  try {
+    lib.chromeBin();
+  } catch {
+    return; // no Chrome here; CI with Chrome runs it
+  }
+  const f = loadFacts();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-layout-'));
+  const problems: string[] = [];
+  try {
+    for (const [w, h] of [
+      [1280, 640],
+      [1600, 900],
+      [1200, 627],
+    ]) {
+      const made: [string, { html: string }][] = [
+        ['overview-all', posters.overviewPoster(f, { w, h })],
+        ...posters.KINDS.map(
+          (k: { id: string }) => [k.id, posters.kindPoster(k, f, { w, h })] as [string, { html: string }],
+        ),
+      ];
+      for (const [name, c] of made) {
+        const r = await lib.htmlToPng(c.html, path.join(tmp, `${name}-${w}.png`), w, h, { scale: 1 });
+        for (const p of r.problems) problems.push(`${name} ${w}x${h}: ${p}`);
+      }
+    }
+  } finally {
+    await lib.closeBrowser();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  assert.deepEqual(problems, []);
+});
