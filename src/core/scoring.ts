@@ -1,4 +1,4 @@
-import type { DiffSpot, DiffWhere, FrameResult, PixelResult } from './types.js';
+import type { ColourChange, DiffSpot, DiffWhere, FrameResult, PixelResult } from './types.js';
 
 /**
  * Match thresholds. Defaults come from the step-0 gate (docs/GATE-NOTES.md): a rule-only port
@@ -16,6 +16,11 @@ export interface Thresholds {
   closeInkMatch: number;
   /** Share of RN elements that must be found within `framePt` for "close". */
   closeFrameShare: number;
+  /**
+   * Largest difference (levels, 0-255, on any channel) between the ink colour of a labelled element in the original and in
+   * the port (src/modes/app/comparators/colour.ts). Measured floor in docs/trust/text-colour.md.
+   */
+  textColourDelta: number;
 }
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -24,6 +29,7 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   maxClusterPx: 150,
   closeInkMatch: 96.5,
   closeFrameShare: 0.8,
+  textColourDelta: 64,
 };
 
 export type Status = 'pass' | 'candidate' | 'close' | 'fail';
@@ -80,6 +86,7 @@ export function judge(
   frames: FrameResult | null,
   t: Thresholds,
   where?: DiffWhere,
+  colours?: ColourChange[],
 ): Verdict {
   const reasons: string[] = [];
   if (pixel.flatsMismatch) {
@@ -133,8 +140,24 @@ export function judge(
     }
   }
 
-  if (inkOk && clusterOk && surfaceOk && framesOk === true) return { status: 'pass', reasons };
-  if (inkOk && clusterOk && surfaceOk && framesOk === null) {
+  // elements whose ink colour differs (absent or empty: nothing to report, records judged before the check read the same)
+  const colourOk = !colours || colours.length === 0;
+  if (!colourOk) {
+    const list = colours
+      .slice(0, 4)
+      .map((c) =>
+        c.inkGone
+          ? `${quote(c.label)} ${c.original} in the original, not found in the port (background there: moved, changed or gone)`
+          : `${quote(c.label)} ${c.original} in the original, ${c.port} in the port`,
+      )
+      .join('; ');
+    reasons.push(
+      `ink colour differs in ${colours.length} element(s) by more than ${t.textColourDelta} levels: ${list}${colours.length > 4 ? ` and ${colours.length - 4} more` : ''}`,
+    );
+  }
+
+  if (inkOk && clusterOk && surfaceOk && colourOk && framesOk === true) return { status: 'pass', reasons };
+  if (inkOk && clusterOk && surfaceOk && colourOk && framesOk === null) {
     return {
       status: 'candidate',
       reasons: ['pixels pass; element frames not checked yet (run with --frames)'],

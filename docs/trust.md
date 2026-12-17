@@ -50,7 +50,7 @@ rwa selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,
 ## Current catch rate
 
 <!-- trust:summary:start -->
-**82 of 115 planted defects caught (71.3%)** across 27 defect types (15 types caught on every screen they apply to).
+**84 of 115 planted defects caught (73%)** across 27 defect types (17 types caught on every screen they apply to).
 
 False alarms: 4 of 15 benign probes (`benign-dither`) and 0 of 5 clean pairs.
 
@@ -58,7 +58,7 @@ Earlier real defects of the Streakly port flagged: 6 of 6.
 
 **Noise floor: measured** on macos-26, iOS 26.5, Xcode 26.6, RWA CI iPhone 16, light mode (GitHub Actions run 49715778179 (ios-proof.yml, workflow_dispatch on chore/rename-rewrite-anything)): each original state captured 3 times (5 screens), worst run-to-run ink match 100%, largest diff cluster 0 px², worst frame delta 0 pt.
 
-Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-red`, `text-colour-subtle`, `opacity-50`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
+Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-colour-subtle`, `surface-colour-subtle`, `font-weight-bold`, `text-truncated-visual`, `text-mirrored`, `border-removed`, `stray-element`.
 <!-- trust:summary:end -->
 
 ![Trust card](trust/trust-card.svg)
@@ -74,9 +74,9 @@ Missed or partly missed: `shift-y-1pt`, `narrower-4pt`, `font-size-115`, `text-c
 | Extra 4 pt padding pushes everything below down | 4 pt (12 px) | 5/5 | caught |
 | Card or field 4 pt too narrow | 4 pt (12 px) off the right edge | 2/3 | partial |
 | Text 15 % too large | scale 1.15, anchored top-left | 4/5 | partial |
-| Text colour wrong (red added) | +120 on the red channel of ink pixels | 4/5 | partial |
+| Text colour wrong (red added) | +120 on the red channel of ink pixels | 5/5 | caught |
 | Text colour slightly off (+14 blue) | +14 on the blue channel of ink pixels (about #000 to #00000E) | 1/5 | partial |
-| Element at 50 % opacity | ink pixels blended 50 % toward the background | 4/5 | partial |
+| Element at 50 % opacity | ink pixels blended 50 % toward the background | 5/5 | caught |
 | Whole background the wrong surface colour | every background pixel 15 levels darker (about #FFFFFF to #F0F0F3) | 5/5 | caught |
 | Whole background a few levels off | every background pixel 5 levels darker (about #FFFFFF to #FAFAFA) | 0/5 | missed |
 | Font weight too heavy | strokes thickened by 1 px (0.33 pt) each side | 0/5 | missed |

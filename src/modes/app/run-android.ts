@@ -9,6 +9,7 @@ import { judge } from '../../core/scoring.js';
 import { sh } from '../../core/util/exec.js';
 import { info, step, warn } from '../../core/util/log.js';
 import { readPng, writePng } from '../../core/util/png.js';
+import { colourChanges } from './comparators/colour.js';
 import { compareFrames, type Element, type FrameResult, formatFrames } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
 import { diffWhere } from './comparators/where.js';
@@ -317,7 +318,16 @@ export async function parityAndroid(
     { a, b, diff, pixel, opts: pixelOpts, original: ref.elements, port: portEls },
     cfg.thresholds,
   );
-  const verdict = judge(pixel, frames, cfg.thresholds, where);
+  // labelled elements of the original whose ink is another colour in the port
+  const colours = colourChanges(
+    a,
+    b,
+    ref.elements,
+    pixelOpts,
+    cfg.thresholds.textColourDelta,
+    cfg.thresholds.framePt,
+  );
+  const verdict = judge(pixel, frames, cfg.thresholds, where, colours);
   // a capture that shows another app is a failed run of this screen, never a verdict on the port (#462)
   const away = notInFrontReason(ref.meta.notInFront, nativeShot.notInFront);
   const reopened = [

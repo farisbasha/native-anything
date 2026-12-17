@@ -1,6 +1,7 @@
 import type { PNG } from 'pngjs';
 
 import { judge, type Status, type Thresholds } from '../../../core/scoring.js';
+import { colourChanges } from '../comparators/colour.js';
 import { compareFrames, type Element } from '../comparators/frames.js';
 import { comparePngs } from '../comparators/pixel.js';
 
@@ -20,7 +21,7 @@ export interface PairContext {
 }
 
 /** The checks of the judge that can fire. */
-export type Check = 'ink' | 'cluster' | 'surface' | 'frames-missing' | 'frames-off';
+export type Check = 'ink' | 'cluster' | 'surface' | 'frames-missing' | 'frames-off' | 'colour';
 
 export interface PairEvaluation {
   status: Status;
@@ -43,12 +44,15 @@ export function judgePair(
   ctx: PairContext,
   extraMasks?: { x: number; y: number; w: number; h: number }[],
 ): PairEvaluation {
-  const { result: pixel } = comparePngs(original, native, {
+  const pixelOpts = {
     scale: ctx.scale,
     topMaskPt: ctx.statusBarPt,
     bottomMaskPt: ctx.homeIndicatorPt,
     masks: extraMasks,
     flats: ctx.flats,
+  };
+  const { result: pixel } = comparePngs(original, native, {
+    ...pixelOpts,
     edgeBandPx: ctx.edgeBandPx,
     edgeBandShape: ctx.edgeBandShape,
     edgeMatchShare: ctx.edgeMatchShare,
@@ -56,7 +60,15 @@ export function judgePair(
   });
   const frames =
     originalEls && nativeEls ? compareFrames(originalEls, nativeEls, ctx.thresholds.framePt) : null;
-  const v = judge(pixel, frames, ctx.thresholds);
+  const colours = colourChanges(
+    original,
+    native,
+    originalEls,
+    pixelOpts,
+    ctx.thresholds.textColourDelta,
+    ctx.thresholds.framePt,
+  );
+  const v = judge(pixel, frames, ctx.thresholds, undefined, colours);
   const fired: Check[] = [];
   if (pixel.inkMatch < ctx.thresholds.inkMatch) fired.push('ink');
   if (pixel.largestClusterPx > ctx.thresholds.maxClusterPx) fired.push('cluster');
@@ -65,6 +77,7 @@ export function judgePair(
     if (frames.missing > 0) fired.push('frames-missing');
     if (frames.rows.some((r) => r.status === 'off')) fired.push('frames-off');
   }
+  if (colours.length > 0) fired.push('colour');
   return {
     status: v.status,
     reasons: v.reasons,

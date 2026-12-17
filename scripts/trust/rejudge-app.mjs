@@ -2,7 +2,7 @@
 // Re-judges every committed app capture set (docs/trust/capture-sets.json) with a build of the judge and writes, per
 // screen, the status and the reason lines of `judge` (scoring.ts). Pixel checks always; element frames where the set keeps
 // both hierarchies next to its captures (`original-hierarchy.json`, `native-hierarchy.json`, iOS maestro format).
-// Run it with the build before and after a judge change and compare the two files (docs/policies/judge-changes.md).
+// Elements of the original also feed the colour check. Run it with the build before and after a judge change and compare the two files (docs/policies/judge-changes.md).
 // Usage: node scripts/trust/rejudge-app.mjs [--dist dist] [--out file.json]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +18,7 @@ const { comparePngs } = await imp('src/modes/app/comparators/pixel.js');
 const { compareFrames, extractElements } = await imp('src/modes/app/comparators/frames.js');
 const { readPng } = await imp('src/core/util/png.js');
 const where = await imp('src/modes/app/comparators/where.js').catch(() => null);
+const colour = await imp('src/modes/app/comparators/colour.js').catch(() => null);
 
 const root = defaultRoot;
 const rows = [];
@@ -44,7 +45,8 @@ for (const set of loadManifest(root).sets) {
     const ne = hier('native');
     const frames = oe && ne ? compareFrames(oe, ne, T.framePt) : null;
     const w = where ? where.diffWhere({ a, b, diff, pixel, opts, original: oe, port: ne }, T) : undefined;
-    const v = judge(pixel, frames, T, w);
+    const colours = colour && oe ? colour.colourChanges(a, b, oe, opts, T.textColourDelta, T.framePt) : undefined;
+    const v = judge(pixel, frames, T, w, colours);
     rows.push({ set: set.id, screen, frames: frames !== null, status: v.status, reasons: v.reasons });
   }
 }
