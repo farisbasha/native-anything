@@ -9,6 +9,7 @@ import { dateLong, days, sameDay, weekdayLetter } from '../../src/format';
 import { type Habit, useStore } from '../../src/store';
 import { type Colors, useColors, withAlpha } from '../../src/theme';
 import { Txt } from '../../src/type';
+import { shift, within } from '../../src/fx';
 import { Card, CheckCircle, ExtendedFab, LargeAppBar } from '../../src/widgets';
 import { habitIconName } from '../../src/habit-icons';
 
@@ -69,19 +70,21 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
             ? 'Good start. Keep going.'
             : 'A small step counts. Start with one.';
   return (
-    <Card c={c} color={c.primaryContainer} label={`${Math.round(progress * 100)}%\n${done} of ${total} done\n${message}`} style={{ padding: 20, flexDirection: 'row', alignItems: 'center' }}>
+    <Card c={c} color={c.primaryContainer} label={`${Math.round(progress * 100)}%\n${done} of ${total} done\n${message}`} style={{ padding: 20, flexDirection: 'row', alignItems: 'center', transform: [{ translateX: shift([20]) }] }}>
+      <View style={{ transform: [{ translateX: within([20], [20]) }] }}>
       <ProgressRing progress={progress} color={c.primary} track={c.surfaceContainerHighest} size={92}>
-        <Txt v="titleMedium" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateX: -NUDGE }, { translateY: -2 * NUDGE }] }}>
+        <Txt v="titleMedium" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateY: -2 * NUDGE }] }}>
           {`${Math.round(progress * 100)}%`}
         </Txt>
       </ProgressRing>
+      </View>
       <View style={{ width: 20 }} />
-      <View style={{ flex: 1, alignItems: 'flex-start' }}>
-        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateX: -2 * NUDGE }, { translateY: -2 * NUDGE }] }}>
+      <View style={{ flex: 1, alignItems: 'flex-start', transform: [{ translateX: within([20], [20 + 92 + 20]) }] }}>
+        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateY: -2 * NUDGE }] }}>
           {`${done} of ${total} done`}
         </Txt>
         <View style={{ height: 4 }} />
-        <Txt v="bodyMedium" color={c.onPrimaryContainer} style={{ transform: [{ translateX: -2 * NUDGE }, { translateY: NUDGE }] }}>
+        <Txt v="bodyMedium" color={c.onPrimaryContainer} style={{ transform: [{ translateY: NUDGE }] }}>
           {message}
         </Txt>
       </View>
@@ -145,17 +148,17 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
   const streak = store.streak(habit);
   const streakText = streak > 0 ? `${days(streak)} streak` : 'No streak yet';
   return (
-    <Card c={c}>
+    <Card c={c} style={{ transform: [{ translateX: shift([20]) }] }}>
       <Pressable
         accessibilityLabel={`${habit.name}\n${streakText}`}
         onPress={() => router.push(`/habit/${habit.id}`)}
-        style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingTop: 12, paddingRight: 8, paddingBottom: 12, borderRadius: 20, transform: [{ translateX: -NUDGE }, { translateY: -NUDGE }] }}
+        style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingTop: 12, paddingRight: 8, paddingBottom: 12, borderRadius: 20, transform: [{ translateY: -NUDGE }] }}
       >
-        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: withAlpha(habit.color, 0.16), alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: withAlpha(habit.color, 0.16), alignItems: 'center', justifyContent: 'center', transform: [{ translateX: within([20], [14]) }] }}>
           <Icon name={habitIconName[habit.icon]} color={habit.color} />
         </View>
         <View style={{ width: 14 }} />
-        <View style={{ flex: 1, alignItems: 'flex-start' }}>
+        <View style={{ flex: 1, alignItems: 'flex-start', transform: [{ translateX: within([20], [14 + 48 + 14]) }] }}>
           <Txt v="titleMedium" color={done ? c.onSurfaceVariant : c.onSurface} strike={done ? c.onSurface : undefined} numberOfLines={1}>
             {habit.name}
           </Txt>
@@ -165,7 +168,7 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
               <Icon name="local_fire_department_rounded" size={16} color={streak > 0 ? c.primary : c.outline} />
             </View>
             <View style={{ width: 4 }} />
-            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: -NUDGE }, { translateY: NUDGE }] }}>
+            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: within([20, 14 + 48 + 14], [16 + 4], true) }, { translateY: NUDGE }] }}>
               {streakText}
             </Txt>
           </View>
