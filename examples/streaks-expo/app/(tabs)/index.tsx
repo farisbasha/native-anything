@@ -80,11 +80,11 @@ function Summary({ c, day }: { c: Colors; day: Date }) {
       </View>
       <View style={{ width: 20 }} />
       <View style={{ flex: 1, alignItems: 'flex-start', transform: [{ translateX: within([20], [20 + 92 + 20]) }] }}>
-        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateY: -2 * NUDGE }] }}>
+        <Txt v="titleLarge" color={c.onPrimaryContainer} weight="800" style={{ transform: [{ translateX: -NUDGE }, { translateY: -2 * NUDGE }] }}>
           {`${done} of ${total} done`}
         </Txt>
         <View style={{ height: 4 }} />
-        <Txt v="bodyMedium" color={c.onPrimaryContainer} style={{ transform: [{ translateY: NUDGE }] }}>
+        <Txt v="bodyMedium" color={c.onPrimaryContainer} style={{ transform: [{ translateX: -NUDGE }, { translateY: NUDGE }] }}>
           {message}
         </Txt>
       </View>
@@ -168,7 +168,7 @@ function HabitTile({ c, habit, day }: { c: Colors; habit: Habit; day: Date }) {
               <Icon name="local_fire_department_rounded" size={16} color={streak > 0 ? c.primary : c.outline} />
             </View>
             <View style={{ width: 4 }} />
-            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: within([20, 14 + 48 + 14], [16 + 4], true) }, { translateY: NUDGE }] }}>
+            <Txt v="bodySmall" color={c.onSurfaceVariant} style={{ transform: [{ translateX: within([20, 14 + 48 + 14], [16 + 4], true) - 2 * NUDGE }, { translateY: NUDGE }] }}>
               {streakText}
             </Txt>
           </View>
