@@ -1964,7 +1964,7 @@ Ids are short; the full id is `symfony-to-laravel/<id>`. Cite them in your mappi
 |---|---|---|---|
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (6) |
 | [mappings/twig-to-blade.md](mappings/twig-to-blade.md) | port, fix | templates | `twig.*` (11) |
 | [mappings/routing.md](mappings/routing.md) | port, fix | routing | `routing.*` (9) |

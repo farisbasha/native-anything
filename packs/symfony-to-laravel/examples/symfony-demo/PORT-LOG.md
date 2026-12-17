@@ -63,8 +63,7 @@ proofs.
     actions take the post first and answer 404. Measured on the original for four routes before the change. The comment action
     now loads its post after the user.
 17. Same run, noise floor: one request (`jane-edit-flash`) differs between the original's own two runs. Two recordings of that
-    response differ only in the delete token, and the `match:` capture masks it (checked with the judge's masking functions on
-    both recordings); what differs in the run itself is not found yet. Not counted by the judge; open.
+    response differ only in the delete token, and the `match:` capture masks it; the cause was found with entry 19.
 
 18. First hosted API preview (run 50013730154, before entries 15 and 16 were fixed): 106 findings. Besides the 3 of the
     local run, every HTML page differed by one import map line: the original's AssetMapper build lists the Stimulus controllers
@@ -72,6 +71,14 @@ proofs.
     job and the port's copy of the assets in another, so `controllers.js` got two hashes. Locally both came from one build.
     `build-original.sh` now builds in a tmpfs mounted at `/app`, the sources extracted in archive order. A change to how the
     original is built, not to the original or to what is compared.
+
+19. Second hosted API preview (run 50020543664): 226 of 227 items pass, no counted finding; the verdict fails on one "candidate":
+    `jane-edit-flash`, which also differs between the original's two runs (noise floor 2 of 135, both edit pages). A local run
+    kept the whole bodies (a local build of rwa without the 4,000-character clip, not committed): only the delete token differs,
+    and a third local run had no noise at all, so it is random. Cause: the built-in `tokens` normaliser replaces JWT-shaped text
+    (`8+ chars . 8+ chars . more`) before captured values are masked, and the token's hex part has a random length, so a page
+    becomes `<jwt>` in one run and `<delete_token_...>` in the other. Fixed in the proof config, recorded as deviation 1 in
+    PREREG.md.
 
 Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 of 135 (table above).
 
@@ -94,13 +101,14 @@ Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 o
 - events.02: from entry 15
 - routing.09: from entry 16
 - pre-port.06: from entry 18
+- pre-port.07: from entry 19
 
 The other rows of `mappings/` come from reading the original and checking each against its responses before writing the
 code (the "What I read" list), not from a failure; their evidence is in `mappings/README.md`.
 
 ## Not turned into rules
 
-- Entry 17 (the noise on `jane-edit-flash`): open, see the entry.
+- Entry 17: explained by entry 19.
 - Entry 1 (the skeleton's `.env`): a property of a fresh Laravel skeleton, already in `stacks/laravel/ARRIVING.md` (setup.04
   asks for fixed settings).
 - Entry 10 (`is_rtl()` without an argument): a quirk of this application's own Twig extension, kept as it is

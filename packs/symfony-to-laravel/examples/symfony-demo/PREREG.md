@@ -208,3 +208,17 @@ difference is the "Show code" text, masked on both sides by `normalisers/source-
 As registered under "Not measured": scrolling, hover, focus, animations, dark mode, browsers other than Chrome, a remember-me
 visit after the session ends, performance, the profiler and other dev tools, the HTTP cache and ESI through a proxy, locales
 outside the 30 enabled ones, and the front-end build (AssetMapper, Sass).
+
+### Deviation 1, 17 December 2026: the JWT normaliser is off in the API proof
+
+Found by the first hosted API preview of the port (run 50020543664: 226 of 227 items, no counted finding, verdict `fail` by one
+"candidate"): the original's delete token is `hex.base64.base64` with a hex part of random length. When that part has 8 or more
+characters, the built-in `tokens` normaliser turns the whole token into `<jwt>` before the captured-value masking runs; when it is
+shorter, the capture masks it. Two runs of the original can therefore differ on the pages with the delete form (the noise floor
+listed `jane-admin-edit` and `jane-edit-flash`). Shown with the judge's own functions on two recorded tokens (`<jwt>` against
+`<delete_token_x>` with the normaliser on, the same text with it off).
+
+Change: `"normalise": { "body": { "tokens": false } }` in `symfony-vs-laravel.api.json` (and the A/A config). The application has
+no JWTs; the delete token is still masked, now always by its `match:` capture. Turning a mask off makes the comparison stricter,
+not looser. Nothing else changes: the same requests, tables, checks and pass criteria.
+
