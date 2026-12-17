@@ -163,6 +163,7 @@ the users table. Its result goes in the proof README, not in the ledger entry.
 
 ## Rules for the port
 
+- The port targets Laravel 13 (13.48.0 was the newest release on 17 December 2026; it needs PHP 8.3, which the shared image has).
 - Written from this pack's files and the application's source only.
 - The numbers of the **first** complete run of each proof are kept as they are, before any fix. Every place where the pack was wrong or
   silent goes in the port log (`PORT-LOG.md`) with its evidence; a fix after the first run is allowed and logged with what it fixed.

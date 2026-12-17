@@ -1,4 +1,4 @@
-# API proof: Symfony Demo application, Symfony 7.4 to Laravel 12
+# API proof: Symfony Demo application, Symfony 7.4 to Laravel 13
 
 Pre-registered, not run yet: there is no port in this folder, so there is no `proof.json` and the hosted workflow does not pick it up.
 What the proof is and what counts: [PREREG.md](../../packs/symfony-to-laravel/examples/symfony-demo/PREREG.md).

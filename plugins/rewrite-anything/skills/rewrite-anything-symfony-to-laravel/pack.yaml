@@ -9,7 +9,7 @@ from:
   tested_versions: ["Symfony 7.4.3 (symfony/demo v2.9.0, 8095ee6)", "Doctrine ORM 3.6", "Twig 3.22", "Symfony UX Live Component 2.31", "PHP 8.3"]
 to:
   framework: laravel
-  tested_versions: ["Laravel 12 (to be pinned by the port)", "PHP 8.3"]
+  tested_versions: ["Laravel 13 (13.48 or newer, pinned by the port)", "PHP 8.3"]
 profiles: []
 # What the pack claims to port: the pages (web proof) and the endpoints and form posts (API proof). verified needs the newest proof of
 # both to pass.
