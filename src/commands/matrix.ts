@@ -3,11 +3,16 @@ import path from 'node:path';
 
 import type { Values } from '../cli-options.js';
 import { loadConfig } from '../core/config.js';
-import { c, info } from '../core/util/log.js';
+import { c, info, warn } from '../core/util/log.js';
 import { variantCommands } from '../modes/app/drivers/android/appearance.js';
 import { displayCalls, localeCalls } from '../modes/app/drivers/ios/appearance.js';
 import { formatVariants, type VariantsBlock } from '../modes/app/matrix/report.js';
-import { matrixBlockFromDisk, runMatrix, variantsOf } from '../modes/app/matrix/run.js';
+import {
+  flatsAppearanceWarnings,
+  matrixBlockFromDisk,
+  runMatrix,
+  variantsOf,
+} from '../modes/app/matrix/run.js';
 
 /**
  * `rwa matrix plan`                    list the variants and the exact device commands, change nothing
@@ -19,6 +24,7 @@ export async function cmdMatrix(values: Values, rest: string[]): Promise<number>
   const [sub, ...args] = rest;
   const cfg = loadConfig(values.config);
   const only = values.variant ? values.variant.split(',').filter(Boolean) : undefined;
+  for (const w of flatsAppearanceWarnings(cfg, variantsOf(cfg, only))) warn(w);
   if (sub === 'plan') {
     const vs = variantsOf(cfg, only);
     for (const v of vs) {

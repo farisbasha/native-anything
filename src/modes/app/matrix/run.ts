@@ -16,6 +16,24 @@ export function variantConfig(cfg: RwaConfig, v: Variant): RwaConfig {
   return { ...cfg, appearance: v.appearance, outDir: path.join(cfg.outDir, 'variants', v.id) };
 }
 
+/**
+ * Variants whose appearance differs from the config's own while the config declares flats. Their flats (the surface
+ * colours of the config's appearance) keep the variant: the judge's flats guard then fails every screen of it with a
+ * config error instead of judging dark captures with light surface colours. Prove such an appearance with its own
+ * config (for example `rewrite-anything.dark.config.json`).
+ */
+export function flatsAppearanceWarnings(cfg: RwaConfig, variants: Variant[]): string[] {
+  if (!Array.isArray(cfg.flats) || cfg.flats.length === 0) return [];
+  return variants
+    .filter((v) => v.appearance !== cfg.appearance)
+    .map(
+      (v) =>
+        `${v.id}: the config's flats (${(cfg.flats as string[]).join(', ')}) are its ${cfg.appearance} surfaces; in ${v.appearance} ` +
+        'they match no surface, so the flats guard fails every screen of this variant with a config error. ' +
+        `Prove ${v.appearance} with its own config (its own flats) instead.`,
+    );
+}
+
 export const variantsOf = (cfg: RwaConfig, only?: string[]): Variant[] => {
   const all = expandMatrix(cfg.matrix, cfg.appearance);
   if (!only?.length) return all;
