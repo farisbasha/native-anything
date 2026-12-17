@@ -1,0 +1,120 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "spring->nestjs",
+  "root": "src",
+  "note": "One planted defect per entry: in port/<root>/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "register-status-200",
+      "defect": "registering answers 200 instead of 201",
+      "file": "controllers.ts",
+      "old": "@HttpCode(201)\n  register(",
+      "new": "@HttpCode(200)\n  register(",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article JSON has no description",
+      "file": "queries.ts",
+      "old": "  description: a.description,\n  body: a.body,\n  favorited",
+      "new": "  body: a.body,\n  favorited",
+      "expectedCaught": true
+    },
+    {
+      "id": "profile-bio-empty-as-null",
+      "defect": "empty bio serialised as null",
+      "file": "queries.ts",
+      "old": "  bio: p.bio,\n  image: p.image,\n  following",
+      "new": "  bio: p.bio === '' ? null : p.bio,\n  image: p.image,\n  following",
+      "expectedCaught": true
+    },
+    {
+      "id": "articles-list-oldest-first",
+      "defect": "article list sorted oldest first",
+      "file": "queries.ts",
+      "old": "where A.id in ${l.sql} order by A.created_at desc`",
+      "new": "where A.id in ${l.sql} order by A.created_at asc`",
+      "expectedCaught": true
+    },
+    {
+      "id": "articles-offset-off-by-one",
+      "defect": "offset parameter skips one article too many",
+      "file": "queries.ts",
+      "old": "offset: offset > 0 ? offset : 0,",
+      "new": "offset: offset > 0 ? offset + 1 : 0,",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-failed-message-changed",
+      "defect": "wrong login answers with a different message",
+      "file": "controllers.ts",
+      "old": "{ message: 'invalid email or password' }",
+      "new": "{ message: 'invalid credentials' }",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorites-count-string",
+      "defect": "favoritesCount serialised as a string",
+      "file": "queries.ts",
+      "old": "favoritesCount: a.favoritesCount,",
+      "new": "favoritesCount: String(a.favoritesCount),",
+      "expectedCaught": true
+    },
+    {
+      "id": "timestamp-no-millis",
+      "defect": "timestamps lose the milliseconds",
+      "file": "queries.ts",
+      "old": "new Date(ms).toISOString();",
+      "new": "new Date(ms).toISOString().replace(/\\.\\d{3}Z$/, 'Z');",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-update-no-owner-check",
+      "defect": "any user can update any article",
+      "file": "controllers.ts",
+      "old": "    if (me(req).id !== art.userId) throw forbidden();\n    this.cmd.updateArticle(",
+      "new": "    this.cmd.updateArticle(",
+      "expectedCaught": true
+    },
+    {
+      "id": "unsupported-media-type-no-accept-header",
+      "defect": "415 answer without the accept header",
+      "file": "http.ts",
+      "old": "|| !isJsonType(mt)) throw new HttpFail(415, undefined, { accept: 'application/json, application/*+json' });",
+      "new": "|| !isJsonType(mt)) throw new HttpFail(415);",
+      "expectedCaught": true
+    },
+    {
+      "id": "unfavorite-noop",
+      "defect": "removing a favorite does nothing",
+      "file": "controllers.ts",
+      "old": "    this.cmd.removeFavorite(art.id, me(req).id);\n",
+      "new": "    // favorite kept\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "login-email-case-insensitive",
+      "defect": "users are looked up ignoring case",
+      "file": "security.ts",
+      "old": "where ${column} = ?`",
+      "new": "where ${column} = ? collate nocase`",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing",
+      "file": "commands.ts",
+      "old": "password: bcrypt.hashSync(password, 10),",
+      "new": "password,",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-sorted-by-name",
+      "defect": "tag list sorted by name instead of insertion order",
+      "file": "queries.ts",
+      "old": "'select name from tags'",
+      "new": "'select name from tags order by name'",
+      "expectedCaught": true
+    }
+  ]
+}

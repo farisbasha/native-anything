@@ -6,6 +6,8 @@
 #                         come from $DOCKER_BUILD_FLAGS (the fresh re-proof passes --pull --no-cache --build-arg RWA_FRESH=1)
 #   up                    start both sides (each with its own SQLite file in $RIG_DIR/data/<side>)
 #   reset old|new         fresh database, service running and ready
+#   restart new           recreate only the port container from the current image with a fresh SQLite file (the original
+#                         is untouched) and wait until it answers; used by scripts/api-proof/mutants.mjs
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
 set -euo pipefail
@@ -61,8 +63,11 @@ case "${1:-}" in
   reset)
     s=${2:?usage: rig.sh reset old|new}
     stop_side "$s"; mkdir -p "$DATA/$s"; wipe_data "$s"; start_side "$s"; wait_ready "$s" ;;
+  restart)
+    [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    stop_side new; mkdir -p "$DATA/new"; wipe_data new; start_side new; wait_ready new ;;
   logs) for s in old new; do docker logs "rwa-sn-$s" > "${2:?usage: rig.sh logs <dir>}/side-$s.log" 2>&1 || true; done ;;
   down)
     for s in old new; do stop_side $s; done ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|restart new|logs <dir>|down" >&2; exit 2 ;;
 esac
