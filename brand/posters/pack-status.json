@@ -7,6 +7,7 @@
     "django-to-express",
     "django-to-fastapi",
     "expo-to-compose",
+    "expo-to-flutter",
     "expo-to-swiftui",
     "express-to-axum",
     "express-to-fastify",
