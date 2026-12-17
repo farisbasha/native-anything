@@ -87,7 +87,7 @@ const UNIT_WORD = { checks: 'checks', states: 'page states', screens: 'screens' 
 function result(f, id, { size = 30 } = {}) {
   const p = f.packs[id];
   if (!p) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">No proof yet</b><span style="font-size:15px">pack in progress</span></div>` };
-  if (!p.verdict) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">Experimental</b><span style="font-size:15px">not in the proof ledger yet</span></div>` };
+  if (!p.verdict) return { claim: false, html: `<div class="res none" data-box="res-${id}"><b style="font-size:${size * 0.72}px">Experimental</b><span style="font-size:15px">not verified yet</span></div>` };
   const v = p.verdict;
   const apps = p.applications.length > 1 ? ` on the latest of ${p.applications.length} applications` : '';
   return {
@@ -284,7 +284,7 @@ export function packPoster(id, f, size = { w: 1280, h: 640 }, override) {
       ...p.applications.map((a) => [a.pass != null ? `${a.pass} of ${a.total}` : a.result, `${unit}, ${appName(a.name)}`]),
       [v.waivers || 'none', v.waivers === 1 ? 'waiver, listed' : 'waivers'],
     ].slice(0, 4);
-  const verdictLine = verified ? `${fmt(v.pass)} of ${fmt(v.total)} ${unit} match${p.applications.length > 1 ? ' on the latest run' : v.waivers ? '' : ', no waivers'}` : 'Experimental: not in the proof ledger yet, so no result is claimed.';
+  const verdictLine = verified ? `${fmt(v.pass)} of ${fmt(v.total)} ${unit} match${p.applications.length > 1 ? ' on the latest run' : v.waivers ? '' : ', no waivers'}` : 'Experimental: not verified in the proof ledger yet, so no result is claimed.';
   const kind = verified ? 'Verified migration' : 'Experimental migration';
   const src = verified ? `Run ${p.run.id}, ${p.run.date}${p.applications.length > 1 ? `. Proven on ${p.applications.length} applications.` : '.'}` : REPO_URL;
   const plate = 72;

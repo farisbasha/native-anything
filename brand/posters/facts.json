@@ -554,41 +554,6 @@
         "judge": "44c64ef4da"
       }
     },
-    "flutter-to-expo": {
-      "title": "Flutter to React Native / Expo",
-      "from": "Flutter",
-      "to": "Expo",
-      "fromTech": "flutter",
-      "toTech": "expo",
-      "mode": "app",
-      "driver": "android",
-      "unit": "screens",
-      "status": "verified",
-      "verdict": {
-        "pass": 4,
-        "total": 4,
-        "waivers": 1
-      },
-      "counts": null,
-      "noise": null,
-      "applications": [
-        {
-          "name": "first application",
-          "result": "pass",
-          "pass": 4,
-          "total": 4,
-          "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49969369626",
-          "date": "2026-12-17"
-        }
-      ],
-      "run": {
-        "id": "49969369626",
-        "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/49969369626",
-        "date": "2026-12-17",
-        "provenance": "attested",
-        "judge": "d8717793e8"
-      }
-    },
     "react-vite-to-nextjs": {
       "title": "React (Vite) to Next.js",
       "from": "React (Vite)",
@@ -752,6 +717,38 @@
         "provenance": "attested",
         "judge": "44c64ef4da"
       }
+    },
+    "angularjs-to-react": {
+      "title": "AngularJS to React",
+      "from": "AngularJS",
+      "to": "React",
+      "fromTech": null,
+      "toTech": "react",
+      "mode": "app",
+      "driver": "web",
+      "unit": "states",
+      "status": "experimental",
+      "verdict": null,
+      "counts": null,
+      "noise": null,
+      "applications": [],
+      "run": null
+    },
+    "flutter-to-expo": {
+      "title": "Flutter to React Native / Expo",
+      "from": "Flutter",
+      "to": "Expo",
+      "fromTech": "flutter",
+      "toTech": "expo",
+      "mode": "app",
+      "driver": "android",
+      "unit": "screens",
+      "status": "experimental",
+      "verdict": null,
+      "counts": null,
+      "noise": null,
+      "applications": [],
+      "run": null
     },
     "nextjs-to-expo": {
       "title": "Next.js to Expo",

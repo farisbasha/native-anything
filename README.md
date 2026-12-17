@@ -182,7 +182,7 @@ Every number is read from the proof ledger (`brand/posters/facts.json`, checked 
 </tr>
 <tr>
 <td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></a></td>
-<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, and a Flutter application rewritten in Expo, every screen compared"></a></td>
+<td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></a></td>
 </tr>
 </table>
 

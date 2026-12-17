@@ -11,7 +11,6 @@
     "express-to-hono",
     "express-to-nestjs",
     "flask-to-fastapi",
-    "flutter-to-expo",
     "laravel-to-express",
     "nextjs-api-to-express",
     "nextjs-api-to-fastify",
