@@ -6,9 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+# A new push to a pull request cancels the run of the older commit. On main nothing is ever cancelled: every run has its
+# own group (a shared group drops the older waiting run even with cancel-in-progress: false).
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Few jobs on purpose: the account runs 20 jobs at once, shared by every workflow, and each job (and each `needs:` hop) waits
+# for a slot of its own. A check shorter than a minute is a step, not a job. See docs/ci.md#fast-ci.
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       matrix:
         node: [20, 22]
@@ -24,8 +33,6 @@ jobs:
       - run: npm test
       - name: Validate the committed Streakly proof report (schema v0)
         run: node dist/src/cli.js report validate examples/streakly-swiftui/proof/proof-report.v0.json
-      - name: Judge self-test (planted defects on recorded captures; committed result must be current)
-        run: node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,docs/trust.md
       - name: Committed capture sets reproduce their recorded numbers (a sample per set; every set weekly in capture-repro.yml)
         if: matrix.node == 22
         run: node scripts/trust/check-captures.mjs --sample 2 --seed "${{ github.sha }}"
@@ -46,6 +53,16 @@ jobs:
       - name: Pull the proof ledger (statuses are computed from it, never typed in a pack)
         run: |
           node dist/src/cli.js ledger pull || echo "no ledger yet, every pack counts as experimental"
+      - name: Start the slow single-threaded checks side by side (each reports in its own step below)
+        run: |
+          node scripts/ci-bg.mjs start selftest -- node dist/src/cli.js selftest --compare docs/trust/selftest.json --min-catch 70 --docs README.md,docs/trust.md
+          if [ "$NODE" = 22 ]; then
+            node scripts/ci-bg.mjs start eval-contrib -- node dist/src/cli.js eval check contrib
+            node scripts/ci-bg.mjs start eval-harness -- node dist/src/cli.js eval check harness
+          fi
+        id: slow
+        env:
+          NODE: ${{ matrix.node }}
       - name: Check every pack in packs/ (warnings are shown, packs the ledger counts as verified or stable must pass --strict)
         run: |
           node dist/src/cli.js pack check --all
@@ -64,9 +81,6 @@ jobs:
         run: node dist/src/cli.js docs check
       - name: Plugin, marketplace and llms-full.txt are up to date
         run: node dist/src/cli.js agents sync --check
-      - name: Agent evals, scripted agents (good passes every task, cheat is caught on every task)
-        if: matrix.node == 22
-        run: node dist/src/cli.js eval check contrib harness
       - name: Committed eval reports match their tables
         if: matrix.node == 22
         run: for f in docs/trust/*-eval.json; do node dist/src/cli.js eval report --check "$f"; done
@@ -78,6 +92,16 @@ jobs:
           mkdir /tmp/init-proj
           node dist/src/cli.js init --agent all --dir /tmp/init-proj --pack expo-to-swiftui --cli "$PWD/dist/src/cli.js" --json > /tmp/init1.json
           node dist/src/cli.js init --agent all --dir /tmp/init-proj --pack expo-to-swiftui --cli "$PWD/dist/src/cli.js" --json | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));const bad=r.actions.filter(a=>a.kind!=='unchanged');if(bad.length){console.error(bad);process.exit(1)}"
+      - name: Judge self-test (planted defects on recorded captures; committed result must be current)
+        id: selftest
+        if: ${{ !cancelled() && steps.slow.outcome == 'success' }}
+        run: node scripts/ci-bg.mjs wait selftest
+      - name: Agent evals, scripted agents, contrib (good passes every task, cheat is caught on every task)
+        if: ${{ !cancelled() && steps.slow.outcome == 'success' && matrix.node == 22 }}
+        run: node scripts/ci-bg.mjs wait eval-contrib
+      - name: Agent evals, scripted agents, harness (good passes every task, cheat is caught on every task)
+        if: ${{ !cancelled() && steps.slow.outcome == 'success' && matrix.node == 22 }}
+        run: node scripts/ci-bg.mjs wait eval-harness
       - name: The pack catalog builds
         run: node dist/src/cli.js pack catalog > /tmp/PACKS.generated.md && test -s /tmp/PACKS.generated.md
       - name: npm package holds templates and schemas, and no experimental pack
@@ -88,48 +112,49 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/readiness.mjs --online
+          SELFTEST: ${{ steps.selftest.outcome }}
+        run: node scripts/readiness.mjs --online --selftest-outcome "$SELFTEST"
       - name: Legacy command still runs
         run: node dist/src/cli.js --version && node dist/src/cli.js inventory test/fixtures/expo-router-app --out /tmp/inv-ci
 
-  # Every pull request that changes code or packs adds a fragment in changes/ (or says no-changelog: reason).
-  # Advisory for now (continue-on-error); becomes required with ci-ok once every lane knows the rule.
-  changelog:
-    if: github.event_name == 'pull_request'
+  # The checks that take seconds, one step each. `!cancelled()` runs every step even when an earlier one failed, so one
+  # failure never hides another.
+  small-checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    continue-on-error: true
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
-      - run: node scripts/changelog.mjs check --base "origin/$BASE_REF"
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-
-  # The two Next.js backend extractions compile and their session code passes its tests (no database needed).
-  nextjs-backends:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      matrix:
-        app: [api-nextjs-api-to-express, api-nextjs-api-to-hono, api-nextjs-api-to-fastify]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+          fetch-depth: 0 # the changelog check compares with the base branch
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-      - name: Install, build and test examples/${{ matrix.app }}/port
-        working-directory: examples/${{ matrix.app }}/port
-        run: |
-          npm install --no-audit --no-fund
-          npm run build
-          npm test
+      # Every pull request that changes code or packs adds a fragment in changes/ (or says no-changelog: reason).
+      # Advisory for now (continue-on-error); becomes required once every lane knows the rule.
+      - name: Changelog fragment (advisory)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: node scripts/changelog.mjs check --base "origin/$BASE_REF" || { echo "::warning title=Changelog::no changes/ fragment, see changes/README.md"; exit 1; }
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+      # The Next.js backend extractions compile and their session code passes its tests (no database needed).
+      - name: "examples/api-nextjs-api-to-express/port: install, build and test"
+        if: ${{ !cancelled() }}
+        working-directory: examples/api-nextjs-api-to-express/port
+        run: npm install --no-audit --no-fund && npm run build && npm test
+      - name: "examples/api-nextjs-api-to-hono/port: install, build and test"
+        if: ${{ !cancelled() }}
+        working-directory: examples/api-nextjs-api-to-hono/port
+        run: npm install --no-audit --no-fund && npm run build && npm test
+      - name: "examples/api-nextjs-api-to-fastify/port: install, build and test"
+        if: ${{ !cancelled() }}
+        working-directory: examples/api-nextjs-api-to-fastify/port
+        run: npm install --no-audit --no-fund && npm run build && npm test
 
   # Dogfood: the GitHub Action on the reports committed in examples/. One sticky comment per report.
+  # Its own job because it holds a write token, and no `needs:` because a second hop waits for a second slot.
   action:
-    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -163,21 +188,26 @@ jobs:
           tag: api-gin-vs-express
 
   # The one required check. Branch protection requires only `ci-ok`, so renaming or adding matrix jobs never blocks merges.
-  # Advisory jobs (changelog, macos-inventory) are deliberately not listed.
+  # Every job must have succeeded: no job listed here may be skipped, so a skipped one is a failure too. Keep `if: always()`:
+  # GitHub counts a skipped required check as passed. macos-inventory is advisory and deliberately not listed
+  # (test/workflows-ci.test.ts checks all of this).
   ci-ok:
     if: always()
-    needs: [test, action]
+    needs: [test, small-checks, action]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Every required job succeeded (or was skipped on purpose)
+      - name: Every required job succeeded
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          echo "$RESULTS"
-          if echo "$RESULTS" | grep -Eq '"result": "(failure|cancelled)"'; then
-            echo "a required job failed or was cancelled"; exit 1
-          fi
+          node -e '
+            const jobs = Object.entries(JSON.parse(process.env.RESULTS));
+            for (const [name, j] of jobs) console.log(`${name}: ${j.result}`);
+            const bad = jobs.filter(([, j]) => j.result !== "success");
+            for (const [name, j] of bad) console.log(`::error title=ci-ok::${name} did not succeed (${j.result})`);
+            process.exit(jobs.length > 0 && bad.length === 0 ? 0 : 1);
+          '
 
   macos-inventory:
     # macos-latest (arm64) often isn't picked up in time and the cancelled job turns the run red.

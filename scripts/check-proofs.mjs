@@ -6,8 +6,8 @@
 //  - a pack the ledger counts as verified or stable passes `rwa pack check --strict`
 //  - brand/posters/pack-status.json (the packs a poster may claim a verdict for) equals the packs that have a poster and
 //    that the ledger counts as verified or stable
-//  - the committed showcase report of a pack with ledger entries shows the same result as the pack's latest deciding
-//    entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
+//  - the committed showcase report of a pack with ledger entries shows the same result as the first application's latest
+//    deciding entry (total, pass, candidate, close, fail, verdict), or names the ledger run it shows with a line
 //    `Showcase run: <run id>` in the pack's proof README (and then matches that entry)
 // The ledger is the `proofs` branch (rwa ledger pull). Without it the ledger checks are skipped with a warning.
 // Usage: node scripts/check-proofs.mjs [--attest] [pack-id ...]   (default: every pack)
@@ -25,7 +25,7 @@ const packs = fs
   .readdirSync(path.join(root, 'packs'))
   .filter((d) => fs.existsSync(path.join(root, 'packs', d, 'pack.yaml')))
   .filter((d) => only.length === 0 || only.includes(d));
-const { loadLedgerFor, decidingEntries } = await import(path.join(root, 'dist/src/core/ledger/ledger.js'));
+const { loadLedgerFor, decidingEntries, entryApp, PRIMARY_APP } = await import(path.join(root, 'dist/src/core/ledger/ledger.js'));
 const { checkPack } = await import(path.join(root, 'dist/src/core/packs/check.js'));
 const REPO = 'farisbasha/rewrite-anything';
 let bad = 0;
@@ -72,7 +72,11 @@ for (const id of packs) {
     if (proof.board && !fs.existsSync(path.resolve(dir, proof.board))) fail(id, `showcase board missing: ${proof.board}`);
   }
   if (proof.report) {
-    const msg = showcaseMismatch(dir, path.resolve(dir, proof.report), decidingEntries(ledger, id));
+    // The committed report shows the pack's first application. Another application's entries are judged by the status
+    // ladder (every application's newest proof must pass), not compared with this report.
+    const all = decidingEntries(ledger, id);
+    const first = all.filter((e) => entryApp(e) === PRIMARY_APP);
+    const msg = showcaseMismatch(dir, path.resolve(dir, proof.report), first.length ? first : all);
     if (msg) fail(id, msg);
   }
   for (const e of ledger.forPack(id)) {

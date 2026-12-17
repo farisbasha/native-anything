@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 24692,
+  "stop_reason": "end_turn",
+  "session_id": "ae679370-898d-41e4-a017-ce7f2e7deca5",
+  "total_cost_usd": 0.12738750000000001,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 20506,
+    "cache_read_input_tokens": 247635,
+    "output_tokens": 2056,
+    "output_tokens_details": {
+      "thinking_tokens": 179
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 20506,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 549,
+        "cache_read_input_tokens": 32088,
+        "cache_creation_input_tokens": 990,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 990
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2056,
+      "cacheReadInputTokens": 247635,
+      "cacheCreationInputTokens": 20506,
+      "webSearchRequests": 0,
+      "costUSD": 0.12738750000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 179,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 20506,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The plan step is done. `.rewrite-anything/plan.json` validates (G4), and `rwa next` has moved on to the scaffold step. I stopped there, as you asked.\n\n- **Plan:** it's an API-mode plan with two units, both `endpoint-group`.\n  - `read` covers `GET /api/notes` and `GET /api/notes/{id}`. It owns `new/read.mjs`.\n  - `write` covers `POST /api/notes` and `DELETE /api/notes/{id}`. It depends on `read` and owns `new/write.mjs`.\n  - All four routes in `discovery.json` are covered. The shared paths are `server.mjs`, `store.mjs` and `package.json`.\n- **Out of scope and intended differences:** both lists are empty. The port is meant to reproduce the original's quirks, such as ids starting at 100, hyphens splitting words, and tags being lower-cased and kept once.\n- **Approval:** G7 shows as approved, but `rwa` recorded it as \"auto: not approved by a person\". This migration is set to `approvals: auto`, so no person has reviewed the plan yet.\n- **Proof item globs:** I wrote `read*` and `write*` without seeing a corpus, because none exists yet. They may need adjusting once the scaffold step builds one, and a change to the plan would need a judge relock.\n- **`POST /__reset`:** the original has this test hook and it isn't in `discovery.json`. I didn't list it. `new/server.mjs` already implements it.\n- **Port state:** `new/write.mjs` is a 2-line stub, so the `write` unit won't pass until it's implemented.",
+  "ttft_ms": 1799,
+  "type": "result",
+  "duration_ms": 30193,
+  "uuid": "a70c3797-d713-415f-b080-72e8bc440c80",
+  "ttft_stream_ms": 1634,
+  "time_to_request_ms": 278,
+  "first_content_frame_ms": 1634,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}
