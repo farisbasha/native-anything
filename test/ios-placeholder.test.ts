@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { compareFrames, extractElements } from '../src/modes/app/comparators/frames.js';
+
+const tree = (hint: string, text = '') => ({
+  attributes: { bounds: '[0,0][400,800]' },
+  children: [
+    { attributes: { text: 'NAME', bounds: '[34,260][359,280]' } },
+    { attributes: { text, accessibilityText: '', hintText: hint, bounds: '[34,292][359,340]' } },
+  ],
+});
+const f = { topPt: 0, bottomPt: 800 };
+
+describe('extractElements: an empty text field is named by its placeholder (iOS hintText, #469)', () => {
+  it('reads hintText when the field has no text', () => {
+    assert.deepEqual(
+      extractElements(tree('e.g. Drink water'), f).map((e) => e.label),
+      ['NAME', 'e.g. Drink water'],
+    );
+  });
+  it('keeps the typed text over the placeholder', () => {
+    assert.deepEqual(
+      extractElements(tree('e.g. Drink water', 'Water'), f).map((e) => e.label),
+      ['NAME', 'Water'],
+    );
+  });
+  it('a changed placeholder is a missing element of the original', () => {
+    const r = compareFrames(
+      extractElements(tree('e.g. Drink water'), f),
+      extractElements(tree('e.g. Read'), f),
+      2,
+    );
+    assert.equal(r.missing, 1);
+    assert.deepEqual(r.extra, ['e.g. Read']);
+  });
+});
