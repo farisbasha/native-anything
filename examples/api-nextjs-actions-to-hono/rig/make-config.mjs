@@ -261,7 +261,7 @@ const cfg = {
   chain: { varsFile: '${RIG_DIR}/vars.json' },
   normalise: {
     headers: ['content-type', 'location', 'x-action-redirect', 'content-disposition'],
-    ...(process.env.RWA_COOKIES === '0' ? {} : { cookies: true }),
+    ...({ cookies: true }),
     body: { ids: true, timestamps: true, tokens: true, uuids: true, captured: true, flight: true },
   },
   db: {

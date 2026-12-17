@@ -2889,6 +2889,7 @@
       "x-action-redirect",
       "content-disposition"
     ],
+    "cookies": true,
     "body": {
       "ids": true,
       "timestamps": true,
