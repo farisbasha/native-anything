@@ -90,7 +90,7 @@ function noGoGates(root) {
 /**
  * Planted defects of one pack with a decided result: the pack's own `proof/DEFECTS.md` (the table `rwa pack done` reads, one row
  * per defect, Result `caught` or `missed`), else the committed seeded-defect run of its API rig
- * (`examples/api-<pack>/results/mutants.json`, rows that expect a finding). Lists written before a run and not yet scored count
+ * (`examples/api-<pack>/results/mutants.json`, every row except the unmodified baseline, predicted misses included). Lists written before a run and not yet scored count
  * as not run. Undefined when no committed file has a result.
  */
 export function plantedDefects(root, id, tableRows) {
@@ -104,7 +104,8 @@ export function plantedDefects(root, id, tableRows) {
   }
   const rig = `examples/api-${id}/results/mutants.json`;
   if (exists(path.join(root, rig))) {
-    const planted = (readJson(path.join(root, rig)).mutants ?? []).filter((x) => x.expectedCaught === true);
+    // Every planted defect counts, those its author predicted would be missed too; only the unmodified baseline is no defect.
+    const planted = (readJson(path.join(root, rig)).mutants ?? []).filter((x) => x.id !== 'baseline-unmodified');
     if (planted.length) return { caught: planted.filter((x) => x.caught === true).length, total: planted.length, notRun: 0, source: rig };
   }
   return undefined;

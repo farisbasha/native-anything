@@ -222,7 +222,7 @@ export function verifiedPage(model) {
   const others = model.packs.filter((p) => p.status === 'experimental');
   const L = [];
   L.push('---', 'title: "What\'s verified"', 'description: "Every migration the proof ledger counts as verified today: its surfaces, the run that proved each one, and how many planted defects its proof caught. Generated from the ledger, never typed."', 'slug: verified', 'sidebar:', '  order: 1', '---', '');
-  L.push(`Generated from the [proof ledger](${repo}/blob/main/docs/proof-ledger.md) when this site was built, from the same data as the posters (\`brand/posters/facts.json\`). Nothing on this page is typed by hand: a newer failing run removes a migration from the table below on the next build.`, '');
+  L.push(`Generated from the [proof ledger](${repo}/blob/main/docs/proof-ledger.md) when this site was built, through the site's data layer (the same one that writes the posters' snapshot, which can lag the ledger by a day). Nothing on this page is typed by hand: a newer failing run removes a migration from the table below on the next build.`, '');
   if (!model.ledgerRead) {
     L.push('**This build did not read the proof ledger, so no migration is shown as verified.** Run `rwa ledger pull` before building the site.', '');
   }
