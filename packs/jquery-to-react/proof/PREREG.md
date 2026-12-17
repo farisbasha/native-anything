@@ -32,8 +32,12 @@ application has them; that second application (permissive, a modal, no third-par
   the application makes, with json-server's shapes, from **our own fixtures** (invented people and companies: the upstream `db.json`
   names real ones). The mock keeps what the flow writes, like json-server; `reset.sh` puts it back before every capture run, and the
   states that write come last in the flow.
-- The carousel pictures (`public/images/home1-3.jpg`, photographs from the original repository) are served from the pinned checkout
-  for both sides and never stored in this repository.
+- **No photograph of a person is captured.** The three carousel photos (`public/images/home1-3.jpg`, 688 x 365 JPEG, photographs of a
+  person) are replaced, on both sides, by neutral pictures with the same file name, pixel size and format (solid grey, the file name
+  in the middle): [placeholders/](../examples/job-listing/placeholders), pinned by sha256 in `placeholders/apply.sh`, which also
+  checks that each replaced photo has the same pixel size. The replacement happens in the built folder before each capture, never in
+  the pinned checkout. **Layout, size and position of the pictures are still compared; only the photo content is not.** The
+  application has no other photograph.
 - Clock: `"clock": "running"`, starting 2 March 2026 09:00 UTC. The dashboard switches panels with jQuery `fadeIn` and `fadeOut`, which
   time themselves with `Date.now()`: under the default frozen clock they never end and the capture shows a state no person sees
   (the table still there and the form invisible). A created job's date comes from the same clock (`2026/3/2`).
@@ -71,7 +75,7 @@ application has them; that second application (permissive, a modal, no third-par
 - Every state at both viewports (36 results) passes structure at the default same-browser tolerances, replica at the original's own
   noise floor and the console check (`pageChecks.console`); no waiver, no ignore rule, no hand-typed tolerance; a state that is not
   captured fails.
-- Noise measured while preparing this file (macOS, Chrome 159, running clock, mock reset before each run): the original against its
+- Noise measured while preparing this file (macOS, Chrome 159, running clock, mock reset before each run, placeholders in place): the original against its
   second capture differs by 0 px in all 36 results, with no console error. The hosted run measures its own floor.
 - At least ten planted defects, most of them behaviour (a request with the wrong method or data, a handler on the wrong event, a page
   that does not redirect, a fade that does not happen, the original's select bug fixed by mistake), each caught or missed with a reason,
@@ -85,7 +89,7 @@ the port starts, except as a dated amendment below.
 
 ## Not compared
 
-Messages shown with `alert()` (wrong password, an existing user name, a short password: a flow cannot read an alert), the
+The content of the three carousel photographs (replaced by placeholders, see Setup), messages shown with `alert()` (wrong password, an existing user name, a short password: a flow cannot read an alert), the
 carousel's automatic slide every 5 seconds, scrolling, hover and focus styles, other browsers, the real json-server (its stored file),
 a modal and a date picker (the application has neither).
 

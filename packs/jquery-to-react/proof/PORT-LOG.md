@@ -28,6 +28,8 @@ Written while preparing the pre-registration and, later, during the port. The fi
 7. Sign-in and sign-up report errors with `alert()`: a flow cannot read them. The browser's required-field message is what shows.
 8. The update form "selects" the stored job type by renaming the selected option (`$('#job_type_u option:selected').text(...)`).
 9. The create and update forms send the selected option's text, not its value.
+10. The home carousel shows three photographs of a person. Proof artifacts must not hold them: both builds replace them with
+    pinned neutral pictures of the same size and format (placeholders/), so layout is still compared and the photos are not.
 
 ## Turned into rules
 
@@ -38,6 +40,7 @@ Written while preparing the pre-registration and, later, during the port. The fi
 - dom.11: from entry 7
 - dom.14: from entry 8
 - dom.15: from entry 9
+- pre-port.07: from entry 10
 
 ## Not turned into rules
 
