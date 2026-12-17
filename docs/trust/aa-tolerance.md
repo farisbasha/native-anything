@@ -143,6 +143,8 @@ Verdict flips by band, on captures that reproduce their record (1 of 39 screens)
 - None of the flips can be declared "only anti-aliasing": the table cannot show that, which is itself the finding. Under the
   adoption rule, fail-to-pass flips need that proof, so they count against the band.
 
+The `streakly-swiftui-hosted-dark` rows below were judged, as recorded, with the light flats. With its dark flats Settings is 95.51, fail ([ink-consistency.md](ink-consistency.md), 17 Dec).
+
 | Set | Screen | Recorded | Recorded ink | Band 0 ink / verdict | Band 1 | Band 2 |
 |---|---|---|---:|---|---|---|
 | streakly-swiftui-local | settings | pass | 98.94 | 98.94 / pass | 99.63 / pass | 99.98 / pass |

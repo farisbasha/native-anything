@@ -270,3 +270,5 @@ runs never write the ledger.
 
 **Dark mode (run 49833826615 on main, same runner; report committed in `examples/streakly-swiftui/proof-hosted/dark/`): 5 of 5 screens pass** (ink: settings 99.85, new 100, edit 100, today 99.93,
 habit 99.98) after the port drew every text label through TextKit like React Native. No threshold was changed.
+
+**Correction (17 Dec):** that dark run was judged with the light theme's flat colours (the light config with `appearance: dark`; the `appearance` input changes the appearance, not the flats). With the dark flats its own dark config declares, Settings scores 95.51 % ink and fails; the other four still pass. See [trust/ink-consistency.md](trust/ink-consistency.md).

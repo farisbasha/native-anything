@@ -11,8 +11,8 @@ The four ink scores were 95.81 (Flutter dark, fail), 98.94 (SwiftUI light, pass)
    scores **95.51**, close to Flutter dark's 95.81.
 2. **Light mode cannot see the defect.** A card edge 1 px out of place counts in dark (card `#1A1B1E` on `#000000`) and
    does not count in light (card `#F0F0F3` on `#FFFFFF`). The light pair sits below pixelmatch's colour threshold; the
-   dark pair sits just above it. When those pixels do count, they are surface pixels that the ink denominator
-   leaves out, so each one costs about 30 times more than an ink pixel would.
+   dark pair sits just above it. When the edge rows do count, each full-width row costs about a point, because the ink
+   denominator is only about 3 % of the screen.
 
 The judge is unchanged by this note: thresholds, defaults and committed tables are untouched. The proposed fixes stay
 off by default (see the end). Everything below was re-run offline from the raw captures on the fb box (`node:22`, the
@@ -67,13 +67,13 @@ Undoing **only those two shared segments** in the port:
 So the defect costs 4.18 points in Flutter dark, 4.05 in SwiftUI dark (dark flats), 0.29 in SwiftUI light and 0.13 in
 Flutter light. The rest of SwiftUI light's loss (602 counted pixels, 508 of them above y 1070) is **not** this defect.
 It is other glyph-edge differences in the upper half; that split comes from the measurement, and their cause is not
-diagnosed here. The ports' remaining "about 2,630 differing pixels" that the 1 px shift removes are the 2,666 (light) and
-2,820 (dark) yellow AA pixels below y 1060: pixelmatch excuses them in both modes.
+diagnosed here. <!-- YELLOW -->
 
 ### Mechanism 1: the card edge crosses pixelmatch's line in dark only
 
-The shifted rows are long, full-width surface edges: card bottom at y 1128, card top at y 1176, the second card's bottom
-at y 1626–1627, plus the hairline dividers at y 929 and 1428. At each one the original shows one flat colour and the
+The shifted rows are long, full-width surface edges: card bottom at y 1128, card top at y 1176 and the second card's
+bottom at y 1626–1627. The About card's divider (y 1428, inside the card) also moves; the Reminders divider (y 929) sits
+above the shift and does not. At each one the original shows one flat colour and the
 port the next one. pixelmatch counts a pixel when the YIQ distance exceeds 35215 × 0.1² = 352 and the pixel does not
 look like anti-aliasing. For a hard edge moved by 1 row (synthetic check, 40 px wide):
 
@@ -82,20 +82,22 @@ look like anti-aliasing. For a hard edge moved by 1 row (synthetic check, 40 px 
 | `#000000` ↔ `#1A1B1E` (dark page ↔ card) | 370 | 40 |
 | `#1A1B1E` ↔ `#2E3135` (dark card ↔ divider) | 235 | 0 |
 | `#FFFFFF` ↔ `#F0F0F3` (light page ↔ card) | 109 | 0 |
-| `#FFFFFF` ↔ `#E0E1E6` (light page ↔ divider) | 448 | 40 (real 1 px hairlines are marked AA instead) |
+| `#F0F0F3` ↔ `#E0E1E6` (light card ↔ divider) | 115 | 0 |
 
-The dark card sits 18 units above the line and the light card 243 units below it. The same 1 px card shift is about
+The dark card is 18 units above the line and the light card 243 units below it. The same 1 px card shift is about
 3,500 counted pixels in dark and zero in light. Nothing about the screens differs: the defect is identical and the
 light card edge is faint, but it is a visible edge.
 
-### Mechanism 2: counted surface pixels are outside the ink denominator
+### Mechanism 2: the ink denominator is small, so one surface row costs about a point
 
-`inkMatch = 100 − counted / inkPx`, where `inkPx` leaves out every pixel that is a flat colour in both captures. A
-card-edge pixel that changed from `#1A1B1E` to `#000000` is flat in both, so it is in the numerator but not in the
-denominator. On this screen one such pixel costs 1/86,898 of ink. A changed glyph pixel costs the same, but each surface
-edge flip arrives in a 830 px row. That is why 3,540 flat→flat pixels move Flutter dark by 4.07 points: 104 counted
-ink-related pixels alone would score 99.88. The same mechanism can drive ink below zero: a whole surface in the wrong
-colour, measured with the option below, reaches −477 %. That case is already a failure through the surface check.
+`inkMatch = 100 − counted / inkPx`, where `inkPx` counts only pixels that are not a flat colour in at least one capture.
+On Settings that is about 87,000 px, roughly 3 % of the compared area. A counted card-edge pixel costs exactly what a
+counted glyph pixel costs (1/86,898). The edge pixels simply arrive in full-width rows: one 831 px row is about 0.96
+points. Leaving them out of the denominator matters little: putting the 3,540 flat→flat pixels into it would give
+3,644 / 90,438 = 95.97 instead of 95.81. The size of the drop comes from mechanism 1, which decides whether those rows
+count at all. One side remark: because the numerator can hold surface pixels the denominator never sees, ink can go below
+zero. A whole surface in the wrong colour, measured with the option below, reaches −477 %. That case already fails
+through the surface check.
 
 ### Mechanism 3: SwiftUI dark was judged with the light flats
 
@@ -122,8 +124,8 @@ note is the correction.
 
 ## Verdict: inconsistent, not measuring correctly
 
-The same defect (card and divider edges 1–2 px up) is invisible in light, counts in dark, and in dark is weighted
-against a denominator that excludes it. Within a mode, with the right flats, the judge is consistent:
+The same defect (card and divider edges 1–2 px up) is invisible in light, counts in dark, and in dark each
+counted edge row costs about a point. Within a mode, with the right flats, the judge is consistent:
 
 - Dark: Flutter 95.81 and SwiftUI 95.51, both fail.
 - Light: Flutter 99.87 and SwiftUI 98.94, both pass. Neither light score sees the defect; SwiftUI light is lower
@@ -147,7 +149,9 @@ other screen. A guard that unions declared and auto flats was rejected: it chang
 Also count a pixel that is one flat colour in one capture and a **different** flat in the other, where the two flats
 differ by more than the flat tolerance. pixelmatch's threshold and AA heuristic are not applied to that pixel.
 
-- **Why:** such a pixel is not a blend, so it cannot be anti-aliasing. It is a surface edge in a different place.
+- **Intent:** a pixel that is an exact flat colour in both captures is not a mid-tone blend. On Settings these pixels
+  are the moved card edges. The re-judge below measures what they are on other screens; there they are not all surface
+  edges.
 - **Effect:** it only adds counted pixels, never removes one. Light and dark now count the same card shift the same
   way.
 - **Honest label:** this bypasses pixelmatch's threshold for one class of pixels, so in substance it is a threshold
@@ -268,7 +272,10 @@ The source (TanturliMatteo/streakly @ `06649b9d`, `src/components/settings-scree
 - chevron text `fontSize: 22, lineHeight: 24`: 72 px;
 - card padding `CardPadding` = 18: 54 px.
 
-The "Version" row (same `infoRow` padding, no chevron, no `lineHeight`) is not off. The offset starts at the bottom edge
+The "Version" row (same `infoRow` padding, no chevron, no `lineHeight`) is not off. The two chevron rows are also the
+only `PressableScale` rows on the screen. `PressableScale` (`src/components/motion.tsx`) is an animated `Pressable` whose
+only extra style is `transform: [{ scale }]` (1 at rest). A transform does not take part in layout, so it is ruled out.
+The chevron's rotating `Animated.View` is ruled out for the same reason. The offset starts at the bottom edge
 of each chevron row (y ≈ 1061–1076 and ≈ 1560–1578), and the row labels above it are at offset 0. **The original's
 chevron row is 121 px tall where its styles say 120 px.**
 

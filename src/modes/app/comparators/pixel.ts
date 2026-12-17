@@ -40,8 +40,8 @@ export interface PixelOptions {
   /**
    * Flat swaps (default false = off, the judge as before). Also count a pixel that is one flat colour in one capture and
    * a different flat colour in the other (the two flats more than `flatTolerance` apart), whatever pixelmatch's threshold
-   * and anti-aliasing heuristic say. Such a pixel is not a blend, so it is not anti-aliasing: it is a surface edge (card,
-   * hairline, background) in a different place. Only adds counted pixels, never removes one. See
+   * and anti-aliasing heuristic say (intended for surface edges that moved: card, hairline, background). Only adds
+   * counted pixels, never removes one. Research option, not adopted: see
    * docs/trust/ink-consistency.md.
    */
   countFlatSwaps?: boolean;
