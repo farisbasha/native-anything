@@ -1,6 +1,6 @@
 import type { ApiConfig, CorpusRequest, Exchange, FormSpec, Side } from '../types.js';
 import { asVarValue, dig, substitute } from '../vars.js';
-import { cookieValue, send, type WireRequest } from './http.js';
+import { cookieValue, matchValue, send, type WireRequest } from './http.js';
 import { buildMultipart } from './multipart.js';
 
 export interface ResolvedRequest extends WireRequest {
@@ -156,6 +156,7 @@ export async function execute(
         if (c.from === 'status') v = res.status;
         else if (c.from.startsWith('header.')) v = res.headers[c.from.slice(7).toLowerCase()];
         else if (c.from.startsWith('cookie.')) v = cookieValue(res.setCookies, c.from.slice(7));
+        else if (c.from.startsWith('match:')) v = matchValue(res.bodyText, c.from.slice(6));
         else if (c.from === 'body') v = res.json;
         else if (c.from.startsWith('body')) v = dig(res.json, c.from.replace(/^body\.?/, ''));
         const s = asVarValue(v);

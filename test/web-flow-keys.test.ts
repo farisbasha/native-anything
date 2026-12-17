@@ -25,6 +25,14 @@ describe('web flow: actions are checked when the file is read', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+  it('refuses an unknown clock', () => {
+    const { dir, file } = writeFlow({ clock: 'fast', states: [{ name: 'a' }] });
+    try {
+      assert.throws(() => loadFlow(file), /"clock" must be "frozen" or "running"/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
   it('refuses an action with two verbs and accepts every known one', () => {
     const two = writeFlow({ states: [{ name: 'a', actions: [{ tap: 'Go', click: 'button' }] }] });
     const ok = writeFlow({

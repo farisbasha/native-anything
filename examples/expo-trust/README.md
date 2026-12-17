@@ -7,3 +7,5 @@ Data only, used by `scripts/rejudge-expo.mjs` to judge earlier samples again whe
 - `gymlog-hosted`: the element trees of both sides and the same raw files of gymlog's hosted run (49893035889).
 
 No screenshots: painted colours are not measured from these files.
+
+- `gymlog/rerun-inline-runs`, `gymlog/web-pre`: the fifth sample's re-run with inline text runs and its web pre-check captures, moved here from the pack (the pack has a 5 MB cap; nothing reads them).

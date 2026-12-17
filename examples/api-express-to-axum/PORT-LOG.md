@@ -65,10 +65,16 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
     500, `OPTIONS`) showed one difference: the port sent no `ETag`, so a conditional GET got 200 where the original
     answers 304. The port now computes Express' tag (equal to the original's for `{"tags":[]}`). Rule `routing.10`.
 
+16. **Found by Dependabot after the merge: `rsa` in the lock file.** Alert #78 (medium) named `rsa` in
+    `port/Cargo.lock`. Nothing builds it (`cargo tree -i rsa --target all` printed nothing); it is there because the
+    `sqlx` facade's weak optional features record `sqlx-mysql` in the lock. Depending on `sqlx-core` and
+    `sqlx-postgres` directly removed 28 packages from the lock and changed no other version; the local proof stayed
+    522 of 522. Rule `build.07`.
+
 ## What the judge does not see (recorded misses)
 
 - CORS headers: the comparison reads status, content type, `www-authenticate`, `allow` and `location`. Seeded defect
   `cors-header-dropped` is a miss by design.
 - `ETag` and 304: not compared, and the judge's HTTP client sends `Cache-Control: no-cache` with `If-None-Match`.
-- Timestamp formats: ISO dates are masked before comparing, so `2026-12-17T01:18:00Z` and `...00.493Z` match. Seeded
-  defect `dates-without-millis` is a miss.
+- Timestamp formats: missed in the first defect run (dates were masked whole); since #345 the mask keeps the shape,
+  and `dates-without-millis` is caught (hosted run 49998996626).

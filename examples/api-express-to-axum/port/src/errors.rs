@@ -43,12 +43,12 @@ impl AppError {
     }
 }
 
-impl From<sqlx::Error> for AppError {
-    fn from(e: sqlx::Error) -> Self {
+impl From<sqlx_core::Error> for AppError {
+    fn from(e: sqlx_core::Error) -> Self {
         match &e {
             // Sequelize names a unique violation "Validation error"; every other database error keeps Postgres' text
-            sqlx::Error::Database(d) if d.code().as_deref() == Some("23505") => AppError::js("Validation error"),
-            sqlx::Error::Database(d) => AppError::js(d.message().to_string()),
+            sqlx_core::Error::Database(d) if d.code().as_deref() == Some("23505") => AppError::js("Validation error"),
+            sqlx_core::Error::Database(d) => AppError::js(d.message().to_string()),
             _ => AppError::js(e.to_string()),
         }
     }

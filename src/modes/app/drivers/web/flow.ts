@@ -55,6 +55,12 @@ export interface Flow {
    * without an error. Set a date in the future for an app that does.
    */
   now?: string;
+  /**
+   * `running`: the clock starts at `now` on each page load and runs at real speed, so script animations timed by `Date.now()`
+   * (jQuery's `fadeIn`, `slideUp`, `animate`) finish. Default `frozen`. A page that shows seconds or a live timer differs between
+   * two captures with a running clock: the noise floor shows it.
+   */
+  clock?: 'frozen' | 'running';
   states: FlowState[];
 }
 
@@ -76,6 +82,8 @@ export function loadFlow(file: string): Flow {
   }
   if (flow.now !== undefined && Number.isNaN(Date.parse(flow.now)))
     throw new Error(`${file}: "now" must be an ISO date, got "${flow.now}"`);
+  if (flow.clock !== undefined && flow.clock !== 'frozen' && flow.clock !== 'running')
+    throw new Error(`${file}: "clock" must be "frozen" or "running", got ${JSON.stringify(flow.clock)}`);
   return flow;
 }
 
@@ -107,8 +115,12 @@ export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string,
   const base = (served?.url ?? o.target).replace(/\/$/, '');
   const trees: Record<string, ElementTree> = {};
   const determinism =
-    o.determinism === undefined && o.flow.now
-      ? { ...DEFAULT_DETERMINISM, now: new Date(o.flow.now).toISOString() }
+    o.determinism === undefined && (o.flow.now || o.flow.clock)
+      ? {
+          ...DEFAULT_DETERMINISM,
+          ...(o.flow.now ? { now: new Date(o.flow.now).toISOString() } : {}),
+          ...(o.flow.clock ? { clock: o.flow.clock } : {}),
+        }
       : o.determinism;
   try {
     for (const state of o.flow.states) {

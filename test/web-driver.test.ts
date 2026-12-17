@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -456,6 +457,131 @@ describe('web driver: page checks (Chrome)', () => {
         ],
       );
     } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('web driver: actions that load a new page (Chrome)', () => {
+  const haveChrome = (() => {
+    try {
+      return Boolean(findChrome());
+    } catch {
+      return false;
+    }
+  })();
+  it('a submit that posts a form and follows a redirect is captured on the page it ends on', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 120_000,
+  }, async () => {
+    // A server-rendered application: the form posts, the server answers 303, the browser loads the next page.
+    const srv = http.createServer((req, res) => {
+      if (req.method === 'POST') {
+        let body = '';
+        req.on('data', (c) => {
+          body += c;
+        });
+        req.on('end', () => {
+          const name = new URLSearchParams(body).get('name') ?? '';
+          setTimeout(() => {
+            res.writeHead(303, { location: `/done?name=${encodeURIComponent(name)}` });
+            res.end();
+          }, 400);
+        });
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/html' });
+      const u = new URL(req.url ?? '/', 'http://x');
+      res.end(
+        u.pathname === '/done'
+          ? `<!doctype html><title>done</title><h1>Saved ${u.searchParams.get('name')}</h1><input id="after" aria-label="After" oninput="document.getElementById('echo').textContent = this.value"><p id="echo"></p>`
+          : '<!doctype html><title>form</title><form method="post"><input name="name"><button type="submit">Send</button><a href="/done?name=link">Link</a></form>',
+      );
+    });
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', () => r()));
+    const port = (srv.address() as { port: number }).port;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-nav-'));
+    try {
+      // several times: the failure this guards against was a race with the page load (a slow answer: 400 ms)
+      for (let i = 0; i < 4; i++) {
+        const trees = await captureFlow({
+          target: `http://127.0.0.1:${port}`,
+          outDir: path.join(dir, String(i)),
+          device: 'desktop-1280',
+          flow: {
+            states: [
+              {
+                name: 'submitted',
+                actions: [
+                  { type: { selector: 'input[name=name]', text: `n${i}` } },
+                  { click: 'button[type=submit]' },
+                  // the next action already needs the next page
+                  { type: { selector: '#after', text: 'typed' } },
+                ],
+              },
+              { name: 'tapped', actions: [{ tap: 'Link' }] },
+            ],
+          },
+        });
+        const texts = (t: { items: { text: string }[] }) => t.items.map((it) => it.text).filter(Boolean);
+        assert.ok(texts(trees.submitted).includes(`Saved n${i}`), texts(trees.submitted).join(' | '));
+        assert.ok(
+          texts(trees.submitted).includes('typed'),
+          `the action after the submit ran on the new page: ${texts(trees.submitted).join(' | ')}`,
+        );
+        assert.ok(texts(trees.tapped).includes('Saved link'));
+      }
+    } finally {
+      srv.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('a click that loads an iframe is not taken for a page load', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 60_000,
+  }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-frame-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><title>t</title><button onclick="const f = document.createElement('iframe'); f.src = '/frame.html'; document.body.append(f)">Open</button>`,
+    );
+    fs.writeFileSync(path.join(dir, 'frame.html'), '<!doctype html><p>inside</p>');
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['desktop-1280'] });
+    try {
+      await s.goto(srv.url);
+      const t0 = Date.now();
+      await s.clickSelector('button');
+      assert.ok(Date.now() - t0 < 10_000, 'the click waited for a page load that never comes');
+      assert.equal(await s.eval('document.querySelectorAll("iframe").length'), 1);
+    } finally {
+      await s.close();
+      await srv.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('a click that only changes the hash (a single-page router) does not wait for a page load', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 60_000,
+  }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-hash-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><title>t</title><a href="#/next">Next</a><p id="r"></p><script>addEventListener('hashchange', () => { document.getElementById('r').textContent = 'route ' + location.hash; history.pushState(null, '', '#/pushed'); });</script>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['desktop-1280'] });
+    try {
+      await s.goto(srv.url);
+      const t0 = Date.now();
+      await s.tapText('Next');
+      assert.ok(Date.now() - t0 < 10_000, 'the click waited for a page load that never comes');
+      assert.equal(await s.eval('document.getElementById("r").textContent'), 'route #/next');
+    } finally {
+      await s.close();
+      await srv.close();
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });

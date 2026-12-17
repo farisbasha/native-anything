@@ -15,8 +15,8 @@ use axum::extract::Request;
 use axum::middleware::from_fn;
 use axum::routing::{get, post};
 use axum::{Router, ServiceExt};
-use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
-use sqlx::PgPool;
+use sqlx_postgres::{PgConnectOptions, PgPoolOptions};
+use sqlx_postgres::PgPool;
 use std::time::Duration;
 use tower::{Layer, ServiceBuilder};
 
@@ -84,7 +84,7 @@ fn main() {
 async fn serve() {
     let db = connect().await;
     // sequelize.sync(): create the tables the models describe
-    if let Err(e) = sqlx::raw_sql(db::SCHEMA).execute(&db).await {
+    if let Err(e) = sqlx_core::raw_sql::raw_sql(db::SCHEMA).execute(&db).await {
         eprintln!("Unable to connect to the database: {e}");
     }
     let app = router(AppState { db });

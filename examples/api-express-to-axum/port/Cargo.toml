@@ -16,7 +16,10 @@ hmac = "0.12"
 serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.10"
 sha2 = "0.10"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "chrono"] }
+# sqlx-core and sqlx-postgres directly, not the `sqlx` facade: its weak optional features (`sqlx-mysql?/...`) make Cargo
+# record sqlx-mysql and its `rsa` dependency in Cargo.lock even though they are never built, and Dependabot reads the lock.
+sqlx-core = { version = "=0.8.6", default-features = false, features = ["_rt-tokio"] }
+sqlx-postgres = { version = "=0.8.6", default-features = false, features = ["chrono"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 tower = { version = "0.5", features = ["util"] }
 

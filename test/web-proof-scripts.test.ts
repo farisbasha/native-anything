@@ -75,6 +75,71 @@ describe('web-proof plan.mjs and check.mjs', () => {
   });
 });
 
+describe('web-proof capture.sh reset', () => {
+  it('runs the reset script of the side before every capture run, and check.mjs wants it to exist and be executable', () => {
+    const d = path.join(tmp, 'reset');
+    fs.mkdirSync(d, { recursive: true });
+    const log = path.join(d, 'calls.log');
+    fs.writeFileSync(
+      path.join(d, 'web-proof.json'),
+      JSON.stringify({ schema: 0, devices: ['desktop-1280'], flow: 'flow.json', reset: 'reset.sh' }),
+    );
+    fs.writeFileSync(path.join(d, 'flow.json'), '{"states":[{"name":"home"}]}');
+    fs.writeFileSync(path.join(d, 'reset.sh'), `#!/usr/bin/env bash\necho "reset $1" >> "${log}"\n`, {
+      mode: 0o755,
+    });
+    // A stand-in for the CLI: records each capture, and the noise compare passes.
+    const rwa = path.join(d, 'rwa-stub.mjs');
+    fs.writeFileSync(
+      rwa,
+      `import fs from 'node:fs';\nif (process.argv[3] === 'capture') fs.appendFileSync(${JSON.stringify(log)}, 'capture ' + process.argv[process.argv.indexOf('--out') + 1].split('/').pop() + '\\n');\n`,
+    );
+    const dist = path.join(d, 'dist');
+    fs.mkdirSync(dist, { recursive: true });
+    const r = spawnSync('bash', [script('capture.sh'), d, dist, 'original', path.join(d, 'out')], {
+      encoding: 'utf8',
+      env: { ...process.env, RWA: rwa },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), [
+      'reset original',
+      'capture original-a',
+      'reset original',
+      'capture original-b',
+    ]);
+
+    fs.chmodSync(path.join(d, 'reset.sh'), 0o644);
+    const c = node('check.mjs', d);
+    assert.equal(c.status, 1);
+    assert.match(c.stderr, /reset\.sh is not executable/);
+    fs.rmSync(path.join(d, 'reset.sh'));
+    assert.match(node('check.mjs', d).stderr, /missing reset\.sh/);
+  });
+
+  it('a failing reset stops the capture with its output', () => {
+    const d = path.join(tmp, 'reset-fails');
+    fs.mkdirSync(path.join(d, 'dist'), { recursive: true });
+    fs.writeFileSync(
+      path.join(d, 'web-proof.json'),
+      JSON.stringify({ schema: 0, devices: ['desktop-1280'], flow: 'flow.json', reset: 'reset.sh' }),
+    );
+    fs.writeFileSync(path.join(d, 'flow.json'), '{"states":[{"name":"home"}]}');
+    fs.writeFileSync(path.join(d, 'reset.sh'), '#!/usr/bin/env bash\necho "database not ready"\nexit 3\n', {
+      mode: 0o755,
+    });
+    const r = spawnSync(
+      'bash',
+      [script('capture.sh'), d, path.join(d, 'dist'), 'port', path.join(d, 'out')],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, RWA: path.join(d, 'none.mjs') },
+      },
+    );
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /reset of the port failed:[\s\S]*database not ready/);
+  });
+});
+
 describe('web-proof meta.mjs', () => {
   it('trees: portSha and portTree from git only', () => {
     const r = path.join(tmp, 'portsrc');

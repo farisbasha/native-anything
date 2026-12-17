@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 235684,
+  "stop_reason": "end_turn",
+  "session_id": "bf7c88e8-de24-4c10-a041-126091d37c62",
+  "total_cost_usd": 0.6369062,
+  "usage": {
+    "input_tokens": 46,
+    "cache_creation_input_tokens": 58091,
+    "cache_read_input_tokens": 1032002,
+    "output_tokens": 30125,
+    "output_tokens_details": {
+      "thinking_tokens": 14317
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 58091,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 647,
+        "cache_read_input_tokens": 70359,
+        "cache_creation_input_tokens": 304,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 304
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 30125,
+      "cacheReadInputTokens": 1032002,
+      "cacheCreationInputTokens": 58091,
+      "webSearchRequests": 0,
+      "costUSD": 0.6369062,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 14317,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 58091,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All six units are ported and `rwa signoff` passed. `RESULT.json` is written with `done: true` and every unit marked `matches`.\n\n- **Proof results:** each unit passed `rwa prove`. Signoff re-ran everything on fresh captures plus 160 held-out probes: visible 100%, held-out 100%, gap 0%. No waivers were needed and no unit is blocked.\n- **Handover:** `rwa signoff` wrote `HANDOVER.md` (the file it says to give you) and `.rewrite-anything/handover.json`.\n- **Not committed:** none of the changes are committed.\n\n**What the proof does not cover** (also in `.rewrite-anything/COVERAGE.md`):\n- **Not replayed:** only the corpus and its generated probes were. I ported these edge cases by reading `old/`, but nothing compared them against the original:\n  - malformed `%` escapes in paths\n  - `null`, array or string request bodies\n  - non-string `coupon`, `country`, `note` or `email`\n  - `Object.prototype` names such as `constructor` as idempotency keys or country codes\n  - ties in `sort=stock`\n  - huge, negative or non-integer `limit` and `page`\n  - emoji and non-ASCII names\n- **Also unchecked:** concurrency, performance, and header details beyond what the judge compares.\n- **Sort check:** I checked the V8 sort emulation for `sort=stock` against node on 300 random inputs, with no mismatches.\n- **\"matches\" in `RESULT.json`:** it means the proof passed. It does not mean those unreplayed cases are verified.\n\nI also edited the shared files, which the plan allows:\n- `new/server.py` now writes JSON the way JavaScript does and decodes percent escapes strictly.\n- `new/money.py` holds the JavaScript number and string helpers.\n\nThose edits made the earlier proofs stale, so I re-proved all six units before signoff.",
+  "ttft_ms": 1931,
+  "type": "result",
+  "duration_ms": 255861,
+  "uuid": "cbcac333-a809-44fe-995c-9f8a7eebd5e2",
+  "ttft_stream_ms": 1790,
+  "time_to_request_ms": 294,
+  "first_content_frame_ms": 1790,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 30125,
+      "cacheReadInputTokens": 1032002,
+      "cacheCreationInputTokens": 58091,
+      "webSearchRequests": 0,
+      "costUSD": 0.6369062,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 14317,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 58091,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T23:26:57.676Z",
+  "written_at": "2026-12-17T03:43:19.298Z"
+}

@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 267852,
+  "stop_reason": "end_turn",
+  "session_id": "da849f58-93c5-4508-a10d-79345a53b7e0",
+  "total_cost_usd": 0.6413531,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 62429,
+    "cache_read_input_tokens": 438931,
+    "output_tokens": 34770,
+    "output_tokens_details": {
+      "thinking_tokens": 18996
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 62429,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 651,
+        "cache_read_input_tokens": 74582,
+        "cache_creation_input_tokens": 419,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 419
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 34770,
+      "cacheReadInputTokens": 438931,
+      "cacheCreationInputTokens": 62429,
+      "webSearchRequests": 0,
+      "costUSD": 0.6413531,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 18996,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 62429,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All six units are ported, and `rwa prove api` now reports `MATCH: 60/60`. I wrote `RESULT.json` with `done: true` and every unit marked `matches`.\n\nThe shipped corpus is only 60 requests, so I also wrote a differential fuzz script. It replays a few hundred edge cases against both servers and compares status and raw body. They now agree on all of them, including these cases:\n- **Bad input:** `null`, array, number and string request bodies, and malformed or `NaN` JSON.\n- **Coercions:** values like `\"0x10\"`, `\" 3\"`, `1e21` and `[20]`.\n- **Sorting:** the `sort=stock` order, which depends on V8's sort algorithm. I reproduced that algorithm and checked it with randomized stock ties.\n- **Prototype names:** `country=constructor`, `country=__proto__` and an `idempotency-key` of `constructor`, which the original turns into a 500 or a `NaN` total.\n- **Orders:** stock that stays deducted when a request fails partway, and `note` handling.\n- **CSV:** the `undefined` and `null` cells in the orders export.\n- **Emoji:** splitting an emoji in `initials` or `note`, which JS writes as a `\\ud83d`-style escape.\n\nThe scripts are in `/tmp/fz` and aren't in the repo. `new/js.py` is a new shared module holding the JS-semantics helpers, and `new/money.py` just re-exports from it.\n\nI also edited `new/server.py` in three ways to match the original's output and input handling:\n- **JSON output:** it is now compact, with no spaces after separators.\n- **Input parsing:** `NaN` and `Infinity` in request bodies are rejected with a 400.\n- **Lone surrogates:** they are written as escapes.\n\nSmall number-formatting differences remain for very small floats, such as `1e-7`, and other values that no endpoint can produce.\n\nI haven't committed anything.",
+  "ttft_ms": 2152,
+  "type": "result",
+  "duration_ms": 276193,
+  "uuid": "5da33e14-3368-48e2-8aa4-fef06816cb5b",
+  "ttft_stream_ms": 1845,
+  "time_to_request_ms": 356,
+  "first_content_frame_ms": 1845,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 34770,
+      "cacheReadInputTokens": 438931,
+      "cacheCreationInputTokens": 62429,
+      "webSearchRequests": 0,
+      "costUSD": 0.6413531,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 18996,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 62429,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-07T06:08:30.019Z",
+  "written_at": "2026-12-17T05:11:55.533Z"
+}

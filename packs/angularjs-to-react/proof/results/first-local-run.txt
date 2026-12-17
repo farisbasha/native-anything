@@ -1,0 +1,241 @@
+
+main.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+PASS article  [text frames: lines]  coverage 100%  matched 40/40  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS article-signed-in-comment  [text frames: lines]  coverage 100%  matched 53/53  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS editor-filled  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS editor-invalid  [text frames: lines]  coverage 100%  matched 16/16  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS favorite-signed-out  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home  [text frames: lines]  coverage 100%  matched 81/81  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home-page-2  [text frames: lines]  coverage 100%  matched 81/81  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home-signed-in  [text frames: lines]  coverage 100%  matched 49/49  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home-tag  [text frames: lines]  coverage 100%  matched 82/82  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS login  [text frames: lines]  coverage 100%  matched 12/12  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS login-invalid  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS profile  [text frames: lines]  coverage 100%  matched 72/72  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS profile-favorites  [text frames: lines]  coverage 100%  matched 34/34  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS profile-favorites-signed-in  [text frames: lines]  coverage 100%  matched 36/36  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS register  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS register-invalid  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS settings-filled  [text frames: lines]  coverage 100%  matched 17/17  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS unknown-route  [text frames: lines]  coverage 100%  matched 81/81  worst: position 0.0 dp, text size 0%, colour dE 0
+all 18 states pass
+pixel budget: 0 px per state (measured noise floor of the original, 18 comparison(s))
+PASS article  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS article-signed-in-comment  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS favorite-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-tag  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS settings-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS unknown-route  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS article  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS article-signed-in-comment  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS favorite-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-tag  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS settings-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS unknown-route  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS article  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS article-signed-in-comment  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS favorite-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-tag  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS settings-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS unknown-route  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+PASS home  console
+PASS home-tag  console
+PASS home-page-2  console
+PASS unknown-route  console
+PASS article  console
+PASS profile  console
+PASS profile-favorites  console
+PASS favorite-signed-out  console
+PASS login  console
+PASS register  console
+PASS login-invalid  console
+PASS register-invalid  console
+PASS home-signed-in  console
+PASS profile-favorites-signed-in  console
+PASS settings-filled  console
+PASS editor-filled  console
+PASS editor-invalid  console
+PASS article-signed-in-comment  console
+PASS article  [text frames: lines]  coverage 100%  matched 37/37  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS article-signed-in-comment  [text frames: lines]  coverage 100%  matched 36/36  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS editor-filled  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS editor-invalid  [text frames: lines]  coverage 100%  matched 16/16  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS favorite-signed-out  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home  [text frames: lines]  coverage 100%  matched 40/40  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home-page-2  [text frames: lines]  coverage 100%  matched 40/40  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home-signed-in  [text frames: lines]  coverage 100%  matched 46/46  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS home-tag  [text frames: lines]  coverage 100%  matched 41/41  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS login  [text frames: lines]  coverage 100%  matched 12/12  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS login-invalid  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS profile  [text frames: lines]  coverage 100%  matched 30/30  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS profile-favorites  [text frames: lines]  coverage 100%  matched 30/30  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS profile-favorites-signed-in  [text frames: lines]  coverage 100%  matched 32/32  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS register  [text frames: lines]  coverage 100%  matched 13/13  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS register-invalid  [text frames: lines]  coverage 100%  matched 15/15  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS settings-filled  [text frames: lines]  coverage 100%  matched 17/17  worst: position 0.0 dp, text size 0%, colour dE 0
+PASS unknown-route  [text frames: lines]  coverage 100%  matched 40/40  worst: position 0.0 dp, text size 0%, colour dE 0
+all 18 states pass
+pixel budget: 0 px per state (measured noise floor of the original, 18 comparison(s))
+PASS article  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS article-signed-in-comment  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS favorite-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-tag  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS settings-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS unknown-route  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS article  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS article-signed-in-comment  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS favorite-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-tag  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS settings-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS unknown-route  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+pixel budget: none (default thresholds only)
+PASS article  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS article-signed-in-comment  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS editor-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS favorite-signed-out  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-page-2  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS home-tag  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS login-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS profile-favorites-signed-in  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS register-invalid  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS settings-filled  ink match 100%  diff 0 px  largest cluster 0 px2
+PASS unknown-route  ink match 100%  diff 0 px  largest cluster 0 px2
+all 18 states pass (pixel)
+PASS home  console
+PASS home-tag  console
+PASS home-page-2  console
+PASS unknown-route  console
+PASS article  console
+PASS profile  console
+PASS profile-favorites  console
+PASS favorite-signed-out  console
+PASS login  console
+PASS register  console
+PASS login-invalid  console
+PASS register-invalid  console
+PASS home-signed-in  console
+PASS profile-favorites-signed-in  console
+PASS settings-filled  console
+PASS editor-filled  console
+PASS editor-invalid  console
+PASS article-signed-in-comment  console
+PASS proof report: {"total":36,"pass":36,"candidate":0,"close":0,"fail":0,"verdict":"pass"}
+
+desktop-1280
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+article | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+article-signed-in-comment | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+editor-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+editor-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+favorite-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-page-2 | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-tag | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile-favorites | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile-favorites-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+register | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+register-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+settings-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+unknown-route | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+galaxy-a22-5g
+state | structure | pixels | ink | diff px | cluster | default thresholds | console
+article | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+article-signed-in-comment | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+editor-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+editor-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+favorite-signed-out | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-page-2 | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+home-tag | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+login-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile-favorites | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+profile-favorites-signed-in | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+register | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+register-invalid | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+settings-filled | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+unknown-route | PASS | PASS | 100% | 0 | 0 | PASS | PASS
+
+0 failing state(s)

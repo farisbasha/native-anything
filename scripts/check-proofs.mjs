@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { decide, prContext } from './ledger-claims.mjs';
+import { showcaseMismatch } from './showcase.mjs';
 import { packTable } from './readme-facts.mjs';
 
 const code = path.resolve(import.meta.dirname, '..');
@@ -40,7 +41,7 @@ const packs = fs
   .readdirSync(path.join(root, 'packs'))
   .filter((d) => fs.existsSync(path.join(root, 'packs', d, 'pack.yaml')))
   .filter((d) => only.length === 0 || only.includes(d));
-const { loadLedgerFor, decidingEntries, entryApp, PRIMARY_APP } = await import(path.join(code, 'dist/src/core/ledger/ledger.js'));
+const { loadLedgerFor, decidingEntries, entryApp, entrySurface, PRIMARY_APP } = await import(path.join(code, 'dist/src/core/ledger/ledger.js'));
 const { checkPack } = await import(path.join(code, 'dist/src/core/packs/check.js'));
 const REPO = 'farisbasha/rewrite-anything';
 /** Every problem found. `about` is missing for a problem of the repository alone; those always fail. */
@@ -50,31 +51,6 @@ const fail = (id, msg) => findings.push({ key: `${id}: repository`, pack: id, me
 const disagree = (check, id, msg, paths = []) =>
   findings.push({ key: `${id}: ${check}`, pack: id, message: msg, about: check, paths: [`packs/${id}/`, ...paths] });
 const rwa = (...a) => spawnSync('node', [cli, ...a], { cwd: root, encoding: 'utf8' });
-const SUMMARY_KEYS = ['total', 'pass', 'candidate', 'close', 'fail', 'verdict'];
-const shown = (summary) => SUMMARY_KEYS.map((k) => `${k} ${summary?.[k]}`).join(', ');
-const sameSummary = (a, b) => SUMMARY_KEYS.every((k) => a?.[k] === b?.[k]);
-/** Why the committed showcase report contradicts the ledger, or '' when it does not (or there is no ledger entry). */
-function showcaseMismatch(packDir, reportPath, entries) {
-  if (entries.length === 0 || !fs.existsSync(reportPath)) return '';
-  let report;
-  try {
-    report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  } catch {
-    return '';
-  }
-  const latest = entries[0];
-  if (sameSummary(report.summary, latest.report?.summary)) return '';
-  const readme = path.join(packDir, 'proof', 'README.md');
-  const named = fs.existsSync(readme) ? /^Showcase run:\s*`?(\d+)`?/m.exec(fs.readFileSync(readme, 'utf8'))?.[1] : undefined;
-  const rel = path.relative(root, reportPath);
-  if (named) {
-    const e = entries.find((x) => x.meta.run.id === named);
-    if (!e) return `${rel} says it shows run ${named}, which is not a deciding ledger entry of this pack`;
-    if (sameSummary(report.summary, e.report?.summary)) return '';
-    return `${rel} (${shown(report.summary)}) does not match ledger run ${named} (${shown(e.report?.summary)})`;
-  }
-  return `${rel} shows ${shown(report.summary)} but the latest ledger entry (run ${latest.meta.run.id}) shows ${shown(latest.report?.summary)}. Replace the report with that run's artifact, or add a line "Showcase run: <run id>" to proof/README.md naming the ledger run it shows`;
-}
 const ledger = loadLedgerFor(root);
 if (!ledger.root) console.warn('no proof ledger (run `rwa ledger pull`): ledger checks skipped, every pack counts as experimental');
 
@@ -92,7 +68,7 @@ for (const id of packs) {
     // ladder (every application's newest proof must pass), not compared with this report.
     const all = decidingEntries(ledger, id);
     const first = all.filter((e) => entryApp(e) === PRIMARY_APP);
-    const msg = showcaseMismatch(dir, path.resolve(dir, proof.report), first.length ? first : all);
+    const msg = showcaseMismatch(dir, path.resolve(dir, proof.report), first.length ? first : all, root, entrySurface);
     if (msg) disagree('showcase report', id, msg, [path.relative(root, path.resolve(dir, proof.report))]);
   }
   for (const e of ledger.forPack(id)) {

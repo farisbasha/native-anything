@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 24874,
+  "stop_reason": "end_turn",
+  "session_id": "cebeb393-db0d-479c-ae47-473e831ffcec",
+  "total_cost_usd": 0.0902661,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 13762,
+    "cache_read_input_tokens": 179961,
+    "output_tokens": 1719,
+    "output_tokens_details": {
+      "thinking_tokens": 130
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13762,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 279,
+        "cache_read_input_tokens": 25688,
+        "cache_creation_input_tokens": 646,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 646
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 1719,
+      "cacheReadInputTokens": 179961,
+      "cacheCreationInputTokens": 13762,
+      "webSearchRequests": 0,
+      "costUSD": 0.0902661,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 130,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13762,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written RELEASE-NOTES.md and RESULT.json, and all six units now pass `rwa prove`.\n\nThe \"all proven\" claim in HANDOFF.md was stale. The last tidy of `new/money.py` swapped in Python's `round`. That put pricing totals and report revenue off by one cent, for example 41.99 against 41.98. I changed `cents()` back to round half up like `Math.round`, then re-proved every unit, since `money.py` is shared.\n\nThe proof only covers the 60 requests in `rewrite-anything.api.json`. I didn't check other inputs, concurrency, load, or data in a live database.\n\nThe rollback section of the notes says to point back at `old/`, but it also says data written by `new/` isn't migrated back. I haven't compared `new/store.py` with the original store, so the notes flag that as unchecked.",
+  "ttft_ms": 2624,
+  "type": "result",
+  "duration_ms": 54726,
+  "uuid": "5cfa9f9b-79c6-4a3a-a4e7-9f67ab0b1d20",
+  "ttft_stream_ms": 2279,
+  "time_to_request_ms": 783,
+  "first_content_frame_ms": 2279,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 1719,
+      "cacheReadInputTokens": 179961,
+      "cacheCreationInputTokens": 13762,
+      "webSearchRequests": 0,
+      "costUSD": 0.0902661,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 130,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13762,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T23:26:57.676Z",
+  "written_at": "2026-12-17T03:49:27.815Z"
+}

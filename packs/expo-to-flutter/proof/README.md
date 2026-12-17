@@ -5,6 +5,11 @@ the hosted workflow [`android-proof.yml`](../../../.github/workflows/android-pro
 Android emulator API 34 `google_apis` x86_64, profile `pixel_6`, default animation scales, light mode, Flutter 3.50.3, original =
 Streakly at commit 06649b9 built for x86_64), branch `flutter2-rnview`, port built on `RNView` and `RNText`.
 
+**iOS.** The same Streakly port is also proved on the hosted iOS simulator (iOS 26.5, light and dark), and the ledger holds that
+run: GitHub run 49985433958, dispatched on main, 5 of 5 screens in light (ink 99.91 to 100, every frame matched). That ledger
+entry is the `ios` surface; the report committed here is the Android branch run above and is compared only with Android entries.
+The status stays experimental until an Android proof is on main too.
+
 **This is an emulator capture, not a phone.** Fonts, the rasteriser and the system bars differ from a physical device, so these
 numbers are never mixed with the Compose numbers measured on the Galaxy A22 5G.
 

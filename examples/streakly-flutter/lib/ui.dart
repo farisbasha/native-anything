@@ -588,16 +588,6 @@ class _IosSwitchState extends State<_IosSwitch> {
   );
 }
 
-/// iOS only: paints [child] [px] device pixels to the right (negative = left) of where the layout puts it. For offsets
-/// measured on the original that the layout rules do not explain; say where each one comes from at the call site.
-Widget iosNudge(BuildContext context, double px, Widget child) =>
-    defaultTargetPlatform == TargetPlatform.iOS
-    ? Transform.translate(
-        offset: Offset(px / MediaQuery.devicePixelRatioOf(context), 0),
-        child: child,
-      )
-    : child;
-
 /// `StyleSheet.hairlineWidth` rule between rows: one device pixel, 8 dp above and below.
 class Divider extends StatelessWidget {
   const Divider({super.key});

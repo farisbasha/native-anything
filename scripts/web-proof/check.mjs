@@ -60,9 +60,10 @@ for (const d of dirs) {
         if (typeof e?.id !== 'string' || !e.id || (e.package !== undefined && (typeof e.package !== 'string' || !e.package)))
           fail(d, `stack[${i}] needs an "id" and, when given, a "package" (npm name read from the port's node_modules for the ledger)`);
   }
-  for (const f of [p.flow, p.buildOriginal, p.buildPort, p.mockApi?.script, p.portServer?.script, p.originalServer?.script, `${p.portDir}/`, 'README.md'].filter(Boolean))
+  if (p.reset !== undefined && (typeof p.reset !== 'string' || !p.reset)) fail(d, '"reset" must name a script (run as <script> original|port before every capture run)');
+  for (const f of [p.flow, p.buildOriginal, p.buildPort, p.mockApi?.script, p.portServer?.script, p.originalServer?.script, p.reset, `${p.portDir}/`, 'README.md'].filter(Boolean))
     if (!fs.existsSync(path.join(d, f))) fail(d, `missing ${f}`);
-  for (const s of [p.buildOriginal, p.buildPort, p.portServer?.script, p.originalServer?.script])
+  for (const s of [p.buildOriginal, p.buildPort, p.portServer?.script, p.originalServer?.script, p.reset])
     if (s && fs.existsSync(path.join(d, s)) && !(fs.statSync(path.join(d, s)).mode & 0o100)) fail(d, `${s} is not executable`);
   if (p.pack && !fs.existsSync(path.join(root, 'packs', p.pack, 'pack.yaml'))) fail(d, `pack ${p.pack} does not exist in packs/`);
   const build = fs.existsSync(path.join(d, p.buildPort ?? '')) ? fs.readFileSync(path.join(d, p.buildPort), 'utf8') : '';

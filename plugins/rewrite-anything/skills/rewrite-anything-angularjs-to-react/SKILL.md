@@ -7,8 +7,9 @@ description: Port an AngularJS (1.x) app to React one state at a time and check 
 
 Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to AngularJS 1.x.
 
-Status: experimental. The first sample (the AngularJS RealWorld app, MIT) is pre-registered in `examples/conduit/PREREG.md`;
-the pack's status comes from the proof ledger (`rwa ledger show angularjs-to-react`), not from this file.
+Status: one application ported, the AngularJS RealWorld app (MIT), pre-registered in `examples/conduit/PREREG.md`. Its first
+local run passed 36 of 36 states at 0 px and its seeded defects are in `proof/README.md`. The pack's status comes from the proof
+ledger (`rwa ledger show angularjs-to-react`), not from this file.
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the original's own build tools. Run `npx rewrite-anything doctor`.
 
@@ -41,12 +42,13 @@ Ids are short; the full id is `angularjs-to-react/<id>`. Cite them in your mappi
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/components-and-directives.md](mappings/components-and-directives.md) | port, fix | all | `components.*` (17) |
-| [mappings/routing-and-http.md](mappings/routing-and-http.md) | port, fix | all | `routing.*` (9), `http.*` (6) |
-| [mappings/forms.md](mappings/forms.md) | port, fix | all | `forms.*` (7) |
+| [mappings/routing-and-http.md](mappings/routing-and-http.md) | port, fix | all | `routing.*` (10), `http.*` (7) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | all | `forms.*` (8) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | port, prove, fix | all | `check.*` (9) |
 
 ## What the check cannot see
 

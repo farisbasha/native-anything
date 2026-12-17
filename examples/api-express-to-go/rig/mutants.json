@@ -1,0 +1,144 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "express->go",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "no-author-check-article-write",
+      "defect": "any user can update or delete any article",
+      "file": "articles.go",
+      "old": "\tif q.user.id != art.author.id {\n\t\treturn nil, forbidden(\"article\")",
+      "new": "\tif false && q.user.id != art.author.id {\n\t\treturn nil, forbidden(\"article\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "file": "articles.go",
+      "old": "if userID == nil || *userID != q.user.id {",
+      "new": "if userID == nil {",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-not-stored",
+      "defect": "tags of a new article are not linked to it",
+      "file": "articles.go",
+      "old": "\treturn a.q.InsertTagLink(ctx, store.InsertTagLinkParams{ArticleId: articleID, TagName: name})",
+      "new": "\treturn nil",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing at registration",
+      "file": "handlers.go",
+      "old": "\targs = append(args, hash, now, now)\n",
+      "new": "\targs = append(args, jsString(password), now, now)\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "error-envelope",
+      "defect": "error body key renamed",
+      "file": "out.go",
+      "old": "func errorBody(msg string) J { return J{{\"errors\", J{{\"body\", []string{msg}}}}} }",
+      "new": "func errorBody(msg string) J { return J{{\"error\", J{{\"body\", []string{msg}}}}} }",
+      "expectedCaught": true
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "401 answered as 403",
+      "file": "out.go",
+      "old": "func unauthorized() error              { return &appError{401, \"You need to login first!\"} }",
+      "new": "func unauthorized() error              { return &appError{403, \"You need to login first!\"} }",
+      "expectedCaught": true
+    },
+    {
+      "id": "validation-message",
+      "defect": "another message for a missing username",
+      "file": "handlers.go",
+      "old": "fieldRequired(\"A username\")",
+      "new": "fieldRequired(\"Username\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "pagination-default-limit",
+      "defect": "the list default limit is 20, not 3",
+      "file": "articles.go",
+      "old": "\tauthor, tag, favorited := q.query(\"author\"), q.query(\"tag\"), q.query(\"favorited\")\n\tlimitV, offsetV := q.query(\"limit\"), q.query(\"offset\")\n\tif limitV == undefined {\n\t\tlimitV = 3.0\n\t}",
+      "new": "\tauthor, tag, favorited := q.query(\"author\"), q.query(\"tag\"), q.query(\"favorited\")\n\tlimitV, offsetV := q.query(\"limit\"), q.query(\"offset\")\n\tif limitV == undefined {\n\t\tlimitV = 20.0\n\t}",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorite-count-off",
+      "defect": "every article reports one favourite too many",
+      "file": "handlers.go",
+      "old": "\treturn fav, float64(n), err",
+      "new": "\treturn fav, float64(n) + 1, err",
+      "expectedCaught": true
+    },
+    {
+      "id": "profile-following-always-false",
+      "defect": "profiles never show that the reader follows the user",
+      "file": "handlers.go",
+      "old": "\t\tfollowing = n > 0\n",
+      "new": "\t\tfollowing = n > 0 && false\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "delete-article-204",
+      "defect": "deleting an article answers 204 with no body",
+      "file": "articles.go",
+      "old": "\treturn http.StatusOK, J{{\"message\", J{{\"body\", []string{\"Article deleted successfully\"}}}}}, nil",
+      "new": "\treturn http.StatusNoContent, J{}, nil",
+      "expectedCaught": true
+    },
+    {
+      "id": "count-distinct-articles",
+      "defect": "articlesCount counts articles, not joined tag rows",
+      "file": "articles.go",
+      "old": "countSQL := `SELECT count(\"Article\".\"id\") AS \"count\" FROM \"Articles\" AS \"Article\"`",
+      "new": "countSQL := `SELECT count(DISTINCT \"Article\".\"id\") AS \"count\" FROM \"Articles\" AS \"Article\"`",
+      "expectedCaught": true
+    },
+    {
+      "id": "tag-min-length",
+      "defect": "tags of 2 characters are stored",
+      "file": "articles.go",
+      "old": "} else if utf16Len(tag.(string)) > 2 {",
+      "new": "} else if utf16Len(tag.(string)) > 1 {",
+      "expectedCaught": true
+    },
+    {
+      "id": "create-article-200",
+      "defect": "creating an article answers 200, not 201",
+      "file": "articles.go",
+      "old": "\treturn http.StatusCreated, J{{\"article\", J{{\"slug\", strOrNil(rSlug)}",
+      "new": "\treturn http.StatusOK, J{{\"article\", J{{\"slug\", strOrNil(rSlug)}",
+      "expectedCaught": true
+    },
+    {
+      "id": "cors-preflight-vary-missing",
+      "defect": "the preflight answer loses Vary: Access-Control-Request-Headers",
+      "file": "main.go",
+      "old": "\t\tw.Header().Add(\"Vary\", \"Access-Control-Request-Headers\")\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "html-404-as-json",
+      "defect": "an unknown route with another method answers the JSON 404",
+      "file": "main.go",
+      "old": "\tif method == http.MethodGet && raw != \"/\" {",
+      "new": "\tif raw != \"/\" {",
+      "expectedCaught": true
+    },
+    {
+      "id": "content-type-charset",
+      "defect": "JSON answered without the charset parameter",
+      "file": "out.go",
+      "old": "w.Header().Set(\"Content-Type\", \"application/json; charset=utf-8\")",
+      "new": "w.Header().Set(\"Content-Type\", \"application/json\")",
+      "expectedCaught": false,
+      "missReason": "The comparator compares the media type without its parameters (compare/response.ts mediaType), so `application/json` equals `application/json; charset=utf-8`. Covered by TestSendJSONContentType in port/src/out_test.go instead."
+    }
+  ]
+}
