@@ -50,7 +50,7 @@ Ids are short; the full id is `vue2-to-vue3/<id>`. Cite them in your mapping row
 | [mappings/app-and-plugins.md](mappings/app-and-plugins.md) | port, fix | all | `app.*` (9) |
 | [mappings/components.md](mappings/components.md) | port, fix | all | `comp.*` (16) |
 | [mappings/router-and-store.md](mappings/router-and-store.md) | port, fix | all | `router.*` (11), `store.*` (6) |
-| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (9) |
+| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (10) |
 | [mappings/removed-apis.md](mappings/removed-apis.md) | port, fix | all | `removed.*` (4), docs only |
 | [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | port, prove, fix | all | `check.*` (3) |
 

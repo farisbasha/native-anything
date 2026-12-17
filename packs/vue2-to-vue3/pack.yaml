@@ -10,7 +10,7 @@ from:
 to:
   framework: vue
   platform: web
-  tested_versions: ["Vue 3.5.47 (<script setup>), Pinia 3.0.4, Vue Router 4.6.5, Vite 6.4.6, Sass 1.109", "headless Chrome (same build as the original)"]
+  tested_versions: ["Vue 3.5.47 (<script setup>), Pinia 3.0.4, Vue Router 4.6.5, Vite 6.4.6, Sass 1.109, axios 1.22", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural

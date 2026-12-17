@@ -84,6 +84,11 @@ found a difference, add one entry. Then turn the entries that will happen again 
   other weights in the original was not confirmed. No element of the application uses the family (`.FONT_TITLE` is never applied),
   so Chrome never fetches them on either side; Vite leaves the unresolved `url()`s in the CSS as they are. The proof was run again
   on this port (third run) and the planted defects ran on it. Not a rule: a licence check, which `pre-port` already asks for.
+- 16. 18 December, after the merge: the port's axios moved from 0.19.2 (the original's range; known security advisories) to
+  1.22.0. Checked before the change that nothing in the port depends on 0.19: `axios.create({ baseURL })`, a request interceptor that
+  may return a promise, `error.response.data`, `response.headers['x-total-count']` (1.x lowercases header names too), flat `params`
+  on the news list (1.x serialises nested params differently; the posts list builds its query with `qs`, not axios). The original
+  keeps its pinned 0.19.2. Full local proof re-run on this port. Rule `build.10`.
 
 ## Turned into rules
 
@@ -114,6 +119,7 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - check.01: from entry 14
 - check.02: from entry 14
 - check.03: from entry 4
+- build.10: from entry 16
 
 ## Not turned into rules
 
