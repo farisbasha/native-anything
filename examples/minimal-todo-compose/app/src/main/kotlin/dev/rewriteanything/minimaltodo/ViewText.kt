@@ -75,19 +75,14 @@ fun ViewText(
     allCaps: Boolean = false,
     includePad: Boolean = true,
     roundSize: Boolean = true,
-    /** Paint flags beyond ANTI_ALIAS (calibration): 1 = subpixel, 2 = linear, 4 = hinting off. */
-    flags: Int = 0,
     semanticsLabel: String? = text,
 ) {
     val density = LocalDensity.current
     val raw = sizeSp * density.density * density.fontScale
     val px = if (roundSize) (raw + 0.5f).toInt().toFloat() else raw
     val shown = if (allCaps) text.uppercase() else text
-    val paint = remember(px, color, typeface, letterSpacingEm, flags) {
+    val paint = remember(px, color, typeface, letterSpacingEm) {
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            if (flags and 1 != 0) isSubpixelText = true
-            if (flags and 2 != 0) isLinearText = true
-            if (flags and 4 != 0) hinting = Paint.HINTING_OFF
             this.typeface = typeface ?: Typeface.DEFAULT
             textSize = px
             this.color = color.toArgb()
