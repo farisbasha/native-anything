@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "AdminCore",
+    "slug": "admincore-expo",
+    "version": "1.0.0",
+    "scheme": "admincore-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "android": {
+      "package": "dev.rewriteanything.admincore",
+      "predictiveBackGestureEnabled": false
+    },
+    "ios": {
+      "bundleIdentifier": "dev.rewriteanything.admincore"
+    }
+  }
+}
