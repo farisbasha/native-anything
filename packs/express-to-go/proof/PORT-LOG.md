@@ -60,6 +60,8 @@ found a difference, add one entry. Then turn the entries that will happen again 
 - 11. With entry 10 fixed, the defect `pagination-default-limit` (default `limit` 20 instead of 3) had no finding:
   every list without a `limit` in the corpus shows at most one article or fails on both sides. Amendment 2 added four
   articles by one author and two lists of them; the defect is caught (`articles[3]`) and the baseline stays clean.
+- 12. Full run after entry 11: local 576 of 576, noise 0 of 554; hosted run 49989836921 (branch, GitHub ubuntu runner,
+  Docker) the same numbers.
 
 ## Turned into rules
 
