@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Seed nine defects, one at a time, into a copy of the Next.js port and check that the structural check, the pixel check with
+# Seed sixteen defects, one at a time, into a copy of the Next.js port and check that the structural check, the pixel check with
 # the default thresholds and the strict pixel check (budget = the noise floor of the original) each report them. The reference is
 # the original captured twice: reuses <workdir>/original-captures when gate.sh made them, captures home and article itself if not.
 # Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir>     Result: <workdir>/mutants/results.tsv
@@ -16,7 +16,7 @@ orig="$work/original-captures/$device"
 ref="$orig/original-a"
 mkdir -p "$work/mutants"
 cat > "$work/mutants/flow.json" <<'JSON'
-{ "start": "/", "states": [ { "name": "home" }, { "name": "article", "start": "/#/article/bts-army-xcs21l" } ] }
+{ "start": "/", "states": [ { "name": "home" }, { "name": "home-tag", "actions": [{ "tap": "dragons" }] }, { "name": "article", "start": "/#/article/bts-army-xcs21l" } ] }
 JSON
 
 node "$here/mock-api/server.mjs" "$PORT" & mock=$!
@@ -88,4 +88,13 @@ mutate aria-current-dropped src/components/NavLink/NavLink.jsx 'aria-current={is
 mutate hash-redirect-dropped src/app/layout.jsx 'location.replace(location.hash.slice(1));' ''
 # The "active" class of the current link forgotten.
 mutate active-class-dropped src/components/NavItem/NavItem.jsx '`nav-link ${isActive ? "active" : ""}`' '"nav-link "'
+# Defects 10 to 16 (18 December 2026): written and committed before any run of them. The flow above gained the `home-tag` state (tap a popular tag)
+# so that an interaction can be judged; all sixteen are run with it.
+mutate banner-weight-lost src/styles.css $'.home-page .banner h1 {\n  font-weight: 700;' $'.home-page .banner h1 {\n  font-weight: 400;'
+mutate banner-text-left src/styles.css $'.home-page .banner p {\n  text-align: center;' $'.home-page .banner p {\n  text-align: left;'
+mutate sidebar-margin-doubled src/styles.css $'.home-page .sidebar {\n  margin-left: 10px;' $'.home-page .sidebar {\n  margin-left: 20px;'
+mutate tag-pill-padding-narrow src/styles.css $'.tag-pill {\n  padding-right: 0.6em;\n  padding-left: 0.6em;' $'.tag-pill {\n  padding-right: 0.3em;\n  padding-left: 0.3em;'
+mutate description-truncated src/components/ArticlesPreview/ArticlesPreview.jsx '<p>{article.description}</p>' '<p>{article.description.slice(0, 40)}</p>'
+mutate popular-tags-heading-missing src/components/PopularTags/PopularTags.jsx '<h6>Popular Tags</h6>' ''
+mutate tag-click-ignored src/components/PopularTags/TagButton.jsx 'key={name} onClick={handleClick}>' 'key={name} onClick={() => {}}>'
 echo "mutant	structural	pixel	pixel-strict"; cat "$work/mutants/results.tsv"
