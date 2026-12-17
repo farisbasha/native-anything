@@ -2,11 +2,11 @@ import type { FormEvent } from 'react';
 
 import { request, type User } from '../api';
 import { Footer, PublicNav } from '../Chrome';
-import { mount } from '../mount';
+import { hydrate } from '../mount';
 
 const value = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as HTMLInputElement).value;
 
-function SignUp() {
+export function SignUp() {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -93,4 +93,4 @@ function SignUp() {
   );
 }
 
-mount(<SignUp />);
+if (typeof document !== 'undefined') hydrate(<SignUp />);

@@ -37,7 +37,7 @@ Ids are short; the full id is `jquery-to-react/<id>`. Cite them in your mapping 
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
-| [mappings/dom-and-events.md](mappings/dom-and-events.md) | port, fix | all | `dom.*` (19) |
+| [mappings/dom-and-events.md](mappings/dom-and-events.md) | port, fix | all | `dom.*` (20) |
 | [mappings/ajax.md](mappings/ajax.md) | port, fix | all | `ajax.*` (8) |
 | [mappings/plugins.md](mappings/plugins.md) | port, fix | all | `plugins.*` (5), `carousel.*` (1), `table.*` (3), `modal.*` (2), `datepicker.*` (1), `validation.*` (1) |
 

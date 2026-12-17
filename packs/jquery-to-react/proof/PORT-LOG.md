@@ -50,7 +50,13 @@ Written while preparing the pre-registration and, later, during the port. The fi
     own noise there was 0 px, and the same states were 0 px on macOS. The DOMs differed only in whitespace-only text nodes (the original
     has them around every element, the port had them only between inline elements), `src=""` and how the transform is written.
     Hypothesis: the whitespace nodes. Change (one): the sign-in and sign-up forms now carry the original's whitespace nodes exactly.
-    Result: see the next hosted run.
+    Result: hosted run 50041615288, the same three states, the same 2, 44 and 1 px. Hypothesis refuted; the change is kept (it only makes
+    the DOM closer to the original's).
+21. Reproduced on Linux (Debian Chromium 156 in Docker on the fb box): original against itself 0 px, port 2 and 5 px. Bisected with
+    variants of the original's sign-in page: without its scripts 0 px, with `<img alt="">` 0 px, with the transform written as React
+    writes it 0 px, and **the port's own rendered DOM saved as static HTML 0 px**. The DOM is the same; what differs is that the port
+    builds it with a script after load. Change: sign-in and sign-up are rendered into their HTML at build time (`renderToString`,
+    `scripts/prerender.mjs`) and hydrated. Linux: 0 px in both runs; macOS: the 5 sign-in and sign-up states 0 px, no console error.
 
 ## Turned into rules
 
@@ -70,6 +76,7 @@ Written while preparing the pre-registration and, later, during the port. The fi
 - dom.19: from entry 16
 - dom.14: from entry 18
 - done-when.05: from entry 19
+- dom.20: from entries 20 and 21
 
 ## Not turned into rules
 

@@ -2,11 +2,11 @@ import type { FormEvent } from 'react';
 
 import { request, type User } from '../api';
 import { Footer, PublicNav } from '../Chrome';
-import { mount } from '../mount';
+import { hydrate } from '../mount';
 
 const value = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as HTMLInputElement).value;
 
-function SignIn() {
+export function SignIn() {
   // The original reads the fields when the form is sent ($('#username').val()): uncontrolled inputs read at submit do the same.
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -65,4 +65,4 @@ function SignIn() {
   );
 }
 
-mount(<SignIn />);
+if (typeof document !== 'undefined') hydrate(<SignIn />);
