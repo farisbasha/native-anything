@@ -97,6 +97,14 @@ Hosted runs are named by their id.
     added request. A first try had moved the tag delete before the duplicate-tag request and turned its 400 into a
     201; the duplicate now names a tag that stays. Not a rule: corpus.
 
+22. **Second hosted run (50139153339): 121 of 1024, every side answered 502 at the start of its pass.** The rig
+    restarted a side at the start of each pass (entry 19), and the proxy answered 502 while the side was still
+    starting; "any answer means ready" (the rig's wait and the judge's) took 502 for ready, and a pass of 901 502s takes
+    under two seconds, so the port's whole pass fell into its start-up. The artifact did record `app: babybuddy` and
+    the Baby Buddy original in `proof-meta.json`. Fix: the rig waits for the side's own port, and the proxy waits for a
+    refusing side instead of answering 502. The isolated write trials took about 5 minutes a pass after the reorder.
+    Not a rule: rig. For the next rig: never let a proxy in front of a side answer while the side is down.
+
 ## Turned into rules
 
 - `lists.01`: from entry 3
@@ -116,5 +124,5 @@ Hosted runs are named by their id.
 
 ## Not turned into rules
 
-- Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips), entries 19 to 21 (setup and
-  corpus).
+- Entries 1 and 2 (tooling and setup), entries 4 and 14 (corpus and my own slips), entries 19 to 22 (setup, corpus
+  and rig).
