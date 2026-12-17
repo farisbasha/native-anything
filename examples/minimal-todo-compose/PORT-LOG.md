@@ -119,8 +119,8 @@ The whole-pixel size rule (10) moved list, add, edit, settings, about and remind
     3 x 60 px cluster at the end of "Buy groceries for the week". The port now draws the caret as `Editor` does (see `ViewText`, `caret`).
 22. **Blink phase is not controlled by the capture.** `Editor` blinks every 500 ms whenever a field is focused (no system setting turns
     it off, AOSP `Editor.shouldBlink`), and the capture takes the first three identical frames, so either side can be captured with the
-    caret on or off. Count so far: the original's caret was on in 1 of 15 captures of `add` and `edit` (runs 4 to 7, light and dark, and
-    the 3-capture noise floors). With the caret drawn on both sides, a screen still fails when the two captures land in different phases.
+    caret on or off. Counted over all 40 downloaded captures of the original's `add` and `edit`: its caret was visible once. After iteration 7, the
+    port's was visible in 2 of 6, so the port's caret also differs in timing (cause not found). With the caret drawn on both sides, a screen still fails when the two captures land in different phases.
     That is a limit of the capture, reported with every result, not hidden: no mask, no threshold change, no rerun until green.
 
 ## Result of iteration 7 (light 50009525925 with defects, dark 50009556985)

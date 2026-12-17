@@ -24,12 +24,14 @@ with the default thresholds, no waiver, no mask and no flat colour.
 
 ## Why dark `add` fails, and why that is not fixed by a rerun
 
-The focused title field of `add` and `edit` shows a caret that blinks every 500 ms on both sides (the original's `Editor`; the port draws it
-the same way). The capture takes the first three identical frames, and that does not control the blink phase. In run 50009556985 the
-port was captured with its caret on and the original with it off: a 3 x 60 px cluster. In 16 earlier captures of these two screens the
-original's caret was on once (dark run 50006117746, `edit`). A screen with a blinking caret therefore passes or fails by phase, in both
-directions. Rerunning until green would hide that, so the result stays as measured. What would fix it is a phase-matched capture or
-comparison for blinking regions in the driver, which is a judge change for its own pull request.
+The focused title field of `add` and `edit` shows a blinking caret in the original. The port draws one the way `Editor` does: 2 dp,
+colorAccent, 500 ms on and 500 ms off. The capture takes the first three identical frames, which does not control the blink phase. Counted
+over every capture downloaded in this lane, the original's caret was visible in **1 of 40** captures of these two screens, the port's in
+**2 of 6** since it has one. So the port's caret is visible at capture time far more often than the original's. Its timing differs as well
+as its phase, cause not found. In run 50009556985 that put a 3 x 60 px caret in the port's `add` capture and none in the original's.
+Rerunning until green would hide this, so the result stays as measured. Next steps: find why the original's caret is so rarely visible at
+capture time, and add a phase-matched capture or comparison for blinking regions in the driver. The second is a judge change for its own
+pull request.
 
 ## Planted defects (light run 50009525925, `defects: true`)
 
