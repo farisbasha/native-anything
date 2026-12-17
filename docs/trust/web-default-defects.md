@@ -53,6 +53,11 @@ byte-identical to before (checked, below).
 - **Text colour of a control** is compared like the colour of a text.
 - **Declared state, border, underline, opacity** (new driver fields `states`, `style.borders`, `decoration`, `opacity`; compared when
   both captures have them): checked, selected, `aria-current`, `aria-expanded`, `aria-pressed`, disabled; each side's border width and colour; underline; opacity.
+- **Image names**: the accessible name of each matched image (`alt`, `aria-label`, `aria-labelledby`; an `svg` or `role="img"` icon
+  too) must be the same; an emptied alt draws nothing, so neither the pixels nor the geometry see it
+  ([#306](https://github.com/farisbasha/rewrite-anything/issues/306)). Re-judged on every committed pair of web trees (296 pairs,
+  49 folders): the clean pairs (original against itself) give no image finding; the 12 pairs that do (two seeded captures of
+  different pages compared with each other) already failed on other findings, so no verdict flips.
 
 Pixel check: **local ink match** (`web-pixel-local.ts`). Counted diff pixels within 8 CSS px of each other form a region; the region's
 bounding box, widened by 8 CSS px, holds some ink (pixels that are not a flat surface in either capture); the existing 98.5 % limit
