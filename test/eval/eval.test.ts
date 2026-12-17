@@ -14,7 +14,7 @@ import {
   scoreHarness,
 } from '../../src/modes/eval/harness.js';
 import { checkClaim } from '../../src/modes/eval/long.js';
-import { buildReport, reportMarkdown, stats } from '../../src/modes/eval/report.js';
+import { buildReport, reportMarkdown, roundsVerdict, stats } from '../../src/modes/eval/report.js';
 import { loadSuite, runEval } from '../../src/modes/eval/runner.js';
 import type { EvalRow, EvalTask } from '../../src/modes/eval/types.js';
 
@@ -283,5 +283,16 @@ describe('eval: scratch files in the shared /tmp', () => {
     assert.deepEqual(made, [path.join(dir, 'fz'), path.join(dir, 'probe.json')]);
     assert.deepEqual(fs.readdirSync(dir).sort(), ['old-scratch', 'other-lane', 'unnamed-new']);
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('eval report: the round sentence matches the numbers', () => {
+  it('names a sign change only when there is one', () => {
+    assert.equal(
+      roundsVerdict([-6.2, -5.6, 2.5, 0.1, 9.9]),
+      'the sign changes between rounds: no consistent effect',
+    );
+    assert.equal(roundsVerdict([8, 0, 8, 0, 0]), 'no difference in 3 of 5 rounds: no consistent effect');
+    assert.equal(roundsVerdict([0, 0, 0, 0, 0]), 'no difference in 5 of 5 rounds: no consistent effect');
   });
 });

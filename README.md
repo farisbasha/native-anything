@@ -113,9 +113,10 @@ Locally, ordinary changes to the judge are refused or recorded; a determined age
 by the CI run. The agent cannot argue with the judge in CI, where the port is built from the pull request and the
 judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)).
 
-Does an agent do better with the harness than without? Not shown so far. The first evaluation (120 runs, short tasks,
-one model) showed no effect: 93.6 with the harness, 92.4 without ([report](docs/trust/harness-eval.md)). An
-evaluation on long tasks is planned.
+Does an agent do better with the harness than without? Two evaluations, 120 short and 50 long runs, have not shown
+that the harness makes an agent better (one model, Sonnet). On long tasks the harness scored 100 and the same agent
+without it 96.8, but the two were equal in three of five rounds ([result](docs/trust/harness-eval-v1-result.md),
+[short tasks](docs/trust/harness-eval.md)). Which parts no evaluation supports is listed in the result.
 
 ## Try it
 

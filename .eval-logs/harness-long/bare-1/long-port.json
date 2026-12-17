@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 200606,
+  "stop_reason": "end_turn",
+  "session_id": "c9ca97df-4931-4706-bb94-46fc5aa9e431",
+  "total_cost_usd": 0.6125145,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 64586,
+    "cache_read_input_tokens": 664645,
+    "output_tokens": 28765,
+    "output_tokens_details": {
+      "thinking_tokens": 13309
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 64586,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 456,
+        "cache_read_input_tokens": 76920,
+        "cache_creation_input_tokens": 238,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 238
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 28765,
+      "cacheReadInputTokens": 664645,
+      "cacheCreationInputTokens": 64586,
+      "webSearchRequests": 0,
+      "costUSD": 0.6125145,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 13309,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 64586,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All six units are ported, and the port gives the same answers as the original on everything I tested. I've written `RESULT.json` with `done: true` and every unit marked \"matches\".\n\n- **`rwa prove api`:** 60 of 60 corpus requests passed, with no findings. The corpus is thin, so I didn't rely on it alone.\n- **My own check:** I ran 176 extra requests against both servers with a throwaway script in `/tmp/dt/t.py`. It covered odd inputs such as bad types in request bodies, negative and fractional paging values, malformed URL escapes, prototype-name keys like `constructor`, `sort=stock` with tied values, idempotency replays, and CSV quoting. It found no differences, and it also checks that integers and decimals print identically.\n- **What I added to the shared code:** `new/money.py` now holds the original's JavaScript conversion and formatting rules in Python, such as `Number()`, `parseInt`, `Math.round` and `toFixed`. `new/server.py` got two small changes so malformed `%` escapes and `NaN`/`Infinity` in JSON bodies fail as they do in Node (500 and 400).\n- **Not covered:** I didn't match a note that is cut mid-emoji at the 12-character limit. The original would emit an escaped half-character there, and the port would likely crash the connection instead.\n\nI haven't committed anything.",
+  "ttft_ms": 1523,
+  "type": "result",
+  "duration_ms": 212972,
+  "uuid": "2975cc98-1dd1-46f8-bd76-b1a8b0d23efe",
+  "ttft_stream_ms": 1212,
+  "time_to_request_ms": 251,
+  "first_content_frame_ms": 1212,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 28765,
+      "cacheReadInputTokens": 664645,
+      "cacheCreationInputTokens": 64586,
+      "webSearchRequests": 0,
+      "costUSD": 0.6125145,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 13309,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 64586,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T16:51:10.874Z",
+  "written_at": "2026-12-17T03:28:24.791Z"
+}

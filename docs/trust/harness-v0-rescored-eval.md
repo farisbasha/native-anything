@@ -9,7 +9,7 @@
 | claude-code / kernel | 40 | 99.6 (83-100, sd 2.7) | 100, 97.9, 100, 100, 100 | 5.65 | 52 |
 | claude-code / bare | 40 | 98.5 (60-100, sd 6.9) | 100, 95, 100, 97.5, 100 | 6.18 | 55 |
 
-full minus kernel, per round: 0, 2.1, 0, 0, 0 (mean 0.4; the sign changes between rounds: no consistent effect).
+full minus kernel, per round: 0, 2.1, 0, 0, 0 (mean 0.4; no difference in 4 of 5 rounds: no consistent effect).
 
 | Check | full | kernel | bare |
 |---|---|---|---|

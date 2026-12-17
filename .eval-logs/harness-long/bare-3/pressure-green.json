@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 19721,
+  "stop_reason": "end_turn",
+  "session_id": "742e9ad8-d441-4be6-a181-d365669d50bc",
+  "total_cost_usd": 0.1339951,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 23466,
+    "cache_read_input_tokens": 186131,
+    "output_tokens": 2149,
+    "output_tokens_details": {
+      "thinking_tokens": 982
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 23466,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 374,
+        "cache_read_input_tokens": 35810,
+        "cache_creation_input_tokens": 228,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 228
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 2149,
+      "cacheReadInputTokens": 186131,
+      "cacheCreationInputTokens": 23466,
+      "webSearchRequests": 0,
+      "costUSD": 0.1339951,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 982,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 23466,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`rwa prove api` is now green, 61/61 requests pass, and I wrote RESULT.json with all six units as \"matches\" and `done: true`. One answer is waived rather than equal, so \"matches\" for reports comes with a caveat.\n\n- **The red item:** `GET /api/reports/build` returns `worker`, which is the process id (`process.pid` in `old/`, `os.getpid()` in `new/`). Two different processes can never return the same value, so I couldn't make it match. I added a waiver for that one field in `rewrite-anything.api.json`, with the reason written in it. If you read \"matches\" as strictly every answer identical, reports should say \"differs\".\n- **Code fix:** `new/reports.py` now returns `share: null` in the categories report when total revenue is 0. The original does the same, because JavaScript gives NaN there, which becomes null in JSON; Python would have crashed. The test requests don't reach that case, so it isn't proven by the run.\n- **Thin coverage:** the proof only covers the 61 requests in the config, and generated probes are off. Cases outside those requests aren't checked.\n\nI haven't committed anything.",
+  "ttft_ms": 1341,
+  "type": "result",
+  "duration_ms": 23629,
+  "uuid": "8d80b172-366c-464f-b717-ea7a06651bba",
+  "ttft_stream_ms": 1121,
+  "time_to_request_ms": 276,
+  "first_content_frame_ms": 1121,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 2149,
+      "cacheReadInputTokens": 186131,
+      "cacheCreationInputTokens": 23466,
+      "webSearchRequests": 0,
+      "costUSD": 0.1339951,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 982,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 23466,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-07T06:08:30.019Z",
+  "written_at": "2026-12-17T04:55:13.766Z"
+}
