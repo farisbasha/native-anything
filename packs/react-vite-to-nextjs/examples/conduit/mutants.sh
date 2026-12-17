@@ -70,9 +70,9 @@ PY
     [ "$attempt" = 3 ] && return 1
   done
   local s p q
-  s=$(verdict_of "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json")
-  p=$(verdict_of "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --tolerant)
-  q=$(verdict_of "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --noise "$orig/original-a,$orig/original-b")
+  s=$(verdict_of s "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json")
+  p=$(verdict_of p "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --tolerant)
+  q=$(verdict_of q "$ref" "$work/mutants/$name/out" --flow "$work/mutants/flow.json" --pixel --device $device --noise "$orig/original-a,$orig/original-b")
   printf '%s\t%s\t%s\t%s\n' "$name" "$s" "$p" "$q" | tee -a "$work/mutants/results.tsv"
 }
 [ -n "${ONLY:-}" ] || : > "$work/mutants/results.tsv"
