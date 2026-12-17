@@ -81,6 +81,11 @@ needs) or `none` (report only; use it while a port is still being fixed). Option
   stop what it started when it gets SIGTERM. Use it only when the original renders on a server: a static original is served as files.
   `startSeconds` (both servers, default 60, at most 600) is how long the capture waits for the first answer. The two servers may use the
   same port: the sides are captured one after the other, so a port of a site that writes absolute addresses can answer at the original's.
+- `reset`: `reset.sh original|port` runs before every capture run of that side (both runs of the noise pair and each retry), after its
+  server is up. Use it when a side keeps data that the flow changes: a database that a sign-in or a form writes to. Without it the second
+  run starts from what the first one wrote and the noise pair differs (on `nextjs/saas-starter` a state that invites a new member shows
+  "Invitation sent" in the first run and "already been sent" in the second). The script must put the side back to the same data each
+  time and leave its server answering.
 - `pageChecks.console`: the captures record console errors and uncaught exceptions, and a state fails when the port reports one that
   the original does not. This is how a hydration mismatch is caught: React repairs the page, so the settled screenshot looks right.
 - `pageChecks.withoutJavaScript`: for these states the address is loaded once more with JavaScript off, and the structure check compares

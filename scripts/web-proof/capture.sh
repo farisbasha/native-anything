@@ -42,6 +42,13 @@ if [ -n "$server" ]; then
     sleep 1
   done
 fi
+# `reset`: a side that writes while it is captured (a sign-in that logs a row, a form that saves) must start every capture run from
+# the same data, or the second run of the noise pair differs from the first. `<reset-script> original|port` runs before each run.
+reset="$(cfg reset)"
+reset_side() {
+  [ -z "$reset" ] && return 0
+  "$pair/$reset" "$side" >>"$out/reset.log" 2>&1 || { echo "reset of the $side failed:" >&2; tail -20 "$out/reset.log" >&2; exit 1; }
+}
 extra=()
 [ "$(cfg pageChecks.console)" != true ] || extra+=(--console)
 [ "$side" != port ] || [ -z "$(cfg pageChecks.withoutJavaScript)" ] || extra+=(--no-js)
@@ -51,6 +58,7 @@ for device in $devices; do
   # still differs widens the pixel budget of the original to its own noise, which the report shows.
   for attempt in 1 2 3; do
     for run in a b; do
+      reset_side
       node "$RWA" web capture "$target" --flow "$flow" --device "$device" --out "$out/$device/$side-$run" ${extra[@]+"${extra[@]}"} >/dev/null
     done
     if node "$RWA" web compare "$out/$device/$side-a" "$out/$device/$side-b" --pixel --device "$device" --max-diff-px 0 >/dev/null 2>&1; then break; fi
