@@ -80,8 +80,8 @@ original and corpus), its Sequelize query log, Node's own error texts, or a run 
 
 ## What the judge does not see (recorded misses)
 
-- CORS headers: compared since entry 17 (the Go lane's header list); the seeded defect `cors-header-dropped` is run
-  again against it.
+- CORS headers: compared since entry 17 (the Go lane's header list); `cors-header-dropped` is caught since then
+  (hosted run 50025663310).
 - `ETag` and 304: not compared, and the judge's HTTP client sends `Cache-Control: no-cache` with `If-None-Match`.
 - Timestamp formats: missed in the first defect run (dates were masked whole); since #345 the mask keeps the shape,
   and `dates-without-millis` is caught (hosted run 49998996626).

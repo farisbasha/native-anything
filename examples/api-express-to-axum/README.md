@@ -45,29 +45,29 @@ rule each case became, is in [PORT-LOG.md](PORT-LOG.md); the rules are in
 ## Can the proof fail? Seeded defects
 
 `scripts/api-proof/mutants.mjs` planted 18 Rust porting mistakes one at a time
-([rig/mutants.json](rig/mutants.json)): 17 caught, 1 missed for the reason the table gives; the unmodified port had no
-finding (hosted run 49998996626, `--noise-runs 0`). `dates-without-millis` was missed in an earlier run (49976166661);
-since #345 the judge keeps the shape of a masked timestamp, so the format is compared and the defect is caught.
+([rig/mutants.json](rig/mutants.json)): 18 caught; the unmodified port had no finding (hosted run 50025663310,
+`--noise-runs 0`). Two were missed in earlier runs and are caught now: `dates-without-millis` since #345 (the judge
+keeps the shape of a masked timestamp) and `cors-header-dropped` since the CORS headers are compared.
 
 | defect | what is wrong | result | first finding, or why it is missed |
 |---|---|---|---|
-| `tag-list-missing-is-empty` | an article sent without tagList is created with no tags (the original answers 500 and leaves an author-less article) | caught (48 findings) | POST /api/articles returns 201 on axum; express returns 500 |
-| `rollback-on-tag-failure` | a failed tag loop deletes the article it just inserted (a transaction the original does not have) | caught (3 findings) | POST /api/articles returns 500 on axum; express returns 422 |
-| `bad-json-422` | a body that is not valid JSON answers 422 instead of 500 | caught (25 findings) | POST /api/users (body is not valid JSON) returns 422 on axum; express returns 500 |
-| `null-bio-dropped` | a null bio is left out of the JSON (skip_serializing_if) instead of written as null | caught (59 findings) | POST /api/users: axum omits field(s) `user.bio` that express returns |
-| `followers-count-snake-case` | the profile field is serialised as followers_count (serde's default field name) | caught (54 findings) | POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return |
-| `dates-without-millis` | createdAt and updatedAt lose their milliseconds (2026-12-17T01:18:00Z) | caught (43 findings) | POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs |
-| `token-scheme-required` | only the `Token` scheme is accepted (the original takes the second word whatever the scheme) | caught (41 findings) | articles: 1 row(s) stored by express are not stored by axum after the same requests |
-| `case-sensitive-routes` | the Express path matching layer is dropped: routes become case-sensitive and a trailing slash no longer matches | caught (30 findings) | GET /API/Tags (limit=0) returns 404 on axum; express returns 200 |
-| `cors-header-dropped` | responses no longer carry Access-Control-Allow-Origin | missed | the comparison reads status, content type, www-authenticate, allow and location only; CORS headers are not compared |
+| `tag-list-missing-is-empty` | an article sent without tagList is created with no tags (the original answers 500 and leaves an author-less article) | caught (50 findings) | POST /api/articles returns 201 on axum; express returns 500 |
+| `rollback-on-tag-failure` | a failed tag loop deletes the article it just inserted (a transaction the original does not have) | caught (5 findings) | POST /api/articles returns 500 on axum; express returns 422 |
+| `bad-json-422` | a body that is not valid JSON answers 422 instead of 500 | caught (31 findings) | POST /api/users (body is not valid JSON) returns 422 on axum; express returns 500 |
+| `null-bio-dropped` | a null bio is left out of the JSON (skip_serializing_if) instead of written as null | caught (66 findings) | POST /api/users: axum omits field(s) `user.bio` that express returns |
+| `followers-count-snake-case` | the profile field is serialised as followers_count (serde's default field name) | caught (70 findings) | POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return |
+| `dates-without-millis` | createdAt and updatedAt lose their milliseconds (2026-12-17T01:18:00Z) | caught (59 findings) | POST /api/articles: value of `article.createdAt`, `article.updatedAt` differs |
+| `token-scheme-required` | only the `Token` scheme is accepted (the original takes the second word whatever the scheme) | caught (47 findings) | articles: 1 row(s) stored by express are not stored by axum after the same requests |
+| `case-sensitive-routes` | the Express path matching layer is dropped: routes become case-sensitive and a trailing slash no longer matches | caught (40 findings) | GET /API/TAGS returns 404 on axum; express returns 200 |
+| `cors-header-dropped` | responses no longer carry Access-Control-Allow-Origin | caught (604 findings) | POST /api/users: header access-control-allow-origin is "(absent)" on axum, "*" on express |
 | `negative-limit-clamped` | a negative or unparsable limit is clamped to 0 instead of reaching Postgres | caught (2 findings) | GET /api/articles (limit=-1) returns 200 on axum; express returns 500 |
-| `count-distinct` | articlesCount counts distinct articles instead of the original's article-tag rows | caught (8 findings) | GET /api/articles: value of `articlesCount` differs |
+| `count-distinct` | articlesCount counts distinct articles instead of the original's article-tag rows | caught (10 findings) | GET /api/articles: value of `articlesCount` differs |
 | `password-guard-fixed` | PUT /api/user without a password keeps the old hash (the original always hashes and fails with 500) | caught (36 findings) | users.email: 2 row(s) with values that do not match /@/ in axum, 1 in express |
 | `favorite-without-lookup` | favoriting inserts without looking for the pair first, so a second favorite hits the primary key | caught (2 findings) | POST /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 500 on axum; express returns 200 |
-| `unauthorized-403` | a missing login answers 403 instead of 401 | caught (66 findings) | POST /api/articles returns 403 on axum; express returns 401 |
+| `unauthorized-403` | a missing login answers 403 instead of 401 | caught (71 findings) | POST /api/articles returns 403 on axum; express returns 401 |
 | `comment-delete-any-author` | any logged-in user can delete someone else's comment | caught (2 findings) | DELETE /api/articles/{{slug}}/comments/{{cid}} returns 200 on axum; express returns 403 |
 | `password-stored-plain` | the password is stored without hashing | caught (3 findings) | POST /api/users/login returns 422 on axum; express returns 200 |
-| `method-not-allowed-405` | Axum's 405 for a known path with another method is kept (Express answers 404) | caught (12 findings) | DELETE /api/profiles/%E0%A4%A (DELETE on a GET route) returns 405 on axum; express returns 500 |
+| `method-not-allowed-405` | Axum's 405 for a known path with another method is kept (Express answers 404) | caught (18 findings) | DELETE /api/profiles/%E0%A4%A (DELETE on a GET route) returns 405 on axum; express returns 500 |
 | `article-delete-any-author` | any logged-in user can delete any article | caught (19 findings) | articles: 1 row(s) stored by express are not stored by axum after the same requests |
 
 ## The Rust build in CI
