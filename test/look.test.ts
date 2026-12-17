@@ -285,6 +285,21 @@ describe('declared look, web original against native port', () => {
     only(judge(pill(6), pill(33554400)), /corners of 6 dp in the port, 10 dp in the original/);
   });
 
+  it('a pressed toggle (aria-pressed) is selected or checked in the port; a lost state is reported', () => {
+    const states = (st: Record<string, boolean>) => ({ buttonItem: { states: st } });
+    assert.deepEqual(judge(states({ selected: true }), states({ pressed: true })), []);
+    assert.deepEqual(judge(states({ checked: true }), states({ pressed: true })), []);
+    assert.deepEqual(judge(states({}), states({ pressed: false })), []);
+    only(
+      judge(states({}), states({ pressed: true })),
+      /pressed in the original, not selected or checked in the port/,
+    );
+    only(
+      judge(states({ selected: true }), states({ pressed: false })),
+      /not pressed in the original, selected or checked in the port/,
+    );
+  });
+
   it('a box cut by the fold is judged by its visible edges', () => {
     const long = (h: number) => ({ titleLook: { surface: { ...card, rect: fr(16, 40, 352, h) } } });
     assert.deepEqual(judge(long(1400), long(900)), []);

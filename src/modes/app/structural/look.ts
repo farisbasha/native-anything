@@ -401,7 +401,20 @@ export function lookFindings(
   if (kind === 'text') out.push(...runFindings(r, c, x.dE));
   if (kind === 'control') {
     if (r.item.role === 'textbox') out.push(...fieldFindings(r, c, x.dE));
+    // A toggle button (`aria-pressed`) has no native "pressed": React Native says it with selected, or checked on a toggle. A pressed
+    // original asks for one of the two; an unpressed one for neither.
+    const pressed = r.item.states?.pressed;
+    if (pressed !== undefined) {
+      const on = !!(c.item.states?.selected || c.item.states?.checked);
+      if (on !== pressed)
+        out.push({
+          kind: 'state',
+          message: `${r.item.role} ${q(r.label)} is ${pressed ? '' : 'not '}pressed in the original, ${on ? '' : 'not '}selected or checked in the port`,
+          hint: `Set accessibilityState={{ selected: ${pressed} }}.`,
+        });
+    }
     for (const s of STATES) {
+      if (pressed !== undefined && (s === 'selected' || s === 'checked')) continue;
       const a = !!r.item.states?.[s];
       const b = !!c.item.states?.[s];
       if (a !== b)
