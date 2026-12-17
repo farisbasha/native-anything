@@ -14,5 +14,6 @@ evidence: examples/api-express-to-axum/rig/Dockerfile.new
 | build.04 | V8 parses any depth of nesting | build the runtime with `thread_stack_size(64 MiB)` | A 100 kB body nests 51,200 levels; dropping that `Value` recurses and aborts the process on a 2 MiB stack (the port's unit test did, see PORT-LOG). |
 | build.05 | `router.get("/:slug")` | axum 0.8 writes `{slug}` | 0.8 panics at startup on `:slug` (stacks/rust `setup.02`). |
 | build.06 | the original's environment variables | read the same names (`DEV_DB_*`, `JWT_KEY`, `PORT`) | One rig starts both sides with one set of variables. |
+| build.07 | `pg` in `package.json` | depend on `sqlx-core` (feature `_rt-tokio`) and `sqlx-postgres` directly, not on the `sqlx` facade | `sqlx`'s weak optional features (`sqlx-mysql?/...`) put `sqlx-mysql` and its `rsa` crate into `Cargo.lock` even with `default-features = false` and only `postgres`; nothing builds them (`cargo tree -i rsa --target all` is empty), but Dependabot reads the lock file and raised a medium alert (#78). |
 
 Calibrated: rust 1.92, axum 0.8.9, sqlx 0.8, tokio 1.

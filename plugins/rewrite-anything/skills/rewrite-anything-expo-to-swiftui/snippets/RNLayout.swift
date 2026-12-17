@@ -4,10 +4,7 @@ import UIKit
 // Layout helpers that reproduce how React Native lays out text and boxes on iOS.
 // From rewrite-anything (packs/expo-to-swiftui/snippets/RNLayout.swift). MIT.
 
-/// Yoga rounds layout to the pixel grid (1/3 pt on 3x screens).
-func rnRound(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale).rounded() / scale }
-/// RN measures text and rounds the size up to the pixel grid.
-func rnCeil(_ v: CGFloat, scale: CGFloat = 3) -> CGFloat { (v * scale - 0.001).rounded(.up) / scale }
+// rnRound and rnCeil (pixel-grid rounding, by the original's React Native version) are in RNRounding.swift.
 
 /// Text drawn the way React Native draws `<Text>` on iOS: through TextKit, not `UILabel`.
 /// RN's `RCTParagraphComponentView.drawRect` calls `RCTTextLayoutManager drawAttributedString`, which builds an

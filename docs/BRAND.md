@@ -66,7 +66,7 @@ writes from the proof ledger. `scripts/check-proofs.mjs` fails when that file an
 | --- | --- |
 | `posters/general.png` | The tagline and the mark. |
 | `posters/overview.png` | Every verified migration by kind, with its result. |
-| `posters/kinds/*.png` | One per kind of migration: web frontend, backend and API (server frameworks; other languages), mobile, full-stack and CMS. |
+| `posters/kinds/*.png` | One per kind of migration: web frontend, backend and API (server frameworks; other languages; to Rust and Go), mobile, full-stack and CMS. |
 | `posters/packs/pack-<id>.png` | One per verified pack: its two technologies, the result and what was compared. |
 | `posters/social-preview.png` | The GitHub social preview (1280 x 640, also copied to `.github/assets/`). |
 | `posters/og/*.png`, `posters/og/packs/*.png` | Docs-site social cards (1200 x 630), per section and per pack. |

@@ -20,9 +20,11 @@ AngularJS `$http` documentation and the pinned sample.
 | routing.07 | `ui-sref-active="active"` | A computed class | It sets no `aria-current`; react-router's `NavLink` does. |
 | routing.08 | `$state.go('app.register')` | `navigate('/register')` | |
 | routing.09 | `$stateParams.slug` | `useParams()` | |
+| routing.11 | A param inside a segment: `url: '/@:username'` | A route `/:at` whose loader checks that the segment starts with `@` and redirects to `/` otherwise | React Router 7 matches whole segments only: `matchPath('/@:username', '/@plumrx')` is `null` (checked on 7.18.8). That route also takes every one-segment unknown address, so `routing.05` must be tested with an address of two segments or more (seeded defect `otherwise-missing`). |
 | http.01 | `$http({ url, method, data })` resolving to `res.data` | `fetch` + `res.json()` | `$http` rejects on any status outside 200-299 with the parsed body in `err.data`; reproduce that before porting the `.then(ok, err)` code. |
 | http.02 | `$httpProvider.interceptors` (token header, 401 handler) | One fetch wrapper all calls go through | The interceptor's 401 branch (here a full page reload) is behaviour too. |
 | http.03 | `$q.defer()` | `new Promise`, or `async`/`await` | `$q` callbacks run inside a digest; plain promises need a state update to re-render. |
 | http.04 | A service (`.service('User', User)`) holding `this.current` that templates read | A context provider or a small store with subscribe | AngularJS re-renders every watcher after a digest; React only re-renders what reads changed state. |
 | http.05 | `$window.localStorage[key]` | `localStorage.getItem(key)` | |
 | http.06 | `$rootScope.$on('$stateChangeSuccess')` setting `pageTitle` | `useEffect` on the location that sets `document.title` | |
+| http.07 | `$http({ params })` | Build the query with the keys sorted and `null`/`undefined` left out | `$http` sorts the keys; a different order is a different URL for a cache or a mock. |

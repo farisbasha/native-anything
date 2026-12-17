@@ -10,6 +10,7 @@ import { closeBrowser, htmlToPng, out, readJson, rootOut, write } from './src/li
 import { buildKit, checkKit } from './src/kit.mjs';
 import { checkTech, writeTech } from './src/tech.mjs';
 import { buildFacts, FACTS_FILE, loadFacts, verifiedIds } from './src/facts.mjs';
+import { verifiedBadge } from './src/badge.mjs';
 import { KINDS, checkSpec, generalPoster, kindPoster, ogCard, overviewPoster, packPoster, socialPoster } from './src/posters.mjs';
 
 const args = process.argv.slice(2);
@@ -94,6 +95,8 @@ async function main() {
   if (check) {
     const f = loadFacts();
     const problems = [...checkKit(), ...checkTech(), ...checkPosters(f)];
+    const badge = rootOut('docs', 'badges', 'verified-packs.svg');
+    if (!fs.existsSync(badge) || fs.readFileSync(badge, 'utf8') !== verifiedBadge(verifiedIds(f).length)) problems.push('docs/badges/verified-packs.svg differs from the verified packs in facts.json (run node build.mjs facts)');
     const cur = readJson(out('posters', 'manifest.json'));
     const man = manifest();
     for (const i of INPUTS) if (cur.inputs?.[i] !== man.inputs[i]) problems.push(`posters are stale: ${i} changed since brand/posters/manifest.json (run node build.mjs in brand/)`);
@@ -110,6 +113,7 @@ async function main() {
   if (run('facts')) {
     const f = await buildFacts();
     write(out('posters', 'pack-status.json'), `${JSON.stringify({ schema: 'rewrite-anything/poster-pack-status@1', note: 'Packs the proof ledger counts as verified, for the packs that have a poster. A poster may claim a verdict only for these. Written by `node build.mjs facts`; scripts/check-proofs.mjs fails when this file and the ledger disagree.', verified: verifiedIds(f) }, null, 2)}\n`);
+    write(rootOut('docs', 'badges', 'verified-packs.svg'), verifiedBadge(verifiedIds(f).length));
     console.log(`facts: ${Object.keys(f.packs).length} packs, ${verifiedIds(f).length} verified, ${f.ledgerEntries} ledger entries`);
   }
   if (run('tech')) console.log('tech layer:', writeTech().length, 'logo files');

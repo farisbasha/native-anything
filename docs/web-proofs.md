@@ -205,6 +205,19 @@ field that adds its tag on Enter. For those use real key events:
 | `{ "press": "Enter", "selector": "<css>" }` | one key (`Enter`, `Tab`, `Escape`, `Backspace`, `ArrowDown`, `ArrowUp`, `Space` or one character) on the focused element, or on `selector` after focusing it; Enter in a form field submits the form as it does for a person |
 | `{ "select": { "selector": "<css>", "value": "<v>" } }` | the option is chosen, then `input` and `change` |
 
+## Pages that load other pages, and script animations
+
+**A new page.** A `tap`, `click` or `press` that loads another page (a link, a form submitted the classic way, a handler that sets
+`location.href` after a request) is followed: the capture waits for the new page, lets it settle and restarts its random sequence, as
+after a `start` address. So is a `start` or `goto` address whose page sends the visitor on while it loads (a dashboard that redirects
+to the sign-in page when nobody is signed in). Multi-page sites (most jQuery applications) are captured this way.
+
+**Script animations.** The page's clock is frozen by default, so an animation that times itself with `Date.now()`, as jQuery's
+`fadeIn`, `fadeOut`, `slideUp` and `animate` do, never ends: the capture shows a half-faded state no person sees. CSS animations
+and transitions are switched off for the capture and are not affected. For such a page put `"clock": "running"` in the flow file:
+the clock starts at `now` (or the default date) on each page load and runs at real speed, and a `wait` after the action lets the
+animation finish. A page that shows seconds or a live timer then differs between two captures; the noise floor shows it.
+
 A flow with an action the driver does not know (a misspelt verb, `hover`) is refused when it is read; before, the action was skipped
 and the state was captured without it.
 

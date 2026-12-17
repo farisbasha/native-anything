@@ -148,3 +148,11 @@ attested entry on top.
   the checker warns and ignores them. `proof.report` and `proof.board` are links to a committed showcase run.
 - Tests: `test/ledger.test.ts` (publish rules, tampering, CLI), `test/pack-check.test.ts` (the ladder). Run them with
   `npm test`.
+
+### The committed showcase report
+
+A pack's committed report (`proof.report`) is checked against the ledger by `scripts/check-proofs.mjs`: it must show the same result as
+the newest entry of the **same surface** (and the first application) that it shows. The surface is read from the environment the
+run recorded (a simulator is `ios`, an emulator `android`, a browser `web`, an API report `api`), so a newer proof of another surface
+never contradicts it. A line `Showcase run: <run id>` in the pack's `proof/README.md` names the run the report is a copy of. Whenever
+a ledger run changes what a pack shows, update the committed report and run `rwa agents sync` in the same pull request.

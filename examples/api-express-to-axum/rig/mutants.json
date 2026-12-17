@@ -16,7 +16,7 @@
       "defect": "a failed tag loop deletes the article it just inserted (a transaction the original does not have)",
       "file": "handlers.rs",
       "old": "        _ => return Err(AppError::js(\"tagList is not iterable\")),",
-      "new": "        _ => {\n            sqlx::query(r#\"DELETE FROM \"Articles\" WHERE \"id\" = $1\"#).bind(id).execute(&st.db).await?;\n            return Err(AppError::js(\"tagList is not iterable\"));\n        }",
+      "new": "        _ => {\n            sqlx_core::query::query(r#\"DELETE FROM \"Articles\" WHERE \"id\" = $1\"#).bind(id).execute(&st.db).await?;\n            return Err(AppError::js(\"tagList is not iterable\"));\n        }",
       "expectedCaught": true
     },
     {
@@ -49,8 +49,7 @@
       "file": "db.rs",
       "old": "\"%Y-%m-%dT%H:%M:%S%.3fZ\"",
       "new": "\"%Y-%m-%dT%H:%M:%SZ\"",
-      "expectedCaught": false,
-      "missReason": "the comparator replaces ISO timestamps by a placeholder before it compares (createdAt and updatedAt are <ts> on both sides), so the format of a date is not compared"
+      "expectedCaught": true
     },
     {
       "id": "token-scheme-required",
@@ -105,8 +104,8 @@
       "id": "favorite-without-lookup",
       "defect": "favoriting inserts without looking for the pair first, so a second favorite hits the primary key",
       "file": "handlers.rs",
-      "old": "        if exists.is_none() {\n            sqlx::query(&format!(\n                r#\"INSERT INTO \"Favorites\"",
-      "new": "        if exists.is_none() || true {\n            sqlx::query(&format!(\n                r#\"INSERT INTO \"Favorites\"",
+      "old": "        if exists.is_none() {\n            sqlx_core::query::query(&format!(\n                r#\"INSERT INTO \"Favorites\"",
+      "new": "        if exists.is_none() || true {\n            sqlx_core::query::query(&format!(\n                r#\"INSERT INTO \"Favorites\"",
       "expectedCaught": true
     },
     {
@@ -145,8 +144,8 @@
       "id": "article-delete-any-author",
       "defect": "any logged-in user can delete any article",
       "file": "handlers.rs",
-      "old": "    check_owner(me, &a)?;\n    sqlx::query(&format!(r#\"DELETE FROM \"Articles\"",
-      "new": "    sqlx::query(&format!(r#\"DELETE FROM \"Articles\"",
+      "old": "    check_owner(me, &a)?;\n    sqlx_core::query::query(&format!(r#\"DELETE FROM \"Articles\"",
+      "new": "    sqlx_core::query::query(&format!(r#\"DELETE FROM \"Articles\"",
       "expectedCaught": true
     }
   ]

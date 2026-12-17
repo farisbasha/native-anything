@@ -1,0 +1,38 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Run `rwa pack ready symfony-to-laravel` after every change: it lists what is still open. Each unfinished marker is a warning.
+schema_version: 0
+id: symfony-to-laravel
+title: Symfony to Laravel
+mode: api
+from:
+  framework: symfony
+  tested_versions: ["Symfony 7.4.3 (symfony/demo v2.9.0, 8095ee6)", "Doctrine ORM 3.6", "Twig 3.22", "Symfony UX Live Component 2.31", "PHP 8.3"]
+to:
+  framework: laravel
+  tested_versions: ["Laravel 13 (13.48 or newer, pinned by the port)", "PHP 8.3"]
+profiles: []
+# What the pack claims to port: the pages (web proof) and the endpoints and form posts (API proof). verified needs the newest proof of
+# both to pass.
+surfaces: [web, api]
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/symfony/demo
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+# Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
+# After your proof run: copy out/proof-report.v0.json and out/report.html into examples/api-symfony-to-laravel/results/ and
+# uncomment the next three lines, then run `rwa report validate` on the report (docs/api-proofs.md, "Add another pair").
+# proof:
+#   report: ../../examples/api-symfony-to-laravel/results/proof-report.v0.json
+#   board: ../../examples/api-symfony-to-laravel/results/report.html
+proof: {}

@@ -58,7 +58,7 @@ Ids are short; the full id is `express-to-axum/<id>`. Cite them in your mapping 
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (6) |
 | [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (9) |
-| [mappings/build.md](mappings/build.md) | scaffold, prove | global, build | `build.*` (6) |
+| [mappings/build.md](mappings/build.md) | scaffold, prove | global, build | `build.*` (7) |
 | [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (11) |
 | [mappings/errors.md](mappings/errors.md) | port, fix | errors, handlers | `errors.*` (6) |
 | [mappings/json.md](mappings/json.md) | port, fix | handlers, serialization | `json.*` (7) |

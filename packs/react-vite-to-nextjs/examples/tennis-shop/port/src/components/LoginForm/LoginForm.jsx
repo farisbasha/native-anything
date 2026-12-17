@@ -1,7 +1,7 @@
 import styles from "./LoginForm.module.css";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "../../lib/zod.mjs";
 import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
 import { Button } from "../Button/Button";
 import axios from "axios";

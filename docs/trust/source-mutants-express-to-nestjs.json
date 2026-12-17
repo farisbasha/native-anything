@@ -9,7 +9,7 @@
   "baseline": {
     "verdict": "pass",
     "summary": "436/436 items pass, 0 counted finding(s)",
-    "seconds": 26
+    "seconds": 23
   },
   "summary": {
     "planned": 26,
@@ -101,7 +101,7 @@
         "probe/errors-comments-02-delete-comment-no-auth/method-unsupported-put-on-a-delete-route",
         "probe/tags-03-get-tags/method-unsupported-delete-on-a-get-route"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "missing-field-1",
@@ -123,7 +123,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "null-vs-missing-1",
@@ -142,7 +142,7 @@
         "profiles/03-get-profile-without-auth",
         "probe/flow-17-profile-authed/auth-missing-no-authorization-header"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "pagination-off-by-one-1",
@@ -160,7 +160,7 @@
       "firstFailing": [
         "probe/articles-03-list-all-articles/pagination-limit-0"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "date-format-1",
@@ -179,7 +179,7 @@
         "flow/19-comment",
         "flow/20-comments"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "missing-auth-1",
@@ -201,7 +201,7 @@
         "probe/errors-profiles-02-follow-no-auth/unknown-id-resource-id-is-a-negative-number",
         "probe/errors-profiles-03-unfollow-no-auth/unknown-id-resource-id-that-does-not-exist"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "error-body-1",
@@ -219,7 +219,7 @@
       "firstFailing": [
         "probe/unknown-route"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "dropped-header-1",
@@ -233,7 +233,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 30,
+      "seconds": 25,
       "why": {
         "class": "equivalent",
         "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header. The path is also only reached by a non-GET request to an unknown route, which the corpus does not send."
@@ -259,7 +259,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "sort-order-1",
@@ -273,7 +273,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 30,
+      "seconds": 26,
       "why": {
         "class": "corpus-gap",
         "text": "Article lists hold at most one article in the corpus (the original answers the plain list with 500 on both sides and the flow creates a single article), so ascending and descending order return the same rows. Probe: seed two or more articles with distinct creation times before every list request."
@@ -296,7 +296,7 @@
         "auth/02-login",
         "flow/03-login-ann"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "missing-field-2",
@@ -318,7 +318,7 @@
         "feed/09-feed-with-limit-1-offset-1",
         "flow/18-feed"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "null-vs-missing-2",
@@ -340,7 +340,7 @@
         "articles/08-list-articles-without-auth",
         "articles/09-get-single-article"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "pagination-off-by-one-2",
@@ -362,7 +362,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "date-format-2",
@@ -384,7 +384,7 @@
         "articles/05-list-all-articles-with-auth",
         "articles/06-list-by-author-with-auth"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "missing-auth-2",
@@ -408,7 +408,7 @@
         "feed/12-cleanup-unfollow",
         "profiles/05-follow-profile"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "error-body-2",
@@ -430,7 +430,7 @@
         "auth/08-restore-bio-then-set-to-null",
         "auth/09-update-user-bio-to-null-should-accept-for-nullable-field"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "number-as-string-2",
@@ -452,7 +452,7 @@
         "articles/06-list-by-author-with-auth",
         "articles/07-list-by-tag"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "sort-order-2",
@@ -466,7 +466,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 30,
+      "seconds": 25,
       "why": {
         "class": "corpus-gap",
         "text": "The feed returns a single article in the flow, so the order cannot show. Probe: seed several followed articles."
@@ -488,7 +488,7 @@
       "firstFailing": [
         "probe/unknown-route"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "missing-field-3",
@@ -510,7 +510,7 @@
         "articles/04-list-by-author",
         "articles/05-list-all-articles-with-auth"
       ],
-      "seconds": 30
+      "seconds": 24
     },
     {
       "id": "null-vs-missing-3",
@@ -532,7 +532,7 @@
         "articles/08-list-articles-without-auth",
         "articles/09-get-single-article"
       ],
-      "seconds": 30
+      "seconds": 24
     },
     {
       "id": "pagination-off-by-one-3",
@@ -546,7 +546,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 30,
+      "seconds": 25,
       "why": {
         "class": "corpus-gap",
         "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus. Probe: seed more than the default page size and ask without a limit."
@@ -573,7 +573,7 @@
         "probe/errors-articles-05-get-feed-no-auth/pagination-limit-abc",
         "probe/errors-articles-05-get-feed-no-auth/pagination-limit-1000000"
       ],
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "error-body-3",
@@ -587,7 +587,7 @@
       "firedBy": [],
       "failing": 0,
       "firstFailing": [],
-      "seconds": 30,
+      "seconds": 25,
       "why": {
         "class": "equivalent",
         "text": "The mutated line is a code comment that quotes the error envelope, not code. This is a flaw of the mutation operator (it does not skip comment lines), kept in the report because the plan is fixed by the rules; no behaviour changed."
@@ -613,13 +613,13 @@
         "profiles/03-get-profile-without-auth",
         "profiles/04-get-profile-with-auth"
       ],
-      "seconds": 30
+      "seconds": 25
     }
   ],
   "environment": {
     "node": "v22.23.5",
     "platform": "linux x64",
-    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49914195560",
+    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49985712645",
     "runner": "ubuntu26 20261129.15.1"
   }
 }

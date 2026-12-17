@@ -31,7 +31,8 @@ unit you port. Otherwise follow the method below and read the rule files in the 
 3. **Scaffold the SwiftUI app** next to the RN app: `Sources/`, `Info.plist`, `build.sh` from
    `snippets/` (swiftc fast path, a few seconds per build), `Router` from
    `snippets/RwaRoute.swift` so `-RwaRoute <route>` opens any screen, and
-   `RNLayout.swift`. Port the theme tokens first (colours, spacing, radii, type scale) with the
+   `RNLayout.swift` with `RNRounding.swift`. Declare `let rnTextRounding: RNTextRounding` from the original's
+   `react-native` version (`.epsilon` for 0.88 and later, `.plain` before; rule text.11). Port the theme tokens first (colours, spacing, radii, type scale) with the
    same names as the RN constants.
 4. **Capture references.** `rwa capture` deep-links every route in the original app and
    saves screenshot + element hierarchy (cached per day: dates on screen change at midnight).

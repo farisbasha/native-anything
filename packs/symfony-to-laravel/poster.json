@@ -1,0 +1,11 @@
+{
+  "title": "Symfony to Laravel",
+  "subtitle": "The Symfony Demo application, pre-registered: 27 page states and 135 requests",
+  "from": {
+    "label": "Symfony"
+  },
+  "to": {
+    "label": "Laravel"
+  },
+  "status": "experimental"
+}
