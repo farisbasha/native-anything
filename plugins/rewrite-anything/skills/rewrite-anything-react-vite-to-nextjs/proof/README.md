@@ -87,10 +87,10 @@ second one changes nothing on screen.
 
 ## Not measured
 
-Other Vite apps (CSS Modules, Tailwind, a data router with loaders, `useSearchParams`, `next/image`, per-route titles),
-scrolling below the first viewport, hover and focus, animations, behaviour after the first load (favourite, follow, publish,
-comments, the redirect of a signed-out user, a direct load of a signed-in page), dark mode, other browsers or machines, Next.js
-versions other than 16.5, anything that needs a Node server: pages created after the build, server components that fetch, `next
-start`. The proof loads a static export. The sample's markup is the RealWorld project's, shared by many frameworks, which is why a
+In this proof: Tailwind, `useSearchParams`, `next/image`, per-route titles, scrolling below the first viewport, hover and focus,
+animations, behaviour after the first load (favourite, follow, publish, comments, the redirect of a signed-out user, a direct load of a
+signed-in page), dark mode, other browsers or machines, Next.js versions other than 16.5, pages created after the build. The proof
+loads a static export. CSS Modules, data-router loaders, server components that fetch, `next start`, a signed-in direct load and the
+page without JavaScript are measured on the second application, [examples/tennis-shop](../examples/tennis-shop/README.md). The sample's markup is the RealWorld project's, shared by many frameworks, which is why a
 first port could match this closely; another app is the next test. Fonts and the browser build change pixels: compare captures of
 one run only.

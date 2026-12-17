@@ -36,8 +36,9 @@ Usage
                                                 what a server-rendered page shows before any script runs
 Flow file: { "start": "/", "states": [ { "name": "home" }, { "name": "daily", "actions": [ { "tap": "Start" } ] } ] }
       "now": "<ISO date>" (optional) sets the frozen clock; needed when a sign-in sets a cookie that expires after hours
-Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" }
-         { "scroll": <dp from the top> } | { "blur": true } | { "wait": <ms> }
+Actions: { "tap": "<text>" } | { "click": "<css>" } | { "type": { "selector": "<css>", "text": "<s>" } } | { "goto": "/path" } | { "wait": <ms> }
+  | { "keys": { "selector": "<css>", "text": "<s>" } } (real keystrokes) | { "press": "Enter", "selector": "<css>" } | { "select": { "selector": "<css>", "value": "<v>" } }
+  | { "scroll": <dp from the top> } | { "blur": true }
 A state that cannot be reached is reported and the others are still captured (exit code 1); a comparison then fails it.
 
   rwa web compare <original-dir> <port-dir> --pixel [--noise <dirA>,<dirB>]... [--device <profile>] [--flow <flow.json>] [--state a,b] [--out <file>] [--diff-dir <dir>]
