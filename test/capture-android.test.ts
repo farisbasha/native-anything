@@ -33,6 +33,7 @@ if (s === 'shell wm size') console.log('Physical size: 1080x2408');
 else if (s === 'shell wm density') console.log('Physical density: 450');
 else if (s.startsWith('exec-out sh -c cat')) process.stdout.write(fs.readFileSync(${JSON.stringify(path.join(dir, 'ui.xml'))}));
 else if (s.startsWith('exec-out screencap')) process.stdout.write('png');
+else if (s === 'shell dumpsys window') console.log('  mCurrentFocus=Window{4c1d u0 dev.test/dev.test.MainActivity}');
 `,
     { mode: 0o755 },
   );
@@ -78,6 +79,7 @@ describe('Android capture script', () => {
     assert.match(fs.readFileSync(path.join(out, 'gone.failed.json'), 'utf8'), /No such button/);
     const sent = fs.readFileSync(log, 'utf8').split('\n');
     assert.equal(sent.filter((l) => l === 'shell pm clear dev.test').length, 3, 'once per state');
+    assert.equal(sent.filter((l) => l.startsWith('shell am start')).length, 3, 'one start per state when the app comes to the front');
     assert.ok(
       sent.includes(`shell input text 'Ann%sO'\\''Hara;%srm'`),
       sent.filter((l) => l.includes('input text')).join('\n'),

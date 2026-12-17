@@ -86,7 +86,7 @@ function dump() {
 }
 const treeNow = () => uiautomatorToTree(dump(), opts);
 
-function launch(start = '/') {
+async function launch(start = '/') {
   adb('shell', 'am', 'force-stop', APP);
   if (SCHEME && process.env.RWA_KEEP_DATA !== '1') adb('shell', 'pm', 'clear', APP);
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
@@ -94,7 +94,16 @@ function launch(start = '/') {
   if (SCHEME) {
     // own debug build: a deep link into the route (Expo Router), the bundle comes from Metro through the reversed port
     const url = `${SCHEME}://${start.replace(/^\//, '')}`;
-    adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p ${APP}`);
+    // Right after `pm clear` the start is sometimes dropped and the launcher stays in front (seen in hosted runs): start again until the
+    // app is in front, at most three times.
+    for (let i = 0; i < 3; i++) {
+      adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p ${APP}`);
+      for (let t = 0; t < 20; t++) {
+        await sleep(500);
+        if (focused().startsWith(`${APP}/`)) return;
+      }
+      console.error(`start ${i + 1}: ${APP} is not in front (${focused()}), starting again`);
+    }
     return;
   }
   const url = `exp://127.0.0.1:${PORT}/--${start}?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1`;
@@ -217,7 +226,7 @@ async function captureState(state) {
   let launches = 0;
   for (;;) {
     launches++;
-    launch(state.start ?? '/');
+    await launch(state.start ?? '/');
     try {
       tree = await settle(`${state.name}:load`, 90000);
       break;
@@ -266,7 +275,7 @@ async function captureState(state) {
 // of the first pass). Two launches of the start page before the first state; nothing is captured and their outcome is only logged.
 if (SCHEME && collector) {
   for (let i = 1; i <= 2; i++) {
-    launch(flow.start ?? '/');
+    await launch(flow.start ?? '/');
     try {
       await settle(`warm-up ${i}`, 180000);
       console.log(`warm-up ${i}: up`);
