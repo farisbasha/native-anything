@@ -67,12 +67,14 @@ enum RwaText {
         return (storage, manager, container)
     }
 
-    /// RN's `RCTCeilPixelValue` after measuring: ceil(value * scale), no tolerance (widths).
-    static func ceilPx(_ v: CGFloat) -> Int { Int((v * scale).rounded(.up)) }
+    /// React Native 0.88 adds 0.001 pt to a measured text block (width and height, once per block, not per line) before rounding it
+    /// up to the pixel grid: ceil((pt + 0.001) * scale) / scale, so a size that is already whole pixels gains one (lineHeight 24 at
+    /// 3x: 72 px becomes 73). docs/trust/ink-consistency.md. SET THIS TO 0 when the original uses React Native older than 0.88.0
+    /// (0.87 and 0.81.5 round plainly: ceil(pt * scale)).
+    static let epsilonPt: CGFloat = 0.001
 
-    /// RN 0.88 adds 0.001 pt to a measured text HEIGHT before rounding it up to the pixel grid, so a height that is already a
-    /// whole number of pixels gains one (lineHeight 24 at 3x: 72 px becomes 73). docs/trust/ink-consistency.md.
-    static func ceilHeightPx(_ v: CGFloat) -> Int { Int(((v + 0.001) * scale).rounded(.up)) }
+    static func ceilPx(_ v: CGFloat) -> Int { Int(((v + epsilonPt) * scale).rounded(.up)) }
+    static func ceilHeightPx(_ v: CGFloat) -> Int { ceilPx(v) }
 
     /// [height, baseline] in device pixels of the first line.
     static func box(text: String, sizePx: CGFloat, weight: Int, lineHeightPx: CGFloat) -> [Int] {

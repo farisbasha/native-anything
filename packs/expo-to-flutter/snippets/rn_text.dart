@@ -19,6 +19,9 @@ import 'package:flutter/widgets.dart';
 
 import 'rn_view.dart';
 
+/// React Native 0.88 adds this many pt to a measured text block before rounding it up (iOS). 0 for React Native older than 0.88.0.
+const double kRnTextEpsilonPt = 0.001;
+
 const platform = MethodChannel('dev.rewriteanything/platform');
 
 /// The box React Native gives one line of text, asked from Android itself: `android.text.StaticLayout` with RN's
@@ -412,7 +415,11 @@ class RenderRNText extends RenderBox with RNNode {
     );
   }
 
-  double _ceil(double v) => (v - 0.001).ceilToDouble();
+  /// iOS, React Native 0.88+: a measured block is rounded as ceil((pt + 0.001) * scale), width and height alike (set
+  /// [kRnTextEpsilonPt] to 0 for an original on React Native older than 0.88.0). Android keeps its plain rounding.
+  double _ceil(double v) => defaultTargetPlatform == TargetPlatform.iOS
+      ? (v + kRnTextEpsilonPt * _dpr).ceilToDouble()
+      : (v - 0.001).ceilToDouble();
 
   @override
   Size rnMeasure(double? w, double? h, double? availW) {
