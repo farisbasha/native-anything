@@ -60,7 +60,7 @@ fn bcrypt_compare(pw: Option<&Value>, hash: Option<&str>) -> R<bool> {
     match (pw, hash) {
         (None | Some(Value::Null), _) | (_, None) => Err(AppError::js("data and hash arguments required")),
         (Some(Value::String(s)), Some(h)) => Ok(bcrypt::verify(s, h).unwrap_or(false)),
-        _ => Err(AppError::js("data must be a string or Buffer and hash must be strings")),
+        _ => Err(AppError::js("data and hash must be strings")),
     }
 }
 

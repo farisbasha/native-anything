@@ -1,5 +1,5 @@
 {
-  "title": "RealWorld (Conduit): Express to Axum",
+  "title": "RealWorld (Conduit): Express 5 to Axum 0.8",
   "outDir": "results",
   "old": {
     "name": "express",
@@ -363,6 +363,209 @@
           "id": "flow/30-get-deleted-article",
           "method": "GET",
           "path": "/api/articles/{{slug}}"
+        },
+        {
+          "id": "quirks/01-case-insensitive-path",
+          "method": "GET",
+          "path": "/API/Tags"
+        },
+        {
+          "id": "quirks/02-trailing-slash",
+          "method": "GET",
+          "path": "/api/tags/"
+        },
+        {
+          "id": "quirks/03-put-feed-reaches-slug-route",
+          "method": "PUT",
+          "path": "/api/articles/feed",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "json": {
+            "article": {
+              "body": "x"
+            }
+          }
+        },
+        {
+          "id": "quirks/04-static-segment-then-favorite",
+          "method": "POST",
+          "path": "/api/articles/feed/favorite",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "quirks/05-case-insensitive-feed",
+          "method": "GET",
+          "path": "/api/Articles/Feed",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          }
+        },
+        {
+          "id": "quirks/06-taglist-is-a-string",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "json": {
+            "article": {
+              "title": "H\u00e9llo W\u00f6rld_{{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": "abc"
+            }
+          }
+        },
+        {
+          "id": "quirks/07-taglist-with-a-number",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "json": {
+            "article": {
+              "title": "Partial {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": [
+                " spaced {{uid}} ",
+                "ab",
+                7
+              ]
+            }
+          }
+        },
+        {
+          "id": "quirks/08-param-not-decodable",
+          "method": "GET",
+          "path": "/api/profiles/%E0%A4%A"
+        },
+        {
+          "id": "quirks/09-limit-in-hex",
+          "method": "GET",
+          "path": "/api/articles?author=ann_{{uid}}&limit=0x2"
+        },
+        {
+          "id": "quirks/10-limit-repeated",
+          "method": "GET",
+          "path": "/api/articles?limit=1&limit=2"
+        },
+        {
+          "id": "quirks/11-username-array",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "json": {
+            "user": {
+              "username": [
+                "a"
+              ],
+              "password": "password123"
+            }
+          }
+        },
+        {
+          "id": "quirks/12-bio-number-and-email",
+          "method": "PUT",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token {{bob}}"
+          },
+          "json": {
+            "user": {
+              "bio": 12,
+              "password": "password123",
+              "email": "bob_{{uid}}@flow.test"
+            }
+          }
+        },
+        {
+          "id": "quirks/13-charset-latin1",
+          "method": "POST",
+          "path": "/api/users",
+          "body": "{}",
+          "contentType": "application/json; charset=latin1"
+        },
+        {
+          "id": "quirks/14-empty-json-body",
+          "method": "POST",
+          "path": "/api/users",
+          "body": "",
+          "contentType": "application/json"
+        },
+        {
+          "id": "quirks/15-login-password-number",
+          "method": "POST",
+          "path": "/api/users/login",
+          "json": {
+            "user": {
+              "email": "ann_{{uid}}@flow.test",
+              "password": 123
+            }
+          }
+        },
+        {
+          "id": "quirks/16-options-anywhere",
+          "method": "OPTIONS",
+          "path": "/api/whatever"
+        },
+        {
+          "id": "quirks/17-comment-id-out-of-range",
+          "method": "DELETE",
+          "path": "/api/articles/x/comments/99999999999",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          }
+        },
+        {
+          "id": "quirks/18-text-after-json",
+          "method": "POST",
+          "path": "/api/users",
+          "body": "{\"user\":{}} x",
+          "contentType": "application/json"
+        },
+        {
+          "id": "quirks/19-token-word-missing",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": "Token"
+          }
+        },
+        {
+          "id": "quirks/20-empty-authorization",
+          "method": "GET",
+          "path": "/api/user",
+          "headers": {
+            "Authorization": ""
+          }
+        },
+        {
+          "id": "quirks/21-head-tags",
+          "method": "HEAD",
+          "path": "/api/tags"
+        },
+        {
+          "id": "quirks/22-update-article-taglist-ignored",
+          "method": "PUT",
+          "path": "/api/articles/h-llo-w-rld-{{uid}}",
+          "headers": {
+            "Authorization": "Token {{ann}}"
+          },
+          "json": {
+            "article": {
+              "title": "H\u00e9llo W\u00f6rld_{{uid}}",
+              "tagList": [
+                "x"
+              ]
+            }
+          }
         }
       ]
     }
