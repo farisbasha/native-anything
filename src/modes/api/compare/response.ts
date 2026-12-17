@@ -164,7 +164,9 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
   // 5. headers: the behaviour headers (compare/headers.ts) plus the config's own, each in its canonical form
   const hctx = (e: Exchange) => ({ date: e.headers.date });
   for (const h of ctx.cfg.normalise.headers) {
-    if (h === 'content-type' || h === 'set-cookie') continue;
+    if (h === 'content-type') continue;
+    // Set-Cookie is compared by 5b; a config that lists it by name keeps its text comparison too (stricter only)
+    if (h === 'set-cookie' && !ctx.cfg.normalise.rawHeaders.includes(h)) continue;
     const spec = BEHAVIOUR_BY_NAME.get(h);
     const canon = spec && !ctx.cfg.normalise.rawHeaders.includes(h) ? spec.canon : undefined;
     const hv = (e: Exchange, c: CapturedValues) => {
