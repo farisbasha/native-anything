@@ -1,0 +1,278 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "home",
+      "note": "page load: header (Home, News, login, the dropdown icon), the demo page (modal and toast buttons, an icon, the text field with its three slots, the checkbox, the offset pager), the footer with the year of the frozen clock"
+    },
+    {
+      "name": "home-modal",
+      "actions": [
+        {
+          "tap": "show modal"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "UiModal opened through :show.sync"
+    },
+    {
+      "name": "home-modal-closed",
+      "actions": [
+        {
+          "tap": "show modal"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": ".ui-modal .close"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "the modal's own close link emits update:show false; .sync closes it"
+    },
+    {
+      "name": "home-modal-ok",
+      "actions": [
+        {
+          "tap": "show modal"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "tap": "ok"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "the parent's ok handler closes the modal"
+    },
+    {
+      "name": "home-toast",
+      "actions": [
+        {
+          "tap": "show toast"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "a success toast from the Vuex toast module, top left"
+    },
+    {
+      "name": "home-toast-navigate",
+      "actions": [
+        {
+          "tap": "show toast"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "tap": "News"
+        },
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "a toast, then the News link: the toast list watches $route and empties itself"
+    },
+    {
+      "name": "home-typed",
+      "actions": [
+        {
+          "type": {
+            "selector": ".ui-input-text input",
+            "text": "Typed through $listeners"
+          }
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "v-model on UiInputText (value prop, input event re-emitted next to $listeners): the heading follows the field"
+    },
+    {
+      "name": "home-checkbox",
+      "actions": [
+        {
+          "click": ".ui-checkbox label"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "UiCheckbox v-model through the model option (checked prop, change event)"
+    },
+    {
+      "name": "home-pager-next",
+      "actions": [
+        {
+          "click": ".ui-pagination-offset .next"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "UiPaginationOffset: next emits update:offset; the previous button turns enabled"
+    },
+    {
+      "name": "menu-open",
+      "actions": [
+        {
+          "click": ".ui-base-menu-dropdown .icon-wrapper"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "the header dropdown opens (slot content checked in mounted)"
+    },
+    {
+      "name": "menu-outside",
+      "actions": [
+        {
+          "click": ".ui-base-menu-dropdown .icon-wrapper"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": ".home h1"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "a click outside closes it (UiOnClickOutside, document listener)"
+    },
+    {
+      "name": "menu-news",
+      "actions": [
+        {
+          "click": ".ui-base-menu-dropdown .icon-wrapper"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": ".ui-base-menu-dropdown .content a[href='/news']"
+        },
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "navigation from the dropdown: the news page, the header's News link active"
+    },
+    {
+      "name": "news",
+      "start": "/news",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "deep link: GET /posts, ten titles in DataBox"
+    },
+    {
+      "name": "news-limit-20",
+      "start": "/news?limit=20",
+      "actions": [
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "route query to props (routePropResolver), the fetch-params mixin keeps limit=20: twenty titles"
+    },
+    {
+      "name": "news-from-header",
+      "actions": [
+        {
+          "tap": "News"
+        },
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "navigation from the header link: is-active class on News, exact on Home"
+    },
+    {
+      "name": "login",
+      "start": "/login",
+      "note": "the sign-in form with its prefilled values"
+    },
+    {
+      "name": "login-invalid",
+      "start": "/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "#password",
+            "text": "wrong-password"
+          }
+        },
+        {
+          "press": "Enter",
+          "selector": "#password"
+        },
+        {
+          "wait": 3000
+        }
+      ],
+      "note": "@keyup.enter on the password field; the API's 403: the error box and a red error toast"
+    },
+    {
+      "name": "login-ok",
+      "start": "/login",
+      "actions": [
+        {
+          "click": ".login .buttons button"
+        },
+        {
+          "wait": 3000
+        }
+      ],
+      "note": "sign in: POST /auth/login, GET /users/current, push to profile; the user's posts (GET /posts?filter[userId]), header shows profile and logout"
+    },
+    {
+      "name": "profile-guard",
+      "start": "/profile",
+      "actions": [
+        {
+          "wait": 500
+        }
+      ],
+      "note": "signed out: the route guard sends /profile to the sign-in page"
+    },
+    {
+      "name": "logout",
+      "start": "/login",
+      "actions": [
+        {
+          "click": ".login .buttons button"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "click": ".logout-button"
+        },
+        {
+          "wait": 1000
+        }
+      ],
+      "note": "sign in, then logout: POST /auth/logout, back to the sign-in page, the header shows login again"
+    },
+    {
+      "name": "not-found",
+      "start": "/no-such-page",
+      "note": "the catch-all route draws the 404 page"
+    }
+  ]
+}
