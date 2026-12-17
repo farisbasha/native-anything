@@ -14,12 +14,12 @@ const r = (p) => path.join(defaultRoot, p);
 const LIGHT = ['#FFFFFF', '#F0F0F3', '#E0E1E6'];
 const DARK = ['#000000', '#1A1B1E', '#2E3135'];
 const lightOrig = 'examples/streakly-swiftui/trust/recorded/settings/original.png';
-const darkOrig = 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png';
+const darkOrig = 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/original.png';
 // [id, original, port, flats, rows where the port is 1 px high from, 2 px high from] (segments: docs/trust/ink-consistency.md)
 const PAIRS = [
   ['swiftui-light', lightOrig, 'examples/streakly-swiftui/trust/recorded/settings/native.png', LIGHT, 1070, 1575],
-  ['swiftui-dark-as-recorded', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png', LIGHT, 1061, 1560],
-  ['swiftui-dark', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png', DARK, 1061, 1560],
+  ['swiftui-dark-as-recorded', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/native.png', LIGHT, 1061, 1560],
+  ['swiftui-dark', darkOrig, 'examples/streakly-swiftui/proof-hosted/dark-49833826615/captures/settings/native.png', DARK, 1061, 1560],
   ['flutter-ios-light', lightOrig, 'docs/trust/ink-consistency/flutter-ios-light-settings-native.png', LIGHT, 1070, 1575],
   ['flutter-ios-dark', darkOrig, 'docs/trust/ink-consistency/flutter-ios-dark-settings-native.png', DARK, 1076, 1578],
 ];
