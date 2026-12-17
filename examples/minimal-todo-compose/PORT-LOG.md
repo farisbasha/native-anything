@@ -227,3 +227,20 @@ H8. **The Remove button and the reminder body are their whole Views**, not their
 H9. **A TextView with no textColor uses textAppearanceSmall**, AppCompat's textColorSecondary (#8A000000 light, #B3FFFFFF dark). The
     About text used colorForeground and failed in dark (96.46 %).
 H10. **The picker opens after `hideKeyboard`**, so the window regains its full height; the port kept the keyboard bar.
+
+Result of honest iteration 1 (light 50033573696, dark 50033606567): **8 of 16 screens** (list, menu, settings, about in both; add and
+reminder close; edit and date fail), **14 of 26 checkpoints, 4 of 8 flow runs** (about and settings pass in both). edit-date now runs
+every step on the port.
+
+### Honest iteration 2
+
+H11. **SwitchCompat's height is max(text line + padding, thumb height)**, padding not added to the thumb (`SwitchCompat.onMeasure`):
+     43 dp in the port, 35.4 in the original.
+H12. **Accessibility frames are clipped to the parent's bounds**: the picker's day TextView (with -10 dp margins) reports only the part
+     inside its "March 14" container. The header (THURSDAY), the view animator ("Month grid of days: ...") and whole buttons are nodes.
+H13. **The keyboard is shown once, in onViewCreated**; after the picker (hideKeyboard) the title keeps focus without the keyboard.
+     The caret's tint (colorControlActivated) is resolved when it is drawn, after the fragment's setTheme: the app's accent.
+H14. **MaterialSpinner reads its padding before replacing its background**: the theme's `spinner_background_material` leaves paddingEnd
+     48 dp, so the selected item is 48 dp narrower than the line; its colour is colorControlNormal of the inflation theme.
+Open: after send, the original's list sits 24 dp higher (its toolbar under the status bar) in edit-date's 04-list-updated. Not ported
+until its mechanism is understood.
