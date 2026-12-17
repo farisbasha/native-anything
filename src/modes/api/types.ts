@@ -179,6 +179,12 @@ export interface BodyNormalise {
 export interface NormaliseConfig {
   /** Response headers compared (lowercase names). */
   headers: string[];
+  /**
+   * Names compared as text after the usual masking, exactly as before the behaviour headers existed: the names the
+   * config lists in `normalise.headers`, or `content-type`, `www-authenticate`, `allow`, `location` when it lists
+   * none. Every other compared name gets the canonical form of compare/headers.ts. Keeps the change stricter only.
+   */
+  rawHeaders: string[];
   body: BodyNormalise;
   /** Normalisers written in any language (command-adapter protocol, kind `normaliser`), applied to every body before the rules above. */
   commands?: ({ id: string } & CommandSpec)[];

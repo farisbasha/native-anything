@@ -31,6 +31,9 @@ export const MAIN_CONFIG_FILE = 'rewrite-anything.config.json';
  * config's `normalise.headers` adds names to this list; it cannot take one away (judge-changes policy: stricter only).
  */
 export const DEFAULT_HEADERS = ['content-type', ...BEHAVIOUR_HEADERS.map((h) => h.name)];
+
+/** The list compared before the behaviour headers (and still compared as text, see NormaliseConfig.rawHeaders). */
+export const TEXT_HEADERS = ['content-type', 'www-authenticate', 'allow', 'location'];
 export const DEFAULT_AUTO_CAPTURE = ['id', 'slug', 'uuid', 'token', 'accessToken', 'access_token'];
 
 export const DEFAULT_BODY_NORMALISE: BodyNormalise = {
@@ -158,13 +161,10 @@ function normalise(p: P, o: Obj): NormaliseConfig {
   const at = '$.normalise.body';
   const sorts = Array.isArray(b.sortArrays) ? b.sortArrays : [];
   const d = DEFAULT_BODY_NORMALISE;
+  const listed = [...new Set((p.strs(n, 'headers', '$.normalise') ?? []).map((h) => h.toLowerCase()))];
   return {
-    headers: [
-      ...new Set([
-        ...DEFAULT_HEADERS,
-        ...(p.strs(n, 'headers', '$.normalise') ?? []).map((h) => h.toLowerCase()),
-      ]),
-    ],
+    headers: [...new Set([...DEFAULT_HEADERS, ...listed])],
+    rawHeaders: listed.length ? listed : TEXT_HEADERS,
     statusClasses: p.bool(n, 'statusClasses', '$.normalise') ?? true,
     cookies: p.bool(n, 'cookies', '$.normalise') ?? true,
     commands: normaliseCommands(p, n),

@@ -166,11 +166,12 @@ export function compareExchanges(o: Exchange, n: Exchange, ctx: CompareCtx): Fin
   for (const h of ctx.cfg.normalise.headers) {
     if (h === 'content-type' || h === 'set-cookie') continue;
     const spec = BEHAVIOUR_BY_NAME.get(h);
+    const canon = spec && !ctx.cfg.normalise.rawHeaders.includes(h) ? spec.canon : undefined;
     const hv = (e: Exchange, c: CapturedValues) => {
       const raw = e.headers[h];
-      if (raw === undefined) return '';
-      const text = normaliseText(raw, { opts: ctx.cfg.normalise.body, captured: c });
-      return spec ? spec.canon(text, hctx(e)) : text;
+      if (raw === undefined && canon) return '';
+      const text = normaliseText(raw ?? '', { opts: ctx.cfg.normalise.body, captured: c });
+      return canon ? canon(text, hctx(e)) : text;
     };
     const ov = hv(o, ctx.oldCaptured);
     const nv = hv(n, ctx.newCaptured);

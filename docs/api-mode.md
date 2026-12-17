@@ -78,7 +78,8 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
 ## Comparators
 
 - **Status**, **content type** (the media type is its own finding; its parameters, such as `charset`, are compared too:
-  `boundary` is dropped and `charset=utf-8` on a JSON type counts as no charset, RFC 8259 section 11).
+  `boundary` is dropped because it is random per response, charset names are compared without case;
+  `application/json; charset=utf-8` and `application/json` differ).
 - **Behaviour headers**, on every response: the headers a browser, a cache or an HTTP client acts on. Navigation and
   auth (`location`, `refresh`, `www-authenticate`), how the body is handled (`content-disposition`, `content-language`),
   what the server accepts (`allow`, `accept`, `accept-patch`, `accept-post`, `accept-ranges`, `retry-after`), CORS
@@ -92,7 +93,9 @@ corpus and do not feed captures into later requests. `probes.maxPerRequest` (def
   minutes. Not compared: `date`, `server`, `x-powered-by`, `content-length`, `content-encoding`, `etag`,
   `last-modified`, request ids and timings (the full list with reasons: [comparator-api-headers](trust/comparator-api-headers.md)).
   Category `header`; a lost CORS or browser-protection header is medium, the others low. `normalise.headers` **adds**
-  names (compared as text after the usual masking); it cannot remove a behaviour header. A difference a pair must keep
+  names; it cannot remove a behaviour header. A name the config lists is compared as text after the usual masking,
+  without the canonical form, exactly as before (with no list, `content-type`, `www-authenticate`, `allow` and
+  `location` stay text). A difference a pair must keep
   is waived with a reason, never dropped from the list.
 - **Cookies** (on by default; `normalise.cookies: false` switches it off): the `Set-Cookie` headers of each response,
   compared by cookie name, attribute set and lifetime: `HttpOnly`, `Secure`, `Partitioned`, `SameSite=<v>`, `Path=<v>`,

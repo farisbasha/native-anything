@@ -238,22 +238,19 @@ export function parseContentType(v: string): { type: string; params: Map<string,
   return { type: t.trim().toLowerCase(), params };
 }
 
-const isJson = (type: string) => type === 'application/json' || /^application\/[^;]*\+json$/.test(type);
-
 /**
- * The parameters of a `Content-Type`, canonical: `boundary` is dropped (it is random per response), `charset` is lower
- * case, and for JSON media types `charset=utf-8` is the same as no charset (RFC 8259 section 11: JSON is UTF-8, the
- * parameter "has no effect on compliant recipients"). Any other parameter is kept as sent.
+ * The parameters of a `Content-Type`, canonical: `boundary` is dropped (random per response, the one truly volatile
+ * parameter), `charset` is lower case (charset names are case-insensitive, RFC 2978), the order of the parameters is
+ * not kept. Any other parameter and value is kept as sent: `application/json; charset=utf-8` and `application/json`
+ * differ (a client that reads the charset decodes by it).
  */
 export function contentTypeParams(v: string): string {
-  const { type, params } = parseContentType(v);
+  const { params } = parseContentType(v);
   const out: string[] = [];
   for (const [k, val] of [...params].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     if (k === 'boundary') continue;
     if (k === 'charset') {
-      const cs = val.toLowerCase();
-      if (isJson(type) && cs === 'utf-8') continue;
-      out.push(`charset=${cs}`);
+      out.push(`charset=${val.toLowerCase()}`);
     } else out.push(`${k}=${val}`);
   }
   return out.join('; ');

@@ -97,6 +97,19 @@ describe('response headers: which are compared', () => {
     const f = judgeCase(PLANTED.find((p) => p.id === 'allow-on-405-dropped') as HeaderCase, c);
     assert.equal(f.length, 1);
   });
+  it('a name the config lists is compared as text, as before (no canonical form: stricter only)', () => {
+    const listed = cfgOf({ headers: ['content-type', 'vary', 'access-control-allow-methods'] });
+    const reordered = {
+      id: 'x',
+      what: 'x',
+      old: { vary: 'Origin, Accept-Encoding', 'access-control-allow-methods': 'GET,POST' },
+      new: { vary: 'Accept-Encoding, Origin', 'access-control-allow-methods': 'POST,GET' },
+    };
+    assert.equal(judgeCase(reordered, listed).length, 2);
+    assert.equal(judgeCase(reordered).length, 0);
+    // the four of before stay text when the config lists nothing
+    assert.deepEqual(cfgOf().normalise.rawHeaders, ['content-type', 'www-authenticate', 'allow', 'location']);
+  });
   it('a header added by the config is compared as text', () => {
     const c = cfgOf({ headers: ['x-action-redirect'] });
     const f = judgeCase({ id: 'x', what: 'x', old: { 'x-action-redirect': '/a;push' }, new: {} }, c);
@@ -118,8 +131,8 @@ describe('response headers: which are compared', () => {
 
 describe('header canonical forms', () => {
   it('content-type parameters', () => {
-    assert.equal(contentTypeParams('application/json; charset=utf-8'), '');
-    assert.equal(contentTypeParams('application/problem+json; charset=UTF-8'), '');
+    assert.equal(contentTypeParams('application/json; charset=utf-8'), 'charset=utf-8');
+    assert.equal(contentTypeParams('application/json'), '');
     assert.equal(contentTypeParams('application/json; charset=iso-8859-1'), 'charset=iso-8859-1');
     assert.equal(contentTypeParams('text/html; charset=UTF-8'), 'charset=utf-8');
     assert.equal(contentTypeParams('multipart/form-data; boundary=x'), '');

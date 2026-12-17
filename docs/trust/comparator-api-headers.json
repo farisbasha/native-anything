@@ -2,8 +2,8 @@
   "schema": "rewrite-anything/comparator-conformance@0",
   "comparator": "api-headers",
   "planted": {
-    "total": 21,
-    "caught": 21,
+    "total": 22,
+    "caught": 22,
     "cases": [
       {
         "id": "cors-origin-dropped",
@@ -130,22 +130,22 @@
         "what": "a download became inline",
         "caught": true,
         "finding": "GET /api/x: header content-disposition is \"inline\" on new, \"attachment; filename=\"export.csv\"\" on old"
+      },
+      {
+        "id": "json-charset-dropped",
+        "what": "a JSON answer lost `; charset=utf-8` (django-to-fastapi json-content-type-without-charset)",
+        "caught": true,
+        "finding": "GET /api/x: content type parameters are \"(none)\" on new, \"charset=utf-8\" on old"
       }
     ]
   },
   "benign": {
-    "total": 10,
+    "total": 9,
     "falseAlarms": 0,
     "cases": [
       {
         "id": "server-identity",
         "what": "Date, Server, X-Powered-By, ETag, Content-Length and a request id differ",
-        "falseAlarm": false,
-        "finding": ""
-      },
-      {
-        "id": "json-charset",
-        "what": "application/json with and without charset=utf-8 (RFC 8259: no effect)",
         "falseAlarm": false,
         "finding": ""
       },

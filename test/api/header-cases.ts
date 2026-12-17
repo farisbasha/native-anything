@@ -165,6 +165,12 @@ export const PLANTED: HeaderCase[] = [
     old: { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename="export.csv"' },
     new: { 'content-type': 'text/csv', 'content-disposition': 'inline' },
   },
+  {
+    id: 'json-charset-dropped',
+    what: 'a JSON answer lost `; charset=utf-8` (django-to-fastapi json-content-type-without-charset)',
+    old: { 'content-type': 'application/json; charset=utf-8' },
+    new: { 'content-type': 'application/json' },
+  },
 ];
 
 export const BENIGN: HeaderCase[] = [
@@ -187,12 +193,6 @@ export const BENIGN: HeaderCase[] = [
       'x-request-id': 'b2',
       'content-length': '11',
     },
-  },
-  {
-    id: 'json-charset',
-    what: 'application/json with and without charset=utf-8 (RFC 8259: no effect)',
-    old: { 'content-type': 'application/json; charset=utf-8' },
-    new: { 'content-type': 'application/json' },
   },
   {
     id: 'charset-case',
