@@ -34,6 +34,26 @@ describe('web-proof plan.mjs and check.mjs', () => {
     assert.match(node('plan.mjs', 'nope').stderr, /Known: .*vue-to-react/);
   });
 
+  it('a plan may hold several packs, but two proofs of one pack must name different applications', async () => {
+    const { planConflict } = await import(script('plan.mjs'));
+    const conduit = JSON.parse(node('plan.mjs', 'conduit').stdout) as { pack: string }[];
+    assert.ok(conduit.length >= 4, 'conduit matches the Conduit proof of every pack that has one');
+    assert.equal(
+      new Set(conduit.map((p) => p.pack)).size,
+      conduit.length,
+      'one proof per pack: each its own ledger entry',
+    );
+    assert.equal(node('plan.mjs', 'react-vite-to-nextjs').status, 0, 'two applications of one pack');
+    assert.equal(planConflict([]), '');
+    const p = (dir: string, app?: string) => ({ pack: 'alpha-to-beta', dir, ...(app ? { app } : {}) });
+    assert.equal(planConflict([p('a'), p('b', 'shop')]), '');
+    assert.match(
+      planConflict([p('a'), p('b')]),
+      /a and b both prove the first application of pack alpha-to-beta/,
+    );
+    assert.match(planConflict([p('a', 'shop'), p('b', 'shop')]), /application "shop"/);
+  });
+
   it('check.mjs accepts the shipped proof folder', () => {
     const r = node('check.mjs');
     assert.equal(r.status, 0, r.stderr + r.stdout);

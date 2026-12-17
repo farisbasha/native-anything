@@ -300,11 +300,13 @@ describe('declared look, web original against native port', () => {
     );
   });
 
-  it('colours sampled from the screenshot under a blurring backdrop are not compared; elsewhere they are', () => {
+  it('colours sampled from the screenshot are compared under a blurring backdrop too: the original draws them the same every time', () => {
+    // The original captured twice gave dE 0.00 on all 258 colours sampled under its dialogs' backdrop-blur (seventh sample, run
+    // 50015560229, docs/trust/expo-blur-noise.md): a difference there is the port's, and a person sees it.
     const sampled = (under: boolean, bg: string) => ({
       buttonItem: { underBackdrop: under, style: { fg: '#ffffff', bg, source: 'pixels' as const } },
     });
-    assert.deepEqual(judge(sampled(true, '#202020'), sampled(true, '#0000ff')), []);
+    only(judge(sampled(true, '#202020'), sampled(true, '#0000ff')), /background #202020 vs #0000ff/);
     only(judge(sampled(false, '#202020'), sampled(false, '#0000ff')), /background #202020 vs #0000ff/);
   });
 

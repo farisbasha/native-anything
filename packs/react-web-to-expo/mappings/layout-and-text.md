@@ -15,7 +15,7 @@ headless Chrome emulating the same size in dp (384 wide). Numbers marked **calib
 | id | Web | Expo | Why |
 |---|---|---|---|
 | layout.01 | `div` with `display: flex` (row by default) | `View` (column by default) with `flexDirection: 'row'` where the CSS is a row | React Native stacks in a column unless told otherwise. A row turned into a column shows as a `relation` finding. |
-| layout.02 | `clamp(34px, 5vw, 56px)`, `em`, `rem` | One number in dp, computed at the phone width | React Native has no viewport units. Read the computed size from the web capture (`style.fontSize` in the tree). |
+| layout.02 | `clamp(34px, 5vw, 56px)`, `em`, `rem` | One number in dp, computed at the phone width | React Native has no viewport units. Compute it as the browser does at 384 dp: `5vw` is 19.2, so `clamp(34px, 5vw, 56px)` is 34. |
 | layout.03 | `line-height: 1.12` | `lineHeight: fontSize * 1.12` | React Native needs an absolute line height. Without it, rows come out a few dp taller than the web. |
 | layout.04 | `font-weight: 800` or `900` | `fontWeight: '800'` | Android system fonts have no weight above bold, so 800 and 900 render as 700. Keep the web value in code. |
 | layout.05 | `box-shadow` | `elevation` plus `shadow*` props | Android draws elevation; iOS draws the shadow props. Shadows are not compared. |

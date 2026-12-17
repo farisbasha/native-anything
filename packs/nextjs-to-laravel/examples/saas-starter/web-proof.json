@@ -1,0 +1,38 @@
+{
+  "schema": 0,
+  "id": "nextjs-to-laravel-saas-starter",
+  "title": "saas-starter: full-stack Next.js 15 to Laravel 12 + Inertia (pages)",
+  "pack": "nextjs-to-laravel",
+  "app": "saas-starter",
+  "from": {
+    "framework": "nextjs",
+    "version": "15.6"
+  },
+  "to": {
+    "framework": "laravel",
+    "version": "12"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "../../../../examples/api-nextjs-to-laravel/port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "originalServer": {
+    "script": "start-original.sh",
+    "port": 18251,
+    "startSeconds": 600
+  },
+  "portServer": {
+    "script": "start-port.sh",
+    "port": 18252,
+    "startSeconds": 600
+  },
+  "reset": "reset.sh",
+  "pageChecks": {
+    "console": true
+  },
+  "failOn": "any"
+}

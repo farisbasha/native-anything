@@ -12,7 +12,7 @@ from:
 to:
   framework: react
   platform: web
-  tested_versions: ["React 19", "Vite 6", "headless Chrome (same build as the original)"]
+  tested_versions: ["React 19.3", "Vite 6.4", "headless Chrome (same build as the original)"]
 profiles: []
 driver: web
 comparator: structural
@@ -30,4 +30,5 @@ commands:
   - run: npx rewrite-anything doctor
     purpose: Check the machine before the first port.
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}
+proof:
+  report: proof/results/first-local-run.proof-report.v0.json   # the first local run; the ledger entry comes from the hosted run on main

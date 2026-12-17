@@ -1,0 +1,107 @@
+{
+  "schema": "rewrite-anything/api-findings@0",
+  "generated": "2026-12-17T08:56:38.785Z",
+  "title": "saas-starter: full-stack Next.js to Laravel (route handlers and server actions)",
+  "verdict": "pass",
+  "old": {
+    "name": "nextjs",
+    "baseUrl": "http://127.0.0.1:18241"
+  },
+  "new": {
+    "name": "laravel",
+    "baseUrl": "http://127.0.0.1:18242"
+  },
+  "totals": {
+    "requests": 42,
+    "findings": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "noise": 0,
+    "cascade": 0,
+    "waived": 0
+  },
+  "noiseFloor": {
+    "runs": 1,
+    "total": 42,
+    "differing": 0,
+    "steps": [],
+    "ids": []
+  },
+  "howToLoop": "Fix the findings in order (they are sorted by severity), start the NEW backend again, run the same command, and compare. A finding keeps the same id until it is fixed. Cascades go away when the request they depend on is fixed. Do not edit OLD.",
+  "nextActions": [],
+  "findings": [],
+  "db": {
+    "tables": [
+      {
+        "table": "users",
+        "old": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 5,
+          "live": 5,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "teams",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "team_members",
+        "old": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 3,
+          "live": 3,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "invitations",
+        "old": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 2,
+          "live": 2,
+          "softDeleted": 0
+        }
+      },
+      {
+        "table": "activity_logs",
+        "old": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        },
+        "new": {
+          "raw": 15,
+          "live": 15,
+          "softDeleted": 0
+        }
+      }
+    ],
+    "checks": []
+  },
+  "unusedWaivers": [],
+  "warnings": []
+}

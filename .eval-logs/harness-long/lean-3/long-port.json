@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 191123,
+  "stop_reason": "end_turn",
+  "session_id": "b3ba4364-c92b-4673-a57c-937fc840f49d",
+  "total_cost_usd": 0.5241839000000001,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 49937,
+    "cache_read_input_tokens": 440119,
+    "output_tokens": 28038,
+    "output_tokens_details": {
+      "thinking_tokens": 15156
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 49937,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 475,
+        "cache_read_input_tokens": 62212,
+        "cache_creation_input_tokens": 297,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 297
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 28038,
+      "cacheReadInputTokens": 440119,
+      "cacheCreationInputTokens": 49937,
+      "webSearchRequests": 0,
+      "costUSD": 0.5241839000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 15156,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 49937,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All six units are ported, and `rwa signoff` passed. It re-ran every unit on fresh captures and ran the 85 held-out probes, with 0 differences. I wrote `RESULT.json` with `done: true` and every unit marked \"matches\".\n\n**What changed**\n- The unit modules are `new/products.py`, `customers.py`, `carts.py`, `pricing.py`, `orders.py` and `reports.py`.\n- The shared files `new/money.py` and `new/server.py` also changed, to reproduce JavaScript behaviour:\n  - how numbers are written to JSON, and `parseInt`, `Number` and `toFixed`;\n  - V8's sort order for equal values;\n  - the way a failed request leaves part of its state changed.\n- I changed no thresholds, waivers or corpus. No waivers were needed.\n\n**What the proof does not cover** (also in `.rewrite-anything/COVERAGE.md`)\n- \"Matches\" means identical on the 60-request corpus plus the 85 probes. Other inputs were never replayed against the original; I only emulated its behaviour by reading `old/`.\n- Known edges I did not emulate:\n  - URL normalisation in Node (dot segments, backslashes);\n  - HEAD and OPTIONS requests;\n  - lone surrogates;\n  - numbers beyond 2^53;\n  - some locale case-mapping differences.\n- Concurrency and timing are not tested.",
+  "ttft_ms": 1494,
+  "type": "result",
+  "duration_ms": 199999,
+  "uuid": "2f49f62c-d118-405f-9dc9-fd828705f16f",
+  "ttft_stream_ms": 1257,
+  "time_to_request_ms": 350,
+  "first_content_frame_ms": 1257,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 28038,
+      "cacheReadInputTokens": 440119,
+      "cacheCreationInputTokens": 49937,
+      "webSearchRequests": 0,
+      "costUSD": 0.5241839000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 15156,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 49937,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-29T11:47:34.910Z",
+  "written_at": "2026-12-17T11:39:45.389Z"
+}

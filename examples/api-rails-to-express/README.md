@@ -51,7 +51,7 @@ omits keys whose block yields nothing; Markdown keeps a single newline as a newl
 
 [planted/](planted) holds four small patches against the port (a topic deleted without the owner check, a reply hard
 deleted, a JSON time without milliseconds, a user allowed to like their own topic). `PLANT=<names> rig/rig.sh build-new`
-seeds them into the port image; the report is in [results/planted-bugs](results/planted-bugs) (see the note there): three are caught, the missing-milliseconds time is not, because timestamp normalisation masks it.
+seeds them into the port image. `rig/mutants.json` holds 15 defects for the shared runner; the caught and missed table with the reason for each miss is in [results/planted-bugs/NOTE.md](results/planted-bugs/NOTE.md).
 
 ## Reproduce
 

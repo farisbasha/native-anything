@@ -17,7 +17,8 @@ npm run check               # no Chrome, no ledger: kit, logos, posters current 
 - `src/facts.mjs` reads the proof ledger through the docs site's data layer (`site/scripts/lib/model.mjs`) and writes
   `posters/facts.json` and `posters/pack-status.json`. Refresh them after a ledger change:
   `npm run build && node dist/src/cli.js ledger pull` in the repository root, then `node build.mjs facts && node build.mjs`.
-  `scripts/check-proofs.mjs` fails when facts.json and the ledger disagree.
+  `scripts/check-proofs.mjs` fails when facts.json and the ledger disagree. You normally do not do this by hand: the `Ledger facts`
+  workflow regenerates all of it and opens a pull request ([docs/ci.md](../docs/ci.md#ledger-facts)).
 - `src/posters.mjs` has every poster as an HTML template, set in the brand fonts (`fonts/`) and rendered by one headless
   Chrome over the DevTools protocol (`src/lib.mjs`, no npm browser dependency). The renderer also reports text that
   overflows its box, leaves the canvas or overlaps another block, and the build fails on it.

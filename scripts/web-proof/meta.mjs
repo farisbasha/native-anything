@@ -19,6 +19,7 @@ export function trees(portDir, matrixJson, run = spawnSync) {
   const git = (...a) => run('git', ['-C', portDir, ...a], { encoding: 'utf8' });
   const sha = git('rev-parse', 'HEAD').stdout.trim();
   return JSON.parse(matrixJson).map((p) => {
+    // a portDir may point outside the proof folder (one port shared with an API proof): git needs the normalised path
     const t = git('rev-parse', `HEAD:${path.posix.normalize(`${p.dir}/${p.portDir}`)}`);
     return { ...p, portSha: sha, portTree: t.status === 0 ? t.stdout.trim() : '' };
   });

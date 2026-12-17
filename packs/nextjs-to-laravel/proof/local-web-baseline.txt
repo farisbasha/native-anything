@@ -1,0 +1,16 @@
+Local baseline, this Mac (headless Chrome 159.0.8154.60), 17 December 2026. Original: next start of the pinned commit. Port: php -S.
+Both on one PostgreSQL 17 (UTC), seed reloaded before every capture run, Stripe double through a local CONNECT proxy for the port.
+Not the hosted proof: the ledger only takes the hosted run.
+
+== desktop-1280 noise (original a vs b)
+all 19 states pass (pixel)
+== desktop-1280 pixel, budget = noise floor
+all 19 states pass (pixel)
+== desktop-1280 structure
+all 19 states pass
+== galaxy-a22-5g noise (original a vs b)
+all 19 states pass (pixel)
+== galaxy-a22-5g pixel, budget = noise floor
+all 19 states pass (pixel)
+== galaxy-a22-5g structure
+all 19 states pass

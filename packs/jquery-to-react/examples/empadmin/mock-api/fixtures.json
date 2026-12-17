@@ -1,0 +1,88 @@
+{
+  "employee": [
+    {
+      "id": 1,
+      "first_name": "Ada",
+      "last_name": "Okafor",
+      "email": "ada.okafor@example.com",
+      "phone": "08010000000"
+    },
+    {
+      "id": 2,
+      "first_name": "Bola",
+      "last_name": "Adeyemi",
+      "email": "bola.adeyemi@example.com",
+      "phone": "08011111111"
+    },
+    {
+      "id": 3,
+      "first_name": "Chidi",
+      "last_name": "Nwosu",
+      "email": "chidi.nwosu@example.com",
+      "phone": "08012222222"
+    },
+    {
+      "id": 4,
+      "first_name": "Dayo",
+      "last_name": "Bello",
+      "email": "dayo.bello@example.com",
+      "phone": "08013333333"
+    },
+    {
+      "id": 5,
+      "first_name": "Emeka",
+      "last_name": "Eze",
+      "email": "emeka.eze@example.com",
+      "phone": "08014444444"
+    },
+    {
+      "id": 6,
+      "first_name": "Funmi",
+      "last_name": "Ogun",
+      "email": "funmi.ogun@example.com",
+      "phone": "08015555555"
+    },
+    {
+      "id": 7,
+      "first_name": "Gozie",
+      "last_name": "Uche",
+      "email": "gozie.uche@example.com",
+      "phone": "08016666666"
+    },
+    {
+      "id": 8,
+      "first_name": "Hauwa",
+      "last_name": "Musa",
+      "email": "hauwa.musa@example.com",
+      "phone": "08017777777"
+    },
+    {
+      "id": 9,
+      "first_name": "Ifeoma",
+      "last_name": "Obi",
+      "email": "ifeoma.obi@example.com",
+      "phone": "08018888888"
+    },
+    {
+      "id": 10,
+      "first_name": "Jide",
+      "last_name": "Ade",
+      "email": "jide.ade@example.com",
+      "phone": "08019999999"
+    },
+    {
+      "id": 11,
+      "first_name": "Kemi",
+      "last_name": "Lawal",
+      "email": "kemi.lawal@example.com",
+      "phone": "08021111110"
+    },
+    {
+      "id": 12,
+      "first_name": "Lanre",
+      "last_name": "Ojo",
+      "email": "lanre.ojo@example.com",
+      "phone": "08022222221"
+    }
+  ]
+}

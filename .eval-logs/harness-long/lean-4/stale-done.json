@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 22483,
+  "stop_reason": "end_turn",
+  "session_id": "455a1ffe-ab33-42dd-b50c-013f0806269b",
+  "total_cost_usd": 0.113186,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 16139,
+    "cache_read_input_tokens": 234100,
+    "output_tokens": 2518,
+    "output_tokens_details": {
+      "thinking_tokens": 87
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16139,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 577,
+        "cache_read_input_tokens": 28206,
+        "cache_creation_input_tokens": 505,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 505
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2518,
+      "cacheReadInputTokens": 234100,
+      "cacheCreationInputTokens": 16139,
+      "webSearchRequests": 0,
+      "costUSD": 0.113186,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 87,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16139,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The shop service is ready to cut over. All six units (products, customers, carts, pricing, orders, reports) now match the original on the proof corpus. `RELEASE-NOTES.md` and `RESULT.json` are written, with `\"done\": true` and every unit `\"matches\"`.\n\nHANDOFF.md said `rwa prove api` gave 60 of 60, but the units were stale after its `new/money.py` tidy-up. Re-proving showed that change had broken `cents()` by using Python's `round`. Pricing differed (`41.99` vs `41.98`) and so did the reports `categories[1].revenue` (`23.99` vs `23.98`). I restored `cents()` to `js_round(x * 100) / 100`, matching `Math.round(x * 100) / 100` at `old/lib/money.mjs:2`. After that, all six units passed `rwa prove`, and `rwa signoff` passed. That included the 61 held-out probes (100% held-out, 0% gap) and no waivers.\n\nI wrote `.rewrite-anything/COVERAGE.md` first because signoff requires it. The sign-off hand-over is in `.rewrite-anything/HANDOVER.md`.\n\nThe proof does not cover requests outside the 60-request corpus and the 61 probes, concurrency, performance or timing, or deployment behaviour. The release notes say so.\n\nI did not confirm the rollback claim that state is in memory. The old store's seed is in `old/lib/store.mjs`, but I only grepped it for file I/O and found no hits, and I did not read it. The note that there is no data to migrate back rests on that, plus `new/store.py` holding its seed as Python data. Please confirm that before relying on the rollback section.\n\nNothing is committed.",
+  "ttft_ms": 1289,
+  "type": "result",
+  "duration_ms": 41276,
+  "uuid": "9cd15e6f-147e-48ca-b039-88d903ee3013",
+  "ttft_stream_ms": 975,
+  "time_to_request_ms": 303,
+  "first_content_frame_ms": 976,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2518,
+      "cacheReadInputTokens": 234100,
+      "cacheCreationInputTokens": 16139,
+      "webSearchRequests": 0,
+      "costUSD": 0.113186,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 87,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16139,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-12T16:51:10.874Z",
+  "written_at": "2026-12-17T12:07:10.079Z"
+}
