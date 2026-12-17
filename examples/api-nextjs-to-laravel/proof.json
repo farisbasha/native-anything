@@ -1,7 +1,7 @@
 {
   "schema": 0,
   "id": "nextjs-to-laravel",
-  "title": "RealWorld (Conduit): Next.js to Laravel",
+  "title": "saas-starter: full-stack Next.js 15 to Laravel 12 (route handlers and server actions)",
   "pack": "nextjs-to-laravel",
   "config": "nextjs-vs-laravel.api.json",
   "newImage": "rwa-nl-new",
@@ -10,9 +10,14 @@
   "failOn": "any",
   "stack": [
     {
-      "id": "node",
-      "version": "22",
-      "probe": "node -p process.versions.node"
+      "id": "laravel",
+      "version": "12",
+      "probe": "php /app/artisan --version"
+    },
+    {
+      "id": "php",
+      "version": "8.4",
+      "probe": "php -r \"echo PHP_VERSION;\""
     }
   ]
 }

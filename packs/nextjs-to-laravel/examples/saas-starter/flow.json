@@ -428,7 +428,8 @@
           "wait": 1000
         },
         {
-          "click": "header button[aria-haspopup=menu]"
+          "press": "Enter",
+          "selector": "header button[aria-haspopup=menu]"
         },
         {
           "wait": 800
@@ -496,7 +497,8 @@
           "wait": 1000
         },
         {
-          "click": "header button[aria-haspopup=menu]"
+          "press": "Enter",
+          "selector": "header button[aria-haspopup=menu]"
         },
         {
           "wait": 800
