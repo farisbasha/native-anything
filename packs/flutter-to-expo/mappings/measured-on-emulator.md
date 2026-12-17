@@ -40,6 +40,15 @@ alpha 0.28, y 5.5 dp, blur 8.3 dp, spread -0.8 dp). Re-fit per elevation.
 ## 8. ListTile leading
 Measure the title's x in the original element tree and copy it (Streaks: 24 dp leading slot, title at 56).
 
-## 9. Sub-pixel offsets remain
-After rules 1 to 8, content in some containers sat 1 to 2 px off (cause not found). The port uses measured `translate`
-nudges, each listed in the example `MAPPING.md`. Do them last, one measurement each, and re-measure.
+## 9. Yoga rounds every nested offset; Flutter does not
+Cause of the 1 px offsets (found on Today): Yoga rounds each node's offset inside its parent to whole pixels (half up, text nodes down), so
+errors add up with nesting; Flutter keeps floats. Example at 2.625 px/dp: list padding 20 dp (52.5 px) + tile padding 14 dp (36.75 px)
+is 89.25 px in Flutter and 53 + 37 = 90 px in RN. `src/fx.ts` `shift(chain)` returns the dp translation that puts a node where Flutter
+paints it (chain = each ancestor's offset in its parent, outermost first); `within(parent, child)` for a node inside an already shifted parent.
+With it the tile icon, tile titles, ring and ring text land at 0 px without hand nudges (run on the emulator: Today 98.7 % with the rule
+alone for x). It does not remove all of it: text inside a card was still 1 to 2 px right (the summary title and message, the streak line)
+and the large title 1 px right and 2 px above Flutter's; those and the vertical 1 px offsets are kept as labelled nudges (cause not found).
+
+## 10. Screens with a focused text field
+The Flutter engine started no IME on the emulator (hardware keyboard on) while React Native did, which adds a 24 dp IME bar and moves
+the whole sheet. The proof build sets `EXPO_PUBLIC_RWA_PROOF=1` and the field skips `showSoftInputOnFocus`; the product build is unchanged.

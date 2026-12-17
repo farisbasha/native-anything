@@ -134,7 +134,7 @@ function NameField({ c, value, onChange, onSubmit, error }: { c: Colors; value: 
 }
 
 /**
- * ChoiceChip with an avatar: a 48 dp tap target around a 32 dp chip (MaterialTapTargetSize.padded), radius 8. Unselected: surface
+ * ChoiceChip with an avatar: a 48 dp tap target around a 37.7 dp chip (measured: 99 px at 2.625) (MaterialTapTargetSize.padded), radius 8. Unselected: surface
  * fill, 1 dp outlineVariant border, primary icon. Selected: secondaryContainer, no border, and the avatar sits in a 20 dp disc
  * with Flutter's checkmark over it (measured on the emulator capture: disc #A7937F, glyphs #403324).
  */
@@ -143,7 +143,7 @@ function Chip({ c, label, icon, selected, onPress }: { c: Colors; label: string;
     <Pressable accessibilityLabel={label} onPress={onPress} style={{ height: 48, justifyContent: 'center' }}>
       <View
         style={{
-          height: 32,
+          height: 37.7,
           borderRadius: 8,
           borderWidth: selected ? 0 : 1,
           borderColor: c.outlineVariant,
@@ -151,7 +151,7 @@ function Chip({ c, label, icon, selected, onPress }: { c: Colors; label: string;
           flexDirection: 'row',
           alignItems: 'center',
           paddingLeft: selected ? 8.7 : 7.7,
-          paddingRight: selected ? 16.7 : 16.5,
+          paddingRight: selected ? 16.7 : 15.7,
         }}
       >
         <View style={{ width: 20.2, height: 20.2, borderRadius: 10.1, backgroundColor: selected ? '#A7937F' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
