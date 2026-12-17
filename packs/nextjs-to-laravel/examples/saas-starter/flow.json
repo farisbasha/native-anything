@@ -3,10 +3,10 @@
   "states": [
     {
       "name": "home",
-      "note": "page load",
+      "note": "page load; waits until the terminal animation (5 steps of 500 ms after mount) has ended",
       "actions": [
         {
-          "wait": 1000
+          "wait": 4000
         }
       ]
     },
@@ -439,7 +439,7 @@
     {
       "name": "home-signed-in",
       "start": "/sign-in",
-      "note": "header with the avatar instead of Sign Up",
+      "note": "header with the avatar instead of Sign Up; waits until the terminal animation (5 steps of 500 ms after mount) has ended",
       "actions": [
         {
           "type": {
@@ -463,14 +463,14 @@
           "goto": "/"
         },
         {
-          "wait": 1000
+          "wait": 4000
         }
       ]
     },
     {
       "name": "signed-out",
       "start": "/sign-in",
-      "note": "avatar menu, Sign out: ends on the home page signed out",
+      "note": "avatar menu, Sign out: ends on the home page signed out; waits until the terminal animation (5 steps of 500 ms after mount) has ended",
       "actions": [
         {
           "type": {
@@ -507,7 +507,7 @@
           "tap": "Sign out"
         },
         {
-          "wait": 2500
+          "wait": 4000
         }
       ]
     },

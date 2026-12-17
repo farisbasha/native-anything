@@ -1445,7 +1445,7 @@ Ids are short; the full id is `nextjs-to-laravel/<id>`. Cite them in your mappin
 | [mappings/data-and-schema.md](mappings/data-and-schema.md) | scaffold, port, fix | data | `data.*` (7) |
 | [mappings/validation.md](mappings/validation.md) | port, fix | forms, actions | `validation.*` (5) |
 | [mappings/rendering-and-styles.md](mappings/rendering-and-styles.md) | scaffold, port, fix | render, styles, assets | `styles.*` (3), `render.*` (4) |
-| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (9) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (10) |
 
 ## What the proofs cannot see
 

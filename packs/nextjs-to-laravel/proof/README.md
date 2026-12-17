@@ -20,7 +20,10 @@ Every hosted run, in order, numbers as they came. The first complete run of each
 | 50015734284 | API defects | `2c145a49` | no defect ran | the shared runner looks under `port/src/` (issue 380) |
 | 50017060241 | API defects | `a1c669db` | **9 of 10 caught**, baseline clean, A7 missed as predicted ([mutants.json](../../../examples/api-nextjs-to-laravel/results/mutants.json)) | same table as the local run |
 
-The ledger takes a run from `main` only, after the merge, and only when both proofs pass.
+| 50033995357 | API, **ledger** (`main`, `9402ed90`) | `9402ed90` | **47 of 47 items**, noise 0 of 42: attested pass | |
+| 50033988775 | web, **ledger** (`main`, `9402ed90`) | `9402ed90` | **37 of 38**: attested fail | `home-signed-in` at one viewport, the terminal animation captured mid-way (port log 22) |
+
+The ledger takes a run from `main` only. With the web entry failing, the pack is `experimental`.
 
 ## Local runs (this Mac, not the ledger)
 
