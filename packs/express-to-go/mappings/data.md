@@ -22,8 +22,9 @@ that shows each row.
 | data.09 | Sequelize's schema check: an object or array in a STRING or TEXT column | "string violation: bio cannot be an array or an object" (500) | Not the app's own ValidationError, so not a 422. | `edge/08`, `edge/16` |
 | data.10 | Postgres errors as `error.message` | `pgconn.PgError.Message` | "invalid input syntax for type integer: \"x\"" for a comment id that is not a number. | collection `comments/06`; `edge/39`, `edge/40` |
 | data.11 | no transaction: `Article.create` then the tag loop then `setAuthor` | the same order, no transaction | A failing tag leaves an article with no author; later lists answer 500. | entry 4; `flow/11-list-articles` |
-| data.12 | `slugify`: `trim().toLowerCase().replace(/\W|_/g, "-")` | the same over UTF-16 units, with JS's trim and lower-case | One emoji is two dashes; `İ` lower-cases to two units. | `edge/22`, `edge/25` |
+| data.12 | `slugify`: `trim().toLowerCase().replace(/\W|_/g, "-")` | the same over UTF-16 units, with JS's trim and lower-case | One emoji is two dashes (two UTF-16 units). | `edge/22`, `edge/25` |
+| data.13 | `ORDER BY "createdAt"` over rows the original writes milliseconds apart | a millisecond clock that never repeats | A Go port writes faster: two rows with one `createdAt` sort either way, a page boundary then differs. | entry 10; 12 clean baselines |
 
 Evidence: [the port](../../../examples/api-express-to-go/port), [queries.sql](../../../examples/api-express-to-go/port/src/store/queries.sql),
-[sqlx.go](../../../examples/api-express-to-go/port/src/sqlx.go), entries 1, 2, 4 and 8 of [the port log](../proof/PORT-LOG.md).
+[sqlx.go](../../../examples/api-express-to-go/port/src/sqlx.go), entries 1, 2, 4, 8 and 10 of [the port log](../proof/PORT-LOG.md).
 Versions: Sequelize 6.37.8, pg 8.20, pgx 5, sqlc 1.31, Postgres 17 (**calibrated**).

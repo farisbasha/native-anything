@@ -65,8 +65,24 @@ found a difference, add one entry. Then turn the entries that will happen again 
 
 <!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
 
-- TODO(pack)
+- data.01: from entry 1
+- data.02: from entry 2
+- data.05: from entry 2
+- data.06: from entry 2
+- js.02: from entry 3
+- js.03: from entries 3 and 6
+- js.04: from entry 3
+- data.11: from entry 4
+- routing.02: from entry 8
+- routing.03: from entry 8
+- data.07: from entry 8
+- js.12: from entry 8
+- data.13: from entry 10
+- per-unit.07: from entry 11
+- pre-port.02: from entries 1 and 2
 
 ## Not turned into rules
 
-- TODO(pack) entries that are one-off quirks of this application, and why they stay here
+- Entry 5 (the original's database config has no port setting): a quirk of this application's `config/config.js`,
+  handled in the local setup only.
+- Entry 7 and entry 9: results, not behaviour.

@@ -1,7 +1,7 @@
 {
-  "title": "Express to Go (Gin)",
-  "subtitle": "TODO(pack): one line, what this pack proves",
+  "title": "Express to Go",
+  "subtitle": "Same API, same rows: a Go port on net/http, pgx and sqlc checked against the Express original",
   "from": { "label": "Express" },
-  "to": { "label": "Go (Gin)" },
+  "to": { "label": "Go" },
   "status": "experimental"
 }

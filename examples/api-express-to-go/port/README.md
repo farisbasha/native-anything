@@ -1,7 +1,8 @@
-# The Go port
+# RealWorld backend in Go
 
-Put the port's source here: code only, small, permissive licence, no build outputs and no `node_modules`.
-`rig/Dockerfile.new` builds this folder into the image `rwa-eg-new`; it expects a `package.json` and an `index.js`. The app listens
-on port 3001 and reads the database settings the rig passes as environment variables (see `start_app` in `rig/rig.sh`).
-A target that needs a build step (TypeScript, Java, Go) builds it inside `rig/Dockerfile.new`; this folder keeps source only. `rwa new proof <pack-id> --lang ts` writes that Dockerfile for TypeScript.
-Copy the original's licence into `LICENSE-original`. This file is a note for you: keep it as the port's own README or delete it, nothing checks it.
+Go port of the `backend/` of TonyMckes/conduit-realworld-example-app (Express 5, Sequelize, Postgres), written for
+rewrite-anything's API proof. Standard library net/http, pgx and sqlc, log/slog. It reads the original's environment
+(`DEV_DB_USERNAME`, `DEV_DB_PASSWORD`, `DEV_DB_NAME`, `DEV_DB_HOSTNAME`, `JWT_KEY`, `PORT`) and creates the same schema.
+
+`go test ./...` runs the unit tests; after a change to `src/store/queries.sql` run `sqlc generate` (sqlc 1.31).
+MIT; the original's notice is in `LICENSE-original`.
