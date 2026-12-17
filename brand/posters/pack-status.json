@@ -18,6 +18,7 @@
     "flask-to-axum",
     "flask-to-fastapi",
     "jquery-to-react",
+    "laravel-to-axum",
     "laravel-to-express",
     "nextjs-api-to-express",
     "nextjs-api-to-fastify",

@@ -165,6 +165,7 @@ export const KINDS = [
       { from: 'spring-boot', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['spring-to-axum'] },
       { from: 'django', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['django-to-axum'] },
       { from: 'flask', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['flask-to-axum'] },
+      { from: 'laravel', to: ['rust'], toLabels: ['Rust (Axum)'], packs: ['laravel-to-axum'] },
     ],
   },
   {
@@ -211,14 +212,14 @@ const slot = (id, size, label, lockupH = LOCKUP_H) => techSlot(id, { size, label
 /** The kind poster and what it claims (for the checks). */
 export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
   const n = k.rows.length;
-  const plate = n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
-  const name = n >= 6 ? 17 : n >= 5 ? 19 : 22;
-  // six rows or more take about the height of five, so the card still fits the launch sizes (1200 x 627)
-  const rowH = n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
+  const plate = n >= 7 ? 30 : n >= 6 ? 34 : n >= 5 ? 40 : n >= 4 ? 44 : n >= 3 ? 50 : 60;
+  const name = n >= 7 ? 16 : n >= 6 ? 17 : n >= 5 ? 19 : 22;
+  // six or seven rows take about the height of five, so the card still fits the launch sizes (1200 x 627)
+  const rowH = n >= 7 ? 45 : n >= 6 ? 52 : n >= 5 ? 62 : n >= 4 ? 70 : n >= 3 ? 82 : 100;
   const claims = [];
   const rows = k.rows
     .map((r) => {
-      const res = rowResult(f, r, n >= 6 ? 23 : n >= 5 ? 26 : 32);
+      const res = rowResult(f, r, n >= 7 ? 21 : n >= 6 ? 23 : n >= 5 ? 26 : 32);
       for (const id of r.packs) claims.push({ pack: id, claim: res.claim });
       const tos = r.to.map((t, i) => slot(t, plate, r.toLabels?.[i])).join('');
       return `<div class="row" style="height:${rowH}px;font-size:${name}px"><div class="pair" data-box="pair-${r.packs[0]}">${slot(r.from, plate, r.fromLabel)}${arrow(TH.mute, 30)}<div class="tos">${tos}</div></div>${res.html}</div>`;
@@ -247,7 +248,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
     [
       ['Mobile', ['expo-to-swiftui', 'expo-to-compose', 'expo-to-flutter', 'flutter-to-expo']],
       ['Full-stack and CMS', ['nextjs-to-laravel', 'symfony-to-laravel', 'wordpress-to-nextjs']],
-      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'express-to-go', 'spring-to-go']],
+      ['Backend, to Rust and Go', ['express-to-axum', 'spring-to-axum', 'django-to-axum', 'flask-to-axum', 'laravel-to-axum', 'express-to-go', 'spring-to-go']],
     ],
   ];
   // The row height comes from the tallest column of each grid row and the canvas height (the layout is 1280 wide, zoomed),
