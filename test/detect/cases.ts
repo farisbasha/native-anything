@@ -24,6 +24,8 @@ export const CASES: DetectCase[] = [
   { fixture: 'nuxt', about: 'Nuxt 3', expect: ['. nuxt web-app'] },
   { fixture: 'vue', about: 'Vue 3 + Vite + vue-router', expect: ['. vue web-app'] },
   { fixture: 'angular', about: 'Angular standalone routes', expect: ['. angular web-app'] },
+  { fixture: 'jquery', about: 'jQuery page with no manifest (script tag)', expect: ['. jquery web-app'] },
+  { fixture: 'jquery-npm', about: 'jQuery from package.json', expect: ['. jquery web-app'] },
   { fixture: 'angularjs', about: 'AngularJS 1.x + ui-router, gulp', expect: ['. angularjs web-app'] },
   {
     fixture: 'angularjs-bower',
