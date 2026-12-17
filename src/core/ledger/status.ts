@@ -19,7 +19,7 @@ export interface AppProof {
 export interface ProofStatus {
   /** True when a ledger folder was read at all (an empty ledger is still a read ledger). */
   ledgerRead: boolean;
-  /** The newest entry that counts (`prove` or `repro`). */
+  /** The newest entry of the first application that counts (`prove` or `repro`); of the newest application when none is first. */
   entry?: LedgerEntry;
   /** The newest deciding proof of each application, primary first. `verified` needs every one of them to pass. */
   apps: AppProof[];
@@ -67,7 +67,6 @@ export function proofStatus(
     return st;
   }
   const latest = entries[0];
-  st.entry = latest;
   // Newest proof per application. A later pass on another application never hides an application that fails: the ladder
   // reads every one of them, so adding an application can only make `verified` harder to keep, never easier.
   const newest = new Map<string, LedgerEntry>();
@@ -104,6 +103,8 @@ export function proofStatus(
   if (times.length === st.apps.length) st.ageDays = (now.getTime() - Math.min(...times)) / day;
   // The port folder in the checkout is the first application's (examples/*/proof.json); compare it with that proof.
   const primary = newest.get(PRIMARY_APP) ?? (newest.size === 1 ? latest : undefined);
+  // The entry the catalog links (report, run, date) is the first application's; the others are in `apps`.
+  st.entry = newest.get(PRIMARY_APP) ?? latest;
   if (portTree && primary?.meta.port.tree && portTree !== primary.meta.port.tree) st.portChanged = true;
   return st;
 }
