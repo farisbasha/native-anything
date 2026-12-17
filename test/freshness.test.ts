@@ -53,6 +53,20 @@ describe('freshness flags', () => {
     assert.deepEqual(freshness(loadLedger(d2), 'alpha-to-beta', now).flags, []);
   });
 
+  it('a second application never changes the matrix, the pass rate or the flags of the first', () => {
+    const d = dir();
+    writeEntry(d, { recorded: D('2026-12-01'), stack: [{ id: 'react-native', version: '0.88' }] });
+    const before = freshness(loadLedger(d), 'alpha-to-beta', now);
+    writeEntry(d, {
+      app: 'driftnote',
+      recorded: D('2026-12-12'),
+      stack: [{ id: 'react-native', version: '0.81.5' }],
+    });
+    const after = freshness(loadLedger(d), 'alpha-to-beta', now);
+    assert.deepEqual(after, before);
+    assert.equal(after.matrix[0].proven, '0.88');
+  });
+
   it('a failing fresh run flags stale, and a passing one clears it', () => {
     const stack = (v: string) => [{ id: 'fastify', version: v }];
     const d = dir();

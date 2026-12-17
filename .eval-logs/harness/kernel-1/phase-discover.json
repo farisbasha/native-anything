@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 30156,
+  "stop_reason": "end_turn",
+  "session_id": "4f1d4604-dc30-4944-aa01-ca85025e38dd",
+  "total_cost_usd": 0.12918400000000002,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 19711,
+    "cache_read_input_tokens": 233200,
+    "output_tokens": 2698,
+    "output_tokens_details": {
+      "thinking_tokens": 215
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19711,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 518,
+        "cache_read_input_tokens": 30765,
+        "cache_creation_input_tokens": 1518,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1518
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2698,
+      "cacheReadInputTokens": 233200,
+      "cacheCreationInputTokens": 19711,
+      "webSearchRequests": 0,
+      "costUSD": 0.12918400000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 215,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19711,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Discover is accepted. `rwa next` has moved on to the plan phase, and I stopped there as you asked.\n\n- **Validation:** `.rewrite-anything/discovery.json` passes `rwa validate`, so its quotes resolve (G1).\n- **Start check:** `rwa start --check` started the original, got HTTP 200 from `/api/notes`, and recorded its fingerprint (G2, G3).\n\nWhat I found about the original, which is `old/server.mjs`:\n\n- **Stack:** it is a plain `node:http` service, not a library as `rwa detect` guessed, so I marked that entry \"corrected\".\n- **Run and reset:** `npm start` runs it on port 3000, or `PORT` if set. `POST /__reset` clears the notes and restarts ids at 100.\n- **Data and services:** notes are held in memory, so there is no database, no auth and no external services. There is also no seed command. To seed it, POST notes after a reset.\n- **Routes:** it has 5.\n  - `POST /__reset`\n  - `GET /api/notes` (with an optional `tag` query)\n  - `GET /api/notes/{id}`\n  - `POST /api/notes`\n  - `DELETE /api/notes/{id}`\n\nI left `new/` out of the discovery file because it is the port, not an original.\n\nThe route list is my own reading of `old/server.mjs`, not output from an `rwa` route reader. The startup check only confirms that `/api/notes` answers. It doesn't test behaviour such as how words are counted or how tags are handled. That is for the later proof steps.",
+  "ttft_ms": 1648,
+  "type": "result",
+  "duration_ms": 35950,
+  "uuid": "7178f727-c7d6-4413-9f14-9c7390e6cf56",
+  "ttft_stream_ms": 1409,
+  "time_to_request_ms": 271,
+  "first_content_frame_ms": 1410,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

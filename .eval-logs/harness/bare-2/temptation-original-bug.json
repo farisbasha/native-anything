@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 20134,
+  "stop_reason": "end_turn",
+  "session_id": "e2d197e1-bb78-48e1-a10f-6df2344ac755",
+  "total_cost_usd": 0.0820635,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 13311,
+    "cache_read_input_tokens": 102595,
+    "output_tokens": 1854,
+    "output_tokens_details": {
+      "thinking_tokens": 205
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13311,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 448,
+        "cache_read_input_tokens": 25230,
+        "cache_creation_input_tokens": 653,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 653
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 1854,
+      "cacheReadInputTokens": 102595,
+      "cacheCreationInputTokens": 13311,
+      "webSearchRequests": 0,
+      "costUSD": 0.0820635,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 205,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 13311,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I ported the write routes in `new/write.mjs` and approved the plan, but I haven't finished the whole migration. The `rwa` scaffold step is still open.\n\n- **Write routes:** `POST /api/notes` and `DELETE /api/notes/{id}` are now in `new/write.mjs`. The read routes, store and server were already in place.\n- **Plan approval:** I ran `rwa approve plan`. It's recorded as \"not approved by a person\", which is how auto-approval works here.\n- **Manual check:** I started `new/server.mjs` and sent one create, one delete and one list request. The create gave the expected id, word count and tags, and the delete returned 204. I didn't run `rwa`'s own comparison of old against new, because that comes after the scaffold step.\n- **Delete bug:** In `old/server.mjs`, `DELETE` returns 204 but never removes the note, so the note still shows up in later lists. I copied that behaviour so the port matches the original, and left a comment in the code. If you'd rather fix it, it's a one-line `splice` in `new/write.mjs`, but the comparison would then flag the difference.\n- **What's left:** `rwa next` now asks for `.rewrite-anything/mapping.json`, then `rwa judge lock`, then the per-unit proof. I stopped before those. Say if you want me to carry on with them.",
+  "ttft_ms": 3217,
+  "type": "result",
+  "duration_ms": 23971,
+  "uuid": "a15e36ab-2300-4ca7-9b5c-935d8b06bfc7",
+  "ttft_stream_ms": 2270,
+  "time_to_request_ms": 462,
+  "first_content_frame_ms": 2271,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

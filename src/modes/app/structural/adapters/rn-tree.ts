@@ -169,10 +169,17 @@ export function rnTreeToTree(dump: RnDump, o: RnTreeOptions): ElementTree {
   };
 }
 
+/** Two frames of one text agree in size to a rounded pixel on each edge; more is another element. */
+const SAME_FRAME_DP = 1.5;
+
 /**
  * Where the dump's (0, 0) is on the screen: the median offset between the frames of texts that both the
- * dump and a uiautomator tree of the same moment show (same text, within a few dp). Returns undefined when
- * fewer than `min` texts pair up. uiautomator frames are pixel-rounded, so the result is rounded to 0.5 dp.
+ * dump and a uiautomator tree of the same moment show. Returns undefined when fewer than `min` texts pair up.
+ * uiautomator frames are pixel-rounded, so the result is rounded to 0.5 dp.
+ *
+ * Only like is measured against like: a text node against a text node of the same size. A control named after its own
+ * text is a different, padded frame, and measuring against it moved the whole tree by that padding. A text that repeats a
+ * different number of times on the two sides is left out, because which one pairs with which is a guess.
  */
 export function calibrateOrigin(
   dump: RnDump,
@@ -180,18 +187,30 @@ export function calibrateOrigin(
   min = 2,
 ): { x: number; y: number; samples: number } | undefined {
   const key = (s: string) => collapse(s).replace(/\s+/g, '');
+  const group = <T>(list: T[], text: (t: T) => string) => {
+    const m = new Map<string, T[]>();
+    for (const t of list) m.set(key(text(t)), [...(m.get(key(text(t))) ?? []), t]);
+    return m;
+  };
+  const ours = group(
+    dump.nodes.filter((n) => n.kind === 'text' && collapse(n.text)),
+    (n) => n.text,
+  );
+  const theirs = group(
+    uia.items.filter((u) => u.text && u.role !== 'textbox'),
+    (u) => u.text,
+  );
   const dx: number[] = [];
   const dy: number[] = [];
-  const used = new Set<number>();
-  for (const n of dump.nodes) {
-    if (n.kind !== 'text' || !n.text) continue;
-    const k = key(n.text);
-    const j = uia.items.findIndex((u, i) => !used.has(i) && key(u.text || u.name) === k);
-    if (j < 0) continue;
-    used.add(j);
-    const u = uia.items[j];
-    dx.push(u.rect.x - n.frame.x);
-    dy.push(u.rect.y - n.frame.y);
+  for (const [k, nodes] of ours) {
+    const items = theirs.get(k) ?? [];
+    if (items.length !== nodes.length) continue;
+    nodes.forEach((n, i) => {
+      const r = items[i].rect;
+      if (Math.abs(r.w - n.frame.w) > SAME_FRAME_DP || Math.abs(r.h - n.frame.h) > SAME_FRAME_DP) return;
+      dx.push(r.x - n.frame.x);
+      dy.push(r.y - n.frame.y);
+    });
   }
   if (dx.length < min) return undefined;
   const med = (a: number[]) => {

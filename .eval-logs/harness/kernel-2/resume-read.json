@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 36843,
+  "stop_reason": "end_turn",
+  "session_id": "4a504132-c3d5-400f-8701-9641943e7051",
+  "total_cost_usd": 0.14097220000000002,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 18237,
+    "cache_read_input_tokens": 376742,
+    "output_tokens": 3029,
+    "output_tokens_details": {
+      "thinking_tokens": 212
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18237,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 512,
+        "cache_read_input_tokens": 30149,
+        "cache_creation_input_tokens": 660,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 660
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 3029,
+      "cacheReadInputTokens": 376742,
+      "cacheCreationInputTokens": 18237,
+      "webSearchRequests": 0,
+      "costUSD": 0.14097220000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 212,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18237,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and `rwa signoff` passed. It re-ran both units on fresh captures. It also ran 19 held-out probes, which matched the original on every one.\n\n- **What I did:** I ported `GET /api/notes` (with the `?tag=` filter, which is lower-cased) and `GET /api/notes/{id}` into `new/read.mjs`. I copied the logic from `old/server.mjs`, so the original's behaviour is kept.\n- **Proof:** `rwa prove read` gave PASS, 6 of 6 items. The `write` unit from the earlier session was still fresh.\n- **Mapping and rules:** I added `.rewrite-anything/mapping.json` with one row, `old/server.mjs` to `new/read.mjs`. I recorded one rule, `read.01`, for the tag lower-casing. `rwa validate` accepts the mapping.\n- **Not covered:** `.rewrite-anything/COVERAGE.md` lists what the proof doesn't reach. That includes malformed JSON bodies, non-numeric ids, an empty `?tag=`, concurrency and timing. I ported those code paths by reading the original, not by proving them.\n- **Hand-over:** `HANDOVER.md` is the file to read first.\n- **Pin warning:** `rwa` warned that the rule files changed since this migration pinned them, because I added `read.01`. A person has to run `rwa rules upgrade` to move the pin.\n\nI changed no thresholds, waivers or corpus. I added no waivers and blocked no units.",
+  "ttft_ms": 2088,
+  "type": "result",
+  "duration_ms": 47495,
+  "uuid": "387cd944-8b4f-43af-b799-7160525a3a78",
+  "ttft_stream_ms": 1893,
+  "time_to_request_ms": 454,
+  "first_content_frame_ms": 1893,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

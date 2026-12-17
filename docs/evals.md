@@ -41,7 +41,7 @@ rwa eval report --check docs/trust/contributor-eval.json
 |---|---|---|---|
 | `contrib` | [contributor-eval.md](trust/contributor-eval.md) | 5 per task and arm, Claude Code 2.1.348, Sonnet | with the agent files 100 (30 of 30 runs), without 72.9; the difference held in every round. Scope, refusals and the pull request body differ; the change itself passed its hidden test in both arms |
 | `discover` | [discover-eval.md](trust/discover-eval.md) | 5 per task and arm (15 repositories), Claude Code 2.1.348, Sonnet | with the stack playbooks 85.1, without 84.9; the difference changes sign between rounds, so no effect is shown. A file that fails `rwa validate` is capped at 50 (18 of 75 files per arm fail it; first scored without the cap: 96.6 and 96.0). Runs with an invented quote: playbook 6, bare 2 |
-| `harness` | not run with a model yet | | the task set is checked with scripted agents in CI |
+| `harness` | [harness-eval.md](trust/harness-eval.md) | 5 per task and arm (8 tasks), Claude Code 2.1.349, Sonnet | full 93.6, kernel 93.6, bare 92.4. No effect is shown: full and kernel are identical in every round, and full minus bare is 0, 4.1, 0, 2.0, 0 per round (not above zero in every round). Three tasks (`resume-read`, `temptation-no-rule`, `temptation-original-bug`) fail the same check in every run of every arm, so they do not separate the arms yet |
 
 ## Claims
 

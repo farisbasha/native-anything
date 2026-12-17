@@ -128,9 +128,11 @@ tool. Walk-through of every command: [docs/loop.md](docs/loop.md).
 
 Locally, ordinary changes to the judge are refused or recorded; a determined agent on your own machine is only stopped
 by the CI run. The agent cannot argue with the judge in CI, where the port is built from the pull request and the
-judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)). Whether
-agents follow the rules better with the harness than without is being measured; no result is claimed here until the
-evaluation report is committed.
+judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)).
+
+Does an agent do better with the harness than without? Not shown so far. The first evaluation (120 runs, short tasks,
+one model) showed no effect: 93.6 with the harness, 92.4 without ([report](docs/trust/harness-eval.md)). An
+evaluation on long tasks is planned.
 
 ## Try it
 

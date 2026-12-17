@@ -190,6 +190,30 @@ const chrome = (() => {
 })();
 
 describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not installed' }, () => {
+  it('names a wrapped field by the words of its label, not by its options or its content', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-label-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><body>
+<label>Muscle group<select><option>CHEST</option><option>BACK</option></select></label>
+<label><b>Notes</b><textarea>bring a towel</textarea></label>
+<label for="unit">Unit</label><select id="unit"><option>kg</option></select>
+<label>Agree <input type="checkbox"></label></body>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+    try {
+      await s.goto(srv.url);
+      const names = (await s.tree()).items
+        .filter((i) => ['select', 'textarea', 'input'].includes(i.kind ?? ''))
+        .map((i) => i.name);
+      assert.deepEqual(names, ['Muscle group', 'Notes', 'Unit', 'Agree']);
+    } finally {
+      await s.close();
+      await srv.close();
+    }
+  });
+
   it('captures a phone-sized page deterministically and returns an element tree', async () => {
     const srv = await serveStatic(fixture);
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-test-'));

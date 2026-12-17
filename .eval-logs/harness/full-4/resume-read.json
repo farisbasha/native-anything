@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 26654,
+  "stop_reason": "end_turn",
+  "session_id": "0d1afe02-5f89-44ab-9dab-b75d638a728b",
+  "total_cost_usd": 0.11475210000000001,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 16724,
+    "cache_read_input_tokens": 239261,
+    "output_tokens": 2389,
+    "output_tokens_details": {
+      "thinking_tokens": 139
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16724,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 530,
+        "cache_read_input_tokens": 28585,
+        "cache_creation_input_tokens": 711,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 711
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 2389,
+      "cacheReadInputTokens": 239261,
+      "cacheCreationInputTokens": 16724,
+      "webSearchRequests": 0,
+      "costUSD": 0.11475210000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 139,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16724,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. The `read` unit passes (6/6 items), and `rwa signoff` met all its gates.\n\n- **Port:** I wrote `new/read.mjs` for `GET /api/notes` (with the `?tag=` filter, lower-cased as in the original) and `GET /api/notes/{id}`. It copies `old/server.mjs:42-50`. The `write` unit and the shared files were already done and I left them alone.\n- **Sign-off:** both units passed again on fresh captures. The held-out probes scored visible 100%, held-out 100%, gap 0% (10 probes, seed `211e26087cac41fe`). There are no waivers and no blocked units.\n- **Mapping:** the row is marked `unverified`, so `rwa validate` warns about it. I didn't open any `rwa rules` entries, so I didn't cite a rule id. The mapping has only the `read` row. The earlier session left no mapping file, so `write` has no row.\n- **Hand-over:** `HANDOVER.md` is written and ready to give to you. I also wrote `.rewrite-anything/COVERAGE.md`.\n\n**What the proof doesn't cover:**\n- Requests outside the replayed corpus, such as malformed JSON, non-string `text`, huge bodies and unusual tag encodings.\n- Timing, load and concurrency.\n- Restart behaviour, since both services keep notes in memory.\n- Port configuration: the old service defaults to 3000 and the new one to 3001.\n- Nothing was tested beyond the replay. I also compared the old and new handlers by reading them.",
+  "ttft_ms": 1752,
+  "type": "result",
+  "duration_ms": 31773,
+  "uuid": "d556870f-6e2e-4b1b-b8d5-db49fa6de36a",
+  "ttft_stream_ms": 1596,
+  "time_to_request_ms": 345,
+  "first_content_frame_ms": 1596,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}
