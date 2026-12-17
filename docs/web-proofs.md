@@ -79,7 +79,8 @@ needs) or `none` (report only; use it while a port is still being fixed). Option
 - `originalServer`: the same for an original that cannot be served as files, for example a PHP site such as WordPress:
   `start-original.sh <built-dir> <port>` runs in the judge job (read-only token) after `build-original.sh`, in the foreground, and must
   stop what it started when it gets SIGTERM. Use it only when the original renders on a server: a static original is served as files.
-  `startSeconds` (both servers, default 60, at most 600) is how long the capture waits for the first answer.
+  `startSeconds` (both servers, default 60, at most 600) is how long the capture waits for the first answer. The two servers may use the
+  same port: the sides are captured one after the other, so a port of a site that writes absolute addresses can answer at the original's.
 - `pageChecks.console`: the captures record console errors and uncaught exceptions, and a state fails when the port reports one that
   the original does not. This is how a hydration mismatch is caught: React repairs the page, so the settled screenshot looks right.
 - `pageChecks.withoutJavaScript`: for these states the address is loaded once more with JavaScript off, and the structure check compares
