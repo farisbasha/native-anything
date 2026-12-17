@@ -1,13 +1,14 @@
 ---
 when: phase=port|fix, mode=app
-level: should
-check: review
-evidence: TODO(pack) a repository path or URL: your proof run or the sample the checks come from
+level: must
+check: rwa prove
+evidence: examples/minimal-todo-compose/PORT-LOG.md
 ---
-# Per unit
+# Per screen
 
-- per-unit.01 Read the original unit and everything it calls.
-- per-unit.02 Port the logic (formatters, derived values), not only the look.
-- per-unit.03 Run the check for this unit and fix one cause per iteration.
-- per-unit.04 Note every rule you used in `MAPPING.md`.
-- TODO(pack): add the steps that are specific to this pair, each line starting with the next id (`per-unit.05`).
+- per-unit.01 Read the layout XML, its styles and themes, the Activity or Fragment, and every library view it inflates (with the library's resources for this device's qualifiers).
+- per-unit.02 Port the logic that decides what shows (formatters, visibility, data cleaned on load), not only the look.
+- per-unit.03 Lay weighted LinearLayouts out as arithmetic on the window height, and check the screen in each keyboard state it appears in.
+- per-unit.04 Draw TextView text with `ViewText`, the original's drawables with their own resources; keep input, focus and semantics real.
+- per-unit.05 After `rwa prove`, measure offsets with `snippets/align.mjs` and fix one cause per iteration; move drawings with padding, frames with offsets.
+- per-unit.06 Log every place the pack was wrong or silent in the port log, with the run that showed it.

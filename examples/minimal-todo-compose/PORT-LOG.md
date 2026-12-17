@@ -51,3 +51,20 @@ Measured with a shift search (the offset that best moves the port's capture onto
    hidden) is laid out differently from the edit state. Port the weights as arithmetic on the window height, not as fixed offsets.
 9. **Move the drawing, not the frame.** Offsetting a text's box to line its glyphs up also moves its accessibility frame
    (`CANCEL`, `OK`, the date fields went 9.9 to 14.5 dp off). Use padding inside the box for glyph offsets.
+
+### Open: text advance widths (calibration runs 49983916647, 49985262633, 49986332775)
+
+The original's TextViews draw some strings wider than any TextView or `StaticLayout` in the port, at the same glyph height. Ink
+width in px on the pixel_2 emulator (2.625 px/dp):
+
+| String | Size | Original | Port, `TextView` / `ViewText` | linear text | hinting off |
+|---|---|---|---|---|---|
+| `Mar 14, 2030  6:30 PM` | 12 sp | 314 | 304 | 309 | 305 |
+| `Version: 0.1` | 14 sp | 186 | 182 | 184 | 181 |
+| `Minimal` (toolbar title, medium) | 20 sp | 185 | 179 | 182 | 180 |
+| `Buy groceries for the week` | 16 sp | 487 | 488 | 490 | 490 |
+
+Ruled out: the drawing path (a real `android.widget.TextView` inside the port draws exactly what `ViewText` draws), the font file
+(`Roboto-Regular.ttf` and `RobotoStatic-Regular.ttf` draw the same), the subpixel, linear and hinting flags (table). The difference
+belongs to the original's process (targetSdk 23, Support Library 23). **Cause not found.** It is not tuned away: no letter spacing or
+scale is added to match the diff. It is what keeps list, menu, settings and about just under the line, and it is reported as such.

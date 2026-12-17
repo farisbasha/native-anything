@@ -2,15 +2,18 @@
 # Run `rwa pack check packs/android-views-to-compose` after every change. Each unfinished marker is a warning until you remove it.
 schema_version: 0
 id: android-views-to-compose
-title: Android Views to Compose   # TODO(pack): use the real product names
+title: Android Views (XML layouts, Activities, Fragments) to Jetpack Compose
 mode: app
 from:
   framework: android-views
-  tested_versions: ["TODO(pack): the exact version you tested, for example 'Framework 5.2'"]
+  tested_versions: ["Android Support Library 23.1 views, targetSdk 23, Java (Minimal-Todo original on the API 34 emulator)"]
 to:
-  framework: compose
-  tested_versions: ["TODO(pack): the exact version you tested"]
-profiles: []   # TODO(pack): engine profiles this pack relies on (see docs/packs/WRITING-A-PACK.md)
+  framework: jetpack-compose
+  platform: android
+  tested_versions: ["Compose BOM 2024.12.01, Kotlin 2.1.20, AGP 8.7.2 (Minimal-Todo port)"]
+driver: android
+comparator: replica
+profiles: [compose]
 maintainers:
   - farisbasha
 targets_schema:
@@ -19,10 +22,14 @@ entry:
   skill: SKILL.md
   poster: poster.json
 examples:
-  licence: NOASSERTION   # TODO(pack): SPDX id of the sample (MIT, Apache-2.0 ...). No copyleft.
-  source: TODO(pack) URL of the sample, or "this repository"
+  licence: MIT
+  source: https://github.com/avjinder/Minimal-Todo (83bf4c6f), port in this repository
 commands:
-  - run: npx rewrite-anything doctor
-    purpose: Check the machine before the first port.
+  - run: npx rewrite-anything doctor --platform android
+    purpose: Check adb and that an emulator or device is online.
+  - run: npx rewrite-anything prove <screen>
+    purpose: Build the Compose screen, capture it and the original on the device, and compare them.
+  - run: node snippets/align.mjs <run-dir> name=x,y,w,h
+    purpose: Measure how far each block of the port is from the original after a failing run (reads two PNG files).
 # Status is never typed here: it is computed from the proof ledger (docs/proof-ledger.md).
-proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own showcase report, once `rwa report validate` accepts it)
+proof: {}
