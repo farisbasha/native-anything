@@ -14,7 +14,9 @@ bcrypt = "0.17"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 hmac = "0.12"
 regex = "1"
-serde_json = { version = "1", features = ["preserve_order"] }
+# raw_value: a number keeps its exact source text, which Jackson gives a String field ("1.50", "1E2");
+# arbitrary_precision is not enough, it rewrites "1E2" as "1e+2"
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
 sha2 = "0.10"
 # sqlx-core and sqlx-sqlite directly, not the `sqlx` facade: the facade's weak optional features record sqlx-mysql (and
 # its `rsa`) in Cargo.lock although nothing builds them (rule express-to-axum/build.07). `bundled` compiles SQLite in.

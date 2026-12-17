@@ -31,8 +31,20 @@ fn forbidden() -> Fail {
     Fail::Boot(403)
 }
 
+/// Epoch milliseconds, strictly increasing: the original is slow enough that two writes never share a millisecond,
+/// a Rust port is not, and lists order by `created_at` (a tie reorders them).
 fn now_ms() -> i64 {
-    chrono::Utc::now().timestamp_millis()
+    use std::sync::atomic::{AtomicI64, Ordering};
+    static LAST: AtomicI64 = AtomicI64::new(0);
+    let now = chrono::Utc::now().timestamp_millis();
+    let mut prev = LAST.load(Ordering::SeqCst);
+    loop {
+        let next = now.max(prev + 1);
+        match LAST.compare_exchange(prev, next, Ordering::SeqCst, Ordering::SeqCst) {
+            Ok(_) => return next,
+            Err(p) => prev = p,
+        }
+    }
 }
 
 fn uuid() -> String {
@@ -142,19 +154,9 @@ async fn fill_many(db: &SqlitePool, articles: &mut [ArticleData], current: Optio
 
 // ---- query parameters
 
-/// Express' simple query parser as the NestJS proof showed it: a repeated key joins with ",".
+/// `@RequestParam String`: a repeated parameter is joined with commas.
 fn query(raw: &Option<String>, name: &str) -> Option<String> {
-    let mut vals: Vec<String> = Vec::new();
-    for part in raw.as_deref().unwrap_or("").split('&').filter(|p| !p.is_empty()) {
-        let (k, v) = part.split_once('=').unwrap_or((part, ""));
-        let dec = |x: &str| {
-            let x = x.replace('+', " ");
-            decode_lossy(&x)
-        };
-        if dec(k) == name {
-            vals.push(dec(v));
-        }
-    }
+    let vals = query_all(raw, name);
     if vals.is_empty() { None } else { Some(vals.join(",")) }
 }
 
@@ -177,9 +179,23 @@ fn decode_lossy(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/// `@RequestParam(defaultValue) int`: empty is the default, anything Spring cannot convert is a 400 with no body.
+/// The values of a query parameter, decoded, in order.
+fn query_all(raw: &Option<String>, name: &str) -> Vec<String> {
+    let mut vals: Vec<String> = Vec::new();
+    for part in raw.as_deref().unwrap_or("").split('&').filter(|p| !p.is_empty()) {
+        let (k, v) = part.split_once('=').unwrap_or((part, ""));
+        let dec = |x: &str| decode_lossy(&x.replace('+', " "));
+        if dec(k) == name {
+            vals.push(dec(v));
+        }
+    }
+    vals
+}
+
+/// `@RequestParam(defaultValue) int`: Spring converts the first of repeated values; empty is the default; anything it
+/// cannot convert is a 400 with no body.
 fn int_param(raw: &Option<String>, name: &str, fallback: i32) -> R<i32> {
-    match query(raw, name) {
+    match query_all(raw, name).into_iter().next() {
         None => Ok(fallback),
         Some(v) if v.is_empty() => Ok(fallback),
         Some(v) => parse_spring_int(&v).ok_or_else(bad_request),

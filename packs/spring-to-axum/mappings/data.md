@@ -16,5 +16,6 @@ evidence: examples/api-spring-to-axum/port/src/db.rs
 | data.06 | `UserMapper.update`: `<if test="x != ''">` per column | update the columns whose value is not `""`; none left is a SQL error (500) | `bio` can never be cleared; the default `bio` is `""`. |
 | data.07 | `ArticleMapper.update` never writes `updated_at`; deleting an article leaves tags, favourites and comments | the same columns, no cascade | Rows the original keeps are compared in the database tables. |
 | data.08 | timestamps written as epoch milliseconds | bind `i64` milliseconds, answer ISO-8601 UTC with milliseconds | Reading them as a SQLite date type fails on the original's values. |
+| data.09 | `System.currentTimeMillis()` on a slow stack | a strictly increasing millisecond clock for `created_at` | A fast port can give two rows the same millisecond; lists order by `created_at`, so a tie reorders them. |
 
 Calibrated: MyBatis 3, SQLite 3, sqlx 0.8.6.

@@ -47,7 +47,7 @@ scripts/api-proof/run.sh examples/api-spring-to-axum out
 ## Limits
 
 One API shape, JSON only, SQLite on both sides, sequential requests, no load. Not compared: `/graphql`, headers
-outside the judge's set (for example `Accept` on a 415), Jackson's coercion of a float to a string field. Nothing here
+outside the compared list (for example `Accept` on a 415). Nothing here
 says Axum is faster or better than Spring Boot.
 
 The Axum port is MIT licensed like the original (`port/LICENSE-original`, copyright Aisensiy).

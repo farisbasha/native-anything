@@ -36,6 +36,20 @@ with its own SQLite file, on a Mac; hosted runs are named by their run id.
    depends on `sqlx-core` and `sqlx-sqlite`, not the `sqlx` facade; `cargo tree -i rsa --target all` matches nothing
    and the local proof stayed 516 of 516. Rule `build.01`.
 
+5. **More requests, stricter headers (PREREG amendment).** With the Go lane's 43 `edge/` and `cors/` requests and its
+   header list (`vary`, CORS headers), the first local run was 43 of 630: 519 `vary` findings (Spring's CorsFilter adds
+   three `Vary` values to every response), plus the firewall, Tomcat's 400 page, preflights and refused CORS requests.
+   One `front` layer outside everything (Tomcat page, then StrictHttpFirewall's 401 with no `Vary`, then CORS), the
+   first of repeated int parameters, Jackson ignoring text after the first value, and a strictly increasing
+   millisecond clock: 626 of 630. Rules `routing.08`, `routing.09`, `java.06`, `java.09`, `data.09`. The Go port
+   (`examples/api-spring-to-go/port/src/cors.go`, `firewall.go`) was the map; each rule was checked against the
+   original's answers in this run.
+6. **Two Java details my rules had wrong or open.** Jackson gives a String field the number's source text (`1.50`,
+   `1E2`); PREREG had listed this as not checked, and `java.04` said "turn the scalar into its text". serde_json's
+   `arbitrary_precision` still rewrote `1E2` as `1e+2`; reading the field as `RawValue` keeps the exact text. And
+   `@NotBlank` trims only characters up to U+0020 (Java's `String.trim`), so a no-break space is not blank; Rust's
+   `trim` removed it. 630 of 630. Rules `java.04`, `java.05`.
+
 ## Turned into rules
 
 - `routing.01`: from entry 3 (layer order)
@@ -43,6 +57,8 @@ with its own SQLite file, on a Mac; hosted runs are named by their run id.
 - `data.04`: from entry 3 (empty `in ()`)
 - `java.01`: from entry 1
 - `build.01`: from entry 4
+- `routing.08`, `routing.09`, `java.06`, `java.09`, `data.09`: from entry 5
+- `java.04`, `java.05`: from entry 6
 
 ## Not turned into rules
 

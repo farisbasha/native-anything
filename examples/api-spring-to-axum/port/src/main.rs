@@ -55,9 +55,10 @@ async fn main() {
     sqlx_core::raw_sql::raw_sql(db::MIGRATION).execute(&db).await.expect("create the tables");
     let st = AppState { db };
     // Spring's filters see the raw path (Spring Security permits `/tags`, not `/tags/`); only the router matches with
-    // one trailing slash removed, as Spring MVC 5 did. Outermost first: error page, security, OPTIONS, router.
+    // one trailing slash removed, as Spring MVC 5 did. Outermost first: Tomcat, firewall and CORS, error page, security, OPTIONS, router.
     let routes = tower::util::MapRequestLayer::new(spring::strip_trailing_slash).layer(router(st.clone()));
     let app = tower::ServiceBuilder::new()
+        .layer(from_fn(spring::front))
         .layer(from_fn(spring::boot_error_page))
         .layer(from_fn_with_state(st, spring::security))
         .layer(from_fn(spring::options))

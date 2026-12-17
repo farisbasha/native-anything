@@ -361,20 +361,42 @@ pub fn read_bean(method: &Method, headers: &HeaderMap, raw: &[u8], root: &str, f
     if raw.is_empty() {
         return Err(bad_request());
     }
-    let doc: Value = serde_json::from_slice(raw).map_err(|_| bad_request())?;
-    let Value::Object(doc) = doc else { return Err(bad_request()) };
+    // Jackson reads one value and ignores what follows it (FAIL_ON_TRAILING_TOKENS is off). Fields are read raw, so a
+    // number keeps its source text.
+    use serde_json::value::RawValue;
+    let root_raw: Box<RawValue> = match serde_json::Deserializer::from_slice(raw).into_iter::<Box<RawValue>>().next() {
+        Some(Ok(v)) => v,
+        _ => return Err(bad_request()),
+    };
+    let Ok(doc) = serde_json::from_str::<Map<String, Value>>(root_raw.get()) else { return Err(bad_request()) };
     if doc.len() != 1 || !doc.contains_key(root) {
         return Err(bad_request());
     }
-    let Some(Value::Object(inner)) = doc.get(root) else { return Err(bad_request()) };
+    let Ok(raws) = serde_json::from_str::<std::collections::HashMap<String, Box<RawValue>>>(root_raw.get()) else { return Err(bad_request()) };
+    let Ok(inner) = serde_json::from_str::<std::collections::HashMap<String, Box<RawValue>>>(raws[root].get()) else { return Err(bad_request()) };
     let mut out = Map::new();
     for (name, ty) in fields {
-        let Some(v) = inner.get(*name) else { continue };
+        let Some(rv) = inner.get(*name) else { continue };
+        let v: Value = serde_json::from_str(rv.get()).map_err(|_| bad_request())?;
+        let text = |v: &Value, raw: &str| -> R<Value> {
+            match v {
+                Value::Number(_) => Ok(Value::String(raw.trim().to_string())),
+                other => coerce(other),
+            }
+        };
         let v = match ty {
-            FieldType::Str => coerce(v)?,
-            FieldType::StrList => match v {
+            FieldType::Str => text(&v, rv.get())?,
+            FieldType::StrList => match &v {
                 Value::Null => Value::Null,
-                Value::Array(a) => Value::Array(a.iter().map(coerce).collect::<R<Vec<_>>>()?),
+                Value::Array(_) => {
+                    let items: Vec<Box<RawValue>> = serde_json::from_str(rv.get()).map_err(|_| bad_request())?;
+                    let mut list = Vec::new();
+                    for it in items {
+                        let iv: Value = serde_json::from_str(it.get()).map_err(|_| bad_request())?;
+                        list.push(text(&iv, it.get())?);
+                    }
+                    Value::Array(list)
+                }
                 _ => return Err(bad_request()),
             },
         };
@@ -388,9 +410,10 @@ pub fn s(b: &Bean, k: &str) -> Option<String> {
     b.get(k).and_then(Value::as_str).map(str::to_string)
 }
 
-/// `@NotBlank`.
+/// `@NotBlank` (Hibernate Validator: `trim().length() > 0`). Java's `String.trim` removes only characters up to
+/// U+0020, so a no-break space is not blank; Rust's `trim` would remove it.
 pub fn blank(v: Option<&str>) -> bool {
-    v.is_none_or(|v| v.trim().is_empty())
+    v.is_none_or(|v| v.trim_matches(|c: char| c <= ' ').is_empty())
 }
 
 /// `{"errors":{"field":["message", ...]}}` with 422.
@@ -407,4 +430,108 @@ impl FieldErrors {
     pub fn check(self) -> R<()> {
         if self.0.is_empty() { Ok(()) } else { Err(Fail::Json(422, json!({ "errors": self.0 }))) }
     }
+}
+
+// ---- before Spring Security's filters: Tomcat, the firewall, CORS
+
+/// Tomcat's own page for an encoded slash or backslash in the path (ALLOW_ENCODED_SLASH and ALLOW_BACKSLASH off).
+const TOMCAT_400: &str = r#"<!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 400 – Bad Request</h1></body></html>"#;
+
+const CORS_METHODS: &[&str] = &["HEAD", "GET", "POST", "PUT", "DELETE", "PATCH"];
+const CORS_HEADERS: &[&str] = &["Authorization", "Cache-Control", "Content-Type"];
+const KNOWN_METHODS: &[&str] = &["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE"];
+
+/// StrictHttpFirewall (Spring Security 5.6 defaults) on the raw path: `;`, `\`, `%25`, `%2E`, `%00`, `//`, `.` and
+/// `..` segments are refused before any filter; the refusal ends as a 401 with no body and no `Vary`.
+fn firewall_refuses(raw: &str) -> bool {
+    [";", "%3b", "%3B", "\\", "%25", "%2e", "%2E", "%00", "//"].iter().any(|s| raw.contains(s))
+        || raw.split('/').any(|seg| seg == "." || seg == "..")
+}
+
+/// CorsUtils.isCorsRequest: an Origin that is not this request's own scheme, host and port.
+fn same_origin(headers: &HeaderMap, origin: &str) -> bool {
+    let Some(rest) = origin.strip_prefix("http://") else { return false };
+    let (ohost, oport) = match rest.rsplit_once(':') {
+        Some((h, p)) => (h, p),
+        None => (rest, "80"),
+    };
+    let host = headers.get(header::HOST).and_then(|h| h.to_str().ok()).unwrap_or("");
+    let (h, p) = match host.rsplit_once(':') {
+        Some((h, p)) => (h, p),
+        None => (host, "80"),
+    };
+    ohost == h && oport == p
+}
+
+fn cors_reject() -> Response {
+    // DefaultCorsProcessor.rejectRequest: 403, a plain body, no content type
+    let mut r = (StatusCode::FORBIDDEN, "Invalid CORS request").into_response();
+    r.headers_mut().remove(header::CONTENT_TYPE);
+    r
+}
+
+fn add_vary(r: &mut Response) {
+    for v in ["Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"] {
+        r.headers_mut().append(header::VARY, HeaderValue::from_static(v));
+    }
+}
+
+/// Tomcat, then the firewall, then Spring Security's CorsFilter (the original's `corsConfigurationSource`): `Vary` on
+/// every response that gets this far, a preflight or a refused cross-origin request answered here.
+pub async fn front(req: Request, next: Next) -> Response {
+    let raw = req.uri().path().to_string();
+    if ["%2f", "%2F", "%5c", "%5C"].iter().any(|s| raw.contains(s)) {
+        let mut r = (StatusCode::BAD_REQUEST, TOMCAT_400).into_response();
+        r.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("text/html;charset=utf-8"));
+        return r;
+    }
+    if firewall_refuses(&raw) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let origin = req.headers().get(header::ORIGIN).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned());
+    let mut cross = false;
+    if let Some(origin) = origin.filter(|o| !same_origin(req.headers(), o)) {
+        let acrm = req.headers().get("access-control-request-method").map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned());
+        let preflight = req.method() == Method::OPTIONS && acrm.is_some();
+        let method = if preflight { acrm.clone().unwrap_or_default() } else { req.method().to_string() };
+        let refused = origin.trim().is_empty() || !KNOWN_METHODS.contains(&method.as_str()) || !CORS_METHODS.contains(&method.as_str());
+        if refused {
+            let mut r = cors_reject();
+            add_vary(&mut r);
+            return r;
+        }
+        if preflight {
+            let requested: Vec<String> = req
+                .headers()
+                .get_all("access-control-request-headers")
+                .iter()
+                .flat_map(|v| String::from_utf8_lossy(v.as_bytes()).split(',').map(|h| h.trim().to_string()).collect::<Vec<_>>())
+                .filter(|h| !h.is_empty())
+                .collect();
+            let allowed: Vec<String> = requested.iter().filter(|h| CORS_HEADERS.iter().any(|a| a.eq_ignore_ascii_case(h))).cloned().collect();
+            let mut r = if !requested.is_empty() && allowed.is_empty() {
+                cors_reject()
+            } else {
+                let mut r = StatusCode::OK.into_response();
+                let h = r.headers_mut();
+                h.insert("access-control-allow-origin", HeaderValue::from_static("*"));
+                h.insert("access-control-allow-methods", HeaderValue::from_static("HEAD,GET,POST,PUT,DELETE,PATCH"));
+                if let Ok(v) = HeaderValue::from_str(&allowed.join(", ")) {
+                    if !allowed.is_empty() {
+                        h.insert("access-control-allow-headers", v);
+                    }
+                }
+                r
+            };
+            add_vary(&mut r);
+            return r;
+        }
+        cross = true;
+    }
+    let mut r = next.run(req).await;
+    add_vary(&mut r);
+    if cross {
+        r.headers_mut().insert("access-control-allow-origin", HeaderValue::from_static("*"));
+    }
+    r
 }

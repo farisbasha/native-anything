@@ -17,8 +17,7 @@ defects on hosted runners: 13 of 15 caught, 2 predicted misses ([DEFECTS.md](DEF
 ## Not covered
 
 - `/graphql` and `/graphiql`: not served by the port, not requested by the corpus.
-- Headers outside the judge's set (status, content type, `www-authenticate`, `allow`, `location`), for example
-  `Accept` on a 415.
-- Jackson's coercion of a JSON float to a string field; the corpus sends integers only.
+- Headers outside the compared list (content type, `www-authenticate`, `allow`, `location`, `vary` and the CORS
+  response headers), for example `Accept` on a 415.
 - Load, latency and concurrent requests (the corpus is sequential; the port runs one SQLite connection).
 - The original on another database: only SQLite was compared.

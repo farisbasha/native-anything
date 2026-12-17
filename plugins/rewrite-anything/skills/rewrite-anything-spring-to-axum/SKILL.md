@@ -48,9 +48,9 @@ Ids are short; the full id is `spring-to-axum/<id>`.
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
 | [mappings/build.md](mappings/build.md) | scaffold, prove | global, build | `build.*` (3) |
-| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (8) |
-| [mappings/java.md](mappings/java.md) | port, fix | handlers, serialization, validation | `java.*` (8) |
-| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, auth, errors | `routing.*` (7) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (9) |
+| [mappings/java.md](mappings/java.md) | port, fix | handlers, serialization, validation | `java.*` (9) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, auth, errors | `routing.*` (9) |
 
 ## Where to run it
 

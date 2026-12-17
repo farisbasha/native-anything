@@ -56,3 +56,11 @@ removed, the 67 `flow/` requests, the generated probes), the six logical tables 
 
 ## Amendments
 
+- 17 Dec, after the first hosted pass (516 of 516): the Go lane proved the same original with 43 more requests
+  (`edge/`, `cors/` in `examples/api-spring-to-go/spring-vs-go.api.json`) that reach Spring Security's firewall,
+  Tomcat's error page, Jackson's tolerance of trailing text, bcrypt's 72-byte limit and CORS, and its config also
+  compares `vary` and the CORS response headers. This proof now imports the shared `flow/` requests and those 43 with
+  `examples/adapters/config-requests` (no copy) and compares the same header list. Why: the first corpus never sent
+  these cases, so a pass on it said nothing about them. The pass criteria above are unchanged.
+- 17 Dec, same change: the line "Jackson's coercion of a JSON float to a string field" under Not compared no longer
+  holds: the imported `edge/17` and `edge/18` send `1.50` and `1E2`, and they are compared.
