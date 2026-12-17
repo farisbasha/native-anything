@@ -307,3 +307,10 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
   (the original list window without its system-bar inset: amendment 2, PR #428, merged; this run used the flow before it).
 - H28 caret: `Editor.onWindowFocusChanged(true)` calls `makeBlink()`, which restarts the blink visible. The port kept the first focus
   time, so after the dialog its phase was arbitrary. `ViewText` now restarts it on window focus; rule text.11 updated.
+- Iteration 8 (light 50071274654, dark 50071311348; settle flow of amendment 2, caret makeBlink): **16/16 screens** again. Flows
+  light 10/13, dark 11/13. Dark edit-date 04 passes. Open, with evidence in issue #441:
+  - caret: Android 14 `Editor.shouldBlink` has no system switch, so each capture of a focused field takes a random blink phase on
+    both sides (18 paired captures: original on 8, port on 6, agreeing 9). add 03 light, edit-date 01 dark and edit-date 03 light
+    and dark fail on that alone. A judge-path change (driver or comparator), so an issue, not a port change.
+  - light edit-date 04: the original's list window still rests without its status-bar inset after the 5000 ms settle
+    (`DecorView` [0,0][1080,1857]); 3 of 4 light runs, 1 of 3 dark. The original's own intermittent state; not copied.
