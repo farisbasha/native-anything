@@ -528,6 +528,84 @@
             "Origin": "https://app.example.test",
             "Authorization": "Token x"
           }
+        },
+        {
+          "id": "edge/55-page-article-1",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 1 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/55-page-article-2",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 2 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/55-page-article-3",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 3 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/55-page-article-4",
+          "method": "POST",
+          "path": "/api/articles",
+          "headers": {
+            "Authorization": "Token {{edge2}}",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "article": {
+              "title": "Edge page 4 {{uid}}",
+              "description": "d",
+              "body": "b",
+              "tagList": []
+            }
+          }
+        },
+        {
+          "id": "edge/56-author-list-default-limit",
+          "method": "GET",
+          "path": "/api/articles?author=edge2_{{uid}}"
+        },
+        {
+          "id": "edge/57-author-list-offset-1",
+          "method": "GET",
+          "path": "/api/articles?author=edge2_{{uid}}&offset=1"
         }
       ]
     }

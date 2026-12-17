@@ -81,3 +81,7 @@ states count: they are where ports differ. -->
   escape, charsets, token shapes, HEAD, an email change) and 5 `cors/` requests; the compared headers now include
   `vary` and the `access-control-*` headers. Why: the shared corpus does not reach these branches of the original's
   code. Nothing was removed and no criterion changed; the shared corpus is unchanged.
+- 17 Dec, amendment 2: added `edge/55` (four articles by one author) and `edge/56`, `edge/57` (that author's list with
+  no `limit`, and with `offset=1`). Why: the seeded defect `pagination-default-limit` showed that no request of the
+  corpus lists more than three articles without a `limit` (port log entry 11), so the default of 3 was unchecked.
+  Nothing was removed and no criterion changed.

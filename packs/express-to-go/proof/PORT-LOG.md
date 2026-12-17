@@ -51,6 +51,15 @@ found a difference, add one entry. Then turn the entries that will happen again 
   "data and hash must be strings" for a number (edge/11), not the hash message. Result: matched. (d) the CORS header
   on (a)'s answer followed from (a).
 - 9. Full local run after entry 8: 570 of 570, noise 0 of 548 (probes on).
+- 10. Seeded-defect preflight, local: one unmodified baseline out of 16 had a finding, `GET /api/articles` 500 on the
+  port, 200 on the original. Measured: the port writes back-to-back articles 1 ms apart, the original at least 4 ms
+  apart (average 328 ms) (`createdAt` gaps in both databases). Hypothesis: two articles with the same `createdAt` sort
+  either way under `ORDER BY "createdAt" DESC`, so the page boundary takes the author-less article on one side only.
+  Change: a millisecond clock that never repeats (`nowMillis`). Result: 12 baselines clean since, none failed. It is
+  a measured cause, not a proven one: the failing run's exchanges were not kept.
+- 11. With entry 10 fixed, the defect `pagination-default-limit` (default `limit` 20 instead of 3) had no finding:
+  every list without a `limit` in the corpus shows at most one article or fails on both sides. Amendment 2 added four
+  articles by one author and two lists of them; the defect is caught (`articles[3]`) and the baseline stays clean.
 
 ## Turned into rules
 

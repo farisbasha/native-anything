@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -145,8 +146,24 @@ func stringViolation(fields []string, vals map[string]any) error {
 	return nil
 }
 
-// nowMillis is a JS Date: millisecond precision.
-func nowMillis() time.Time { return time.Now().UTC().Truncate(time.Millisecond) }
+// nowMillis is a JS Date (millisecond precision) that never repeats: the port answers a create in under a millisecond,
+// the original in four or more, so two rows written back to back could share a createdAt in the port and then sort
+// either way in `ORDER BY "createdAt" DESC` (port log entry 10). A repeat moves on by one millisecond.
+var (
+	clockMu   sync.Mutex
+	lastStamp time.Time
+)
+
+func nowMillis() time.Time {
+	clockMu.Lock()
+	defer clockMu.Unlock()
+	t := time.Now().UTC().Truncate(time.Millisecond)
+	if !t.After(lastStamp) {
+		t = lastStamp.Add(time.Millisecond)
+	}
+	lastStamp = t
+	return t
+}
 
 func ts(t time.Time) pgtype.Timestamptz { return pgtype.Timestamptz{Time: t, Valid: true} }
 
