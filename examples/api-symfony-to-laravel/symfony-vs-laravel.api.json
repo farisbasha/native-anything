@@ -535,7 +535,13 @@
           "path": "/en/admin/post/1",
           "headers": {
             "Cookie": "PHPSESSID={{sid_jane}}"
-          }
+          },
+          "captures": [
+            {
+              "var": "delete_token_jane_admin_show",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ]
         },
         {
           "id": "jane-admin-show-other",
@@ -559,7 +565,13 @@
           "path": "/en/admin/post/1/edit",
           "headers": {
             "Cookie": "PHPSESSID={{sid_jane}}"
-          }
+          },
+          "captures": [
+            {
+              "var": "delete_token_jane_admin_edit",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ]
         },
         {
           "id": "jane-admin-edit-other",
@@ -725,7 +737,13 @@
           "path": "/en/admin/post/1/edit",
           "headers": {
             "Cookie": "PHPSESSID={{sid_jane}}"
-          }
+          },
+          "captures": [
+            {
+              "var": "delete_token_jane_edit_flash",
+              "from": "match:name=\"token\" value=\"([^\"]+)\""
+            }
+          ]
         },
         {
           "id": "jane-edit-other",

@@ -101,7 +101,22 @@ own address. The requests, by group (ids in the config, 135 in all):
 | Admin (`jane_admin`) | every admin page, own and another author's post (voter), an unknown id; new post: invalid (taken title, short content), five tags, no date, a malformed date, no `Origin`, valid (flash, list, then the flash gone), "save and create new"; the new posts on the blog, their slug and the RSS; edit (own, flash; another author's); delete (bad token, another author's, valid with the token read from the page by a `match:` capture); profile (invalid, valid, flash); password (wrong, too short, valid, which signs out), the old and new password, logout with and without a `Referer` |
 | Comments (`john_user`) | the admin refused (two), a comment too short, one with an `@` (the `IsTrue` spam rule), no `Origin`, an unknown post, a valid one in English and one in French (two mails), the post with the comment, a GET on the POST-only route |
 
-A/A_RESULT
+A/A runs (the original on both addresses, the same config, OLD then NEW then OLD again; hosted, ubuntu-latest):
+
+| Run | Result | What it showed |
+| --- | --- | --- |
+| 49973503220 | 1 query error, 3 pages differ | the schema query used `notnull` as a name (an SQLite keyword); the delete form's token was not captured (the run predates `match:` captures), so 3 pages differed. The Live Component requests were sent as GET (405): it re-renders by POST |
+| 49976866947 | 0 counted findings, 1 noise | 135 requests on both sides; the eight tables equal (posts 30 to 31 after two creates and a delete, comments 150 to 147 after two new and the five of the deleted post, tags 9 to 11); 2 mails on each side; 84 rows in the access matrix. One request differs between the two runs of the original itself: `jane-admin-edit`, whose delete form carries a token Symfony scrambles on every render |
+
+Reach, read from the exchanges of 49976866947 (not only "both sides agree"): sign-in leads to the signed-in pages (200, not a
+redirect); the Live Component answers 200 with results, 400 to a tampered checksum, 404 without its `Accept` header and 405 to a GET;
+delete with a bad token 303 (nothing deleted), another author's post 403, own post 303 and the post then 404; a post without a date
+500 (the original's own error, see "What counts"); comment form errors 422.
+
+After the second run, a `match:` capture of the delete token was added to every page that renders the delete form (`jane-admin-show`,
+`jane-admin-edit`, `jane-edit-flash`), as it already was on `jane-delete-page`. It is not confirmed by a third A/A run: every proof
+run replays the original twice and reports any request that differs between those two runs, so a remaining case shows there, and is
+fixed in the request list (a deviation, recorded here), never by a waiver.
 
 ## What counts
 
