@@ -1,0 +1,62 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "react-vite-to-nextjs",
+  "app": "tennis-shop",
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-17T12:42:57.783Z",
+  "result": "pass",
+  "run": {
+    "id": "50053060354",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50053060354",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "bf3fc7f134312110483c59f3c04b2803eab26e8c"
+  },
+  "port": {
+    "sha": "bf3fc7f134312110483c59f3c04b2803eab26e8c",
+    "tree": "57a368016a23c99d53307021f7241026451032a2"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "9e0fdd44fa6e906e409da609ce4250c65fc790e2d5063bb64fc1905a2581c5d0",
+    "verdict": "pass",
+    "generated": "2026-12-17T12:42:16.259Z"
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19.3.1"
+    },
+    {
+      "id": "next",
+      "version": "16.5.2"
+    },
+    {
+      "id": "react-hook-form",
+      "version": "7.93.0"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 158.0.8127.88"
+    },
+    {
+      "id": "node",
+      "version": "v22.23.5"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261129.15.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:9e0fdd44fa6e906e409da609ce4250c65fc790e2d5063bb64fc1905a2581c5d0"
+  },
+  "waivers": 0
+}
