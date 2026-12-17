@@ -23,6 +23,7 @@ label with `snippets/ViewText.kt`, which builds a `StaticLayout` the way `TextVi
 | text.08 | a library's own font asset (`TypefaceHelper.get(ctx, "Roboto-Medium")`) | copy the asset and `Typeface.createFromAsset` | The library draws its buttons with its bundled Roboto Medium, not the system one |
 | text.09 | `textAllCaps` (Material buttons) | `allCaps = true` (uppercases the string) | The accessibility text stays as typed in the original only when the transformation method is used; check the frame label |
 | text.11 | a focused `EditText`'s caret | `ViewText(caret = colorControlActivated)`: 2 dp, line top to line bottom, at max(0.5, horizontal - 0.5) px, visible when (uptime - focus time) % 1000 < 500 at draw time, redrawn every 500 ms only while the window has focus | `Editor.shouldRenderCursor` and `Blink`. A port without a caret, or with a free-running blink, is a real difference: the first never shows one, the second never lets the screen settle (PORT-LOG 21, 22) |
+| text.12 | a TextView with no `textColor` | `textAppearanceSmall`: AppCompat textColorSecondary (`#8A000000` light, `#B3FFFFFF` dark) | not textColorPrimary: the About text failed in dark |
 | text.10 | TextInputLayout floating label | 14 sp (`hintTextAppearance` -> `TextAppearance.AppCompat`) | Not 12 sp. Read the hint text appearance; the first draft guessed 12 and missed by 13 dp (PORT-LOG 2) |
 
 ## How the size rule was found
