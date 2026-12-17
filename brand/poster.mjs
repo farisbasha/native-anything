@@ -37,8 +37,12 @@ if (!facts.packs[id]) {
   const y = fs.readFileSync(path.join(dir, 'pack.yaml'), 'utf8');
   const fw = (side) => (y.match(new RegExp(`^${side}:\\n\\s+framework: (.+)$`, 'm')) ?? [])[1]?.trim();
   const [from, to] = [fw('from'), fw('to')];
-  override = { from: from ?? 'Before', to: to ?? 'After', fromTech: TECH[from] ?? null, toTech: TECH[to] ?? null, unit: 'checks', verdict: null, applications: [] };
+  const pj = fs.existsSync(path.join(dir, 'poster.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'poster.json'), 'utf8')) : {};
+  override = { from: pj.from?.label ?? from ?? 'Before', to: pj.to?.label ?? to ?? 'After', fromTech: TECH[from] ?? null, toTech: TECH[to] ?? null, unit: 'checks', verdict: null, applications: [] };
 }
+// The status the proof ledger gives now (rwa poster passes it): a pack demoted since the snapshot shows no verdict.
+const status = process.env.RWA_POSTER_STATUS;
+if (!override && status && status !== 'verified' && status !== 'stable') override = { ...facts.packs[id], verdict: null, applications: [], counts: null };
 const c = packPoster(id, facts, { w, h }, override);
 const r = await htmlToPng(c.html, out, w, h, { scale: 2 });
 await closeBrowser();

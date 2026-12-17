@@ -6,10 +6,12 @@ import '../styles/tokens.css';
 import sansUrl from '../assets/brand/fonts/InstrumentSans-Variable.woff2?url';
 import data from '../generated/landing.json';
 import how from '../generated/how.json';
+import markSvg from '../assets/brand/mark.svg?raw';
 
 const b = data.base;
 const site = (import.meta.env.SITE ?? 'https://farisbasha.github.io').replace(/\/$/, '');
-const MARK = 'M60.28 9.10 52.40 2.00 26.87 30.34 9.02 20.04 3.72 29.23 17.33 37.09 3.72 44.95 9.02 54.14 22.64 46.28 22.64 62.00 33.25 62.00 33.25 46.28 46.87 54.14 52.17 44.95 36.27 35.77Z';
+// the mark's path, from the file `node build.mjs logo` in brand/ copies here
+const MARK = /\sd="([^"]+)"/.exec(markSvg)![1];
 const packs = data.packs;
 const n = packs.length;
 const fmt = (x: number) => x.toLocaleString('en-US');
@@ -114,7 +116,7 @@ const desc = 'Move an application from one stack to another with your coding age
             ))}
           </div>
         ) : (
-          <div class="match empty"><p>No pack is verified in this build: the proof ledger was not read. Every migration and its status: <a href={`${b}/migrations/`}>Pick your migration</a>.</p></div>
+          <div class="match empty"><p>No pack is verified in this build{data.ledgerRead ? '' : ': the proof ledger was not read'}. Every migration and its status: <a href={`${b}/migrations/`}>Pick your migration</a>.</p></div>
         )}
 
         <section class="s" id="step">
@@ -148,7 +150,7 @@ const desc = 'Move an application from one stack to another with your coding age
       </div>
 
       <div class="w">
-        <section class="s" id="migrations">
+        {n > 0 && <section class="s" id="migrations">
           <div class="intro">
             <h2>{n} {n === 1 ? 'migration' : 'migrations'}, each with a public run</h2>
             <p>Every one was proved on a reference application by this project's own workflow; {data.packCount - n} more are experimental. For a backend, checks are requests, edge cases, access rules and database tables. <a href={`${b}/migrations/`}>All {data.packCount} migrations</a>.</p>
@@ -163,7 +165,7 @@ const desc = 'Move an application from one stack to another with your coding age
               </tbody>
             </table>
           </div>
-        </section>
+        </section>}
 
         <section class="s" id="evidence">
           <div class="ev">

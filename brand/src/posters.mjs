@@ -13,6 +13,10 @@ const T = tokens();
 const L = T.color.light;
 export const TM_LINE = 'Logos are trademarks of their owners; no endorsement implied.';
 export const REPO_URL = 'github.com/farisbasha/rewrite-anything';
+/** Lockup height on the posters, and the ink box of our mark inside a lockup of height h (from the mark path: 60 of 64
+ *  units tall, 56.6 wide, drawn at 0.78125 in the 64-unit lockup box). A third-party logo is capped by it. */
+const LOCKUP_H = 40;
+export const markInk = (h) => ({ h: (h * 60 * 0.78125) / 64 - 0.5, w: (h * 56.56 * 0.78125) / 64 - 0.5 });
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (n) => Number(n).toLocaleString('en-US');
 
@@ -25,8 +29,8 @@ html,body{overflow:hidden}
 body{font-family:Ins,sans-serif;color:${L.ink};-webkit-font-smoothing:antialiased;font-kerning:normal}
 .cv{width:1280px;display:flex;flex-direction:column;padding:56px 64px 44px;position:relative}
 .blue{background:${L.blue};color:#fff}.white{background:#fff}
-.top{display:flex;align-items:center;justify-content:space-between;height:34px}
-.lk{display:block;height:34px;align-self:flex-start;flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.lk{display:block;align-self:flex-start;flex:none}
 .kind{font-size:19px;font-weight:500;letter-spacing:-.005em}
 .blue .kind{color:#fff}.white .kind{color:${L.mute}}
 h1{font-weight:600;letter-spacing:-.028em;line-height:1.04;text-wrap:balance}
@@ -64,14 +68,14 @@ html,body{width:${w}px;height:${h}px}
 </style></head><body><div class="cv ${theme}">${body}</div></body></html>`;
 }
 
-const lockup = (theme, h = 34) => {
+const lockup = (theme, h = LOCKUP_H) => {
   const [, , vw, vh] = LOCKUP_VIEWBOX.split(' ').map(Number);
   const colours = theme === 'blue' ? ['#FFFFFF', '#FFFFFF'] : [L.blue, L.ink];
   return `<svg class="lk" data-box="lockup" role="img" aria-label="rewrite-anything" viewBox="${LOCKUP_VIEWBOX}" height="${h}" width="${((h * vw) / vh).toFixed(1)}">${lockupInner(...colours)}</svg>`;
 };
 const markSvg = (fill, size) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><path fill="${fill}" fill-rule="evenodd" d="${MARK_D}"/></svg>`;
 const arrow = (color, w = 34) => `<svg class="arrow" viewBox="0 0 34 16" width="${w}" height="${(w * 16) / 34}" aria-hidden="true"><path d="M1 8h29M23 2l7 6-7 6" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const top = (theme, kind) => `<div class="top">${lockup(theme)}${kind ? `<div class="kind" data-box="kind">${esc(kind)}</div>` : ''}</div>`;
+const top = (theme, kind, h = LOCKUP_H) => `<div class="top">${lockup(theme, h)}${kind ? `<div class="kind" data-box="kind">${esc(kind)}</div>` : ''}</div>`;
 const foot = (left) => `<div class="foot"><div data-box="source">${left}</div><div class="tm" data-box="tm">${TM_LINE}</div></div>`;
 
 // ---------------------------------------------------------------- the data the posters read
@@ -130,11 +134,12 @@ export const KINDS = [
   {
     id: 'mobile',
     kind: 'Mobile',
-    head: 'One Expo application, two native rewrites.',
+    head: 'Mobile applications, rewritten screen by screen.',
     sub: 'Every screen captured on iPhone and Android and compared with the original.',
     rows: [
       { from: 'expo', to: ['swiftui'], packs: ['expo-to-swiftui'] },
       { from: 'expo', to: ['jetpack-compose'], packs: ['expo-to-compose'] },
+      { from: 'flutter', to: ['expo'], packs: ['flutter-to-expo'] },
     ],
   },
   {
@@ -163,7 +168,7 @@ function rowResult(f, r, size) {
   };
 }
 
-const slot = (id, size, label) => techSlot(id, { size, label });
+const slot = (id, size, label, lockupH = LOCKUP_H) => techSlot(id, { size, label, cap: markInk(lockupH) });
 
 /** The kind poster and what it claims (for the checks). */
 export function kindPoster(k, f, size = { w: 1280, h: 640 }) {
@@ -225,7 +230,7 @@ ${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-n
 ${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
 </div>
 <div class="ov" style="margin-top:12px">
-${col('Mobile', ['expo-to-swiftui', 'expo-to-compose'])}
+${col('Mobile', ['expo-to-swiftui', 'expo-to-compose', 'flutter-to-expo'])}
 ${col('Full-stack and CMS', ['nextjs-to-laravel', 'wordpress-to-nextjs'])}
 <div class="col" style="background:none;color:#fff;padding:10px 0 0"><p class="sub" style="color:${L.onBlue2};font-size:16px">Numbers are checks, page states or screens that match, from attested runs in the proof ledger.</p></div>
 </div>
@@ -281,7 +286,8 @@ export function packPoster(id, f, size = { w: 1280, h: 640 }, override) {
   const verdictLine = verified ? `${fmt(v.pass)} of ${fmt(v.total)} ${unit} match${p.applications.length > 1 ? ' on the latest run' : v.waivers ? '' : ', no waivers'}` : 'Experimental: not in the proof ledger yet, so no result is claimed.';
   const kind = verified ? 'Verified migration' : 'Experimental migration';
   const src = verified ? `Run ${p.run.id}, ${p.run.date}${p.applications.length > 1 ? `. Proven on ${p.applications.length} applications.` : '.'}` : REPO_URL;
-  const plate = 76;
+  const plate = 72;
+  const LH = 52;
   const body = `<style>
 .pk .slot .plate{border:0}
 .pk .tn{font-size:24px;color:#fff;font-weight:600}
@@ -289,9 +295,9 @@ export function packPoster(id, f, size = { w: 1280, h: 640 }, override) {
 .st div{border-top:2px solid #fff;padding-top:14px}
 .st b{display:block;font-size:44px;font-weight:620;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .st span{display:block;font-size:19px;margin-top:6px;color:${L.onBlue2}}
-</style>${top('blue', kind)}
-<div class="mid pk" style="padding:18px 0 18px">
-<div style="display:flex;align-items:center;gap:22px" data-box="pair">${slot(p.fromTech ?? 'meta', plate, p.from)}${arrow('#FFFFFF', 40)}${slot(p.toTech ?? 'meta', plate, p.to)}</div>
+</style>${top('blue', kind, LH)}
+<div class="mid pk" style="padding:14px 0 14px">
+<div style="display:flex;align-items:center;gap:22px" data-box="pair">${slot(p.fromTech ?? 'meta', plate, p.from, LH)}${arrow('#FFFFFF', 40)}${slot(p.toTech ?? 'meta', plate, p.to, LH)}</div>
 <h1 data-box="head" style="font-size:${(p.from + p.to).length > 22 ? 70 : 82}px;margin-top:26px">${esc(p.from)} to ${esc(p.to)}</h1>
 <p data-box="verdict" style="font-size:${verified ? 38 : 28}px;font-weight:500;letter-spacing:-.022em;color:${L.onBlue2};margin-top:12px">${esc(verdictLine)}</p>
 ${stats.length ? `<div class="st" style="margin-top:34px" data-box="stats">${stats.map(([n, l]) => `<div><b>${typeof n === 'number' ? fmt(n) : esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}

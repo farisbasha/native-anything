@@ -62,6 +62,13 @@ function checkPosters(f) {
   const want = verifiedIds(f);
   if (JSON.stringify([...status].sort()) !== JSON.stringify(want)) P.push(`brand/posters/pack-status.json (${status.join(', ')}) differs from the verified packs in facts.json (${want.join(', ')}): run node build.mjs facts, then node build.mjs`);
   for (const c of compositions(f)) P.push(...checkSpec(c.file, c.make({ w: c.w, h: c.h }), status));
+  // every verified pack is on the overview and on one kind poster (a newly verified pack must be placed by hand)
+  const onOverview = new Set(overviewPoster(f).claims.filter((x) => x.claim).map((x) => x.pack));
+  const onKinds = new Set(KINDS.flatMap((k) => kindPoster(k, f).claims.filter((x) => x.claim).map((x) => x.pack)));
+  for (const id of want) {
+    if (!onOverview.has(id)) P.push(`${id} is verified but not on the overview poster: add it to overviewPoster in src/posters.mjs`);
+    if (!onKinds.has(id)) P.push(`${id} is verified but on no kind poster: add a row to KINDS in src/posters.mjs`);
+  }
   return P;
 }
 

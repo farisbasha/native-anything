@@ -108,6 +108,15 @@ const PROBE = function probe(W, H) {
       if (boxes[i].e.contains(boxes[j].e) || boxes[j].e.contains(boxes[i].e)) continue;
       if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) P.push(`overlap: "${name(boxes[i].e)}" and "${name(boxes[j].e)}"`);
     }
+  // TRADEMARKS.md rule 4: a third-party logo is never larger than our mark on the same canvas (height and area of the ink)
+  const mark = document.querySelector('[data-box=lockup] g');
+  if (mark) {
+    const m = mark.getBoundingClientRect();
+    for (const t of document.querySelectorAll('svg.tl')) {
+      const r = t.getBoundingClientRect();
+      if (r.height > m.height + 0.5 || r.width * r.height > m.width * m.height * 1.02) P.push(`a third-party logo is larger than our mark: "${t.getAttribute('aria-label')}"`);
+    }
+  }
   return [...new Set(P)];
 }.toString();
 let n = 0;

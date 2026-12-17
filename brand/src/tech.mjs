@@ -53,21 +53,23 @@ export function artwork(id) {
 }
 
 /** The logo as an inline SVG of the given height (unmodified artwork). Throws unless the allow-list says "logo". */
-export function logoSvg(id, { height = 40, maxWidth = Infinity } = {}) {
+export function logoSvg(id, { height = 40, maxWidth = Infinity, maxArea = Infinity } = {}) {
   if (!isLogo(id)) throw new Error(`tech logo "${id}" is not allow-listed as "logo" in brand/tech/allowlist.json`);
   const a = artwork(id);
-  const h = Math.min(height, maxWidth / a.ratio);
+  const h = Math.min(height, maxWidth / a.ratio, Math.sqrt(maxArea / a.ratio));
   return `<svg class="tl" role="img" aria-label="${a.title}" viewBox="${a.vb}" height="${h.toFixed(1)}" width="${(h * a.ratio).toFixed(1)}" preserveAspectRatio="xMidYMid meet">${a.inner}</svg>`;
 }
 
 /**
+ * `cap` is the ink box of our mark on the same poster ({ h, w } in px): a third-party logo is never taller than our
+ * mark and never covers a larger area (TRADEMARKS.md rule 4).
  * The technology slot used everywhere: a white plate holding the logo when it is allowed, otherwise our category
  * glyph; the name is always written beside it, so a slot reads the same whether or not a logo may be shown.
  */
-export function techSlot(id, { size = 64, label } = {}) {
+export function techSlot(id, { size = 64, label, cap } = {}) {
   const e = entries[id] ?? { id, name: label ?? id, category: 'meta', decision: 'text' };
   const name = label ?? e.name;
-  const inner = isLogo(id) ? logoSvg(id, { height: Math.round(size * 0.6), maxWidth: size * 0.74 }) : glyph(e.category, { size: Math.round(size * 0.5), stroke: '#4B5A8A' });
+  const inner = isLogo(id) ? logoSvg(id, { height: Math.min(Math.round(size * 0.6), cap?.h ?? Infinity), maxWidth: size * 0.74, maxArea: cap ? cap.h * cap.w : Infinity }) : glyph(e.category, { size: Math.round(size * 0.5), stroke: '#4B5A8A' });
   return `<span class="slot" data-tech="${id}" data-logo="${isLogo(id)}"><span class="plate" style="width:${size}px;height:${size}px">${inner}</span><span class="tn">${name}</span></span>`;
 }
 
@@ -87,7 +89,12 @@ export function writeTech() {
 /** brand/THIRD-PARTY-LOGOS.md, generated from the allow-list (one source). */
 export function thirdPartyLogosMd() {
   const row = (e) => {
-    const src = e.decision !== 'logo' ? 'name as text' : e.source === 'official' ? `owner's file \`tech/logos/${e.file}\`` : `simple-icons ${allow.simpleIconsVersion} \`${e.simpleIconsSlug}\` (CC0 artwork)`;
+    const src =
+      e.decision !== 'logo'
+        ? 'name as text'
+        : e.source === 'official'
+          ? `owner's file [\`tech/logos/${e.file}\`](${e.officialUrl})`
+          : `simple-icons ${allow.simpleIconsVersion} [\`${e.simpleIconsSlug}\`](https://github.com/simple-icons/simple-icons/blob/${allow.simpleIconsVersion}/icons/${e.simpleIconsSlug}.svg) (CC0 artwork)`;
     return `| ${e.name} | ${e.decision} | ${src} | [guideline](${e.guidelineUrl}) | ${e.checked} | ${(e.credit ?? '').replace(/\|/g, '\\|')} |`;
   };
   const list = allow.entries.filter((e) => e.decision !== 'meta');
