@@ -23,7 +23,10 @@ echo "== [$label] dropped"; cat "$work/urls.dropped.json"
 if [ -n "${RWA:-}" ]; then
   node "$here/api-config.mjs" "$work/urls.json" "$work/addresses.api.json" >/dev/null
   cp "$here/page-facts.mjs" "$work/"
-  RWA_OLD_URL=$ORIGIN RWA_NEW_URL=$ORIGIN node "$RWA" prove api --config "$work/addresses.api.json" --out "$work/api" 2>&1 | tail -25 || true
+  node "$here/selfcheck-proxy.mjs" 18111 "$ORIGIN_PORT" & px=$!
+  RWA_OLD_URL=$ORIGIN RWA_NEW_URL=http://127.0.0.1:18111 node "$RWA" prove api --config "$work/addresses.api.json" --out "$work/api" 2>&1 | tail -25 || true
+  kill "$px" || true
+  echo "== [$label] api report"; node -e 'const r=require(process.argv[1]);console.log(JSON.stringify(r.summary))' "$work/api/proof-report.v0.json" || true
   echo "== [$label] api findings"; node -e 'const f=require(process.argv[1]);const a=Array.isArray(f)?f:(f.findings??[]);console.log("findings",a.length);for(const x of a.slice(0,20))console.log(x.severity,x.summary)' "$work/api/findings.json" || true
 fi
 kill "$sp"; wait "$sp" 2>/dev/null || true
