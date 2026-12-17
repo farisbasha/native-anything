@@ -166,7 +166,7 @@ fun EditScreen(item: ToDo, dark: Boolean, isNew: Boolean, pickerOpen: Boolean) {
             // EditText underline: abc_edit_text_material = 4 dp inset left/right, 7 dp bottom; activated = 2 dp colorAccent line
             Box(Modifier.at(36.dp, 139.33.dp).size(339.4.dp, 2.dp).background(C.amber))
             Field(item.text, Modifier.at(32.dp, 98.3.dp).size(347.4.dp, 49.9.dp), focused = !pickerOpen) {
-                ViewText(it, 18f, Color.White, Modifier.at(3.86.dp, 15.03.dp), semanticsLabel = null)
+                ViewText(it, 18f, Color.White, Modifier.at(3.86.dp, 15.03.dp), semanticsLabel = null, caret = if (pickerOpen) null else C.amber)
             }
         }
         Box(Modifier.at(0.dp, dPanel.dp).fillMaxWidth()) {

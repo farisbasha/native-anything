@@ -111,3 +111,14 @@ The whole-pixel size rule (10) moved list, add, edit, settings, about and remind
 
 20. **A dialog window casts a shadow** (`windowElevation`, again `floating_window_z` = 16 dp) that darkens the dimmed screen around it
     (#192048 becomes #171E43 beside the picker). The port's dialog box had none.
+
+### Iteration 7 (light 50005139625: **8 of 8**; dark 50006117746: 7 of 8, edit "close" on a 173 px² cluster)
+
+21. **The port had no caret.** Its title field was drawn by `ViewText` over a transparent `BasicTextField`, so the focused field showed
+    no caret, while the original's blinks (amber, 2 dp). Dark run 50006117746 captured the original mid-blink with the caret on: a
+    3 x 60 px cluster at the end of "Buy groceries for the week". The port now draws the caret as `Editor` does (see `ViewText`, `caret`).
+22. **Blink phase is not controlled by the capture.** `Editor` blinks every 500 ms whenever a field is focused (no system setting turns
+    it off, AOSP `Editor.shouldBlink`), and the capture takes the first three identical frames, so either side can be captured with the
+    caret on or off. Count so far: the original's caret was on in 1 of 15 captures of `add` and `edit` (runs 4 to 7, light and dark, and
+    the 3-capture noise floors). With the caret drawn on both sides, a screen still fails when the two captures land in different phases.
+    That is a limit of the capture, reported with every result, not hidden: no mask, no threshold change, no rerun until green.

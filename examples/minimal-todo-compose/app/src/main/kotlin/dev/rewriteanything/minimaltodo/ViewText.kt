@@ -21,6 +21,9 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +78,11 @@ fun ViewText(
     allCaps: Boolean = false,
     includePad: Boolean = true,
     roundSize: Boolean = true,
+    /**
+     * A focused EditText's caret at the end of the text, drawn like `Editor`: `abc_text_cursor_material` (2 dp, colorControlActivated)
+     * from the line's top to its bottom, left edge at max(0.5, horizontal - 0.5) px, shown for 500 ms then blinking every 500 ms.
+     */
+    caret: Color? = null,
     semanticsLabel: String? = text,
 ) {
     val density = LocalDensity.current
@@ -91,13 +99,31 @@ fun ViewText(
     }
     val (pl, pt, pr, pb) = pad.map { it.value * density.density }
     val box = remember { Box0() }
+    var caretOn by remember { mutableStateOf(true) }
+    if (caret != null) {
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(500)
+                caretOn = !caretOn
+            }
+        }
+    }
     val sem = if (semanticsLabel != null) Modifier.semantics { this.text = AnnotatedString(semanticsLabel) } else Modifier
     Layout(
         content = {},
         modifier = modifier.then(sem).drawBehind {
             box.version
             val l = box.layout ?: return@drawBehind
-            translate(box.dx, box.dy) { l.draw(drawContext.canvas.nativeCanvas) }
+            translate(box.dx, box.dy) {
+                l.draw(drawContext.canvas.nativeCanvas)
+                if (caret != null && caretOn) {
+                    val line = l.lineCount - 1
+                    val left = maxOf(0.5f, l.getPrimaryHorizontal(shown.length) - 0.5f).toInt().toFloat()
+                    val w = (2 * density.density).toInt().toFloat()
+                    drawRect(caret, androidx.compose.ui.geometry.Offset(left, l.getLineTop(line).toFloat()),
+                        androidx.compose.ui.geometry.Size(w, (l.getLineBottom(line) - l.getLineTop(line)).toFloat()))
+                }
+            }
         },
     ) { _, c ->
         val desired = ceil(TextLayout.getDesiredWidth(shown, paint)).toInt()
