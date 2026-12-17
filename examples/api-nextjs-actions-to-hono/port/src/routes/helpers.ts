@@ -1,4 +1,6 @@
 import type { Context } from "hono"
+import type { ServerResponse } from "node:http"
+import { RESPONSE_ALREADY_SENT } from "@hono/node-server/utils/response"
 import { getSessionCookie } from "better-auth/cookies"
 import { runWithRequest, takeSetCookies, dedupeSetCookies, RedirectSignal } from "@/lib/request-context"
 import config from "@/lib/config"
@@ -14,13 +16,17 @@ export function noCookieRedirect(c: Context): Response | null {
 }
 
 /**
- * An empty response. The Node adapter adds Content-Type text/plain to a response whose body is null or empty;
- * a body stream that closes at once gets no content type, as with the original.
+ * An empty response with no content type, as Next.js sends a redirect. The Node adapter adds Content-Type text/plain to a
+ * response whose body is null or empty, and to every response that has Set-Cookie headers. So an empty response is
+ * written on the Node response directly.
  */
-export function emptyResponse(status: number, headers: Record<string, string>, cookies: string[] = []): Response {
-  const h = new Headers(headers)
-  for (const c of dedupeSetCookies(cookies)) h.append("set-cookie", c)
-  return new Response(new ReadableStream({ start: (c) => c.close() }), { status, headers: h })
+export function emptyResponse(c: Context, status: number, headers: Record<string, string>, cookies: string[] = []): Response {
+  const out = (c.env as { outgoing?: ServerResponse } | undefined)?.outgoing
+  if (!out) return new Response(new ReadableStream({ start: (s) => s.close() }), { status, headers })
+  const list = dedupeSetCookies(cookies)
+  out.writeHead(status, list.length ? { ...headers, "set-cookie": list } : headers)
+  out.end()
+  return RESPONSE_ALREADY_SENT
 }
 
 /** Adds the Set-Cookie lines better-auth produced while the session was read, one per cookie name. */
@@ -71,7 +77,7 @@ export function getRoute(run: (c: Context) => Promise<Response>) {
         return withCookies(res, takeSetCookies())
       })
     } catch (e) {
-      if (e instanceof RedirectSignal) return emptyResponse(307, { location: e.url }, e.cookies)
+      if (e instanceof RedirectSignal) return emptyResponse(c, 307, { location: e.url }, e.cookies)
       console.error(e)
       return new Response("Internal Server Error", { status: 500 })
     }
