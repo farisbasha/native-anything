@@ -76,10 +76,12 @@ default content removed; the test data imported with its authors and media; the 
    this post: its page and the 7 feeds that carry it (the noise floor marked all 8). No port can match a shuffle and the rules allow no
    waiver, so `orderby="rand"` is removed from that post; the pictures keep the order the shortcode lists. The build fails if any shuffled
    gallery is left.
-5. **No two categories share a name.** The test data has two categories called "Foo A" (`foo-a`, and `foo-a-foo-parent` under "Foo
-   Parent"). WordPress lists a post's categories by name, so the two swapped places between requests: asked against itself (run
-   49999225126), the original differed on "Edge Case: Many Categories" and on the July 2009 archive that shows it, and the noise floor
-   marked both. The child is renamed "Foo A (child)". The build fails if two terms of one taxonomy share a name.
+5. **No two terms of one taxonomy share a name.** The test data has two categories called "Foo A" (`foo-a`, and `foo-a-foo-parent`
+   under "Foo Parent"), and the import makes two tags called "content περιεχόμενο" (`content`, `content-2`). WordPress lists a post's
+   terms by name, so such terms swap places between requests: asked against itself (run 49999225126), the original differed on "Edge
+   Case: Many Categories" and on the July 2009 archive that shows it, and the noise floor marked both. Every term whose name an older term
+   of its taxonomy already has gets its slug added in brackets ("Foo A (foo-a-foo-parent)", "content περιεχόμενο (content-2)"). The build
+   fails if two terms of one taxonomy still share a name.
 
 The footer widget area is empty (`wp widget list sidebar-1` lists nothing after the theme switch). The one scheduled post (2030-01-01) is
 not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
