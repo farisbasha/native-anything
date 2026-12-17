@@ -248,7 +248,7 @@ export function verifiedPage(model) {
     L.push(`| [${cell(p.title)}](${b}/migrations/${p.id}/) | ${cell(kind)} | ${surfaces} | ${names.length || 1} | ${run} | ${planted} |`);
   }
   L.push('');
-  L.push(`"Planted defects caught" counts mistakes put into that port on purpose, written down before the run, and how many the proof flagged: from the pack's \`proof/DEFECTS.md\`, else the committed seeded-defect run of its API rig. Where no scored list is committed, the column says so instead of guessing.`, '');
+  L.push(`"Planted defects caught" counts mistakes put into that port on purpose, written down before the run, and how many the proof flagged: from the pack's \`DEFECTS.md\` (in \`proof/\` or its first application's folder), else the committed seeded-defect run of its API rig. Where no scored list is committed, the column says so instead of guessing.`, '');
   L.push('## The judge on its own', '');
   L.push(`Separately from any one migration, \`rwa selftest\` plants known mistakes into recorded screenshots: the judge catches **${s.planted.caught} of ${s.planted.trials}** (${s.planted.catchRate}%), and raises ${s.benign.falseAlarms} false alarms in ${s.benign.trials} harmless changes. What it misses is listed on the [evidence page](${b}/evidence/).`, '');
   L.push('## Not verified yet', '');
