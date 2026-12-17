@@ -122,6 +122,28 @@ describe('diffWhere: which labelled element holds the counted diff', () => {
       { inkMatch: 98.5, maxClusterPx: 0 },
     );
     assert.equal(w.surface?.[0].label, 'Edit');
+    assert.equal(w.surface?.[0].share, 100);
+  });
+
+  it('gives the surface share by differing pixels, not by the area of the box', () => {
+    // the recoloured chip sits inside a large card whose own pixels did not change
+    const a = img([[20, 10, 24, 16, [230, 230, 235]]]);
+    const b = img([[20, 10, 24, 16, [200, 200, 210]]]);
+    const o = { ...opts, flats: ['#FFFFFF', '#E6E6EB'] };
+    const { result, diff } = comparePngs(a, b, o);
+    const w = diffWhere(
+      {
+        a,
+        b,
+        diff,
+        pixel: result,
+        opts: o,
+        original: [el('Card', 0, 0, 60, 40), el('Edit', 20, 10, 24, 16), el('Other', 0, 0, 10, 10)],
+        port: [],
+      },
+      { inkMatch: 0, maxClusterPx: 0 },
+    );
+    assert.deepEqual(w.surface, [{ label: 'Edit', share: 100 }]);
   });
 });
 

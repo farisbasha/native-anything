@@ -2,9 +2,13 @@
  * Where a failed pixel check's counted pixels are: which labelled elements hold them. Reporting only: the judge adds the
  * names to the reason line (`ink match 98.2% < 98.5%, mostly in "Today" (71 %)`); no verdict reads them.
  *
- * Rule (fixed before any planted-defect run used it): every counted pixel goes to the innermost (smallest) element box of
- * the original that contains it, or, outside all of them, to the innermost box of the port. An element is named when it
- * holds at least 10 % of the check's counted pixels; at most 3 names, largest share first.
+ * Rule: every counted pixel goes to the innermost (smallest) element box of the original that contains it, or, outside all
+ * of them, to the innermost box of the port. An element is named when it holds at least 10 % of the check's counted pixels;
+ * at most 3 names, largest share first; boxes with the same label count as one name. For the ink check the counted pixels
+ * are pixelmatch's counted diff pixels, for the largest cluster those inside its box, for the flat-surface check the pixels
+ * inside the largest surface cluster's box whose colour differs by more than the flat tolerance. The rule was written
+ * before the 17 Dec defect runs were re-judged with it; the same-label merge and the wording were settled while replaying
+ * them (docs: the pull request that added this file).
  */
 import type { PNG } from 'pngjs';
 
@@ -154,8 +158,16 @@ export function diffWhere(input: WhereInput, t: { inkMatch: number; maxClusterPx
     const tol = opts.flatTolerance ?? PIXEL_DEFAULTS.flatTolerance;
     const gap = opts.clusterGapPx ?? PIXEL_DEFAULTS.clusterGapPx;
     const c: Cluster | undefined = surfaceClusters(a, b, ignore, tol, gap)[0];
+    const differs = (p: number) => {
+      const i = p * 4;
+      return (
+        Math.abs(a.data[i] - b.data[i]) > tol ||
+        Math.abs(a.data[i + 1] - b.data[i + 1]) > tol ||
+        Math.abs(a.data[i + 2] - b.data[i + 2]) > tol
+      );
+    };
     out.surface = c
-      ? attribute(diff.width, diff.height, (p) => !ignore[p], original, port, opts.scale, c)
+      ? attribute(diff.width, diff.height, (p) => !ignore[p] && differs(p), original, port, opts.scale, c)
       : [];
   }
   return out;
