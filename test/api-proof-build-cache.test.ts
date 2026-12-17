@@ -25,7 +25,13 @@ test('build-port only restores the build cache', () => {
 
 test('port-cache saves only for the dispatched commit, never for another ref or a fresh re-proof', () => {
   const job = wf.jobs['port-cache'];
-  for (const want of ["inputs.port_ref == ''", "inputs.judge_ref == ''", "inputs.kind != 'fresh'"])
+  for (const want of [
+    "inputs.port_ref == ''",
+    "inputs.judge_ref == ''",
+    "inputs.kind != 'fresh'",
+    'default_branch',
+    "outputs.cached != '[]'",
+  ])
     assert.ok(String(job.if).includes(want), `port-cache runs only when ${want}`);
   // biome-ignore lint/suspicious/noExplicitAny: workflow step
   for (const s of job.steps as any[])
@@ -39,13 +45,9 @@ test('plan passes buildCache through and check.mjs validates it', () => {
     encoding: 'utf8',
   });
   assert.equal(plan.status, 0, plan.stderr);
-  const rows: { id: string; buildCache: string }[] = JSON.parse(plan.stdout);
+  const rows: { id: string; dir: string; portDir: string; buildCache: string }[] = JSON.parse(plan.stdout);
   for (const r of rows)
     assert.equal(typeof r.buildCache, 'string', `${r.id}: buildCache is a string ('' = none)`);
-  for (const r of rows.filter((x) => x.buildCache)) {
-    const proof = JSON.parse(
-      fs.readFileSync(path.join(root, 'examples', `api-${r.id}`, 'proof.json'), 'utf8'),
-    );
-    assert.ok(fs.existsSync(path.join(root, 'examples', `api-${r.id}`, proof.portDir, r.buildCache)));
-  }
+  for (const r of rows.filter((x) => x.buildCache))
+    assert.ok(fs.existsSync(path.join(root, r.dir, r.portDir, r.buildCache)));
 });

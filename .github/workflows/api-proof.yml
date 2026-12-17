@@ -79,6 +79,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.ports.outputs.matrix }}
+      cached: ${{ steps.cached.outputs.matrix }}
       judge: ${{ steps.refs.outputs.judge }}
       port: ${{ steps.refs.outputs.port }}
       judge_sha: ${{ steps.sha.outputs.judge_sha }}
@@ -99,6 +100,10 @@ jobs:
         env:
           PAIR: ${{ inputs.pair || 'all' }}
         run: matrix=$(node scripts/api-proof/plan.mjs "$PAIR") && echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+      - id: cached # the proofs with a `buildCache`: only those get a port-cache job
+        env:
+          PAIR: ${{ inputs.pair || 'all' }}
+        run: matrix=$(node scripts/api-proof/plan.mjs "$PAIR" --cached) && echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
       # Port commit and the git tree of each port folder, for the ledger. Git only: no port code runs here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -166,30 +171,29 @@ jobs:
   port-cache:
     # Trusted writer of the build cache that build-port restores. It builds the dispatched commit's own port (no other
     # ref is checked out: docs/threat-model.md) and saves the build layers under the hash of the proof's `buildCache`
-    # file. Skipped when the port or the judge comes from another ref, and for the fresh re-proof.
+    # file. Default branch only (every other branch restores that cache, and the shared cache quota holds one copy);
+    # skipped when the port or the judge comes from another ref, and for the fresh re-proof.
     needs: plan
-    if: inputs.port_ref == '' && inputs.judge_ref == '' && inputs.kind != 'fresh'
+    if: needs.plan.outputs.cached != '[]' && github.ref_name == github.event.repository.default_branch && inputs.port_ref == '' && inputs.judge_ref == '' && inputs.kind != 'fresh'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
-        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        proof: ${{ fromJSON(needs.plan.outputs.cached) }}
     steps:
-      - if: matrix.proof.buildCache != ''
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - id: cache
-        if: matrix.proof.buildCache != ''
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/port-cache
           key: port-build-${{ matrix.proof.id }}-${{ hashFiles(format('{0}/{1}/{2}', matrix.proof.dir, matrix.proof.portDir, matrix.proof.buildCache)) }}
           restore-keys: port-build-${{ matrix.proof.id }}-
       - name: Build the port and export its build layers
-        if: matrix.proof.buildCache != '' && steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true'
         env:
           PROOF_DIR: ${{ matrix.proof.dir }}
         run: |
@@ -198,7 +202,7 @@ jobs:
           FROM=""; if [ -d "$C" ]; then FROM="--cache-from type=local,src=$C"; fi
           DOCKER_BUILD_FLAGS="$FROM --cache-to type=local,dest=$C-new,mode=max" "$PROOF_DIR/rig/rig.sh" build-new
           rm -rf "$C" && mv "$C-new" "$C" && du -sh "$C"
-      - if: matrix.proof.buildCache != '' && steps.cache.outputs.cache-hit != 'true'
+      - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/port-cache

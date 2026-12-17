@@ -127,12 +127,11 @@ privileged publish step (ledger and attestation) is `.github/workflows/prove-pub
 A port with a compiled build (Rust, for example) names a lock file in `proof.json`: `"buildCache": "Cargo.lock"`
 (a path under `portDir`). The hosted run then caches the port's Docker build layers under the hash of that file:
 `build-port` restores them (it never saves, because it builds code from `port_ref`), and a separate `port-cache` job
-builds the dispatched commit's own port and saves them. `port-cache` is skipped when `port_ref` or `judge_ref` names
-another ref and for the fresh re-proof, so a pull request can never write a cache that a later run restores. With
+builds the dispatched commit's own port and saves them. `port-cache` runs on the default branch only (other branches restore its cache) and is skipped when
+`port_ref` or `judge_ref` names another ref and for the fresh re-proof, so a pull request can never write a cache that a later run restores. With
 `buildCache`, `rig.sh build-new` must build with `docker buildx build --load` (the cache import needs a BuildKit
 container builder), and `Dockerfile.new` should copy the manifest and the lock file before the sources, so the
-dependency layer depends on them alone. `examples/api-express-to-axum` is the example: a cold build takes several
-minutes, a build from the cache about one.
+dependency layer depends on them alone. The measured times of each proof are in its README.
 
 ## Who runs the hosted proof
 

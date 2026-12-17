@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Lists the API proofs: every examples/*/proof.json. Usage: plan.mjs [pair-id|all]  -> JSON matrix for GitHub Actions.
+// Lists the API proofs: every examples/*/proof.json. Usage: plan.mjs [pair-id|all] [--cached]  -> JSON matrix for GitHub Actions
+// (--cached: only the proofs with a `buildCache`; may be empty).
 // A proof folder is the whole contract (docs/api-proofs.md): adding a folder adds a proof, no workflow edit.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,5 +35,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`no proof matches "${want}"`);
     process.exit(1);
   }
-  console.log(JSON.stringify(out));
+  console.log(JSON.stringify(process.argv.includes('--cached') ? out.filter((p) => p.buildCache) : out));
 }
