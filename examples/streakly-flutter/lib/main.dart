@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -31,10 +32,14 @@ Future<void> main() async {
       await platform.invokeMethod<String>('filesDir') ??
       Directory.systemTemp.path;
   final store = await Store.open(dir);
+  // iOS: the proof harness launches with `-RwaRoute /habit/h1` (UserDefaults); Android gets it from the activity intent
+  final route = defaultTargetPlatform == TargetPlatform.iOS
+      ? await platform.invokeMethod<String>('initialRoute')
+      : null;
   final dpr =
       WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
   await RNMetrics.preload(dpr, [for (final t in Ty.all) (t.size, t.weight)]);
-  runApp(StreaklyApp(store: store));
+  runApp(StreaklyApp(store: store, initialRoute: route));
 }
 
 class StreaklyApp extends StatelessWidget {

@@ -1,4 +1,0 @@
----
-type: docs
----
-The docs site has a page for every pack (what is covered, proof numbers, known gaps, start commands, evidence and how to verify it), a "Pick your migration" table, an Evidence page (ledger, judge self-test, agent evals including the ones with no effect, NO-GO gates) and three get-started guides (migrate, use with your coding agent, contribute a pack). All of it is generated from `packs/`, the proof reports and the proof ledger when the site is built, so a new pack needs no site edit. CI runs `node site/scripts/check-generated.mjs` and fails when a page can no longer be generated from the repository; the site is rebuilt when the ledger changes. Colours, fonts and the radius moved to one token file (`site/src/styles/tokens.css`), the logo to two files in `site/src/assets/brand/`.

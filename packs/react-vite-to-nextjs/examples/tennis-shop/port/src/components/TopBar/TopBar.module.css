@@ -1,0 +1,13 @@
+.topBar {
+    display: flex;
+    max-width: 100rem;
+    margin: 0 auto;
+    min-height: 5rem;
+}
+
+.topBar > * {
+    width: 33.3%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

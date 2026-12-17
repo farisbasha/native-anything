@@ -76,6 +76,10 @@ needs) or `none` (report only; use it while a port is still being fixed). Option
 - `portServer`: `start-port.sh <built-dir> <port>` starts the port's server in the foreground (`exec`), for example `next start`. It
   runs in the capture job, which has no token, next to the mock API; the port is captured at that address instead of from a static
   folder. The built folder must hold everything the server needs (its production `node_modules` too).
+- `originalServer`: the same for an original that cannot be served as files, for example a PHP site such as WordPress:
+  `start-original.sh <built-dir> <port>` runs in the judge job (read-only token) after `build-original.sh`, in the foreground, and must
+  stop what it started when it gets SIGTERM. Use it only when the original renders on a server: a static original is served as files.
+  `startSeconds` (both servers, default 60, at most 600) is how long the capture waits for the first answer.
 - `pageChecks.console`: the captures record console errors and uncaught exceptions, and a state fails when the port reports one that
   the original does not. This is how a hydration mismatch is caught: React repairs the page, so the settled screenshot looks right.
 - `pageChecks.withoutJavaScript`: for these states the address is loaded once more with JavaScript off, and the structure check compares
@@ -182,6 +186,21 @@ The page's clock is frozen (2 March 2026 unless the flow says otherwise), the br
 a cookie "for one hour" from the page's clock sets one that has already expired, and the sign-in is lost without an error: both sides
 then show the sign-in page and match. Put `"now": "2030-01-15T09:00:00Z"` in the flow file, and look at the original's signed-in captures
 before you trust them. For a control without text (an icon button, a `div` with a handler) use `{ "click": "<css selector>" }`.
+
+## Behaviour: keys, Enter and selects
+
+`type` sets a field's value and fires one `input` event, which is enough for React, Vue and Angular forms. Older code often listens
+to the keyboard instead: jQuery `.on('keyup')`, AngularJS `ng-keyup`, a validation plugin that checks on `keyup` or `focusout`, a tag
+field that adds its tag on Enter. For those use real key events:
+
+| Action | What the page receives |
+|---|---|
+| `{ "keys": { "selector": "<css>", "text": "<s>" } }` | focus, then per character `keydown`, `keypress`, `input`, `keyup` |
+| `{ "press": "Enter", "selector": "<css>" }` | one key (`Enter`, `Tab`, `Escape`, `Backspace`, `ArrowDown`, `ArrowUp`, `Space` or one character) on the focused element, or on `selector` after focusing it; Enter in a form field submits the form as it does for a person |
+| `{ "select": { "selector": "<css>", "value": "<v>" } }` | the option is chosen, then `input` and `change` |
+
+A flow with an action the driver does not know (a misspelt verb, `hover`) is refused when it is read; before, the action was skipped
+and the state was captured without it.
 
 ## Limits
 

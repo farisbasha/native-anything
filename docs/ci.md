@@ -225,7 +225,7 @@ capture**: fonts, the rasteriser and the system bars differ, so numbers from thi
 The original is built for x86_64 only (its Release APK would not run on the emulator otherwise) and cached by commit.
 The job uploads the board, the proof report (schema v0), the run folders and the structural report as the `android-proof` artifact.
 
-A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
+A run is recorded in the [proof ledger](proof-ledger.md) only when it is dispatched on `main`, light, all screens, with the original built in the job, and the config and target name a pack: `examples/streakly-compose/rewrite-anything.config.json` with `to_framework=jetpack-compose` (`expo-to-compose`) or `examples/streakly-flutter/rewrite-anything.config.json` with `to_framework=flutter` (`expo-to-flutter`), or `examples/streaks-expo/rewrite-anything.config.json` with `to_framework=react-native-expo`, `original_build`, and the pinned Streaks `source_repo` and `source_sha` (`flutter-to-expo`). The `Which pack this run is a ledger proof for` step decides; anything else is not recorded.
 
 ## Reproducing the iOS proof on a hosted runner
 

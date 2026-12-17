@@ -1,0 +1,19 @@
+.header {
+    margin-bottom: 1.3rem;
+    display: block;
+    text-align: center;
+}
+.container {
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    border: 1px solid skyblue;
+    border-radius: 0.5rem;
+    width: 100%;
+    max-width: 25rem;
+}
+.input {
+    margin: 0.4rem 0;
+    padding: 0.5rem 1rem;
+}

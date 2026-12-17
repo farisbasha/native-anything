@@ -22,6 +22,9 @@ database mapping and the rig layout with the Express and Hono examples; only `po
 
 With the cookie comparison switched on (`normalise.cookies`) this port, like the others, had to learn to set the callback-url cookie on every auth request, renew the session cookie on a session read and clear it on sign out only when one was sent; see [the Express README](../api-nextjs-api-to-express/README.md#what-the-stricter-checks-found-and-fixed).
 
+zod 4 changed the default error wording (`Required` became `Invalid input: expected object, received undefined`, and so on); the ports pin the zod 3 text the original answers with (`src/lib/validation.ts`, pinned by `port/test/validation.test.ts`).
+
+
 ## Run it
 
 ```bash

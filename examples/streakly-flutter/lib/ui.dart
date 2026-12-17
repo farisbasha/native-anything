@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'model.dart';
@@ -110,10 +112,18 @@ class Card extends StatelessWidget {
     align: cross,
     justify: justify,
     flex: flex,
-    decoration: BoxDecoration(
-      color: background ?? pal(context).backgroundElement,
-      borderRadius: BorderRadius.circular(cardRadius),
-    ),
+    // iOS: the original's cards use `borderCurve: 'continuous'` (the iOS corner curve), not a circular arc
+    decoration: defaultTargetPlatform == TargetPlatform.iOS
+        ? ShapeDecoration(
+            color: background ?? pal(context).backgroundElement,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(cardRadius),
+            ),
+          )
+        : BoxDecoration(
+            color: background ?? pal(context).backgroundElement,
+            borderRadius: BorderRadius.circular(cardRadius),
+          ),
     children: children,
   );
 }
@@ -289,7 +299,9 @@ class CheckButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = pal(context);
-    return tap(
+    // iOS: RN's accessible card hides its children, so the check is part of the card's label (HabitCard), not an element
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final button = tap(
       TweenAnimationBuilder<Color?>(
         tween: ColorTween(end: done ? color : p.textMuted),
         duration: const Duration(milliseconds: 200),
@@ -306,8 +318,9 @@ class CheckButton extends StatelessWidget {
             : null,
       ),
       onTap: onPress,
-      label: done ? '✓' : null,
+      label: done && !ios ? '✓' : null,
     );
+    return ios ? ExcludeSemantics(child: button) : button;
   }
 }
 
@@ -453,6 +466,9 @@ class RNSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return _IosSwitch(checked: checked, onChange: onChange, trackColor: trackColor);
+    }
     return Semantics(
       container: true,
       toggled: checked,
@@ -511,6 +527,76 @@ class RNSwitch extends StatelessWidget {
     );
   }
 }
+
+/// RN's iOS `Switch` is a `UISwitch` (63 x 28 pt on iOS 26) in a box 2 pt wider; the port embeds the real one (platform view
+/// `rwa/switch`, RwaChannels.swift) so its pixels are the original's. Taps are handled by the UISwitch itself.
+class _IosSwitch extends StatefulWidget {
+  const _IosSwitch({
+    required this.checked,
+    required this.onChange,
+    required this.trackColor,
+  });
+  final bool checked;
+  final ValueChanged<bool> onChange;
+  final Color trackColor;
+
+  @override
+  State<_IosSwitch> createState() => _IosSwitchState();
+}
+
+class _IosSwitchState extends State<_IosSwitch> {
+  MethodChannel? _channel;
+
+  @override
+  void didUpdateWidget(_IosSwitch old) {
+    super.didUpdateWidget(old);
+    if (old.checked != widget.checked) _channel?.invokeMethod<void>('set', widget.checked);
+  }
+
+  void _created(int id) {
+    final c = MethodChannel('rwa/switch_$id');
+    c.setMethodCallHandler((call) async {
+      if (call.method == 'changed') widget.onChange(call.arguments as bool);
+    });
+    _channel = c;
+  }
+
+  @override
+  Widget build(BuildContext context) => RNView(
+    width: 63,
+    height: 28,
+    children: [
+      RNItem(
+        absolute: true,
+        // calibrated on the original (iPhone 16, 3x, iOS 26.5, Settings): the box is 63 pt wide, as the original's frame says, and
+        // RN draws the UISwitch 11 px (11 / 3 pt) above where the row centres it
+        left: 0,
+        top: -11 / 3,
+        width: 63,
+        height: 28,
+        child: UiKitView(
+          viewType: 'rwa/switch',
+          creationParams: {
+            'checked': widget.checked,
+            'tint': widget.trackColor.toARGB32(),
+          },
+          creationParamsCodec: const StandardMessageCodec(),
+          onPlatformViewCreated: _created,
+        ),
+      ),
+    ],
+  );
+}
+
+/// iOS only: paints [child] [px] device pixels to the right (negative = left) of where the layout puts it. For offsets
+/// measured on the original that the layout rules do not explain; say where each one comes from at the call site.
+Widget iosNudge(BuildContext context, double px, Widget child) =>
+    defaultTargetPlatform == TargetPlatform.iOS
+    ? Transform.translate(
+        offset: Offset(px / MediaQuery.devicePixelRatioOf(context), 0),
+        child: child,
+      )
+    : child;
 
 /// `StyleSheet.hairlineWidth` rule between rows: one device pixel, 8 dp above and below.
 class Divider extends StatelessWidget {

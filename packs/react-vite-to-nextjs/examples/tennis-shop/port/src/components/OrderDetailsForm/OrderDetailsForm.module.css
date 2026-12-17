@@ -1,0 +1,8 @@
+.radio {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.container {
+    width: 60%;
+}

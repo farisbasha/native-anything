@@ -1,4 +1,13 @@
-import { type ElementTree, type ItemRole, type TextSpan, TREE_SCHEMA, type TreeItem } from '../types.js';
+import {
+  type ElementTree,
+  type ItemLook,
+  type ItemRole,
+  type ItemStates,
+  type Rect,
+  type TextSpan,
+  TREE_SCHEMA,
+  type TreeItem,
+} from '../types.js';
 
 /**
  * Converts the dump of the in-app React Native tree source (`rwa-rn-tree`, format `rwa.rn-tree.v0`,
@@ -40,11 +49,14 @@ export interface RnDumpNode {
   type: string;
   style?: { fg?: string; bg?: string; fontSize?: number; fontWeight?: number; italic?: boolean };
   checked?: boolean;
+  /** Newer dumps (`producer.look`): declared states and look, frames in window dp. */
+  states?: ItemStates;
+  look?: ItemLook;
 }
 
 export interface RnDump {
   schema: string;
-  producer?: { name?: string; reactNative?: string };
+  producer?: { name?: string; reactNative?: string; look?: boolean };
   window: { w: number; h: number; scale: number; fontScale: number };
   root: { x: number; y: number; w: number; h: number };
   nodes: RnDumpNode[];
@@ -82,6 +94,17 @@ const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 export function isRnDump(x: unknown): x is RnDump {
   return !!x && typeof x === 'object' && (x as { schema?: string }).schema === RN_TREE_DUMP_SCHEMA;
+}
+
+/** The look of a node with its frames moved to where the dump's (0, 0) is on the screen. */
+function placeLook(l: ItemLook, ox: number, oy: number): ItemLook {
+  const at = (r: Rect): Rect => ({ ...r, x: r.x + ox, y: r.y + oy });
+  return {
+    ...l,
+    ...(l.textRect ? { textRect: at(l.textRect) } : {}),
+    ...(l.surface ? { surface: { ...l.surface, rect: at(l.surface.rect) } } : {}),
+    ...(l.marks ? { marks: l.marks.map((m) => ({ ...m, rect: at(m.rect) })) } : {}),
+  };
 }
 
 export function rnTreeToTree(dump: RnDump, o: RnTreeOptions): ElementTree {
@@ -144,6 +167,8 @@ export function rnTreeToTree(dump: RnDump, o: RnTreeOptions): ElementTree {
       ...(n.textRect && n.textRect.w > 0 && n.textRect.h > 0
         ? { textRect: { x: n.textRect.x + ox, y: n.textRect.y + oy, w: n.textRect.w, h: n.textRect.h } }
         : {}),
+      ...(n.states ? { states: n.states } : {}),
+      ...(dump.producer?.look && n.look ? { look: placeLook(n.look, ox, oy) } : {}),
       kind: n.type,
     });
   }
@@ -164,6 +189,7 @@ export function rnTreeToTree(dump: RnDump, o: RnTreeOptions): ElementTree {
       roleGroups: [],
       spans: true,
       ...(lines ? { textBox: 'lines' as const } : {}),
+      ...(dump.producer?.look ? { look: true } : {}),
     },
     meta: { producer: dump.producer, window: dump.window, ...(o.origin ? { origin: o.origin } : {}) },
   };
