@@ -10,9 +10,8 @@ Status: experimental until a run from `main` is on the proof ledger. See
 
 ## Result
 
-Local run (a Mac, the original as a jar on JDK 17, the port's debug build, SQLite files on disk): 516 of 516 items
-pass, 0 findings, noise floor 0 of 495 requests. Hosted run 49997814722: 516 of 516, noise floor 0 of 495. Planted
-defects on hosted runners: 13 of 15 caught, 2 predicted misses ([DEFECTS.md](DEFECTS.md)).
+Local runs (a Mac, the original as a jar on JDK 17, the port's debug build) gave the same: 630 of 630. Hosted run 50009504769: 630 of 630, noise floor 0 of 601. Planted
+defects (hosted run 50011755296): 13 of 15 caught, 2 predicted misses ([DEFECTS.md](DEFECTS.md)).
 
 ## Not covered
 
