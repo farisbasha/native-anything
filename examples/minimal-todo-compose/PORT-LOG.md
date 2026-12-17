@@ -270,3 +270,15 @@ H20. **Under the picker the title stays focused** (`hideKeyboard` keeps focus: a
      is its own window and holds window focus.
 H21. **TextInputLayout's collapsed label is drawn without font padding** (baseline at the top minus the paint's ascent,
      CollapsingTextHelper): 6 px too low in the port.
+
+Result of honest iteration 4 (light 50048847435, dark 50048881502): 10 of 16 screens; the date screen regressed (18.87 / 24.22 %)
+because the focused title forced the keyboard and the port's hide ran before the show; **15 of 26 checkpoints**.
+
+### Honest iteration 5
+
+H22. **The date route opens the picker after the form has forced the keyboard**, as the original's route hook does (a posted
+     performClick after onViewCreated); the port's order is now the same.
+H23. **An EditText whose text is taller than its box scrolls to its gravity** (`TextView.bringTextIntoView`: bottom gravity, scrollY =
+     text height - space) and is clipped to its padding: the description's two lines sit on the box's bottom. 15 px off in the port.
+H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23.1.0 sources): x = EditText left + compound padding left;
+     collapsed baseline at the top minus ascent; the expanded hint's baseline at the EditText's bottom minus its compound padding bottom.
