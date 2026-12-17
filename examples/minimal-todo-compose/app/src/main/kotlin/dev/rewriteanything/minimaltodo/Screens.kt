@@ -233,7 +233,7 @@ fun EditField(
             Modifier.matchParentSize().padding(start = 4.dp, top = 10.dp, end = 4.dp, bottom = 7.dp), tint = line)
         val shown = value.ifEmpty { if (showHint) hint else "" }
         ViewText(shown, sizeSp, if (value.isEmpty()) hintColor else color, fillOr(fixedHeight), hGravity = hGravity, vGravity = vGravity,
-            maxLines = maxLines, pad = pad, semanticsLabel = null, caret = caret)
+            maxLines = maxLines, pad = pad, semanticsLabel = null, caret = caret, scrollToGravity = !readOnly)
         if (!readOnly) {
             BasicTextField(value, onValue, Modifier.matchParentSize().focusRequester(focus), textStyle = TextStyle(color = Color.Transparent),
                 cursorBrush = SolidColor(Color.Transparent))
@@ -274,17 +274,33 @@ fun LabelledField(
         (-paint.fontMetrics.ascent / d.density).dp
     }
     val collapsed = value.isNotEmpty() || focused
+    val ctx = LocalContext.current
+    // the EditText's compound padding = its background's padding (abc_edit_text_material: insets + the textfield 9-patch's padding)
+    val edit = remember(d) {
+        val r = Rect()
+        ContextCompat.getDrawable(ctx, R.drawable.abc_textfield_default_mtrl_alpha)!!.getPadding(r)
+        Rect((4 * d.density).toInt() + r.left, (10 * d.density).toInt() + r.top, (4 * d.density).toInt() + r.right, (7 * d.density).toInt() + r.bottom)
+    }
     Column(Modifier.fillMaxWidth().semantics { contentDescription = hint }.padding(top = topPadding, start = 32.dp, end = 32.dp)) {
         Box(Modifier.height(labelH)) {
-            // CollapsingTextHelper draws the collapsed hint with its baseline at the top minus the paint's ascent: no font padding
-            if (collapsed) ViewText(hint, 14f, labelColor, Modifier.padding(start = 4.dp), semanticsLabel = null, includePad = false)
+            // CollapsingTextHelper: the collapsed hint at x = EditText left + compound padding left, baseline at the top minus ascent
+            if (collapsed) ViewText(hint, 14f, labelColor, Modifier.padding(start = (edit.left / d.density).dp), semanticsLabel = null, includePad = false)
         }
+        Box {
+            // the expanded hint (empty, unfocused): EditText text size, baseline at the EditText's bottom minus its compound padding bottom
+            if (!collapsed) {
+                Layout({ ViewText(hint, sizeSp, labelColor, includePad = false, semanticsLabel = null) }, Modifier.matchParentSize()) { ms, c ->
+                    val t = ms[0].measure(c.copy(minWidth = 0, minHeight = 0))
+                    layout(c.maxWidth, c.maxHeight) { t.place(edit.left, c.maxHeight - edit.bottom - t[androidx.compose.ui.layout.FirstBaseline]) }
+                }
+            }
         EditField(
             value, onValue, hint, Modifier.fillMaxWidth().height(fieldHeight), sizeSp, Color.White, labelColor,
             if (focused) Palette.manifest.accent else Palette.manifest.textSecondary, focused, VGravity.Bottom, maxLines = maxLines,
-            caret = if (caret && focused) caretColor else null, showHint = !collapsed, showKeyboard = showKeyboard,
+            caret = if (caret && focused) caretColor else null, showHint = false, showKeyboard = showKeyboard,
             onForceShow = onForceShow, onFocused = onFocused,
         )
+        }
     }
 }
 

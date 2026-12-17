@@ -80,6 +80,9 @@ fun ViewText(
     allCaps: Boolean = false,
     includePad: Boolean = true,
     roundSize: Boolean = true,
+    /** An EditText (scrollable): with bottom gravity and text taller than its box, TextView.bringTextIntoView scrolls so the last line
+     *  sits on the box's bottom, and the text is clipped to the padding box. */
+    scrollToGravity: Boolean = false,
     /**
      * A focused EditText's caret at the end of the text, drawn like `Editor`: `abc_text_cursor_material` (2 dp, colorControlActivated)
      * from the line's top to its bottom, left edge at max(0.5, horizontal - 0.5) px; visible by Editor's draw-time rule (below).
@@ -120,6 +123,9 @@ fun ViewText(
         modifier = modifier.then(sem).drawBehind {
             box.version
             val l = box.layout ?: return@drawBehind
+            val clip = scrollToGravity
+            if (clip) drawContext.canvas.save()
+            if (clip) drawContext.canvas.clipRect(pl, pt, size.width - pr, size.height - pb)
             translate(box.dx, box.dy) {
                 l.draw(drawContext.canvas.nativeCanvas)
                 tick
@@ -131,6 +137,7 @@ fun ViewText(
                         androidx.compose.ui.geometry.Size(w, (l.getLineBottom(line) - l.getLineTop(line)).toFloat()))
                 }
             }
+            if (clip) drawContext.canvas.restore()
         },
     ) { _, c ->
         val desired = ceil(TextLayout.getDesiredWidth(shown, paint)).toInt()
@@ -170,7 +177,7 @@ fun ViewText(
             VGravity.Top -> 0f
             // TextView.getVerticalOffset: no offset when the text is taller than the box
             VGravity.Center -> if (textH < inner) ((inner - textH) / 2f).toInt().toFloat() else 0f
-            VGravity.Bottom -> if (textH < inner) (inner - textH).toFloat() else 0f
+            VGravity.Bottom -> if (textH < inner || scrollToGravity) (inner - textH).toFloat() else 0f
         }
         box.version++
         // the first line's baseline as FirstBaseline, so baseline-aligned rows (LinearLayout's default) line up like the original
