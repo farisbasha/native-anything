@@ -2714,11 +2714,11 @@
           "path": "/api/transactions/bulk-delete",
           "headers": {
             "Origin": "{{baseUrl}}",
-            "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}"
+            "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}"
           },
           "json": {
             "ids": [
-              "{{tx_taxi}}"
+              "{{tx_bob}}"
             ]
           },
           "sides": {
@@ -2726,13 +2726,13 @@
               "method": "POST",
               "path": "/transactions",
               "headers": {
-                "Cookie": "taxhacker.session_token={{tok_bob}}; taxhacker.session_data={{dat_bob}}",
+                "Cookie": "taxhacker.session_token={{tok_ann}}; taxhacker.session_data={{dat_ann}}",
                 "Origin": "{{baseUrl}}",
                 "Next-Action": "{{act_bulkDeleteTransactionsAction}}",
                 "Accept": "text/x-component"
               },
               "contentType": "text/plain;charset=UTF-8",
-              "body": "[[\"{{tx_taxi}}\"]]"
+              "body": "[[\"{{tx_bob}}\"]]"
             }
           }
         },

@@ -56,8 +56,8 @@
       "id": "action-failure-is-http-400",
       "defect": "an action that answers success false answers HTTP 400",
       "file": "routes/helpers.ts",
-      "old": "return c.json(result ?? null)",
-      "new": "return c.json(result ?? null, (result as { success?: boolean } | null)?.success === false ? 400 : 200)",
+      "old": "return withCookies(c.json(result ?? null), cookies)",
+      "new": "return withCookies(c.json(result ?? null, (result as { success?: boolean } | null)?.success === false ? 400 : 200), cookies)",
       "expectedCaught": true
     },
     {
@@ -78,10 +78,10 @@
     },
     {
       "id": "download-any-owner",
-      "defect": "any user can download any file",
-      "file": "models/files.ts",
-      "old": "export const getFileById = cache(async (id: string, userId: string) => {\n  return await prisma.file.findFirst({\n    where: { id, userId },",
-      "new": "export const getFileById = cache(async (id: string, userId: string) => {\n  return await prisma.file.findFirst({\n    where: { id },",
+      "defect": "any user can download any file (the route looks the file up without the owner)",
+      "file": "routes/download.ts",
+      "old": "const file = await getFileById(fileId, user.id)\n\n    if (!file || file.userId !== user.id) {",
+      "new": "const file = await (await import(\"@/lib/db\")).prisma.file.findFirst({ where: { id: fileId } })\n\n    if (!file) {",
       "expectedCaught": true
     },
     {
@@ -139,7 +139,8 @@
       "file": "routes/export.ts",
       "old": "writeBOM: true",
       "new": "writeBOM: false",
-      "expectedCaught": true
+      "expectedCaught": false,
+      "missReason": "The judge reads a response body as UTF-8 text, and decoding drops a leading byte order mark, so a CSV with and without it compares equal."
     }
   ]
 }

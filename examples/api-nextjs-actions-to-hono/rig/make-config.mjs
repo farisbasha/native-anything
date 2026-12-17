@@ -203,7 +203,8 @@ form('files/upload-empty-file', { ...UP, files: [{ field: 'files', filename: 'em
 form('files/upload-as-bob', { ...UP, as: 'bob', files: [{ field: 'files', filename: 'invoice-1.txt', ...txt('bob invoice {{uid}}\n') }] });
 
 // bulk delete
-act('transactions/bulk-delete-other-user', { action: 'bulkDeleteTransactionsAction', page: '/transactions', method: 'POST', route: '/api/transactions/bulk-delete', as: 'bob', args: [['{{tx_taxi}}']], json: { ids: ['{{tx_taxi}}'] } });
+// ann tries to delete bob's transaction (it is still there at the end, so a port that deletes it shows in the rows)
+act('transactions/bulk-delete-other-user', { action: 'bulkDeleteTransactionsAction', page: '/transactions', method: 'POST', route: '/api/transactions/bulk-delete', args: [['{{tx_bob}}']], json: { ids: ['{{tx_bob}}'] } });
 act('transactions/bulk-delete', { action: 'bulkDeleteTransactionsAction', page: '/transactions', method: 'POST', route: '/api/transactions/bulk-delete', args: [['{{tx_taxi}}', '00000000-0000-4000-8000-000000000009']], json: { ids: ['{{tx_taxi}}', '00000000-0000-4000-8000-000000000009'] } });
 act('transactions/delete', { action: 'deleteTransactionAction', page: '/unsorted', method: 'DELETE', route: '/api/transactions/{{tx_lunch}}', args: [null, '{{tx_lunch}}'] });
 
