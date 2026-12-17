@@ -69,6 +69,17 @@ Flutter light. The rest of SwiftUI light's loss (602 counted pixels, 508 of them
 It is other glyph-edge differences in the upper half; that split comes from the measurement, and their cause is not
 diagnosed here. <!-- YELLOW -->
 
+### The other steps of the judge
+
+- **Ignore mask:** the same in all four pairs (top 186 px, bottom 102 px). The defect is inside the compared area.
+- **Clusters:** `largestClusterPx` is 0 in all four. A cluster is built from pixels whose whole 3x3 neighbourhood is
+  counted, and a 1-2 px row never survives that. By design the cluster check cannot see this defect, the surface check
+  cannot either (it needs a uniform 5x5 area), and a 1 px offset is far inside the 2 pt frame tolerance. Ink is the only
+  check that can fire, and in light it has nothing to count.
+- **Noise floor:** zero. Three hosted light captures of the original compared with each other give 100 % ink on Settings
+  (`examples/streakly-swiftui/trust/noise-floor-hosted.json`, run 49715778179). The dark report says "not measured", but the
+  dark original is byte-identical between two independent runs. None of the four scores contains noise.
+
 ### Mechanism 1: the card edge crosses pixelmatch's line in dark only
 
 The shifted rows are long, full-width surface edges: card bottom at y 1128, card top at y 1176 and the second card's
@@ -259,36 +270,40 @@ the judge and blinds it to moved surfaces.
 
 ## The layout cause (for the port lanes)
 
-What the original does there, measured on the original's own 3x capture (light, x = 700 px):
+**React Native makes the chevron text one pixel taller than its `lineHeight`.** Before rounding a measured text up to the
+pixel grid, React Native adds 0.001 pt:
 
-- Reminders card: divider at y 929, card fill ends at y 1128. That is 199 px from below the divider to the card bottom.
-- About card: divider at y 1428, fill ends at y 1627. Also 199 px.
-- Both ports: 198 px in both cards.
+```cpp
+// react-native 0.88.1, ReactCommon/react/renderer/textlayoutmanager/TextMeasurementRounding.h
+.height = std::ceil((size.height + kEpsilon) * pointScaleFactor) / pointScaleFactor,   // kEpsilon = 0.001
+```
 
-The source (TanturliMatteo/streakly @ `06649b9d`, `src/components/settings-screen.tsx`) adds up to 198 px:
+A height that is already a whole number of pixels therefore gains one. Its comment says so: such a value "gains one extra
+physical pixel". The chevron is `fontSize: 22, lineHeight: 24` (TanturliMatteo/streakly @ `06649b9d`,
+`src/components/settings-screen.tsx`): 24 pt = 72 px, so RN reports 73.
 
-- divider `marginVertical: 8`: 24 px;
-- chevron `Row`, `paddingVertical: 8` × 2: 48 px;
-- chevron text `fontSize: 22, lineHeight: 24`: 72 px;
-- card padding `CardPadding` = 18: 54 px.
+Measured on the original's 3x light capture (x = 700 px), from below the divider to the end of the card fill:
 
-The "Version" row (same `infoRow` padding, no chevron, no `lineHeight`) is not off. The two chevron rows are also the
-only `PressableScale` rows on the screen. `PressableScale` (`src/components/motion.tsx`) is an animated `Pressable` whose
-only extra style is `transform: [{ scale }]` (1 at rest). A transform does not take part in layout, so it is ruled out.
-The chevron's rotating `Animated.View` is ruled out for the same reason. The offset starts at the bottom edge
-of each chevron row (y ≈ 1061–1076 and ≈ 1560–1578), and the row labels above it are at offset 0. **The original's
-chevron row is 121 px tall where its styles say 120 px.**
+| Card | Original | SwiftUI and Flutter ports | Styles add up to |
+|---|---:|---:|---:|
+| Reminders (below y 929) | 199 px | 198 px | 24 + 48 + 72 + 54 = 198 px |
+| About (below y 1428) | 199 px | 198 px | 198 px |
 
-What is not settled is which mechanism adds the pixel:
+The terms are the divider's bottom margin (8 pt), the row's vertical padding (2 × 8 pt), the chevron line (24 pt) and
+the card padding (18 pt). With 73 px for the chevron line the sum is 199 in both cards. The second card inherits the first
+card's missing pixel, which is why the offset grows from 1 to 2 px.
 
-- Maestro frames are whole points (row `[34,318][359,358]`), too coarse to show it.
-- TextKit on macOS measures the `›` line (22 pt, min = max line height 24) at exactly 24.000 pt, so a plain pixel ceil
-  does not explain it there.
-- Remaining candidates, both iOS-only, untested:
-  - iOS TextKit returns a height a hair above 24 pt, and React Native's `RCTCeilPixelValue` (no epsilon) rounds it up
-    to 24.33. The SwiftUI port's `rnCeil` subtracts 0.001 first, which would hide exactly this.
-  - Yoga's text-node rounding (top floored, bottom ceiled).
-- Android at 2.625x does not settle it either way.
+Why nothing else on the screen moves: the other texts have no `lineHeight`, and their natural heights are not whole
+pixels, so the 0.001 changes nothing. Ruled out from the source: a card border (there is none), the hairline divider (1 px,
+above the shift) and `PressableScale` (only a `transform`, which does not take part in layout).
 
-No pack rule is written until one iPhone measurement of the original's `›` text box (for example a `RCTParagraphComponentView`
-frame dump) shows which.
+For the ports (not changed here, other lanes own them):
+
+- **SwiftUI.** `rnCeil` in `RNLayout.swift` *subtracts* 0.001 before rounding up, the opposite of RN. The Settings row also
+  leaves out `lineHeight: 24` and pins the chevron with `.frame(height: 24)`. That fixes the row at 120 px and also draws
+  the chevron 3 px too low: rows 1006-1033 against 1003-1030 in the original, in light and dark.
+- **Flutter.** Commit `63974315` hard-codes the extra pixel for this one row. The general rule is one pixel for any text
+  whose height is already whole pixels.
+
+The pack rule is `text.11` in `packs/expo-to-swiftui/mappings/layout-rules.md`. The source and the original capture support
+it; no port has been re-run with it yet. Only react-native 0.88.1 was read, so check the header on other versions.
