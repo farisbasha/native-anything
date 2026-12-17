@@ -68,16 +68,21 @@ const insets = adbs('shell', 'dumpsys', 'window');
 const sb = /type=ITYPE_STATUS_BAR frame=\[0,0\]\[\d+,(\d+)\]/.exec(insets);
 const statusBarDp = sb ? Number(sb[1]) / scale : 24;
 // The app window ends where the navigation bar starts: read it from the root node of the dump.
-adb('shell', 'uiautomator', 'dump', '/sdcard/rwa-ui.xml');
 const appRoot = new RegExp(`package="${APP.replaceAll('.', '\\.')}"[^>]*bounds="\\[0,0\\]\\[\\d+,(\\d+)\\]"`);
-const rootBottom = Number(appRoot.exec(adbs('exec-out', 'cat', '/sdcard/rwa-ui.xml'))?.[1] ?? size[1]);
+const rootBottom = Number(appRoot.exec(dump())?.[1] ?? size[1]);
 const navBarDp = (size[1] - rootBottom) / scale;
 const opts = { scale, screen: { w: size[0], h: size[1] }, statusBarDp, navBarDp, packageName: APP };
 console.error('device', JSON.stringify(opts));
 
 function dump() {
-  adb('shell', 'uiautomator', 'dump', '--compressed', '/sdcard/rwa-ui.xml');
-  return adbs('exec-out', 'cat', '/sdcard/rwa-ui.xml');
+  // When uiautomator cannot read the screen ("null root node", common while an app starts) it writes nothing, and the file of the
+  // previous dump would be read as this one: a stale screen. Remove it first; no file is an empty screen.
+  adb('shell', 'rm', '-f', '/sdcard/rwa-ui.xml');
+  try {
+    adb('shell', 'uiautomator', 'dump', '--compressed', '/sdcard/rwa-ui.xml');
+  } catch {}
+  const xml = adbs('exec-out', 'sh', '-c', 'cat /sdcard/rwa-ui.xml 2>/dev/null || true');
+  return xml.includes('<hierarchy') ? xml : '<?xml version="1.0"?><hierarchy rotation="0"></hierarchy>';
 }
 const treeNow = () => uiautomatorToTree(dump(), opts);
 
@@ -106,7 +111,11 @@ async function answers() {
 }
 
 /** What is in front: the window with the focus. */
-const focused = () => (/mCurrentFocus=Window\{\S+ \S+ ([^}\s]+)/.exec(adbs('shell', 'dumpsys', 'window', 'windows')) ?? [])[1] ?? 'unknown';
+const focused = () => {
+  // "mCurrentFocus=Window{4c1d u0 com.app/.MainActivity}", or the focused app while a window changes
+  const w = adbs('shell', 'dumpsys', 'window');
+  return /mCurrentFocus=Window\{[^}]*?\s(\S+)\}/.exec(w)?.[1] ?? /mFocusedApp=.*?\s([\w.]+\/[\w.$]+)/.exec(w)?.[1] ?? 'unknown';
+};
 
 async function settle(label, timeoutMs = 120000) {
   const t0 = Date.now();

@@ -276,6 +276,15 @@ describe('declared look, web original against native port', () => {
     );
   });
 
+  it('corners larger than half the shorter side are the same pill (rounded-full against 9999), smaller ones are compared', () => {
+    const pill = (radius: number) => ({
+      titleLook: { surface: { ...card, rect: fr(16, 40, 60, 20), radius } },
+    });
+    assert.deepEqual(judge(pill(9999), pill(33554400)), []);
+    assert.deepEqual(judge(pill(10), pill(33554400)), []);
+    only(judge(pill(6), pill(33554400)), /corners of 6 dp in the port, 10 dp in the original/);
+  });
+
   it('a box cut by the fold is judged by its visible edges', () => {
     const long = (h: number) => ({ titleLook: { surface: { ...card, rect: fr(16, 40, 352, h) } } });
     assert.deepEqual(judge(long(1400), long(900)), []);

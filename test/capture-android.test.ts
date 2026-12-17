@@ -31,7 +31,7 @@ const fs = require('fs'); const a = process.argv.slice(4); fs.appendFileSync(${J
 const s = a.join(' ');
 if (s === 'shell wm size') console.log('Physical size: 1080x2408');
 else if (s === 'shell wm density') console.log('Physical density: 450');
-else if (s.startsWith('exec-out cat')) process.stdout.write(fs.readFileSync(${JSON.stringify(path.join(dir, 'ui.xml'))}));
+else if (s.startsWith('exec-out sh -c cat')) process.stdout.write(fs.readFileSync(${JSON.stringify(path.join(dir, 'ui.xml'))}));
 else if (s.startsWith('exec-out screencap')) process.stdout.write('png');
 `,
     { mode: 0o755 },
@@ -83,5 +83,13 @@ describe('Android capture script', () => {
       sent.filter((l) => l.includes('input text')).join('\n'),
     );
     assert.ok(sent.includes('shell input keyevent 123 67 67 67 67'), 'the old text is deleted first');
+    const dumps = sent.map((l, i) => [l, i] as const).filter(([l]) => l.startsWith('shell uiautomator dump'));
+    assert.ok(dumps.length > 0);
+    for (const [, i] of dumps)
+      assert.equal(
+        sent[i - 1],
+        'shell rm -f /sdcard/rwa-ui.xml',
+        'the previous dump is removed before every dump',
+      );
   });
 });

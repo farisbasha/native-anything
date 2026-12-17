@@ -332,11 +332,14 @@ export function surfaceFindings(r: LookNode, c: LookNode, x: SurfaceContext): Lo
       message: `${on} is ${b.bg} in the port, ${a.bg} in the original (dE ${Math.round(x.dE(a.bg, b.bg))})`,
       hint: `Use backgroundColor: '${a.bg}'.`,
     });
-  if (Math.abs(a.radius - b.radius) > LOOK_LIMITS.radius)
+  // What is drawn: a corner larger than half the shorter side is a pill or circle on both platforms (Tailwind's rounded-full is
+  // 33554400 px, a port writes 9999).
+  const drawn = (s: LookSurface) => Math.min(s.radius, Math.min(s.rect.w, s.rect.h) / 2);
+  if (Math.abs(drawn(a) - drawn(b)) > LOOK_LIMITS.radius)
     out.push({
       kind: 'style',
-      message: `${on} has corners of ${round(b.radius)} dp in the port, ${round(a.radius)} dp in the original`,
-      hint: `Use borderRadius: ${round(a.radius)}.`,
+      message: `${on} has corners of ${round(drawn(b))} dp in the port, ${round(drawn(a))} dp in the original`,
+      hint: `Use borderRadius: ${round(drawn(a))}.`,
     });
   const edges = SIDES.filter(([k]) => {
     const p = a.borders[k];
