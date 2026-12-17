@@ -17,6 +17,7 @@ import {
   formatFrames,
 } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
+import { diffWhere } from './comparators/where.js';
 import {
   captureScreen,
   confirmShotAfterHierarchy,
@@ -231,13 +232,14 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
   t = Date.now();
   const a = readPng(ref.png);
   const b = readPng(path.join(dir, 'native.png'));
-  const { result: pixel, diff } = comparePngs(a, b, {
+  const pixelOpts = {
     scale: cfg.scale,
     topMaskPt: cfg.statusBarPt,
     bottomMaskPt: cfg.homeIndicatorPt,
     masks: screen.masks,
     flats: cfg.flats,
-  });
+  };
+  const { result: pixel, diff } = comparePngs(a, b, pixelOpts);
   writePng(path.join(dir, 'diff.png'), diff);
   fs.copyFileSync(ref.png, path.join(dir, 'original.png'));
   const offsets: Offset[] = pixel.clusters.slice(0, 5).map((cl) => {
@@ -248,6 +250,7 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
   timings.pixel = Date.now() - t;
 
   let frames: FrameResult | null = null;
+  let portEls: Element[] | null = null;
   const pixelPass =
     !pixel.flatsMismatch &&
     pixel.inkMatch >= cfg.thresholds.inkMatch &&
@@ -264,12 +267,18 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
       bottomPt: a.height / cfg.scale - cfg.homeIndicatorPt,
       ignore: screen.ignoreLabels,
     });
+    portEls = nativeEls;
     frames = compareFrames(ref.elements, nativeEls, cfg.thresholds.framePt);
     fs.writeFileSync(path.join(dir, 'frames.txt'), `${formatFrames(frames)}\n`);
     timings.frames = Date.now() - t;
   }
 
-  const verdict = judge(pixel, frames, cfg.thresholds);
+  // names the elements that hold the counted pixels of a failed pixel check (reason lines only, never the status)
+  const where = diffWhere(
+    { a, b, diff, pixel, opts: pixelOpts, original: ref.elements, port: portEls },
+    cfg.thresholds,
+  );
+  const verdict = judge(pixel, frames, cfg.thresholds, where);
   const record: RunRecord = {
     screen: screen.name,
     route: screen.route,
