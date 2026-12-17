@@ -5,7 +5,8 @@
 // The set covers every kind of migration (web frontend, backend and API, mobile, full-stack and CMS) plus the general
 // poster, the GitHub social preview, one poster and one social card per pack, and the docs-site social cards.
 // A row may claim a verdict ("N of N ... match") only for a pack the ledger counts as verified; `checkSpec` enforces it.
-import { fontUrl, tokens } from './lib.mjs';
+import { pathToFileURL } from 'node:url';
+import { ROOT, fontUrl, readJson, tokens } from './lib.mjs';
 import { LOCKUP_VIEWBOX, MARK_D, lockupInner } from './kit.mjs';
 import { techSlot } from './tech.mjs';
 import { JARGON } from '../../scripts/old-name-scan.mjs';
@@ -361,4 +362,81 @@ export function checkSpec(name, c, verified) {
   for (const [re, why] of BANNED) if (re.test(text)) P.push(`${name}: ${why}: "${text.match(re)[0]}"`);
   if (!text.includes(TM_LINE)) P.push(`${name}: the trademark line is missing`);
   return P;
+}
+
+// ---------------------------------------------------------------- hero posters: real captures from our proofs
+// Each hero shows one screen or page of an application we proved, the original next to the port, in plain frames, with the
+// number from the ledger snapshot. The captures are committed files (captures.json lists each one, where it came from and the
+// application's licence); nothing is drawn or mocked. The build reads the per-screen metric from the committed report.
+
+export const CAPTURES = () => readJson(new URL('../captures.json', import.meta.url));
+const capUrl = (rel) => pathToFileURL(`${ROOT}/${rel}`).href;
+
+const heroCss = `
+.hero{display:flex;gap:44px;flex:1;min-height:0}
+.hl{width:500px;flex:none;display:flex;flex-direction:column}
+.hl h1{font-size:48px;margin-top:34px}
+.hl .v{font-size:30px;font-weight:560;letter-spacing:-.02em;color:#fff;margin-top:20px;line-height:1.15}
+.hl .v small{display:block;font-size:18px;font-weight:400;color:${L.onBlue2};margin-top:6px;letter-spacing:0}
+.hl .sub{font-size:17px;margin-top:auto;padding-bottom:4px}
+.hr{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:28px;min-width:0}
+.dev{display:flex;flex-direction:column;align-items:center;gap:10px}
+.dev .lab{font-size:15px;color:#fff;font-weight:560;white-space:nowrap;line-height:20px}
+.dev .lab span{color:${L.onBlue2};font-weight:400}
+.phone{background:#0B1020;border-radius:36px;padding:8px;box-shadow:0 18px 40px rgba(6,13,36,.35)}
+.phone img{display:block;border-radius:29px}
+.browser{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(6,13,36,.35)}
+.browser .bar{height:26px;background:#E8ECF6;display:flex;align-items:center;gap:6px;padding:0 10px}
+.browser .bar i{width:9px;height:9px;border-radius:50%;background:#C3CBE3;display:block}
+.browser img{display:block}
+.cv>.foot{margin-top:16px}
+`;
+const devLabel = (name, role) => `<div class="lab" data-box="label-${name}">${esc(name)} <span>${esc(role)}</span></div>`;
+
+/** Mobile hero: the same screen of a proved application, original and port, in two plain phone frames. */
+export function heroMobile(f, size = { w: 1280, h: 640 }) {
+  const c = CAPTURES().mobile;
+  const p = f.packs[c.pack];
+  const app = p?.applications.find((a) => a.name === c.application);
+  const claim = !!(p?.verdict && app?.result === 'pass');
+  const metric = readJson(`${ROOT}/${c.report}`).results.find((r) => r.id === c.screen)?.metrics?.inkMatch;
+  const H = 452;
+  const W = Math.round((H * c.width) / c.height);
+  const body = `<style>${heroCss}</style>
+<div class="hero">
+<div class="hl">${lockup('blue')}<h1 data-box="head">${esc(c.head)}</h1>
+<p class="v" data-box="verdict">${claim ? `${app.pass} of ${app.total} screens match<small>${esc(c.screen)} screen: ${metric}% of drawn pixels match</small>` : 'Not verified yet'}</p>
+<p class="sub" data-box="sub">${esc(c.sub)}</p></div>
+<div class="hr" data-box="devices">
+<div class="dev"><div class="phone"><img src="${capUrl(c.original)}" width="${W}" height="${H}" alt=""></div>${devLabel(c.originalName, 'original')}</div>
+<div class="dev"><div class="phone"><img src="${capUrl(c.port)}" width="${W}" height="${H}" alt=""></div>${devLabel(c.portName, 'port')}</div>
+</div></div>${foot(esc(`${c.credit}. ${claim ? `Ledger run ${app.run.split('/').pop()}, ${app.date}.` : ''}`))}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
+}
+
+/** Web hero: the same page of a proved application, original and port, in two plain browser frames. */
+export function heroWeb(f, size = { w: 1280, h: 640 }) {
+  const c = CAPTURES().web;
+  const p = f.packs[c.pack];
+  const app = p?.applications.find((a) => a.name === c.application);
+  const claim = !!(p?.verdict && app?.result === 'pass');
+  const rep = readJson(`${ROOT}/${c.report}`);
+  const maxDiff = Math.max(...rep.results.map((r) => r.metrics?.diffPx ?? Number.POSITIVE_INFINITY));
+  const W = 640;
+  const Hh = Math.round((W * c.height) / c.width);
+  const half = W / 2;
+  const split = `<div class="browser" style="width:${W}px"><div class="bar"><i></i><i></i><i></i></div>
+<div style="position:relative;height:${Hh}px;overflow:hidden">
+<div style="position:absolute;left:0;top:0;width:${half}px;height:${Hh}px;overflow:hidden"><img src="${capUrl(c.original)}" width="${W}" height="${Hh}" alt=""></div>
+<div style="position:absolute;left:${half}px;top:0;width:${half}px;height:${Hh}px;overflow:hidden"><img src="${capUrl(c.port)}" width="${W}" height="${Hh}" alt="" style="margin-left:-${half}px"></div>
+<div style="position:absolute;left:${half - 1}px;top:0;width:2px;height:${Hh}px;background:${L.blue}"></div>
+<span class="tag" style="right:${half + 10}px">${esc(c.originalName)} original</span><span class="tag" style="left:${half + 10}px">${esc(c.portName)} port</span>
+</div></div>`;
+  const body = `<style>${heroCss}.hr{align-items:center}.tag{position:absolute;bottom:12px;background:${L.blue};color:#fff;font-size:13px;font-weight:560;padding:4px 9px;border-radius:4px;white-space:nowrap}</style>
+<div class="hero">
+<div class="hl" style="width:440px">${lockup('blue')}<h1 data-box="head">${esc(c.head)}</h1>
+<p class="v" data-box="verdict">${claim ? `${app.pass} of ${app.total} page states match${maxDiff === 0 ? '<small>0 px different on every one</small>' : ''}` : 'Not verified yet'}</p>
+<p class="sub" data-box="sub">${esc(c.sub)}</p></div>
+<div class="hr" data-box="devices">${split}</div></div>${foot(esc(`${c.credit}. ${claim ? `Ledger run ${app.run.split('/').pop()}, ${app.date}.` : ''}`))}`;
+  return { html: page(body, { ...size, theme: 'blue' }), claims: [{ pack: c.pack, claim }], text: [c.head] };
 }

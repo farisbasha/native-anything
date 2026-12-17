@@ -11,7 +11,7 @@
 deterministic judge that decides when a step is done.</p>
 
 <p align="center">
-  <img src="brand/posters/overview.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, mobile, and full-stack and CMS packs in progress" width="100%">
+  <a href="packs/react-vite-to-nextjs/examples/tennis-shop"><img src="brand/posters/hero/web.png" alt="An online tennis shop rewritten from React (Vite) to Next.js: the product page, left half from the original and right half from the port, with no visible seam. 34 of 34 page states match, 0 px different on every one." width="100%"></a>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
@@ -179,6 +179,14 @@ or with `rwa wanted`; `rwa new pack <id>` starts a pack from its entry. None of 
 ## Proof, by kind of migration
 
 Every number is read from the proof ledger (`brand/posters/facts.json`, checked against the ledger in CI), not typed.
+
+<p align="center">
+  <a href="examples/driftnote-swiftui"><img src="brand/posters/hero/mobile.png" alt="Driftnote, an Expo application, and its SwiftUI rewrite side by side on an iPhone 16 simulator: the same notes screen. 7 of 7 screens match." width="100%"></a>
+</p>
+
+<p align="center">
+  <img src="brand/posters/overview.png" alt="Verified migrations by kind, each with its result from the proof ledger: web frontend, backend and API, other backend languages, Rust and Go, mobile, and full-stack and CMS packs in progress" width="100%">
+</p>
 
 <table>
 <tr>

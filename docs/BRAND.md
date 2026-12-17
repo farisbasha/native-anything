@@ -68,7 +68,8 @@ writes from the proof ledger. `scripts/check-proofs.mjs` fails when that file an
 | `posters/overview.png` | Every verified migration by kind, with its result. |
 | `posters/kinds/*.png` | One per kind of migration: web frontend, backend and API (server frameworks; other languages; to Rust and Go), mobile, full-stack and CMS. |
 | `posters/packs/pack-<id>.png` | One per verified pack: its two technologies, the result and what was compared. |
-| `posters/social-preview.png` | The GitHub social preview (1280 x 640, also copied to `.github/assets/`). |
+| `posters/hero/web.png`, `posters/hero/mobile.png` | The result on real captures from our proofs, original next to port (sources and licences in `brand/captures.json`). |
+| `posters/social-preview.png` | The GitHub social preview (1280 x 640, the web hero; also copied to `.github/assets/`). `social-lockup.png` is the plain lockup card. |
 | `posters/og/*.png`, `posters/og/packs/*.png` | Docs-site social cards (1200 x 630), per section and per pack. |
 | `../launch/*.png` | Launch sizes of the general, overview and kind posters (1600 x 900, 1200 x 627). |
 
@@ -79,7 +80,10 @@ Rules, checked by `npm run check` on every poster:
 - No poster mentions AI, says "app" (it is "application") or "coming soon", or uses the jargon word that
   `scripts/old-name-scan.mjs` bans (say prove, proof report, match).
 - Every poster carries the line "Logos are trademarks of their owners; no endorsement implied."
-- The build fails a poster whose text overflows its box, leaves the canvas, or overlaps another block.
+- The build fails a poster whose text overflows its box, whose content spills out of its block, that leaves the canvas, or
+  whose blocks overlap.
+- A hero poster shows only committed captures from our own proofs, of applications whose licence allows it, with the
+  credit line; never a mock-up.
 
 ## Technology logos
 
