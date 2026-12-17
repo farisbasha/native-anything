@@ -1,0 +1,41 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "spring->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "tags-in-request-order",
+      "defect": "tags are stored in request order instead of Java's HashSet order",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /articles: value of `article.tagList[0]`, `article.tagList[1]`, `article.tagList[2]`, `article.tagList[3]`, `article.tagList[4]` differs",
+      "findings": 21,
+      "top": [
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]`, `article.tagList[2]`, `article.tagList[3]`, `article.tagList[4]` differs",
+        "POST /articles: value of `article.tagList[0]`, `article.tagList[1]` differs",
+        "GET /articles/{{slug}}: value of `article.tagList[0]`, `article.tagList[1]` differs",
+        "GET /articles/{{slug}}: value of `article.tagList[0]`, `article.tagList[1]` differs"
+      ]
+    },
+    {
+      "id": "null-bio-written",
+      "defect": "a null bio in PUT /user is written as NULL (the original ignores null and empty values)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "PUT /user: type of `user.bio` differs",
+      "findings": 2,
+      "top": [
+        "PUT /user: type of `user.bio` differs",
+        "GET /user: type of `user.bio` differs"
+      ]
+    }
+  ]
+}

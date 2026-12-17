@@ -29,6 +29,11 @@ the Java helpers (`String.hashCode`, `HashSet` order, the slug regex) are tested
 (`port/src/java.rs`). The NestJS port of the same original was the map; every rule was rechecked against the original
 itself. Where the pack was wrong or silent: [PORT-LOG](../../packs/spring-to-axum/proof/PORT-LOG.md).
 
+## Can the proof fail?
+
+15 planted porting mistakes, one at a time, on hosted runners: 13 caught, 2 missed as predicted (the `Accept`
+header of a 415 and `updated_at`, neither compared). Table: [packs/spring-to-axum/proof/DEFECTS.md](../../packs/spring-to-axum/proof/DEFECTS.md).
+
 ## Reproduce
 
 In CI: Actions tab, workflow "API proof (hosted)", `pair` = `spring-to-axum`; planted defects: "API seeded defects
