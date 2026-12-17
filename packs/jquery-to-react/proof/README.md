@@ -1,6 +1,7 @@
 # Proof
 
-One application so far: a multi-page jQuery job board, pre-registered in [PREREG.md](PREREG.md) before the port was written. The
+Two applications: a multi-page jQuery job board, pre-registered in [PREREG.md](PREREG.md) before the port was written (this page),
+and EmpAdmin, a one-page admin with a Bootstrap 3 modal and pagination.js ([examples/empadmin/README.md](../examples/empadmin/README.md)). The
 pack's status comes from the proof ledger (`rwa ledger show jquery-to-react`), written only by the hosted run on `main`; nothing on
 this page is that run.
 
@@ -44,7 +45,7 @@ there: each changes nothing the flow's states show.
 
 From the pre-registration: the content of the three carousel photographs (replaced by placeholders on both sides), messages shown
 with `alert()`, the carousel's automatic slide every 5 seconds, scrolling, hover and focus styles, other browsers, the real
-json-server, a modal and a date picker. Learned while porting:
+json-server, a modal and a date picker (the modal is covered by the second application). Learned while porting:
 
 - markup inside API text (`dom.19`): the original renders it as HTML, the port as text; the fixtures have none;
 - the carousel's keyboard and touch controls (Bootstrap's `keyboard` and `touch` options) are not ported and not compared;

@@ -27,6 +27,8 @@ verdict() {
 
 mutate() { # name, "state1 state2", file, text to find, replacement
   local name="$1" states="$2" file="$3" from="$4" to="$5" dir="$work/mutants/$1"
+  # ONLY="a b": run just those rows and append them to results.tsv
+  if [ -n "${ONLY:-}" ] && [[ " $ONLY " != *" $name "* ]]; then return 0; fi
   rm -rf "$dir" && mkdir -p "$dir/src"
   (cd "$here/port" && tar c --exclude=node_modules --exclude=dist .) | tar x -C "$dir/src"
   python3 - "$dir/src/$file" "$from" "$to" <<'PY'
@@ -47,14 +49,19 @@ PY
   MOCK_PORT="${MOCK_PORT:-5000}" "$here/reset.sh" port
   node "$RWA" web capture "$dir/dist" --flow "$dir/flow.json" --device "$device" --out "$dir/out" >/dev/null 2>&1 || true
   local s p q
-  s=$(node "$RWA" web compare "$orig/original-a" "$dir/out" --flow "$dir/flow.json" --noise "$orig/original-a,$orig/original-b" --json 2>/dev/null | verdict || true)
-  p=$(node "$RWA" web compare "$orig/original-a" "$dir/out" --flow "$dir/flow.json" --pixel --device "$device" --tolerant --json 2>/dev/null | verdict || true)
-  q=$(node "$RWA" web compare "$orig/original-a" "$dir/out" --flow "$dir/flow.json" --pixel --device "$device" --noise "$orig/original-a,$orig/original-b" --json 2>/dev/null | verdict || true)
+  # each report goes to a file: the CLI exits non-zero on a failing state, and a large report piped to the next command is cut
+  # short when it exits (seen: an 82 KB structural report read as "error")
+  node "$RWA" web compare "$orig/original-a" "$dir/out" --flow "$dir/flow.json" --noise "$orig/original-a,$orig/original-b" --json >"$dir/structural.json" 2>/dev/null || true
+  s=$(verdict <"$dir/structural.json" || true)
+  node "$RWA" web compare "$orig/original-a" "$dir/out" --flow "$dir/flow.json" --pixel --device "$device" --tolerant --json >"$dir/pixel-default.json" 2>/dev/null || true
+  p=$(verdict <"$dir/pixel-default.json" || true)
+  node "$RWA" web compare "$orig/original-a" "$dir/out" --flow "$dir/flow.json" --pixel --device "$device" --noise "$orig/original-a,$orig/original-b" --json >"$dir/pixel-strict.json" 2>/dev/null || true
+  q=$(verdict <"$dir/pixel-strict.json" || true)
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$states" "$s" "$p" "$q" | tee -a "$work/mutants/results.tsv"
 }
 
 
-: > "$work/mutants/results.tsv"
+[ -n "${ONLY:-}" ] || : > "$work/mutants/results.tsv"
 # control: the port unchanged, over the list, the modal and the add, update and delete path
 mutate control-unchanged "start all-employees add-open add-done edit-open edit-done delete-done" src/main.tsx "hydrateRoot(document.body, <EmpAdmin />);" "hydrateRoot(document.body, <EmpAdmin />);"
 # ---- looks
@@ -75,4 +82,10 @@ mutate update-no-reload "add-done edit-done" src/App.tsx "        setModal(!moda
         empList();" "        setModal(!modalOpen);"
 mutate delete-keeps-row "add-done edit-done delete-done" src/App.tsx "        setTable((t) => (t ? { ...t, rows: t.rows.filter((e) => String(e.id) !== String(id)) } : t));" "        void id;"
 mutate dropdown-ignored admin-menu src/App.tsx "    setMenuOpen((o) => !o);" ""
+mutate phone-not-sent "add-done" src/App.tsx "      phone: fields.phone.current?.value ?? '',
+    };" "      phone: '',
+    };"
+mutate delete-ignores-cancel "add-done edit-done delete-done" src/App.tsx "      if (window.confirm(\`Are you sure? Deleting Employee with ID: \${id}\`))
+        setTable" "      window.confirm(\`Are you sure? Deleting Employee with ID: \${id}\`);
+      setTable"
 printf 'mutant\tstates\tstructural\tpixel-default\tpixel-strict\n'; cat "$work/mutants/results.tsv"
