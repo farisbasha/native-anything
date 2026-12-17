@@ -222,7 +222,7 @@ export function overviewPoster(f, size = { w: 1280, h: 640 }) {
 <div class="ov" data-box="grid">
 ${col('Web frontend', ['vue-to-react', 'angular-to-react', 'react-vite-to-nextjs'])}
 ${col('Backend and API', ['express-to-fastify', 'express-to-hono', 'express-to-nestjs', 'nextjs-api-to-express', 'nextjs-api-to-fastify', 'nextjs-api-to-hono'])}
-${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs'])}
+${col('Backend, other languages', ['django-to-express', 'django-to-fastapi', 'flask-to-fastapi', 'laravel-to-express', 'spring-to-nestjs', 'rails-to-express'])}
 </div>
 <div class="ov" style="margin-top:12px">
 ${col('Mobile', ['expo-to-swiftui', 'expo-to-compose'])}

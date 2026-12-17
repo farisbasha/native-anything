@@ -181,7 +181,7 @@ Every number is read from the proof ledger (`brand/posters/facts.json`, checked 
 <td width="50%"><a href="packs/express-to-fastify"><img src="brand/posters/kinds/backend-node.png" alt="Backend and API: Express to Fastify, Hono and NestJS, and Next.js API routes to Express, Fastify and Hono"></a></td>
 </tr>
 <tr>
-<td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel and Spring Boot to Express, FastAPI and NestJS; Rails to Express is experimental"></a></td>
+<td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></a></td>
 <td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: one Expo application rewritten in SwiftUI and in Jetpack Compose, proven on two applications"></a></td>
 </tr>
 </table>

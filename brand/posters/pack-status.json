@@ -15,6 +15,7 @@
     "nextjs-api-to-express",
     "nextjs-api-to-fastify",
     "nextjs-api-to-hono",
+    "rails-to-express",
     "react-vite-to-nextjs",
     "spring-to-nestjs",
     "vue-to-react"

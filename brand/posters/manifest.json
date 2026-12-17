@@ -2,16 +2,16 @@
   "schema": "rewrite-anything/poster-manifest@2",
   "note": "Posters are generated from these committed inputs. Run `node build.mjs` in brand/ after any of them changes.",
   "inputs": {
-    "brand/posters/facts.json": "bf5fbbaa350b44e9",
+    "brand/posters/facts.json": "35e561c047ea7a27",
     "brand/posters/og-pages.json": "10bd7974d113a3fc",
-    "brand/posters/pack-status.json": "e43f7954677248d0",
+    "brand/posters/pack-status.json": "ef518a9285166032",
     "brand/tech/allowlist.json": "944f11cfb55f3cee",
     "brand/tokens.json": "2cdff5581933f706",
     "brand/logo/src/mark.svg": "42307feb66dc1256",
     "brand/logo/src/lockup.svg": "4e1818794ddfc28b",
     "brand/fonts/InstrumentSans-Variable.woff2": "8b74e9bc6e415d56",
     "brand/fonts/DMMono-Regular.woff2": "e1896b13b2b1bb11",
-    "brand/src/posters.mjs": "4a02f2f3c3167d17",
+    "brand/src/posters.mjs": "c66e426c9fa4358d",
     "brand/src/tech.mjs": "656c700db3c257db"
   }
 }
