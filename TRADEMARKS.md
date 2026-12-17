@@ -40,8 +40,8 @@ in [`brand/tech/allowlist.json`](brand/tech/allowlist.json).
 | Decision | Technologies | Why |
 | --- | --- | --- |
 | Logo, official file | Django (§1 Service Identification), Ruby on Rails ("we support Rails" use needs no permission), Vue.js (OK in open-source projects; art is CC BY-NC-SA 4.0, logo by Evan You), Kotlin (official logo bundle, full colour) | Owner's SVG, unmodified |
-| Logo, simple-icons glyph | Angular (press kit: logo graphics under CC BY 4.0, black default variant), Rust (logos under CC BY; unmodified use in publications allowed; shown for Axum), TypeScript (branding page offers it for general marketing), Laravel (non-commercial open-source use permitted), Hono, NestJS, FastAPI (no trademark policy published; nominative use, removed on request) | Glyph is the official mark |
-| Text with a category icon | Node.js, Express (OpenJS: no logo "on posters, brochures ... websites, or other marketing materials" without permission), Docker (logos only after authorisation), PostgreSQL (logo not to be shown with other logos), Spring and Spring Boot (logo reserved to Broadcom), WordPress (permission needed for use in a project; no use in advertising), Fastify (no policy found), Go (logo near other logos needs review), Swift, SwiftUI (Apple), React, React Native (Meta: name only), Expo, Next.js, Flutter, Android, Jetpack Compose, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, MySQL, Gin, Flask | Guideline forbids it, needs a licence, or none could be read |
+| Logo, simple-icons glyph | Angular (press kit: logo graphics under CC BY 4.0, black default variant), TypeScript (branding page offers it for general marketing), Laravel (non-commercial open-source use permitted), Hono, NestJS, FastAPI (no trademark policy published; nominative use, removed on request) | Glyph is the official mark |
+| Text with a category icon | Node.js, Express (OpenJS: no logo "on posters, brochures ... websites, or other marketing materials" without permission), Docker (logos only after authorisation), PostgreSQL (logo not to be shown with other logos), Spring and Spring Boot (logo reserved to Broadcom), WordPress (permission needed for use in a project; no use in advertising), Fastify (no policy found), Go (logo near other logos needs review), Rust (artwork under CC BY, but no clear permission for promotional posters), Swift, SwiftUI (Apple), React, React Native (Meta: name only), Expo, Next.js, Flutter, Android, Jetpack Compose, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, MySQL, Gin, Flask | Guideline forbids it, needs a licence, or none could be read |
 
 The full list, with the artwork source, guideline link and date of every entry, is generated from the allow-list into
 [`brand/THIRD-PARTY-LOGOS.md`](brand/THIRD-PARTY-LOGOS.md).
@@ -55,7 +55,7 @@ trademarks of the OpenJS Foundation. Swift and SwiftUI are trademarks of Apple I
 trademarks of Docker, Inc. Oracle and MySQL are trademarks of Oracle and/or its affiliates. Next.js and Vercel are
 trademarks of Vercel, Inc. GitHub, GitHub Actions and GitHub Copilot are trademarks of GitHub, Inc. Postgres and
 PostgreSQL are trademarks of the PostgreSQL Community Association of Canada. WordPress is a trademark of the WordPress
-Foundation. The Angular logo is by Google, used under CC BY 4.0. The Rust logo is by the Rust Foundation, used under CC BY. All other marks belong to their owners.
+Foundation. The Angular logo is by Google, used under CC BY 4.0. Rust is a trademark of the Rust Foundation. All other marks belong to their owners.
 
 ## If you are an owner and want a change
 

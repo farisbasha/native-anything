@@ -18,10 +18,10 @@ deterministic judge that decides when a step is done.</p>
 > alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.6`).
 
 <p align="center">
-  <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
-  <a href="examples/streakly-compose"><img src="docs/badges/match-android.svg" alt="Android: 5/5 match ✓"></a>
-  <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="API check: 42/385"></a>
-  <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="API check express to fastify: 436/436"></a>
+  <a href="#verified-packs"><img src="docs/badges/verified-packs.svg" alt="Packs the proof ledger counts as verified"></a>
+  <a href="https://github.com/farisbasha/rewrite-anything/actions/workflows/ci.yml"><img src="https://github.com/farisbasha/rewrite-anything/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <a href="https://www.npmjs.com/package/rewrite-anything"><img src="https://img.shields.io/npm/v/rewrite-anything" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/rewrite-anything" alt="Licence"></a>
 </p>
 
 ## How it works
