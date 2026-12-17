@@ -1,0 +1,731 @@
+PASS analytics  [text frames: lines]  coverage 100%  matched 25/25  worst: position 3.5 dp, text size 2%, colour dE 0
+PASS dashboard  [text frames: lines]  coverage 100%  matched 25/25  worst: position 1.5 dp, text size 2%, colour dE 0
+FAIL dashboard-scrolled  [text frames: lines]  coverage 91%  matched 21/23  worst: position 2.3 dp, text size 3%, colour dE 1
+     missing: text "HighTo Do" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=577 (check it is not clipped, hidden or split differently).
+     missing: text "# security# redis# backend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=681 (check it is not clipped, hidden or split differently).
+     extra: text "High" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "To Do" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#security" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#redis" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#backend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+FAIL menu  [text frames: lines]  coverage 95%  matched 38/40  worst: position 1.5 dp, text size 3%, colour dE 1
+     missing: link "Settings" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Settings" at about y=710.
+     missing: image is in the original but not in the port
+       fix: Add the image near (24, 720).
+     state: link "Dashboard" is not selected in the original, selected in the port
+       fix: Set accessibilityState={{ selected: false }}.
+FAIL project-created  [text frames: lines]  coverage 98%  matched 40/41  worst: position 3.7 dp, text size 17%, colour dE 0
+     missing: text "# design# frontend# marketing" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=605 (check it is not clipped, hidden or split differently).
+     extra: text "#design" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#frontend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#marketing" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     text: text on button "Completed 1" differs: original "Completed1", port "Completed"
+       fix: Use the original string exactly.
+FAIL project-detail  [text frames: lines]  coverage 94%  matched 30/32  worst: position 232.4 dp, text size 15%, colour dE 54
+     missing: text "Due: Mar 15, 2024 # design # frontend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=527 (check it is not clipped, hidden or split differently).
+     missing: textbox "Filter by priority" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Filter by priority" at about y=723.
+     extra: text "W" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Due: Mar 15, 2024" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#design" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#frontend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "↓" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (178, 736).
+     text: text differs: original "WComplete overhaul of the company mar...", port "Complete overhaul of the company mark..."
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     background: the box behind "WComplete overhaul of the company mar..." is #ffffff in the port, #6366f1 in the original (dE 95)
+       fix: Use backgroundColor: '#6366f1'.
+     style: the box behind "WComplete overhaul of the company mar...": border is 1 dp #e2e8f0 in the port, none in the original
+       fix: Give the view the same borderWidth and borderColor on each side.
+     position: the box behind "WComplete overhaul of the company mar..." is at (16, 144) in the port, (41, 200) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "WComplete overhaul of the company mar..." is 352x462 dp in the port, 48x48 dp in the original
+       fix: Check its padding, width and what is inside it.
+     color: "WComplete overhaul of the company mar..." text colour #62748e vs #ffffff in the original (dE 54)
+       fix: Use color: '#ffffff'.
+     position: "Filter by status" is right by 230.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=723 x=16.
+     position: the box behind "Filter by status" is at (248, 680) in the port, (16, 723) in the original
+       fix: Check margin, padding and gap of the views around it.
+     relation: "Filter by status" is below "Filter by project" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL project-form-invalid  [text frames: lines]  coverage 97%  matched 61/63  worst: position 24.2 dp, text size 17%, colour dE 0
+     missing: text "# design# frontend# marketing" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=427 (check it is not clipped, hidden or split differently).
+     missing: text "# mobile# react-native# backend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=689 (check it is not clipped, hidden or split differently).
+     extra: text "#design" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#frontend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#marketing" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#mobile" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#react-native" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#backend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "New Project" is lower by 22.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=95 x=40.
+     position: the box behind "New Project" is at (16, 95) in the port, (16, 73) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Project Name *" is lower by 23 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=162 x=40.
+     position: the box behind "Project Name *" is at (16, 95) in the port, (16, 73) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Project name is required." is lower by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=232 x=40.
+     position: "Description" is lower by 23.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=264 x=40.
+     order: "Status Due Date" appears in a different reading order
+       fix: Original order index 9, port 10. Reorder the sibling views to match the web DOM order.
+     position: "Status Due Date" is lower by 23.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=386 x=40.
+     order: "Tags" appears in a different reading order
+       fix: Original order index 12, port 16. Reorder the sibling views to match the web DOM order.
+     position: "Tags" is lower by 23.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=466 x=40.
+     order: "Project Color" appears in a different reading order
+       fix: Original order index 15, port 19. Reorder the sibling views to match the web DOM order.
+     position: "Project Color" is lower by 24.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=546 x=40.
+     position: "Close modal" is lower by 22.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=89 x=308.
+     position: "Project Name *" is lower by 22.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=188 x=40.
+     position: the box behind "Project Name *" is at (40, 211) in the port, (40, 188) in the original
+       fix: Check margin, padding and gap of the views around it.
+     text: text on button "Completed 1" differs: original "Completed1", port "Completed"
+       fix: Use the original string exactly.
+     position: "Description" is lower by 22.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=290 x=40.
+     position: the box behind "Description" is at (40, 313) in the port, (40, 290) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Status" is lower by 23.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=412 x=40.
+     position: the box behind "Status" is at (40, 435) in the port, (40, 412) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Due Date" is lower by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=412 x=200.
+     position: the box behind "Due Date" is at (200, 435) in the port, (200, 412) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Tags" is lower by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=492 x=40.
+     position: the box behind "Tags" is at (40, 515) in the port, (40, 492) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #6366f1" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=40.
+     position: the box behind "Select color #6366f1" is at (40, 596) in the port, (40, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #10b981" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=76.
+     position: the box behind "Select color #10b981" is at (76, 596) in the port, (76, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #f59e0b" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=112.
+     position: the box behind "Select color #f59e0b" is at (112, 596) in the port, (112, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #ef4444" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=148.
+     position: the box behind "Select color #ef4444" is at (148, 596) in the port, (148, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #8b5cf6" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=184.
+     position: the box behind "Select color #8b5cf6" is at (184, 596) in the port, (184, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #06b6d4" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=220.
+     position: the box behind "Select color #06b6d4" is at (220, 596) in the port, (220, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #f97316" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=256.
+     position: the box behind "Select color #f97316" is at (256, 596) in the port, (256, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Select color #ec4899" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=572 x=292.
+     position: the box behind "Select color #ec4899" is at (292, 596) in the port, (292, 572) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Cancel" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=637 x=124.
+     position: the box behind "Cancel" is at (122, 661) in the port, (124, 637) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Cancel" on button "Cancel" is at (138, 669) in the port, (141, 645) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Create Project" is lower by 23.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=637 x=217.
+     position: the box behind "Create Project" is at (215, 661) in the port, (217, 637) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Create Project" on button "Create Project" is at (231, 669) in the port, (233, 645) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "image" is lower by 22.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=99 x=318.
+     relation: "New Project" is beside "Search projects..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "W" is below "Description" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Complete overhaul of the company mark..." is below "Description" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Status Due Date" is beside "Progress" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "20 %" is beside "Status Due Date" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "5 tasks" is beside "Tags" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "M" is beside "Project Color" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Build the first version of the iOS an..." is below "Select color #ec4899" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Cancel" is beside "Progress" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "33 %" is beside "Create Project" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL projects  [text frames: lines]  coverage 95%  matched 37/39  worst: position 3.6 dp, text size 17%, colour dE 0
+     missing: text "# design# frontend# marketing" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=427 (check it is not clipped, hidden or split differently).
+     missing: text "# mobile# react-native# backend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=689 (check it is not clipped, hidden or split differently).
+     extra: text "#design" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#frontend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#marketing" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#mobile" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#react-native" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#backend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     text: text on button "Completed 1" differs: original "Completed1", port "Completed"
+       fix: Use the original string exactly.
+FAIL projects-no-match  [text frames: lines]  coverage 100%  matched 18/18  worst: position 3.6 dp, text size 17%, colour dE 0
+     text: text on button "Completed 1" differs: original "Completed1", port "Completed"
+       fix: Use the original string exactly.
+FAIL reset-confirm  [text frames: lines]  coverage 100%  matched 30/30  worst: position 24.1 dp, text size 2%, colour dE 0
+     position: "This will permanently delete all your..." is lower by 23.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=351 x=40.
+     position: the box behind "This will permanently delete all your..." is at (16, 285) in the port, (16, 262) in the original
+       fix: Check margin, padding and gap of the views around it.
+     order: "Reset Workspace" appears in a different reading order
+       fix: Original order index 5, port 7. Reorder the sibling views to match the web DOM order.
+     position: "Reset Workspace" is lower by 22.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=284 x=40.
+     position: the box behind "Reset Workspace" is at (16, 285) in the port, (16, 262) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Close modal" is lower by 22.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=278 x=308.
+     position: "Cancel" is lower by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=448 x=106.
+     position: the box behind "Cancel" is at (103, 472) in the port, (106, 448) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Cancel" on button "Cancel" is at (120, 479) in the port, (123, 456) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Reset Everything" is lower by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=448 x=198.
+     position: the box behind "Reset Everything" is at (197, 472) in the port, (198, 448) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Reset Everything" on button "Reset Everything" is at (213, 479) in the port, (214, 456) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     order: "Reset" appears in a different reading order
+       fix: Original order index 23, port 21. Reorder the sibling views to match the web DOM order.
+     position: "image" is lower by 22.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=288 x=318.
+     relation: "Data Management" is beside "Reset Workspace" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Close modal" is beside "Data Management" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Export or reset your workspace data" is below "Close modal" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Reset" is beside "Reset Everything" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+PASS settings  [text frames: lines]  coverage 100%  matched 24/24  worst: position 2.3 dp, text size 2%, colour dE 0
+FAIL task-form-invalid  [text frames: lines]  coverage 95%  matched 53/56  worst: position 232.7 dp, text size 56%, colour dE 0
+     missing: text "Project *" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=366 (check it is not clipped, hidden or split differently).
+     missing: text "Status" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=366 (check it is not clipped, hidden or split differently).
+     missing: text "# security# redis# backend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=470 (check it is not clipped, hidden or split differently).
+     extra: text "Project * Status" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#security" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#redis" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#backend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "To Do" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#sync" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Critical" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "New Task" is lower by 22.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=75 x=40.
+     position: the box behind "New Task" is at (16, 75) in the port, (16, 53) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Task Title *" is lower by 22.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=142 x=40.
+     position: the box behind "Task Title *" is at (16, 75) in the port, (16, 53) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Task title is required." is lower by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=212 x=40.
+     position: "10 task s" is higher by 44.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=295 x=16.
+     position: "High" is higher by 44.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=366 x=33.
+     position: the box behind "High" is at (33, 321) in the port, (33, 366) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "To Do" is higher by 44.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=366 x=86.
+     position: the box behind "To Do" is at (86, 321) in the port, (86, 366) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Implement Redis-based rate limiting t..." is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=426 x=33.
+     position: the box behind "Implement Redis-based rate limiting t..." is at (16, 300) in the port, (16, 345) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Apr 15, 2024" is higher by 43.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=504 x=49.
+     position: "API Integration Layer" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=502 x=235.
+     position: the box behind "API Integration Layer" is at (232, 457) in the port, (235, 502) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Tags" is lower by 23.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=525 x=40.
+     position: "Implement local database with SQLite ..." is higher by 43.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=635 x=33.
+     position: the box behind "Implement local database with SQLite ..." is at (16, 510) in the port, (16, 554) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Mar 1, 2024" is higher by 43.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=713 x=49.
+     position: "Mobile App MVP" is higher by 43.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=711 x=255.
+     position: the box behind "Mobile App MVP" is at (252, 667) in the port, (255, 711) in the original
+       fix: Check margin, padding and gap of the views around it.
+     order: "Description" appears in a different reading order
+       fix: Original order index 4, port 5. Reorder the sibling views to match the web DOM order.
+     position: "Description" is lower by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=244 x=40.
+     order: "Priority Due Date" appears in a different reading order
+       fix: Original order index 11, port 15. Reorder the sibling views to match the web DOM order.
+     position: "Priority Due Date" is lower by 23.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=445 x=40.
+     order: "Separate tags with commas" appears in a different reading order
+       fix: Original order index 17, port 20. Reorder the sibling views to match the web DOM order.
+     position: "Separate tags with commas" is lower by 23.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=605 x=40.
+     text: text differs: original "MediumTo Do", port "Medium"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "MediumTo Do" is higher by 44.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=575 x=33.
+     size: "MediumTo Do" is 47x16 dp, original 106x16 dp (-56% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "MediumTo Do" is at (33, 531) in the port, (33, 575) in the original
+       fix: Check margin, padding and gap of the views around it.
+     text: text differs: original "# offline# sync", port "#offline"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "# offline# sync" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=679 x=33.
+     size: "# offline# sync" is 44x16 dp, original 99x16 dp (-55% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "# offline# sync" is at (33, 635) in the port, (33, 679) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Filter by status" is right by 230.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=183 x=16.
+     position: the box behind "Filter by status" is at (248, 138) in the port, (16, 183) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Filter by priority" is left by 130.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=183 x=145.
+     position: the box behind "Filter by priority" is at (16, 184) in the port, (145, 183) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Sort by" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=228 x=194.
+     position: the box behind "Sort by" is at (198, 184) in the port, (194, 228) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Sort ascending" is higher by 44.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=229 x=332.
+     position: the box behind "Sort ascending" is at (332, 184) in the port, (332, 229) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "↓" on button "Sort ascending" is at (345, 194) in the port, (345, 238) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "New" is higher by 44.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=289 x=296.
+     position: the box behind "New" is at (296, 244) in the port, (296, 289) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "New" on button "New" is at (330, 252) in the port, (330, 297) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Rate limiting middleware" is higher by 44.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=402 x=33.
+     position: "Rate limiting middleware" on button "Rate limiting middleware" is at (33, 357) in the port, (33, 402) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Project *" is lower by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=392 x=40.
+     position: the box behind "Project *" is at (40, 415) in the port, (40, 392) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Status" is lower by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=392 x=200.
+     position: the box behind "Status" is at (200, 415) in the port, (200, 392) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Priority" is lower by 23.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=471 x=40.
+     position: the box behind "Priority" is at (40, 494) in the port, (40, 471) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Due Date" is lower by 23 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=471 x=200.
+     position: the box behind "Due Date" is at (200, 493) in the port, (200, 471) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Offline mode & data sync" is higher by 44.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=611 x=33.
+     position: "Offline mode & data sync" on button "Offline mode & data sync" is at (33, 567) in the port, (33, 611) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Cancel" is lower by 23.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=658 x=140.
+     position: the box behind "Cancel" is at (138, 681) in the port, (140, 658) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Cancel" on button "Cancel" is at (154, 689) in the port, (157, 665) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Create Task" is lower by 23.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=658 x=232.
+     position: the box behind "Create Task" is at (231, 681) in the port, (232, 658) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Create Task" on button "Create Task" is at (247, 689) in the port, (248, 665) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     order: "Close modal" appears in a different reading order
+       fix: Original order index 25, port 30. Reorder the sibling views to match the web DOM order.
+     position: "Close modal" is lower by 22.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=69 x=308.
+     order: "Task Title *" appears in a different reading order
+       fix: Original order index 29, port 34. Reorder the sibling views to match the web DOM order.
+     position: "Task Title *" is lower by 22.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=168 x=40.
+     text: field "Task Title *" shows "All Priority" in the port, "e.g., Design the onboarding flow" in the original
+       fix: Use placeholder="e.g., Design the onboarding flow".
+     position: the box behind "Task Title *" is at (40, 190) in the port, (40, 168) in the original
+       fix: Check margin, padding and gap of the views around it.
+     order: "Description" appears in a different reading order
+       fix: Original order index 33, port 38. Reorder the sibling views to match the web DOM order.
+     position: "Description" is lower by 22.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=270 x=40.
+     position: the box behind "Description" is at (40, 292) in the port, (40, 270) in the original
+       fix: Check margin, padding and gap of the views around it.
+     order: "Tags" appears in a different reading order
+       fix: Original order index 40, port 45. Reorder the sibling views to match the web DOM order.
+     position: "Tags" is lower by 23.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=551 x=40.
+     position: the box behind "Tags" is at (40, 574) in the port, (40, 551) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "image" is lower by 22.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=79 x=318.
+     position: "image" is lower by 26.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=297 x=308.
+     position: "image" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=715 x=33.
+     position: "image" is higher by 44.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=506 x=33.
+     position: "image" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=577 x=329.
+     position: "image" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=239 x=174.
+     position: "image" is higher by 115.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=368 x=329.
+     relation: "Search tasks by title description or ..." is below "Close modal" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Filter by project" is beside "Task Title *" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Filter by status" is below "Filter by project" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Task Title *" is beside "Filter by status" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Sort by" is beside "Description" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Description" is beside "10 task s" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "New" is beside "Description" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Project *" is beside "Rate limiting middleware" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Implement Redis-based rate limiting t..." is below "Status" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Apr 15, 2024" is below "Due Date" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "MediumTo Do" is below "Tags" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Offline mode & data sync" is below "Separate tags with commas" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "# offline# sync" is below "Create Task" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL tasks  [text frames: lines]  coverage 94%  matched 33/35  worst: position 232.7 dp, text size 56%, colour dE 0
+     missing: text "HighTo Do" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=366 (check it is not clipped, hidden or split differently).
+     missing: text "# security# redis# backend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=470 (check it is not clipped, hidden or split differently).
+     extra: text "High" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "To Do" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#security" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#redis" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#backend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "To Do" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#sync" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Critical" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     position: "10 task s" is higher by 44.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=295 x=16.
+     position: "Implement Redis-based rate limiting t..." is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=426 x=33.
+     position: the box behind "Implement Redis-based rate limiting t..." is at (16, 300) in the port, (16, 345) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Apr 15, 2024" is higher by 43.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=504 x=49.
+     position: "API Integration Layer" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=502 x=235.
+     position: the box behind "API Integration Layer" is at (232, 457) in the port, (235, 502) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Implement local database with SQLite ..." is higher by 43.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=635 x=33.
+     position: the box behind "Implement local database with SQLite ..." is at (16, 510) in the port, (16, 554) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Mar 1, 2024" is higher by 43.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=713 x=49.
+     position: "Mobile App MVP" is higher by 43.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=711 x=255.
+     position: the box behind "Mobile App MVP" is at (252, 667) in the port, (255, 711) in the original
+       fix: Check margin, padding and gap of the views around it.
+     text: text differs: original "MediumTo Do", port "Medium"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "MediumTo Do" is higher by 44.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=575 x=33.
+     size: "MediumTo Do" is 47x16 dp, original 106x16 dp (-56% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "MediumTo Do" is at (33, 531) in the port, (33, 575) in the original
+       fix: Check margin, padding and gap of the views around it.
+     text: text differs: original "# offline# sync", port "#offline"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "# offline# sync" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=679 x=33.
+     size: "# offline# sync" is 44x16 dp, original 99x16 dp (-55% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "# offline# sync" is at (33, 635) in the port, (33, 679) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Filter by status" is right by 230.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=183 x=16.
+     position: the box behind "Filter by status" is at (248, 138) in the port, (16, 183) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Filter by priority" is left by 130.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=183 x=145.
+     position: the box behind "Filter by priority" is at (16, 184) in the port, (145, 183) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Sort by" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=228 x=194.
+     position: the box behind "Sort by" is at (198, 184) in the port, (194, 228) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Sort ascending" is higher by 44.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=229 x=332.
+     position: the box behind "Sort ascending" is at (332, 184) in the port, (332, 229) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "↓" on button "Sort ascending" is at (345, 194) in the port, (345, 238) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "New" is higher by 44.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=289 x=296.
+     position: the box behind "New" is at (296, 244) in the port, (296, 289) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "New" on button "New" is at (330, 252) in the port, (330, 297) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Rate limiting middleware" is higher by 44.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=402 x=33.
+     position: "Rate limiting middleware" on button "Rate limiting middleware" is at (33, 357) in the port, (33, 402) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Offline mode & data sync" is higher by 44.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=611 x=33.
+     position: "Offline mode & data sync" on button "Offline mode & data sync" is at (33, 567) in the port, (33, 611) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "image" is lower by 26.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=297 x=308.
+     position: "image" is higher by 43.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=715 x=33.
+     position: "image" is higher by 44.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=506 x=33.
+     position: "image" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=577 x=329.
+     position: "image" is higher by 44.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=239 x=174.
+     position: "image" is higher by 115.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=368 x=329.
+     relation: "Filter by status" is below "Filter by project" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Filter by priority" is beside "Filter by status" in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "Sort by" is below "Filter by priority" in the original but beside it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+FAIL tasks-scrolled  [text frames: lines]  coverage 89%  matched 32/36  worst: position 24.7 dp, text size 56%, colour dE 142
+     missing: text "# stripe# payments# backend" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=58 (check it is not clipped, hidden or split differently).
+     missing: text "LowTo Do" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=419 (check it is not clipped, hidden or split differently).
+     missing: text "# frontend# animation" is in the original but not in the port
+       fix: Render this exact string in a <Text> near y=732 (check it is not clipped, hidden or split differently).
+     missing: button "Stripe payment webhook handler" is in the original but not in the port
+       fix: Add a pressable with accessibilityLabel/text "Stripe payment webhook handler" at about y=-10.
+     extra: text "#stripe" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#payments" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#backend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "High" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#firebase" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Low" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "To Do" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#seo" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "To Do" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#frontend" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "#animation" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Feb 20, 2024" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: text "Website Redesign" is in the port but not in the original
+       fix: Remove it, or add it to the ignore list if it is system UI (dev banner, debug overlay).
+     extra: image is in the port but not in the original
+       fix: Remove the extra image near (33, 745).
+     position: "Build a reliable webhook handler for ..." is higher by 24.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=14 x=33.
+     position: the box behind "Build a reliable webhook handler for ..." is at (16, -110) in the port, (16, -67) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Apr 10, 2024" is higher by 24.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=92 x=49.
+     position: "API Integration Layer" is higher by 24.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=90 x=235.
+     position: the box behind "API Integration Layer" is at (232, 65) in the port, (235, 90) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Integrate Firebase Cloud Messaging fo..." is higher by 24.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=223 x=33.
+     position: the box behind "Integrate Firebase Cloud Messaging fo..." is at (16, 117) in the port, (16, 142) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "50 %" is higher by 24.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=267 x=319.
+     position: "1 / 2 subtasks" is higher by 24.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=287 x=33.
+     position: "Feb 15, 2024" is higher by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=348 x=49.
+     position: "Mobile App MVP" is higher by 24 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=346 x=255.
+     position: the box behind "Mobile App MVP" is at (252, 322) in the port, (255, 346) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Review all pages for SEO issues and i..." is higher by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=479 x=33.
+     position: the box behind "Review all pages for SEO issues and i..." is at (16, 374) in the port, (16, 398) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Mar 10, 2024" is higher by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=557 x=49.
+     position: "Website Redesign" is higher by 23.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=555 x=249.
+     position: the box behind "Website Redesign" is at (246, 531) in the port, (249, 555) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Design and implement the new homepage..." is higher by 22.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=688 x=33.
+     position: the box behind "Design and implement the new homepage..." is at (16, 584) in the port, (16, 607) in the original
+       fix: Check margin, padding and gap of the views around it.
+     text: text differs: original "HighIn Progress", port "In Progress"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "HighIn Progress" is right by 26.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=163 x=33.
+     size: "HighIn Progress" is 65x16 dp, original 118x16 dp (-44% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     background: the box behind "HighIn Progress" is #dbeafe in the port, #ffedd4 in the original (dE 26)
+       fix: Use backgroundColor: '#ffedd4'.
+     position: the box behind "HighIn Progress" is at (86, 138) in the port, (33, 163) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "HighIn Progress" is 85x20 dp in the port, 47x20 dp in the original
+       fix: Check its padding, width and what is inside it.
+     color: "HighIn Progress" text colour #1447e6 vs #ca3500 in the original (dE 142)
+       fix: Use color: '#ca3500'.
+     text: text differs: original "# firebase# notifications", port "#notifications"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "# firebase# notifications" is right by 37.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=314 x=33.
+     size: "# firebase# notifications" is 79x16 dp, original 153x16 dp (-48% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "# firebase# notifications" is at (108, 290) in the port, (33, 314) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "# firebase# notifications" is 96x20 dp in the port, 71x20 dp in the original
+       fix: Check its padding, width and what is inside it.
+     text: text differs: original "# seo# marketing", port "#marketing"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "# seo# marketing" is right by 24.6 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=523 x=33.
+     size: "# seo# marketing" is 66x16 dp, original 114x16 dp (-42% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "# seo# marketing" is at (82, 499) in the port, (33, 523) in the original
+       fix: Check margin, padding and gap of the views around it.
+     size: the box behind "# seo# marketing" is 82x20 dp in the port, 44x20 dp in the original
+       fix: Check its padding, width and what is inside it.
+     text: text differs: original "MediumTo Do", port "Medium"
+       fix: Use the original string exactly (copy from the web source or i18n file).
+     position: "MediumTo Do" is left by 29.4 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=628 x=33.
+     size: "MediumTo Do" is 47x16 dp, original 106x16 dp (-56% wide, +0% tall)
+       fix: Check fontSize/letterSpacing and the container width. Original font-size is 12px: use fontSize: 12.
+     position: the box behind "MediumTo Do" is at (33, 605) in the port, (33, 628) in the original
+       fix: Check margin, padding and gap of the views around it.
+     position: "Push notifications setup" is higher by 24.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=199 x=33.
+     position: "Push notifications setup" on button "Push notifications setup" is at (33, 174) in the port, (33, 199) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "SEO audit and meta tags" is higher by 24.1 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=455 x=33.
+     position: "SEO audit and meta tags" on button "SEO audit and meta tags" is at (33, 431) in the port, (33, 455) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "Homepage hero section" is higher by 23.3 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=664 x=33.
+     position: "Homepage hero section" on button "Homepage hero section" is at (33, 641) in the port, (33, 664) in the original
+       fix: Check padding, alignItems, justifyContent and textAlign of the control.
+     position: "image" is higher by 23.2 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=630 x=329.
+     position: "image" is higher by 23.5 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=559 x=33.
+     position: "image" is higher by 23.9 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=350 x=33.
+     position: "image" is higher by 24 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=421 x=329.
+     position: "image" is higher by 24.7 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=165 x=329.
+     position: "image" is higher by 24.8 dp than in the original
+       fix: Check margin/padding/gap on the parents above it; the original is at y=94 x=33.
+     relation: "Build a reliable webhook handler for ..." is beside "Open sidebar" in the original but above it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+     relation: "All Tasks" is beside "Build a reliable webhook handler for ..." in the original but below it in the port
+       fix: Check flexDirection (row vs column) and flexWrap on the shared parent.
+11 of 14 states fail

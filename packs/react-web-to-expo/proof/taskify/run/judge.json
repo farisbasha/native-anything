@@ -1,0 +1,11 @@
+{
+  "judgeRef": "9967f6322ad359b87d3979a198e24800e0f5b9dc",
+  "judgeCommit": "9967f6322ad359b87d3979a198e24800e0f5b9dc",
+  "runCommit": "c143c929cf33677a8b5c43a607ef9754596f1ef0",
+  "fromTheRun": ["packs/react-web-to-expo/examples/taskify-expo", "packs/react-web-to-expo/proof/taskify"],
+  "outsideEqualsJudge": true,
+  "walkerSha256": "a5eb52f652147b30a2e2f623ce5f6ba62ba2768f5b78943c634c0c2367901714",
+  "walkerEqualsJudgeSnippet": true,
+  "flowSha256": "2d22f26b9de82c6825f91f588e97de0ecf531db2679c3641b5c01586195f6d52",
+  "workflowSameAsJudge": true
+}

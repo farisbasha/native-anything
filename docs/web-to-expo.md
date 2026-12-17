@@ -80,6 +80,17 @@ existed, ported by a fresh agent that followed only the pack, run **once** on th
 against Android. The pre-check of this sample found two faults in the checker's environment that were fixed before the freeze (colours in
 oklch(), which Tailwind 4 uses and the web driver could not read: PR #256; `system-ui` drawn in a wider Linux font: PR #264).
 
+### Seventh sample: Taskify (NO-GO, 3 of 14 states)
+
+[nadeeem1/project-roadmap](https://github.com/nadeeem1/project-roadmap) (MIT, pinned at `dbbb5ff5a6d2c542203d7357886fbead82221fb7`, six routes,
+14 states: two scrolled, four reached by typing or submitting a form, three dialogs), pre-registered
+([PREREG.md](../packs/react-web-to-expo/proof/taskify/PREREG.md)) before the port, ported by a fresh agent from the pack alone, run **once** on
+the hosted emulator judged by the pinned commit `9967f632`: analytics, dashboard and settings PASS, the other 11 fail
+([the run](../packs/react-web-to-expo/proof/taskify/run/README.md)). Read from the trees afterwards: two checker faults (neighbouring badges are
+joined into one text on the web side only, because the row join measures padded boxes on the web and text lines on the port; and an undrawn
+space between React text nodes) and port faults (a select in another place, dialog buttons 24 dp low, a missing link, avatar and field). The
+checker faults are reported, not fixed for the verdict.
+
 ### How text frames are measured (since the fourth sample)
 
 The neutral tree can say where a text is (`textRect`, declared by `capabilities.textBox: 'lines'`): the bounding box of its laid-out
