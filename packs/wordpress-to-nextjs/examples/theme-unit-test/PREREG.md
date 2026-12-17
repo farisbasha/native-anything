@@ -1,0 +1,178 @@
+# WordPress to Next.js, Theme Unit Test site: pre-registration
+
+Written 17 December 2026, **before any line of the port exists**. The original was built twice, crawled, captured (twice, at both
+viewports) and asked every address of the list by `rwa prove api` against itself, to choose the states and the addresses and to check that
+each can be reached and compared; nothing was ported and no Next.js code was run against it. Merged before the port starts; changed
+afterwards only as a logged deviation (last section).
+
+## Three decisions
+
+**Target: Next.js (App Router), pages generated at build time, served by `next start`.** A WordPress site of posts, pages and archives
+changes only when someone publishes, which is the case static generation is made for, and Next.js was the owner's first choice for this
+pack. The server of `next start` answers what a folder of files cannot, and what this site needs: 301 redirects for the old addresses
+(`/?p=1148`, an address without its slash, `/sitemap.xml`), the search page `/?s=`, feeds with their content type, and the 404 status.
+`output: "export"` is not used for that reason. Laravel (Blade templates) is the second pack if this one works, for a PHP team that leaves
+WordPress but stays on PHP. Other static site tools (Astro, Eleventy) were not tried: the redirects and the search page would then need a
+host configuration or a separate function, which this project cannot prove today.
+
+**Content: exported into the new application's own storage; WordPress is switched off.** Two ways exist:
+
+| | Export (this pack) | WordPress as a headless CMS (a separate, later pack) |
+|---|---|---|
+| What runs after the move | the Next.js application alone | the Next.js application and WordPress (PHP, MySQL) behind it |
+| Where content lives | files of the application: one JSON export and the uploads folder | WordPress's database, read through its REST or GraphQL API |
+| Editors | edit files or a new CMS; WordPress's admin is gone | keep WordPress's admin |
+| Security and hosting | no PHP, no database, no plugins to patch | WordPress must still be patched and hosted |
+| Old addresses | the application answers them from the export | the application answers them, WordPress keeps its own |
+
+This pack takes the export: the owner asked to move off WordPress, and an export removes the dependency instead of hiding it. A headless
+pack would reuse the templates and differ in the data layer; it is a later pack.
+
+**Theme: Twenty Twenty-One 2.9, a classic theme.** A classic theme (PHP templates, `style.css`, menus, widgets) is what an older site
+runs, and the port has to rebuild templates written in PHP, the harder half of the job. Active installations on wordpress.org on
+17 December 2026: Twenty Seventeen 300,000, Twenty Twenty 200,000, Twenty Twenty-One 200,000 (all classic); Twenty Twenty-Five, a block
+theme, more than 1,000,000. Twenty Twenty-One was chosen over Twenty Seventeen because it is the newest classic default theme and its pages
+load two small theme scripts and no jQuery (read on this site's home page), so the port rebuilds templates, not a script library. A block
+theme (templates made of blocks, styles from `theme.json`) is the second proof of this pack.
+
+## The original
+
+| Part | Pin | Licence | In this repository |
+|---|---|---|---|
+| WordPress 7.2.0, PHP 8.3, Apache | image `wordpress:7.2.0-php8.3-apache` by digest | GPL-2.0-or-later | no, pulled at run time |
+| MariaDB 11.8 | image by digest | GPL-2.0 | no |
+| WP-CLI 3.0.1 | image `wordpress:cli-3.0.1-php8.3` by digest | MIT | no |
+| Twenty Twenty-One 2.9 | wordpress.org zip, SHA-256 checked | GPL-2.0-or-later | no |
+| WordPress Importer 0.9.7 | wordpress.org zip, SHA-256 checked; used during the build, removed after it | GPL-2.0-or-later | no |
+| Theme Unit Test data | `WordPress/theme-test-data` at `b47acf980696897936265182cb684dca648476c7`, `themeunittestdata.wordpress.xml`, SHA-256 checked | no licence file | no |
+| its 37 media files | fetched by the importer from their WordPress.com addresses | as above | no |
+
+Every pin is in [pins.env](pins.env). The images are pulled from `mirror.gcr.io` (Google's mirror of Docker Hub's official images; this
+box could not reach Docker Hub's token service on 17 December, so the digests were read from the mirror). [site.sh](site.sh) builds and
+serves the site; [build-original.sh](build-original.sh) and [start-original.sh](start-original.sh) are the two entry points of the web
+proof. The build fails when the importer cannot fetch a media file, and when `wp-content/uploads` (the 37 media files and the sizes
+WordPress makes of them, 173 files) differs from the pinned SHA-256 of their list.
+
+**Licences, stated once.** WordPress, the theme and the importer are GPL; the test content has no licence. None of them is copied into this
+repository: they are fetched at their pins when a proof runs, as the other proofs fetch their originals. The port is our own code (MIT).
+Two things the port needs at build time come from those inputs and are therefore not committed either: the theme's stylesheet (with
+WordPress's block stylesheets), and the content export, which the port's build writes from the running original. In a real move the export
+is run once and committed with the new application; here it is regenerated at each build because the test content's terms do not allow
+committing it. The port reads the export as data; no WordPress code runs in it.
+
+**Setup, the same on every build** (in `site.sh build`): fresh install with the site title "Theme Unit Test", the tagline "A WordPress
+site moved to Next.js", timezone UTC, date format `F j, Y`, 10 posts per page, permalinks `/%year%/%monthnum%/%day%/%postname%/`; the
+default content removed; the test data imported with its authors and media; the primary menu set to "All Pages" and the footer menu to
+"Social menu". Three changes made on purpose:
+
+1. **Comments are closed on every post** (existing comments stay visible). The move makes comments read-only; closing them on the
+   original makes both sides show the same thing ("Comments are closed.") instead of a form only one side can accept.
+2. **Avatars are off** (`show_avatars` 0). With them on, every comment loads a picture from gravatar.com during the capture, a third-party
+   address neither side controls.
+3. **Dates the import stamps with the clock are frozen**: modification dates follow publication dates, menu items get a fixed date. Without
+   this, two builds of the original differ and the feeds' `lastBuildDate` changes with every run.
+
+The footer widget area is empty (`wp widget list sidebar-1` lists nothing after the theme switch). The one scheduled post (2030-01-01) is
+not published, so this proof is valid until that date. WordPress is not allowed to make outside requests when it serves pages
+(`WP_HTTP_BLOCK_EXTERNAL`), so embeds of YouTube, Twitter and others render as links on both sides.
+
+**Two builds with the final scripts** (`b4`, `b5`, the same box, one after the other): DETERMINISM_LINE
+
+## The addresses (API proof)
+
+[urls.json](urls.json): **URL_TOTAL addresses**, each with the status, `Location` and `Content-Type` the original answered (build `b4`).
+Made by [crawl.mjs](crawl.mjs) from the running original: every same-site link in `<a>` and `<link>`, every `src`, `srcset` and `poster`
+of `<img>`, `<source>`, `<video>` and `<audio>`, from the home page onwards; every address in the sitemaps; every redirect target; then the
+old-address variants of [variants.php](variants.php), which nothing links to but bookmarks and other sites do use.
+
+URL_TABLE
+
+**Left out, with the reason:**
+
+- WordPress's own application, which is gone after the move and has no content: `/wp-admin/`, `/wp-login.php`, `/wp-json/` and
+  `?rest_route=`, `/xmlrpc.php`, `/wp-cron.php`, `/wp-comments-post.php`, `?replytocom=` (comments are closed), the theme's and core's
+  script and style files (`/wp-content/themes/`, `/wp-includes/`).
+- `/favicon.ico`: WordPress answers 302 to its own logo in `/wp-includes/` because the site has no icon. The new application serves its own.
+- Same-site links with a query string found in pages are not followed. [urls.dropped.json](urls.dropped.json) counts them by parameter
+  names: DROPPED_LINE
+- Media files no page shows (sizes WordPress made but no page uses): 173 files are in `uploads/`, MEDIA_LINE of them are in the list.
+
+**How each address is compared.** [addresses.api.json](addresses.api.json), written from `urls.json` by [api-config.mjs](api-config.mjs):
+one plain `GET` per address, redirects not followed, the original as the reference and a second run of the original as the noise floor.
+
+1. the status;
+2. the headers `Content-Type` and `Location` (the full target address);
+3. the body: an XML body (feeds, sitemaps) whole, minus its `<generator>` element, which names the software that wrote the feed and will
+   differ by design; an **HTML body reduced to its facts** by [page-facts.mjs](page-facts.mjs): the title, the `robots` and `description`
+   meta, every head link that is canonical, shortlink, prev, next or alternate (not the JSON and oEmbed alternates, which point at
+   WordPress's REST API), the page's text in reading order, every link with its text and target, every image with its address and alt
+   text, every form with its fields, every `<time>`. Scripts, styles, class names and whitespace between blocks are not compared there: the
+   web proof compares what they change on screen. Any other body (plain text, images, audio, video) whole, as the text the runner decodes;
+   a change inside bytes that are not valid UTF-8 can be missed there, and the size is not compared. The test
+   `test/packs/wordpress-page-facts.test.ts` holds a "must still differ" case for each planted defect the facts must see.
+4. The built-in normalisers of `rwa prove api` (timestamps, ids, tokens, UUIDs, captured values) are **switched off**: nothing in this
+   site is random, and a date in a feed is exactly what the proof must see. Probes and the access matrix are off: every address is a
+   public `GET`.
+
+The original against itself with this config (`rwa prove api`, both sides pointed at build `b4`): API_SELF_LINE
+
+The two sides answer at the same address: the port is built with the original's address (`http://127.0.0.1:18110`) as its site address,
+as a real move keeps the domain. In the API proof both run at once, so the port listens on 18111; in the web proof each side is captured
+alone and the port listens on 18110 too (web-proof.json `portServer` and `originalServer` on the same port, allowed since #339). No address
+is rewritten in a comparison. The API proof folder is `examples/api-wordpress-to-nextjs/` (the hosted workflow reads `examples/*/proof.json`),
+added with the port; it uses this `addresses.api.json` and `page-facts.mjs` unchanged.
+
+## The pages (web proof)
+
+[flow.json](flow.json): **27 states at two viewports** (phone 384 × 762, desktop 1280 × 900), 54 results. A state is a fresh page load;
+an address ending in `#comments` or `#colophon` opens the page scrolled to that part.
+
+STATES_TABLE
+
+The original against its second capture, through `scripts/web-proof/capture.sh` with `originalServer` (build `b4`): NOISE_LINE
+
+## Planted defects
+
+Each is put into a copy of the finished port, one at a time; each must be caught by the check named, before the result counts.
+
+| # | Defect | Must be caught by |
+|---|---|---|
+| 1 | broken permalink: posts linked as `/<slug>/` instead of the dated address | API (facts: link targets everywhere) |
+| 2 | missing redirect: `/?p=<id>` answers 404 instead of 301 to the post | API (status) |
+| 3 | wrong pagination: 9 posts per page instead of 10 | API (facts of `/page/2/` onwards, `/page/6/`) and web (home-page-2, home-last-page) |
+| 4 | missing category: a post's second category is dropped | API (facts of the post, the category archive, the category feed) and web (post-meta-footer) |
+| 5 | changed menu: two items of the primary menu swapped | API (facts: link order on every page) and web (menu-open, phone) |
+| 6 | missing feed item: the oldest item of `/feed/` dropped | API (feed body) |
+| 7 | wrong date format: `Y-m-d` instead of `F j, Y` on posts | API (facts: text) and web (pixels, structure) |
+| 8 | lost image alt text: `alt` emptied on images in content | API (facts: image alt) and web (structure: an image's name is its alt) |
+| 9 | canonical link pointing at the address without the slash | API (facts: head link) |
+| 10 | a feed served as `text/xml` instead of `application/rss+xml` | API (content type) |
+
+## What counts
+
+The application passes only if **both** proofs pass on `main` in the hosted workflows, with no waiver, no ignore rule and no hand-typed
+tolerance:
+
+- **API:** every address in `urls.json` gives no finding at any severity (`failOn: any`); the noise floor is the original against itself.
+- **Web:** every one of the 54 results passes structure (default same-browser tolerances) and pixels (budget = the noise floor of the
+  original, 0 px if clean), and the port reports no console error the original does not.
+- **The ten planted defects** are each caught by the check named above.
+
+The proof ledger keeps the newest entry per application whatever its mode, so a web entry and an API entry of this pack would each hide
+the other. The ledger run is therefore made only when both pass, one after the other on the same commit, and this limit is reported as an
+issue (a ledger that keys entries by application and mode).
+
+Rules for the port: it is written from this pack's files and the site only (the running original, its export, the theme's files as
+documentation). The numbers of the **first complete run** are kept as they are, before any fix. Every place where the pack was wrong or
+silent is logged in the pack's porting log; a fix after the first run is allowed and is logged with what it fixed. No change to a
+comparator, a tolerance, the flow, `urls.json`, `addresses.api.json`, `page-facts.mjs` or this list of states after the port starts; if
+one turns out to be necessary it is reported here as a deviation with its reason.
+
+Not measured: anything after the first paint (scrolling, hover, focus, the dark-mode switch, animations), the submit of the password form
+(the form itself is compared), the page numbers of a Query Loop block inside a post (`?query-0-page=2`, in the dropped links above),
+embeds of third-party sites (both sides show the link), editing content, other browsers, performance, and how search ranks results beyond
+the order WordPress shows.
+
+## Deviations
+
+None yet.
