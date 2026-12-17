@@ -162,3 +162,27 @@ The rewritten port (`Screens.kt`, `App.kt`, `DatePicker.kt`, `Theme.kt`):
   About, the Night mode checkbox.
 
 The first complete run of this port is reported below as it is.
+
+### Infrastructure note
+
+The first dark run of the rewritten port (50025002884, attempt 1) failed before anything was compared: Maven Central answered 429 Too
+Many Requests while Gradle resolved the Android Gradle plugin's dependencies. No port was built, so it is no result; the run was re-run.
+
+## First complete run of the rewritten port (kept as it is)
+
+Light, run 50024969444 (screens with `rwa prove`; the four flows with `rwa flows run`, whose checkpoints were judged offline with
+`rwa flows compare` on the run's own captures, because the in-job comparison needs a proof report that #379 makes the workflow produce):
+
+| Screen | Verdict | Ink | Largest cluster | Frames | Worst frame |
+|---|---|---|---|---|---|
+| list | close | 99.92 % | 26 px² | 11 / 11 | 371.4 dp ("More options" placed at x 0) |
+| menu | pass | 99.67 % | 16 px² | 2 / 2 | 0 dp |
+| add | fail | 94.02 % | 873 px² | 5 / 5 | 64 dp |
+| edit | fail | 84.43 % | 3836 px² | 9 / 11 | 31.6 dp |
+| date | fail | 90.25 % | 514 px² | 36 / 39 | 28.6 dp |
+| settings | pass | 99.90 % | 0 | 4 / 4 | 0 dp |
+| about | pass | 99.05 % | 19 px² | 7 / 7 | 0 dp |
+| reminder | fail | 90.58 % | 491 px² | 5 / 5 | 355.8 dp |
+
+Flows: **4 of 13 checkpoints, 0 of 4 flows.** add 0/3, edit-date 0/4 (the port fails step 6, the tap on "20 March 2030" in the picker),
+settings 3/4, about 1/2 (the list checkpoints fail only on "More options").
