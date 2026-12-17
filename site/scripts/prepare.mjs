@@ -16,7 +16,7 @@ const dist = path.join(root, 'dist/src');
 if (!fs.existsSync(path.join(dist, 'cli.js'))) throw new Error('run `npm run build` in the repository root first');
 
 import { loadModel } from './lib/model.mjs';
-import { evidencePage, matrixRows, packPage, wantedPageRows } from './lib/render.mjs';
+import { evidencePage, matrixRows, packPage, verifiedPage, wantedPageRows } from './lib/render.mjs';
 import { startPages } from './lib/start.mjs';
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 
@@ -123,6 +123,7 @@ write(path.join(gen, 'matrix.json'), JSON.stringify(matrixRows(model), null, 2))
 write(path.join(gen, 'wanted.json'), JSON.stringify(wantedPageRows(model), null, 2));
 for (const p of model.packs) write(path.join(synced, `migrations/${p.id}.md`), packPage(p, model));
 write(path.join(synced, 'evidence.md'), evidencePage(model));
+write(path.join(synced, 'verified.md'), verifiedPage(model));
 for (const [out, text] of Object.entries(startPages(root, rewriteLinks, BASE))) write(path.join(synced, out), text);
 
 const st = readJson('docs/trust/selftest.json');
@@ -283,7 +284,7 @@ cp(path.join(bp, 'overview.png'), path.join(pub, 'posters', 'overview.png'));
 cp(path.join(bp, 'overview-all.png'), path.join(pub, 'posters', 'overview-all.png'));
 for (const f of ['mobile.png', 'web.png']) cp(path.join(bp, 'hero', f), path.join(pub, 'posters', `hero-${f}`));
 // social cards: brand/posters/og (brand lane); sections without one fall back to the default card; one card per pack
-const ogMap = { default: 'home', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing', migrations: 'packs', evidence: 'trust' };
+const ogMap = { default: 'home', verified: 'trust', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing', migrations: 'packs', evidence: 'trust' };
 for (const [section, file] of Object.entries(ogMap)) cp(path.join(root, `brand/posters/og/${file}.png`), path.join(pub, `og/${section}.png`));
 cp(path.join(bp, 'og', 'packs'), path.join(pub, 'og', 'packs'));
 
