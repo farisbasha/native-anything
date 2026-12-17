@@ -1,6 +1,7 @@
 # Third application: pre-registration (Actual Budget)
 
-Written 17 December 2026, **before any line of its port exists**. The original was built and captured on hosted runners to choose
+Written 17 December 2026, **before any line of its port exists**. This folder sits outside the pack (which is at its 1 MB size)
+under the pack's contribution path; the proof's manifest will live in `packs/react-vite-to-nextjs/examples/actual-budget/` and point here. The original was built and captured on hosted runners to choose
 the states and to check that each one is reached and that the original agrees with itself; nothing was ported. One bundling probe
 was run before this file (see "Before this file"); it is not a port and nothing was judged.
 
@@ -15,7 +16,7 @@ three themes, and react-router with nested route tables inside components.
 - Commit: `e36b31a8112dd71a4a4f184c46db2e0331ca1220` (release 26.12.0).
 - Licence: MIT, `LICENSE.txt` at that commit (copyright James Long); `packages/*/package.json` say MIT as well.
 - Name and logo: the captures show Actual's own name and logo, as the original being converted (nominative use; credit line in
-  [../LICENSE.md](../LICENSE.md)). No trademark or brand policy was found in the repository at the pin or in the actualbudget
+  [packs/react-vite-to-nextjs/examples/LICENSE.md](../../../packs/react-vite-to-nextjs/examples/LICENSE.md)). No trademark or brand policy was found in the repository at the pin or in the actualbudget
   organisation's repositories (code search, 17 December 2026), and the logo is part of the MIT-licensed source. Nothing else in the
   captures is a third-party name: the data is ours (below).
 - What it is: a local-first personal finance application (about 31,000 stars); the web client is React 19 + Vite 8 + react-router 8,

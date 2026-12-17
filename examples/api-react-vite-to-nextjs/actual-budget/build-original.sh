@@ -7,7 +7,7 @@
 # The sync-server and the API package stay in <out-dir>.src (start-original.sh runs the server from there).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-REPO=https://github.com/actualbudget/actual   # MIT, see ../LICENSE.md
+REPO=https://github.com/actualbudget/actual   # MIT, see packs/react-vite-to-nextjs/examples/LICENSE.md
 PIN=e36b31a8112dd71a4a4f184c46db2e0331ca1220
 out="$(mkdir -p "${1:?out dir}" && cd "$1" && pwd)"
 src="$out.src"
