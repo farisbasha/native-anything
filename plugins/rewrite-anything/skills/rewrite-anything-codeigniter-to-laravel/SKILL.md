@@ -5,34 +5,38 @@ description: Port a CodeIgniter 3 backend to Laravel one endpoint at a time and 
 
 # CodeIgniter 3 to Laravel
 
-TODO(pack): one paragraph in the imperative. Say what you port, what checks it, and when an endpoint
-is done. Copy the shape of `packs/express-to-fastify/SKILL.md`, the gold pack for backends.
+Port a CodeIgniter 3 application to Laravel controller by controller, keeping the HTML, the status codes, the cookies and the
+database the same, and prove it with `rwa prove api` and a web proof. This pack is pre-registered on one invoicing application
+(CodeIgniter 3.4) and its port has not started: it lists what the original does that a port must keep, and the Laravel rules come
+from the port log.
 
 ## Guardrails
 
-- Do not change the original service. It is the reference.
-- An endpoint is done only when the same request returns the same response from both services.
-- Keep a `MAPPING.md` next to the new service: every original file, the new file, every rule used.
-- TODO(pack): add the guardrails that are specific to CodeIgniter 3 and Laravel (database, auth, queues).
+- Do not change the original. It is the reference, mistakes included.
+- A route is done only when the same request returns the same response, cookies and rows from both sides.
+- Keep a `MAPPING.md` next to the port: every original file, the new file, every rule used.
+- Write the states and requests down before the port, and do not change them after it starts.
+- Keep the original's database: the port reads and writes the same tables.
 
 ## Method
 
-1. **Inventory.** TODO(pack): how to list routes, models and background jobs of a CodeIgniter 3 service.
-2. **Run the original once.** TODO(pack): the exact commands, and the traps you hit.
-3. **Scaffold the Laravel service.** TODO(pack): what to create first.
-4. **Port one endpoint.** TODO(pack): read the original handler and everything it calls, then use `mappings/`.
-5. **Compare.** TODO(pack): how to send the same request to both and diff the responses and side effects.
-6. **Report.** Keep the comparison output with the port.
+1. **Inventory.** List the modules (`application/modules/*/controllers`), their public methods (each is a route:
+   `/index.php/<module>/<method>/<args>`), the models they load and the helpers the views call.
+2. **Run the original once.** Build it from its pinned commit with configuration from environment variables only, run its setup,
+   seed it through its own pages, freeze both clocks (`checklists/pre-port.md`).
+3. **Check the request list.** Run it against the original on both sides; fix the list until nothing is counted.
+4. **Port one route.** Read the controller and everything it calls, then use `mappings/`.
+5. **Compare.** Run `rwa prove api` and the web proof; fix the port, never the original.
+6. **Report.** Keep the reports and the port log with the port.
 
 ## Rules in this pack
 
 Ids are short; the full id is `codeigniter-to-laravel/<id>`. Cite them in your mapping rows. Every file below starts with front matter
 (`when`, `level`, `check`, `evidence`) and every rule has an id; see `docs/rules/STYLE.md`.
-TODO(pack): keep this table in step with the files: the counts, and one row for each file you add.
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
-| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
-| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (3) |
-| [mappings/concepts.md](mappings/concepts.md) | port, fix | all | `routing.*` (1) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (5) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
+| [mappings/original-behaviour.md](mappings/original-behaviour.md) | plan, port, fix | all | `keep.*` (6) |
