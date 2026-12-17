@@ -32,4 +32,4 @@ found a difference, add one entry. Then turn the entries that will happen again 
 
 ## Not turned into rules
 
-- TODO(pack) entries that are one-off quirks of this application, and why they stay here
+- None yet.
