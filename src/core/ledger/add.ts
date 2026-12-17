@@ -135,7 +135,7 @@ export function addEntry(o: AddOptions): AddResult {
     (o.run.workflow ? WORKFLOW_SURFACE[o.run.workflow] : undefined) ??
     (pm.mode === 'api' || pm.mode === 'web' ? pm.mode : undefined);
   const recorded = (o.now ?? new Date()).toISOString();
-  const folder = entryFolder(recorded, o.run.id);
+  const folder = entryFolder(recorded, o.run.id, typeof pm.app === 'string' ? pm.app : undefined);
   const meta: EntryMeta = {
     schema: ENTRY_SCHEMA,
     pack: pm.pack,
