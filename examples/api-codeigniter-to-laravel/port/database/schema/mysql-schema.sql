@@ -491,7 +491,7 @@ CREATE TABLE `ip_users` (
   `user_vat_id` text,
   `user_tax_code` text,
   `user_psalt` text,
-  `user_all_clients` int NOT NULL DEFAULT '0',
+  `user_all_clients` int(1) NOT NULL DEFAULT '0',
   `user_passwordreset_token` varchar(100) DEFAULT '',
   `user_passwordreset_token_expiry` datetime DEFAULT NULL,
   `user_subscribernumber` varchar(40) DEFAULT NULL,

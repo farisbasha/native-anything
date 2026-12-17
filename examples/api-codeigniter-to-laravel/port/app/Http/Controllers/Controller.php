@@ -86,6 +86,16 @@ abstract class Controller
         return CiResponse::make($html, 200, $lines);
     }
 
+    /**
+     * A controller's own `echo` (json_encode_ajax() and the like): PHP sends the response's headers with the first byte, before
+     * CI_Output::_display() runs, so with output_buffering off (the PHP image of both sides) the headers the controller queued with
+     * set_header() are never sent; only the session's and PHP's own are.
+     */
+    protected function echoed(string $out): CiResponse
+    {
+        return CiResponse::make($out, 200, ini_get('output_buffering') ? $this->ci->outputHeaders : []);
+    }
+
     /** Layout::buffer('content', $view) then Layout::render($layout) */
     protected function render(string $view, array $data = [], string $layout = 'layout.layout'): CiResponse
     {

@@ -255,6 +255,23 @@ Each entry: what I expected, what happened, the fix, the evidence. Paths under `
 - The environment is the original's (`orig/env.sh`): `IP_URL`, `DB_HOSTNAME`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`/
   `DB_PASSWORD` (default `ip`), `COOKIE_SECURE`, `SESS_SAVE_PATH`, `ENCRYPTION_KEY`; no `.env` file.
 
+### 19. The first hosted API run: headers lost after an echo, and one more integer width (hosted run 50162658233)
+
+- Expected: the local loop's headers and schema are the rig's.
+- Happened: 195 of 199. The three AJAX answers that the original prints with `echo` (`json_encode_ajax()`: the name search, saving
+  a note, an empty note) had no `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and the session's `Cache-Control`
+  and `Expires` in the original on the rig, but the port sent the Admin_Controller ones. PHP sends the headers with the first byte
+  of output, and in the PHP image of the rig `output_buffering` is off (no php.ini), so the headers CodeIgniter's
+  `_display()` sends later are dropped with a warning. The local PHP (Herd) has `output_buffering=4096`, which keeps them, so the
+  local loop showed both sides with them. And `ip_users.user_all_clients` is `int(1)` on MariaDB (added by a later upgrade step,
+  not in the setup SQL the widths of entry 8 came from).
+- Fix: the port's echo path sends only the session's and PHP's own headers when `output_buffering` is off
+  (`port/app/Http/Controllers/Controller.php` `echoed()`); `user_all_clients int(1)` in the schema file; the local loop now runs
+  PHP with `-d output_buffering=0` (the original then answers like on the rig: 3 of 114 differ from the earlier local recording,
+  the port matches it 114 of 114).
+- Evidence: hosted run 50162658233, findings `response:client-name-query:header:x-frame-options` and `db:schema:column-value:type`
+  (`{tbl=ip_users, col=user_all_clients}: "int(1)" vs "int(11)"`).
+
 ## Turned into rules
 
 - ci.01: from entry 3
@@ -272,6 +289,8 @@ Each entry: what I expected, what happened, the fix, the evidence. Paths under `
 - view.05: from entry 9
 - keep.07: from entry 5
 - keep.08: from entry 14
+- ci.09: from entry 19
+- ci.07: also from entry 19
 
 ## Not turned into rules
 

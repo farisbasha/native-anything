@@ -19,7 +19,7 @@ final class ClientsAjax extends AdminController
 
     private function json($response): CiResponse
     {
-        return $this->display(json_encode($response));
+        return $this->echoed(json_encode($response));
     }
 
     private function name_query(): CiResponse
@@ -44,7 +44,7 @@ final class ClientsAjax extends AdminController
             $response[] = ['id' => $client->client_id, 'text' => htmlsc(format_client($client, false))];
         }
 
-        return $this->display($out.json_encode($response));
+        return $this->echoed($out.json_encode($response));
     }
 
     private function get_latest(): CiResponse
@@ -89,6 +89,6 @@ final class ClientsAjax extends AdminController
             $success = 1;
         }
 
-        return $this->display(json_encode(['success' => $success]));
+        return $this->echoed(json_encode(['success' => $success]));
     }
 }
