@@ -3,7 +3,6 @@
   "id": "nextjs-to-laravel-saas-starter",
   "title": "saas-starter: full-stack Next.js 15 to Laravel 12 + Inertia (pages)",
   "pack": "nextjs-to-laravel",
-  "app": "saas-starter",
   "from": {
     "framework": "nextjs",
     "version": "15.6"
