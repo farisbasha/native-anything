@@ -5,6 +5,8 @@ and EmpAdmin, a one-page admin with a Bootstrap 3 modal and pagination.js ([exam
 pack's status comes from the proof ledger (`rwa ledger show jquery-to-react`), written only by the hosted run on `main`; nothing on
 this page is that run.
 
+Showcase run: 50051469800 (the job board's ledger run; the report linked from pack.yaml shows the job board, 36 of 36).
+
 ## First complete local run (kept as it is)
 
 macOS, Chrome 159.0.8154.60, node 22, React 19, Vite 6, running clock, mock reset before each capture run, photo placeholders on both
