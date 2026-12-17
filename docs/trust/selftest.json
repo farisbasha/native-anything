@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/selftest@0",
-  "toolVersion": "0.3.0-alpha.2",
+  "toolVersion": "0.4.0-alpha.8",
   "fixture": {
     "source": "Streakly RN (original) vs SwiftUI port, iPhone 16 simulator, iOS 26.4, light mode, recorded 12 Dec 2026 (final run of each screen; defects/ holds earlier real defective runs)",
     "screens": [
@@ -17,7 +17,8 @@
     "framePt": 2,
     "maxClusterPx": 150,
     "closeInkMatch": 96.5,
-    "closeFrameShare": 0.8
+    "closeFrameShare": 0.8,
+    "textColourDelta": 64
   },
   "reproduction": [
     {
@@ -322,7 +323,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 61.15,
           "largestClusterPx": 2172,
@@ -337,7 +339,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 80.67,
           "largestClusterPx": 850,
@@ -352,7 +355,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 60.79,
           "largestClusterPx": 2172,
@@ -367,7 +371,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 59.94,
           "largestClusterPx": 2804,
@@ -415,7 +420,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 83.95,
           "largestClusterPx": 1716,
@@ -430,7 +436,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 94.21,
           "largestClusterPx": 232,
@@ -445,7 +452,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 84.04,
           "largestClusterPx": 1716,
@@ -490,7 +498,8 @@
             "ink",
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 87.44,
           "largestClusterPx": 681,
@@ -689,19 +698,22 @@
         {
           "screen": "edit",
           "detail": "\"COLOR\" text colour",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "colour"
+          ],
           "inkMatch": 99.33,
           "largestClusterPx": 74,
           "changedPx": 1714,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "habit",
           "detail": "\"Reminders\" text colour",
           "status": "close",
           "fired": [
-            "cluster"
+            "cluster",
+            "colour"
           ],
           "inkMatch": 98.88,
           "largestClusterPx": 180,
@@ -715,7 +727,8 @@
           "fired": [
             "ink",
             "cluster",
-            "surface"
+            "surface",
+            "colour"
           ],
           "inkMatch": 96.25,
           "largestClusterPx": 5032,
@@ -728,7 +741,8 @@
           "status": "fail",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "colour"
           ],
           "inkMatch": 95.09,
           "largestClusterPx": 276,
@@ -749,10 +763,10 @@
           "outcome": "caught"
         }
       ],
-      "caught": 4,
-      "missed": 1,
+      "caught": 5,
+      "missed": 0,
       "falseAlarms": 0,
-      "verdict": "partial"
+      "verdict": "caught"
     },
     {
       "id": "text-colour-subtle",
@@ -834,19 +848,22 @@
         {
           "screen": "edit",
           "detail": "\"COLOR\" at 50 %",
-          "status": "pass",
-          "fired": [],
+          "status": "close",
+          "fired": [
+            "colour"
+          ],
           "inkMatch": 99.33,
           "largestClusterPx": 74,
           "changedPx": 1857,
-          "outcome": "missed"
+          "outcome": "caught"
         },
         {
           "screen": "habit",
           "detail": "\"Reminders\" at 50 %",
           "status": "close",
           "fired": [
-            "cluster"
+            "cluster",
+            "colour"
           ],
           "inkMatch": 98.88,
           "largestClusterPx": 180,
@@ -860,7 +877,8 @@
           "fired": [
             "ink",
             "cluster",
-            "surface"
+            "surface",
+            "colour"
           ],
           "inkMatch": 96.24,
           "largestClusterPx": 5032,
@@ -873,7 +891,8 @@
           "status": "fail",
           "fired": [
             "ink",
-            "cluster"
+            "cluster",
+            "colour"
           ],
           "inkMatch": 95.1,
           "largestClusterPx": 276,
@@ -894,10 +913,10 @@
           "outcome": "caught"
         }
       ],
-      "caught": 4,
-      "missed": 1,
+      "caught": 5,
+      "missed": 0,
       "falseAlarms": 0,
-      "verdict": "partial"
+      "verdict": "caught"
     },
     {
       "id": "surface-colour-wrong",
@@ -1348,7 +1367,8 @@
           "fired": [
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 98.97,
           "largestClusterPx": 957,
@@ -1361,7 +1381,8 @@
           "status": "close",
           "fired": [
             "cluster",
-            "frames-missing"
+            "frames-missing",
+            "colour"
           ],
           "inkMatch": 99.42,
           "largestClusterPx": 155,
@@ -1375,7 +1396,8 @@
           "fired": [
             "cluster",
             "surface",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 98.99,
           "largestClusterPx": 957,
@@ -1420,7 +1442,8 @@
           "status": "close",
           "fired": [
             "surface",
-            "frames-missing"
+            "frames-missing",
+            "colour"
           ],
           "inkMatch": 98.96,
           "largestClusterPx": 39,
@@ -1433,7 +1456,8 @@
           "status": "fail",
           "fired": [
             "ink",
-            "frames-missing"
+            "frames-missing",
+            "colour"
           ],
           "inkMatch": 91.83,
           "largestClusterPx": 119,
@@ -1482,7 +1506,8 @@
             "cluster",
             "surface",
             "frames-missing",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 19.92,
           "largestClusterPx": 37996,
@@ -1498,7 +1523,8 @@
             "cluster",
             "surface",
             "frames-missing",
-            "frames-off"
+            "frames-off",
+            "colour"
           ],
           "inkMatch": 81.47,
           "largestClusterPx": 161,
@@ -1601,7 +1627,8 @@
           "fired": [
             "ink",
             "cluster",
-            "surface"
+            "surface",
+            "colour"
           ],
           "inkMatch": 97.81,
           "largestClusterPx": 255,
@@ -2273,7 +2300,8 @@
       "fired": [
         "ink",
         "cluster",
-        "surface"
+        "surface",
+        "colour"
       ],
       "pixelsOnly": true,
       "caught": true
@@ -2307,10 +2335,10 @@
     "planted": {
       "mutations": 27,
       "trials": 115,
-      "caught": 82,
-      "missed": 33,
+      "caught": 84,
+      "missed": 31,
       "noOp": 2,
-      "catchRate": 71.3
+      "catchRate": 73
     },
     "benign": {
       "probes": 3,
@@ -2325,14 +2353,12 @@
       "defects": 6,
       "caught": 6
     },
-    "fullyCaught": 15,
+    "fullyCaught": 17,
     "missedIds": [
       "shift-y-1pt",
       "narrower-4pt",
       "font-size-115",
-      "text-colour-red",
       "text-colour-subtle",
-      "opacity-50",
       "surface-colour-subtle",
       "font-weight-bold",
       "text-truncated-visual",
