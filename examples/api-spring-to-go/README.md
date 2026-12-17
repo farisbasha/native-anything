@@ -1,44 +1,78 @@
-# Example: RealWorld (Conduit): Spring to Go
+# Example: RealWorld (Conduit), Spring Boot 2.6 to Go
 
-A Go port of a Spring backend, checked with `rwa prove api`. Pack: [packs/spring-to-go](../../packs/spring-to-go).
+A Go port of a Spring Boot backend, proven by `rwa prove api` **in this repository's CI on a GitHub-hosted ubuntu
+runner**, with nothing run on a maintainer's machine.
 
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+RESULTS_TABLE
 
-| old | new | items passing | findings (high / medium / low) | noise floor |
-|---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
+[results/report.html](results/report.html), the agent file `results/findings.json`, the seeded defects
+`results/mutants.json`.
+
+The original is [gothinkster/spring-boot-realworld-example-app](https://github.com/gothinkster/spring-boot-realworld-example-app)
+(MIT) at the commit in `pins.env`, the same original as [api-spring-to-nestjs](../api-spring-to-nestjs). **GraphQL is
+outside the proof boundary** (the original also serves `/graphql` through Netflix DGS; no request touches it).
+
+## The target, and why
+
+Go 1.26 standard library: `net/http` with Go 1.22 method patterns for routing, `log/slog` for logs, sqlc over
+`database/sql` for data. Gin is more popular, but its own 404, 405, trailing-slash redirects and binding rules sit
+between the port and the Spring behaviour it must copy; `ServeMux` plus one wrapping handler expresses Spring
+Security's filter chain directly, and chi was not needed. The database stays **SQLite** because the original is SQLite
+(sqlite-jdbc): the port runs the original's Flyway schema with the pure-Go driver `modernc.org/sqlite`, so the logical
+tables are read with one SQL on both sides. pgx is the driver for a Postgres original; it is used by the express-to-go
+pack, whose original is Postgres.
 
 ## What is compared
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-spring-to-nestjs): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+- The RealWorld conformance collection (Bruno, rewritten at fetch time because the original serves at `/`), the 67
+  `flow/` requests of `api-spring-to-nestjs` **imported unchanged** through
+  [examples/adapters/config-requests](../adapters/config-requests) (not copied), and this pair's own requests: 11 `cors/`
+  and 32 `edge/` requests for rules the shared corpus does not reach. Generated edge probes on top.
+- Status, content type, the `www-authenticate`, `allow`, `location`, `vary` and `access-control-*` headers, and the
+  normalised JSON body of every response.
+- Six logical tables (users, articles, comments, follows, favorites, tags) read from each side's SQLite file.
+- An access matrix by three roles (anonymous, a second user, as written).
 
-## How the port was made
+## Seeded defects
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+SEEDED_TABLE
 
-## Reproduce it
+## What it took
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+The port was translated from the NestJS port of the same original plus the Java sources, so the first hosted run
+already matched; the runs after that added requests and found what neither port had been tested on. Run by run:
+[packs/spring-to-go/mappings/port-log.md](../../packs/spring-to-go/mappings/port-log.md). The quirks the port keeps on
+purpose: [behaviour-to-keep.md](../../packs/spring-to-go/mappings/behaviour-to-keep.md).
+
+One waiver, `corpus-cascade-both-sides`, and one normalisation (`articles[].tagList` sorted), both for the same causes
+as in api-spring-to-nestjs (its README explains them).
+
+## Reproduce
+
+In CI: Actions, "API proof (hosted)", `pair` = `spring-to-go`; seeded defects: "API seeded defects (hosted)",
+`pair` = `api-spring-to-go`. Locally, with Docker:
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-spring-to-go out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-spring-to-go out
+node scripts/api-proof/mutants.mjs examples/api-spring-to-go --rwa-args "--no-probes --noise-runs 0"
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-sg-*`
-and the host ports are 18241 (original) and 18242 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+The port's unit tests (Java helpers, and what the comparator cannot see: timestamp formats, HTML escaping, error key
+order): `cd port && go test ./...`. After a change to `src/store/queries.sql` run `sqlc generate` (sqlc 1.31).
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/spring-to-go/pack.yaml`, and run `rwa report validate` on the report.
+Caching: the port image downloads modules in their own layer and builds with BuildKit cache mounts, so a rebuild on the
+same machine recompiles only what changed (the seeded-defect job rebuilds the port once per defect). A hosted proof job
+starts on a fresh VM and the workflow keeps no cache by design (see docs/threat-model.md), so each proof run builds the
+port from scratch.
 
-## Limits and licences
+## Limits
 
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-spring-to-nestjs: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+REST and JSON only, no GraphQL, no decimals in this application (so no rule about `BigDecimal`), no `null` in any
+answer of the original (json.03 is not reached). One database engine on both sides. No side effects (the original sends
+no mail). The access matrix ran `GET` endpoints only. Two seeded defects are invisible to the comparator by design
+(masked timestamps, media type parameters); unit tests cover them. Nothing here says Go is better or worse than Spring Boot.
+
+The Go port is MIT licensed like the original (`port/LICENSE-original`, copyright Aisensiy); the schema and SQL are the
+original's, the code is new.
