@@ -39,6 +39,24 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     return '#ffffff';
   };
   const collapse = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  // CSS generated content (::before, ::after) is drawn, and the accessible name computation includes it (accname 1.2, 2F.ii). Only
+  // literal strings are taken: a counter, attr() or a quote mark is rendered by the browser from state the DOM does not say, so a
+  // content with any of them is left out whole (not guessed).
+  const generated = (el, which) => {
+    const c = getComputedStyle(el, which).content;
+    if (!c || c === 'none' || c === 'normal') return '';
+    const parts = [];
+    const re = /\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*/y;
+    let i = 0;
+    while (i < c.length) {
+      re.lastIndex = i;
+      const m = re.exec(c);
+      if (!m) return '';
+      parts.push(m[1].slice(1, -1).replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, '$1'));
+      i = re.lastIndex;
+    }
+    return parts.join('');
+  };
   const IMPLICIT = { H1: 'heading', H2: 'heading', H3: 'heading', H4: 'heading', H5: 'heading', H6: 'heading',
     BUTTON: 'button', A: 'link', IMG: 'image', SVG: 'image', CANVAS: 'image', UL: 'list', OL: 'list', LI: 'listitem',
     NAV: 'landmark', MAIN: 'landmark', HEADER: 'landmark', FOOTER: 'landmark', ASIDE: 'landmark', SECTION: 'landmark',
@@ -58,7 +76,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       if (c.display === 'none' || c.visibility === 'hidden') return;
       const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
       if (block) parts.push(' ');
+      parts.push(generated(e, '::before'));
       for (const k of e.childNodes) rec(k);
+      parts.push(generated(e, '::after'));
       if (block) parts.push(' ');
     };
     rec(root);
@@ -180,7 +200,9 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
       if (e !== root && hiddenKind(c, e.getBoundingClientRect()) === 'clip') return;
       const block = e !== root && /^(block|flex|grid|list-item|table|flow-root)/.test(c.display);
       if (block) parts.push(' ');
+      parts.push(generated(e, '::before'));
       for (const k of e.childNodes) rec(k);
+      parts.push(generated(e, '::after'));
       if (block) parts.push(' ');
     };
     rec(root);
