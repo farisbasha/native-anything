@@ -28,7 +28,6 @@
     "console": true
   },
   "failOn": "any",
-  "app": "job-listing",
   "stack": [
     {
       "id": "react",
