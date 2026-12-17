@@ -320,3 +320,29 @@ H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23
 - H29: a horizontal LinearLayout centres with integer division (`layoutHorizontal`: paddingTop + (childSpace - childHeight) / 2);
   Compose's CenterVertically rounds half up. `ViewCenterVertically` in Linear.kt, used by the reminder row, the settings row and the
   picker's button row; rule layout.16.
+- Iteration 10 (it9 branch + H29; light 50090837077, dark 50090878174): **16/16 screens** in both. Flows: light edit-date invalid
+  (the original's checkpoint-04 step failed on the original; Maestro log without a message), dark 11/13 (03 98.4 %; 04: the dark
+  original `settled: false` this time). H29 fixed the row's vertical pixel; 03 still fails.
+- H30: every EditText's text 1 px right of the original in 01 and 03 (best shift -1 px; error 6.79 -> 0.10). `abc_edit_text_material`
+  is an `<inset>`; InsetDrawable reads 4 dp with getDimensionPixelOffset (10 px), the port used 10.5 px. `editTextInsetsPx`; rule layout.18.
+- H31: the reminder row's children 1 px right (Remind Me 70.5 vs 70.1 dp): Compose Row weights vs LinearLayout's ordered integer shares.
+  `LinearRow`; rule layout.17.
+- Order note (17 December 2026): H30 and H31 were committed before the A/A outcome for edit-date 04 was written down, against the
+  agreed order (outcome first, then port changes). They change checkpoint 03 only, are general platform rules, and were kept after
+  review. No port run with them happens before the A/A outcome is recorded.
+
+### A/A outcome for edit-date checkpoint 04 (17 December 2026, written before any further port run)
+The original alone, through `flows/edit-date.yaml` with amendment 3's settle (`rwa-settle-insets`), measured on the hosted emulator:
+
+| Run | Light: original at 04 | Dark: original at 04 |
+|---|---|---|
+| it9 (50081587716 / 50082490267) | no inset (content top 0 px, `settled: false`) | settled (63 px) |
+| it10 (50090837077 / 50090878174) | the original's own step failed, no capture | no inset (0 px) |
+| A/A 1 (50097194738 / 50097247155) | no inset (0 px) | settled (63 px) |
+| A/A 2 | settled (63 px) | no inset (0 px) |
+| A/A 3 | settled (63 px) | settled (63 px) |
+
+Light: 2 of 4 captures without insets. Dark: 2 of 5. The settled captures of one appearance are byte-identical (light A/A 2 = A/A 3,
+dark A/A 1 = A/A 3), and a no-inset capture differs from them over the whole screen. **Intermittent**: the original varies, so no port
+can match it on every run, and the checkpoint is not judgeable. Next: prereg amendment 4 with this table, and the general rule in
+the docs. No port change follows from this checkpoint.
