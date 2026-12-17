@@ -46,7 +46,9 @@ describe('flow settle: system-bar insets', () => {
     const c = clock();
     let reads = 0;
     const r = await waitForInsets(
-      { statusBar: async () => 63, contentTop: async () => {
+      {
+        statusBar: async () => 63,
+        contentTop: async () => {
           reads++;
           return 63;
         },
