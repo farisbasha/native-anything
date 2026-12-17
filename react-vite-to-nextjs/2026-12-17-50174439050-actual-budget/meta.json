@@ -1,0 +1,62 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "react-vite-to-nextjs",
+  "app": "actual-budget",
+  "original": {
+    "repo": "https://github.com/actualbudget/actual",
+    "sha": "e36b31a8112dd71a4a4f184c46db2e0331ca1220"
+  },
+  "kind": "prove",
+  "mode": "web",
+  "surface": "web",
+  "recorded": "2026-12-17T23:42:23.369Z",
+  "result": "pass",
+  "run": {
+    "id": "50174439050",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50174439050",
+    "workflow": "Web proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "593855da60e7fb169716a08a8875a92bb37c0132"
+  },
+  "port": {
+    "sha": "593855da60e7fb169716a08a8875a92bb37c0132",
+    "tree": "17e00b4fdf4f4d8d8fd2e2454f8595eb2d9a2533"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "96e7a09883a9ece2afc707fb88a516ecc1da2cf9e72997c678f564232a96c8a5",
+    "verdict": "pass",
+    "generated": "2026-12-17T23:28:38.267Z"
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19"
+    },
+    {
+      "id": "next",
+      "version": "16"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:96e7a09883a9ece2afc707fb88a516ecc1da2cf9e72997c678f564232a96c8a5"
+  },
+  "waivers": 0
+}
