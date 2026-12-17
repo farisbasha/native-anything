@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { decide, prContext } from './ledger-claims.mjs';
-import { showcaseMismatch } from './showcase.mjs';
+import { showcaseMismatch, shownEntry } from './showcase.mjs';
 import { packTable } from './readme-facts.mjs';
 
 const code = path.resolve(import.meta.dirname, '..');
@@ -124,7 +124,9 @@ if (ledger.root && only.length === 0) {
   for (const [id, f] of Object.entries(facts)) {
     if (!f.verdict || !fs.existsSync(path.join(root, 'packs', id, 'pack.yaml'))) continue;
     const eff = checkPack(path.join(root, 'packs', id), { ledger }).effective;
-    const s = decidingEntries(ledger, id)[0]?.report?.summary;
+    const showcase = YAML.parse(fs.readFileSync(path.join(root, 'packs', id, 'pack.yaml'), 'utf8')).proof?.report;
+    const shown = shownEntry(decidingEntries(ledger, id), { entryApp, PRIMARY_APP, entrySurface }, showcase ? path.join(root, 'packs', id, showcase) : undefined);
+    const s = shown?.report?.summary;
     const ok = (eff === 'verified' || eff === 'stable') && s && s.pass === f.verdict.pass && s.total === f.verdict.total;
     if (!ok)
       disagree(
