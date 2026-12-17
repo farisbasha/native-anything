@@ -12,6 +12,7 @@ to:
   tested_versions: ["iOS 26.4", "Xcode 26.4"]
 profiles: [rn-expo, swiftui]
 driver: ios
+platforms: [ios]
 comparator: replica
 maintainers:
   - farisbasha

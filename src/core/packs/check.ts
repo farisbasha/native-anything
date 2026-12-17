@@ -4,9 +4,10 @@ import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
 import type { Ledger } from '../ledger/ledger.js';
+import type { Platform } from '../ledger/ledger.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
-import { boundaryRoot, type PackManifest, type PackStatus, parseManifest } from './manifest.js';
+import { boundaryRoot, declaredPlatforms, type PackManifest, type PackStatus, parseManifest } from './manifest.js';
 import { frontmatter, headings, isUrl, links, proseLines } from './markdown.js';
 
 export type Level = 'error' | 'warn';
@@ -40,9 +41,19 @@ export interface PackCheckResult {
     recorded: string;
     streak: number;
     isolation?: string;
-    /** The newest proof of each application, primary first (`app` is '' for the first, reference application). */
-    applications: { app: string; result: string; run: string; recorded: string }[];
+    /** The newest proof of each application on each declared platform, primary first (`app` is '' for the first, reference application). */
+    applications: {
+      app: string;
+      platform?: string;
+      result: string;
+      run: string;
+      recorded: string;
+      passed?: number;
+      total?: number;
+    }[];
   };
+  /** The platforms an app pack claims (`platforms:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
+  platforms?: { platform: string; state: 'pass' | 'fail' | 'missing'; passed?: number; total?: number; run?: string }[];
   findings: Finding[];
   /** Number of mapping files and how many of them have evidence. */
   mappings: { total: number; withEvidence: number };
@@ -466,7 +477,24 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       'pack.yaml',
     );
 
-  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id));
+  const platforms = declaredPlatforms(m);
+  if (m.platforms !== undefined && m.mode !== 'app')
+    add('error', 'platforms-mode', '`platforms` is for app packs only (API packs have no platform)', 'pack.yaml');
+  else if (m.mode === 'app' && platforms.length === 0)
+    add(
+      'warn',
+      'platforms-missing',
+      `cannot tell which platforms this pack claims (the target is not one rwa knows): add \`platforms: [ios, android]\` (or one) to pack.yaml; until then no platform decides its status`,
+      'pack.yaml',
+    );
+  if (m.mode === 'app' && m.to.platform && ['ios', 'android', 'web'].includes(m.to.platform) && !platforms.includes(m.to.platform as Platform))
+    add(
+      'error',
+      'platforms-target',
+      `to.platform is ${m.to.platform} but \`platforms\` does not list it: a pack cannot claim a platform it does not target`,
+      'pack.yaml',
+    );
+  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id), platforms);
   const hardErrors = findings.filter((f) => f.level === 'error').length;
   const gaps: string[] = [...ps.reasons];
   if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
@@ -492,13 +520,35 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       recorded: ps.entry.meta.recorded,
       streak: ps.streak,
       isolation: ps.entry.meta.isolation,
-      applications: ps.apps.map((a) => ({
-        app: a.app,
-        result: a.entry.meta.result,
-        run: a.entry.meta.run.url,
-        recorded: a.entry.meta.recorded,
-      })),
+      applications: ps.apps.map((a) => {
+        const sum = (a.entry.report as { summary?: { pass?: number; total?: number } } | undefined)?.summary;
+        return {
+          app: a.app,
+          platform: a.platform,
+          result: a.entry.meta.result,
+          run: a.entry.meta.run.url,
+          recorded: a.entry.meta.recorded,
+          passed: sum?.pass,
+          total: sum?.total,
+        };
+      }),
     };
+  if (platforms.length)
+    result.platforms = platforms.map((platform) => {
+      // The first application's newest proof on this platform (the one the line shows), else any application's failing one.
+      const mine = ps.apps.filter((a) => a.platform === platform);
+      const miss = ps.missing.some((x) => x.platform === platform);
+      const worst = mine.find((a) => !a.passing) ?? mine[0];
+      if (!worst || (miss && mine.length === 0)) return { platform, state: 'missing' as const };
+      const sum = (worst.entry.report as { summary?: { pass?: number; total?: number } } | undefined)?.summary;
+      return {
+        platform,
+        state: miss || !worst.passing ? ('fail' as const) : ('pass' as const),
+        passed: sum?.pass,
+        total: sum?.total,
+        run: worst.entry.meta.run.url,
+      };
+    });
   result.effective = effective;
   if (m.status && m.status !== effective && m.status !== 'experimental')
     add(

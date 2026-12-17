@@ -28,6 +28,21 @@ export type ProofResult = 'pass' | 'fail' | 'error' | 'cancelled';
 /** `attested`: written by the publish workflow with a GitHub artifact attestation. `migrated`: seeded from the old typed fields. */
 export type Provenance = 'attested' | 'migrated';
 
+/** Where an app-mode proof ran. `web` is the browser (web proofs); `ios` and `android` are the two mobile proof workflows. */
+export type Platform = 'ios' | 'android' | 'web';
+export const PLATFORMS: readonly Platform[] = ['ios', 'android', 'web'];
+export const isPlatform = (v: unknown): v is Platform => PLATFORMS.includes(v as Platform);
+
+/**
+ * The platform a proof workflow stands for. The publish workflow passes the name of the run it is recording
+ * (`github.event.workflow_run.name`), so this comes from the workflow, never from a file the run uploaded.
+ */
+export const WORKFLOW_PLATFORM: Readonly<Record<string, Platform>> = {
+  'iOS proof (hosted macOS)': 'ios',
+  'Android proof (hosted emulator)': 'android',
+  'Web proof (hosted)': 'web',
+};
+
 export interface StackVersion {
   id: string;
   version: string;
@@ -44,6 +59,11 @@ export interface EntryMeta {
   app?: string;
   kind: ProofKind;
   mode: string;
+  /**
+   * Where the proof ran (app-mode entries): set by `rwa ledger add` from the workflow that was recorded. Entries written before
+   * the field existed read as the platform their workflow implies (`entryPlatform`).
+   */
+  platform?: Platform;
   /** ISO time the entry was written. */
   recorded: string;
   result: ProofResult;
@@ -127,6 +147,19 @@ const PROVENANCE = new Set(['attested', 'migrated']);
 /** The application of an entry without an `app` field: the pack's first reference application. */
 export const PRIMARY_APP = '';
 export const entryApp = (e: LedgerEntry): string => e.meta.app ?? PRIMARY_APP;
+/**
+ * The platform of an entry: its own field, else the one its workflow implies. An old entry that has neither is read from the
+ * stack ids a mobile proof records (`ios` or `android`). Undefined for API proofs.
+ */
+export function entryPlatform(e: LedgerEntry): Platform | undefined {
+  if (e.meta.platform) return e.meta.platform;
+  const w = e.meta.run.workflow;
+  if (w && WORKFLOW_PLATFORM[w]) return WORKFLOW_PLATFORM[w];
+  if (e.meta.mode !== 'app') return undefined;
+  const ids = e.meta.stack.map((x) => x.id);
+  const mobile = (['ios', 'android'] as const).filter((p) => ids.includes(p));
+  return mobile.length === 1 ? mobile[0] : undefined;
+}
 export const APP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -140,6 +173,7 @@ export function validateMeta(m: unknown, pack?: string): string[] {
   else if (pack && m.pack !== pack) p.push(`pack "${m.pack}" does not match its folder "${pack}"`);
   if (m.app !== undefined && (!isStr(m.app) || !APP_SLUG.test(m.app as string)))
     p.push('app must be a lower-case slug such as "driftnote"');
+  if (m.platform !== undefined && !isPlatform(m.platform)) p.push('platform must be ios, android or web');
   if (!KINDS.has(m.kind as string)) p.push('kind must be prove, repro or fresh');
   if (!RESULTS.has(m.result as string)) p.push('result must be pass, fail, error or cancelled');
   if ((m.result === 'cancelled') !== isStr(m.cancelledBy))

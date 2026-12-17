@@ -258,6 +258,37 @@ describe('pack check: evidence and licences', () => {
   });
 });
 
+describe('pack check: platforms', () => {
+  const now = new Date('2026-12-20T00:00:00Z');
+  const codes = (dir: string) => checkPack(dir).findings.map((f) => `${f.level}:${f.code}`);
+  const flutter = (m: Manifest) => {
+    m.to = { framework: 'flutter', platform: 'android', tested_versions: ['3.50'] };
+  };
+
+  it('an app pack with an unknown target is told to declare platforms (a warning), an API pack must not', () => {
+    assert.ok(codes(mk()).includes('warn:platforms-missing'));
+    assert.ok(codes(mk((m) => Object.assign(m, { mode: 'api', platforms: ['ios'] }))).includes('error:platforms-mode'));
+  });
+
+  it('to.platform has to be one of the declared platforms', () => {
+    const bad = mk((m) => {
+      flutter(m);
+      m.platforms = ['ios'];
+    });
+    assert.ok(codes(bad).includes('error:platforms-target'));
+    assert.ok(!codes(mk(flutter)).some((c) => c.includes('platforms-')));
+  });
+
+  it('a Flutter pack with an iOS pass only stays experimental and says what is missing; the catalog line is honest', () => {
+    const IOS = 'iOS proof (hosted macOS)';
+    const led = ledgerOf(tmp, 'fl-ios', [{ platform: 'ios', workflow: IOS, recorded: '2026-12-10T00:00:00.000Z' }]);
+    const r = checkPack(mk(flutter), { now, ledger: led });
+    assert.equal(r.effective, 'experimental');
+    assert.match(r.demotions.join(), /no android proof yet/);
+    assert.equal(platformsLine(r.platforms), 'iOS ✓, Android ✗ (no proof yet)');
+  });
+});
+
 describe('pack check: status comes from the proof ledger', () => {
   const now = new Date('2026-12-20T00:00:00Z');
   const pass = { recorded: '2026-12-10T00:00:00.000Z' };

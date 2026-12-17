@@ -25,6 +25,8 @@ export interface PackManifest {
   profiles?: string[];
   driver?: string;
   comparator?: string;
+  /** App packs: the platforms the pack claims; `verified` needs the newest proof of every one of them to pass. Default: `defaultPlatforms`. */
+  platforms?: ('ios' | 'android' | 'web')[];
   /** Ignored: status is computed from the proof ledger. Kept so v0 manifests that still carry it load. */
   status?: PackStatus;
   maintainers: string[];
@@ -97,4 +99,19 @@ export function listPackDirs(root: string): string[] {
     .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
     .map((e) => path.join(dir, e.name))
     .sort();
+}
+
+/**
+ * The platforms an app pack claims: its own `platforms:`, else the natural ones of its target (swiftui: ios; jetpack-compose:
+ * android; flutter and expo: ios and android; a web target: web). Empty for API and library packs: no platform decides there.
+ */
+export function declaredPlatforms(m: PackManifest): ('ios' | 'android' | 'web')[] {
+  if (m.mode !== 'app') return [];
+  if (m.platforms?.length) return m.platforms;
+  const f = m.to.framework;
+  if (m.to.platform === 'web') return ['web'];
+  if (f === 'swiftui') return ['ios'];
+  if (f === 'jetpack-compose') return ['android'];
+  if (f === 'flutter' || f === 'expo' || f === 'react-native-expo') return ['ios', 'android'];
+  return m.to.platform === 'ios' || m.to.platform === 'android' ? [m.to.platform] : [];
 }

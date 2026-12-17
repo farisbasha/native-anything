@@ -51,6 +51,13 @@
       "type": "string",
       "minLength": 1
     },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["ios", "android", "web"] },
+      "description": "App packs: the platforms the pack claims. The status is verified only when the newest proof of every one of them passes."
+    },
     "status": {
       "enum": ["experimental", "verified", "stable"],
       "deprecated": true,
