@@ -26,6 +26,13 @@ fragment cache's staleness (`port/src/views.rs`, `port/src/rails.rs`), and the c
 order (`port/src/topics.rs`, `port/src/models.rs`). Ruby China does not run on the porting Mac, so the local loop used
 the Express port as a stand-in; only the hosted run judges against Rails.
 
+## Can the proof fail? Seeded defects
+
+Sixteen planted Rust porting mistakes, one at a time against Ruby China (hosted runs 50111752527 and 50129542988): 15
+caught, including three missing ability checks, a hard delete, JSON times without milliseconds, a lost key, a number
+as a string, an off-by-one page and a leaked email. One missed, as predicted before the run: no topic in the corpus has
+exactly five likes. Table: [packs/rails-to-axum/proof/DEFECTS.md](../../packs/rails-to-axum/proof/DEFECTS.md).
+
 ## Reproduce
 
 In CI: Actions tab, workflow "API proof (hosted)", `pair` = `rails-to-axum`; planted defects: "API seeded defects

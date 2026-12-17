@@ -21,6 +21,7 @@ waiver. The local runs on a Mac used the proven Express port as a stand-in for R
   push notifications.
 - Markdown outside the subset (headings, lists, tables, block quotes, images, attributes on raw HTML, a language on a
   fenced block, CJK spacing, Twemoji, video embeds); the corpus stays inside it.
+- A topic with exactly five likes (the `popular` boundary; seeded defect `popular-includes-five-likes` was missed).
 - Format suffixes (`/topics.json`), CORS, `HEAD`, ETag and cache headers; load, latency and concurrent requests.
 - The models' callbacks and the Markdown pipeline were ported from the Express port of this original and checked by
   the proof, not read line by line in Ruby China (PORT-LOG, "What I read").
