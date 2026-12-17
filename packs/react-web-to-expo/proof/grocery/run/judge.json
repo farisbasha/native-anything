@@ -1,0 +1,11 @@
+{
+  "judgeRef": "5975246efc9554cc7a2aec7e0223796b39eb1fe3",
+  "judgeCommit": "5975246efc9554cc7a2aec7e0223796b39eb1fe3",
+  "runCommit": "fb0c2d9ab72b0a1075d781a9b1fa48a5cd97d298",
+  "fromTheRun": ["packs/react-web-to-expo/examples/grocery-expo", "packs/react-web-to-expo/proof/grocery"],
+  "outsideEqualsJudge": true,
+  "walkerSha256": "a5eb52f652147b30a2e2f623ce5f6ba62ba2768f5b78943c634c0c2367901714",
+  "walkerEqualsJudgeSnippet": true,
+  "flowSha256": "721a3c0a71ad83da68fbebf04295ace3439fe206a786902d160adc8846f59a2b",
+  "workflowSameAsJudge": true
+}

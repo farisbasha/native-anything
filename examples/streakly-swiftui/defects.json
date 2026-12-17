@@ -1,0 +1,129 @@
+{
+  "about": "Planted defects of the Streakly SwiftUI port, written and committed before any run (defect-patches.json holds the edits; build.sh RWA_DEFECT=<id>). Regions are points from the top-left of the screen where no element name fits.",
+  "defects": [
+    {
+      "id": "s01-today-title-regular",
+      "screen": "today",
+      "what": "the Today title in regular weight",
+      "element": "Today"
+    },
+    {
+      "id": "s02-date-not-upper",
+      "screen": "today",
+      "what": "the date line above the title no longer upper case",
+      "element": "[A-Za-z]{3}, \\d+"
+    },
+    {
+      "id": "s03-today-letter-muted",
+      "screen": "today",
+      "what": "the letter of today under the week dots in the muted colour",
+      "region": [
+        16,
+        330,
+        380,
+        300
+      ]
+    },
+    {
+      "id": "s04-plus-button-smaller",
+      "screen": "today",
+      "what": "the + button 44 pt instead of 48 pt",
+      "element": "New habit",
+      "region": [
+        300,
+        50,
+        100,
+        80
+      ]
+    },
+    {
+      "id": "s05-progress-label-case",
+      "screen": "today",
+      "what": "Daily progress written Daily Progress",
+      "element": "Daily progress|Daily Progress"
+    },
+    {
+      "id": "s06-progress-count-swapped",
+      "screen": "today",
+      "what": "the progress count reads due/done",
+      "element": "\\d+/\\d+"
+    },
+    {
+      "id": "s07-settings-button-smaller",
+      "screen": "today",
+      "what": "the settings button 44 pt instead of 48 pt",
+      "element": "Settings",
+      "region": [
+        250,
+        50,
+        100,
+        80
+      ]
+    },
+    {
+      "id": "s08-version-text",
+      "screen": "settings",
+      "what": "version 1.0.1 instead of 1.0.0",
+      "element": "1\\.0\\.[01]"
+    },
+    {
+      "id": "s09-appearance-label-missing",
+      "screen": "settings",
+      "what": "the Appearance section label missing",
+      "element": "Appearance"
+    },
+    {
+      "id": "s10-reminders-note-text",
+      "screen": "settings",
+      "what": "shorter note under Reminders",
+      "element": "Habits with reminders"
+    },
+    {
+      "id": "s11-title-left",
+      "screen": "settings",
+      "what": "the page title aligned left instead of centred",
+      "element": "Settings"
+    },
+    {
+      "id": "s12-name-placeholder-text",
+      "screen": "new",
+      "what": "another placeholder in the name field",
+      "element": "Drink water|Read"
+    },
+    {
+      "id": "s13-field-height",
+      "screen": "new",
+      "what": "text fields 44 pt high instead of 48 pt",
+      "region": [
+        16,
+        240,
+        380,
+        200
+      ]
+    },
+    {
+      "id": "s14-description-label-text",
+      "screen": "edit",
+      "what": "Short description label shortened to Description",
+      "element": "Short description|Description"
+    },
+    {
+      "id": "s15-stat-label-text",
+      "screen": "habit",
+      "what": "the Best tile labelled Longest",
+      "element": "Best|Longest"
+    },
+    {
+      "id": "s16-edit-chip-stronger",
+      "screen": "habit",
+      "what": "the Edit chip background stronger",
+      "element": "Edit",
+      "region": [
+        320,
+        50,
+        80,
+        50
+      ]
+    }
+  ]
+}

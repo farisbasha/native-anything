@@ -5,6 +5,8 @@
 #   build-new [port-dir]  docker build the port (default: ../port next to this rig); extra `docker build` flags come from
 #                         $DOCKER_BUILD_FLAGS; PLANT=name,name seeds defects from planted/
 #   up                    start both sides (one PostgreSQL, a database per side)
+#   restart new           recreate ONLY the port from its current image on a fresh database (the original and PostgreSQL keep running);
+#                         the seeded-defect runner calls it after build-new
 #   reset old|new         fresh database, service running and ready
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
@@ -118,6 +120,11 @@ case "${1:-}" in
     start_old
     start_new
     wait_ready old; wait_ready new ;;
+  restart)
+    [ "${2:-}" = new ] || { echo "usage: rig.sh restart new" >&2; exit 2; }
+    running rwa-df-pg || start_pg
+    start_new
+    wait_ready new ;;
   reset)
     s=${2:?usage: rig.sh reset old|new}
     case $s in
@@ -144,5 +151,5 @@ case "${1:-}" in
     docker logs rwa-df-new > "$d/side-new.log" 2>&1 || true ;;
   down)
     docker rm -f -v rwa-df-old rwa-df-new rwa-df-pg >/dev/null 2>&1 || true ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|reset old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|restart new|reset old|new|logs <dir>|down" >&2; exit 2 ;;
 esac

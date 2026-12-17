@@ -1,0 +1,95 @@
+{
+  "about": "Planted defects of the Streakly Flutter port (expo-to-flutter), written and committed before any run. Planted into the Dart source by scripts/android-defect-patch.mjs when build.sh runs with RWA_DEFECT=<id>; scored by scripts/android-defects.mjs against defects.json.",
+  "defects": [
+    {
+      "id": "f01-today-title-regular",
+      "file": "lib/screens.dart",
+      "old": "const Txt('Today', variant: Ty.largeTitle),",
+      "new": "const Txt('Today', variant: Ty.largeTitle, weight: 400),"
+    },
+    {
+      "id": "f02-date-not-upper",
+      "file": "lib/screens.dart",
+      "old": "upper: true,\n                        spacing: 0.5,",
+      "new": "upper: false,\n                        spacing: 0.5,"
+    },
+    {
+      "id": "f03-cards-gap-tight",
+      "file": "lib/screens.dart",
+      "old": "stack: true,\n                gap: Spacing.three,",
+      "new": "stack: true,\n                gap: Spacing.two,"
+    },
+    {
+      "id": "f04-plus-button-smaller",
+      "file": "lib/screens.dart",
+      "old": "RNCircle(\n                      size: 48,\n                      color: p.text,",
+      "new": "RNCircle(\n                      size: 44,\n                      color: p.text,"
+    },
+    {
+      "id": "f05-progress-label-case",
+      "file": "lib/screens.dart",
+      "old": ": 'Daily progress';",
+      "new": ": 'Daily Progress';"
+    },
+    {
+      "id": "f06-today-letter-muted",
+      "file": "lib/screens.dart",
+      "old": "color: dateKey(day) == today ? p.text : p.textMuted,",
+      "new": "color: p.textMuted,"
+    },
+    {
+      "id": "f07-version-text",
+      "file": "lib/screens.dart",
+      "old": "Txt('1.0.0', color: p.textSecondary)",
+      "new": "Txt('1.0.1', color: p.textSecondary)"
+    },
+    {
+      "id": "f08-appearance-label-missing",
+      "file": "lib/screens.dart",
+      "old": "const SectionLabel('Appearance'),\n",
+      "new": ""
+    },
+    {
+      "id": "f09-reminders-note-text",
+      "file": "lib/screens.dart",
+      "old": "'Habits with reminders will notify you'",
+      "new": "'Habits with reminders notify you'"
+    },
+    {
+      "id": "f10-title-left",
+      "file": "lib/screens.dart",
+      "old": "variant: Ty.heading,\n                maxLines: 1,\n                align: TextAlign.center,",
+      "new": "variant: Ty.heading,\n                maxLines: 1,\n                align: TextAlign.start,"
+    },
+    {
+      "id": "f12-name-placeholder-text",
+      "file": "lib/screens.dart",
+      "old": "placeholder: 'e.g. Drink water',",
+      "new": "placeholder: 'e.g. Read',"
+    },
+    {
+      "id": "f13-field-height",
+      "file": "lib/screens.dart",
+      "old": "height: 48,\n        margin: widget.margin,",
+      "new": "height: 44,\n        margin: widget.margin,"
+    },
+    {
+      "id": "f14-description-label-text",
+      "file": "lib/screens.dart",
+      "old": "const SectionLabel('Short description'),",
+      "new": "const SectionLabel('Description'),"
+    },
+    {
+      "id": "f15-stat-label-text",
+      "file": "lib/screens.dart",
+      "old": "StatTile('${stats.best}', 'Best', accent),",
+      "new": "StatTile('${stats.best}', 'Longest', accent),"
+    },
+    {
+      "id": "f17-edit-chip-stronger",
+      "file": "lib/screens.dart",
+      "old": "color: withAlpha(accent, alphaSoft),\n            borderRadius: BorderRadius.circular(18),",
+      "new": "color: withAlpha(accent, alphaMedium),\n            borderRadius: BorderRadius.circular(18),"
+    }
+  ]
+}

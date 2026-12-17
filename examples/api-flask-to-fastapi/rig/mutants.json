@@ -1,0 +1,123 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "flask->fastapi",
+  "root": ".",
+  "note": "One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "duplicate-register-status-409",
+      "defect": "registering a taken user answers 409 instead of 422",
+      "file": "app/errors.py",
+      "old": "cls(\"User already registered\", 422)",
+      "new": "cls(\"User already registered\", 409)",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-description-missing",
+      "defect": "article objects lack the description field",
+      "file": "app/schemas.py",
+      "old": "    description: str\n    body: str | None\n    createdAt",
+      "new": "    body: str | None\n    createdAt",
+      "expectedCaught": true
+    },
+    {
+      "id": "user-bio-null-as-empty",
+      "defect": "a user without bio prints an empty string instead of null",
+      "file": "app/repo.py",
+      "old": "bio=user[\"bio\"], image=user[\"image\"], token=token,",
+      "new": "bio=user[\"bio\"] or \"\", image=user[\"image\"], token=token,",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-list-newest-first",
+      "defect": "the article list is sorted newest first",
+      "file": "app/articles.py",
+      "old": "    stmt = select(article).select_from(source)\n",
+      "new": "    stmt = select(article).select_from(source).order_by(article.c.id.desc())\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-limit-plus-one",
+      "defect": "the article list returns one row more than the limit",
+      "file": "app/articles.py",
+      "old": "stmt.offset(offset).limit(limit)",
+      "new": "stmt.offset(offset).limit(limit + 1)",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-not-found-message-changed",
+      "defect": "the 404 text says `Not found` instead of `Article not found`",
+      "file": "app/errors.py",
+      "old": "cls(\"Article not found\", 404)",
+      "new": "cls(\"Not found\", 404)",
+      "expectedCaught": true
+    },
+    {
+      "id": "articles-count-as-string",
+      "defect": "articlesCount of the list is serialised as a string",
+      "file": "app/articles.py",
+      "old": "return JSONResponse(ArticlesOut(articles=out, articlesCount=len(out)).model_dump())",
+      "new": "return JSONResponse({**ArticlesOut(articles=out, articlesCount=len(out)).model_dump(), \"articlesCount\": str(len(out))})",
+      "expectedCaught": true
+    },
+    {
+      "id": "timestamps-plain-format",
+      "defect": "createdAt and updatedAt are printed as `YYYY-MM-DD HH:MM:SS`",
+      "file": "app/schemas.py",
+      "old": "    return dt.isoformat()",
+      "new": "    return dt.strftime(\"%Y-%m-%d %H:%M:%S\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "no-author-check-article-update",
+      "defect": "any user can update someone else's article",
+      "file": "app/articles.py",
+      "old": "    row = conn.execute(select(article).where(article.c.slug == slug, article.c.author_id == viewer.profile_id)).mappings().first()\n    if row is None:\n        raise InvalidUsage.article_not_found()",
+      "new": "    row = conn.execute(select(article).where(article.c.slug == slug)).mappings().first()\n    if row is None:\n        raise InvalidUsage.article_not_found()",
+      "expectedCaught": true
+    },
+    {
+      "id": "method-not-allowed-without-allow-header",
+      "defect": "the 405 page no longer carries the Allow header",
+      "file": "app/main.py",
+      "old": "return html_page(405, {\"Allow\": \", \".join(allowed_methods(request))})",
+      "new": "return html_page(405)",
+      "expectedCaught": false,
+      "missReason": "corpus-gap: no request of the corpus uses a method a route does not allow (no 405 expected anywhere in the RealWorld collection or the flow requests), and this run used --no-probes, which switches off the proof's own wrong-method probes. The `allow` header is on the compared list, so a request that reached the 405 would show it."
+    },
+    {
+      "id": "unfollow-does-nothing",
+      "defect": "unfollow answers success but keeps the follow",
+      "file": "app/profiles.py",
+      "old": "other and is_following(conn, viewer.profile_id, other):\n        conn.execute(delete(",
+      "new": "other and False:\n        conn.execute(delete(",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-tag-filter-prefix-match",
+      "defect": "the tag filter matches tags that merely start with the value",
+      "file": "app/articles.py",
+      "old": "tags.c.tagname == tag))",
+      "new": "tags.c.tagname.like(tag + \"%\")))",
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every tag filter the corpus sends is a whole tag and no other tag in the data starts with it (tag=flow with tags flow/Test Tag/ab/other; tag=d_r1 with d_r1/t_r1), so a prefix match returns the same articles as an exact match."
+    },
+    {
+      "id": "tag-list-sorted-descending",
+      "defect": "the tag list is sorted by name, descending",
+      "file": "app/articles.py",
+      "old": "select(tags.c.tagname))]",
+      "new": "select(tags.c.tagname).order_by(tags.c.tagname.desc()))]",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-hashed-lowercased",
+      "defect": "passwords are hashed lower-cased at registration but checked as typed",
+      "file": "app/common.py",
+      "old": "bcrypt.hashpw(password.encode(\"utf-8\"), bcrypt.gensalt",
+      "new": "bcrypt.hashpw(password.lower().encode(\"utf-8\"), bcrypt.gensalt",
+      "expectedCaught": false,
+      "missReason": "corpus-gap: every password the corpus registers and logs in with is already lower case (password123, nope), so hashing the lower-cased password and comparing the lower-case input behaves the same."
+    }
+  ]
+}

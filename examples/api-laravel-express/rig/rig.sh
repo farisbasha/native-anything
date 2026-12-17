@@ -6,6 +6,8 @@
 #                         $DOCKER_BUILD_FLAGS; PLANT=name,name seeds defects from planted/
 #   up                    start both sides (one PostgreSQL, a database per side; the original also on MySQL with `up-mysql`)
 #   reset old|new         fresh database, service running and ready (`laravel-mysql` for the MySQL variant)
+#   restart new           recreate only the port container from the current image on a fresh database (the original and
+#                         PostgreSQL stay untouched) and wait until it answers; used by scripts/api-proof/mutants.mjs
 #   logs <dir>            write side-old.log and side-new.log into <dir>
 #   down                  stop and remove everything this rig started
 # All containers use the host network so they reach the mail and webhook sinks `rwa prove api` opens on 127.0.0.1.
@@ -132,11 +134,16 @@ case "${1:-}" in
       *) echo "unknown side $s" >&2; exit 2 ;;
     esac
     wait_ready "$s" ;;
+  restart)
+    case ${2:-} in
+      new | express) start_express; wait_ready new ;;
+      *) echo "usage: rig.sh restart new" >&2; exit 2 ;;
+    esac ;;
   logs)
     d=${2:?usage: rig.sh logs <dir>}
     docker logs rwa2-laravel > "$d/side-old.log" 2>&1 || true
     docker logs rwa2-express > "$d/side-new.log" 2>&1 || true ;;
   down)
     docker rm -f -v rwa2-laravel rwa2-laravel-mysql rwa2-express rwa2-mysql rwa2-pg >/dev/null 2>&1 || true ;;
-  *) echo "usage: rig.sh fetch|build-old|build-new|up|up-mysql|reset old|new|logs <dir>|down" >&2; exit 2 ;;
+  *) echo "usage: rig.sh fetch|build-old|build-new|up|up-mysql|reset old|new|restart new|logs <dir>|down" >&2; exit 2 ;;
 esac

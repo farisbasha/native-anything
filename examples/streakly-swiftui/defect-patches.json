@@ -1,0 +1,101 @@
+{
+  "about": "Planted defects of the Streakly SwiftUI port (expo-to-swiftui), written and committed before any run. Planted into the Swift source by scripts/android-defect-patch.mjs when build.sh runs with RWA_DEFECT=<id>; scored by scripts/android-defects.mjs against defects.json (points: 3 px per pt on an iPhone 16).",
+  "defects": [
+    {
+      "id": "s01-today-title-regular",
+      "file": "Sources/TodayScreen.swift",
+      "old": "Txt(\"Today\", .largeTitle)",
+      "new": "Txt(\"Today\", .largeTitle, weight: .regular)"
+    },
+    {
+      "id": "s02-date-not-upper",
+      "file": "Sources/TodayScreen.swift",
+      "old": "\\(monthNames[monthIndex(date)])\".uppercased(),",
+      "new": "\\(monthNames[monthIndex(date)])\","
+    },
+    {
+      "id": "s03-today-letter-muted",
+      "file": "Sources/TodayScreen.swift",
+      "old": "color: key == today ? theme.text : theme.textMuted)",
+      "new": "color: theme.textMuted)"
+    },
+    {
+      "id": "s04-plus-button-smaller",
+      "file": "Sources/TodayScreen.swift",
+      "old": ".frame(width: 48, height: 48)\n                        .background(theme.text, in: Circle())",
+      "new": ".frame(width: 44, height: 44)\n                        .background(theme.text, in: Circle())"
+    },
+    {
+      "id": "s05-progress-label-case",
+      "file": "Sources/TodayScreen.swift",
+      "old": "\"Daily progress\"",
+      "new": "\"Daily Progress\""
+    },
+    {
+      "id": "s06-progress-count-swapped",
+      "file": "Sources/TodayScreen.swift",
+      "old": "Txt(\"\\(done)/\\(due)\", .bodyStrong",
+      "new": "Txt(\"\\(due)/\\(done)\", .bodyStrong"
+    },
+    {
+      "id": "s07-settings-button-smaller",
+      "file": "Sources/TodayScreen.swift",
+      "old": "RoundButton(glyph: \"⚙︎\", size: 48,",
+      "new": "RoundButton(glyph: \"⚙︎\", size: 44,"
+    },
+    {
+      "id": "s08-version-text",
+      "file": "Sources/SettingsScreen.swift",
+      "old": "Txt(\"1.0.0\", color: theme.textSecondary)",
+      "new": "Txt(\"1.0.1\", color: theme.textSecondary)"
+    },
+    {
+      "id": "s09-appearance-label-missing",
+      "file": "Sources/SettingsScreen.swift",
+      "old": "SectionLabel(\"Appearance\")\n",
+      "new": ""
+    },
+    {
+      "id": "s10-reminders-note-text",
+      "file": "Sources/SettingsScreen.swift",
+      "old": "\"Habits with reminders will notify you\"",
+      "new": "\"Habits with reminders notify you\""
+    },
+    {
+      "id": "s11-title-left",
+      "file": "Sources/UI.swift",
+      "old": "Txt(title ?? \"\", .heading)\n                    .lineLimit(1)\n                    .frame(maxWidth: .infinity)",
+      "new": "Txt(title ?? \"\", .heading)\n                    .lineLimit(1)\n                    .frame(maxWidth: .infinity, alignment: .leading)"
+    },
+    {
+      "id": "s12-name-placeholder-text",
+      "file": "Sources/HabitEditorScreen.swift",
+      "old": "placeholder: \"e.g. Drink water\"",
+      "new": "placeholder: \"e.g. Read\""
+    },
+    {
+      "id": "s13-field-height",
+      "file": "Sources/HabitEditorScreen.swift",
+      "old": ".frame(height: 48)\n            .background(theme.backgroundSelected, in: Capsule())",
+      "new": ".frame(height: 44)\n            .background(theme.backgroundSelected, in: Capsule())"
+    },
+    {
+      "id": "s14-description-label-text",
+      "file": "Sources/HabitEditorScreen.swift",
+      "old": "SectionLabel(\"Short description\")",
+      "new": "SectionLabel(\"Description\")"
+    },
+    {
+      "id": "s15-stat-label-text",
+      "file": "Sources/HabitDetailScreen.swift",
+      "old": "label: \"Best\"",
+      "new": "label: \"Longest\""
+    },
+    {
+      "id": "s16-edit-chip-stronger",
+      "file": "Sources/HabitDetailScreen.swift",
+      "old": "withAlpha(habit.color, Alpha.soft), in: Capsule())",
+      "new": "withAlpha(habit.color, Alpha.medium), in: Capsule())"
+    }
+  ]
+}
