@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { runAdapterConformance } from '../src/core/adapters/conformance.js';
 import { parseApiConfig } from '../src/modes/api/config.js';
 import { loadCorpus } from '../src/modes/api/corpus/load.js';
+import type { CorpusRequest } from '../src/modes/api/types.js';
 
 // Proofs of the same original share its hand-written requests through examples/adapters/config-requests (a command
 // importer that reads another proof's config). This keeps every importing proof on exactly the requests the source
@@ -15,7 +16,8 @@ const adapter = path.join(examples, 'adapters/config-requests');
 const importerCommand = `node ${path.join(adapter, 'adapter.mjs')}`;
 
 type Source = { kind: string; command?: string; source?: string };
-const usesImporter = (s: Source) => s.kind === 'command' && (s.command ?? '').includes('config-requests/adapter.mjs');
+const usesImporter = (s: Source) =>
+  s.kind === 'command' && (s.command ?? '').includes('config-requests/adapter.mjs');
 
 /** Every proof config that imports the requests of another config, with the config it imports from. */
 function importingConfigs(): { dir: string; file: string; from: string }[] {
@@ -26,12 +28,20 @@ function importingConfigs(): { dir: string; file: string; from: string }[] {
     const proof = JSON.parse(fs.readFileSync(proofFile, 'utf8'));
     const cfg = JSON.parse(fs.readFileSync(path.join(examples, d, proof.config), 'utf8'));
     for (const s of cfg.corpus as Source[])
-      if (usesImporter(s)) out.push({ dir: d, file: proof.config, from: path.resolve(examples, d, s.source ?? '') });
+      if (usesImporter(s))
+        out.push({ dir: d, file: proof.config, from: path.resolve(examples, d, s.source ?? '') });
   }
   return out;
 }
 
-const strip = (r: Record<string, unknown>) => {
+// Only the corpus is compared: the two sides are placeholders, so no rig variable is needed.
+const sides = {
+  title: 'shared corpus',
+  old: { name: 'old', baseUrl: 'http://127.0.0.1:1', reset: 'true' },
+  new: { name: 'new', baseUrl: 'http://127.0.0.1:2' },
+};
+
+const strip = (r: CorpusRequest) => {
   const { source: _s, ...rest } = r;
   return rest;
 };
@@ -54,11 +64,11 @@ describe('shared request corpora (config-requests importer)', () => {
     it(`${u.dir}: replays exactly the requests of ${path.relative(examples, u.from)}`, () => {
       const source = JSON.parse(fs.readFileSync(u.from, 'utf8'));
       const inline = parseApiConfig(
-        { ...source, corpus: source.corpus.filter((s: Source) => s.kind === 'requests') },
+        { ...sides, corpus: source.corpus.filter((s: Source) => s.kind === 'requests') },
         path.dirname(u.from),
       );
       const imported = parseApiConfig(
-        { ...source, corpus: [{ kind: 'command', command: importerCommand, source: u.from }] },
+        { ...sides, corpus: [{ kind: 'command', command: importerCommand, source: u.from }] },
         path.dirname(u.from),
       );
       const a = loadCorpus(inline).main.map(strip);
