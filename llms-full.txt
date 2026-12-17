@@ -2084,15 +2084,21 @@ Requirements: Docker (the original runs in containers), Node 20.9+ (Next 16), Ch
 
 1. **Inventory.** Build the original (`examples/theme-unit-test/site.sh build`), start it, and list every address it answers with
    `crawl.mjs` and the old-address variants (`variants.php`): status, `Location`, `Content-Type`. Write down what you leave out and why.
+   Ask the original against itself (`rwa prove api`, a second base URL): every difference there is randomness in the original to fix
+   in its setup first (a shuffled gallery, two terms with one name), never in the port.
 2. **Pre-register.** Pick the page states (two viewports) and freeze the address list before the first line of the port.
-3. **Export.** Run the content export against the original: settings, posts and pages with their rendered content, terms, authors, comments,
-   menus, attachments with alt text and sizes. Copy `wp-content/uploads` with it.
-4. **Scaffold.** Next.js App Router, one route per template of the theme (index, single, page, archive, search, 404), pages generated at
-   build time from the export, `next start` for redirects, search and feeds. Load the theme's stylesheet unchanged.
-5. **Port one template at a time.** Write the markup the theme writes, then the addresses of that template (`mappings/addresses.md`).
-6. **Check loop.** `rwa prove api` over the address list (the facts normaliser of the example), then the web capture and compare. Fix one
-   cause per run.
-7. **Planted defects.** Put each defect of the pre-registration into a copy of the port and confirm the check it names catches it.
+3. **Export.** `wp eval-file snippets/wp-export.php content.json`, then the feeds pass (one process per post), then
+   `snippets/wp-content-from-pages.mjs` for the content as WordPress serves it (`mappings/content-export.md`). Copy
+   `wp-content/uploads`. Keep a mirror of every answer (`mirror.mjs`): it lets you port and compare without WordPress running.
+4. **Scaffold.** Next.js App Router: a root layout that reads the address and writes the body classes, a catch-all page generated at
+   build time from the export, `proxy.ts` for redirects and rewrites, a dynamic route for query addresses and searches, a route
+   handler for redirects, 404s, feeds and sitemaps (`mappings/nextjs-server.md`). Load the theme's and WordPress's CSS unchanged.
+5. **Port one template at a time.** Write the markup the theme writes (`mappings/templates-and-styles.md`), then the addresses of that
+   template (`mappings/addresses.md`), then its feeds (`mappings/feeds-and-sitemaps.md`).
+6. **Check loop.** Compare every address with the mirror the way the API proof does (`page-facts.mjs` for HTML, feeds byte for byte),
+   then a structural diff of one page's body, then captures of both sides at the same address. Fix one cause per run and log it.
+7. **Planted defects.** Put each defect of the pre-registration into a copy of the port (`examples/api-wordpress-to-nextjs/rig/mutants.json`)
+   and confirm the check it names catches it.
 
 ## Rules in this pack
 
@@ -2104,7 +2110,11 @@ Ids are short; the full id is `wordpress-to-nextjs/<id>`. Cite them in your mapp
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (3) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
-| [mappings/addresses.md](mappings/addresses.md) | plan, port, fix | all | `addresses.*` (9) |
+| [mappings/addresses.md](mappings/addresses.md) | plan, port, fix | all | `addresses.*` (15) |
+| [mappings/content-export.md](mappings/content-export.md) | plan, scaffold, port, fix | all | `export.*` (8) |
+| [mappings/templates-and-styles.md](mappings/templates-and-styles.md) | port, fix | all | `templates.*` (8) |
+| [mappings/feeds-and-sitemaps.md](mappings/feeds-and-sitemaps.md) | port, fix | all | `feeds.*` (7) |
+| [mappings/nextjs-server.md](mappings/nextjs-server.md) | scaffold, port, fix | all | `server.*` (6) |
 
 ---
 
