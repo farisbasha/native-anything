@@ -9,7 +9,7 @@ import { resolvePath } from '../../../../core/config.js';
 import { routeKeys } from '../../../../core/legacy-names.js';
 import { sleep } from '../../../../core/util/exec.js';
 import { step, warn } from '../../../../core/util/log.js';
-import { dominantShare, lumaStdDev } from '../../../../core/util/png.js';
+import { dominantShare, isBlankFrame, lumaStdDev } from '../../../../core/util/png.js';
 import { approvalFlow, runFlow } from './maestro.js';
 import { type Device, isRunning, launch, openUrl, schemeApproved, screenshot, terminate } from './simctl.js';
 
@@ -18,6 +18,33 @@ export interface StableShot {
   captures: number;
   stable: boolean;
   ms: number;
+  /** Blank frames that were thrown away and taken again (0 for a first-time good capture). */
+  retakes?: number;
+}
+
+/** Retakes allowed for a blank (one-colour) capture. Nothing else triggers a retake: a frame that differs is a result. */
+export const BLANK_RETAKES = 3;
+
+/**
+ * A one-colour frame is never a valid screen. Retakes it up to `retakes` times (each retake waits for the app to settle
+ * again), then fails with "capture failed: <screen>, <side>", which is a different message from any port failure.
+ * The same rule runs for the original and the port, so a port that really renders blank fails too.
+ */
+export async function ensureNotBlank(
+  shot: StableShot,
+  label: { screen: string; side: string },
+  retake: () => Promise<StableShot>,
+  retakes = BLANK_RETAKES,
+): Promise<StableShot> {
+  let cur = shot;
+  let used = 0;
+  while (isBlankFrame(PNG.sync.read(fs.readFileSync(cur.file)))) {
+    if (used >= retakes) throw new Error(`capture failed: ${label.screen}, ${label.side}`);
+    used++;
+    warn(`${label.side} ${label.screen}: blank capture, retake ${used}/${retakes}`);
+    cur = await retake();
+  }
+  return { ...cur, retakes: used };
 }
 
 /**
@@ -174,6 +201,9 @@ export async function captureScreen(
         `${side} ${screen.name}: ${bundleId} is not running after a relaunch; the capture would show the home screen, not the app`,
       );
   }
+  shot = await ensureNotBlank(shot, { screen: screen.name, side }, () =>
+    stableShot(d.udid, out, cfg.settleTimeout),
+  );
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
   return shot;

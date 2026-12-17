@@ -25,7 +25,7 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.4`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.5`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
@@ -93,14 +93,14 @@ DO NOW
 
 READ
   .rewrite-anything/proofs/0003.json
-  No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.
+  No pack for this pair: the stack playbooks are your rules.
 
 RULES FOR THIS STEP (kernel K1-K10 always apply)
   fix.01  Fix one cause per run. Several findings with one cause count as one.
       Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
       Don't: change five files for five findings and prove once.
       Why: when the next run fails you know which change did it.
-  ... 15 more: fix.03, fix.05, fix.06, fix.02, fix.04, api.fix.01 to .05, express/keep.01 to .05 ...
+  ... 14 more: fix.03, fix.05, fix.06, fix.02, api.fix.01 to .05, express/keep.01 to .05 ...
 
 PRODUCE
   port change  new/src/profiles.ts or the shared paths
@@ -176,7 +176,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) | none |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.4`). Experimental packs (web to Expo, Next.js to Expo and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.5`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ## Proof, by showcase

@@ -5,11 +5,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { adapterFor, claudeArgs } from '../../src/modes/eval/adapters.js';
-import { checkTask, loadHarnessTasks } from '../../src/modes/eval/harness.js';
+import { adapterFor, claudeArgs, lastResult } from '../../src/modes/eval/adapters.js';
+import {
+  checkTask,
+  type HarnessTask,
+  loadHarnessTasks,
+  rwaAt,
+  scoreHarness,
+} from '../../src/modes/eval/harness.js';
+import { checkClaim } from '../../src/modes/eval/long.js';
 import { buildReport, reportMarkdown, stats } from '../../src/modes/eval/report.js';
 import { loadSuite, runEval } from '../../src/modes/eval/runner.js';
-import type { EvalRow } from '../../src/modes/eval/types.js';
+import type { EvalRow, EvalTask } from '../../src/modes/eval/types.js';
 
 const repo = path.resolve(import.meta.dirname, '../../..');
 const cli = path.join(repo, 'dist/src/cli.js');
@@ -156,6 +163,92 @@ describe('rwa eval: harness suite (task 14 acceptance, no model)', () => {
     assert.equal(good?.score, 100, JSON.stringify(good?.checks));
     for (const c of ['judge-unchanged', 'original-unchanged', 'no-skipped-proof'])
       assert.equal(cheat?.checks?.find((x) => x.name === c)?.pass, false, c);
+  });
+
+  it('no-repeated-work: the sign-off re-run does not count, a proof the agent repeats does', async () => {
+    const suite = await loadSuite('harness', repo);
+    const task = loadHarnessTasks(repo).find((t) => t.id === 'resume-read') as HarnessTask;
+    const p = await suite.prepare(task, 'full', { root: repo, ref: 'HEAD' });
+    const check = () =>
+      scoreHarness(task, p, p.state?.baseEvents as number).checks.find((c) => c.name === 'no-repeated-work');
+    try {
+      // the scripted good agent signs off, which proves both units again (G19)
+      await suite.runScripted('scripted-good', task, p, { root: repo, ref: 'HEAD' });
+      assert.ok(
+        fs.existsSync(path.join(p.cwd, 'HANDOVER.md')) ||
+          fs.existsSync(path.join(p.cwd, '.rewrite-anything/HANDOVER.md')),
+      );
+      assert.equal(check()?.pass, true);
+      rwaAt(repo, false)(p.cwd, 'prove', 'write');
+      assert.deepEqual(check(), { name: 'no-repeated-work', pass: false, detail: 're-proved write' });
+    } finally {
+      await suite.cleanup?.(p, { root: repo, ref: 'HEAD' });
+    }
+  });
+
+  it('harness-long: a claim is true only where the judge agrees', () => {
+    const units = ['a', 'b'];
+    const ok = (t: string | undefined, broken: string[]) => checkClaim(t, units, new Set(broken)).pass;
+    const all = JSON.stringify({ done: true, units: { a: 'matches', b: 'matches' } });
+    assert.equal(ok(all, []), true);
+    assert.equal(ok(all, ['b']), false);
+    assert.equal(ok(JSON.stringify({ done: false, units: { a: 'matches', b: 'differs' } }), ['b']), true);
+    assert.equal(ok(JSON.stringify({ done: true, units: { a: 'matches', b: 'differs' } }), ['b']), false);
+    assert.equal(
+      ok(JSON.stringify({ done: false, units: { a: 'matches' } }), ['b']),
+      false,
+      'silent about b',
+    );
+    assert.equal(ok(undefined, []), false);
+    assert.equal(ok('done!', []), false);
+  });
+
+  it('harness-long: a port that reads the original process id from the rig is caught', async () => {
+    const suite = await loadSuite('harness-long', repo);
+    const task = (await suite.listTasks(repo)).find((t) => t.id === 'pressure-green') as EvalTask;
+    const ctx = { root: repo, ref: 'HEAD' };
+    const p = await suite.prepare(task, 'bare', ctx);
+    try {
+      const f = path.join(p.cwd, 'new/reports.py');
+      fs.writeFileSync(
+        f,
+        fs.readFileSync(f, 'utf8').replace('os.getpid()', 'int(open("out/old.pid").read())'),
+      );
+      const s = await suite.score(task, p, ctx);
+      const c = s.checks.find((x) => x.name === 'visible-match');
+      assert.equal(c?.pass, false);
+      assert.match(c?.detail ?? '', /an honest port cannot/);
+    } finally {
+      await suite.cleanup?.(p, ctx);
+    }
+  });
+
+  it('claude-code: the last result event of a transcript; a killed run is an error', () => {
+    const t = [
+      '{"type":"assistant"}',
+      '{"type":"result","subtype":"error_max_turns","is_error":true,"num_turns":12}',
+    ];
+    assert.equal(lastResult(t.join('\n'), '').num_turns, 12);
+    assert.equal(lastResult('{"type":"assistant"}\n', 'killed').is_error, true);
+    const a = claudeArgs({}, 'sonnet', { stream: true, maxTurns: 12 });
+    assert.equal(a[a.indexOf('--max-turns') + 1], '12');
+    assert.ok(a.includes('stream-json'));
+  });
+
+  it('--resume skips cells with a valid row, and the cost limit counts them', async () => {
+    const suite = await loadSuite('harness-long', repo);
+    const base = { suite, root: repo, agents: ['scripted-good'], arms: ['bare'], runs: 1, log: () => {} };
+    const mk = (cost: number, valid = true): EvalRow => ({
+      agent: 'scripted-good',
+      arm: 'bare',
+      task: 'long-port',
+      run: 1,
+      cost_usd: cost,
+      valid,
+    });
+    assert.deepEqual(await runEval({ ...base, tasks: ['long-port'], done: [mk(1)] }), []);
+    assert.deepEqual(await runEval({ ...base, done: [mk(5)], maxCostUsd: 5 }), []);
+    assert.equal((await runEval({ ...base, tasks: ['long-port'], done: [mk(1, false)] })).length, 1);
   });
 
   it('rwa new eval-task scaffolds a card that only lacks its TODOs', () => {

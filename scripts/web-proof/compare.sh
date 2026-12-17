@@ -13,6 +13,7 @@ shift 4
 RWA="${RWA:?set RWA to dist/src/cli.js}"
 cfg() { node -e 'const p=JSON.parse(require("fs").readFileSync(process.argv[1]+"/web-proof.json","utf8"));const v=process.argv[2].split(".").reduce((o,k)=>o?.[k],p);console.log(Array.isArray(v)?v.join(" "):v??"")' "$pair" "$1"; }
 flow="$pair/$(cfg flow)"
+nojs="$(cfg pageChecks.withoutJavaScript)"
 for device in $(cfg devices); do
   o="$orig/$device"; p="$port/$device"; d="$out/$device"; mkdir -p "$d"
   # structure: the element trees, tolerances from the noise pairs of both sides
@@ -23,6 +24,17 @@ for device in $(cfg devices); do
     --noise "$o/original-a,$o/original-b" --diff-dir "$d/diff" --out "$d/pixel.json" || true
   node "$RWA" web compare "$o/original-a" "$p/port-a" --flow "$flow" --pixel --device "$device" --tolerant --out "$d/pixel-tolerant.json" >/dev/null || true
   node "$RWA" web compare "$o/original-a" "$o/original-b" --flow "$flow" --pixel --device "$device" --tolerant --out "$d/pixel-noise-original.json" >/dev/null || true
+  if [ "$(cfg pageChecks.console)" = true ]; then
+    node "$RWA" web console "$o/original-a" "$p/port-a" "$p/port-b" --flow "$flow" --out "$d/console.json" || true
+  fi
+  if [ -n "$nojs" ]; then
+    # the original's loaded page against what the port's server sent: the same structure check, JavaScript off on the port
+    node "$RWA" web compare "$o/original-a" "$p/port-a/no-js" --state "${nojs// /,}" \
+      --noise "$o/original-a,$o/original-b" --out "$d/no-js.json" || true
+  fi
 done
+require=""
+[ "$(cfg pageChecks.console)" != true ] || require="console"
+[ -z "$nojs" ] || require="${require:+$require,}no-js"
 node "$RWA" web report "$out" --flow "$pair/$(cfg flow)" --title "$(cfg title)" \
-  --from "$(cfg from.framework)" --to "$(cfg to.framework)" "$@" --out "$out/proof-report.v0.json"
+  --from "$(cfg from.framework)" --to "$(cfg to.framework)" ${require:+--require "$require"} "$@" --out "$out/proof-report.v0.json"

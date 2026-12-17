@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist/src/core');
 const REPORT = 'examples/streakly-swiftui/proof/board.json';
 const REPORT_LINK = 'examples/streakly-swiftui/proof/proof-report.v0.json';
 
@@ -63,26 +64,31 @@ export function syncPacks(readme, table) {
   return readme.replace(PACKS_RE, `<!-- readme:packs:start -->\n${table}\n<!-- readme:packs:end -->`);
 }
 
+/** The README with the table the ledger backs, the packs it lists without backing, and the verified ones it leaves out. */
+export async function packTable(root, readme, ledger) {
+  const { buildCatalog } = await import(path.join(DIST, 'packs/catalog.js'));
+  const { verifiedPackTable, compareListed } = await import(path.join(DIST, 'packs/readme-table.js'));
+  const entries = buildCatalog(root, { ledger });
+  return { next: syncPacks(readme, verifiedPackTable(entries)), ...compareListed(packBlock(readme), entries) };
+}
+
+/** The README's pack table as committed. */
+export const packBlock = (readme) => PACKS_RE.exec(readme)?.[0] ?? '';
+
 async function packs(root, file, readme) {
-  const dist = path.join(root, 'dist/src/core');
-  if (!fs.existsSync(dist)) throw new Error('readme-facts --packs: run `npm run build` first');
-  const { loadLedger, resolveLedgerDir } = await import(path.join(dist, 'ledger/ledger.js'));
-  const { buildCatalog } = await import(path.join(dist, 'packs/catalog.js'));
-  const { verifiedPackTable, compareListed } = await import(path.join(dist, 'packs/readme-table.js'));
+  if (!fs.existsSync(DIST)) throw new Error('readme-facts --packs: run `npm run build` first');
+  const { loadLedger, resolveLedgerDir } = await import(path.join(DIST, 'ledger/ledger.js'));
   const dir = resolveLedgerDir(root);
   if (!dir) {
     console.error('readme-facts --packs: no ledger (run `node dist/src/cli.js ledger pull` or set RWA_LEDGER)');
     process.exit(1);
   }
-  const entries = buildCatalog(root, { ledger: loadLedger(dir) });
-  const next = syncPacks(readme, verifiedPackTable(entries));
+  const { next, over, missing } = await packTable(root, readme, loadLedger(dir));
   if (process.argv.includes('--write')) {
     if (next !== readme) fs.writeFileSync(file, next);
     console.log(next === readme ? 'README pack table already current' : 'README pack table updated');
     return;
   }
-  const current = PACKS_RE.exec(readme)?.[0] ?? '';
-  const { over, missing } = compareListed(current, entries);
   if (over.length) {
     console.error(`README lists packs the proof ledger does not back: ${over.join(', ')}. Run: node scripts/readme-facts.mjs --packs --write`);
     process.exit(1);

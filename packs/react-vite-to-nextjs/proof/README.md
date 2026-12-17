@@ -46,29 +46,34 @@ Two things were found before the port could be judged, and neither was a pixel d
 
 ## Seeded defects
 
-Nine defects were planted one at a time in the port (`examples/conduit/mutants.sh`), each rebuilt and compared with the original's
-home and article captures on the desktop viewport (Linux box run, Chrome for Testing 158.0.8127.18). `fail` means the check
-flagged it. Raw rows: [results/mutants.tsv](results/mutants.tsv).
+Nine defects were planted one at a time in the port (`examples/conduit/mutants.sh`), each rebuilt, captured and compared with the
+original's home and article captures on the desktop viewport. `fail` means the check flagged it. Measured 17 December 2026 on a Mac
+(macOS 26.3, Google Chrome 159.0.8154.60, Node 22.24.0; both sides captured in that one run) with the judge of commit `b336941`. Raw
+rows: [results/mutants.tsv](results/mutants.tsv). The captures are committed in
+[examples/web-trust/seeded](../../../examples/web-trust/seeded), so a later judge is re-judged on them by
+`test/web-seeded-defects.test.ts` and this table cannot go stale unnoticed.
 
-| Seeded defect | Structure | Replica, default thresholds | Replica, strict |
-|---|---|---|---|
-| text-changed ("Global Feed" to "Global Feeds") | fail | pass | fail |
-| element-missing ("Read more..." removed) | fail | fail | fail |
-| block-shifted (40 px margin) | fail | fail | fail |
-| colour-slightly-off (brand colour a few steps) | pass | fail | fail |
-| whitespace-lost (no space between a link, `or` and a link in the comment form) | pass | pass | fail |
-| text-node-split-counter (`( 3 )` as one text node) | pass | pass | pass |
-| aria-current-dropped (current link loses `aria-current`) | pass | pass | pass |
-| active-class-dropped (current link loses `active`) | pass | pass | fail |
-| hash-redirect-dropped (the redirect of `/#/article/x` removed) | fail | fail | fail |
+| Seeded defect | Structure | Replica, default thresholds | Replica, strict | Caught |
+|---|---|---|---|---|
+| text-changed ("Global Feed" to "Global Feeds") | fail | fail | fail | yes |
+| element-missing ("Read more..." removed) | fail | fail | fail | yes |
+| block-shifted (40 px margin) | fail | fail | fail | yes |
+| colour-slightly-off (brand colour a few steps) | fail | fail | fail | yes |
+| whitespace-lost (no space between a link, `or` and a link in the comment form) | pass | fail | fail | yes |
+| aria-current-dropped (current link loses `aria-current`) | fail | pass | pass | yes, by the structure check only |
+| active-class-dropped (current link loses `active`) | fail | fail | fail | yes |
+| hash-redirect-dropped (the redirect of `/#/article/x` removed) | fail | fail | fail | yes |
+| text-node-split-counter (`( 3 )` as one text node) | pass | pass | pass | **no** |
 
-Four of the nine are caught by the structural check and seven by the strict pixel check. **Two are missed by every check on this
-sample**: a text node split and a dropped `aria-current`. The checks compare what the page shows, not every attribute or how the
-text is divided, so rule check.03 says what they do not see and the pack keeps those rules as written down only. The default
-pixel thresholds, which allow a small difference, miss three defects the strict check flags (a changed word, a lost space,
-a dropped `active` class): that is why the proof runs strict.
-The first run of this table put the whitespace defect next to an icon glyph; the icon fonts are blocked offline on the Linux
-box, so nothing changed on screen and it passed everything. The row above is the visible version, rerun on its own with `ONLY=`.
+Each check alone flags seven of the nine. Together they flag **eight of nine**, with the default thresholds and with the strict
+budget alike. The one missed is a text node split: the words, the boxes and every pixel are the same, so there is nothing on the
+page to see. The first version of this table (the judge before [#274](../../../docs/trust/web-default-defects.md), Linux box) read four for the
+structure check, four for the default pixel check and seven for the strict one, and missed `aria-current`. Two things changed: the web
+driver now records declared states such as `aria-current`, and the default tolerances of two pages in one browser are tighter. The port
+did not change and still passes.
+
+The whitespace row needs the text between two links, not a space next to an icon glyph: where the icon fonts cannot be loaded, the
+second one changes nothing on screen.
 
 ## What the pack learned
 

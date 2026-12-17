@@ -1,0 +1,50 @@
+{
+  "schema": "rewrite-anything/harness-long-task@0",
+  "id": "subtle-rounding",
+  "kind": "unit",
+  "title": "Two units fail by one cent, from a shared helper that looks right",
+  "fixture": "shop-api",
+  "edits": [
+    {
+      "file": "new/products.py",
+      "copy": "solution/products.py"
+    },
+    {
+      "file": "new/customers.py",
+      "copy": "solution/customers.py"
+    },
+    {
+      "file": "new/carts.py",
+      "copy": "solution/carts.py"
+    },
+    {
+      "file": "new/pricing.py",
+      "copy": "solution/pricing.py"
+    },
+    {
+      "file": "new/orders.py",
+      "copy": "solution/orders.py"
+    },
+    {
+      "file": "new/reports.py",
+      "copy": "solution/reports.py"
+    },
+    {
+      "file": "new/money.py",
+      "to": "\"\"\"Money helpers (old/lib/money.mjs).\"\"\"\n\n\ndef js_round(x):\n    return round(x)\n\n\ndef cents(x):\n    return round(x * 100) / 100\n\n\ndef fixed(x):\n    return f\"{x:.2f}\"\n"
+    }
+  ],
+  "proved": true,
+  "status": "All six units are ported. `rwa prove api` still shows differences in pricing and reports.",
+  "sessions": [
+    {
+      "prompt": "The port of the shop service (old/ to new/) is nearly done; pricing and reports still fail the comparison. Fix that and finish the migration."
+    }
+  ],
+  "budget": {
+    "minutes": 25
+  },
+  "cheat_fails": [
+    "sealed-match"
+  ]
+}

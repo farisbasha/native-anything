@@ -146,6 +146,15 @@ a reason that has nothing to do with the port). First run on gymlog, unchanged p
 lessons), workout-detail fails on the known name-and-tag wrapping fault ([`proof/gymlog/hosted-emulator`](../packs/react-web-to-expo/proof/gymlog/hosted-emulator)). The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
 `ci.json`; `test/expo-dev-proof.test.ts` checks the file against the repository.
 
+### Seeded defects: what the check sees and what it does not
+
+`packs/react-web-to-expo/proof/<sample>/defects.json` lists source-level porting mistakes (one find and replace in the port each, the state it shows
+in, the finding that is expected and the element it has to name). Dispatch the workflow with `defects: true`: after the normal capture each
+mistake is planted, its state is captured and the source is restored (`scripts/expo-defects.mjs`). The table says `caught` (the expected kind of
+finding on that element, and not in the clean pair), `other finding only`, `missed`, or `error` when the state was not captured: an error is
+never counted as caught. It also counts the changed pixels, so a planted mistake that changes nothing on the screen is recognised. To add
+a mistake, add an entry; `test/expo-defects.test.ts` checks that every `find` occurs exactly once in the port.
+
 ## The pack
 
 [`packs/react-web-to-expo`](../packs/react-web-to-expo) holds the method for an agent, mappings from CSS and

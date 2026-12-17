@@ -116,6 +116,45 @@ describe('web parity report', () => {
     assert.match(st.results[0].reasons[0], /^structure, text: text differs/);
   });
 
+  it('folds the console and the without-JavaScript results in, and refuses a promised result that is missing', () => {
+    const dir = out();
+    const args = {
+      outDir: dir,
+      flow,
+      title: 't',
+      from: { framework: 'react-vite' },
+      to: { framework: 'nextjs' },
+      toolVersion: '0.0.0',
+      require: ['console', 'no-js'] as ('console' | 'no-js')[],
+    };
+    assert.throws(() => buildWebParityReport(args), /console\.json is missing/);
+    const d = path.join(dir, 'desktop-1280');
+    const ok = { verdict: 'pass', reasons: [], shared: 0 };
+    fs.writeFileSync(
+      path.join(d, 'console.json'),
+      JSON.stringify({
+        states: { home: ok, article: { ...ok, verdict: 'fail', reasons: ['hydration error: #418'] } },
+      }),
+    );
+    assert.throws(() => buildWebParityReport(args), /no-js\.json is missing/);
+    fs.writeFileSync(path.join(d, 'no-js.json'), JSON.stringify({ states: { home: structural('fail') } }));
+    const r = buildWebParityReport(args) as unknown as Rep & {
+      boundary: { covers: string[]; excludes: string[] };
+    };
+    assert.deepEqual(validateParityReport(r as never), []);
+    assert.equal(r.summary.fail, 2);
+    assert.deepEqual(r.results[0].reasons, ['console, hydration error: #418']);
+    assert.match(r.results[1].reasons[0], /^without JavaScript, text:/);
+    assert.deepEqual(
+      r.comparators.map((c) => c.id),
+      ['replica-pixel', 'structure', 'console', 'without-javascript'],
+    );
+    assert.ok(
+      r.boundary.covers.some((c) => c.startsWith('Server HTML: ') && c.includes('1 of 2 states (home)')),
+    );
+    assert.ok(r.boundary.excludes.some((c) => c.includes('other states (article)')));
+  });
+
   it('says the noise floor was not measured when no pair of the original was recorded', () => {
     const r = build(out({ noise: false })) as unknown as Rep;
     assert.equal(r.noiseFloor.status, 'not-measured');

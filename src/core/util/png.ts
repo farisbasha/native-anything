@@ -171,3 +171,11 @@ export function dominantShare(img: PNG, topFraction = 0.08, bottomFraction = 0.9
   }
   return n === 0 ? 1 : Math.max(...counts.values()) / n;
 }
+
+/**
+ * True when the screen body (status bar and home indicator excluded) is one single colour: a cold-launch black, a white
+ * flash or a splash without a logo. Stricter than the settle check in `stableShot`: a sparse but real screen is never blank.
+ */
+export function isBlankFrame(img: PNG): boolean {
+  return dominantShare(img) >= 0.9995;
+}

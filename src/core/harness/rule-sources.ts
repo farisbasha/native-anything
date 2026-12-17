@@ -105,8 +105,7 @@ export function rulesForStep(
   };
 }
 
-export const NO_PACK =
-  'No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.';
+export const NO_PACK = 'No pack for this pair: the stack playbooks are your rules.';
 
 /** The `rulesFor` hook of `rwa next`. */
 export const rulesHook: RulesFor = ({ phase, unit, ctx }): StepRules => {
@@ -130,7 +129,11 @@ export const rulesHook: RulesFor = ({ phase, unit, ctx }): StepRules => {
 /** The rule set a migration pins (design 2.5): harness table version, pack, digest of the composed files. */
 export function currentPin(ctx: Context): { harness: string; pack?: string; digest: string } {
   const facts = stepFacts(ctx, 'plan');
-  const files = migrationRuleFiles(ctx.root, facts.pack);
+  // local rules are the migration's own: writing one must not ask a person to move the pin
+  const local = path.join(harnessDir(ctx.root), 'rules');
+  const files = migrationRuleFiles(ctx.root, facts.pack).filter(
+    (f) => !path.resolve(ctx.root, f.file).startsWith(local + path.sep),
+  );
   return {
     harness: String(ctx.table.version ?? 1),
     ...(facts.pack ? { pack: facts.pack } : {}),
@@ -158,7 +161,7 @@ export function addLocalRule(
   if (!fs.existsSync(path.join(proofsDir(root), `${o.run}.json`)))
     throw new HarnessError(
       'no-run',
-      `run ${o.run} is not in .rewrite-anything/proofs/; a local rule needs the run that showed it`,
+      `run ${o.run} is not in .rewrite-anything/proofs/; a local rule needs the number of the run that showed it (rwa status lists them, e.g. --run 0002)`,
     );
   if (o.title.trim().length < 8 || o.text.trim().length < 20)
     throw new HarnessError(

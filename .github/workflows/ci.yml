@@ -6,23 +6,31 @@ on:
   pull_request:
     branches: [main]
 
-# A new push to a pull request cancels the run of the older commit. On main nothing is ever cancelled: every run has its
-# own group (a shared group drops the older waiting run even with cancel-in-progress: false).
+# Main: one queue. The running run always finishes and only the newest waiting one is kept: GitHub drops the waiting runs
+# between, whose commits the newest one contains. Only for CI: a dropped proof, ledger, label or evidence run loses data.
+# Pull requests: no queue here. A new push cancels the older commit's JOBS (the `concurrency` of each job below), not its run:
+# ci-ok keeps `if: always()`, so it survives a cancelled run, and a group on the run would hold the new push back until that old
+# ci-ok got a runner. docs/ci.md#fast-ci
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.run_id || 'main' }}
+  cancel-in-progress: false
 
 # Few jobs on purpose: the account runs 20 jobs at once, shared by every workflow, and each job (and each `needs:` hop) waits
 # for a slot of its own. A check shorter than a minute is a step, not a job. See docs/ci.md#fast-ci.
 jobs:
   test:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-test-${{ matrix.node }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 25
     strategy:
       matrix:
         node: [20, 22]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2 # the merge commit and its first parent, the base (check-proofs --pr)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
@@ -59,6 +67,7 @@ jobs:
           if [ "$NODE" = 22 ]; then
             node scripts/ci-bg.mjs start eval-contrib -- node dist/src/cli.js eval check contrib
             node scripts/ci-bg.mjs start eval-harness -- node dist/src/cli.js eval check harness
+            node scripts/ci-bg.mjs start eval-harness-long -- node dist/src/cli.js eval check harness-long
           fi
         id: slow
         env:
@@ -69,10 +78,9 @@ jobs:
           for d in $(node dist/src/cli.js pack catalog --json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).packs.filter((p)=>p.status!=='experimental').map((p)=>'packs/'+p.id).join(' ')"); do
             node dist/src/cli.js pack check "$d" --strict
           done
-      - name: The README lists no pack the ledger does not back (a pack verified since is a notice only)
-        run: if [ -d proofs ]; then node scripts/readme-facts.mjs --packs; fi
-      - name: Ledger entries are intact and the proofs every pack links validate
-        run: node scripts/check-proofs.mjs
+      - name: Proofs of every pack validate, and the README, posters and reports claim only what the ledger backs
+        # --pr: a disagreement this pull request neither brought nor touches is a warning (docs/ci.md#when-the-ledger-moves)
+        run: node scripts/check-proofs.mjs ${{ github.event_name == 'pull_request' && '--pr' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Committed match badges are current
@@ -102,6 +110,9 @@ jobs:
       - name: Agent evals, scripted agents, harness (good passes every task, cheat is caught on every task)
         if: ${{ !cancelled() && steps.slow.outcome == 'success' && matrix.node == 22 }}
         run: node scripts/ci-bg.mjs wait eval-harness
+      - name: Agent evals, scripted agents, harness-long (good passes every task, cheat is caught on every task)
+        if: ${{ !cancelled() && steps.slow.outcome == 'success' && matrix.node == 22 }}
+        run: node scripts/ci-bg.mjs wait eval-harness-long
       - name: The pack catalog builds
         run: node dist/src/cli.js pack catalog > /tmp/PACKS.generated.md && test -s /tmp/PACKS.generated.md
       - name: npm package holds templates and schemas, and no experimental pack
@@ -121,6 +132,9 @@ jobs:
   # failure never hides another.
   small-checks:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-small-checks-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -156,6 +170,9 @@ jobs:
   # Its own job because it holds a write token, and no `needs:` because a second hop waits for a second slot.
   action:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-action-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     timeout-minutes: 10
     permissions:
       contents: read
@@ -189,7 +206,7 @@ jobs:
 
   # The one required check. Branch protection requires only `ci-ok`, so renaming or adding matrix jobs never blocks merges.
   # Every job must have succeeded: no job listed here may be skipped, so a skipped one is a failure too. Keep `if: always()`:
-  # GitHub counts a skipped required check as passed. macos-inventory is advisory and deliberately not listed
+  # GitHub counts a skipped required check as passed, so `!cancelled()` here would let a cancelled run be merged. macos-inventory is advisory and deliberately not listed
   # (test/workflows-ci.test.ts checks all of this).
   ci-ok:
     if: always()

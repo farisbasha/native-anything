@@ -61,7 +61,30 @@ version moved. `build-port.sh` must honour `RWA_FRESH=1` (the monthly run: ignor
 the ranges allow); `check.mjs` refuses a script that does not mention it.
 
 `failOn` is what the hosted run must reach for the job to be green: `any` (every state passes both comparators, what `verified`
-needs) or `none` (report only; use it while a port is still being fixed). Both build scripts read the API address from
+needs) or `none` (report only; use it while a port is still being fixed). Optional fields for a port that runs on a server:
+
+```json
+{
+  "app": "tennis-shop",
+  "portServer": { "script": "start-port.sh", "port": 18096 },
+  "pageChecks": { "console": true, "withoutJavaScript": ["home", "product"] }
+}
+```
+
+- `app`: the slug of this application. Required for every proof of a pack after its first one; the ledger then counts the pack as
+  [proven on N applications](proof-ledger.md#more-than-one-application), and needs every one of them to pass.
+- `portServer`: `start-port.sh <built-dir> <port>` starts the port's server in the foreground (`exec`), for example `next start`. It
+  runs in the capture job, which has no token, next to the mock API; the port is captured at that address instead of from a static
+  folder. The built folder must hold everything the server needs (its production `node_modules` too).
+- `pageChecks.console`: the captures record console errors and uncaught exceptions, and a state fails when the port reports one that
+  the original does not. This is how a hydration mismatch is caught: React repairs the page, so the settled screenshot looks right.
+- `pageChecks.withoutJavaScript`: for these states the address is loaded once more with JavaScript off, and the structure check compares
+  that page with the original's loaded page. Only HTML rendered on the server with its data passes. Pixels and structure of the
+  settled page cannot tell a server render from a fetch in the browser.
+
+A state fails when any of its checks fails, and each check is listed in the report's `comparators`.
+
+Both build scripts read the API address from
 `WEB_PROOF_API` (default `http://127.0.0.1:18095`, the same value the workflow sets) and bake it into the app.
 
 `node scripts/web-proof/check.mjs` validates every folder (CI runs it): the manifest, the files it names, executable scripts and a
@@ -153,8 +176,16 @@ A `run-proof` label on a pull request runs the same workflow as a preview for th
    including the failing ones. Add seeded defects like [`mutants.sh`](../packs/vue-to-react/examples/conduit/mutants.sh).
 5. Open the pull request, add `run-proof` for a preview, ask a maintainer for the ledger run.
 
+## Sign-in and the frozen clock
+
+The page's clock is frozen (2 March 2026 unless the flow says otherwise), the browser's cookie jar is not. An application that sets
+a cookie "for one hour" from the page's clock sets one that has already expired, and the sign-in is lost without an error: both sides
+then show the sign-in page and match. Put `"now": "2030-01-15T09:00:00Z"` in the flow file, and look at the original's signed-in captures
+before you trust them. For a control without text (an icon button, a `div` with a handler) use `{ "click": "<css selector>" }`.
+
 ## Limits
 
 The capture serves the built folder the way a static host does: the file, then `<path>.html`, `<path>/index.html`, the export's `404.html` (status 404), then the single-page fallback `index.html`, so a multi-page export such as Next.js `output: 'export'` can be proven. Same browser on both sides; fonts and the browser build change pixels, so compare captures of one run only. Behaviour after the
-first paint, scrolling, hover and focus, animations, dark mode and server rendering are not covered
+first paint, scrolling, hover and focus, animations and dark mode are not covered, and server rendering only for the states a proof lists
+in `pageChecks.withoutJavaScript`
 ([what is not proven](web-to-web.md#what-is-not-proven)). The port's JavaScript runs unsandboxed in a token-less job (above).

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { appendEvent } from '../../src/core/harness/journal.js';
-import { loadContext } from '../../src/core/harness/state.js';
+import { loadContext, portFingerprint } from '../../src/core/harness/state.js';
 
 /** A small migration project in a temp folder: old/ (original), new/ (port), .rewrite-anything/plan.json. */
 export function makeProject(): {
@@ -112,6 +112,7 @@ export function recordRun(
       judge: ctx.now.judge,
       unit: ctx.now.units[unit],
       shared: ctx.now.shared,
+      port: portFingerprint(ctx.now),
     },
     ...extra,
   });

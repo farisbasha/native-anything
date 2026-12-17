@@ -155,7 +155,8 @@ export function currentPortTree(root: string, pack: string): string | undefined 
     const f = path.join(wx, d, 'web-proof.json');
     if (!fs.existsSync(f)) continue;
     try {
-      const p = JSON.parse(fs.readFileSync(f, 'utf8')) as { pack?: string; portDir?: string };
+      const p = JSON.parse(fs.readFileSync(f, 'utf8')) as { pack?: string; app?: string; portDir?: string };
+      if (p.app) continue; // a second application: the hash is compared with the first one's proof
       if ((p.pack ?? pack) !== pack || !p.portDir) continue;
       return tree(`packs/${pack}/examples/${d}/${p.portDir}`);
     } catch {}

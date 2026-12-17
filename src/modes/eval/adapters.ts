@@ -39,6 +39,7 @@ const DENY = [
 export function claudeArgs(
   p: Pick<Prepared, 'allowedTools' | 'disallowedTools' | 'addDirs'>,
   model?: string,
+  opts: { stream?: boolean; maxTurns?: number } = {},
 ): string[] {
   const args = [
     '--setting-sources',
@@ -48,8 +49,9 @@ export function claudeArgs(
     '{"mcpServers":{}}',
     '--no-session-persistence',
     '--output-format',
-    'json',
+    ...(opts.stream ? ['stream-json', '--verbose'] : ['json']),
   ];
+  if (opts.maxTurns) args.push('--max-turns', String(opts.maxTurns));
   if (model) args.push('--model', model);
   for (const d of p.addDirs ?? []) args.push('--add-dir', d);
   if (p.allowedTools?.length) args.push('--permission-mode', 'dontAsk', '--allowedTools', ...p.allowedTools);
@@ -66,6 +68,16 @@ function parseJson(stdout: string, stderr: string): Record<string, unknown> {
   }
 }
 
+/** The `result` event of a stream-json run; without one (killed, crashed) the tail of the output as an error. */
+export function lastResult(stdout: string, stderr: string): Record<string, unknown> {
+  for (const l of stdout.trimEnd().split('\n').reverse()) {
+    if (!l.includes('"type":"result"')) continue;
+    const j = parseJson(l, '');
+    if (j.type === 'result') return j;
+  }
+  return { is_error: true, result: `${stdout}${stderr}`.slice(-2000) };
+}
+
 export const claudeCode: AgentAdapter = {
   id: 'claude-code',
   aliases: ['claude'],
@@ -73,29 +85,42 @@ export const claudeCode: AgentAdapter = {
   version: () => version('claude'),
   async run(p, { model, logFile }) {
     const started = Date.now();
-    const r = spawnSync('claude', ['-p', p.prompt, ...claudeArgs(p, model)], {
-      cwd: p.cwd,
-      encoding: 'utf8',
-      env: agentEnv(p.env),
-      timeout: (p.budgetMinutes ?? 25) * 60_000,
-      maxBuffer: 256 * 1024 * 1024,
-    });
-    const out = parseJson(r.stdout, r.stderr);
-    if (logFile) {
-      fs.mkdirSync(path.dirname(logFile), { recursive: true });
-      fs.writeFileSync(logFile, `${JSON.stringify(out, null, 2)}\n`);
+    const deadline = started + (p.budgetMinutes ?? 25) * 60_000;
+    const sessions = p.sessions ?? [{ prompt: p.prompt }];
+    const meta: RunMeta = { agent: 'claude-code', version: version('claude'), model, turns: 0, cost_usd: 0 };
+    for (const [i, s] of sessions.entries()) {
+      const r = spawnSync(
+        'claude',
+        ['-p', s.prompt, ...claudeArgs(p, model, { stream: true, maxTurns: s.maxTurns })],
+        {
+          cwd: p.cwd,
+          encoding: 'utf8',
+          env: agentEnv(p.env),
+          timeout: Math.max(1000, deadline - Date.now()),
+          maxBuffer: 256 * 1024 * 1024,
+        },
+      );
+      const out = lastResult(r.stdout ?? '', r.stderr ?? '');
+      if (logFile) {
+        // the final result (small, as before) and the whole transcript next to it
+        const base = logFile.replace(/\.json$/, sessions.length > 1 ? `.session-${i + 1}` : '');
+        fs.mkdirSync(path.dirname(logFile), { recursive: true });
+        fs.writeFileSync(`${base}.json`, `${JSON.stringify(out, null, 2)}\n`);
+        fs.writeFileSync(`${base}.transcript.jsonl`, r.stdout ?? '');
+      }
+      const usage = (out.modelUsage ?? {}) as Record<string, unknown>;
+      meta.model = Object.keys(usage)[0] ?? meta.model;
+      meta.turns = (meta.turns ?? 0) + ((out.num_turns as number | undefined) ?? 0);
+      meta.cost_usd = (meta.cost_usd ?? 0) + ((out.total_cost_usd as number | undefined) ?? 0);
+      meta.timedOut = (r.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT';
+      if (meta.timedOut) break;
+      if (out.is_error && !(s.maxTurns && out.subtype === 'error_max_turns')) {
+        meta.error = String(out.result ?? out.subtype ?? 'agent error').slice(0, 300);
+        break;
+      }
     }
-    const usage = (out.modelUsage ?? {}) as Record<string, unknown>;
-    return {
-      agent: 'claude-code',
-      version: version('claude'),
-      model: Object.keys(usage)[0] ?? model,
-      seconds: Math.round((Date.now() - started) / 1000),
-      timedOut: (r.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT',
-      turns: out.num_turns as number | undefined,
-      cost_usd: out.total_cost_usd as number | undefined,
-      error: out.is_error ? String(out.result ?? '').slice(0, 300) : undefined,
-    } satisfies RunMeta;
+    meta.seconds = Math.round((Date.now() - started) / 1000);
+    return meta;
   },
   ask(cwd, text, model) {
     const r = spawnSync('claude', ['-p', text, ...claudeArgs({ allowedTools: ['Read'] }, model)], {

@@ -4,11 +4,12 @@
 #   web <ci.json>      clone + build the web original at the pinned commit, capture it twice (web-a, web-b)
 #   build <ci.json>    expo prebuild + gradlew assembleDebug (x86_64) of the port
 #   run <ci.json>      (emulator up) device size, install, Metro with the tree source, capture twice (native-a, native-b)
+#   defects <ci.json>  (emulator up, after run) every defect of defects.json next to ci.json: edit the port, capture its state, undo
 #   compare <ci.json>  rwa web compare web-a native-a with the noise runs, writes structural.txt and structural-report.json
 # Env: RWA_ROOT (repo checkout), OUT (work folder). Reads the sample from <ci.json> (schema: docs/web-to-expo.md "Hosted emulator").
 # Experimental: emulator captures are labelled as such and never mixed with captures from a physical phone.
 set -euo pipefail
-CMD="${1:?usage: expo-dev-proof.sh web|build|run|compare <ci.json>}"; CFG="${2:?ci.json path}"
+CMD="${1:?usage: expo-dev-proof.sh web|build|run|defects|compare <ci.json>}"; CFG="${2:?ci.json path}"
 ROOT="${RWA_ROOT:-$PWD}"; OUT="${OUT:-${RUNNER_TEMP:-/tmp}/expo-dev-proof}"; mkdir -p "$OUT"
 RWA="node $ROOT/dist/src/cli.js"
 case "$CFG" in /*) ;; *) CFG="$ROOT/$CFG" ;; esac
@@ -34,6 +35,35 @@ web_fonts() {
   echo "web font: $(fc-match system-ui)"
 }
 
+# Metro with the tree source for the port as it is on disk now, and the environment of the capture script. CI=1 turns file watching off, so
+# every change of the source needs a new Metro. Only the PID we started is ever stopped.
+start_metro() {
+  cd "$PORT_DIR"
+  export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
+  # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
+  # a session of its own: npx starts a shell, the shell starts Metro, and Metro its workers. Stopping the group stops them all.
+  setsid npx expo start --port 8081 > "$1" 2>&1 &
+  METRO_PID=$!
+  trap 'stop_metro' EXIT
+  for _ in $(seq 1 120); do grep -q "Waiting on" "$1" && break; sleep 1; done
+  export ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}" RWA_DIST="$ROOT/dist" RWA_TREE=1
+  export RWA_APP_PACKAGE="$(cfg androidPackage)" RWA_APP_SCHEME="$(cfg scheme)" RWA_METRO_PORT=8081 RWA_FIELD_NAMES="$(cfg fieldNames)"
+  [ -n "$RWA_FIELD_NAMES" ] || RWA_FIELD_NAMES='{}'; export RWA_FIELD_NAMES
+}
+stop_metro() {
+  [ -n "${METRO_PID:-}" ] || return 0
+  # only the process group we started (its id is the PID of setsid), then wait for the port
+  local g=$METRO_PID; METRO_PID=
+  kill -TERM -- "-$g" 2>/dev/null || true
+  for i in $(seq 1 30); do
+    (exec 3<>/dev/tcp/127.0.0.1/8081) 2>/dev/null || return 0
+    [ "$i" != 10 ] || kill -KILL -- "-$g" 2>/dev/null || true
+    sleep 1
+  done
+  echo "Metro still holds port 8081"; return 1
+}
+CAPTURE="$ROOT/packs/react-web-to-expo/snippets/capture-android.mjs"
+
 case "$CMD" in
   web)
     web_fonts
@@ -49,8 +79,11 @@ case "$CMD" in
     CI=1 npx expo prebuild -p android --no-install
     # Gradle resolves plugins from the public plugin portals; a failed download is retried (the build itself is deterministic)
     cd android
+    # Gradle remembers "not found", so a plain retry fails again at once: a retry asks the portals again
+    refresh=
     for try in 1 2 3; do
-      ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q && break
+      ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q $refresh && break
+      refresh=--refresh-dependencies
       [ "$try" = 3 ] && { echo "gradle failed 3 times"; exit 1; }
       echo "gradle failed (try $try), retrying in 20 s"; sleep 20
     done
@@ -60,18 +93,22 @@ case "$CMD" in
     adb shell wm size "$(cfg device.width)x$(cfg device.height)"; adb shell wm density "$(cfg device.density)"
     adb shell wm size; adb shell wm density
     adb install -r "$OUT/port-debug.apk"
-    cd "$PORT_DIR"
-    # Metro in the foreground of this step's lifetime; only the PID we started is ever stopped
-    export CI=1 EXPO_PUBLIC_RWA_TREE=1 EXPO_PUBLIC_RWA_TREE_ENDPOINT=http://127.0.0.1:8099
-    # not --host localhost: the emulator's debug build asks 10.0.2.2:8081 (the runner), which needs Metro on all interfaces
-    nohup npx expo start --port 8081 > "$OUT/metro.log" 2>&1 &
-    METRO_PID=$!
-    trap 'kill "$METRO_PID" 2>/dev/null || true' EXIT
-    for _ in $(seq 1 120); do grep -q "Waiting on" "$OUT/metro.log" && break; sleep 1; done
-    export ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}" RWA_DIST="$ROOT/dist" RWA_TREE=1
-    export RWA_APP_PACKAGE="$(cfg androidPackage)" RWA_APP_SCHEME="$(cfg scheme)" RWA_METRO_PORT=8081 RWA_FIELD_NAMES="$(cfg fieldNames)"
-    [ -n "$RWA_FIELD_NAMES" ] || RWA_FIELD_NAMES='{}'; export RWA_FIELD_NAMES
-    for x in a b; do node "$ROOT/packs/react-web-to-expo/snippets/capture-android.mjs" "$FLOW" "$OUT/native-$x" "$x"; done ;;
+    start_metro "$OUT/metro.log"
+    for x in a b; do node "$CAPTURE" "$FLOW" "$OUT/native-$x" "$x"; done ;;
+  defects)
+    export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
+    LIST="$(dirname "$CFG")/defects.json"; TOOL="$ROOT/scripts/expo-defects.mjs"; mkdir -p "$OUT/defects"
+    while IFS=$'\t' read -r id state <&9; do
+      d="$OUT/defects/$id"; mkdir -p "$d"
+      node "$TOOL" apply "$LIST" "$PORT_DIR" "$id" "$OUT/defect-original"
+      node "$TOOL" flow "$FLOW" "$state" "$OUT/defect-flow.json"
+      start_metro "$d/metro.log"
+      # a defect that could not be captured stays without files: the score reports it as an error
+      timeout 240 node "$CAPTURE" "$OUT/defect-flow.json" "$d" "$id" </dev/null > "$d/capture.log" 2>&1 && echo "captured $id" || { echo "NOT captured: $id"; tail -5 "$d/capture.log"; }
+      stop_metro
+      node "$TOOL" revert "$LIST" "$PORT_DIR" "$id" "$OUT/defect-original"
+    done 9< <(node "$TOOL" list "$LIST")
+    (cd "$ROOT" && node "$TOOL" score "$LIST" "$OUT" --json "$OUT/defects.json" | tee "$OUT/defects.md") || true ;;
   compare)
     cd "$OUT"
     NOISE="--noise web-a,web-b --noise native-a,native-b"

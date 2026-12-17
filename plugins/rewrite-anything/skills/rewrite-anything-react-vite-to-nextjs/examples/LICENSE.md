@@ -8,6 +8,10 @@
 - `conduit/mock-api/fixtures/*.json`: the fixtures of mutoe/vue3-realworld-example-app, MIT, (c) 2021 Dongsen (see
   `packs/vue-to-react/examples/LICENSE.md`).
 - `conduit/port/src/` otherwise: a port of the original written for this pack, derived from it, so MIT with the same notice:
+- The second original (fetched at build time, not copied): https://github.com/bartosiak/online-tennis-shop, MIT,
+  (c) 2024 Damian Bartosiak, pinned at commit f27acb010f5ef6ad77ef9b26c65420231fb87bd3
+  (https://github.com/bartosiak/online-tennis-shop/blob/f27acb010f5ef6ad77ef9b26c65420231fb87bd3/LICENSE). Its pictures stay there.
+- `tennis-shop/mock-api/server.mjs`: written for this pack; product names and pictures are made up.
 
 MIT License. Copyright (c) 2021 RealWorld. Copyright (c) 2026 rewrite-anything contributors.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation

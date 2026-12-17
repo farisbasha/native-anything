@@ -29,12 +29,6 @@ Do: change the port's handler to answer 404 like the original.
 Don't: add the finding's path to an ignore list or the corpus.
 Why: K4; the judge config is locked (G14).
 
-## fix.04 Record what you learned as a local rule
-- level: should
-- check: `rwa rules add --run <id>` writes `.rewrite-anything/rules/<id>.md`
-
-When a fix needed knowledge no rule in your bundle gave, write it as a local rule with the run that showed it. It becomes the draft of a pack rule.
-
 ## fix.05 Re-prove stale units
 - level: must
 - check: G18

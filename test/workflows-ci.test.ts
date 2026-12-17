@@ -57,19 +57,98 @@ test('ci-ok always runs and needs every job that is not advisory', () => {
   for (const n of needed) assert.equal(ci.jobs[n].if, undefined, `${n} must never be skipped`);
 });
 
-test('only pull request runs cancel each other; a run on main has a group of its own', () => {
-  for (const f of ['ci.yml', 'brand.yml', 'docs.yml']) {
-    const c = wf(f).concurrency;
-    assert.equal(c['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}", f);
-    assert.match(
-      c.group,
-      /github\.event_name == 'pull_request' && format\('[a-z-]+\{0\}', github\.event\.pull_request\.number\) \|\| /,
-      f,
-    );
+// The concurrency groups, evaluated the way GitHub does: the expression subset used there is also valid JavaScript.
+type Ctx = { event: string; run: number; pr?: number; branch?: string };
+function groupOf(raw: unknown, c: Ctx): string | undefined {
+  const g = typeof raw === 'string' ? raw : (raw as { group?: string } | undefined)?.group;
+  if (g === undefined) return undefined;
+  const github = {
+    event_name: c.event,
+    run_id: c.run,
+    ref: c.pr ? `refs/pull/${c.pr}/merge` : 'refs/heads/main',
+    event: {
+      pull_request: { number: c.pr },
+      workflow_run: { id: c.run * 10, head_branch: c.branch, head_repository: { full_name: 'o/r' } },
+    },
+  };
+  const format = (f: string, ...a: unknown[]) => f.replace(/\{(\d)\}/g, (_, n) => String(a[Number(n)]));
+  return g.replace(/\$\{\{(.*?)\}\}/g, (_, e) => {
+    const v = new Function('github', 'format', 'matrix', 'inputs', `return (${e})`)(github, format, {}, {});
+    return String(v ?? '');
+  });
+}
+const workflows = fs.readdirSync(path.join(root, '.github', 'workflows')).filter((f) => /\.ya?ml$/.test(f));
+const groupsIn = (f: string): [string, unknown][] => [
+  [f, wf(f).concurrency],
+  ...Object.entries<Record<string, unknown>>(wf(f).jobs).map(([n, j]): [string, unknown] => [
+    `${f} ${n}`,
+    j.concurrency,
+  ]),
+];
+
+test('no workflow shares a concurrency group between pull requests and main, or between two pull requests', () => {
+  let checked = 0;
+  for (const f of workflows) {
+    if (!('pull_request' in wf(f).on)) continue;
+    for (const [where, raw] of groupsIn(f)) {
+      const mine = groupOf(raw, { event: 'pull_request', run: 1, pr: 7 });
+      if (mine === undefined) continue;
+      checked++;
+      for (const event of ['push', 'workflow_dispatch', 'schedule'])
+        assert.notEqual(mine, groupOf(raw, { event, run: 2 }), `${where}: shared with ${event} on main`);
+      assert.notEqual(
+        mine,
+        groupOf(raw, { event: 'pull_request', run: 2, pr: 8 }),
+        `${where}: two pull requests`,
+      );
+    }
   }
-  // a shared group drops the older waiting run even when nothing is cancelled in progress
-  for (const f of ['ci.yml', 'brand.yml'])
-    assert.match(wf(f).concurrency.group, /\|\| github\.run_id \}\}$/, f);
+  assert.ok(checked >= 6, `only ${checked} groups found`);
+});
+
+test('CI: a new push cancels the jobs of the older commit and never waits for its ci-ok; main keeps one queue', () => {
+  const pr = (run: number): Ctx => ({ event: 'pull_request', run, pr: 7 });
+  const main = (run: number): Ctx => ({ event: 'push', run });
+  assert.notEqual(
+    groupOf(ci.concurrency, pr(1)),
+    groupOf(ci.concurrency, pr(2)),
+    'a run never waits for another',
+  );
+  assert.equal(groupOf(ci.concurrency, main(1)), groupOf(ci.concurrency, main(2)));
+  assert.equal(ci.concurrency['cancel-in-progress'], false);
+  const groups = needed.map((n) => {
+    const c = ci.jobs[n].concurrency;
+    assert.equal(c['cancel-in-progress'], true, n);
+    assert.equal(groupOf(c, pr(1)), groupOf(c, pr(2)), n);
+    assert.notEqual(groupOf(c, main(1)), groupOf(c, main(2)), `${n}: nothing running on main is cancelled`);
+    return c.group;
+  });
+  assert.equal(new Set(groups).size, needed.length, 'jobs must not cancel each other');
+  assert.match(ci.jobs.test.concurrency.group, /matrix\.node/);
+  assert.equal(gate.concurrency, undefined);
+});
+
+test('ledger, label and evidence runs never share one queue (a dropped run loses data)', () => {
+  for (const f of [
+    'prove-publish.yml',
+    'label.yml',
+    'pr-evidence.yml',
+    'proof-request.yml',
+    'api-proof.yml',
+    'web-proof.yml',
+  ])
+    for (const [where, raw] of groupsIn(f)) {
+      const a = groupOf(raw, { event: 'workflow_run', run: 1, branch: 'a' });
+      if (a !== undefined)
+        assert.notEqual(a, groupOf(raw, { event: 'workflow_run', run: 2, branch: 'b' }), where);
+    }
+});
+
+test('a matrix whose size is computed at run time is capped, so one run cannot take every runner', () => {
+  for (const f of workflows)
+    for (const [n, j] of Object.entries<{ strategy?: Record<string, unknown> }>(wf(f).jobs))
+      if (JSON.stringify(j.strategy?.matrix ?? '').includes('fromJSON'))
+        assert.ok(Number(j.strategy?.['max-parallel']) <= 3, `${f} ${n}: add max-parallel: 3`);
 });
 
 test('a folded step runs even when an earlier one failed, and only the changelog step may fail quietly', () => {

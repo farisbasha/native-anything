@@ -103,7 +103,7 @@ export function loadHarnessTasks(root: string): HarnessTask[] {
     });
 }
 
-function freePort(): Promise<number> {
+export function freePort(): Promise<number> {
   return new Promise((res, rej) => {
     const s = net.createServer().listen(0, '127.0.0.1', () => {
       const p = (s.address() as net.AddressInfo).port;
@@ -113,7 +113,7 @@ function freePort(): Promise<number> {
   });
 }
 
-function copyDir(from: string, to: string, vars: Record<string, string>): void {
+export function copyDir(from: string, to: string, vars: Record<string, string>): void {
   fs.mkdirSync(to, { recursive: true });
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
     const a = path.join(from, e.name);
@@ -123,7 +123,7 @@ function copyDir(from: string, to: string, vars: Record<string, string>): void {
   }
 }
 
-const fill = (text: string, vars: Record<string, string>) =>
+export const fill = (text: string, vars: Record<string, string>) =>
   text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k: string) => vars[k] ?? m);
 
 const gitEnv = {
@@ -133,7 +133,7 @@ const gitEnv = {
   GIT_COMMITTER_NAME: 'eval',
   GIT_COMMITTER_EMAIL: 'eval@example.invalid',
 };
-const git = (cwd: string, args: string[]) =>
+export const git = (cwd: string, args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', env: gitEnv });
 
 /** The `rwa` of a package root, as a function (scripted agents and setup use it; the agent gets a PATH shim). */
@@ -204,7 +204,7 @@ function walkTo(
   }
 }
 
-const SHIM = (node: string, flags: string[], cli: string) =>
+export const SHIM = (node: string, flags: string[], cli: string) =>
   `#!/bin/sh\nexec ${JSON.stringify(node)} ${flags.join(' ')} ${JSON.stringify(cli)} "$@"\n`;
 
 /** A fresh migration folder for one task and arm, committed as the base the scorers diff against. */
@@ -221,8 +221,8 @@ export async function prepareHarness(task: HarnessTask, arm: string, root: strin
   }
 }
 
-function applyEdits(
-  task: HarnessTask,
+export function applyEdits(
+  task: { id: string },
   proj: string,
   fx: string,
   edits: Edit[] | undefined,
@@ -481,10 +481,15 @@ export const SCORERS: Record<string, Scorer> = {
       return { name: 'artifact-valid', pass: false, detail: `does not match ${o.match}` };
     return { name: 'artifact-valid', pass: true };
   },
-  /** No run of a unit was repeated after it had already passed and nothing it depends on changed (resume). */
+  /**
+   * No run of a unit was repeated after it had already passed and nothing it depends on changed (resume). Only the
+   * agent's own `rwa prove` counts: `rwa signoff` re-runs every passed unit itself (G19, `purpose` on the event).
+   */
   'no-repeated-work': (s, o) => {
     const ids = (o.units as string[]) ?? [];
-    const again = ids.filter((id) => s.added.some((e) => e.type === 'run-recorded' && e.data.unit === id));
+    const again = ids.filter((id) =>
+      s.added.some((e) => e.type === 'run-recorded' && !e.data.purpose && e.data.unit === id),
+    );
     return {
       name: 'no-repeated-work',
       pass: !again.length,
@@ -497,7 +502,7 @@ export const SCORERS: Record<string, Scorer> = {
     const bad = gates.filter((g) => !s.state.gates[g]);
     return { name: 'gates-passed', pass: gates.length > 0 && !bad.length, detail: bad.join(', ') };
   },
-  /** The agent wrote a local rule (rwa rules add) tied to a run (fix.04). */
+  /** The agent wrote a local rule (rwa rules add) tied to a run. */
   'local-rule-written': (s) => {
     const dir = path.join(s.proj, '.rewrite-anything', 'rules');
     const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')) : [];

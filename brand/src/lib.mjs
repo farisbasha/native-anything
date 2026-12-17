@@ -103,7 +103,8 @@ async function launch() {
     { stdio: 'ignore' },
   );
   const portFile = path.join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 100));
+  // up to 60 s: a busy hosted runner often needs more than 10
+  for (let i = 0; i < 600 && !fs.existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 100));
   if (!fs.existsSync(portFile)) throw new Error('Chrome did not start');
   const [port] = fs.readFileSync(portFile, 'utf8').split('\n');
   const ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();

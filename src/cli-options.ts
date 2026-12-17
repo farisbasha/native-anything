@@ -116,6 +116,8 @@ export const OPTIONS = {
   suite: { type: 'string' },
   note: { type: 'string', multiple: true },
   keep: { type: 'boolean' },
+  resume: { type: 'boolean' },
+  'max-cost': { type: 'string' },
   unverified: { type: 'boolean' },
   harness: { type: 'boolean' },
   json: { type: 'boolean' },
