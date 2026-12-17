@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.9 (2026-12-17)
+
+### Added
+
+- React (Vite) to Next.js: a third application, Actual Budget's web client, ported (entry, routing and build; its components kept) and
+  proved on a hosted branch run, 24 of 24 states at two viewports, with eleven seeded defects; nine new rules from its port log
+  (`routing.18`, `routing.19`, `render.09`, `render.10`, `config.08` to `config.11`, `check.11`).
+- API proofs: a proof folder can be a pack's second application (`"app": "<slug>"` in `proof.json`); the hosted run records it in
+  the ledger entry, and `rwa pack done` counts that folder's `port/` as port code.
+- `rwa detect` recognises CodeIgniter 3 applications (composer `codeigniter/framework` or `pocketarc/codeigniter`, or a bundled
+  `system/core/CodeIgniter.php` 3.x), with their controllers, database driver and run command.
+- Flows: the header tag `rwa-settle-insets` makes every Android capture of a flow wait, on both apps, until the window has its status-bar inset (read from the system at run time); a capture that never settles is marked `"settled": false` and still judged.
+- Pack `codeigniter-to-laravel` (experimental): pre-registered before its port. One invoicing application on CodeIgniter 3.4, 20 page
+  states on two viewports and 114 requests with the database and the access matrix; the original checked against itself on hosted runs.
+- New pack `laravel-to-axum`: port a Laravel backend (form requests, Eloquent, API resources, events and mail) to Rust (Axum, Tokio, sqlx with PostgreSQL), with a RealWorld port proven against the original including its mails and webhook calls, its pre-registration, port log and planted defects.
+- New pack `rails-to-axum`: port a Ruby on Rails JSON API (Doorkeeper, Devise, CanCan, jbuilder, ActiveRecord callbacks) to Rust (Axum, Tokio, sqlx with PostgreSQL), with Ruby China's API proven against the original, its pre-registration, port log and planted defects.
+- `rwa poster` and the brand build need Node 22 or later, because they drive Chrome over Node's global WebSocket. On Node 20 they now stop with that message instead of hanging with Chrome left running. The rest of `rwa` still runs on Node 20. `rwa poster --theme dark` renders the dark poster.
+- `vue2-to-vue3` pack (experimental): the Real World Vue.js Boilerplate ported from Vue 2.6 (Vuex, Vue Router 3, Vue CLI 4)
+  to Vue 3.5 (Pinia, Vue Router 4, Vite), with its web proof, rules from the port log and the migration build, and 16
+  planted defects.
+
+### Fixed
+
+- Android app proofs: when the app under test is not the window in front after a launch (the launcher or another app), the screen is opened once more (recorded as `reopened` in result.json); if it is still not in front, the screen fails with a reason naming what was in front (and the last crash log lines are printed), instead of being judged on a picture of another app, and such a reference is never reused.
+- Web capture: content that is not rendered although it has a box (the content of a closed `<details>`, a `content-visibility: hidden` subtree) is not listed; a closed `<details>` lists its summary only.
+
+### Changed
+
+- App proofs: a failed ink, diff-cluster or flat-surface check now names the labelled elements that hold its differing pixels, and what the port has in their place (`ink match 98.2% < 98.5%, mostly in "Today" (72 %)`). Verdicts and thresholds are unchanged.
+- App proofs are stricter: a labelled element whose ink is another colour in the port (a small label painted in the muted grey instead of the text colour) now stops the screen from passing. Measured noise and catches: docs/trust/text-colour.md.
+- `vue2-to-vue3` example port: axios 1.22 instead of 0.19.2 (security advisories); the original keeps its pinned version.
+
+### Docs
+
+- Django to FastAPI: a second application, Baby Buddy (Django REST framework), is pre-registered before its port, with its rig, its
+  corpus of 242 requests and a database mapping that includes the schema (`packs/django-to-fastapi/proof/babybuddy/PREREG.md`).
+- react-web-to-expo: the ninth sample's port (AdminCore, 12 states), written from the pack alone, with its port log and a no-copying audit, before its one run.
+- Web to Expo: the ninth sample (AdminCore, 12 states) is pre-registered before its port, with its judge commit, flow hash and criteria (`packs/react-web-to-expo/proof/admincore/PREREG.md`).
+- Web to Expo: the ninth sample's one run (AdminCore, run 50148417059) is recorded: 0 of 12, NO-GO; the port never opened its first screen (a `src/app` folder taken by Expo Router as the routes folder); new pack rule `routing.13`.
+- Posters come in a light and a dark theme, built from one source. The light poster stays at `<name>.png` and the dark one is `<name>-dark.png`. The README and the docs site show the one that fits the reader's colour scheme. The blue poster background is retired. The GitHub social preview is the web illustration in the dark theme. `node brand/poster.mjs <pack> --theme dark` renders one pack poster dark.
+
 ## 0.4.0-alpha.8 (2026-12-17)
 
 ### Added
