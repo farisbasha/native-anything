@@ -68,7 +68,7 @@ rule each case became, is in [PORT-LOG.md](PORT-LOG.md); the rules are in
 ## The Rust build in CI
 
 `proof.json` names `Cargo.lock` as `buildCache`; `rig/Dockerfile.new` builds the dependencies in their own layer.
-Measured on hosted runners: cold build of the port image 67 s (run 49972965763); same `Cargo.lock`, cache restored in 3 s, build 38 s (run 49974437263); after a change to `Cargo.lock` the fallback key restores in 6 s and the build takes 81 s (run 49976157436), slower than cold, because most cached layers no longer apply.
+Measured on hosted runners: cold build of the port image 67 s (run 49972965763); same `Cargo.lock`, cache restored in 3 s, build 38 s (run 49974437263); after a change to `Cargo.lock` the fallback key restores in 6 s and the build takes 81 s (run 49976157436), slower than cold, because most cached layers no longer apply. The workflow therefore restores the exact key only: a changed `Cargo.lock` builds cold (67 s).
 
 ## Reproduce
 
