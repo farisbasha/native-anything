@@ -1,0 +1,59 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "expo-to-swiftui",
+  "kind": "prove",
+  "mode": "app",
+  "surface": "ios",
+  "recorded": "2026-12-17T08:26:29.639Z",
+  "result": "pass",
+  "run": {
+    "id": "50005872605",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50005872605",
+    "workflow": "iOS proof (hosted macOS)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "d65d3fbb42114bcc82a051b07f34d80963478563"
+  },
+  "port": {
+    "sha": "d65d3fbb42114bcc82a051b07f34d80963478563",
+    "tree": "2c29649dfe9f4bfaad610f09090da07f1ee00a97",
+    "pr": 349
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "34c02aaaaa6a45ad4f5c88394d5dcacc44db8fc5112c5d1596946b393a8df10c",
+    "verdict": "pass",
+    "generated": "2026-12-17 08:23"
+  },
+  "stack": [
+    {
+      "id": "expo",
+      "version": "~58.0.23"
+    },
+    {
+      "id": "react-native",
+      "version": "0.88.1"
+    },
+    {
+      "id": "ios",
+      "version": "26.5"
+    },
+    {
+      "id": "xcode",
+      "version": "Xcode 26.6"
+    },
+    {
+      "id": "runner",
+      "version": "macos26 20261207.0551.1"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:34c02aaaaa6a45ad4f5c88394d5dcacc44db8fc5112c5d1596946b393a8df10c"
+  },
+  "waivers": 1,
+  "isolation": "shared-user"
+}
