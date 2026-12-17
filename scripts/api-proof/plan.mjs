@@ -11,7 +11,16 @@ export function listProofs(root) {
     const f = path.join(ex, d, 'proof.json');
     if (!fs.existsSync(f)) continue;
     const p = JSON.parse(fs.readFileSync(f, 'utf8'));
-    out.push({ id: p.id, folder: d, dir: `examples/${d}`, newImage: p.newImage, portDir: p.portDir, failOn: p.failOn });
+    // buildCache: a file under the port dir whose hash keys the cached build layers ('' = no cache)
+    out.push({
+      id: p.id,
+      folder: d,
+      dir: `examples/${d}`,
+      newImage: p.newImage,
+      portDir: p.portDir,
+      failOn: p.failOn,
+      buildCache: p.buildCache ?? '',
+    });
   }
   return out;
 }

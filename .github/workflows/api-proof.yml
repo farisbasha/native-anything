@@ -132,12 +132,27 @@ jobs:
           ref: ${{ needs.plan.outputs.port }}
           path: port-src
           persist-credentials: false
+      # A proof with `buildCache` in proof.json (a slow compiled build, such as Rust) restores the build layers cached
+      # under the hash of that file. Restore only: this job builds untrusted code and never saves; port-cache does.
+      - name: Restore the port's build cache
+        if: matrix.proof.buildCache != '' && inputs.kind != 'fresh'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/port-cache
+          key: port-build-${{ matrix.proof.id }}-${{ hashFiles(format('port-src/{0}/{1}/{2}', matrix.proof.dir, matrix.proof.portDir, matrix.proof.buildCache)) }}
+          restore-keys: port-build-${{ matrix.proof.id }}-
       - name: Build the port image (Dockerfile from the judge checkout, sources from the port checkout)
         env:
           KIND: ${{ inputs.kind || 'prove' }}
+          BUILD_CACHE: ${{ matrix.proof.buildCache }}
         run: |
           # The monthly fresh re-proof rebuilds without caches and lets the port resolve the newest versions its ranges allow.
-          if [ "$KIND" = fresh ]; then export DOCKER_BUILD_FLAGS="--pull --no-cache --build-arg RWA_FRESH=1"; fi
+          if [ "$KIND" = fresh ]; then export DOCKER_BUILD_FLAGS="--pull --no-cache --build-arg RWA_FRESH=1"
+          elif [ -n "$BUILD_CACHE" ]; then
+            # layer cache import needs a BuildKit container builder; the rig builds with `docker buildx build --load`
+            docker buildx create --name rwa-port --driver docker-container --use >/dev/null
+            if [ -d "$RUNNER_TEMP/port-cache" ]; then export DOCKER_BUILD_FLAGS="--cache-from type=local,src=$RUNNER_TEMP/port-cache"; fi
+          fi
           # The judge's rig builds from the judge's tree; point it at the port checkout's port dir.
           "judge/${{ matrix.proof.dir }}/rig/rig.sh" build-new "$PWD/port-src/${{ matrix.proof.dir }}/${{ matrix.proof.portDir }}"
           docker save "${{ matrix.proof.newImage }}" | gzip > port-image.tgz
@@ -147,6 +162,47 @@ jobs:
           name: port-image-${{ matrix.proof.id }}
           path: port-image.tgz
           retention-days: 3
+
+  port-cache:
+    # Trusted writer of the build cache that build-port restores. It builds the dispatched commit's own port (no other
+    # ref is checked out: docs/threat-model.md) and saves the build layers under the hash of the proof's `buildCache`
+    # file. Skipped when the port or the judge comes from another ref, and for the fresh re-proof.
+    needs: plan
+    if: inputs.port_ref == '' && inputs.judge_ref == '' && inputs.kind != 'fresh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
+      matrix:
+        proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - if: matrix.proof.buildCache != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: cache
+        if: matrix.proof.buildCache != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/port-cache
+          key: port-build-${{ matrix.proof.id }}-${{ hashFiles(format('{0}/{1}/{2}', matrix.proof.dir, matrix.proof.portDir, matrix.proof.buildCache)) }}
+          restore-keys: port-build-${{ matrix.proof.id }}-
+      - name: Build the port and export its build layers
+        if: matrix.proof.buildCache != '' && steps.cache.outputs.cache-hit != 'true'
+        env:
+          PROOF_DIR: ${{ matrix.proof.dir }}
+        run: |
+          docker buildx create --name rwa-port --driver docker-container --use >/dev/null
+          C="$RUNNER_TEMP/port-cache"
+          FROM=""; if [ -d "$C" ]; then FROM="--cache-from type=local,src=$C"; fi
+          DOCKER_BUILD_FLAGS="$FROM --cache-to type=local,dest=$C-new,mode=max" "$PROOF_DIR/rig/rig.sh" build-new
+          rm -rf "$C" && mv "$C-new" "$C" && du -sh "$C"
+      - if: matrix.proof.buildCache != '' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/port-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
   judge:
     needs: [plan, build-port]
