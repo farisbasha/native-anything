@@ -165,6 +165,8 @@ export interface TreeItem {
    * and control lists and checks it only against the accessibility labels of the other side.
    */
   visuallyHidden?: boolean;
+  /** Drawn under a layer that blurs what is behind it (`backdrop-filter`): its screenshot colours are not compared. */
+  underBackdrop?: boolean;
   style?: ItemStyle;
   /**
    * The styled runs of this text, in order (inline elements on the web, nested `<Text>` in React Native).

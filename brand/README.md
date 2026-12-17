@@ -1,28 +1,46 @@
 # brand generator
 
-Generates the logo kit, the technology layer and every poster from committed reports. Not published to npm.
+Generates the logo kit, the technology logo files and every poster. Not published to npm. The brand itself (mark, clear
+space, colours, type, do and don't) is described in [docs/BRAND.md](../docs/BRAND.md).
 
 ```sh
 cd brand
 npm ci
-npm run build            # everything (needs Chrome: CHROME=/path/to/chrome if auto-detect fails)
-node build.mjs logo      # or: tech, posters
-npm run check            # no Chrome: SVG outputs, allow-list, and "posters match the reports"
+node build.mjs              # logo kit, tech logos, every poster (needs Chrome: CHROME=/path/to/chrome if not found)
+node build.mjs posters      # or: logo, tech
+node build.mjs facts        # refresh posters/facts.json from the proof ledger (see below)
+npm run check               # no Chrome, no ledger: kit, logos, posters current and honest
 ```
 
-- `src/logo.mjs` mark and logotype geometry (one source of truth), `src/kit.mjs` the kit, `src/tech.mjs` allow-list driven tech layer.
-- `src/data.mjs` reads the real numbers and findings; `src/grid.mjs` the 12-column grid; `src/frames.mjs` the device
-  frames, cards and the "=" / not-equal signs; `src/posters.mjs` the poster specs and arrangements (split, T, banner,
-  stack); `src/model.mjs` the composed model and the poster checks; `src/kit-draw.mjs` outlined text and images.
-- Rendering uses one headless Chrome over the DevTools protocol (no npm browser dependency).
-- Add a poster: add a spec to `SPECS` in `src/posters.mjs` (headline lines, a `visual(sc)` that draws with the frames,
-  the band, and what the data says: `allPass`, `difference`; see docs/BRAND.md) and any screenshot it uses to `SHOTS` in
-  `build.mjs`. It is built in light and dark, and `npm run check` runs the poster rules on it. Launch sizes are laid out
-  again from the same spec (base, banner, stack), not scaled down.
-- The onion mark sources in `logo/src/` are drawn by `tools/onion-mark.py` (`pip install shapely`); edit the script and rerun it, or replace the SVGs by hand.
-- Pick the logotype: `"logotype"` in `tokens.json` (`equals` or `hyphen`), then `npm run build`.
-- Add a technology: see "Adding a technology" in [../TRADEMARKS.md](../TRADEMARKS.md).
+- `logo/src/mark.svg` and `logo/src/lockup.svg` are the two logo sources; `src/kit.mjs` derives every other logo file and
+  copies the ones the docs site and the README use.
+- `src/facts.mjs` reads the proof ledger through the docs site's data layer (`site/scripts/lib/model.mjs`) and writes
+  `posters/facts.json` and `posters/pack-status.json`. Refresh them after a ledger change:
+  `npm run build && node dist/src/cli.js ledger pull` in the repository root, then `node build.mjs facts && node build.mjs`.
+  `scripts/check-proofs.mjs` fails when facts.json and the ledger disagree.
+- `src/posters.mjs` has every poster as an HTML template, set in the brand fonts (`fonts/`) and rendered by one headless
+  Chrome over the DevTools protocol (`src/lib.mjs`, no npm browser dependency). The renderer also reports text that
+  overflows its box, leaves the canvas or overlaps another block, and the build fails on it.
+- `src/tech.mjs` draws a technology: its logo on a white plate when `tech/allowlist.json` allows it, otherwise our own
+  category glyph, always with the name. `THIRD-PARTY-LOGOS.md` is generated from the allow-list.
+
+## Add a poster
+
+- A kind of migration: add an entry to `KINDS` in `src/posters.mjs` (a headline, a sub line and rows of
+  `{ from, to: [...], packs: [...] }` with technology ids from the allow-list). Packs that are not verified are shown as
+  "Experimental" or "No proof yet" automatically.
+- A pack: nothing to do. Every pack the ledger counts as verified gets `posters/packs/pack-<id>.png` and every pack gets a
+  social card in `posters/og/packs/`. `rwa poster <pack>` renders one on demand.
+- Then `node build.mjs` and `npm run check`, and look at the PNGs.
 
 ## Poster claims need a verified pack
 
-A pack poster may claim a verdict ("N of N match", a band, the "=" sign) only when the proof ledger counts the pack as verified. This kit has no ledger, so `posters/pack-status.json` holds the verified packs that have a poster; `node scripts/check-proofs.mjs` (CI) fails when that file and the ledger disagree, and `npm run check` fails a poster that claims a verdict (`verdict: true` in its spec, an "=", or words like "match" and "looks the same") for a pack that is not in the file. An experimental pack's poster says so and shows its gate result instead (see `pack-react-web-to-expo` in `src/posters.mjs`); any number from one sample is labelled as that sample's.
+A poster may claim a verdict ("N of N match") only when the proof ledger counts the pack as verified.
+`posters/pack-status.json` holds those packs (written by `node build.mjs facts`); `node scripts/check-proofs.mjs` (CI)
+fails when that file or `facts.json` and the ledger disagree, and `npm run check` fails a poster that claims a verdict
+for a pack not in the file, uses verdict words without one, mentions AI, says "app" or lacks the trademark line.
+
+## Add a technology
+
+See "Adding a technology" in [../TRADEMARKS.md](../TRADEMARKS.md): an allow-list entry with the guideline URL, the date,
+the quoted clause and the decision, then `node build.mjs tech`.

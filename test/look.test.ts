@@ -276,6 +276,38 @@ describe('declared look, web original against native port', () => {
     );
   });
 
+  it('corners larger than half the shorter side are the same pill (rounded-full against 9999), smaller ones are compared', () => {
+    const pill = (radius: number) => ({
+      titleLook: { surface: { ...card, rect: fr(16, 40, 60, 20), radius } },
+    });
+    assert.deepEqual(judge(pill(9999), pill(33554400)), []);
+    assert.deepEqual(judge(pill(10), pill(33554400)), []);
+    only(judge(pill(6), pill(33554400)), /corners of 6 dp in the port, 10 dp in the original/);
+  });
+
+  it('a pressed toggle (aria-pressed) is selected or checked in the port; a lost state is reported', () => {
+    const states = (st: Record<string, boolean>) => ({ buttonItem: { states: st } });
+    assert.deepEqual(judge(states({ selected: true }), states({ pressed: true })), []);
+    assert.deepEqual(judge(states({ checked: true }), states({ pressed: true })), []);
+    assert.deepEqual(judge(states({}), states({ pressed: false })), []);
+    only(
+      judge(states({}), states({ pressed: true })),
+      /pressed in the original, not selected or checked in the port/,
+    );
+    only(
+      judge(states({ selected: true }), states({ pressed: false })),
+      /not pressed in the original, selected or checked in the port/,
+    );
+  });
+
+  it('colours sampled from the screenshot under a blurring backdrop are not compared; elsewhere they are', () => {
+    const sampled = (under: boolean, bg: string) => ({
+      buttonItem: { underBackdrop: under, style: { fg: '#ffffff', bg, source: 'pixels' as const } },
+    });
+    assert.deepEqual(judge(sampled(true, '#202020'), sampled(true, '#0000ff')), []);
+    only(judge(sampled(false, '#202020'), sampled(false, '#0000ff')), /background #202020 vs #0000ff/);
+  });
+
   it('a box cut by the fold is judged by its visible edges', () => {
     const long = (h: number) => ({ titleLook: { surface: { ...card, rect: fr(16, 40, 352, h) } } });
     assert.deepEqual(judge(long(1400), long(900)), []);

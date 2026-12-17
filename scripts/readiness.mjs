@@ -376,7 +376,7 @@ function online(root) {
   try { tags = JSON.parse(npm.stdout); } catch {}
   const pkg = JSON.parse(read(root, 'package.json'));
   rows.push(row('npm-published', 'Release', 'The package.json version is published to npm', Object.values(tags).includes(pkg.version) ? 'pass' : 'manual', `dist-tags: ${JSON.stringify(tags)}; package.json ${pkg.version} (a main-session release step)`));
-  rows.push(row('logo-permissions', 'Brand', 'Permission e-mails for third-party logos (if any are used) are answered', 'manual', 'OWNER: brand/tech allow-list uses the TypeScript logo only; send permission e-mails before adding more', true));
+  rows.push(row('logo-permissions', 'Brand', 'Permission e-mails for third-party logos (if any are used) are answered', 'manual', 'OWNER: logos are shown only where the owner\'s guideline allows referential use (brand/THIRD-PARTY-LOGOS.md); for the rest (React, Next.js, Expo, Flutter, Express, Spring, WordPress and others) a permission e-mail is needed before a logo can be added', true));
   return rows;
 }
 

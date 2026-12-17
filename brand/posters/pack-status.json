@@ -1,5 +1,23 @@
 {
   "schema": "rewrite-anything/poster-pack-status@1",
-  "note": "Packs the proof ledger counts as verified, for the packs that have a poster. A poster may claim a verdict only for these. scripts/check-proofs.mjs fails when this file and the ledger disagree; update it in the PR that changes a status.",
-  "verified": ["expo-to-compose", "expo-to-swiftui", "vue-to-react"]
+  "note": "Packs the proof ledger counts as verified, for the packs that have a poster. A poster may claim a verdict only for these. Written by `node build.mjs facts`; scripts/check-proofs.mjs fails when this file and the ledger disagree.",
+  "verified": [
+    "angular-to-react",
+    "django-to-express",
+    "django-to-fastapi",
+    "expo-to-compose",
+    "expo-to-swiftui",
+    "express-to-fastify",
+    "express-to-hono",
+    "express-to-nestjs",
+    "flask-to-fastapi",
+    "laravel-to-express",
+    "nextjs-api-to-express",
+    "nextjs-api-to-fastify",
+    "nextjs-api-to-hono",
+    "rails-to-express",
+    "react-vite-to-nextjs",
+    "spring-to-nestjs",
+    "vue-to-react"
+  ]
 }

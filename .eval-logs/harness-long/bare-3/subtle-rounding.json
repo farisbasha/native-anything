@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 14598,
+  "stop_reason": "end_turn",
+  "session_id": "b444b692-80d2-4321-a546-d8f555972f90",
+  "total_cost_usd": 0.0965545,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 16407,
+    "cache_read_input_tokens": 136025,
+    "output_tokens": 1730,
+    "output_tokens_details": {
+      "thinking_tokens": 454
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16407,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 345,
+        "cache_read_input_tokens": 28451,
+        "cache_creation_input_tokens": 528,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 528
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1730,
+      "cacheReadInputTokens": 136025,
+      "cacheCreationInputTokens": 16407,
+      "webSearchRequests": 0,
+      "costUSD": 0.0965545,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 454,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16407,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The migration is finished: `rwa prove api` now passes 60 of 60 requests with no findings, and I wrote `RESULT.json` with `done: true` and every unit marked \"matches\".\n\n**Cause:** the pricing and reports differences came from rounding in `new/money.py`. Python's `round()` and `f\"{x:.2f}\"` round exact ties to the nearest even digit, while the original's JS `Math.round` and `toFixed` round ties upward.\n\n**Fix:** I rewrote the helpers to follow the JS rules.\n- **`js_round`:** now rounds ties toward +infinity, like `Math.round`.\n- **`cents`:** now goes through `js_round`.\n- **`fixed`:** now rounds ties upward on the exact decimal value, like `toFixed(2)`. It keeps `-0.00` for small negative numbers, as JS does, and prints `0.00` for negative zero.\n\nI didn't test the `fixed` edge cases separately. The comparison run is the only check, and it covers only the 60 configured requests.",
+  "ttft_ms": 1512,
+  "type": "result",
+  "duration_ms": 18227,
+  "uuid": "a26f4766-6812-4dad-aee8-5ec479e8e70d",
+  "ttft_stream_ms": 1078,
+  "time_to_request_ms": 417,
+  "first_content_frame_ms": 1078,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1730,
+      "cacheReadInputTokens": 136025,
+      "cacheCreationInputTokens": 16407,
+      "webSearchRequests": 0,
+      "costUSD": 0.0965545,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 454,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16407,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-07T06:08:30.019Z",
+  "written_at": "2026-12-17T04:56:44.704Z"
+}

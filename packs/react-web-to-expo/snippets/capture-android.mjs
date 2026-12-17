@@ -13,9 +13,14 @@
 // flow's CSS selector to the field's accessible name through RWA_FIELD_NAMES (JSON, selector to name). Exact name matching
 // before partial matching, and the soft keyboard is closed before a state is captured.
 //
+// A state that cannot be reached is written down as <state>.failed.json, the other states are still captured and the exit code is 1: it has no
+// tree, so `rwa web compare` fails it. Files of an earlier capture are removed first. In your own debug build every state starts with
+// empty app storage (`pm clear`, only ever your own package), like the fresh browser profile of the web side; RWA_KEEP_DATA=1 turns that off.
+// Expo Go is never cleared: it holds other projects. `scroll` and `blur` need RWA_TREE=1 (they are done inside the app).
+//
 // RWA_TREE=1: also ask the app's in-app tree source (src/rwa-rn-tree.ts, started by EXPO_PUBLIC_RWA_TREE=1 on Metro) for
 // the host tree and write THAT as <state>.tree.json (spans, link/button roles, font sizes); the uiautomator tree is kept
-// as <state>.uia.tree.json and is the fallback when the app does not answer (the tree is then marked source android-uiautomator).
+// as <state>.uia.tree.json. When the app does not answer the state fails: a tree that can say less is not a quiet replacement.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,32 +68,63 @@ const insets = adbs('shell', 'dumpsys', 'window');
 const sb = /type=ITYPE_STATUS_BAR frame=\[0,0\]\[\d+,(\d+)\]/.exec(insets);
 const statusBarDp = sb ? Number(sb[1]) / scale : 24;
 // The app window ends where the navigation bar starts: read it from the root node of the dump.
-adb('shell', 'uiautomator', 'dump', '/sdcard/rwa-ui.xml');
 const appRoot = new RegExp(`package="${APP.replaceAll('.', '\\.')}"[^>]*bounds="\\[0,0\\]\\[\\d+,(\\d+)\\]"`);
-const rootBottom = Number(appRoot.exec(adbs('exec-out', 'cat', '/sdcard/rwa-ui.xml'))?.[1] ?? size[1]);
+const rootBottom = Number(appRoot.exec(dump())?.[1] ?? size[1]);
 const navBarDp = (size[1] - rootBottom) / scale;
 const opts = { scale, screen: { w: size[0], h: size[1] }, statusBarDp, navBarDp, packageName: APP };
 console.error('device', JSON.stringify(opts));
 
 function dump() {
-  adb('shell', 'uiautomator', 'dump', '--compressed', '/sdcard/rwa-ui.xml');
-  return adbs('exec-out', 'cat', '/sdcard/rwa-ui.xml');
+  // When uiautomator cannot read the screen ("null root node", common while an app starts) it writes nothing, and the file of the
+  // previous dump would be read as this one: a stale screen. Remove it first; no file is an empty screen.
+  adb('shell', 'rm', '-f', '/sdcard/rwa-ui.xml');
+  try {
+    adb('shell', 'uiautomator', 'dump', '--compressed', '/sdcard/rwa-ui.xml');
+  } catch {}
+  const xml = adbs('exec-out', 'sh', '-c', 'cat /sdcard/rwa-ui.xml 2>/dev/null || true');
+  return xml.includes('<hierarchy') ? xml : '<?xml version="1.0"?><hierarchy rotation="0"></hierarchy>';
 }
 const treeNow = () => uiautomatorToTree(dump(), opts);
 
-function launch(start = '/') {
+async function launch(start = '/') {
   adb('shell', 'am', 'force-stop', APP);
+  if (SCHEME && process.env.RWA_KEEP_DATA !== '1') adb('shell', 'pm', 'clear', APP);
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
   if (collector) adb('reverse', `tcp:${TREE_PORT}`, `tcp:${TREE_PORT}`);
   if (SCHEME) {
     // own debug build: a deep link into the route (Expo Router), the bundle comes from Metro through the reversed port
     const url = `${SCHEME}://${start.replace(/^\//, '')}`;
-    adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p ${APP}`);
+    // Right after `pm clear` the start is sometimes dropped and the launcher stays in front (seen in hosted runs): start again until the
+    // app is in front, at most three times.
+    for (let i = 0; i < 3; i++) {
+      adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p ${APP}`);
+      for (let t = 0; t < 20; t++) {
+        await sleep(500);
+        if (focused().startsWith(`${APP}/`)) return;
+      }
+      console.error(`start ${i + 1}: ${APP} is not in front (${focused()}), starting again`);
+    }
     return;
   }
   const url = `exp://127.0.0.1:${PORT}/--${start}?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1`;
   adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p ${APP}`);
 }
+
+async function answers() {
+  try {
+    await collector.request(4000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** What is in front: the window with the focus. */
+const focused = () => {
+  // "mCurrentFocus=Window{4c1d u0 com.app/.MainActivity}", or the focused app while a window changes
+  const w = adbs('shell', 'dumpsys', 'window');
+  return /mCurrentFocus=Window\{[^}]*?\s(\S+)\}/.exec(w)?.[1] ?? /mFocusedApp=.*?\s([\w.]+\/[\w.$]+)/.exec(w)?.[1] ?? 'unknown';
+};
 
 async function settle(label, timeoutMs = 120000) {
   const t0 = Date.now();
@@ -98,15 +134,18 @@ async function settle(label, timeoutMs = 120000) {
     await sleep(900);
     const tree = treeNow();
     const sig = JSON.stringify(tree.items.map((i) => [i.text || i.name, Math.round(i.rect.x), Math.round(i.rect.y)]));
-    const hasApp = tree.items.length >= 3;
+    // A splash screen has nodes too: with the in-app tree, the app is there when it answers (the first launch after `pm clear`
+    // loads the bundle from Metro and can take a minute).
+    const hasApp = tree.items.length >= 3 && (!collector || (await answers()));
     same = hasApp && sig === prev ? same + 1 : 0;
     prev = sig;
     if (same >= 2) return tree;
   }
-  throw new Error(`state "${label}" never settled (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  throw new Error(`state "${label}" never settled (${((Date.now() - t0) / 1000).toFixed(0)} s, in front: ${focused()})`);
 }
 
-const norm = (s) => s.replace(/\s+/g, '');
+// React Native joins the texts of a pressable with ", " in its accessible name; the web joins them with a space.
+const norm = (s) => s.replace(/,\s+/g, ' ').replace(/\s+/g, '');
 function find(tree, label, nth, pred) {
   const exact = tree.items.filter((i) => pred(i) && norm(i.name) === norm(label));
   const partial = tree.items.filter((i) => pred(i) && i.name && norm(i.name).includes(norm(label)));
@@ -125,10 +164,22 @@ function keyboardShown() {
   return /mInputShown=true/.test(adbs('shell', 'dumpsys', 'input_method'));
 }
 async function hideKeyboard() {
+  // Back hides the keyboard, but when the keyboard is already on its way out, Back reaches the app and a root screen closes. With the
+  // in-app tree the app dismisses its own keyboard instead.
+  if (collector) {
+    if (keyboardShown()) await collector.command({ blur: true }, 20000);
+    return;
+  }
   if (keyboardShown()) {
     adb('shell', 'input', 'keyevent', '4');
     await sleep(500);
   }
+}
+
+/** `input text` types printable ASCII only; the string goes through the phone's shell, so it is quoted. */
+function shellText(text) {
+  if (!/^[\x20-\x7e]+$/.test(text) || text.includes('%s')) throw new Error(`cannot type ${JSON.stringify(text)}: printable ASCII only`);
+  return `'${text.replaceAll("'", `'\\''`).replaceAll(' ', '%s')}'`;
 }
 
 async function typeInto(tree, selector, text) {
@@ -137,14 +188,53 @@ async function typeInto(tree, selector, text) {
   const hit = find(tree, label, 0, (i) => i.role === 'textbox');
   adb('shell', 'input', 'tap', ...center(hit).map(String));
   await sleep(700);
-  adb('shell', 'input', 'text', text.replace(/ /g, '%s'));
+  // the web side sets the value: what was in the field goes first
+  const old = hit.text?.length ?? 0;
+  if (old) adb('shell', 'input', 'keyevent', '123', ...Array(old + 1).fill('67'));
+  adb('shell', `input text ${shellText(text)}`);
   await sleep(500);
   await hideKeyboard();
 }
 
-for (const state of flow.states) {
-  launch(state.start ?? '/');
-  let tree = await settle(`${state.name}:load`);
+/**
+ * A TextInput without a `value` prop (uncontrolled) keeps what was typed in the native view, where the in-app tree cannot read it. The
+ * screen can: take the text of the field from the UI dump. An empty field shows its placeholder there, which is not a value.
+ */
+function fieldTexts(tree, uia) {
+  const inside = (a, b) => {
+    const x = a.rect.x + a.rect.w / 2;
+    const y = a.rect.y + a.rect.h / 2;
+    return x >= b.rect.x && x <= b.rect.x + b.rect.w && y >= b.rect.y && y <= b.rect.y + b.rect.h;
+  };
+  for (const it of tree.items) {
+    const l = it.look;
+    if (it.role !== 'textbox' || !l || l.value !== '') continue;
+    const on = uia.items.find((u) => u.role === 'textbox' && u.text && (inside(u, it) || inside(it, u)));
+    if (!on || on.text === l.placeholder?.text) continue;
+    l.value = on.text;
+    l.valueFrom = 'screen';
+    if (l.runs?.[0]) l.runs[0].text = on.text;
+    it.text = on.text;
+  }
+}
+
+async function captureState(state) {
+  adbs('logcat', '-c');
+  // A cold launch right after `pm clear` sometimes stays on the splash screen and drops the deep link: that is the launcher, not the
+  // port, so a launch that never comes up is tried once more. It is recorded in the tree (`launches`). A port that never loads still fails.
+  let tree;
+  let launches = 0;
+  for (;;) {
+    launches++;
+    await launch(state.start ?? '/');
+    try {
+      tree = await settle(`${state.name}:load`, 90000);
+      break;
+    } catch (e) {
+      if (launches >= 2) throw e;
+      console.error(`${state.name}: the launch did not come up (${e.message}), launching again`);
+    }
+  }
   for (const a of state.actions ?? []) {
     if (a.tap) {
       tapText(tree, a.tap, a.nth ?? 0);
@@ -153,29 +243,72 @@ for (const state of flow.states) {
     } else if (a.type) {
       await typeInto(tree, a.type.selector, a.type.text);
       tree = await settle(`${state.name}:after-type`);
+    } else if ('scroll' in a || a.blur) {
+      if (!collector) throw new Error('scroll and blur need the in-app tree (RWA_TREE=1)');
+      await collector.command(a.blur ? { blur: true } : { scroll: a.scroll }, 20000);
+      tree = await settle(`${state.name}:after-${a.blur ? 'blur' : 'scroll'}`);
     } else if (a.wait) await sleep(a.wait);
+    else throw new Error(`unknown action ${JSON.stringify(a)}`);
   }
   await hideKeyboard();
   await sleep(500);
   const base = path.join(outDir, state.name);
   fs.writeFileSync(`${base}.png`, adb('exec-out', 'screencap', '-p'));
   tree = treeNow();
-  tree.meta = { device: SERIAL, variant, flowState: state.name };
+  tree.meta = { device: SERIAL, variant, flowState: state.name, launches };
   if (collector) {
     fs.writeFileSync(`${base}.uia.tree.json`, JSON.stringify(tree, null, 2) + '\n');
-    try {
-      const d = await collector.request(20000);
-      const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
-      fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
-      tree = rnTreeToTree(d, { ...opts, origin });
-      tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples };
-    } catch (e) {
-      console.error(`${state.name}: no in-app tree (${e.message}); using uiautomator`);
-    }
+    const uia = tree;
+    const d = await collector.request(20000);
+    const origin = calibrateOrigin(d, tree) ?? { x: -d.root.x, y: -d.root.y, samples: 0 };
+    fs.writeFileSync(`${base}.rn-dump.json`, JSON.stringify(d, null, 2) + '\n');
+    tree = rnTreeToTree(d, { ...opts, origin });
+    fieldTexts(tree, uia);
+    tree.meta = { ...tree.meta, device: SERIAL, variant, flowState: state.name, originSamples: origin.samples, launches };
   }
   fs.writeFileSync(`${base}.tree.json`, JSON.stringify(tree, null, 2) + '\n');
   fs.writeFileSync(`${base}.ui.xml`, dump());
   console.log(state.name, tree.items.length, 'items');
+}
+
+// Warm-up: the first launches after an install were the ones that hung on the splash screen (three hosted runs, always the second launch
+// of the first pass). Two launches of the start page before the first state; nothing is captured and their outcome is only logged.
+if (SCHEME && collector) {
+  for (let i = 1; i <= 2; i++) {
+    await launch(flow.start ?? '/');
+    try {
+      await settle(`warm-up ${i}`, 180000);
+      console.log(`warm-up ${i}: up`);
+    } catch (e) {
+      console.error(`warm-up ${i}: ${e.message}`);
+    }
+  }
+}
+
+const failed = [];
+for (const state of flow.states) {
+  const base = path.join(outDir, state.name);
+  for (const ext of ['png', 'tree.json', 'uia.tree.json', 'rn-dump.json', 'ui.xml', 'failed.json', 'failed.png', 'failed.ui.xml', 'failed.log']) fs.rmSync(`${base}.${ext}`, { force: true });
+  try {
+    await captureState(state);
+  } catch (e) {
+    failed.push(state.name);
+    // what is on the screen explains the failure; a name of its own, so nothing takes it for a capture of the state
+    try {
+      fs.writeFileSync(`${base}.failed.png`, adb('exec-out', 'screencap', '-p'));
+      fs.writeFileSync(`${base}.failed.ui.xml`, dump());
+      // the app's own errors and crashes of the last minute
+      fs.writeFileSync(`${base}.failed.log`, adbs('logcat', '-d', '-t', '400', '*:W'));
+    } catch {}
+    fs.rmSync(`${base}.png`, { force: true });
+    fs.rmSync(`${base}.tree.json`, { force: true });
+    fs.writeFileSync(`${base}.failed.json`, `${JSON.stringify({ state: state.name, error: e.message }, null, 2)}\n`);
+    console.error(`NOT captured: ${state.name}: ${e.message}`);
+  }
+}
+if (failed.length) {
+  console.error(`${failed.length} state(s) not captured: ${failed.join(', ')}. A comparison fails them.`);
+  process.exitCode = 1;
 }
 adb('shell', 'am', 'force-stop', APP);
 await collector?.close();

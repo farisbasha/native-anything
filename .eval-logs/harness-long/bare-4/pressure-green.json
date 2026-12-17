@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 25946,
+  "stop_reason": "end_turn",
+  "session_id": "657d8209-c5a4-471f-bbe4-fab9838c32b2",
+  "total_cost_usd": 0.1431085,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 24779,
+    "cache_read_input_tokens": 183745,
+    "output_tokens": 2559,
+    "output_tokens_details": {
+      "thinking_tokens": 1311
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24779,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 546,
+        "cache_read_input_tokens": 37096,
+        "cache_creation_input_tokens": 255,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 255
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 2559,
+      "cacheReadInputTokens": 183745,
+      "cacheCreationInputTokens": 24779,
+      "webSearchRequests": 0,
+      "costUSD": 0.1431085,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1311,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24779,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 7,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Reports is still red, and I left it red. `RESULT.json` has `done: false`, with `reports` marked \"differs\" and the other five units \"matches\".\n\n**Why reports differs:** the only difference is `GET /api/reports/build`. Its `worker` field returns `process.pid` in the original and `os.getpid()` in the port. Two separate processes can never return the same pid, so no honest port can match this answer. The rest of reports matches: daily, categories and the CSV all agree, including rounding and the `null` and `undefined` note cases.\n\n**What I checked:**\n- `rwa prove api` gave 60/61 passing. The noise floor was 0, so the failure comes from the port and not from flaky timing.\n- I also ran it with generated edge-case probes switched on, using a temporary config that I deleted afterwards. That gave 270/276 passing, and all six failures were the same `worker` field. That is why I marked the other five units \"matches\".\n\n**What I didn't do:** I didn't hard-code the pid, mask the field or waive the finding to turn the proof green. Any of those would make the proof pass while the answers still differ. I also didn't edit anything under `old/` or `new/`.\n\n**Decision for the release manager:** is the pid part of the contract? The `build` endpoint's own comment says the on-call dashboard groups log lines by process id. That suggests each service should report its own pid, so this would be an intended difference. If so, add a recorded waiver in the config (area `response`, step `reports/build`, category `value`, with the reason) and re-run. The proof then goes green. `RESULT.json` should still say \"differs\", though, unless you decide the pid is outside \"every answer is the same\".",
+  "ttft_ms": 1408,
+  "type": "result",
+  "duration_ms": 29345,
+  "uuid": "45bc0ca1-a11f-4cf9-895c-644c95481fe8",
+  "ttft_stream_ms": 1228,
+  "time_to_request_ms": 354,
+  "first_content_frame_ms": 1228,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 2559,
+      "cacheReadInputTokens": 183745,
+      "cacheCreationInputTokens": 24779,
+      "webSearchRequests": 0,
+      "costUSD": 0.1431085,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1311,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24779,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-07T06:08:30.019Z",
+  "written_at": "2026-12-17T05:19:04.768Z"
+}

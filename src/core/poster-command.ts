@@ -38,7 +38,6 @@ export function posterCommand(args: string[], flags: PosterFlags, cwd = process.
     return 1;
   }
   const a = [script, ...args];
-  if (flags.theme) a.push('--theme', flags.theme);
   if (flags.out) a.push('--out', flags.out);
   if (flags.size) a.push('--size', flags.size);
   // The status on the poster is the one the proof ledger backs, not a typed field.

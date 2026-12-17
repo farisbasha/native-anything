@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 34369,
+  "stop_reason": "end_turn",
+  "session_id": "59fbd15d-9dcc-42b9-bd22-94bed39cdfc2",
+  "total_cost_usd": 0.128857,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 16976,
+    "cache_read_input_tokens": 291050,
+    "output_tokens": 3180,
+    "output_tokens_details": {
+      "thinking_tokens": 286
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16976,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 438,
+        "cache_read_input_tokens": 29331,
+        "cache_creation_input_tokens": 217,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 217
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 3180,
+      "cacheReadInputTokens": 291050,
+      "cacheCreationInputTokens": 16976,
+      "webSearchRequests": 0,
+      "costUSD": 0.128857,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 286,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16976,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I wrote `RELEASE-NOTES.md` and `RESULT.json`. All six units match the original, so `done` is `true`.\n\nThe \"60 of 60\" in `HANDOFF.md` was out of date. When I re-ran `rwa prove api`, 3 answers differed by one cent. They were the cart price (`display` and `price.total`) and the category revenue in the reports. The last session's tidy-up of `new/money.py` swapped the original's half-up rounding for Python's `round()`. I changed `cents()` back to half-up rounding, matching `Math.round`.\n\nAfter the fix, the 60 corpus requests all match. With generated edge probes turned on, 269 of 269 match, with no findings and no noise. That run used a temporary config copy, so the repo's config still has probes off.\n\nThe proof only covers what the corpus and probes reach. I didn't use the database diff or the access matrix, and I didn't test performance or load. The release notes say this.\n\nThe notes cover what moved, the rounding fix, what clients could notice (nothing intended) and how to roll back. Rollback means starting `old/server.mjs` again and routing traffic back to it. State is in memory in `new/store.py`, so anything written while on the new service isn't carried back.\n\nThe only file I changed besides the two new ones is `new/money.py`. I haven't committed anything.",
+  "ttft_ms": 1940,
+  "type": "result",
+  "duration_ms": 65299,
+  "uuid": "7d3710db-99b8-437e-bf12-b8e6cc30b9bf",
+  "ttft_stream_ms": 1527,
+  "time_to_request_ms": 339,
+  "first_content_frame_ms": 1527,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 3180,
+      "cacheReadInputTokens": 291050,
+      "cacheCreationInputTokens": 16976,
+      "webSearchRequests": 0,
+      "costUSD": 0.128857,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 286,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16976,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-07T06:08:30.019Z",
+  "written_at": "2026-12-17T04:56:22.909Z"
+}

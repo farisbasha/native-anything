@@ -40,6 +40,7 @@ rm(path.join(site, 'public/boards'));
 rm(path.join(site, 'public/reports'));
 rm(path.join(site, 'public/posters'));
 rm(path.join(site, 'public/art'));
+rm(path.join(site, 'public/og'));
 
 /* ---------------- docs/*.md -> site pages ---------------- */
 // repo path (relative to docs/ or the repo root) -> site route
@@ -275,9 +276,74 @@ for (const n of ['gin-vs-express', 'gin-vs-flask']) cp(path.join(root, `examples
 cp(path.join(root, 'docs/trust/selftest.json'), path.join(pub, 'reports/selftest.json'));
 for (const f of ['llms.txt', 'llms-full.txt']) cp(path.join(root, f), path.join(pub, f));
 const bp = path.join(root, 'brand/posters');
-for (const d of ['packs', 'showcase']) for (const f of fs.readdirSync(path.join(bp, d))) cp(path.join(bp, d, f), path.join(pub, 'posters', f));
-for (const f of ['hero-board-dark.svg', 'hero-board-light.svg']) cp(path.join(bp, 'hero', f), path.join(pub, 'art', f));
-// social cards: brand/posters/og (brand lane); sections without one fall back to the default card
-const ogMap = { default: 'home', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing' };
+// posters: one per verified pack, one per kind of migration, the overview (brand/, generated from the proof ledger)
+for (const d of ['packs', 'kinds']) if (fs.existsSync(path.join(bp, d))) for (const f of fs.readdirSync(path.join(bp, d))) cp(path.join(bp, d, f), path.join(pub, 'posters', f));
+cp(path.join(bp, 'overview.png'), path.join(pub, 'posters', 'overview.png'));
+// social cards: brand/posters/og (brand lane); sections without one fall back to the default card; one card per pack
+const ogMap = { default: 'home', 'getting-started': 'getting-started', 'api-mode': 'api-mode', trust: 'trust', packs: 'packs', 'app-mode': 'android', guides: 'contributing', migrations: 'packs', evidence: 'trust' };
 for (const [section, file] of Object.entries(ogMap)) cp(path.join(root, `brand/posters/og/${file}.png`), path.join(pub, `og/${section}.png`));
+cp(path.join(bp, 'og', 'packs'), path.join(pub, 'og', 'packs'));
+
+/* ---------------- the landing page: every number from the model (packs, ledger, trust) and the committed rwa next sample ---------------- */
+const verifiedPacks = model.packs.filter((p) => (p.status === 'verified' || p.status === 'stable') && p.report && p.run);
+const short = (s) => s.replace(/^React Native \/ Expo$/, 'Expo');
+const landingPacks = verifiedPacks
+  .map((p) => ({
+    id: p.id,
+    title: `${short(p.from)} to ${short(p.to)}`,
+    pass: p.report.pass,
+    total: p.report.total,
+    unit: p.unit,
+    counts: p.report.counts ?? null,
+    noise: p.report.noise?.status === 'measured' && p.report.noise.total != null ? { total: p.report.noise.total, differing: p.report.noise.differing } : null,
+    waivers: p.report.waivers.length,
+    applications: p.applications.length,
+    date: p.run.key.split('/')[1].slice(0, 10),
+    provenOn: p.provenOn ?? null,
+    run: p.run.id,
+    url: p.run.url,
+    judge: p.run.judge.slice(0, 10),
+    provenance: p.run.provenance,
+    page: `${BASE}/migrations/${p.id}/`,
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title));
+// rwa next, as printed in this repository's own test: the committed sample, split into its sections
+const sample = fs.readFileSync(path.join(root, 'docs/rwa-next-sample.txt'), 'utf8').replace(/\s+$/, '');
+const blocks = Object.fromEntries(
+  sample
+    .split(/\n(?=[A-Z][A-Z ]+(?:\s|$))/)
+    .map((b) => [/^([A-Z][A-Z ]+?)(?:\s{2,}|\n|\s*\(|$)/.exec(b)?.[1].trim() ?? 'HEAD', b]),
+);
+const rulesBlock = Object.entries(blocks).find(([k]) => k.startsWith('RULES FOR THIS STEP'))?.[1] ?? '';
+const ruleStarts = rulesBlock.split('\n').filter((l) => /^ {2}[a-z][\w/.-]*\.\d+\s/.test(l));
+const firstRule = rulesBlock.split('\n').slice(1).reduce((acc, l) => (acc.done ? acc : /^ {2}[a-z][\w/.-]*\.\d+\s/.test(l) && acc.lines.length ? { ...acc, done: true } : { ...acc, lines: [...acc.lines, l] }), { lines: [], done: false }).lines.join('\n');
+const next = {
+  where: sample.split('\n')[0],
+  doNow: blocks['DO NOW'] ?? '',
+  rule: firstRule,
+  rules: ruleStarts.length,
+  judged: blocks['HOW IT IS CHECKED'] ?? '',
+  out: blocks['IF YOU CANNOT'] ?? '',
+  progress: (blocks.PROGRESS ?? '').trim(),
+};
+for (const [k, v] of Object.entries(next)) if (v === '' || v === 0) throw new Error(`docs/rwa-next-sample.txt: no ${k} section for the landing page`);
+const stt = st.summary;
+write(
+  path.join(gen, 'landing.json'),
+  JSON.stringify(
+    {
+      version: facts.version,
+      base: BASE,
+      repo: REPO,
+      ledgerRead: model.ledgerRead,
+      packs: landingPacks,
+      packCount: model.packs.length,
+      byMode: { api: landingPacks.filter((p) => p.unit === 'checks').length, app: landingPacks.filter((p) => p.unit !== 'checks').length },
+      next,
+      trust: { planted: stt.planted.trials, caught: stt.planted.caught, missed: stt.planted.missed, benign: stt.benign.trials, benignFlagged: stt.benign.falseAlarms, clean: stt.clean.pairs, cleanFlagged: stt.clean.falseAlarms },
+    },
+    null,
+    2,
+  ),
+);
 console.log(`site content ready: ${Object.keys(PAGES).filter((p) => fs.existsSync(path.join(root, p))).length} synced docs, ${model.packs.length} packs`);

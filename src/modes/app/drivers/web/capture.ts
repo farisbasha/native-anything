@@ -39,6 +39,8 @@ export interface Determinism {
   locale: string;
   /** Extra CSS injected into every page (font override, hidden scrollbars). */
   css?: string;
+  /** What `prefers-color-scheme` answers. Default light. */
+  colorScheme?: 'light' | 'dark';
 }
 
 export const DEFAULT_DETERMINISM: Determinism = {
@@ -208,7 +210,11 @@ export class WebSession {
       await this.send('Emulation.setTimezoneOverride', { timezoneId: d.timezone });
       await this.send('Emulation.setLocaleOverride', { locale: d.locale }).catch(() => undefined);
       await this.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+        features: [
+          { name: 'prefers-reduced-motion', value: 'reduce' },
+          // Otherwise the page follows the machine: dark on a desk in dark mode, light on a CI runner.
+          { name: 'prefers-color-scheme', value: d.colorScheme ?? 'light' },
+        ],
       });
       await this.send('Page.addScriptToEvaluateOnNewDocument', { source: determinismScript(d) });
       const css = `${FREEZE_CSS}${d.css ?? ''}`;
@@ -321,9 +327,12 @@ export class WebSession {
         rec(root);
         return norm(parts.join(''));
       };
-      const all = Array.from(document.querySelectorAll('button,a,[role=button],input,[onclick]')).filter((e) => {
+      // the elements an earlier flow could tap come first, so the meaning of "nth" stays
+      const first = Array.from(document.querySelectorAll('button,a,[role=button],input,[onclick]'));
+      const more = Array.from(document.querySelectorAll('[role=tab],[role=checkbox],[role=switch],[role=radio],[role=option],[role=menuitem],summary'));
+      const all = first.concat(more.filter((e) => !first.includes(e))).filter((e) => {
         const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
-      }).filter((e) => norm(e.getAttribute('aria-label')) === want || accName(e) === want || norm(e.innerText || e.value) === want);
+      }).filter((e) => norm(e.getAttribute('aria-label')) === want || accName(e) === want || norm(e.innerText || e.value) === want || (e.labels && Array.from(e.labels).some((l) => norm(l.innerText) === want)));
       const el = all[${nth}];
       if (!el) return false;
       el.click();
@@ -349,11 +358,37 @@ export class WebSession {
   async type(selector: string, text: string): Promise<void> {
     await this.eval(`(() => {
       const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el) throw new Error('no element for the selector ' + ${JSON.stringify(selector)});
       el.focus();
       const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
       Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(text)});
       el.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
+    await this.settle();
+  }
+
+  /** Scrolls the page, or the largest scrolling element when the page itself does not scroll, to `y` from its top. */
+  async scrollTo(y: number): Promise<void> {
+    const at = await this.eval<number | null>(`(() => {
+      const page = document.scrollingElement || document.documentElement;
+      let el = page.scrollHeight > page.clientHeight + 1 ? page : null;
+      if (!el) {
+        const area = (e) => e.clientWidth * e.clientHeight;
+        el = Array.from(document.querySelectorAll('*'))
+          .filter((e) => e.scrollHeight > e.clientHeight + 1 && /^(auto|scroll|overlay)$/.test(getComputedStyle(e).overflowY))
+          .sort((a, b) => area(b) - area(a))[0];
+      }
+      if (!el) return null;
+      el.scrollTo({ top: ${Number(y)}, behavior: 'instant' });
+      return el.scrollTop;
+    })()`);
+    if (at === null) throw new Error('nothing on this page scrolls');
+    if (Math.abs(at - y) > 1) throw new Error(`cannot scroll to ${y}: the page stops at ${at}`);
+    await this.settle();
+  }
+
+  async blur(): Promise<void> {
+    await this.eval('document.activeElement && document.activeElement.blur()');
     await this.settle();
   }
 
@@ -448,8 +483,13 @@ export class WebSession {
     const raw = await this.eval<{
       viewport: { w: number; h: number; scale: number };
       doc: { w: number; h: number };
+      scroll: { x: number; y: number };
       items: TreeItem[];
     }>(EXTRACT_TREE_SCRIPT);
+    // The web fonts that actually loaded: a page whose font did not arrive is drawn in a fallback, which the trees cannot show otherwise.
+    const fonts = await this.eval<string[]>(
+      "[...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replace(/[\"']/g, '')} ${f.weight} ${f.style}`).sort()",
+    );
     return {
       schema: TREE_SCHEMA,
       source: 'web',
@@ -458,7 +498,12 @@ export class WebSession {
       contentBottom: raw.viewport.h,
       items: raw.items,
       capabilities: { textBox: 'lines', state: true, look: true },
-      meta: { doc: raw.doc, profile: this.opts.profile },
+      meta: {
+        doc: raw.doc,
+        ...(raw.scroll.y ? { scroll: raw.scroll } : {}),
+        fonts: [...new Set(fonts)],
+        profile: this.opts.profile,
+      },
     };
   }
 

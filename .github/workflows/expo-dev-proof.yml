@@ -14,6 +14,9 @@ on:
         description: Also build and judge every seeded defect of defects.json next to the sample file (about 1.5 min each)
         type: boolean
         default: false
+      judge_ref:
+        description: Commit whose checker judges the run (drivers, comparator, scripts, pack rules). The port and the sample file come from the run's own ref. Empty = the run's ref.
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/expo-dev-proof.yml'
@@ -47,6 +50,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Pin the judge (judge.json records the commit that judged this run)
+        env:
+          JUDGE_REF: ${{ inputs.judge_ref || github.sha }}
+        run: |
+          # a copy outside the repository: the checkout below replaces the script itself, and bash reads a script while it runs
+          cp scripts/expo-judge-pin.sh "$RUNNER_TEMP/expo-judge-pin.sh"
+          bash "$RUNNER_TEMP/expo-judge-pin.sh" "$JUDGE_REF" "$SAMPLE" "$OUT"
+          echo "judge commit: $(node -p "require('$OUT/judge.json').judgeCommit"), run commit: ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci --ignore-scripts && npm run build
       - name: Web original (pinned commit), captured twice
         env:
@@ -56,6 +67,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # Gradle's downloads, kept between runs: the plugin portal does not always answer hosted runners (a run lost 10 minutes and
+      # its build to "plugin not found" on 17 Dec). Restored by later runs of the same branch or of main; it holds no build output.
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          # one entry, saved by the first run that succeeds and reused after that
+          key: expo-dev-proof-gradle-v1
       - name: Build the port (debug APK, x86_64)
         timeout-minutes: 45
         run: bash scripts/expo-dev-proof.sh build "$SAMPLE"
@@ -76,6 +96,7 @@ jobs:
         with:
           name: expo-dev-proof
           path: |
+            ${{ github.workspace }}/expo-dev-proof-out/judge.json
             ${{ github.workspace }}/expo-dev-proof-out/web-a
             ${{ github.workspace }}/expo-dev-proof-out/web-b
             ${{ github.workspace }}/expo-dev-proof-out/native-a

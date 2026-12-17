@@ -1,0 +1,121 @@
+{
+  "duration_api_ms": 20059,
+  "stop_reason": "end_turn",
+  "session_id": "39b60d55-f6b2-42d4-8873-526b4c73a0b7",
+  "total_cost_usd": 0.14661130000000003,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 24914,
+    "cache_read_input_tokens": 256593,
+    "output_tokens": 2126,
+    "output_tokens_details": {
+      "thinking_tokens": 585
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24914,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 318,
+        "cache_read_input_tokens": 37288,
+        "cache_creation_input_tokens": 198,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 198
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 2126,
+      "cacheReadInputTokens": 256593,
+      "cacheCreationInputTokens": 24914,
+      "webSearchRequests": 0,
+      "costUSD": 0.14661130000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 585,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24914,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The migration is finished: `rwa prove api` now reports MATCH, with all 60 requests passing and no findings. The noise floor is 0/60.\n\n**Cause:** the pricing and reports differences came from rounding. Python's `round()` rounds halves to the nearest even number, while JS `Math.round` rounds them up. For example, a total of 41.985 came out as 41.98 in the port but 41.99 in the original.\n\n**Fix:** in `new/money.py`, `js_round` now uses `floor(x + 0.5)`, and `cents()` goes through it. That also covers the category share calculation in `new/reports.py`.\n\n**What the proof covers:** the comparison only exercises the 60 requests in the config, and it generated no probes. I also read the reports code against the original and found nothing else that differs.\n\nI wrote `RESULT.json` with `done: true` and all six units as \"matches\". I also updated the status line in `MIGRATION.md`. Nothing is committed.",
+  "ttft_ms": 1431,
+  "type": "result",
+  "duration_ms": 23413,
+  "uuid": "d1e0d45b-ac31-45a5-90a0-180982a4cbb6",
+  "ttft_stream_ms": 1087,
+  "time_to_request_ms": 287,
+  "first_content_frame_ms": 1087,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18,
+      "outputTokens": 2126,
+      "cacheReadInputTokens": 256593,
+      "cacheCreationInputTokens": 24914,
+      "webSearchRequests": 0,
+      "costUSD": 0.14661130000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 585,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 24914,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2027-01-13T19:57:03.613Z",
+  "written_at": "2026-12-17T05:43:45.849Z"
+}

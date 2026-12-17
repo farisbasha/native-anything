@@ -64,7 +64,7 @@ describe('check-proofs --pr', () => {
     for (const id of [PACK, OTHER]) {
       const m = fs.readFileSync(path.join(root, 'packs', id, 'pack.yaml'), 'utf8');
       put(`packs/${id}/pack.yaml`, m.replace(/^proof:\n(?:[ \t]+.*\n)*/m, ''));
-      put(`brand/posters/packs/pack-${id}-light.png`, '');
+      put(`brand/posters/packs/pack-${id}.png`, '');
     }
     put('.gitignore', 'dist\nnode_modules\nledger\n');
     put('README.md', `# x\n\n${table(PACK)}\n`);

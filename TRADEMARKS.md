@@ -1,13 +1,12 @@
 # Trademarks and third-party logos
 
-> Draft for owner approval. The "Our marks" paragraph and the licence statement are legal text and need the owner's OK before launch.
-
 ## Our marks
 
-The MIT licence covers the code and the documentation. It does not grant rights to the name
-"rewrite-anything", the project logo (the "onion skin" mark in `brand/logo/mark.svg`: four frames of one app tile stepping up and to the right, from a dotted outline to a solid tile, with its small and tile cuts, and the logotype), or the "verified" and "stable"
-badges. You may use the name to refer to the project. Forks and other tools must use different artwork and
-wording for their own proofs.
+The MIT licence covers the code and the documentation. It does not grant rights to the name "rewrite-anything", the
+project logo (the Wildcard mark: the `*` that means "anything" in code, with one arm stretched into a tick, and the
+lockup of the mark with the "rewrite-anything" logotype; the files are in [`brand/logo/`](brand/logo)), or the "verified"
+and "stable" badges. You may use the name to refer to the project. Forks and other tools must use different artwork and
+wording for their own proofs. How the mark may be shown: [docs/BRAND.md](docs/BRAND.md).
 
 ## Third-party names and logos
 
@@ -34,15 +33,18 @@ Rules this repository follows:
 
 ## Current decisions
 
-Re-read on 16 Dec 2026 with a "referential use" standard: show the unmodified logo wherever the owner's guideline permits
+Re-read on 16 Dec 2026 (Angular, WordPress, Fastify, React, Next.js, Expo and Flutter again on 17 Dec 2026) with a "referential use" standard: show the unmodified logo wherever the owner's guideline permits
 saying "this works with X"; text only where the guideline forbids it or needs a licence. The clause behind every decision is
 in [`brand/tech/allowlist.json`](brand/tech/allowlist.json).
 
 | Decision | Technologies | Why |
 | --- | --- | --- |
 | Logo, official file | Django (§1 Service Identification), Ruby on Rails ("we support Rails" use needs no permission), Vue.js (OK in open-source projects; art is CC BY-NC-SA 4.0, logo by Evan You), Kotlin (official logo bundle, full colour) | Owner's SVG, unmodified |
-| Logo, simple-icons glyph | TypeScript (branding page offers it for general marketing), Laravel (non-commercial open-source use permitted), Hono, NestJS, FastAPI (no trademark policy published; nominative use, removed on request) | Glyph is the official mark |
-| Text with a category icon | Node.js, Express (OpenJS: no logo "on posters, brochures ... websites, or other marketing materials" without permission), Docker (logos only after authorisation), PostgreSQL (logo not to be shown with other logos), Spring (logo reserved to Broadcom), Swift, SwiftUI (Apple), React, React Native (Meta: name only), Expo, Next.js, Flutter, Android, Jetpack Compose, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, MySQL, Gin, Flask | Guideline forbids it, needs a licence, or none could be read |
+| Logo, simple-icons glyph | Angular (press kit: logo graphics under CC BY 4.0, black default variant), TypeScript (branding page offers it for general marketing), Laravel (non-commercial open-source use permitted), Hono, NestJS, FastAPI (no trademark policy published; nominative use, removed on request) | Glyph is the official mark |
+| Text with a category icon | Node.js, Express (OpenJS: no logo "on posters, brochures ... websites, or other marketing materials" without permission), Docker (logos only after authorisation), PostgreSQL (logo not to be shown with other logos), Spring and Spring Boot (logo reserved to Broadcom), WordPress (permission needed for use in a project; no use in advertising), Fastify (no policy found), Swift, SwiftUI (Apple), React, React Native (Meta: name only), Expo, Next.js, Flutter, Android, Jetpack Compose, GitHub Actions, Claude, Cursor, Codex, GitHub Copilot, MySQL, Gin, Flask | Guideline forbids it, needs a licence, or none could be read |
+
+The full list, with the artwork source, guideline link and date of every entry, is generated from the allow-list into
+[`brand/THIRD-PARTY-LOGOS.md`](brand/THIRD-PARTY-LOGOS.md).
 
 Glyphs for the simple-icons entries come from [simple-icons](https://github.com/simple-icons/simple-icons) 16.41.0 (CC0). simple-icons
 says that brand logos belong to their owners and that users must follow each owner's guidelines; the CC0 licence
@@ -52,7 +54,8 @@ Owner notices that apply to the names above: Android is a trademark of Google LL
 trademarks of the OpenJS Foundation. Swift and SwiftUI are trademarks of Apple Inc. Docker and the Docker logo are
 trademarks of Docker, Inc. Oracle and MySQL are trademarks of Oracle and/or its affiliates. Next.js and Vercel are
 trademarks of Vercel, Inc. GitHub, GitHub Actions and GitHub Copilot are trademarks of GitHub, Inc. Postgres and
-PostgreSQL are trademarks of the PostgreSQL Community Association of Canada. All other marks belong to their owners.
+PostgreSQL are trademarks of the PostgreSQL Community Association of Canada. WordPress is a trademark of the WordPress
+Foundation. The Angular logo is by Google, used under CC BY 4.0. All other marks belong to their owners.
 
 ## If you are an owner and want a change
 

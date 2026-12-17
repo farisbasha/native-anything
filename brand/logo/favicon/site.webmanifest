@@ -1,6 +1,6 @@
 {
   "name": "rewrite-anything",
-  "short_name": "rwa",
+  "short_name": "rewrite-anything",
   "icons": [
     {
       "src": "icon-192.png",
@@ -19,7 +19,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#000000",
+  "theme_color": "#1D44D8",
   "background_color": "#FFFFFF",
   "display": "standalone"
 }
