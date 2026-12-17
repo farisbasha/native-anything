@@ -69,6 +69,9 @@ on:
         description: Noise probe instead of a proof (scripts/android-noise-probe.sh, screens = the screens to probe, empty = today habit)
         default: false
         type: boolean
+      flows:
+        description: Maestro flow files in the repo, space separated; after the proof each runs on the original and the port (rwa flows run, checkpoints judged like screens)
+        default: ''
       defects:
         description: After the proof, build and prove each planted defect of defects.json next to the config (RWA_DEFECT=<id>, only the screen it touches)
         default: false
@@ -148,6 +151,11 @@ jobs:
             ~/.gradle/wrapper
           key: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('examples/**/pubspec.yaml', 'examples/**/build.gradle.kts', 'examples/**/package-lock.json') }}
           restore-keys: flutter-gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+      - name: Maestro (flows only)
+        if: ${{ inputs.flows != '' && inputs.flows != null }}
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -268,6 +276,17 @@ jobs:
         timeout-minutes: 90
         run: bash scripts/android-proof.sh
 
+      - name: Behavioural flows (rwa flows run)
+        if: ${{ !inputs.probe && inputs.flows != '' && inputs.flows != null }}
+        timeout-minutes: 60
+        env:
+          FLOWS: ${{ inputs.flows }}
+        run: |
+          export PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools:$PATH"
+          cd "$CI_DIR"
+          ARGS=""; for f in $FLOWS; do ARGS="$ARGS $GITHUB_WORKSPACE/$f"; done
+          node "$GITHUB_WORKSPACE/dist/src/cli.js" flows run $ARGS --no-build --config "$CI_CONFIG" --report "$RWA_OUT/report/proof-report.v0.json" | tee -a "$GITHUB_STEP_SUMMARY" || echo "flows exit $? (differences are reported above)"
+
       - name: Planted defects, one by one
         if: ${{ !inputs.probe && inputs.defects }}
         timeout-minutes: 120
@@ -285,6 +304,7 @@ jobs:
             ${{ runner.temp }}/rwa-out/noise
             ${{ runner.temp }}/rwa-out/probe
             ${{ runner.temp }}/rwa-out/defects
+            ${{ runner.temp }}/rwa-out/flows
           if-no-files-found: warn
           retention-days: 30
 
