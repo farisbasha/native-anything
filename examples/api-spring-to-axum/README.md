@@ -1,44 +1,48 @@
-# Example: RealWorld (Conduit): Spring to Axum
+# Example: RealWorld (Conduit), Spring Boot 2.6 to Axum 0.8 (Rust)
 
-A Axum port of a Spring backend, checked with `rwa prove api`. Pack: [packs/spring-to-axum](../../packs/spring-to-axum).
-
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+A Rust port (Axum, Tokio, sqlx with SQLite) of the Spring Boot RealWorld backend, proven by `rwa prove api` **in this
+repository's CI on a GitHub-hosted ubuntu runner**, against the original built from its pinned commit on Java 11.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+| Spring Boot 2.6.3 + MyBatis + SQLite (Java 11) | Axum 0.8 + Tokio + sqlx + SQLite (Rust 1.92), same schema and SQL | 516 of 516 (verdict `pass`) | 0 / 0 / 0 (18 waived, see below) | 0 of 495 requests differ between two runs of the original |
+
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
+[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 49997814722 on this
+branch produced them. Pre-registration, port log and planted defects: [packs/spring-to-axum/proof](../../packs/spring-to-axum/proof).
 
 ## What is compared
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-spring-to-nestjs): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+The corpus, rig and pins of `examples/api-spring-to-nestjs`, unchanged: 157 requests of the RealWorld conformance
+collection (its `/api` prefix removed, because the original serves at `/`), 67 `flow/` requests and 271 generated
+probes, 495 requests per run; with 6 database tables and 15 access-matrix rows, 516 items. The waiver
+`corpus-cascade-both-sides` (18 items) is the one of that config: the collection creates articles without `tagList`,
+the original answers 500, so later requests use a placeholder slug or comment id on both sides.
 
 ## How the port was made
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+Spring's filters are tower layers around the router, on the raw path (`port/src/spring.rs`): the JWT filter and
+Spring Security's rules (401 with no body before routing), OPTIONS, Spring Boot's error JSON, 405 with `Allow`.
+Bodies are read with Jackson's root-unwrapping and coercion rules; Bean Validation messages are collected in the
+validators' order. The data layer sends the MyBatis mapper SQL on the original's Flyway schema (`port/src/db.rs`), and
+the Java helpers (`String.hashCode`, `HashSet` order, the slug regex) are tested against a JDK's output
+(`port/src/java.rs`). The NestJS port of the same original was the map; every rule was rechecked against the original
+itself. Where the pack was wrong or silent: [PORT-LOG](../../packs/spring-to-axum/proof/PORT-LOG.md).
 
-## Reproduce it
+## Reproduce
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+In CI: Actions tab, workflow "API proof (hosted)", `pair` = `spring-to-axum`; planted defects: "API seeded defects
+(hosted)", `pair` = `api-spring-to-axum`. Locally, with Docker (bash 4: run it on Linux):
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-spring-to-axum out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-spring-to-axum out
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-sa-*`
-and the host ports are 18251 (original) and 18252 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+## Limits
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/spring-to-axum/pack.yaml`, and run `rwa report validate` on the report.
+One API shape, JSON only, SQLite on both sides, sequential requests, no load. Not compared: `/graphql`, headers
+outside the judge's set (for example `Accept` on a 415), Jackson's coercion of a float to a string field. Nothing here
+says Axum is faster or better than Spring Boot.
 
-## Limits and licences
-
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-spring-to-nestjs: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+The Axum port is MIT licensed like the original (`port/LICENSE-original`, copyright Aisensiy).
