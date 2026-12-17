@@ -1,0 +1,212 @@
+{
+  "states": [
+    {
+      "name": "login"
+    },
+    {
+      "name": "dashboard",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    },
+    {
+      "name": "customize-scrolled",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Customize dashboard"
+        },
+        {
+          "scroll": 608
+        }
+      ]
+    },
+    {
+      "name": "nav",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Open navigation"
+        }
+      ]
+    },
+    {
+      "name": "customize",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Customize dashboard"
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Manage users"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "name": "users-no-match",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Manage users"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "type": {
+            "selector": "input[placeholder='Search users…']",
+            "text": "zzz"
+          }
+        },
+        {
+          "blur": true
+        }
+      ]
+    },
+    {
+      "name": "user-form-invalid",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Manage users"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "tap": "Add user"
+        },
+        {
+          "type": {
+            "selector": "dialog input[minlength='2']",
+            "text": "Test User"
+          }
+        },
+        {
+          "type": {
+            "selector": "dialog input[type='email']",
+            "text": "a@b"
+          }
+        },
+        {
+          "blur": true
+        },
+        {
+          "tap": "Save changes"
+        }
+      ]
+    },
+    {
+      "name": "delete-confirm",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Manage users"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "tap": "Delete Amelia Hassan"
+        }
+      ]
+    },
+    {
+      "name": "activity",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "View all activity"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "actions": [
+        {
+          "tap": "Administrator Full access to sample user management."
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "tap": "Open navigation"
+        },
+        {
+          "tap": "Settings"
+        },
+        {
+          "wait": 1500
+        }
+      ]
+    },
+    {
+      "name": "viewer",
+      "actions": [
+        {
+          "tap": "Viewer Read-only access to the workspace."
+        },
+        {
+          "wait": 2000
+        }
+      ]
+    }
+  ]
+}
