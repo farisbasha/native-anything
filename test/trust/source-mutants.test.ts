@@ -6,7 +6,13 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { cmdTrust, readReports } from '../../src/commands/trust.js';
-import { buildReport, compareReports, mergeShards, portOf, reportProblems } from '../../src/modes/trust/mutate/engine.js';
+import {
+  buildReport,
+  compareReports,
+  mergeShards,
+  portOf,
+  reportProblems,
+} from '../../src/modes/trust/mutate/engine.js';
 import {
   digestTree,
   findSites,
@@ -157,7 +163,14 @@ test('shards of one plan join into the report of the whole plan, in plan order',
     firstFailing: [],
     seconds: 1,
   });
-  const base = { verdict: 'pass' as const, summary: 'ok', seconds: 1, firedBy: [], failing: 0, firstFailing: [] };
+  const base = {
+    verdict: 'pass' as const,
+    summary: 'ok',
+    seconds: 1,
+    firedBy: [],
+    failing: 0,
+    firstFailing: [],
+  };
   const mk = (i: number) =>
     buildReport({
       shard: `${i}/2`,
@@ -170,9 +183,22 @@ test('shards of one plan join into the report of the whole plan, in plan order',
       base,
       results: plan.map(row).filter((_, k) => k % 2 === i),
     });
-  const merged = mergeShards([mk(1), mk(0)], plan.map((m) => m.id));
-  assert.deepEqual(merged.mutants.map((m) => m.id), plan.map((m) => m.id));
+  const merged = mergeShards(
+    [mk(1), mk(0)],
+    plan.map((m) => m.id),
+  );
+  assert.deepEqual(
+    merged.mutants.map((m) => m.id),
+    plan.map((m) => m.id),
+  );
   assert.equal(merged.summary.judged, 6);
   assert.equal(merged.summary.caught, 3);
-  assert.throws(() => mergeShards([mk(0), mk(0)], plan.map((m) => m.id)), /two shards/);
+  assert.throws(
+    () =>
+      mergeShards(
+        [mk(0), mk(0)],
+        plan.map((m) => m.id),
+      ),
+    /two shards/,
+  );
 });
