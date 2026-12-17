@@ -87,7 +87,11 @@ case "$CMD" in
     for try in 1 2 3 4 5; do
       ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 -q $refresh && break
       refresh=--refresh-dependencies
-      [ "$try" = 5 ] && { echo "gradle failed 5 times"; exit 1; }
+      if [ "$try" = 5 ]; then
+        # say why: the HTTP answers of the last try (Gradle only says "not found")
+        ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64 --info 2>&1 | grep -iE "status code|HTTP/|Could not (GET|HEAD)|refused|timed out" | sort | uniq -c | head -20 || true
+        echo "gradle failed 5 times"; exit 1
+      fi
       pause=$((try * 45)) # the portals are sometimes away for a minute or two
       echo "gradle failed (try $try), retrying in $pause s"; sleep "$pause"
     done
