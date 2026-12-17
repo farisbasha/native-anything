@@ -41,6 +41,9 @@ Written while preparing the pre-registration and, later, during the port. The fi
 16. The templates put API text into HTML strings; the port renders text (React escapes it). Not visible with the fixtures.
 17. First complete run: 36 of 36 at 0 px, no console error. Nothing fixed after it.
 18. The element tree holds no select's shown text: the renamed option in `edit-open` is checked by pixels only.
+19. First planted-defect run: `option-value-sent` came out "caught" because its state, `edit-done`, was captured alone, without the
+    job that `create-done` writes before it in the flow; the original's capture has that job. The catch was the missing row, not the
+    defect. Every defect now replays the writing states that precede its state, in flow order, and the control row covers that path.
 
 ## Turned into rules
 
@@ -59,6 +62,7 @@ Written while preparing the pre-registration and, later, during the port. The fi
 - ajax.08: from entry 15
 - dom.19: from entry 16
 - dom.14: from entry 18
+- done-when.05: from entry 19
 
 ## Not turned into rules
 

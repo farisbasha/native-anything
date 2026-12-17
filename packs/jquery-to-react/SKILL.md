@@ -34,7 +34,7 @@ Ids are short; the full id is `jquery-to-react/<id>`. Cite them in your mapping 
 
 | File | Phases | Areas | Rule ids |
 |---|---|---|---|
-| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (4) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
 | [mappings/dom-and-events.md](mappings/dom-and-events.md) | port, fix | all | `dom.*` (19) |

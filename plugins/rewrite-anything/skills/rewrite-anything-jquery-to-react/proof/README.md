@@ -23,7 +23,9 @@ element, text node and inline style, dumped from Chrome), not only from its temp
 
 ## Planted defects
 
-See [DEFECTS.md](DEFECTS.md).
+[DEFECTS.md](DEFECTS.md): **10 of 14 caught**, 7 of them behaviour (a carousel arrow, the sign-in guard, a fade, the request encoding,
+a list not emptied, a missing message, a sign-up as admin), with an unchanged control copy that passes. The 4 misses are explained
+there: each changes nothing the flow's states show.
 
 ## Not covered
 
@@ -33,4 +35,6 @@ json-server, a modal and a date picker. Learned while porting:
 
 - markup inside API text (`dom.19`): the original renders it as HTML, the port as text; the fixtures have none;
 - the carousel's keyboard and touch controls (Bootstrap's `keyboard` and `touch` options) are not ported and not compared;
-- a select's shown text is checked by pixels only (the element tree does not hold it).
+- a select's shown text is checked by pixels only (the element tree does not hold it);
+- planted defects at desktop size only; a non-admin sign-in, the detail page after an update and a dashboard load after logout are
+  not in the flow (the three behaviour misses).

@@ -3,6 +3,8 @@
 # each one touches with the proof's flow steps (the mock reset before each capture), and judges it three ways against the original
 # captured twice by gate.sh: structure, default pixel, strict pixel at the noise floor. A control row (the port unchanged, built and
 # judged the same way) must pass all three; without it a "caught" may be a broken build.
+# The mock keeps what the flow writes, so a state is only comparable after the same writing states ran before it: each defect's
+# state list includes the earlier writing states of the flow (create-done before edit-done and delete-done), run in flow order.
 # Usage: RWA=... CHROME_BIN=... ./mutants.sh <workdir> [device]     Needs <workdir>/original-captures from gate.sh.
 # Result: <workdir>/mutants/results.tsv
 set -euo pipefail
@@ -51,7 +53,7 @@ PY
 
 : > "$work/mutants/results.tsv"
 # control: the port unchanged
-mutate control-unchanged "home signin dashboard create-open" src/pages/index.tsx "mount(<Home />);" "mount(<Home />);"
+mutate control-unchanged "home signin dashboard create-open create-done edit-done delete-done" src/pages/index.tsx "mount(<Home />);" "mount(<Home />);"
 # ---- looks
 mutate text-changed home src/Chrome.tsx "<a href=\"signup.html\">Sign Up</a>" "<a href=\"signup.html\">Signup</a>"
 mutate truncation-off-by-one home src/pages/index.tsx "\`\${s.slice(0, n + 1)}...\`" "\`\${s.slice(0, n)}...\`"
@@ -78,9 +80,9 @@ mutate list-not-emptied create-done src/pages/dashboard.tsx "      setRows([]);
       showToast('Job successfully created', 'success');" "      getJobListing();
       backToTable();
       showToast('Job successfully created', 'success');"
-mutate option-value-sent edit-done src/pages/dashboard.tsx "const selectedText = (s: HTMLSelectElement | null) => s?.selectedOptions[0]?.text ?? '';" "const selectedText = (s: HTMLSelectElement | null) => s?.value ?? '';"
+mutate option-value-sent "create-done edit-done" src/pages/dashboard.tsx "const selectedText = (s: HTMLSelectElement | null) => s?.selectedOptions[0]?.text ?? '';" "const selectedText = (s: HTMLSelectElement | null) => s?.value ?? '';"
 mutate select-bug-fixed edit-open src/pages/dashboard.tsx "      setTypeLabels((l) => l.map((x, i) => (i === ti ? job.job_type : x)));" "      void ti;"
-mutate delete-no-toast delete-done src/pages/dashboard.tsx "      showToast('Job successfully deleted', 'success');" ""
+mutate delete-no-toast "create-done edit-done delete-done" src/pages/dashboard.tsx "      showToast('Job successfully deleted', 'success');" ""
 mutate signup-admin signup-not-admin src/pages/signup.tsx "is_admin: false, password" "is_admin: true, password"
 mutate logout-keeps-user logout src/pages/dashboard.tsx "      localStorage.removeItem('jsonServerUser');
       window.location.href = 'signin.html';" "      window.location.href = 'signin.html';"
