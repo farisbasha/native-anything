@@ -87,7 +87,7 @@ class AppState(private val store: Store, start: List<Screen>, menu: Boolean, pic
     }
 
     /** SettingsFragment: the checkbox writes the theme and recreates the activity. */
-    fun setDark(on: Boolean) {
+    fun switchNight(on: Boolean) {
         store.setDark(on)
         dark = on
     }
