@@ -249,7 +249,7 @@
     "rwa trust render|check",
     "rwa new eval-task <id> [--from <task>]",
     "rwa docs check [--dir <repo>] [--json]",
-    "rwa poster <pack> [--out f.png] [--size 1280x640]",
+    "rwa poster <pack> [--out f.png] [--size 1280x640] [--theme light|dark]",
     "rwa web capture <url|dir> --flow <f>",
     "rwa init [--agent claude|cursor|codex|copilot|all] [--pack <id,...>] [--dir <project>] [--dry-run] [--force]",
     "rwa init --agent claude --guard [--original <dir,...>]",
