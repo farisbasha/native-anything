@@ -6,7 +6,7 @@ evidence: https://github.com/gothinkster/angularjs-realworld-example-app/blob/08
 ---
 # Routing, data and services
 
-ui-router 0.x and ngRoute to React Router; `$http`, `$q` and services to `fetch` and modules. From the ui-router 0.4 and
+ui-router 0.x to React Router; `$http`, `$q` and services to `fetch` and modules. From the ui-router 0.4 and
 AngularJS `$http` documentation and the pinned sample.
 
 | id | AngularJS | React | Why |
@@ -20,10 +20,9 @@ AngularJS `$http` documentation and the pinned sample.
 | routing.07 | `ui-sref-active="active"` | A computed class | It sets no `aria-current`; react-router's `NavLink` does. |
 | routing.08 | `$state.go('app.register')` | `navigate('/register')` | |
 | routing.09 | `$stateParams.slug` | `useParams()` | |
-| routing.10 | `$routeProvider.when('/x', { templateUrl, controller })` (ngRoute) | A route element | |
 | http.01 | `$http({ url, method, data })` resolving to `res.data` | `fetch` + `res.json()` | `$http` rejects on any status outside 200-299 with the parsed body in `err.data`; reproduce that before porting the `.then(ok, err)` code. |
 | http.02 | `$httpProvider.interceptors` (token header, 401 handler) | One fetch wrapper all calls go through | The interceptor's 401 branch (here a full page reload) is behaviour too. |
-| http.03 | `$q.defer()`, `$q.when`, `$q.all` | `new Promise`, `Promise.resolve`, `Promise.all` | `$q` callbacks run inside a digest; plain promises need a state update to re-render. |
+| http.03 | `$q.defer()` | `new Promise`, or `async`/`await` | `$q` callbacks run inside a digest; plain promises need a state update to re-render. |
 | http.04 | A service (`.service('User', User)`) holding `this.current` that templates read | A context provider or a small store with subscribe | AngularJS re-renders every watcher after a digest; React only re-renders what reads changed state. |
 | http.05 | `$window.localStorage[key]` | `localStorage.getItem(key)` | |
 | http.06 | `$rootScope.$on('$stateChangeSuccess')` setting `pageTitle` | `useEffect` on the location that sets `document.title` | |

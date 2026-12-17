@@ -198,8 +198,8 @@ Ids are short; the full id is `angularjs-to-react/<id>`. Cite them in your mappi
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
-| [mappings/components-and-directives.md](mappings/components-and-directives.md) | port, fix | all | `components.*` (18) |
-| [mappings/routing-and-http.md](mappings/routing-and-http.md) | port, fix | all | `routing.*` (10), `http.*` (6) |
+| [mappings/components-and-directives.md](mappings/components-and-directives.md) | port, fix | all | `components.*` (17) |
+| [mappings/routing-and-http.md](mappings/routing-and-http.md) | port, fix | all | `routing.*` (9), `http.*` (6) |
 | [mappings/forms.md](mappings/forms.md) | port, fix | all | `forms.*` (7) |
 
 ## What the check cannot see

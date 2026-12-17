@@ -36,14 +36,14 @@ directives, `$http` with interceptors, `$q`, `ui-router` states with `resolve`, 
 
 | Part of AngularJS | Here |
 |---|---|
-| `.component()` with `bindings` (`<`, `=`, `&`), `ng-transclude` | 11 components |
+| `.component()` with `bindings` (`=`, `&`), `ng-transclude` | 11 components |
 | ui-router 0.4 | abstract `app` state with `resolve`, child states, `ui-sref`, `ui-sref-active`, `$state.go`, `otherwise` |
 | `$http`, interceptor, `$q` | token header, 401 handler, deferreds in the services |
 | directive, `$scope.$watch` | `show-authed` (attribute directive, `link` function, `$watch` on the user); the header watches the user too |
 | forms | `ng-model`, `ng-submit`, `ng-disabled` on a fieldset, `ng-keyup` with `$event.keyCode` |
 | filters | the built-in `date` filter in templates |
 | `$rootScope` | page title on `$stateChangeSuccess` |
-| **Not exercised** | `$scope`-style controllers (`ng-controller`), custom filters, `ngRoute`, `$compile`, `$timeout`, a modal (Conduit has none: the jquery-to-react proof covers one) |
+| **Not exercised** | one-way `<` bindings, `ng-if`, `$scope`-style controllers (`ng-controller`), custom filters, `ngRoute`, `$compile`, `$timeout`, a modal (Conduit has none: the jquery-to-react proof covers one) |
 
 ## States (phone 384 x 762 and desktop 1280 x 900)
 
@@ -74,8 +74,8 @@ The flow's clock is the default (2 March 2026); the token is in `localStorage`, 
 
 Noise: the original against its second capture, macOS and Chrome 159, both viewports: **0 px in all 36**, no console error in any
 state. The hosted run measures its own floor on ubuntu. `build-original.sh` was also run on linux-x64 (node:22 container): it
-builds; its `main.js` is not byte-identical to the macOS build (the bundle differs between the two machines), which is why only
-captures of one machine are ever compared.
+builds, with AngularJS 1.5.11 in the bundle. Its `main.js` has the same size as the macOS build and another hash: gulp registers the
+templates in the order the file system lists them, the code is the same.
 
 ## What counts
 
@@ -88,8 +88,10 @@ A state passes only if **all** of these pass, with no waiver, no ignore rule and
 
 The proof is the hosted run on `main`. The application passes with 36 of 36; otherwise it is recorded as failed.
 
-Rules for the port: written from this pack's files and the application's source only. The numbers of the **first** complete
-local run are kept as they are, before any fix. Every place where the pack was wrong or silent is logged in the port log; a fix
+Rules for the port: written from this pack's files, the application's source and the DOM the built original renders (read in all 18
+states while preparing this file). The whole port is written before anything is compared, although the pack tells a user to check unit
+by unit (`per-unit.05`): that way the **first** complete local run, all 36 results, measures what the rules alone achieve. Its numbers are
+kept as they are, before any fix. Every place where the pack was wrong or silent is logged in the port log; a fix
 after the first run is allowed and logged with what it fixed. No change to a comparator, a tolerance, the flow, the mock or this
 state list after the port starts; if one turns out to be necessary it is reported here as a deviation with its reason.
 
