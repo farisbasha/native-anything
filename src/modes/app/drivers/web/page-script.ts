@@ -377,8 +377,8 @@ export const EXTRACT_TREE_SCRIPT = String.raw`(() => {
     }
     return o;
   };
-  // The element's own text as drawn: adjacent text nodes join as they are (React writes `#{tag}` as "#" and "security", drawn
-  // "#security"), a comment between them draws nothing (server-rendered React's `<!-- -->`), an element between them keeps a space.
+  // The element's own text as drawn: adjacent text nodes join as they are (React writes #{tag} as "#" and "security", drawn
+  // "#security"), a comment between them draws nothing (server-rendered React's empty comment), an element between them keeps a space.
   const ownText = (el) => {
     let s = '';
     let seen = false;
