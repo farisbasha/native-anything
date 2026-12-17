@@ -1,0 +1,153 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 865b277..ac33d48 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -21,6 +21,9 @@ android {
+     }
+     buildTypes {
+         release {
++            // rewrite-anything: debug-signed and debuggable so adb can install it and seed its data (run-as)
++            signingConfig signingConfigs.debug
++            debuggable true
+             minifyEnabled true
+             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+         }
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index a7d00cb..500fce6 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -46,6 +46,17 @@
+             />
+         <service android:name=".Utility.DeleteNotificationService"
+             />
++        <!-- rewrite-anything route hook (proof only): minimaltodo://<screen> -->
++        <activity android:name=".RwaRouteActivity"
++            android:theme="@android:style/Theme.NoDisplay"
++            android:exported="true">
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.BROWSABLE" />
++                <data android:scheme="minimaltodo" />
++            </intent-filter>
++        </activity>
+         <activity android:name=".Settings.SettingsActivity"
+             android:parentActivityName=".Main.MainActivity"
+ 
+diff --git a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java
+index 01ea89a..f3a4be3 100644
+--- a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java
++++ b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/AddToDo/AddToDoFragment.java
+@@ -326,6 +326,15 @@ public class AddToDoFragment extends AppDefaultFragment implements DatePickerDia
+ 
+             }
+         });
++        // rewrite-anything route hook (proof only): minimaltodo://edit?id=<id>&open=date opens the date picker
++        if ("date".equals(getActivity().getIntent().getStringExtra(com.example.avjindersinghsekhon.minimaltodo.RwaRouteActivity.OPEN))) {
++            view.post(new Runnable() {
++                @Override
++                public void run() {
++                    mDateEditText.performClick();
++                }
++            });
++        }
+ 
+ 
+         mTimeEditText.setOnClickListener(new View.OnClickListener() {
+diff --git a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java
+index a981c20..aa40a3d 100644
+--- a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java
++++ b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/Main/MainActivity.java
+@@ -23,6 +23,15 @@ public class MainActivity extends AppDefaultActivity {
+         if (actionBar != null) {
+             actionBar.setDisplayHomeAsUpEnabled(false);
+         }
++        // rewrite-anything route hook (proof only): minimaltodo://list?open=menu shows the overflow menu
++        if ("menu".equals(getIntent().getStringExtra(com.example.avjindersinghsekhon.minimaltodo.RwaRouteActivity.OPEN))) {
++            toolbar.postDelayed(new Runnable() {
++                @Override
++                public void run() {
++                    toolbar.showOverflowMenu();
++                }
++            }, 300);
++        }
+     }
+ 
+     @Override
+diff --git a/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/RwaRouteActivity.java b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/RwaRouteActivity.java
+new file mode 100644
+index 0000000..193ec0e
+--- /dev/null
++++ b/app/src/main/java/com/example/avjindersinghsekhon/minimaltodo/RwaRouteActivity.java
+@@ -0,0 +1,71 @@
++package com.example.avjindersinghsekhon.minimaltodo;
++
++import android.app.Activity;
++import android.content.Intent;
++import android.net.Uri;
++import android.os.Bundle;
++
++import com.example.avjindersinghsekhon.minimaltodo.About.AboutActivity;
++import com.example.avjindersinghsekhon.minimaltodo.AddToDo.AddToDoActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Main.MainActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Main.MainFragment;
++import com.example.avjindersinghsekhon.minimaltodo.Reminder.ReminderActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Settings.SettingsActivity;
++import com.example.avjindersinghsekhon.minimaltodo.Utility.StoreRetrieveData;
++import com.example.avjindersinghsekhon.minimaltodo.Utility.ToDoItem;
++import com.example.avjindersinghsekhon.minimaltodo.Utility.TodoNotificationService;
++
++import java.util.ArrayList;
++
++/**
++ * rewrite-anything route hook (added for the proof, not part of the original app): opens one screen from a
++ * minimaltodo://<screen>?id=<todo id>&open=<menu|date> link with the same extras the app's own code passes.
++ */
++public class RwaRouteActivity extends Activity {
++    public static final String OPEN = "rwa_open";
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        Uri uri = getIntent().getData();
++        String screen = uri == null || uri.getHost() == null ? "" : uri.getHost();
++        String id = uri == null ? null : uri.getQueryParameter("id");
++        String open = uri == null ? null : uri.getQueryParameter("open");
++        Intent next;
++        switch (screen) {
++            case "add":
++                next = new Intent(this, AddToDoActivity.class);
++                next.putExtra(MainFragment.TODOITEM, new ToDoItem("", "", false, null));
++                break;
++            case "edit":
++                next = new Intent(this, AddToDoActivity.class);
++                next.putExtra(MainFragment.TODOITEM, find(id));
++                break;
++            case "reminder":
++                next = new Intent(this, ReminderActivity.class);
++                next.putExtra(TodoNotificationService.TODOUUID, find(id).getIdentifier());
++                break;
++            case "settings":
++                next = new Intent(this, SettingsActivity.class);
++                break;
++            case "about":
++                next = new Intent(this, AboutActivity.class);
++                break;
++            default:
++                next = new Intent(this, MainActivity.class);
++        }
++        if (open != null) next.putExtra(OPEN, open);
++        next.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
++        startActivity(next);
++        finish();
++        overridePendingTransition(0, 0);
++    }
++
++    private ToDoItem find(String id) {
++        ArrayList<ToDoItem> items = MainFragment.getLocallyStoredData(new StoreRetrieveData(this, MainFragment.FILENAME));
++        for (ToDoItem item : items) {
++            if (item.getIdentifier().toString().equals(id)) return item;
++        }
++        throw new IllegalArgumentException("no to-do with id " + id);
++    }
++}
