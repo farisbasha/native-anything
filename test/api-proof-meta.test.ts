@@ -54,6 +54,21 @@ describe('api-proof meta.mjs', () => {
     assert.ok(m.stack.some((s: { id: string }) => s.id === 'fastify'));
   });
 
+  it("write: records the application of a proof that is not the pack's first (proof.json `app`)", () => {
+    const dir = path.join(tmp, 'second');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'proof.json'),
+      JSON.stringify({ schema: 0, id: 'x-to-y-second', pack: 'x-to-y', app: 'second' }),
+    );
+    const out = path.join(tmp, 'out-second');
+    const r = node('write', '--proof', dir, '--out', out, '--kind', 'prove', '--judge-sha', 'a'.repeat(40));
+    assert.equal(r.status, 0, r.stderr);
+    const m = JSON.parse(fs.readFileSync(path.join(out, 'proof-meta.json'), 'utf8'));
+    assert.equal(m.pack, 'x-to-y');
+    assert.equal(m.app, 'second');
+  });
+
   it('write: refuses a missing required flag', () => {
     assert.notEqual(node('write', '--proof', repo).status, 0);
   });
