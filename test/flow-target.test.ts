@@ -39,14 +39,21 @@ describe('Android flow: which control a tap goes to', () => {
   });
 
   it('a control below the visible area is scrolled to first; above it, the other way', () => {
-    assert.deepEqual(planTap([item('🗑️ Reset all data', 1700)], '🗑️ Reset all data', 0, view), { scroll: 'down' });
+    assert.deepEqual(planTap([item('🗑️ Reset all data', 1700)], '🗑️ Reset all data', 0, view), {
+      scroll: 'down',
+    });
     assert.deepEqual(planTap([item('Back', -300)], 'Back', 0, view), { scroll: 'up' });
     // partly cut by the edge: not a safe tap either
     assert.deepEqual(planTap([item('Save', 820)], 'Save', 0, view), { scroll: 'down' });
   });
 
   it('only controls count, and a miss names the controls there are', () => {
-    const p = planTap([item('Title', 100, { interactive: false, role: 'text' }), item('Save', 300)], 'Title', 0, view);
+    const p = planTap(
+      [item('Title', 100, { interactive: false, role: 'text' }), item('Save', 300)],
+      'Title',
+      0,
+      view,
+    );
     assert.ok('error' in p);
     assert.match((p as { error: string }).error, /nothing with "Title"; candidates: Save/);
   });

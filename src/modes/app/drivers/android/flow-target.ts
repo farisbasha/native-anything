@@ -16,11 +16,7 @@ export interface Visible {
 }
 
 /** React Native joins a pressable's child labels with ", "; the web with a space. An emoji may carry a variation selector on one side. */
-export const normName = (s: string): string =>
-  s
-    .replace(/[︎️]/g, '')
-    .replace(/,\s+/g, ' ')
-    .replace(/\s+/g, '');
+export const normName = (s: string): string => s.replace(/[︎️]/g, '').replace(/,\s+/g, ' ').replace(/\s+/g, '');
 
 /** Part of a control within this distance of an edge is not a safe place to tap. */
 const EDGE = 4;
@@ -31,7 +27,8 @@ export function planTap(items: TreeItem[], label: string, nth: number, visible: 
   const exact = controls.filter((i) => normName(i.name) === want);
   const partial = controls.filter((i) => i.name && normName(i.name).includes(want));
   const hit = (exact.length ? exact : partial)[nth];
-  if (!hit) return { error: `nothing with "${label}"; candidates: ${controls.map((i) => i.name).join(' | ')}` };
+  if (!hit)
+    return { error: `nothing with "${label}"; candidates: ${controls.map((i) => i.name).join(' | ')}` };
   const { y, h } = hit.rect;
   if (y < visible.top + EDGE) return { scroll: 'up' };
   if (y + h > visible.bottom - EDGE) return { scroll: 'down' };
