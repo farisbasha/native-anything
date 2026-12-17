@@ -106,6 +106,12 @@ export interface PageMessage {
   text: string;
 }
 
+/** A JavaScript dialog the page opened (`alert`, `confirm`, `prompt`, `beforeunload`), in order. */
+export interface PageDialog {
+  type: string;
+  message: string;
+}
+
 interface NavigationWatch {
   started: boolean;
   loaded: boolean;
@@ -118,6 +124,7 @@ const NAVIGATED =
 
 export class WebSession {
   private readonly messages: PageMessage[] = [];
+  private readonly dialogs: PageDialog[] = [];
 
   private constructor(
     readonly cdp: CdpConnection,
@@ -244,6 +251,16 @@ export class WebSession {
   }
 
   private listen(): void {
+    // A dialog stops the page until it is answered: every evaluation would wait, and the capture would hang. Accept each one (OK
+    // for `confirm`, the default text for `prompt`), as a person who clicks OK, and record it.
+    this.cdp.on('Page.javascriptDialogOpening', (p, sid) => {
+      if (sid !== undefined && sid !== this.sessionId) return;
+      const d = p as { type: string; message: string; defaultPrompt?: string };
+      this.dialogs.push({ type: d.type, message: d.message });
+      this.send('Page.handleJavaScriptDialog', { accept: true, promptText: d.defaultPrompt ?? '' }).catch(
+        () => undefined,
+      );
+    });
     const text = (a: { value?: unknown; description?: string; type?: string }) =>
       a.value !== undefined ? String(a.value) : (a.description ?? a.type ?? '');
     this.cdp.on('Runtime.exceptionThrown', (p) => {
@@ -259,11 +276,12 @@ export class WebSession {
   }
 
   /** What the pages of this session reported so far. The address and port of the server are cut, so two runs read the same. */
-  async pageLog(base: string): Promise<{ address: string; messages: PageMessage[] }> {
+  async pageLog(base: string): Promise<{ address: string; messages: PageMessage[]; dialogs: PageDialog[] }> {
     const cut = (t: string) => t.split(base).join('');
     return {
       address: cut(await this.eval<string>('location.href')),
       messages: this.messages.map((m) => ({ ...m, text: cut(m.text) })),
+      dialogs: this.dialogs.map((d) => ({ ...d, message: cut(d.message) })),
     };
   }
 
