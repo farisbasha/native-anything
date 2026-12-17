@@ -42,8 +42,11 @@ The report above is the run of 18 December after the port moved to axios 1.22 (p
 ## Hosted run on main (the ledger)
 
 GitHub-hosted ubuntu, Chrome 158, run 50130649453, judge and port at the merge commit of #482: **42 of 42 pass**, no waiver,
-attested ledger entry `vue2-to-vue3/2026-12-17-50130649453`. That run used axios 0.19.2; the axios 1.x port is judged by the next
-run from main.
+attested ledger entry `vue2-to-vue3/2026-12-17-50130649453`. That run used axios 0.19.2.
+
+After the move to axios 1.22 (#500), run 50145875333 from main (judge `57d80996`, port tree `887f4efc`, Chrome 158): **42 of 42
+pass**, no waiver. Three phone states differ from the original by 2, 31 and 2 px (`home-modal-ok`, `login`, `menu-outside`); each is
+exactly that state's own difference between two captures of the original on the runner, so each budget is its noise floor.
 
 ## Seeded defects
 
