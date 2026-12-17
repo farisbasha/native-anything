@@ -4,8 +4,8 @@
 #   <pair-dir>   a folder with web-proof.json (docs/web-proofs.md)
 #   <out-dir>    gets <device>/<side>-a and <device>/<side>-b, one <state>.png and <state>.tree.json each
 # Needs RWA (path of dist/src/cli.js) and Chrome (CHROME_BIN or google-chrome). The mock API of the pair, when it has one, is
-# started here on the port web-proof.json names. A port that needs a server (`portServer`) is started with the pair's own script
-# and captured at its address; with `pageChecks` the captures also record the console and the page without JavaScript. Never reads anything from the built app except by loading it in Chrome.
+# started here on the port web-proof.json names. A side that needs a server (`portServer`, `originalServer`) is started with the
+# pair's own script and captured at its address; with `pageChecks` the captures also record the console and the page without JavaScript. Never reads anything from the built app except by loading it in Chrome.
 set -euo pipefail
 pair="$(cd "${1:?pair dir}" && pwd)"
 dist="$(cd "${2:?built app dir}" && pwd)"
@@ -26,15 +26,19 @@ if [ -n "$mock" ]; then
   sleep 1
 fi
 target="$dist"
-server="$(cfg portServer.script)"
-if [ "$side" = port ] && [ -n "$server" ]; then
-  server_port="$(cfg portServer.port)"
+# A side that needs a server: `portServer` for the port, `originalServer` for an original that cannot be served as files
+# (a PHP or other server-rendered site). Both scripts get <built-dir> <port> and run in the foreground.
+server="$(cfg "${side}Server.script")"
+if [ -n "$server" ]; then
+  server_port="$(cfg "${side}Server.port")"
+  wait_s="$(cfg "${side}Server.startSeconds")"
+  wait_s="${wait_s:-60}"
   "$pair/$server" "$dist" "$server_port" >"$out/server.log" 2>&1 & server_pid=$!
   target="http://127.0.0.1:$server_port"
-  for i in $(seq 1 60); do
-    kill -0 "$server_pid" 2>/dev/null || { echo "the port's server stopped:" >&2; tail -20 "$out/server.log" >&2; exit 1; }
+  for i in $(seq 1 "$wait_s"); do
+    kill -0 "$server_pid" 2>/dev/null || { echo "the $side's server stopped:" >&2; tail -20 "$out/server.log" >&2; exit 1; }
     curl -s -o /dev/null "$target/" && break
-    [ "$i" = 60 ] && { echo "the port's server did not answer on $target" >&2; tail -20 "$out/server.log" >&2; exit 1; }
+    [ "$i" = "$wait_s" ] && { echo "the $side's server did not answer on $target" >&2; tail -20 "$out/server.log" >&2; exit 1; }
     sleep 1
   done
 fi
