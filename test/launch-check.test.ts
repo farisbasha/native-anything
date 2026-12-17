@@ -25,18 +25,32 @@ describe('port launch step: which routes, and did each open', () => {
   });
 
   it('opens: the app settled, answered, and shows neither a not-found nor an error screen', () => {
-    assert.deepEqual(opensVerdict({ settled: true, texts: ['Choose a demo account', 'Viewer'], log: '' }), { opens: true });
+    assert.deepEqual(opensVerdict({ settled: true, texts: ['Choose a demo account', 'Viewer'], log: '' }), {
+      opens: true,
+    });
     assert.deepEqual(opensVerdict({ settled: false, texts: [], log: '' }), {
       opens: false,
       reason: 'did not settle (the app did not come up or did not answer)',
     });
-    const unmatched = opensVerdict({ settled: true, texts: ['Unmatched Route', 'Page could not be found.'], log: '' });
+    const unmatched = opensVerdict({
+      settled: true,
+      texts: ['Unmatched Route', 'Page could not be found.'],
+      log: '',
+    });
     assert.equal(unmatched.opens, false);
     assert.match(unmatched.reason ?? '', /not found/i);
-    const red = opensVerdict({ settled: true, texts: ['Render Error', 'undefined is not a function'], log: '' });
+    const red = opensVerdict({
+      settled: true,
+      texts: ['Render Error', 'undefined is not a function'],
+      log: '',
+    });
     assert.equal(red.opens, false);
     assert.match(red.reason ?? '', /error screen/i);
-    const js = opensVerdict({ settled: true, texts: ['Home'], log: 'E ReactNativeJS: TypeError: x is undefined' });
+    const js = opensVerdict({
+      settled: true,
+      texts: ['Home'],
+      log: 'E ReactNativeJS: TypeError: x is undefined',
+    });
     assert.equal(js.opens, false);
     assert.match(js.reason ?? '', /JavaScript error/);
   });

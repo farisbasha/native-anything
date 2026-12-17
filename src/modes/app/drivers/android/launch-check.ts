@@ -24,7 +24,11 @@ export interface LaunchVerdict {
 }
 
 /** Screens a framework shows instead of the app: a route that does not exist, or a render error. */
-const NOT_FOUND = [/^unmatched route$/i, /^this screen doesn['’]t exist\.?$/i, /^page could not be found\.?$/i];
+const NOT_FOUND = [
+  /^unmatched route$/i,
+  /^this screen doesn['’]t exist\.?$/i,
+  /^page could not be found\.?$/i,
+];
 const ERROR_SCREEN = [/^render error$/i, /^something went wrong\.?$/i, /^uncaught error$/i];
 
 /**
@@ -32,10 +36,13 @@ const ERROR_SCREEN = [/^render error$/i, /^something went wrong\.?$/i, /^uncaugh
  * the launch has no fatal or JavaScript error.
  */
 export function opensVerdict(o: { settled: boolean; texts: string[]; log: string }): LaunchVerdict {
-  if (!o.settled) return { opens: false, reason: 'did not settle (the app did not come up or did not answer)' };
+  if (!o.settled)
+    return { opens: false, reason: 'did not settle (the app did not come up or did not answer)' };
   const t = o.texts.map((x) => x.trim());
-  if (t.some((x) => NOT_FOUND.some((re) => re.test(x)))) return { opens: false, reason: 'a "not found" screen: the route is not registered' };
-  if (t.some((x) => ERROR_SCREEN.some((re) => re.test(x)))) return { opens: false, reason: 'an error screen' };
+  if (t.some((x) => NOT_FOUND.some((re) => re.test(x))))
+    return { opens: false, reason: 'a "not found" screen: the route is not registered' };
+  if (t.some((x) => ERROR_SCREEN.some((re) => re.test(x))))
+    return { opens: false, reason: 'an error screen' };
   if (/FATAL EXCEPTION|ReactNativeJS: (Error|TypeError|ReferenceError|Invariant)/.test(o.log))
     return { opens: false, reason: 'a fatal or JavaScript error in the log' };
   return { opens: true };
