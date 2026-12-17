@@ -18,7 +18,7 @@ function trees(portDir, matrixJson) {
   const git = (...a) => spawnSync('git', ['-C', portDir, ...a], { encoding: 'utf8' });
   const sha = git('rev-parse', 'HEAD').stdout.trim();
   for (const p of JSON.parse(matrixJson)) {
-    const t = git('rev-parse', `HEAD:${p.dir}/${p.portDir}`);
+    const t = git('rev-parse', `HEAD:${path.posix.normalize(`${p.dir}/${p.portDir}`)}`);
     out.push({ ...p, portSha: sha, portTree: t.status === 0 ? t.stdout.trim() : '' });
   }
   return out;

@@ -212,14 +212,15 @@ jobs:
               fi
               git clone --quiet "$SOURCE_REPO" "$RUNNER_TEMP/streakly"
               git -C "$RUNNER_TEMP/streakly" checkout --quiet "$SOURCE_SHA"
-              mkdir -p ~/.gradle/init.d
-              cp packs/expo-to-compose/snippets/debuggable-release.gradle ~/.gradle/init.d/rwa-debuggable.gradle
+              # the debuggable-Release init script is for this build only: in ~/.gradle/init.d it would also reach the port's
+              # Gradle build, and a Flutter port then builds in debug mode and leaves no release APK (a cache miss of the original)
+              INIT="$GITHUB_WORKSPACE/packs/expo-to-compose/snippets/debuggable-release.gradle"
               cd "$RUNNER_TEMP/streakly"
               if [ -n "$ANDROID_PACKAGE" ]; then
                 node -e 'const f="app.json";const j=JSON.parse(require("fs").readFileSync(f));j.expo.android={...j.expo.android,package:process.env.ANDROID_PACKAGE};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
               fi
               $INSTALL_CMD && npx expo prebuild -p android --no-install
-              cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -q
+              cd android && ./gradlew --init-script "$INIT" assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 -q
               cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/orig/original.apk" ;;
             run:*)
               IFS=: read -r _ RUN NAME <<< "${{ inputs.original }}"
