@@ -6,7 +6,7 @@ evidence: packs/react-web-to-expo/proof/guarita-log/run/README.md
 ---
 # Tailwind: read the numbers, not the class names
 
-A Tailwind class is a name for a number in the project's own theme, and the theme can be changed. Take every number from the capture (`style` and `rect` in the web tree) or from the built CSS, then use the class only to know which property it is.
+A Tailwind class is a name for a number in the project's own theme, and the theme can be changed. Take every number from the built CSS (or the theme in `tailwind.config`), then use the class only to know which property it is. The capture shows where a number ended up: check against it, never paste from it (SKILL.md, "No copying the answer").
 
 Evidence: sixth sample, guarita-log (Tailwind 4): the [web trees](../proof/guarita-log/run/web-a), the port's [tokens](../examples/guarita-log-expo/src/ui.tsx) and [log](../examples/guarita-log-expo/PORT-LOG.md) (points 1, 5, 6), and the built CSS of the pinned commit (the values below). The port passed 3 of 3 states with a worst position of 2.0 dp.
 
