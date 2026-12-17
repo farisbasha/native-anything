@@ -34,6 +34,9 @@ const TMP = fs.mkdtempSync(path.join(process.env.RWA_BRAND_TMP ?? os.tmpdir(), '
 let browser = null;
 async function launch() {
   if (browser) return browser;
+  // The DevTools connection uses the global WebSocket (Node 22+). Check before Chrome starts, so a missing one never
+  // leaves a Chrome child holding the process open.
+  if (typeof WebSocket === 'undefined') throw new Error('the brand build needs Node 22 or later (global WebSocket)');
   const profile = path.join(TMP, 'profile');
   fs.mkdirSync(profile, { recursive: true });
   const proc = spawn(

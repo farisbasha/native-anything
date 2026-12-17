@@ -38,6 +38,8 @@ test('the overview, kind and illustrated posters have no overlap or overflow at 
   const lib = await load('src/lib.mjs');
   const posters = await load('src/posters.mjs');
   const { loadFacts } = await load('src/facts.mjs');
+  // The renderer needs the global WebSocket (Node 22+); on the Node 20 leg of the CI matrix the Node 22 leg renders.
+  if (typeof WebSocket === 'undefined') return;
   try {
     lib.chromeBin();
   } catch (e) {
