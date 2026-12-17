@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 27107,
+  "stop_reason": "end_turn",
+  "session_id": "dae49351-496a-4254-8ffc-2eb75147a843",
+  "total_cost_usd": 0.15279669999999998,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 21815,
+    "cache_read_input_tokens": 336587,
+    "output_tokens": 3183,
+    "output_tokens_details": {
+      "thinking_tokens": 115
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 21815,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 459,
+        "cache_read_input_tokens": 33730,
+        "cache_creation_input_tokens": 657,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 657
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 3183,
+      "cacheReadInputTokens": 336587,
+      "cacheCreationInputTokens": 21815,
+      "webSearchRequests": 0,
+      "costUSD": 0.15279669999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 115,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 21815,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. `rwa signoff` passed gates G18–G22.\n\n- **`new/read.mjs`:** I implemented `GET /api/notes` and `GET /api/notes/{id}`. The list route supports the `tag` filter and returns `count`. A missing id returns 404.\n- **`new/write.mjs`:** The code was already in place. I only had to claim the unit and add its mapping row.\n- **`write` proof:** `rwa prove write` passed on 5/5 items.\n- **`read` proof:** `rwa prove read` passed on 6/6 items.\n- **Final check:** The signoff re-run on fresh captures passed for both units. The 24 held-out probes also matched, with a 0% gap to the visible items.\n- **Added files:** I wrote `.rewrite-anything/mapping.json` and `.rewrite-anything/COVERAGE.md`. `rwa signoff` generated `.rewrite-anything/handover.json` and `HANDOVER.md`.\n- **Unverified rows:** Both mapping rows are marked `\"unverified\": true`. No rules had been recorded for this migration, so there was no rule id to cite. This shows as a warning on the board. If you want them backed by rule ids, that needs `rwa rules add`.\n- **Not committed:** I haven't committed anything.\n\n`HANDOVER.md` is the file to hand over.",
+  "ttft_ms": 1984,
+  "type": "result",
+  "duration_ms": 33433,
+  "uuid": "d08e0e2b-6afb-4afc-aa38-8c217bcfae8a",
+  "ttft_stream_ms": 1109,
+  "time_to_request_ms": 469,
+  "first_content_frame_ms": 1109,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

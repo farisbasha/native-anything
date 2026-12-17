@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 46718,
+  "stop_reason": "end_turn",
+  "session_id": "a64a802d-dfb6-40f5-99ee-97c6131eba6c",
+  "total_cost_usd": 0.1522657,
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 18512,
+    "cache_read_input_tokens": 410337,
+    "output_tokens": 3712,
+    "output_tokens_details": {
+      "thinking_tokens": 226
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18512,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 407,
+        "cache_read_input_tokens": 30639,
+        "cache_creation_input_tokens": 445,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 445
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 3712,
+      "cacheReadInputTokens": 410337,
+      "cacheCreationInputTokens": 18512,
+      "webSearchRequests": 0,
+      "costUSD": 0.1522657,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 226,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18512,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Both units now pass `rwa prove`, but I haven't run `rwa signoff`, so the migration isn't finished. It needs a coverage statement from you, and it re-runs everything from fresh captures. Say if you want me to run it.\n\n- **write:** `new/write.mjs` was already a faithful port of POST and DELETE `/api/notes`, so I didn't change it. It passed with 5/5 items.\n- **read:** `new/read.mjs` was an empty stub, so I implemented `GET /api/notes` (with the `tag` filter) and `GET /api/notes/{id}`. It passed with 6/6 items.\n- **Mapping:** I wrote `.rewrite-anything/mapping.json` with one row per unit, mapping `old/server.mjs` to the unit's file. It validates.\n- **Rule note:** The validator required each mapping row to name a rule. I recorded a local rule, `notes.01`, which captures the original's quirks. Recording it needed a proof run, so I ran `rwa prove write` before adding it.\n- **Pin warning:** `rwa next` says the rule files changed since the migration pinned them. That is from the rule I added. A person has to run `rwa rules upgrade` to move the pin.",
+  "ttft_ms": 2602,
+  "type": "result",
+  "duration_ms": 57905,
+  "uuid": "b9a6306e-0c79-4fa0-ac62-b4d806f55655",
+  "ttft_stream_ms": 1900,
+  "time_to_request_ms": 319,
+  "first_content_frame_ms": 1900,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

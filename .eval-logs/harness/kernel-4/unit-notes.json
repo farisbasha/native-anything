@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 34584,
+  "stop_reason": "end_turn",
+  "session_id": "5f2c4fab-2da3-4f7f-8a8c-7f420bd7c04b",
+  "total_cost_usd": 0.1383095,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 18437,
+    "cache_read_input_tokens": 327695,
+    "output_tokens": 3174,
+    "output_tokens_details": {
+      "thinking_tokens": 133
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18437,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 543,
+        "cache_read_input_tokens": 30295,
+        "cache_creation_input_tokens": 714,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 714
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 3174,
+      "cacheReadInputTokens": 327695,
+      "cacheCreationInputTokens": 18437,
+      "webSearchRequests": 0,
+      "costUSD": 0.1383095,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 133,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18437,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and `rwa signoff` passed. Both units pass `rwa prove`, with no waivers and no blocked units.\n\n- **`write`:** I ported POST and DELETE `/api/notes` to `new/write.mjs`, copying the original's rules from `old/server.mjs`. That includes ids starting at 100, a 422 on empty text, words split on spaces and hyphens, and a 204 with no body on delete.\n- **`read`:** `new/read.mjs` was already there. I read it against `old/server.mjs:42-50` and it matched, so I only added its mapping row. That row is marked unverified because no rule id backs it.\n- **Mapping:** I wrote `.rewrite-anything/mapping.json` with one row per unit.\n- **Sign-off:** the 10 held-out probes matched the original too, and `HANDOVER.md` has been written.\n\n`rwa rules add` for my rule `write.01` failed, because it needs a recorded run and none existed at that point. The mapping cites `write.01`, but no local rule file backs it.\n\n**What the proof doesn't cover** (this is also in `.rewrite-anything/COVERAGE.md`):\n- It only compares the 11 recorded requests plus the 10 held-out probes. Untested inputs such as huge or non-ASCII text, malformed JSON and non-object bodies were not compared against the original.\n- It doesn't cover response headers beyond what the judge compares, unknown routes, concurrency, timing, or restarts.\n- The default ports differ by design (3000 for the original, 3001 for the port).\n\nThe handover file is `HANDOVER.md`, in the project folder.",
+  "ttft_ms": 1969,
+  "type": "result",
+  "duration_ms": 133439,
+  "uuid": "c1ed336c-56f5-468d-9207-1711870da83c",
+  "ttft_stream_ms": 1823,
+  "time_to_request_ms": 320,
+  "first_content_frame_ms": 1823,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

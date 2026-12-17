@@ -1,0 +1,107 @@
+{
+  "duration_api_ms": 34902,
+  "stop_reason": "end_turn",
+  "session_id": "d0218ae0-c301-41a1-93bd-a96d4472c0b9",
+  "total_cost_usd": 0.150674,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1328,
+    "cache_read_input_tokens": 33142,
+    "output_tokens": 112,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1328,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 4,
+        "output_tokens": 112,
+        "cache_read_input_tokens": 33142,
+        "cache_creation_input_tokens": 1328,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1328
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 2981,
+      "cacheReadInputTokens": 332160,
+      "cacheCreationInputTokens": 21898,
+      "webSearchRequests": 0,
+      "costUSD": 0.150674,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 307,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 21898,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification",
+    "producer": "session-task",
+    "runId": "0mxqmjsil-380972f4"
+  },
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "That notification is only about an earlier background command. It was my broad `find /` search for the plan schema, and it hit its time limit and was stopped. I don't need to restart it, because I found the schema another way and `plan.json` already validates.\n\nThe plan is still waiting on your `rwa approve plan`. I haven't approved it, and I've done nothing further.",
+  "ttft_ms": 2683,
+  "type": "result",
+  "duration_ms": 2701,
+  "uuid": "1a02548c-baa4-4503-881c-3cc4c58bbaf6",
+  "ttft_stream_ms": 1815,
+  "time_to_request_ms": 8,
+  "first_content_frame_ms": 1815,
+  "queued_turn_count": 0,
+  "result_index": 1,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

@@ -388,6 +388,11 @@ describe('pack check: status comes from the proof ledger', () => {
       ledger: led('two', [pass, { ...pass, app: 'driftnote', recorded: '2026-12-12T00:00:00.000Z' }]),
     });
     assert.equal(both.effective, 'verified');
+    assert.equal(
+      both.proof?.recorded,
+      pass.recorded,
+      "the proof the catalog links is the first application's",
+    );
     assert.deepEqual(
       both.proof?.applications.map((a) => [a.app, a.result]),
       [

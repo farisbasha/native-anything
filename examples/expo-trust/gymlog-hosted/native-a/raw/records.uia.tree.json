@@ -1,0 +1,406 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "🏋️ Gymlog",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 34.13333333333333,
+        "w": 91.37777777777778,
+        "h": 32.355555555555554
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "🏋️ Gymlog",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 21.68888888888889,
+        "y": 38.044444444444444,
+        "w": 79.28888888888889,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Workouts",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 86.4,
+        "w": 80.71111111111111,
+        "h": 32
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Workouts",
+      "text": "Workouts",
+      "rect": {
+        "x": 21.68888888888889,
+        "y": 90.31111111111112,
+        "w": 68.62222222222222,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Records",
+      "text": "",
+      "rect": {
+        "x": 108.8,
+        "y": 86.4,
+        "w": 70.4,
+        "h": 32
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Records",
+      "text": "Records",
+      "rect": {
+        "x": 114.4888888888889,
+        "y": 90.31111111111112,
+        "w": 58.666666666666664,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Lessons",
+      "text": "",
+      "rect": {
+        "x": 191.2888888888889,
+        "y": 86.4,
+        "w": 71.82222222222222,
+        "h": 32
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Lessons",
+      "text": "Lessons",
+      "rect": {
+        "x": 196.9777777777778,
+        "y": 90.31111111111112,
+        "w": 59.733333333333334,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "button",
+      "name": "KG",
+      "text": "",
+      "rect": {
+        "x": 321.06666666666666,
+        "y": 82.4888888888889,
+        "w": 46.93333333333333,
+        "h": 40.17777777777778
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "KG",
+      "text": "KG",
+      "rect": {
+        "x": 333.8666666666667,
+        "y": 90.31111111111112,
+        "w": 20.977777777777778,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 16,
+        "y": 139.37777777777777,
+        "w": 352,
+        "h": 42.666666666666664
+      },
+      "depth": 1,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "Personal records",
+      "text": "Personal records",
+      "rect": {
+        "x": 16,
+        "y": 211.9111111111111,
+        "w": 352,
+        "h": 48
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "Heaviest weight per exercise, counting completed exercises only.",
+      "text": "Heaviest weight per exercise, counting completed exercises only.",
+      "rect": {
+        "x": 16,
+        "y": 275.9111111111111,
+        "w": 352,
+        "h": 48.355555555555554
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n13",
+      "role": "textbox",
+      "name": "Search…",
+      "text": "Search…",
+      "rect": {
+        "x": 16,
+        "y": 340.6222222222222,
+        "w": 251.0222222222222,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n14",
+      "role": "textbox",
+      "name": "Heaviest first",
+      "text": "Heaviest first",
+      "rect": {
+        "x": 16,
+        "y": 388.6222222222222,
+        "w": 139.0222222222222,
+        "h": 40.53333333333333
+      },
+      "depth": 2,
+      "interactive": true,
+      "disabled": true,
+      "kind": "EditText"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "🥇 Deadlift · logged 1×",
+      "text": "🥇 Deadlift · logged 1×",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 453.3333333333333,
+        "w": 162.13333333333333,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "text",
+      "name": "120 kg",
+      "text": "120 kg",
+      "rect": {
+        "x": 305.06666666666666,
+        "y": 453.3333333333333,
+        "w": 47.644444444444446,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "Squat · logged 1×",
+      "text": "Squat · logged 1×",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 517.6888888888889,
+        "w": 123.73333333333333,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n18",
+      "role": "text",
+      "name": "100 kg",
+      "text": "100 kg",
+      "rect": {
+        "x": 305.06666666666666,
+        "y": 517.6888888888889,
+        "w": 47.644444444444446,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "Bench Press · logged 1×",
+      "text": "Bench Press · logged 1×",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 581.6888888888889,
+        "w": 172.0888888888889,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n20",
+      "role": "text",
+      "name": "80 kg",
+      "text": "80 kg",
+      "rect": {
+        "x": 313.9555555555556,
+        "y": 581.6888888888889,
+        "w": 38.75555555555555,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "Overhead Press · logged 1×",
+      "text": "Overhead Press · logged 1×",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 646.0444444444445,
+        "w": 195.55555555555554,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n22",
+      "role": "text",
+      "name": "40 kg",
+      "text": "40 kg",
+      "rect": {
+        "x": 313.9555555555556,
+        "y": 646.0444444444445,
+        "w": 38.75555555555555,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n23",
+      "role": "text",
+      "name": "Pull-up · logged 1×",
+      "text": "Pull-up · logged 1×",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 710.0444444444445,
+        "w": 134.04444444444445,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n24",
+      "role": "text",
+      "name": "body weight",
+      "text": "body weight",
+      "rect": {
+        "x": 266.6666666666667,
+        "y": 710.0444444444445,
+        "w": 86.04444444444445,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ],
+    "spans": false
+  },
+  "meta": {
+    "device": "emulator-5554",
+    "variant": "a",
+    "flowState": "records"
+  }
+}

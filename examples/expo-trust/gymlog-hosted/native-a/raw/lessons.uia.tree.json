@@ -1,0 +1,360 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "button",
+      "name": "🏋️ Gymlog",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 34.13333333333333,
+        "w": 91.37777777777778,
+        "h": 32.355555555555554
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "🏋️ Gymlog",
+      "text": "🏋️ Gymlog",
+      "rect": {
+        "x": 21.68888888888889,
+        "y": 38.044444444444444,
+        "w": 79.28888888888889,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "button",
+      "name": "Workouts",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 86.4,
+        "w": 80.71111111111111,
+        "h": 32
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Workouts",
+      "text": "Workouts",
+      "rect": {
+        "x": 21.68888888888889,
+        "y": 90.31111111111112,
+        "w": 68.62222222222222,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Records",
+      "text": "",
+      "rect": {
+        "x": 108.8,
+        "y": 86.4,
+        "w": 70.4,
+        "h": 32
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Records",
+      "text": "Records",
+      "rect": {
+        "x": 114.4888888888889,
+        "y": 90.31111111111112,
+        "w": 58.666666666666664,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Lessons",
+      "text": "",
+      "rect": {
+        "x": 191.2888888888889,
+        "y": 86.4,
+        "w": 71.82222222222222,
+        "h": 32
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Lessons",
+      "text": "Lessons",
+      "rect": {
+        "x": 196.9777777777778,
+        "y": 90.31111111111112,
+        "w": 59.733333333333334,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n8",
+      "role": "button",
+      "name": "KG",
+      "text": "",
+      "rect": {
+        "x": 321.06666666666666,
+        "y": 82.4888888888889,
+        "w": 46.93333333333333,
+        "h": 40.17777777777778
+      },
+      "depth": 1,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n9",
+      "role": "text",
+      "name": "KG",
+      "text": "KG",
+      "rect": {
+        "x": 333.8666666666667,
+        "y": 90.31111111111112,
+        "w": 20.977777777777778,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n10",
+      "role": "text",
+      "name": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "text": "Mock mode: data is fake and resets on reload (npm run dev:mock).",
+      "rect": {
+        "x": 16,
+        "y": 139.37777777777777,
+        "w": 352,
+        "h": 42.666666666666664
+      },
+      "depth": 1,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n11",
+      "role": "text",
+      "name": "Lessons",
+      "text": "Lessons",
+      "rect": {
+        "x": 16,
+        "y": 211.9111111111111,
+        "w": 352,
+        "h": 48
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n12",
+      "role": "text",
+      "name": "Each lesson is a small interactive demo. Open its source file next to the page, change something, and watch it hot-reload.",
+      "text": "Each lesson is a small interactive demo. Open its source file next to the page, change something, and watch it hot-reload.",
+      "rect": {
+        "x": 16,
+        "y": 275.9111111111111,
+        "w": 352,
+        "h": 72.53333333333333
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n13",
+      "role": "text",
+      "name": "Beginner",
+      "text": "Beginner",
+      "rect": {
+        "x": 16,
+        "y": 378.6666666666667,
+        "w": 69.33333333333333,
+        "h": 22.4
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n14",
+      "role": "button",
+      "name": "Components, JSX and props · Functions that return UI. Props in, markup out.",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 424.8888888888889,
+        "w": 352,
+        "h": 110.22222222222223
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n15",
+      "role": "text",
+      "name": "Components, JSX and props · Functions that return UI. Props in, markup out.",
+      "text": "Components, JSX and props · Functions that return UI. Props in, markup out.",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 439.8222222222222,
+        "w": 321.77777777777777,
+        "h": 48.355555555555554
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n16",
+      "role": "button",
+      "name": "State and events · useState, re-renders, updater functions, immutability.",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 545.4222222222222,
+        "w": 352,
+        "h": 110.22222222222223
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n17",
+      "role": "text",
+      "name": "State and events · useState, re-renders, updater functions, immutability.",
+      "text": "State and events · useState, re-renders, updater functions, immutability.",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 560.3555555555556,
+        "w": 321.77777777777777,
+        "h": 48.355555555555554
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n18",
+      "role": "button",
+      "name": "Lists, keys and conditionals · map(), why keys matter, &&, ternaries.",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 665.9555555555555,
+        "w": 352,
+        "h": 110.22222222222223
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n19",
+      "role": "text",
+      "name": "Lists, keys and conditionals · map(), why keys matter, &&, ternaries.",
+      "text": "Lists, keys and conditionals · map(), why keys matter, &&, ternaries.",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 680.8888888888889,
+        "w": 321.77777777777777,
+        "h": 48.355555555555554
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n20",
+      "role": "button",
+      "name": "Forms · Controlled vs uncontrolled inputs.",
+      "text": "",
+      "rect": {
+        "x": 16,
+        "y": 786.4888888888889,
+        "w": 352,
+        "h": 54.044444444444444
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "View"
+    },
+    {
+      "id": "n21",
+      "role": "text",
+      "name": "Forms · Controlled vs uncontrolled inputs.",
+      "text": "Forms · Controlled vs uncontrolled inputs.",
+      "rect": {
+        "x": 30.933333333333334,
+        "y": 801.4222222222222,
+        "w": 296.8888888888889,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ],
+    "spans": false
+  },
+  "meta": {
+    "device": "emulator-5554",
+    "variant": "a",
+    "flowState": "lessons"
+  }
+}
