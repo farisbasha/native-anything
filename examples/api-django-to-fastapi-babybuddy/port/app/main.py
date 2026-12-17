@@ -169,6 +169,33 @@ def _session_middleware_out(db, req, res):
             cookies.append(_cookie_header("sessionid", s.key, SESSION_COOKIE_AGE))
     for c in cookies:
         res.headers.append("set-cookie", c)
+    _middleware_headers(req, res)
+
+
+def _middleware_headers(req, res):
+    """The headers Baby Buddy's middleware stack adds to every answer, inner to outer: XFrameOptionsMiddleware
+    (skipped for CommonMiddleware's own redirect, which returns before it), CsrfViewMiddleware (Vary: Cookie when it
+    set the cookie), LocaleMiddleware (Content-Language, Vary: Accept-Language), SessionMiddleware (Vary: Cookie, the
+    session is always read), SecurityMiddleware, CorsMiddleware (Vary: origin)."""
+    h = res.headers
+    if not getattr(res, "rwa_append_slash", False):
+        h["X-Frame-Options"] = "DENY"
+    vary = ["Cookie"] if req.csrf_rotated else []
+    for v in ("Accept-Language", "Cookie", "origin"):
+        if v not in vary:
+            vary.append(v)
+    h["Vary"] = ", ".join(vary)
+    h["Content-Language"] = "en-US"
+    h["X-Content-Type-Options"] = "nosniff"
+    h["Referrer-Policy"] = "same-origin"
+    h["Cross-Origin-Opener-Policy"] = "same-origin"
+
+
+def never_cache(res):
+    """django.views.decorators.cache.never_cache (the sign-in and sign-out views)."""
+    res.headers["Expires"] = now().strftime("%a, %d %b %Y %H:%M:%S GMT")
+    res.headers["Cache-Control"] = "max-age=0, no-cache, no-store, must-revalidate, private"
+    return res
 
 
 # --- DRF view plumbing -----------------------------------------------------------------------------------------------
@@ -669,6 +696,10 @@ def login_view(db, req):
     rejected = _django_csrf(req)
     if rejected:
         return rejected
+    return never_cache(_login_view(db, req))
+
+
+def _login_view(db, req):
     if req.method not in ("GET", "POST", "HEAD"):
         return html.not_allowed(["GET", "POST", "HEAD", "OPTIONS"])
     if req.method != "POST":
@@ -707,6 +738,10 @@ def logout_view(db, req):
     rejected = _django_csrf(req)
     if rejected:
         return rejected
+    return never_cache(_logout_view(db, req))
+
+
+def _logout_view(db, req):
     if req.method != "POST":
         return html.not_allowed(["POST", "OPTIONS"])
     user = req.session_user
@@ -774,7 +809,9 @@ def _not_found(db, req):
     """Django's 404, after CommonMiddleware's APPEND_SLASH."""
     if not req.path.endswith("/") and _resolves(req.path + "/"):
         target = req.path + "/" + ("?" + req.raw_query if req.raw_query else "")
-        return html.redirect(target, permanent=True)
+        res = html.redirect(target, permanent=True)
+        res.rwa_append_slash = True
+        return res
     return html.page_404(req.path)
 
 

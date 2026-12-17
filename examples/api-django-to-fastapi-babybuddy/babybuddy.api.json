@@ -2839,7 +2839,15 @@
       "content-type",
       "www-authenticate",
       "allow",
-      "location"
+      "location",
+      "vary",
+      "x-frame-options",
+      "x-content-type-options",
+      "referrer-policy",
+      "cross-origin-opener-policy",
+      "content-language",
+      "cache-control",
+      "expires"
     ],
     "cookies": true
   },

@@ -21,5 +21,6 @@ order, not only the answers. Sample: Baby Buddy (`examples/api-django-to-fastapi
 | drf.07 | Django `CommonMiddleware` (`APPEND_SLASH`) | turn off Starlette's `redirect_slashes`; in the 404 handler answer 301 with the relative slashed path when it resolves, else Django's 404 page | Starlette sends 307 with an absolute URL. |
 | drf.08 | `Response(status=204)` | no body and no `Content-Type` | DRF deletes the header when the rendered body is empty. |
 | drf.09 | DRF parsers (JSON, form, multipart) | parse the body yourself: `JSON parse error - <json message>`, 415 `Unsupported media type "<type>" in request.`, form bodies accepted | FastAPI's own 422 is never DRF's answer. |
+| drf.10 | the middleware stack's response headers | add them on every answer, in Django's inner-to-outer order: `X-Frame-Options: DENY` (not on `CommonMiddleware`'s redirect), `Vary` (`Accept-Language, Cookie, origin` here), `Content-Language`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`; list them in the proof's `normalise.headers` | They are part of the answer, and a proof compares only the headers it names. |
 
 Calibrated: Django 5.2.17, djangorestframework 3.18.2, FastAPI 0.168, Starlette 1.10.

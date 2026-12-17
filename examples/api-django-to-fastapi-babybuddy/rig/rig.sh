@@ -27,7 +27,7 @@ CLOCK=2026-06-15T12:00:00Z
 READER_KEY=0000000000000000000000000000000000reader
 CARER_KEY=00000000000000000000000000000000000carer
 proxy_port() { case $1 in old) echo "${RWA_RIG_PORT_OLD:-18281}" ;; *) echo "${RWA_RIG_PORT_NEW:-18282}" ;; esac; }
-app_port() { case $1 in old) echo 18291 ;; *) echo 18292 ;; esac; }
+app_port() { case $1 in old) echo 18471 ;; *) echo 18472 ;; esac; }  # behind the proxies; host network
 db_of() { case $1 in old) echo bb_old ;; *) echo bb_new ;; esac; }
 psqlx() { docker exec -i "$P-pg" psql -p $PGPORT -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 dburl() { echo "postgres://postgres:$PGPASS@127.0.0.1:$PGPORT/$1"; }

@@ -845,7 +845,15 @@ config = {
     "roles": [role("reader", READER_KEY), role("carer", CARER_KEY)],
     "matrix": {"isolatedWrites": True},
     "waivers": [],
-    "normalise": {"headers": ["content-type", "www-authenticate", "allow", "location"], "cookies": True},
+    # every header Baby Buddy's middleware adds, besides the defaults (PREREG amendment of 18 Dec)
+    "normalise": {
+        "headers": [
+            "content-type", "www-authenticate", "allow", "location", "vary", "x-frame-options",
+            "x-content-type-options", "referrer-policy", "cross-origin-opener-policy", "content-language",
+            "cache-control", "expires",
+        ],
+        "cookies": True,
+    },
 }
 d = db()
 if d:
