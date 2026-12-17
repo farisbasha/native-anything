@@ -346,3 +346,6 @@ Light: 2 of 4 captures without insets. Dark: 2 of 5. The settled captures of one
 dark A/A 1 = A/A 3), and a no-inset capture differs from them over the whole screen. **Intermittent**: the original varies, so no port
 can match it on every run, and the checkpoint is not judgeable. Next: prereg amendment 4 with this table, and the general rule in
 the docs. No port change follows from this checkpoint.
+- Iteration 11 (it9 branch + H30 + H31; light 50105872014, dark 50105982934): **16/16 screens; 24 of 24 judgeable checkpoints**,
+  1 excluded because the original varies (amendment 4). Light 13/13 (04 passed too: the original settled). Dark 12/13: only the
+  excluded 04 fails, with the original `settled: false` and the port settled. First run at the full bar; a second follows.
