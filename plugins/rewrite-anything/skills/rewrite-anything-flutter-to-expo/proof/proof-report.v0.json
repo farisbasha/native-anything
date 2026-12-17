@@ -1,6 +1,6 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 22:25",
+  "generated": "2026-12-17 01:25",
   "tool": {
     "name": "rewrite-anything",
     "version": "0.4.0-alpha.4"
@@ -31,7 +31,7 @@
   },
   "corpus": {
     "kind": "routes",
-    "count": 3,
+    "count": 4,
     "items": [
       {
         "id": "today",
@@ -47,6 +47,11 @@
         "id": "habit",
         "locator": "/habit/h1",
         "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap"
+      },
+      {
+        "id": "new",
+        "locator": "/new",
+        "note": "New habit bottom sheet over Today (the name field is autofocused)"
       }
     ]
   },
@@ -77,10 +82,10 @@
       "status": "pass",
       "iterations": 1,
       "metrics": {
-        "inkMatch": 99.14,
-        "firstInkMatch": 99.14,
-        "contentMatch": 99.91,
-        "rawMatch": 99.91,
+        "inkMatch": 99.26,
+        "firstInkMatch": 99.26,
+        "contentMatch": 99.92,
+        "rawMatch": 99.92,
         "largestClusterPx": 0,
         "frames": {
           "rnElements": 17,
@@ -92,7 +97,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T22:25:11.339Z"
+      "at": "2026-12-17T01:24:56.650Z"
     },
     {
       "id": "stats",
@@ -114,7 +119,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T22:25:27.360Z"
+      "at": "2026-12-17T01:25:11.884Z"
     },
     {
       "id": "habit",
@@ -136,12 +141,34 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T22:25:41.975Z"
+      "at": "2026-12-17T01:25:26.964Z"
+    },
+    {
+      "id": "new",
+      "status": "pass",
+      "iterations": 1,
+      "metrics": {
+        "inkMatch": 99.21,
+        "firstInkMatch": 99.21,
+        "contentMatch": 99.7,
+        "rawMatch": 99.72,
+        "largestClusterPx": 10,
+        "frames": {
+          "rnElements": 23,
+          "nativeElements": 37,
+          "matched": 23,
+          "missing": 0,
+          "withinPt": 23,
+          "textBox": 0,
+          "worstDeltaPt": 0
+        }
+      },
+      "at": "2026-12-17T01:25:43.310Z"
     }
   ],
   "summary": {
-    "total": 3,
-    "pass": 3,
+    "total": 4,
+    "pass": 4,
     "candidate": 0,
     "close": 0,
     "fail": 0,

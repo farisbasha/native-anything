@@ -736,9 +736,7 @@ You port screens. The `rwa` CLI (rewrite-anything) checks them. A screen is done
 `rwa prove <screen>` prints **PASS**. Never mark a screen done on your own judgement, and never edit thresholds,
 masks or flats to make a screen pass.
 
-**Status: experimental, one app measured.** The Streaks Flutter app (Material 3) was ported to Expo and 3 of its 4 screens pass on
-the hosted emulator (`proof/README.md`; the fourth, a bottom sheet with a text field, is not covered). Rules found by that port:
-`mappings/measured-on-emulator.md`. Not in the ledger yet.
+**Status: experimental, one app measured.** The Streaks Flutter app (Material 3) was ported to Expo and all 4 of its screens pass on the hosted emulator (`proof/README.md`). Rules found by that port: `mappings/measured-on-emulator.md`. Not in the ledger yet.
 
 Android first. Requirements: Node 20+, `adb`, one Android device with USB debugging. The Flutter SDK is needed only to build the
 original: do not build on a small machine (use `snippets/flutter-build.yml` as a GitHub workflow, or a build host).

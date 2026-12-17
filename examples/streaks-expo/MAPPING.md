@@ -54,7 +54,7 @@ build is unchanged. The blinking caret is in the noise floor measurement.
 
 ## Screens
 
-`today`, `stats`, `habit` and `new`: see `packs/flutter-to-expo/proof/README.md` for the numbers.
+`today`, `stats`, `habit` and `new` all pass: see `packs/flutter-to-expo/proof/README.md` for the numbers.
 
 ## Run it
 

@@ -119,6 +119,22 @@
         "source": "RECOVERED, not recorded: 420 dpi, 48 dp status bar (the run's statusBarPt), no bottom mask."
       },
       "thumbnails": "examples/driftnote-compose/proof-hosted-emulator/img"
+    },
+    {
+      "id": "streaks-expo-emulator",
+      "what": "Streaks (Flutter) ported to Expo, hosted Android emulator (API 34, Pixel 6 profile), light, android-proof run 49947326749. All four screens pass.",
+      "report": "packs/flutter-to-expo/proof/proof-report.v0.json",
+      "judgeVersion": "0.4.0-alpha.4",
+      "captures": {
+        "original": "examples/streaks-expo/proof/captures/{screen}/original.png",
+        "native": "examples/streaks-expo/proof/captures/{screen}/native.png"
+      },
+      "geometry": {
+        "scale": 2.625,
+        "topPt": 48,
+        "bottomPt": 0,
+        "source": "RECOVERED, not recorded: 420 dpi, 48 dp status bar (the run's statusBarPt), no bottom mask."
+      }
     }
   ],
   "derived": [

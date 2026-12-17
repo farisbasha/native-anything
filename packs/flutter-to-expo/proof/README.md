@@ -2,29 +2,27 @@
 
 [`proof-report.v0.json`](proof-report.v0.json) (schema v0) is the proof report of the Streaks port from Flutter to Expo
 ([`examples/streaks-expo`](../../../examples/streaks-expo)), produced by the hosted workflow
-[`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49916363186 (`ubuntu-latest`, Android emulator
+[`android-proof.yml`](../../../.github/workflows/android-proof.yml): GitHub run 49947326749 (`ubuntu-latest`, Android emulator
 API 34 `google_apis` x86_64, profile `pixel_6`, light, Flutter 3.50.3, Expo SDK 58). Original: `lenivalestevao/flutter-habit-tracker`
 at `1a7bcfa`, built in the job from `examples/streaks-expo/original/` (three behaviour-preserving patches, listed in its `MAPPING.md`).
+The full-size captures are committed in `examples/streaks-expo/proof/captures` and re-judged by `scripts/trust/check-captures.mjs`.
 
 **This is an emulator capture, not a phone.** Numbers are never mixed with physical-device numbers.
 
 | Screen | Verdict | Ink match | Frames matched / missing | Worst frame offset | Noise floor (original vs itself) |
 |---|---|---|---|---|---|
-| today | pass | 99.14 % | 17 / 0 | 0.0 dp | 100 %, 0 px² cluster |
+| today | pass | 99.26 % | 17 / 0 | 0.0 dp | 100 %, 0 px² cluster |
 | stats | pass | 99.08 % | 8 / 0 | 0.0 dp | 100 %, 0 px² cluster |
 | habit | pass | 99.06 % | 8 / 0 | 0.0 dp | 100 %, 0 px² cluster |
+| new (bottom sheet) | pass | 99.21 % | 23 / 0 | 0.0 dp | 99.97 %, 70 px² cluster (the blinking caret) |
 
-**3 of the application's 4 screens pass (the line is 98.5 % ink). Not covered:** the `new` habit bottom sheet (modal sheet over Today
-with a focused text field and a blinking caret). Its first draft failed (ink 9.8 %, layout not matched) and was never tuned, so it
-is **left out of the config and of any claim**. For that reason this run is not recorded in the proof ledger (a ledger run is all screens).
-The pack stays `experimental`.
+**4 of 4 screens pass (the line is 98.5 % ink).** The pack stays `experimental` (one application, no ledger run yet).
+Two honest limits: the proof build of the port does not show the soft keyboard on focus (the Flutter original shows none on the
+emulator, see `mappings/measured-on-emulator.md` rule 10), and some residual text offsets of 1 to 2 px are hand-measured nudges with no
+known cause (listed in `examples/streaks-expo/MAPPING.md`).
 
-The first run on the emulator failed every screen (ink 71 to 86 %). What moved the numbers, in order, with the rule in
-[`mappings/measured-on-emulator.md`](../mappings/measured-on-emulator.md):
+History: first run failed every screen (ink 71 to 86 %). What moved the numbers: the black strip under the app on Android 14 and older,
+exact fractional text boxes, the strikethrough, the fitted FAB shadow, the Yoga rounding rule (`src/fx.ts`), and a measured rebuild of the
+New habit sheet (first draft ink 9.8 %). Rules: [`mappings/measured-on-emulator.md`](../mappings/measured-on-emulator.md).
 
-1. Black strip under the app for the Android 14 and older system bar (a 62052 px² solid cluster on every screen).
-2. Exact fractional text boxes (`height = size * lineHeight`), ListTile leading slot, strikethrough drawn as Roboto's strikeout.
-3. FAB shadow fitted to the original's pixels (neither `elevation` nor the Flutter layers matched).
-4. Measured sub-dp nudges on the Today screen: ink 96.4 % then 98.5 % then 99.1 %. The cause of the 1 to 2 px offsets is not known.
-
-Reproduce: the command in [`examples/streaks-expo/MAPPING.md`](../../../examples/streaks-expo/MAPPING.md).
+Reproduce: the command in [`examples/streaks-expo/MAPPING.md`](../../../examples/streaks-expo/MAPPING.md) (also run with `screens` empty for all four).
