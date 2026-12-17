@@ -26,7 +26,7 @@ type userResponse struct {
 func me(r *http.Request) *User { return principal(r) }
 
 func intParam(r *http.Request, name string, fallback int) (int, error) {
-	v := queryValue(r, name)
+	v := firstQueryValue(r, name)
 	if v == nil || *v == "" {
 		return fallback, nil
 	}

@@ -247,9 +247,7 @@ func readBean(r *http.Request, root string, fields map[string]fieldType) (Bean, 
 	if err := dec.Decode(&doc); err != nil {
 		return nil, badRequest()
 	}
-	if _, err := dec.Token(); err != io.EOF {
-		return nil, badRequest()
-	}
+	// Jackson reads one value and ignores what follows it (FAIL_ON_TRAILING_TOKENS is off).
 	obj, ok := doc.(map[string]any)
 	if !ok || len(obj) != 1 {
 		return nil, badRequest()
@@ -310,7 +308,7 @@ func blank(v *string) bool {
 	return v == nil || strings.TrimFunc(*v, func(r rune) bool { return r <= ' ' }) == ""
 }
 
-// queryValue is `@RequestParam` text: absent is nil, a repeated parameter is joined with commas.
+// queryValue is `@RequestParam String` text: absent is nil, a repeated parameter is joined with commas.
 func queryValue(r *http.Request, name string) *string {
 	vs, ok := r.URL.Query()[name]
 	if !ok {
@@ -318,4 +316,13 @@ func queryValue(r *http.Request, name string) *string {
 	}
 	s := strings.Join(vs, ",")
 	return &s
+}
+
+// firstQueryValue is the text an `@RequestParam int` converts: Spring takes the first of repeated values.
+func firstQueryValue(r *http.Request, name string) *string {
+	vs, ok := r.URL.Query()[name]
+	if !ok {
+		return nil
+	}
+	return &vs[0]
 }

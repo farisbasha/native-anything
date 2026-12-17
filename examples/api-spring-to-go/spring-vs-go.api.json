@@ -392,6 +392,70 @@
             "Content-Type": "application/json"
           },
           "body": "{\"user\":{\"email\":\"a@b.c\",\"password\":\"x\"},\"other\":1}"
+        },
+        {
+          "id": "edge/25-tag-repeated",
+          "method": "GET",
+          "path": "/articles?tag=edge-a&tag=edge-b",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/26-semicolon",
+          "method": "GET",
+          "path": "/articles/edge-article-{{uid}};x=1",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/27-encoded-slash",
+          "method": "GET",
+          "path": "/articles/edge%2Farticle",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/28-encoded-percent",
+          "method": "GET",
+          "path": "/articles/edge%25article",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/29-encoded-backslash",
+          "method": "GET",
+          "path": "/articles/edge%5Carticle",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/30-encoded-period",
+          "method": "GET",
+          "path": "/articles/edge%2Earticle",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/31-double-slash-public-tags",
+          "method": "GET",
+          "path": "/tags//",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
+        },
+        {
+          "id": "edge/32-author-repeated",
+          "method": "GET",
+          "path": "/articles?author=edge_{{uid}}&author=nobody",
+          "headers": {
+            "Authorization": "Token {{edge}}"
+          }
         }
       ]
     }

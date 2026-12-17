@@ -114,6 +114,10 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			sendFail(w, r, bootError(http.StatusInternalServerError))
 		}
 	}()
+	if firewallRejects(r) {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	// Spring Security's CorsFilter runs first: Vary on every response, a preflight answered here.
 	if applyCORS(w, r) {
 		return
