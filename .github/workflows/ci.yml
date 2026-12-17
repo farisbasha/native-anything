@@ -44,6 +44,8 @@ jobs:
       - name: Committed capture sets reproduce their recorded numbers (a sample per set; every set weekly in capture-repro.yml)
         if: matrix.node == 22
         run: node scripts/trust/check-captures.mjs --sample 2 --seed "${{ github.sha }}"
+      - name: Source mutants (every committed miss has a reason; the Markdown is generated from the JSON)
+        run: node dist/src/cli.js trust check
       - name: Waiver audit (every waiver, mask, offset and tolerance of the Streakly proof must be justified)
         run: node dist/src/cli.js waivers audit --config examples/streakly-swiftui/rewrite-anything.config.json
       - name: Validate the committed API-mode reports (schema v0)

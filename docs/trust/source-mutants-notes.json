@@ -1,0 +1,150 @@
+{
+  "vue-to-react": {
+    "font-weight-1": {
+      "file": "public/main.css",
+      "class": "corpus-gap",
+      "text": "The rule styles the comment form button on the article page, which only renders for a signed-in reader. The flow captures the article signed out (its note says so), so no state draws the button."
+    },
+    "swapped-items-1": {
+      "file": "src/components/ArticlesListNavigation.tsx",
+      "class": "equivalent",
+      "text": "The swap exchanges the tag-feed and user-feed entries, but each is shown only under its own condition and the two never show together (tag page versus profile page), so the visible order is unchanged on every page."
+    },
+    "colour-token-1": {
+      "file": "public/main.css",
+      "class": "corpus-gap",
+      "text": "--brand-dark is used only by the a:hover and a:focus colour. The flow never hovers or focuses a link, so no capture shows it."
+    },
+    "missing-a11y-label-2": {
+      "file": "src/components/ArticleDetailComment.tsx",
+      "class": "comparator-gap",
+      "text": "The avatar image of a comment is drawn on the article state, but its alt text is in neither the element tree nor the pixels: the structural comparator records labels of controls and text, not image alternatives, so an image-only link with no alt goes unnoticed. Probe: compare the accessible name of each link and image."
+    },
+    "colour-token-2": {
+      "file": "public/main.css",
+      "class": "corpus-gap",
+      "text": "The rule styles a read-only form control. No page of the app renders one, so the corpus cannot show it."
+    },
+    "font-weight-3": {
+      "file": "public/main.css",
+      "class": "corpus-gap",
+      "text": "The rule styles the bio paragraph of a profile. The mock API serves every profile with a null bio, so the paragraph is never rendered."
+    },
+    "colour-token-3": {
+      "file": "public/main.css",
+      "class": "corpus-gap",
+      "text": "--brand-hover colours the hover state of buttons and links. The flow has no hover step."
+    },
+    "truncated-text-3": {
+      "file": "src/components/ArticleDetailCommentsForm.tsx",
+      "class": "corpus-gap",
+      "text": "The placeholder is on the comment form of the article page, shown only to a signed-in reader; the article is captured signed out."
+    },
+    "swapped-items-4": {
+      "file": "src/components/AppNavigation.tsx",
+      "class": "equivalent",
+      "text": "The swap exchanges the Sign up and New Post links, which are filtered by the sign-in state and never appear in the same bar, so the rendered order is the same."
+    },
+    "missing-a11y-label-4": {
+      "file": "src/components/ArticlesListArticlePreview.tsx",
+      "class": "comparator-gap",
+      "text": "Same blind spot as missing-a11y-label-2: the author avatar in an article preview has no alt in the mutant and neither the element tree nor a screenshot differs."
+    },
+    "colour-token-4": {
+      "file": "public/main.css",
+      "class": "corpus-gap",
+      "text": "The colour is the hover background of a pagination link. The flow has no hover step."
+    }
+  },
+  "express-to-hono": {
+    "dropped-header-1": {
+      "file": "index.js",
+      "class": "comparator-gap",
+      "text": "The proof compares only content-type, www-authenticate, allow and location (DEFAULT_HEADERS in src/modes/api/config.ts) unless the config names more. The proof config names none, so a CORS header missing from every response is not looked at. Probe: compare the full response header set, minus a list of volatile ones (date, etag, content-length)."
+    },
+    "dropped-header-2": {
+      "file": "index.js",
+      "class": "corpus-gap",
+      "text": "Both CORS preflight headers are only sent on an OPTIONS answer. The corpus has no OPTIONS request, and the matrix and probes issue none; the header is also outside the compared header list. Probe: an OPTIONS preflight per route plus the wider header comparison."
+    },
+    "dropped-header-3": {
+      "file": "index.js",
+      "class": "corpus-gap",
+      "text": "Content-Length on the 204 preflight answer: no OPTIONS request in the corpus, and the header is outside the compared list."
+    },
+    "status-code-3": {
+      "file": "index.js",
+      "class": "corpus-gap",
+      "text": "The mutant answers a preflight with 200 instead of 204. No request of the corpus, matrix or probes uses OPTIONS. Probe: send OPTIONS to every route."
+    },
+    "sort-order-1": {
+      "file": "controllers/articles.js",
+      "class": "corpus-gap",
+      "text": "Article lists never hold two articles in the corpus: the original answers the plain list with 500 (flow/11 is 500 on both sides) and the flow creates one article. With one row, ascending and descending order are the same answer. Probe: seed two or more articles with distinct creation times before every list request."
+    },
+    "sort-order-2": {
+      "file": "controllers/articles.js",
+      "class": "corpus-gap",
+      "text": "The feed returns a single article in the flow (bob follows ann, who wrote one), so the order cannot show. Probe: seed several followed articles."
+    },
+    "pagination-off-by-one-3": {
+      "file": "controllers/articles.js",
+      "class": "corpus-gap",
+      "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus, so both sizes return the same rows. Probe: seed more than the default page size and ask without a limit."
+    }
+  },
+  "express-to-nestjs": {
+    "dropped-header-1": {
+      "file": "src/common/all-exceptions.filter.ts",
+      "class": "equivalent",
+      "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header. The path is also only reached by a non-GET request to an unknown route, which the corpus does not send."
+    },
+    "sort-order-1": {
+      "file": "src/articles/articles.service.ts",
+      "class": "corpus-gap",
+      "text": "Article lists hold at most one article in the corpus (the original answers the plain list with 500 on both sides and the flow creates a single article), so ascending and descending order return the same rows. Probe: seed two or more articles with distinct creation times before every list request."
+    },
+    "sort-order-2": {
+      "file": "src/articles/articles.service.ts",
+      "class": "corpus-gap",
+      "text": "The feed returns a single article in the flow, so the order cannot show. Probe: seed several followed articles."
+    },
+    "pagination-off-by-one-3": {
+      "file": "src/articles/articles.service.ts",
+      "class": "corpus-gap",
+      "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus. Probe: seed more than the default page size and ask without a limit."
+    },
+    "error-body-3": {
+      "file": "src/common/all-exceptions.filter.ts",
+      "class": "equivalent",
+      "text": "The mutated line is a code comment that quotes the error envelope, not code. This is a flaw of the mutation operator (it does not skip comment lines), kept in the report because the plan is fixed by the rules; no behaviour changed."
+    }
+  },
+  "django-to-express": {
+    "date-format-1": {
+      "file": "src/resources.ts",
+      "class": "comparator-gap",
+      "text": "The mutant prints the comment time as 2026-01-01T00:00:00 instead of 2026-01-01T00:00:00.123456Z. The timestamps normaliser masks every ISO date-time to <ts> whatever its precision or zone designator (timestamps in src/modes/api/normalisers/builtin.ts), so a client that parses the old precision would break while the proof stays green. Probe: mask the value but keep a shape class (fraction digits, zone designator) in the masked form."
+    },
+    "date-format-2": {
+      "file": "src/resources.ts",
+      "class": "comparator-gap",
+      "text": "Same blind spot as date-format-1, on the article time: precision and zone designator of an ISO date-time disappear in the <ts> mask."
+    },
+    "sort-order-1": {
+      "file": "src/routes/comments.ts",
+      "class": "corpus-gap",
+      "text": "An article never has two comments at the time of the list in the corpus (the flow posts one), so descending and ascending order give the same answer. Probe: post several comments with distinct creation times before listing."
+    },
+    "pagination-off-by-one-2": {
+      "file": "src/routes/articles.ts",
+      "class": "corpus-gap",
+      "text": "The default page size changes from 20 to 21, but no list in the corpus has more than 20 rows, so both sizes return every row. Probe: seed more than the default page size and ask without a limit."
+    },
+    "dropped-header-2": {
+      "file": "src/app.ts",
+      "class": "equivalent",
+      "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so dropping the explicit .type() call gives the same header."
+    }
+  }
+}
