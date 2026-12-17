@@ -21,6 +21,7 @@ would have reported if it had been missed.
 | check.06 | `ui-sref` writes `href="#/path"` | `href={'#' + path}` on a plain anchor | The link's address is part of the tree. |
 | check.07 | A bug of the original that shows (`<list-errors from="...">` binds nothing, so the comment form never shows its errors) | Keep it, with a comment naming it | The check compares with the original, not with what was meant. Fix it after the proof, as a change of its own. |
 | check.08 | An unknown-element host (`<article-list>`, `<ng-transclude>`, `<comment>`) | Render the same custom element | Inline boxes; dropping one moves its children up a level. |
+| check.09 | Text left in a `<textarea>` | Nothing to port: decide a state with typed text by its pixels too | The structure check did not see a textarea's value (seeded defect `comment-box-kept`: structure passed, both pixel checks failed). Inputs were not measured. |
 
 ## Not covered
 

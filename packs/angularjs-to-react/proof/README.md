@@ -64,7 +64,12 @@ The two misses:
 
 Also measured: **the structure check did not see a textarea's value** (the comment box kept its text); both pixel checks did.
 
-## Limits
+## Not covered
 
-Desktop only for the seeded defects. Not measured: scrolling, hover and focus styles, animations, deleting an article or a comment,
-following, the favourite toggle when signed in, saving settings or an article, sign-out, the real API, other browsers.
+From the pre-registration: scrolling, hover and focus styles, animations, deleting an article or a comment, following, the favourite
+toggle when signed in, updating settings, sign-out, the real API, other browsers. Learned while proving it:
+
+- a hidden node removed instead of hidden (no check can see it);
+- an unknown address of two segments or more (the flow has only a one-segment one, which the profile route catches);
+- the seeded defects ran at desktop size only;
+- saving settings or an article, and following, were not submitted in any state.
