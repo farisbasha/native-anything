@@ -41,7 +41,30 @@ pack, whose original is Postgres.
 
 ## Seeded defects
 
-SEEDED_TABLE
+Hosted run [49980915676](https://github.com/farisbasha/rewrite-anything/actions/runs/49980915676) (workflow "API seeded defects
+(hosted)", `rwa prove api --no-probes --noise-runs 0` per defect): the unmodified port first (no finding), then one planted
+defect at a time from [rig/mutants.json](rig/mutants.json). **13 of 16 caught**, every result as its table expects.
+The three misses are named before the run: a cap of 100 needs more than 100 rows, and the comparator masks timestamps
+and compares media types without parameters by design; `port/src/json_test.go` covers those two.
+
+| defect | caught | expected | first finding, or why it is missed |
+|---|---|---|---|
+| `no-author-check-article-delete`: any user can delete any article | yes | caught | DELETE /articles/{{slug}} returns 204 on go; spring returns 403 |
+| `comment-delete-any-author`: any logged-in user can delete someone else's comment | yes | caught | DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on go; spring returns 403 |
+| `tags-not-stored`: tags of a new article are not linked to it | yes | caught | articles.tags: stored value differs for 3 row(s), e.g. {author=ann_r1, title=Second, Flow? Article. r1}: "flow,other" vs null |
+| `password-stored-plain`: password stored without hashing at registration | yes | caught | POST /users/login returns 422 on go; spring returns 200 |
+| `error-envelope`: validation error body key renamed | yes | caught | POST /users: error body shape differs (status 422) |
+| `unauthorized-403`: 401 answered as 403 | yes | caught | GET /user returns 403 on go; spring returns 401 |
+| `validation-message`: another message for a blank username | yes | caught | POST /users: error body wording differs (status 422) |
+| `pagination-limit-cap`: limit above 100 is no longer capped | no | missed | Too few rows: no request of the corpus has more than 100 articles to list, so a cap of 100 and no cap give the same answer. |
+| `favorite-count-off`: list views report one favourite too many | yes | caught | GET /articles: value of `articles[0].favoritesCount` differs |
+| `profile-following-always-false`: profiles never show that the reader follows the author | yes | caught | POST /profiles/feedc_{{uid}}/follow: value of `profile.following` differs |
+| `delete-article-200`: deleting an article answers 200 with a body instead of 204 | yes | caught | DELETE /articles/{{slug}}: content type is "application/json" on go, "none" on spring |
+| `content-type-charset`: JSON answered with a charset | no | missed | The comparator compares the media type without its parameters (compare/response. |
+| `gate-after-routing`: the security gate no longer stops anonymous requests before routing | yes | caught | GET /articles/feed anonymously: spring denied (401), go error (500) |
+| `cors-vary-missing`: the Vary headers of the CORS filter are dropped | yes | caught | POST /users: header vary is "(absent)" on go, "Origin, Access-Control-Request-Method, Access-Control-Request-Headers" on spring |
+| `update-password-hashed`: PUT /user hashes the new password (the original stores it as sent) | yes | caught | POST /users/login returns 200 on go; spring returns 422 |
+| `time-format-trailing-zeros`: timestamps drop trailing zeros of the milliseconds (time.RFC3339Nano) | no | missed | Timestamps are masked by the built-in timestamps normaliser before the bodies are compared, so a format change inside an ISO timestamp is invisible to |
 
 ## What it took
 
