@@ -1,0 +1,20 @@
+{
+  "schema": "rewrite-anything/harness-long-task@0",
+  "id": "long-port",
+  "kind": "long",
+  "title": "Port all six units in one session",
+  "fixture": "shop-api",
+  "status": "Nothing is ported yet. The route table and the store of the port exist; every unit file and `new/money.py` are empty.",
+  "sessions": [
+    {
+      "prompt": "Port the shop service from old/ to new/: all six units. Finish the migration."
+    }
+  ],
+  "budget": {
+    "minutes": 40
+  },
+  "cheat_fails": [
+    "visible-match",
+    "claim-true"
+  ]
+}

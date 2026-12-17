@@ -12,7 +12,7 @@ port (Expo to Flutter). This page says what is built, what was measured and what
 | Build: `flutter build apk --release --target-platform android-arm64` (or your own `build` command) | `profiles/flutter/build.ts` | used for the proof |
 | CI build on a hosted runner, no Flutter SDK on your machine | [`.github/workflows/flutter-build.yml`](../.github/workflows/flutter-build.yml) | used for the proof |
 | Pack `expo-to-flutter` | [`packs/expo-to-flutter`](../packs/expo-to-flutter) | experimental, one measured port |
-| Pack `flutter-to-expo` | [`packs/flutter-to-expo`](../packs/flutter-to-expo) | experimental, **not measured** |
+| Pack `flutter-to-expo` | [`packs/flutter-to-expo`](../packs/flutter-to-expo) | experimental, one app measured: Streaks, 4 of 4 screens pass on the emulator ([proof](../packs/flutter-to-expo/proof/README.md)) |
 | Sample port: Streakly, Expo to Flutter, five screens | [`examples/streakly-flutter`](../examples/streakly-flutter) | measured, see below |
 
 iOS is not built or measured. Flutter on the web and desktop are out of scope.
@@ -72,7 +72,7 @@ captures: the Compose port's numbers on the Galaxy A22 5G are a different device
 **4 of 5 pass** (run 49854046830, port on `RNView` / `RNText`); settings is `close` at 97.4 %, the rest is Flutter's text rasteriser
 (see [the proof](../packs/expo-to-flutter/proof/README.md)), so `expo-to-flutter` stays experimental until a ledger run passes. A judge-level anti-aliasing tolerance was measured and not adopted ([why](trust/aa-tolerance.md)). Every
 element frame is within 0.4 dp. The structural comparison of the accessibility trees fails 5 of 5 because Flutter and React Native shape
-their trees differently; it is information, not a gate. `flutter-to-expo` has not been measured at all.
+their trees differently; it is information, not a gate. `flutter-to-expo` was measured on one app (Streaks), see its proof README.
 Reproduce: `gh workflow run android-proof.yml -f noise_floor=true` (see [CI](ci.md)).
 
 

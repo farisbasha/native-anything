@@ -6,11 +6,11 @@ title: Flutter to React Native / Expo
 mode: app
 from:
   framework: flutter
-  tested_versions: ["Flutter 3.50.3 (inventory and assess on fixtures only)"]
+  tested_versions: ["Flutter 3.50.3 (Streaks original on the emulator; inventory and assess on fixtures)"]
 to:
   framework: react-native-expo
   platform: android
-  tested_versions: ["Expo SDK 58 (not yet used for a Flutter port)"]
+  tested_versions: ["Expo SDK 58 (Streaks port, emulator proof 4 of 4 screens)"]
 driver: android
 comparator: replica
 profiles: [flutter, rn-expo]
@@ -34,4 +34,5 @@ commands:
     purpose: List routes, plugins, platform channels and the port order of the Flutter app.
   - run: npx rewrite-anything prove <screen>
     purpose: Build the Expo screen, capture it on the device and diff it against the Flutter original.
-# no proof yet: the first Flutter original port records a report in proof/
+proof:
+  report: proof/proof-report.v0.json

@@ -37,6 +37,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      checks: read # who cancelled a run: the annotation of its cancelled job (scripts/run-cancelled-by.mjs)
       id-token: write
       attestations: write
       pull-requests: write
@@ -47,6 +48,7 @@ jobs:
       RUN_EVENT: ${{ github.event.workflow_run.event }}
       RUN_NAME: ${{ github.event.workflow_run.name }}
       RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -80,6 +82,10 @@ jobs:
         id: add
         run: |
           : > "$RUNNER_TEMP/added.jsonl"
+          # A run a person cancelled is recorded as cancelled (it does not decide), unless something had already failed (docs/proof-ledger.md)
+          by=""
+          [ "$RUN_CONCLUSION" = cancelled ] && by="$(node scripts/run-cancelled-by.mjs "$RUN_ID")"
+          [ -n "$by" ] && echo "::notice::run cancelled by $by"
           # one matching artifact is extracted straight into the folder, several into one sub-folder each
           dirs=("$RUNNER_TEMP"/artifacts/*/)
           [ -f "$RUNNER_TEMP/artifacts/proof-meta.json" ] && dirs=("$RUNNER_TEMP/artifacts/")
@@ -87,7 +93,7 @@ jobs:
             [ -f "$d/proof-meta.json" ] || { echo "skip $d: no proof-meta.json"; continue; }
             node dist/src/cli.js ledger add --artifact "$d" --ledger "$RUNNER_TEMP/ledger" \
               --run-id "$RUN_ID" --run-url "$RUN_URL" --event "$RUN_EVENT" --workflow "$RUN_NAME" \
-              --attempt "$RUN_ATTEMPT" --main-ref "origin/${{ github.event.repository.default_branch }}" >> "$RUNNER_TEMP/added.jsonl"
+              --attempt "$RUN_ATTEMPT" ${by:+--cancelled-by "$by"} --main-ref "origin/${{ github.event.repository.default_branch }}" >> "$RUNNER_TEMP/added.jsonl"
           done
           cat "$RUNNER_TEMP/added.jsonl"
           count=$(wc -l < "$RUNNER_TEMP/added.jsonl" | tr -d ' ')

@@ -156,6 +156,7 @@ function normalise(p: P, o: Obj): NormaliseConfig {
   return {
     headers: (p.strs(n, 'headers', '$.normalise') ?? DEFAULT_HEADERS).map((h) => h.toLowerCase()),
     statusClasses: p.bool(n, 'statusClasses', '$.normalise') ?? true,
+    cookies: p.bool(n, 'cookies', '$.normalise') ?? false,
     commands: normaliseCommands(p, n),
     body: {
       ids: p.bool(b, 'ids', at) ?? d.ids,

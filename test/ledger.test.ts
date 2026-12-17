@@ -202,3 +202,98 @@ describe('ledger: command line', () => {
     assert.match(none.stdout, /experimental/);
   });
 });
+
+describe('ledger: a run a person cancelled (proposal, docs/proof-ledger.md#cancelled-runs)', () => {
+  const failing = () => {
+    const rep = JSON.parse(fs.readFileSync(goldReport, 'utf8'));
+    rep.summary.verdict = 'fail';
+    rep.summary.pass -= 1;
+    rep.summary.fail += 1;
+    rep.results[0].status = 'fail';
+    return JSON.stringify(rep);
+  };
+  it('is recorded as cancelled with who cancelled it, unless something had already failed', () => {
+    const none = add(artifact({ report: null }), ledgerDir(), { cancelledBy: 'farisbasha' });
+    assert.equal(none.meta.result, 'cancelled');
+    assert.equal(none.meta.cancelledBy, 'farisbasha');
+    assert.equal(
+      add(artifact(), ledgerDir(), { cancelledBy: 'x' }).meta.result,
+      'cancelled',
+      'a pass cut short is not a pass',
+    );
+    const failed = add(artifact({ report: failing() }), ledgerDir(), { cancelledBy: 'x' });
+    assert.equal(failed.meta.result, 'fail', 'a failure before the cancel counts');
+    assert.equal(failed.meta.cancelledBy, undefined);
+    assert.throws(() => add(artifact(), ledgerDir(), { cancelledBy: '$(id)' }), /GitHub login/);
+    assert.equal(
+      add(artifact({ report: null }), ledgerDir()).meta.result,
+      'error',
+      'without a person it stays an error',
+    );
+  });
+
+  it('only a cancelled entry names a person', () => {
+    const d = ledgerDir();
+    const key = writeEntry(d, { result: 'cancelled', noCancelledBy: true });
+    const meta = JSON.parse(fs.readFileSync(path.join(d, key, 'meta.json'), 'utf8'));
+    assert.match(validateMeta(meta).join(), /cancelledBy is set exactly when/);
+    assert.deepEqual(validateMeta({ ...meta, cancelledBy: 'a' }), []);
+    assert.match(validateMeta({ ...meta, result: 'pass', cancelledBy: 'a' }).join(), /cancelledBy/);
+  });
+
+  const now = new Date('2026-12-20T00:00:00.000Z');
+  const status = (entries: Parameters<typeof ledgerOf>[2]) =>
+    proofStatus(ledgerOf(tmp, `cancel${n++}`, entries), 'alpha-to-beta', now);
+  const at = (day: number) => `2026-12-1${day}T00:00:00.000Z`;
+
+  it('does not decide: the proof before it does, and it is listed', () => {
+    const st = status([{ recorded: at(1) }, { recorded: at(2), result: 'cancelled' }]);
+    assert.deepEqual(st.reasons, []);
+    assert.equal(st.cancelled.length, 1);
+    assert.equal(st.entry?.meta.result, 'pass');
+    const failed = status([
+      { recorded: at(1), result: 'fail' },
+      { recorded: at(2), result: 'cancelled' },
+    ]);
+    assert.match(failed.reasons.join(), /failed/, 'a cancel never hides a failing proof before it');
+  });
+
+  it(`cancelling every new proof does not keep an old pass alive (${2} in a row demote)`, () => {
+    const st = status([
+      { recorded: at(1) },
+      { recorded: at(2), result: 'cancelled' },
+      { recorded: at(3), result: 'cancelled' },
+    ]);
+    assert.match(st.reasons.join(), /last 2 proofs were cancelled/);
+    const again = status([
+      { recorded: at(1), result: 'cancelled' },
+      { recorded: at(2) },
+      { recorded: at(3), result: 'cancelled' },
+    ]);
+    assert.deepEqual(again.reasons, [], 'only cancels after the deciding proof count');
+  });
+
+  it('a timeout is not a person: only the annotation "The run was canceled by @login." names one', async () => {
+    const { cancelledBy } = (await import(path.join(repo, 'scripts', 'run-cancelled-by.mjs'))) as {
+      cancelledBy(m: string[]): string;
+    };
+    assert.equal(
+      cancelledBy(['The run was canceled by @farisbasha.', 'The operation was canceled.']),
+      'farisbasha',
+    );
+    assert.equal(
+      cancelledBy(['The job running on runner X has exceeded the maximum execution time of 150 minutes.']),
+      '',
+    );
+    assert.equal(cancelledBy(['The run was canceled by @a.', 'The run was canceled by @b.']), '');
+    assert.equal(cancelledBy(['The run was canceled by @a; rm -rf.']), '');
+    // a port can print the cancel line itself, then hang: GitHub's time-limit annotation still makes it an error
+    assert.equal(
+      cancelledBy([
+        'The run was canceled by @farisbasha.',
+        'The job running on runner X has exceeded the maximum execution time of 20 minutes.',
+      ]),
+      '',
+    );
+  });
+});

@@ -3,10 +3,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { validateParityReport } from '../schema/validate.js';
-import { decidingEntries, entryApp, type Ledger, type LedgerEntry, PRIMARY_APP } from './ledger.js';
+import {
+  decidingEntries,
+  entryApp,
+  type Ledger,
+  type LedgerEntry,
+  PRIMARY_APP,
+  proofEntries,
+} from './ledger.js';
 
 export const STABLE_MAX_AGE_DAYS = 180;
 export const STABLE_MIN_STREAK = 3;
+/** Cancelled runs in a row (newer than the deciding proof of an application) after which the pack is no longer verified. */
+export const CANCELLED_LIMIT = 2;
 
 /** The newest deciding proof of one application. */
 export interface AppProof {
@@ -19,7 +28,7 @@ export interface AppProof {
 export interface ProofStatus {
   /** True when a ledger folder was read at all (an empty ledger is still a read ledger). */
   ledgerRead: boolean;
-  /** The newest entry that counts (`prove` or `repro`). */
+  /** The newest entry of the first application that counts (`prove` or `repro`); of the newest application when none is first. */
   entry?: LedgerEntry;
   /** The newest deciding proof of each application, primary first. `verified` needs every one of them to pass. */
   apps: AppProof[];
@@ -30,6 +39,8 @@ export interface ProofStatus {
   ageDays?: number;
   /** Why the pack is not at least verified; empty means the ledger backs `verified`. */
   reasons: string[];
+  /** Cancelled runs newer than the deciding proof of their application, newest first. */
+  cancelled: LedgerEntry[];
   /** Set when the port in the checkout differs from the one that was proven. */
   portChanged: boolean;
 }
@@ -49,6 +60,7 @@ export function proofStatus(
     streak: 0,
     repros: 0,
     reasons: [],
+    cancelled: [],
     portChanged: false,
   };
   if (!ledger?.root) {
@@ -67,7 +79,6 @@ export function proofStatus(
     return st;
   }
   const latest = entries[0];
-  st.entry = latest;
   // Newest proof per application. A later pass on another application never hides an application that fails: the ladder
   // reads every one of them, so adding an application can only make `verified` harder to keep, never easier.
   const newest = new Map<string, LedgerEntry>();
@@ -83,6 +94,19 @@ export function proofStatus(
             ? 1
             : a.app.localeCompare(b.app),
     );
+  // A cancelled run does not decide, but it is never hidden, and cancelling every new proof cannot keep an old pass alive.
+  for (const e of proofEntries(ledger, pack)) {
+    if (e.meta.result !== 'cancelled') continue;
+    const decided = newest.get(entryApp(e));
+    if (!decided || e.meta.recorded > decided.meta.recorded) st.cancelled.push(e);
+  }
+  for (const app of new Set(st.cancelled.map(entryApp))) {
+    const n = st.cancelled.filter((e) => entryApp(e) === app).length;
+    if (n >= CANCELLED_LIMIT)
+      st.reasons.push(
+        `the last ${n} proofs${app === PRIMARY_APP ? '' : ` of application "${app}"`} were cancelled before they finished (${st.cancelled.find((e) => entryApp(e) === app)?.meta.run.url})`,
+      );
+  }
   for (const a of st.apps) {
     const of = a.app === PRIMARY_APP ? '' : ` of application "${a.app}"`;
     if (!a.passing)
@@ -104,6 +128,8 @@ export function proofStatus(
   if (times.length === st.apps.length) st.ageDays = (now.getTime() - Math.min(...times)) / day;
   // The port folder in the checkout is the first application's (examples/*/proof.json); compare it with that proof.
   const primary = newest.get(PRIMARY_APP) ?? (newest.size === 1 ? latest : undefined);
+  // The entry the catalog links (report, run, date) is the first application's; the others are in `apps`.
+  st.entry = newest.get(PRIMARY_APP) ?? latest;
   if (portTree && primary?.meta.port.tree && portTree !== primary.meta.port.tree) st.portChanged = true;
   return st;
 }
@@ -154,7 +180,8 @@ export function currentPortTree(root: string, pack: string): string | undefined 
     const f = path.join(wx, d, 'web-proof.json');
     if (!fs.existsSync(f)) continue;
     try {
-      const p = JSON.parse(fs.readFileSync(f, 'utf8')) as { pack?: string; portDir?: string };
+      const p = JSON.parse(fs.readFileSync(f, 'utf8')) as { pack?: string; app?: string; portDir?: string };
+      if (p.app) continue; // a second application: the hash is compared with the first one's proof
       if ((p.pack ?? pack) !== pack || !p.portDir) continue;
       return tree(`packs/${pack}/examples/${d}/${p.portDir}`);
     } catch {}

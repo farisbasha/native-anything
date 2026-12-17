@@ -1,0 +1,103 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "nextjs->express",
+  "note": "One planted defect per entry: in port/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "no-author-check-article-delete",
+      "defect": "any user can delete any article",
+      "file": "routes/articles.ts",
+      "old": "    if (article.authorId !== currentUser.id) return void forbidden(res);\n    try {\n      await prisma.article.delete",
+      "new": "    try {\n      await prisma.article.delete",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-hard-delete",
+      "defect": "comment deleted for real instead of soft delete",
+      "file": "routes/comments.ts",
+      "old": "      await prisma.comment.update({\n        where: { article: { slug: req.params.slug }, id: req.params.commentId, authorId: currentUser.id },\n        data: { del: true },\n      });",
+      "new": "      await prisma.comment.deleteMany({ where: { article: { slug: req.params.slug }, id: req.params.commentId, authorId: currentUser.id } });",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "file": "routes/comments.ts",
+      "old": ", authorId: currentUser.id },\n        data: { del: true }",
+      "new": " },\n        data: { del: true }",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-not-stored",
+      "defect": "tags of a new article are dropped",
+      "file": "routes/articles.ts",
+      "old": "tagList: { create: tagCreates(tagList) },",
+      "new": "// tags dropped",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing",
+      "file": "routes/users.ts",
+      "old": "const hashPassword = await bcrypt.hash(password, 10);",
+      "new": "const hashPassword = password;",
+      "expectedCaught": true
+    },
+    {
+      "id": "error-envelope",
+      "defect": "error body key renamed",
+      "file": "lib/response.ts",
+      "old": "{ errors: errorMessages(err) }",
+      "new": "{ error: errorMessages(err) }",
+      "expectedCaught": true
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "401 answered as 403",
+      "file": "lib/response.ts",
+      "old": "send(res, 401, { errors: ['Unauthorized'] })",
+      "new": "send(res, 403, { errors: ['Unauthorized'] })",
+      "expectedCaught": true
+    },
+    {
+      "id": "update-no-slug-required",
+      "defect": "article update stops requiring slug (a quirk of the original)",
+      "file": "lib/validation.ts",
+      "old": "z.object({ slug: z.string({ required_error: 'Slug is required' }) })",
+      "new": "z.object({ slug: z.string().optional() })",
+      "expectedCaught": true
+    },
+    {
+      "id": "unfollow-noop",
+      "defect": "unfollow answers but does nothing",
+      "file": "routes/profiles.ts",
+      "old": "    await prisma.user.update({\n      where: { id: currentUser.id },\n      data: {\n        following: { delete:",
+      "new": "    if (req.method === 'DELETE') return void ok(res, { profile: userMapper(followUser, false) });\n    await prisma.user.update({\n      where: { id: currentUser.id },\n      data: {\n        following: { delete:",
+      "expectedCaught": true
+    },
+    {
+      "id": "slug-suffix",
+      "defect": "duplicate-title slug scheme differs (a-1-2 vs a-2)",
+      "file": "routes/articles.ts",
+      "old": "slugTitle = `${slugTitle}-${counter}`; // sic: suffixes accumulate (a-1, a-1-2)",
+      "new": "slugTitle = `${slugify(title)}-${counter}`;",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorite-twice-500",
+      "defect": "favoriting twice now fails with 500",
+      "file": "routes/articles.ts",
+      "old": "    } catch (e) {\n      console.log(e);\n    }\n    ok(res, await getArticle(slug, currentUser.id));\n  }),\n);\n\narticles.delete(",
+      "new": "    } catch (e) {\n      throw e;\n    }\n    ok(res, await getArticle(slug, currentUser.id));\n  }),\n);\n\narticles.delete(",
+      "expectedCaught": true
+    },
+    {
+      "id": "session-cookie-not-httponly",
+      "defect": "session cookie loses HttpOnly",
+      "file": "lib/session.ts",
+      "old": "toUTCString()}; HttpOnly; SameSite=Lax",
+      "new": "toUTCString()}; SameSite=Lax",
+      "expectedCaught": true
+    }
+  ]
+}

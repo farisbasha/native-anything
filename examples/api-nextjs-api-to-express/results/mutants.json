@@ -30,11 +30,12 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "DELETE /api/articles/{{slug1}}/comments/{{comment1}} returns 200 on express; nextjs returns 400",
-      "findings": 3,
+      "findings": 6,
       "top": [
         "DELETE /api/articles/{{slug1}}/comments/{{comment1}} returns 200 on express; nextjs returns 400",
-        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} with the credentials the corpus uses: nextjs rejected (400), express allowed (200)",
-        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} as member: nextjs rejected (400), express allowed (200)"
+        "DELETE /api/articles/{{slug1}}/comments/{{comment1}} (Cookie uses the scheme Bearer) returns 200 on express; nextjs returns 400",
+        "DELETE /api/articles/-1/comments/-1 (resource id is a negative number) returns 200 on express; nextjs returns 400",
+        "DELETE /api/articles/rwa-does-not-exist-0/comments/rwa-does-not-exist-0 (resource id that does not exist) returns 200 on express; nextjs returns 400"
       ]
     },
     {
@@ -56,11 +57,12 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "article_tags: 1 row(s) stored by nextjs are not stored by express after the same requests",
-      "findings": 3,
+      "findings": 4,
       "top": [
         "article_tags: 1 row(s) stored by nextjs are not stored by express after the same requests",
         "tags: 1 row(s) stored by nextjs are not stored by express after the same requests",
-        "POST /api/articles/{{slug2}}/favorite: express omits field(s) `tagList[0]` that nextjs returns"
+        "POST /api/articles/{{slug2}}/favorite: express omits field(s) `tagList[0]` that nextjs returns",
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer): express omits field(s) `tagList[0]` that nextjs returns"
       ]
     },
     {
@@ -68,13 +70,13 @@
       "defect": "password stored without hashing",
       "expectedCaught": true,
       "caught": true,
-      "firstFinding": "article_tags: 1 row(s) stored by nextjs are not stored by express after the same requests",
-      "findings": 8,
+      "firstFinding": "article_tags: 3 row(s) stored by nextjs are not stored by express after the same requests",
+      "findings": 19,
       "top": [
-        "article_tags: 1 row(s) stored by nextjs are not stored by express after the same requests",
-        "articles: 1 row(s) stored by nextjs are not stored by express after the same requests",
-        "favorites: 1 row(s) stored by nextjs are not stored by express after the same requests",
-        "tags: 3 row(s) stored by nextjs are not stored by express after the same requests"
+        "article_tags: 3 row(s) stored by nextjs are not stored by express after the same requests",
+        "articles: 2 row(s) stored by nextjs are not stored by express after the same requests",
+        "comments: 2 row(s) stored by nextjs are not stored by express after the same requests",
+        "favorites: 1 row(s) stored by nextjs are not stored by express after the same requests"
       ]
     },
     {
@@ -83,12 +85,12 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "PUT /api/articles/{{slug1}}: error body shape differs (status 400)",
-      "findings": 5,
+      "findings": 18,
       "top": [
         "PUT /api/articles/{{slug1}}: error body shape differs (status 400)",
         "POST /api/articles/{{slug1}}/comments: error body shape differs (status 400)",
         "DELETE /api/articles/{{slug1}}/comments/{{comment1}}: error body shape differs (status 400)",
-        "POST /api/users: error body shape differs (status 400)"
+        "POST /api/articles (body is {}): error body shape differs (status 400)"
       ]
     },
     {
@@ -97,7 +99,7 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles returns 403 on express; nextjs returns 401",
-      "findings": 5,
+      "findings": 27,
       "top": [
         "POST /api/articles returns 403 on express; nextjs returns 401",
         "DELETE /api/articles/{{slug1}} returns 403 on express; nextjs returns 401",
@@ -125,22 +127,27 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "follows: 1 row(s) stored by express that nextjs does not store",
-      "findings": 4,
+      "findings": 7,
       "top": [
         "follows: 1 row(s) stored by express that nextjs does not store",
         "DELETE /api/profiles/alice{{uid}}/follow returns 200 on express; nextjs returns 500",
         "DELETE /api/profiles/alice{{uid}}/follow as member: nextjs error (500), express allowed (200)",
-        "DELETE /api/profiles/alice{{uid}}/follow: content type is \"application/json\" on express, \"none\" on nextjs"
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer): value of `author.following` differs"
       ]
     },
     {
       "id": "slug-suffix",
       "defect": "duplicate-title slug scheme differs (a-1-2 vs a-2)",
       "expectedCaught": true,
-      "caught": false,
-      "firstFinding": "",
-      "findings": 0,
-      "top": []
+      "caught": true,
+      "firstFinding": "comments: 1 row(s) stored by nextjs are not stored by express after the same requests",
+      "findings": 11,
+      "top": [
+        "comments: 1 row(s) stored by nextjs are not stored by express after the same requests",
+        "POST /api/articles/first-post-{{uid}}-1-2/comments returns 404 on express; nextjs returns 200",
+        "POST /api/articles/first-post-{{uid}}-1-2/comments (Cookie uses the scheme Bearer) returns 404 on express; nextjs returns 200",
+        "GET /api/articles/first-post-{{uid}}-1-2/comments: express omits field(s) `comments[0]` that nextjs returns"
+      ]
     },
     {
       "id": "favorite-twice-500",
@@ -148,20 +155,27 @@
       "expectedCaught": true,
       "caught": true,
       "firstFinding": "POST /api/articles/{{slug1}}/favorite returns 500 on express; nextjs returns 200",
-      "findings": 2,
+      "findings": 4,
       "top": [
         "POST /api/articles/{{slug1}}/favorite returns 500 on express; nextjs returns 200",
-        "POST /api/articles/{{slug1}}/favorite: content type is \"none\" on express, \"application/json\" on nextjs"
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer) returns 500 on express; nextjs returns 200",
+        "POST /api/articles/{{slug1}}/favorite: content type is \"none\" on express, \"application/json\" on nextjs",
+        "POST /api/articles/{{slug2}}/favorite (Cookie uses the scheme Bearer): content type is \"none\" on express, \"application/json\" on nextjs"
       ]
     },
     {
       "id": "session-cookie-not-httponly",
-      "defect": "session cookie loses HttpOnly (cookie attributes are not compared)",
-      "expectedCaught": false,
-      "caught": false,
-      "firstFinding": "",
-      "findings": 0,
-      "top": []
+      "defect": "session cookie loses HttpOnly",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/auth/callback/credentials: cookie next-auth.session-token attributes differ: express [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+      "findings": 4,
+      "top": [
+        "POST /api/auth/callback/credentials: cookie next-auth.session-token attributes differ: express [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+        "POST /api/auth/callback/credentials: cookie next-auth.session-token attributes differ: express [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+        "GET /api/auth/session: cookie next-auth.session-token attributes differ: express [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]",
+        "POST /api/auth/callback/credentials (Cookie uses the scheme Bearer): cookie next-auth.session-token attributes differ: express [SameSite=lax; Path=/; Expires], nextjs [HttpOnly; SameSite=lax; Path=/; Expires]"
+      ]
     }
   ]
 }

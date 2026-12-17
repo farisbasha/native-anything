@@ -13,6 +13,7 @@ const ok = '0:{"a":"$@1","f":"","b":"development"}\n';
 const FIXTURES = {
   success: `${ok}1:{"success":true,"file":{"id":"f_1","name":"a.txt","size":5,"createdAt":"$D2026-01-02T03:04:05.000Z"}}\n`,
   redirectOnly: `${ok}2:HL["/_next/static/css/app.css",{"as":"style"}]\n3:I["(app-pages-browser)/./app/ui.js",["static/chunks/app.js"],"default"]\n1:"$undefined"\n`,
+  idlessHint: `2:"x"\n:HL["/_next/static/css/app.css","style"]\n${ok}1:{"success":true}\n`,
   failure: `${ok}1:{"success":false,"error":"File too large"}\n`,
   tags: `${ok}1:{"owner":"$2","big":"$n9007199254740993","small":"$n42","price":"$$5","gone":"$undefined","lazy":"$L3","tags":["a","$undefined","$$b"],"odd":"$Zweird","again":"$@2"}\n2:{"name":"bob"}\n3:I["(x)",[],"default"]\n`,
   textRow: `${ok}1:{"doc":"$2"}\n2:T5,he\nlo\n`,
@@ -30,6 +31,14 @@ describe('flight decoder', () => {
 
   it('reads a redirect-only response (undefined result, hint and import rows) as null', () => {
     assert.deepEqual(decodeFlight(FIXTURES.redirectOnly), { value: null });
+  });
+
+  it('skips a hint row that has no id and reads the result around it', () => {
+    assert.deepEqual(decodeFlight(FIXTURES.idlessHint), { value: { success: true } });
+  });
+
+  it('reads a navigation payload (root without a) as null', () => {
+    assert.deepEqual(decodeFlight('0:{"b":"id","i":false,"t":{"s":""}}\n'), { value: null });
   });
 
   it('keeps {success:false,error}', () => {

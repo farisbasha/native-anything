@@ -1,0 +1,6 @@
+node_modules
+.next
+out
+# from the pinned original at build time (build-port.sh), not part of this repository
+src/assets
+public/vite.svg

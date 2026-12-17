@@ -22,15 +22,19 @@ for (const device of devices) {
   const p = readJson(path.join(dir, device, 'pixel.json'));
   const pt = readJson(path.join(dir, device, 'pixel-tolerant.json'));
   if (!s && !p) continue;
+  const con = readJson(path.join(dir, device, 'console.json'));
+  const noJs = readJson(path.join(dir, device, 'no-js.json'));
+  const more = [...(con ? ['Console'] : []), ...(noJs ? ['Without JavaScript'] : [])];
   const names = [...new Set([...Object.keys(s?.states ?? {}), ...Object.keys(p?.states ?? {})])];
   lines.push(md ? `\n### ${device}\n` : `\n${device}`);
-  lines.push(md ? '| State | Structure | Pixels (budget) | Ink match | Diff px | Largest cluster px2 | Pixels, default thresholds |\n|---|---|---|---|---|---|---|' : 'state | structure | pixels | ink | diff px | cluster | default thresholds');
+  lines.push(md ? '| State | Structure | Pixels (budget) | Ink match | Diff px | Largest cluster px2 | Pixels, default thresholds |' + more.map((m) => ` ${m} |`).join('') + `\n|${'---|'.repeat(7 + more.length)}` : ['state | structure | pixels | ink | diff px | cluster | default thresholds', ...more.map((m) => m.toLowerCase())].join(' | '));
   for (const n of names) {
     const sv = s?.states?.[n]?.verdict ?? '-';
     const pv = p?.states?.[n]?.verdict ?? '-';
     const px = p?.states?.[n]?.pixel;
-    if (sv === 'fail' || pv === 'fail') failed++;
-    const row = [n, sv.toUpperCase(), pv.toUpperCase(), px ? `${px.inkMatch}%` : '-', px?.diffPx ?? '-', px?.largestClusterPx ?? '-', (pt?.states?.[n]?.verdict ?? '-').toUpperCase()];
+    const extra = [...(con ? [con.states[n]?.verdict ?? 'fail'] : []), ...(noJs ? [noJs.states[n]?.verdict ?? '-'] : [])];
+    if (sv === 'fail' || pv === 'fail' || extra.includes('fail')) failed++;
+    const row = [n, sv.toUpperCase(), pv.toUpperCase(), px ? `${px.inkMatch}%` : '-', px?.diffPx ?? '-', px?.largestClusterPx ?? '-', (pt?.states?.[n]?.verdict ?? '-').toUpperCase(), ...extra.map((x) => x.toUpperCase())];
     lines.push(md ? `| ${row.join(' | ')} |` : row.join(' | '));
   }
 }

@@ -479,6 +479,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
   if (gaps.length === 0) effective = ladder.stable ? 'stable' : 'verified';
   result.demotions = gaps.length ? gaps : effective === 'verified' ? ladder.stableGaps : [];
   if (ps.portChanged) result.flags.push('port-changed');
+  if (ps.cancelled.length) result.flags.push('cancelled');
   const fr = freshness(opts.ledger, m.id, now);
   result.flags.push(...fr.flags);
   result.freshness = fr;

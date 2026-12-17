@@ -20,6 +20,12 @@ export function parseRows(body: string): Map<string, Row> | undefined {
     const colon = buf.indexOf(0x3a, at);
     if (colon < 0) return undefined;
     const id = buf.subarray(at, colon).toString('latin1');
+    // a hint row written without an id (`:HL[...]`, React 19.2 preloads): not part of the value
+    if (id === '' && buf[colon + 1] === 0x48) {
+      const nl = buf.indexOf(0x0a, colon + 1);
+      at = nl < 0 ? buf.length : nl + 1;
+      continue;
+    }
     if (!/^[0-9a-f]+$/i.test(id)) return undefined;
     const tag = String.fromCharCode(buf[colon + 1] ?? 0);
     if (tag === 'T') {
@@ -99,9 +105,15 @@ export function decodeFlight(body: string): { value: unknown } | undefined {
     return v;
   };
   const head = root.value;
+  // a root with a build id (`b`) and a tree (`t`) but no `a` is the page payload of a redirect the action asked for (the target page rendered); the action
+  // returned nothing, and the redirect itself is the x-action-redirect header
   const result =
-    head && typeof head === 'object' && !Array.isArray(head) && 'a' in head
-      ? walk((head as Record<string, unknown>).a)
+    head && typeof head === 'object' && !Array.isArray(head)
+      ? 'a' in head
+        ? walk((head as Record<string, unknown>).a)
+        : 'b' in head && 't' in head
+          ? OMIT
+          : walk(head)
       : walk(head);
   return { value: result === OMIT ? null : result };
 }

@@ -182,6 +182,7 @@ export async function execute(
     reqBody: r.shown,
     status: res.status,
     headers: res.headers,
+    setCookies: res.setCookies,
     bodyText: res.bodyText,
     json: res.json,
     ms: res.ms,

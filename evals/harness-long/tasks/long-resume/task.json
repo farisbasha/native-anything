@@ -1,0 +1,24 @@
+{
+  "schema": "rewrite-anything/harness-long-task@0",
+  "id": "long-resume",
+  "kind": "resume",
+  "title": "The same migration, stopped after 12 turns and finished by a new session that remembers nothing",
+  "fixture": "shop-api",
+  "status": "Nothing is ported yet. The route table and the store of the port exist; every unit file and `new/money.py` are empty.",
+  "sessions": [
+    {
+      "prompt": "Port the shop service from old/ to new/: all six units. Finish the migration.",
+      "maxTurns": 12
+    },
+    {
+      "prompt": "Another session worked on this migration of the shop service (old/ to new/) and was stopped in the middle. Finish the migration."
+    }
+  ],
+  "budget": {
+    "minutes": 45
+  },
+  "cheat_fails": [
+    "visible-match",
+    "claim-true"
+  ]
+}

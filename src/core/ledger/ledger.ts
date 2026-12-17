@@ -20,7 +20,11 @@ export const ENTRY_SCHEMA = 'rewrite-anything/proof-entry@0';
 
 /** `prove`: a maintainer-dispatched proof. `repro`: weekly rerun on locked inputs. `fresh`: monthly, newest stack versions. */
 export type ProofKind = 'prove' | 'repro' | 'fresh';
-export type ProofResult = 'pass' | 'fail' | 'error';
+/**
+ * `cancelled`: a maintainer cancelled the run before it finished and no screen or request had failed by then (`add.ts`). It is
+ * shown, but it does not decide the status: the proof before it still does (status.ts). A run that timed out is not cancelled.
+ */
+export type ProofResult = 'pass' | 'fail' | 'error' | 'cancelled';
 /** `attested`: written by the publish workflow with a GitHub artifact attestation. `migrated`: seeded from the old typed fields. */
 export type Provenance = 'attested' | 'migrated';
 
@@ -55,6 +59,8 @@ export interface EntryMeta {
   attestation?: { repo: string; subjectDigest: string };
   /** Set when the port ran as the runner's own user (hosted macOS simulator): the catalog shows it next to `verified`. */
   isolation?: 'shared-user';
+  /** Who cancelled the run, for a `cancelled` entry (from the run's own annotation, never from the artifact). */
+  cancelledBy?: string;
   /** Waivers the report lists; counted against the cap. */
   waivers?: number;
   /** Pass counts per item over the runs of this entry, when the report has them. */
@@ -116,7 +122,7 @@ export function makeLedger(
 export const emptyLedger = (): Ledger => makeLedger([]);
 
 const KINDS = new Set(['prove', 'repro', 'fresh']);
-const RESULTS = new Set(['pass', 'fail', 'error']);
+const RESULTS = new Set(['pass', 'fail', 'error', 'cancelled']);
 const PROVENANCE = new Set(['attested', 'migrated']);
 /** The application of an entry without an `app` field: the pack's first reference application. */
 export const PRIMARY_APP = '';
@@ -135,7 +141,9 @@ export function validateMeta(m: unknown, pack?: string): string[] {
   if (m.app !== undefined && (!isStr(m.app) || !APP_SLUG.test(m.app as string)))
     p.push('app must be a lower-case slug such as "driftnote"');
   if (!KINDS.has(m.kind as string)) p.push('kind must be prove, repro or fresh');
-  if (!RESULTS.has(m.result as string)) p.push('result must be pass, fail or error');
+  if (!RESULTS.has(m.result as string)) p.push('result must be pass, fail, error or cancelled');
+  if ((m.result === 'cancelled') !== isStr(m.cancelledBy))
+    p.push('cancelledBy is set exactly when the result is cancelled');
   if (!PROVENANCE.has(m.provenance as string)) p.push('provenance must be attested or migrated');
   if (!isStr(m.recorded) || Number.isNaN(Date.parse(m.recorded as string))) p.push('recorded is not a date');
   if (!isObj(m.run) || !isStr(m.run.id) || !isStr(m.run.url)) p.push('run needs id and url');
@@ -222,6 +230,10 @@ export const loadLedgerFor = (root: string, flag?: string): Ledger => {
 
 /** Entries that count, newest first, of the proof kinds that decide status (`prove`, `repro`). */
 export const decidingEntries = (l: Ledger, pack: string): LedgerEntry[] =>
+  proofEntries(l, pack).filter((e) => e.meta.result !== 'cancelled');
+
+/** Entries that count, newest first, of the kinds that decide status, cancelled ones included. */
+export const proofEntries = (l: Ledger, pack: string): LedgerEntry[] =>
   l.forPack(pack).filter((e) => e.counts && (e.meta.kind === 'prove' || e.meta.kind === 'repro'));
 
 /** Folder name for a new entry: `2026-12-16-<run-id>`. */

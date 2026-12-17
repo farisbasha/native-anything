@@ -1,0 +1,12 @@
+# Ruby China (MIT) at the pinned commit, Rails 8.0.3 on Ruby 3.4, served by Puma in production mode.
+# Alpine on purpose: the app's lock file carries a precompiled autocorrect-rb only for musl.
+# Build context: $RIG_DIR/ctx-old (assembled by rig.sh build-old: ruby-china/ is the checkout, entrypoint beside it).
+FROM mirror.gcr.io/library/ruby:3.4-alpine
+RUN apk add --no-cache build-base postgresql-dev postgresql-client yaml-dev git tzdata curl imagemagick
+WORKDIR /app
+ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test BUNDLE_DEPLOYMENT=1 RAILS_LOG_TO_STDOUT=1
+COPY ruby-china/Gemfile ruby-china/Gemfile.lock ./
+RUN bundle install --jobs 4
+COPY ruby-china/ ./
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+CMD ["/usr/local/bin/entrypoint.sh"]

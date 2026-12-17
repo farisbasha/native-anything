@@ -1,0 +1,65 @@
+name: Ledger drift
+
+# The ledger moves without a pull request. After every ledger publish, and after a merge that touches a claim, check that what the
+# repository says about packs (README table, posters, committed reports) is still what the ledger backs. When it is not: this run
+# fails and ONE issue names the pack and the run that decided it. Pull requests only get a warning for a disagreement they did not
+# cause (scripts/ledger-claims.mjs). It reads the ledger and never writes it, and it runs the default branch's code only.
+on:
+  workflow_run:
+    workflows: ['Proof ledger (publish)']
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'packs/**'
+      - 'brand/posters/pack-status.json'
+      - 'examples/**/proof-report.v0.json'
+      - 'src/core/ledger/**'
+      - 'src/core/packs/**'
+      - 'scripts/*.mjs'
+      - '.github/workflows/ledger-drift.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+# One queue: a dropped waiting run loses nothing, the newest one checks the whole current state.
+concurrency:
+  group: ledger-drift
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # a publish run that had nothing to do (started by a pull request's proof) is `skipped`
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # migrated entries name a run of this repository
+      contents: read
+      issues: write # the one issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts && npm run build
+      - name: Pull the proof ledger (without it there is nothing to compare, so this must work)
+        run: node dist/src/cli.js ledger pull
+      - name: Compare the ledger with the repository
+        id: check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-proofs.mjs --json "$RUNNER_TEMP/findings.json"
+      - name: Open, update or close the one issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ledger-drift-issue.mjs "$RUNNER_TEMP/findings.json"
+      - name: Fail while they disagree
+        if: steps.check.outcome != 'success'
+        run: echo "::error::the ledger and the repository disagree, see the issue"; exit 1

@@ -1,0 +1,13 @@
+diff --git a/src/rails.ts b/src/rails.ts
+--- a/src/rails.ts
++++ b/src/rails.ts
+@@ -63,7 +63,8 @@
+   const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)(?:\.(\d+))?/.exec(t);
+   if (!m) return t;
+   const ms = ((m[3] ?? '') + '000').slice(0, 3);
+-  return `${m[1]}T${m[2]}.${ms}Z`;
++  void ms;
++  return `${m[1]}T${m[2]}Z`;
+ }
+ 
+ /** The cache version of a record (`updated_at.utc.to_fs(:usec)`): digits only, microseconds. */

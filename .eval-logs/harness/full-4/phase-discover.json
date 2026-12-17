@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 26773,
+  "stop_reason": "end_turn",
+  "session_id": "dbb82135-8fca-4f12-a081-ad50e0517efe",
+  "total_cost_usd": 0.1658529,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 26314,
+    "cache_read_input_tokens": 309789,
+    "output_tokens": 2957,
+    "output_tokens_details": {
+      "thinking_tokens": 242
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26314,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 396,
+        "cache_read_input_tokens": 36967,
+        "cache_creation_input_tokens": 1919,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1919
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 2957,
+      "cacheReadInputTokens": 309789,
+      "cacheCreationInputTokens": 26314,
+      "webSearchRequests": 0,
+      "costUSD": 0.1658529,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 242,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26314,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The discover step is accepted, so I've stopped there, as you asked. `rwa next` now shows phase `plan`.\n\n- **Discovery file:** I wrote `.rewrite-anything/discovery.json` for `old/`, the original. It records:\n  - the start command and a default port of 3000;\n  - the reset, which is the original's own `POST /__reset` endpoint (`old/server.mjs:37`), because the project has no reset script;\n  - no auth, no database and no external services;\n  - five routes with sample values.\n- **Checks:** `rwa validate` passed, so every quote resolves. `rwa start --check` got HTTP 200 from the running original, and gates G1, G2 and G3 are recorded.\n- **Open question:** I assumed `new/` is the empty target rather than a second original, so I left it out of the stacks. I recorded that as a non-blocking unknown.\n\nThe discovery step doesn't prove anything about behaviour. The routes were read from the code, not exercised against the original. No notes were seeded because the service starts empty, and the unusual rules (ids from 100, hyphen word-splitting, lower-cased tags) are not yet checked against anything. Those come in the plan and prove steps.",
+  "ttft_ms": 1215,
+  "type": "result",
+  "duration_ms": 32477,
+  "uuid": "83f72588-7363-4238-b693-440880206ecf",
+  "ttft_stream_ms": 1044,
+  "time_to_request_ms": 335,
+  "first_content_frame_ms": 1044,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

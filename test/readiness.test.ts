@@ -12,7 +12,7 @@ const mod = (await import(path.join(root, 'scripts', 'readiness.mjs'))) as {
   numberClaims(md: string): { para: string; numbers: string[] }[];
   linkedPaths(para: string, dir: string, root: string): string[] & { siteInternal: boolean };
   claimRows(root: string, area: string, id: string, title: string, files: string[]): Row[];
-  runReadiness(root: string, o?: { online?: boolean }): Row[];
+  runReadiness(root: string, o?: { online?: boolean; selftestOutcome?: string }): Row[];
   oldName(root: string): Row;
   summary(rows: Row[]): { pass: number; fail: number; manual: number; total: number; ownerOnly: number };
   toMarkdown(rows: Row[], o?: { generated?: boolean }): string;
@@ -104,4 +104,17 @@ test('old-name row: pass on a clean checkout, fail when a tracked file carries t
   const r = mod.oldName(dir);
   assert.equal(r.status, 'fail');
   assert.match(r.detail, /b\.md:1/);
+});
+
+test('the self-test result of the same CI run is reused, and a failed one stays a failed row', () => {
+  const dir = fixture('x');
+  fs.mkdirSync(path.join(dir, 'dist/src'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'dist/src/cli.js'), 'process.exit(process.argv[2] === "selftest" ? 9 : 0)');
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"x","version":"0.0.0"}');
+  const status = (selftestOutcome?: string) =>
+    mod.runReadiness(dir, { selftestOutcome }).find((r) => r.id === 'trust-current')?.status;
+  assert.equal(status('success'), 'pass');
+  assert.equal(status('failure'), 'fail');
+  assert.equal(status('skipped'), 'fail', 'an unknown outcome runs the self-test itself');
+  assert.equal(status(), 'fail');
 });

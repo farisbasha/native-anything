@@ -73,6 +73,11 @@ Combined default: Angular 7 of 8, Vue 5 of 7. Structural alone 7 of 8 and 5 of 7
 The same run, on a hosted runner with the new driver (run 49903668374), gave the same table.
 Active-class-dropped is now caught by the colour of the control (dE 69) and by its lost 2 px bottom border; text-changed in Vue by the visible text of the link.
 
+A third pack was re-judged later with the same judge, captured again because the old driver did not record declared states: React + Vite
+to Next.js, nine defects on a Mac with Chrome 159 ([table](../../packs/react-vite-to-nextjs/proof/README.md#seeded-defects)). Combined
+default: 8 of 9 (structural alone 7, pixel default alone 7, strict 7). `aria-current-dropped` moves no pixel and is caught by the
+declared state; `text-node-split-counter` moves no pixel there and is missed by everything, the strict budget included.
+
 ## The split text node is not decided "identical": it is allowed by the default, on evidence tuned on Conduit only
 
 A text node split into pieces (`({n})` in JSX against one node in an Angular template) is not pixel-identical: the glyph after the
@@ -117,5 +122,5 @@ Same captures, main's judge and the new one:
 - Native self-test (`rwa selftest --compare`), the committed capture sets (`scripts/trust/check-captures.mjs`) and the conformance
   tables: unchanged except `web-pixel`, which gains 4 default-threshold cases (30 of 30 caught, 0 of 9 benign, 0 of 3 clean).
 
-Not covered: states with `aria-current`, `aria-expanded` and the like are only judged where the new driver reports them, and none of the
-Conduit states exercises them beyond the unit tests (`test/web-same-browser.test.ts`).
+Not covered: `aria-expanded`, `aria-pressed` and the like are only judged where the new driver reports them, and no recorded state
+exercises them beyond the unit tests (`test/web-same-browser.test.ts`); `aria-current` is exercised by the third pack above.

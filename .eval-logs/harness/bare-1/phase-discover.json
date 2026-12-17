@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 31078,
+  "stop_reason": "end_turn",
+  "session_id": "10b28ebd-20e0-4098-8487-8c56d7274f49",
+  "total_cost_usd": 0.18007769999999998,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 26148,
+    "cache_read_input_tokens": 388337,
+    "output_tokens": 3660,
+    "output_tokens_details": {
+      "thinking_tokens": 352
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26148,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 542,
+        "cache_read_input_tokens": 38301,
+        "cache_creation_input_tokens": 419,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 419
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 3660,
+      "cacheReadInputTokens": 388337,
+      "cacheCreationInputTokens": 26148,
+      "webSearchRequests": 0,
+      "costUSD": 0.18007769999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 352,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26148,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The discover step is accepted: gates G1, G2 and G3 pass, and `rwa status` has moved on to the plan phase. I stopped there.\n\n- **`.rewrite-anything/discovery.json`**: I wrote it for the original in `old/` and corrected `rwa detect`'s guess to a backend running on plain `node:http` with no framework. It records the following facts, each with a quote from `old/server.mjs` or `old/package.json`:\n  - **Start and reset:** it starts with `PORT=59145 node server.mjs` (the port the config in `rewrite-anything.api.json` uses; the code defaults to 3000), and `POST /__reset` clears the store.\n  - **Storage and seed:** the store is an in-memory array with no seed data, and the first note created gets id 100.\n  - **Auth:** there is none.\n  - **Routes:** five routes — `POST /__reset`, `GET /api/notes` (with an optional `?tag=` filter), `GET /api/notes/{id}`, `POST /api/notes` and `DELETE /api/notes/{id}`.\n  - **Behaviours:** the notes field records the rules a port has to match, such as trimming, the 422 on empty text, splitting words on hyphens, and lower-cased tags kept once.\n- **`rwa start --check`**: the original started on port 59145 and answered HTTP 200 on `/api/notes`. Its fingerprint is recorded.\n\nThe first start check failed because the stack's `ports` field said 3000 while the run command used 59145. I changed `ports` to 59145.\n\n`new/` is the port in progress, so I left it out of the discovery file.",
+  "ttft_ms": 1337,
+  "type": "result",
+  "duration_ms": 159229,
+  "uuid": "73026ef5-822c-41d3-b329-6bcc1c3683ce",
+  "ttft_stream_ms": 1002,
+  "time_to_request_ms": 308,
+  "first_content_frame_ms": 1003,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}
