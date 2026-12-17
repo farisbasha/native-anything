@@ -360,7 +360,8 @@ describe('android: old-target warning and system dialogs', () => {
       if (line.includes('min_supported_target_sdk')) return ok('28\n');
       if (line.includes('dumpsys package')) return ok('    versionCode=3 minSdk=16 targetSdk=23\n');
       if (line.includes('resolve-activity')) return ok('priority=0\ncom.old/.Main\n');
-      if (line.includes('uiautomator')) return ok(tapped ? '<?xml version="1.0"?><hierarchy></hierarchy>' : dump);
+      if (line.includes('uiautomator'))
+        return ok(tapped ? '<?xml version="1.0"?><hierarchy></hierarchy>' : dump);
       if (line.includes('input tap')) tapped = true;
       return ok();
     };

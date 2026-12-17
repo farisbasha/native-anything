@@ -263,7 +263,10 @@ export class Adb {
    * The application itself is not changed: raising its targetSdk would change how it looks (letterboxing, insets).
    */
   async acknowledgeOldTargetWarning(pkg: string, waitMs = 10_000): Promise<boolean> {
-    const min = Number.parseInt((await this.sh('getprop ro.build.version.min_supported_target_sdk')).trim(), 10);
+    const min = Number.parseInt(
+      (await this.sh('getprop ro.build.version.min_supported_target_sdk')).trim(),
+      10,
+    );
     const target = parseTargetSdk(await this.sh(`dumpsys package ${pkg} | grep -m1 targetSdk=`));
     if (!Number.isFinite(min) || target === null || target >= min) return false;
     await this.launch(pkg);

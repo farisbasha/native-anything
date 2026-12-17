@@ -13,7 +13,12 @@ import { compareFrames, type Element, type FrameResult, formatFrames } from './c
 import { bestOffset, comparePngs } from './comparators/pixel.js';
 import { Adb, type DeviceState } from './drivers/android/adb.js';
 import { captureScreen } from './drivers/android/capture.js';
-import { extractAndroidElements, parseUiDump, systemInsets, systemWindowCover } from './drivers/android/uidump.js';
+import {
+  extractAndroidElements,
+  parseUiDump,
+  systemInsets,
+  systemWindowCover,
+} from './drivers/android/uidump.js';
 import { buildCompose } from './profiles/compose/build.js';
 import { buildFlutter } from './profiles/flutter/build.js';
 import { buildOriginalAndroid } from './profiles/rn-expo/build-android.js';
@@ -98,7 +103,9 @@ export async function ensureOriginalAndroid(s: AndroidSession, force = false): P
   if (!s.oldTargetChecked) {
     // An original that targets an old SDK opens under a system warning; acknowledge it once, before the seed writes its data.
     if (await adb.acknowledgeOldTargetWarning(cfg.original.bundleId)) {
-      info(`${cfg.original.bundleId}: acknowledged Android's "built for an older version" warning (its targetSdk is old)`);
+      info(
+        `${cfg.original.bundleId}: acknowledged Android's "built for an older version" warning (its targetSdk is old)`,
+      );
       s.seeded = false;
     }
     s.oldTargetChecked = true;
@@ -157,7 +164,10 @@ export async function elementsNow(s: AndroidSession, screen: ScreenConfig): Prom
   const { cfg } = s;
   const nodes = parseUiDump(await s.adb.uiDump());
   const cover = systemWindowCover(nodes);
-  if (cover) throw new Error(`a system window covers the application, so this capture is not of the screen: "${cover}"`);
+  if (cover)
+    throw new Error(
+      `a system window covers the application, so this capture is not of the screen: "${cover}"`,
+    );
   return extractAndroidElements(nodes, cfg.scale, s.screen, {
     topPt: cfg.statusBarPt,
     bottomPt: s.screen.h / cfg.scale - cfg.homeIndicatorPt,
