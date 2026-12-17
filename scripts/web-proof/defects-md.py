@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Writes <pack>/proof/DEFECTS.md of a web pack from the results.tsv of web-mutants.yml and a small JSON of descriptions.
+usage: defects-md.py <results.tsv> <desc.json> <out.md>
+desc.json: {title, intro_extra, run, how, rows: {id: {defect, where, miss?: reason}}}
+A row is caught when any of the three checks (structure, default pixel, strict pixel) fails; a miss needs a reason."""
+import json, sys
+
+tsv, desc, out = sys.argv[1:4]
+d = json.load(open(desc))
+res = {}
+for line in open(tsv):
+    p = line.rstrip("\n").split("\t")
+    if len(p) == 4:
+        res[p[0]] = p[1:]
+ctl = res["control-unmodified"]
+assert ctl == ["pass", "pass", "pass"], f"the control is not clean: {ctl}"
+rows, caught = [], 0
+for rid, r in d["rows"].items():
+    s, p, q = res[rid]
+    hit = "fail" in (s, p, q)
+    caught += hit
+    if not hit:
+        assert r.get("miss"), f"{rid}: a miss needs a reason"
+    rows.append(f"| {rid} | {r['defect']} | {r['where']} | {s} | {p} | {q} | {'caught' if hit else 'missed'} | {'' if hit else r['miss']} |")
+text = f"""# Planted defects: {d['title']}
+
+{len(d['rows'])} defects, each planted alone in a fresh copy of the port, built like the port, captured with the proof's own `rwa web capture`
+and judged against the original captured twice: **structure** (the element tree), **pixel** with the default thresholds (`--tolerant`), and
+**strict pixel** (budget = the noise floor of the original). "Caught" = at least one check fails a state. The list was committed before the
+first run and no defect, threshold or tolerance was changed after a result. A control row comes first: the port unchanged, built and judged
+the same way, passes all three checks, so a "caught" is the defect and not the build.
+
+| Id | Defect | Where | Structure | Pixel | Strict pixel | Result | Why missed |
+|---|---|---|---|---|---|---|---|
+| control-unmodified | the port as it is | (none) | {ctl[0]} | {ctl[1]} | {ctl[2]} | clean | |
+{chr(10).join(rows)}
+
+**{caught} of {len(d['rows'])} caught.**
+
+{d.get('notes','')}
+How it ran: {d['how']}
+"""
+open(out, "w").write(text)
+print(f"{caught}/{len(d['rows'])} caught")

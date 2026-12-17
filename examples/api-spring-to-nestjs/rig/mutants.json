@@ -92,7 +92,7 @@
       "old": "    this.cmd.removeFavorite(art.id, me(req).id);\n",
       "new": "    // favorite kept\n",
       "expectedCaught": false,
-      "missReason": "corpus-gap: flow/25 (DELETE favorite) reaches the changed line, but by then the article already shows favorited false and favoritesCount 0 on both sides (the title rename of flow/24b leaves the article without bob's favorite in the original and in the port), so a DELETE that removes nothing answers the same as one that removes the row."
+      "missReason": "corpus-gap: flow/25 (DELETE favorite) reaches the changed line, but by then the article already shows favorited false and favoritesCount 0 on both sides (the kept exchanges show both sides already answer favorited false, favoritesCount 0; why the favorite is gone by then was not investigated), so a DELETE that removes nothing answers the same as one that removes the row."
     },
     {
       "id": "login-email-case-insensitive",
