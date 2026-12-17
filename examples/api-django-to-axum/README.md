@@ -1,44 +1,52 @@
-# Example: RealWorld (Conduit): Django to Axum
+# Example: RealWorld (Conduit), Django Ninja to Axum 0.8 (Rust)
 
-A Axum port of a Django backend, checked with `rwa prove api`. Pack: [packs/django-to-axum](../../packs/django-to-axum).
-
-Status: **not run yet.** TODO(proof): replace this paragraph with the numbers of your first run and say where it ran
-(your machine, or the hosted workflow). Never write a number that is not in `results/proof-report.v0.json`.
+A Rust port (Axum, Tokio, sqlx with PostgreSQL) of the Django Ninja RealWorld backend
+[c4ffein/realworld-django-ninja](https://github.com/c4ffein/realworld-django-ninja) (MIT, commit `33b88f1`, with the
+proof folder's mail and webhook fixture), proven by `rwa prove api` **in this repository's CI on a GitHub-hosted
+ubuntu runner**.
 
 | old | new | items passing | findings (high / medium / low) | noise floor |
 |---|---|---|---|---|
-| TODO(proof): the original and its stack | TODO(proof): the port and its stack | TODO(proof) | TODO(proof) | TODO(proof) |
+| Django 5.2 + django-ninja 1.4 + PostgreSQL (Python 3.12) | Axum 0.8 + Tokio + sqlx + PostgreSQL (Rust 1.92), same schema | 454 of 454 (verdict `pass`) | 0 / 0 / 0, no waiver | 0 of 401 requests differ between two runs of the original |
+
+The report is [results/proof-report.v0.json](results/proof-report.v0.json), the board
+[results/report.html](results/report.html), the agent file `results/findings.json`. Hosted run 50033763689 produced
+them. Pre-registration, port log and planted defects: [packs/django-to-axum/proof](../../packs/django-to-axum/proof).
 
 ## What is compared
 
-Keep this section if you kept the RealWorld corpus and probes of the folder this one was generated from
-(examples/api-django-to-fastapi): requests of the RealWorld conformance collection, hand-written `flow/` requests, generated edge
-probes, six database tables through one SQL per table per side, and the access matrix. Change it if you changed the config.
+401 requests per run: the RealWorld conformance collection (157, Bruno), the 9 `fx-*` side-effect requests of
+`examples/api-django-to-fastapi`, imported with `examples/adapters/config-requests`, and 235 generated probes. With 46
+access-matrix rows (with isolated write trials) and 7 database items (six logical tables and the named checks
+`sessions` and `users_without_session`), 454 items. The side-effect sinks saw 12 mails and 16 webhook calls on each
+side, the same. No waiver.
 
 ## How the port was made
 
-TODO(proof): what you kept (models, config), what you rewrote (the HTTP layer), and what the first run found and how
-you fixed it. A short list of known differences the corpus cannot see belongs here too.
+The FastAPI port of the same original (`examples/api-django-to-fastapi`, 454 of 454) was the map, and the original's
+recorded answers the specification: its 35 distinct error answers (pydantic messages, Django's HTML 404, 405 and 500
+pages) are written literally (`port/src/ninja.rs`, `port/src/errors.rs`). Django's URL resolution and error handlers
+are rebuilt around the router (`port/src/main.rs`); the data layer keeps Django's schema, its reversed follower table
+and its missing transactions (`port/src/db.rs`, `port/src/handlers.rs`); passwords are Django's PBKDF2 and tokens
+jwt-ninja's with their session rows (`port/src/auth.rs`); mail and webhooks go out inside the request
+(`port/src/effects.rs`). The original also ran locally (Python 3.12 from `uv`), so every rule could be checked against
+it. The first local run was 454 of 454; the port log says what that took.
 
-## Reproduce it
+## Reproduce
 
-Needs Docker, Node 20 or newer, git, curl and bash (see [docs/api-proofs.md](../../docs/api-proofs.md)).
+In CI: Actions tab, workflow "API proof (hosted)", `pair` = `django-to-axum`; planted defects: "API seeded defects
+(hosted)", `pair` = `api-django-to-axum`. Locally, with Docker (bash 4: run it on Linux):
 
 ```bash
 npm ci && npm run build
-scripts/api-proof/run.sh examples/api-django-to-axum out     # report, findings, board, logs in ./out
+scripts/api-proof/run.sh examples/api-django-to-axum out
 ```
 
-Fast loop while fixing: add `--no-probes --noise-runs 0`. Containers, network and images are named `rwa-da-*`
-and the host ports are 18271 (original) and 18272 (port).
-For the hosted run, ask a maintainer to add the `run-proof` label to your pull request.
+## Limits
 
-When the run is green: copy `out/proof-report.v0.json`, `out/report.html` and `out/findings.json` into `results/`,
-set `proof.report` and `proof.board` in `packs/django-to-axum/pack.yaml`, and run `rwa report validate` on the report.
+One API shape, JSON only, PostgreSQL on both sides, sequential requests, no load. Not compared: the Django admin,
+`/docs`, `/openapi.json`, the `/auth/*` session endpoints, CORS. Not reached by the corpus: pydantic's union errors for a
+wrong-typed field in `PUT /api/user`, JSON `NaN` and `Infinity`. Nothing here says Axum is faster or better than
+Django.
 
-## Limits and licences
-
-The corpus waiver `corpus-cascade-both-sides` in the config is copied from examples/api-django-to-fastapi: keep it only if the original
-is the same RealWorld app, and say so here. TODO(proof): list the other waivers and the behaviour the corpus cannot see.
-Licences: the original and the port must be permissive (MIT, Apache-2.0, BSD). `port/LICENSE-original` keeps the
-original's notice.
+The Axum port is MIT licensed like the original (`port/LICENSE-original`, "Copyright (c) 2021 RealWorld").

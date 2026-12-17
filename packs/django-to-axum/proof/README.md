@@ -1,19 +1,23 @@
 # Proof
 
-TODO(pack): link the proof report that backs this pack (schema v0, check it with
-`rwa report validate <file>`) and say where and when it was produced.
+Report: [proof-report.v0.json](../../../examples/api-django-to-axum/results/proof-report.v0.json) (schema v0, check it
+with `rwa report validate <file>`), board: [report.html](../../../examples/api-django-to-axum/results/report.html),
+agent file `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)` on a GitHub-hosted
+ubuntu runner; the run is named in [examples/api-django-to-axum/README.md](../../../examples/api-django-to-axum/README.md).
 
-Status: experimental until the report is reproduced in this project's CI. See
-[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
+Status: experimental until a run from `main` is on the proof ledger. See
+[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
 
 ## Result
 
-TODO(pack) the numbers of your local run, copied from the report: items that pass, findings, noise floor, planted
-defects caught (see DEFECTS.md). Say where and when it ran.
+Hosted run 50033763689: 454 of 454, noise floor 0 of 401, 12 mails and 16 webhook calls on each side, the same. The
+local run (a Mac, the original on Python 3.12 from `uv`, the port's release build) gave the same. Planted defects: see
+[DEFECTS.md](DEFECTS.md).
 
 ## Not covered
 
-<!-- What this proof does not show. `rwa pack done` needs at least one line. -->
-
-- TODO(pack) for example: behaviour after the first paint, dark mode, uploads, concurrency, other versions
-
+- The Django admin, `/docs`, `/openapi.json`, the `/auth/*` session endpoints and CORS.
+- pydantic's union errors for a wrong-typed field in `PUT /api/user`, and JSON `NaN` or `Infinity` in a body: the
+  corpus sends neither.
+- Load, latency and concurrent requests.
+- The original on another database: only PostgreSQL.
