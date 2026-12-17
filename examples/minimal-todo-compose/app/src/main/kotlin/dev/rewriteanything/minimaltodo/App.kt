@@ -24,6 +24,7 @@ class EditState(val original: ToDo, val isNew: Boolean, picker: Boolean = false)
     var date by mutableStateOf(if (original.hasReminder) original.date else null)
     var picker by mutableStateOf(picker)
     var panelBottomPx by mutableIntStateOf(0)
+    var keyboardHidden by mutableStateOf(false)
 
     /** onCheckedChanged: off clears the date; on with no date imagines the next full hour (setDateAndTimeEditText). */
     fun toggleReminder() {

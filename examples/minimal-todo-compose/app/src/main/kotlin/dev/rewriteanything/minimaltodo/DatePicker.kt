@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.text.SimpleDateFormat
@@ -65,7 +67,8 @@ fun DatePicker(s: EditState, p: Palette) {
     val top = (Math.round(190 * density) - group) / 2
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).tapNothing(), contentAlignment = Alignment.Center) {
         Column(Modifier.width(270.dp).shadow(16.dp, RoundedCornerShape(2.dp)).background(if (p.dark) Color(0xFF424242) else Color.White, RoundedCornerShape(2.dp))) {
-            FloorCenter(Modifier.fillMaxWidth().height(30.dp).background(darken(accent)), horizontal = true) {
+            FloorCenter(Modifier.fillMaxWidth().height(30.dp).background(darken(accent)).semantics { contentDescription = f("EEEE").uppercase() },
+                horizontal = true) {
                 ViewText(f("EEEE").uppercase(), 12f, Color.White, includePad = false, semanticsLabel = null)
             }
             Box(Modifier.fillMaxWidth().height(190.dp).background(accent)) {
@@ -82,13 +85,17 @@ fun DatePicker(s: EditState, p: Palette) {
                     listOf(
                         Triple(f("MMMM d"), top, mH + dH - (20 * density).toInt()),
                         Triple(f("MMM").uppercase(), top, mH),
-                        Triple(f("d"), top + mH - (10 * density).toInt(), dH),
+                        // an accessibility frame is clipped to its parent's bounds: the day ends where the "March 14" container ends
+                        Triple(f("d"), top + mH - (10 * density).toInt(), minOf(dH, mH + dH - (20 * density).toInt() - (mH - (10 * density).toInt()))),
                         Triple(f("yyyy"), top + mH + dH - (20 * density).toInt(), yH),
                     ),
                 )
             }
-            MonthGrid(d, p.dark, accent, medium, Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(252.dp)) { y, m, day ->
-                s.pickDay(y, m, day)
+            // the view animator (270 x 252 dp) carries "Month grid of days: <date>"; the day cells are its children
+            Box(Modifier.fillMaxWidth().height(252.dp).semantics { contentDescription = "Month grid of days: " + f("MMMM d, yyyy") }) {
+                MonthGrid(d, p.dark, accent, medium, Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(252.dp)) { y, m, day ->
+                    s.pickDay(y, m, day)
+                }
             }
             Row(Modifier.fillMaxWidth().height(56.dp).padding(bottom = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically) {
@@ -105,8 +112,8 @@ private fun Modifier.tapNothing(): Modifier = this.tap(null) {}
 
 @Composable
 private fun Button(text: String, color: Color, tf: Typeface, onClick: () -> Unit) {
-    FloorCenter(Modifier.widthIn(min = 64.dp).height(48.dp).tap(null, onClick), horizontal = true) {
-        ViewText(text, 14f, color, Modifier.padding(horizontal = 8.dp), typeface = tf)
+    FloorCenter(Modifier.widthIn(min = 64.dp).height(48.dp).tap(text, onClick), horizontal = true) {
+        ViewText(text, 14f, color, Modifier.padding(horizontal = 8.dp), typeface = tf, semanticsLabel = null)
     }
 }
 

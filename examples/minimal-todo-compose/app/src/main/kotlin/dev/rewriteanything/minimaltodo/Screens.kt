@@ -209,6 +209,7 @@ fun EditField(
     readOnly: Boolean = false,
     onClick: (() -> Unit)? = null,
     fixedHeight: Boolean = true,
+    showKeyboard: Boolean = true,
 ) {
     val ctx = LocalContext.current
     val d = LocalDensity.current.density
@@ -232,7 +233,11 @@ fun EditField(
                 cursorBrush = SolidColor(Color.Transparent))
         }
     }
-    if (focused && !readOnly) LaunchedEffect(Unit) { focus.requestFocus(); keyboard?.show() }
+    if (focused && !readOnly) LaunchedEffect(Unit) {
+        focus.requestFocus()
+        // AddToDoFragment shows the keyboard once, in onViewCreated; after the picker (hideKeyboard) the field keeps focus without it
+        if (showKeyboard) keyboard?.show()
+    }
 }
 
 /** TextInputLayout (design 23): a collapsed label line (hintTextAppearance, 14 sp) above the EditText when the field has text or focus;
@@ -250,6 +255,8 @@ fun LabelledField(
     maxLines: Int,
     labelColor: Color,
     topPadding: Dp = 0.dp,
+    showKeyboard: Boolean = true,
+    caretColor: Color? = null,
 ) {
     val d = LocalDensity.current
     val labelH = remember(d) {
@@ -264,7 +271,7 @@ fun LabelledField(
         EditField(
             value, onValue, hint, Modifier.fillMaxWidth().height(fieldHeight), sizeSp, Color.White, labelColor,
             if (focused) Palette.manifest.accent else Palette.manifest.textSecondary, focused, VGravity.Bottom, maxLines = maxLines,
-            caret = if (caret && focused) Palette.manifest.accent else null, showHint = !collapsed,
+            caret = if (caret && focused) caretColor else null, showHint = !collapsed, showKeyboard = showKeyboard,
         )
     }
 }
@@ -279,8 +286,10 @@ fun EditScreen(app: AppState, s: EditState) {
             AppToolbar(null, Color.White, nav = R.drawable.ic_clear_white_24dp, navTint = Color.White, onNav = { app.back() })
             // fragment_add_to_do.xml: panel (weight .5), description (wrap), reminder container (weight 1.5)
             FloorCenter(Modifier.fillMaxWidth().weight(0.5f).background(m.primary).onGloballyPositioned { s.panelBottomPx = it.boundsInParent().bottom.toInt() }) {
+                // the caret's tint (colorControlActivated) resolves when it is drawn, after the fragment's setTheme: the app's accent
                 LabelledField(if (Defect.on("d6-hint")) "Name" else "Title", s.text, { s.text = it }, 50.dp, 18f,
-                    focused = !s.picker, p = p, caret = true, maxLines = 3, labelColor = Color.White)
+                    focused = !s.picker, p = p, caret = true, maxLines = 3, labelColor = Color.White,
+                    showKeyboard = !s.keyboardHidden, caretColor = p.accent)
             }
             LabelledField("Description", s.description, { s.description = it }, 60.dp, 18f,
                 focused = false, p = p, caret = false, maxLines = 3, labelColor = Color(0xFFC1C1C1), topPadding = 20.dp)
@@ -296,7 +305,7 @@ fun EditScreen(app: AppState, s: EditState) {
         // a click on the date field calls hideKeyboard before the picker opens (AddToDoFragment), so the window regains its full height
         val keyboard = LocalSoftwareKeyboardController.current
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-        LaunchedEffect(s.picker) { if (s.picker) { keyboard?.hide(); focusManager.clearFocus() } }
+        LaunchedEffect(s.picker) { if (s.picker) { s.keyboardHidden = true; keyboard?.hide(); focusManager.clearFocus() } }
         if (s.picker) DatePicker(s, p)
     }
 }
@@ -339,7 +348,12 @@ private fun SwitchView(on: Boolean, modifier: Modifier) {
         val fm = paint.fontMetricsInt
         ((fm.bottom - fm.top) / d.density).dp
     }
-    Box(modifier.padding(8.dp).heightIn(min = line), contentAlignment = Alignment.CenterEnd) { SwitchCompat(on, Modifier) }
+    val ctx = LocalContext.current
+    val thumbH = remember { (ContextCompat.getDrawable(ctx, R.drawable.abc_btn_switch_to_on_mtrl_00001)!!.intrinsicHeight / d.density).dp }
+    // SwitchCompat.onMeasure: height = max(TextView height (empty line + padding), thumb height); the padding is not added to the thumb
+    Box(modifier.heightIn(min = maxOf(line + 16.dp, thumbH)).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterEnd) {
+        SwitchCompat(on, Modifier)
+    }
 }
 
 /** toDoEnterDateLinearLayout: weight 1; a row (weight 1, gravity top) with the date field (weight 1.5), "@" (weight .2, padding 4 dp,
@@ -461,10 +475,12 @@ fun ReminderScreen(app: AppState, item: ToDo) {
  *  whose right edge is 8 dp from the end and whose top is 8 dp below the top padding. baseColor = textColorSecondary of the theme. */
 @Composable
 fun MaterialSpinner(selected: String, modifier: Modifier) {
-    val line = Palette.manifest.textSecondary
+    // baseColor = colorControlNormal read in the constructor, under the inflation (manifest, dark) theme: textColorSecondary
+    val line = Palette.manifest.viewDefaultText
     Box(modifier) {
         Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
-            ViewText(selected, 16f, Color(Palette.SECONDARY_TEXT), Modifier.fillMaxWidth())
+            // the theme's spinner background (spinner_background_material) has paddingEnd 48 dp; MaterialSpinner keeps it as padding
+            ViewText(selected, 16f, Color(Palette.SECONDARY_TEXT), Modifier.padding(end = 48.dp).fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(line))
             Spacer(Modifier.height(3.dp))
