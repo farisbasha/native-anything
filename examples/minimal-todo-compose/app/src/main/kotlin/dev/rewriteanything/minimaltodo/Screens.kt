@@ -27,7 +27,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -347,17 +350,43 @@ fun ReminderRow(app: AppState, s: EditState, modifier: Modifier) {
 @Composable
 private fun SwitchView(on: Boolean, modifier: Modifier) {
     val d = LocalDensity.current
+    val ctx = LocalContext.current
+    val m = Palette.manifest
+    val g = remember(on) { SwitchGeometry(ctx, on) }
     val line = remember(d) {
         val paint = Paint().apply { textSize = Math.round(14 * d.density * d.fontScale).toFloat() }
         val fm = paint.fontMetricsInt
         ((fm.bottom - fm.top) / d.density).dp
     }
-    val ctx = LocalContext.current
-    val thumbH = remember { (ContextCompat.getDrawable(ctx, R.drawable.abc_btn_switch_to_on_mtrl_00001)!!.intrinsicHeight / d.density).dp }
-    // SwitchCompat.onMeasure: height = max(TextView height (empty line + padding), thumb height); the padding is not added to the thumb
-    Box(modifier.heightIn(min = maxOf(line + 16.dp, thumbH)).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterEnd) {
-        SwitchCompat(on, Modifier)
-    }
+    // SwitchCompat.onMeasure: height = max(TextView height (empty line + padding 8 dp each side), switch height)
+    Box(
+        modifier.heightIn(min = maxOf(line + 16.dp, (g.switchHeight / d.density).dp)).drawBehind {
+            val pad = 8 * d.density
+            val right = size.width - pad
+            val left = right - g.switchWidth
+            val top = ((size.height - g.switchHeight) / 2f).toInt().toFloat()
+            g.track.setBounds(left.toInt(), top.toInt(), right.toInt(), (top + g.switchHeight).toInt())
+            g.track.colorFilter = android.graphics.PorterDuffColorFilter((if (on) m.accent else m.foreground).copy(alpha = 0.3f).toArgb(), android.graphics.PorterDuff.Mode.SRC_IN)
+            g.track.draw(drawContext.canvas.nativeCanvas)
+            val thumbInitialLeft = left.toInt() + g.offset + g.trackPad.left
+            g.thumb.setBounds(thumbInitialLeft - g.thumbPad.left, top.toInt(), thumbInitialLeft + g.thumbWidth + g.thumbPad.right, (top + g.switchHeight).toInt())
+            g.thumb.colorFilter = android.graphics.PorterDuffColorFilter((if (on) m.accent else Color(0xFFE0E0E0)).toArgb(), android.graphics.PorterDuff.Mode.MULTIPLY)
+            g.thumb.draw(drawContext.canvas.nativeCanvas)
+        },
+    )
+}
+
+/** SwitchCompat (appcompat 23.1, as platform Switch): thumb width without its padding, switch width = 2 thumbs + the track's padding,
+ *  thumb offset = position * (switch width - thumb width - track padding). Drawables are the Support Library's own. */
+private class SwitchGeometry(ctx: android.content.Context, on: Boolean) {
+    val thumb = ContextCompat.getDrawable(ctx, if (on) R.drawable.abc_btn_switch_to_on_mtrl_00012 else R.drawable.abc_btn_switch_to_on_mtrl_00001)!!.mutate()
+    val track = ContextCompat.getDrawable(ctx, R.drawable.abc_switch_track_mtrl_alpha)!!.mutate()
+    val thumbPad = Rect().also { thumb.getPadding(it) }
+    val trackPad = Rect().also { track.getPadding(it) }
+    val thumbWidth = thumb.intrinsicWidth - thumbPad.left - thumbPad.right
+    val switchWidth = 2 * thumbWidth + trackPad.left + trackPad.right
+    val switchHeight = maxOf(track.intrinsicHeight, thumb.intrinsicHeight)
+    val offset = ((if (on) 1f else 0f) * (switchWidth - thumbWidth - trackPad.left - trackPad.right) + 0.5f).toInt()
 }
 
 /** toDoEnterDateLinearLayout: weight 1; a row (weight 1, gravity top) with the date field (weight 1.5), "@" (weight .2, padding 4 dp,
@@ -479,8 +508,9 @@ fun ReminderScreen(app: AppState, item: ToDo) {
  *  whose right edge is 8 dp from the end and whose top is 8 dp below the top padding. baseColor = textColorSecondary of the theme. */
 @Composable
 fun MaterialSpinner(selected: String, modifier: Modifier) {
-    // baseColor = colorControlNormal read in the constructor, under the inflation (manifest, dark) theme: textColorSecondary
-    val line = Palette.manifest.viewDefaultText
+    // baseColor = colorControlNormal read in the constructor, under the inflation (manifest, dark) theme. On API 21+ AppCompat points it
+    // at ?android:textColorSecondary, whose platform selector is colorForeground at secondaryContentAlpha (0.7 dark)
+    val line = Palette.manifest.textSecondary
     Box(modifier) {
         Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
             // the theme's spinner background (spinner_background_material) has paddingEnd 48 dp; MaterialSpinner keeps it as padding
