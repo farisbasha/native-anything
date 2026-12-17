@@ -380,6 +380,7 @@ export function parseApiConfig(raw: unknown, root: string, env: NodeJS.ProcessEn
     chain: {
       autoCaptureKeys: p.strs(chain, 'autoCaptureKeys', '$.chain') ?? DEFAULT_AUTO_CAPTURE,
       vars: p.rec(chain, 'vars', '$.chain') ?? {},
+      varsFile: p.str(chain, 'varsFile', '$.chain'),
     },
     determinism: {
       runId: p.str(det, 'runId', '$.determinism') ?? 'r1',

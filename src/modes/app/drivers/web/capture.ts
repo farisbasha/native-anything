@@ -89,7 +89,15 @@ export interface WebSessionOptions {
   chromeBin?: string;
 }
 
+/** A console error or an uncaught exception, as the page reported it. */
+export interface PageMessage {
+  kind: 'exception' | 'console-error';
+  text: string;
+}
+
 export class WebSession {
+  private readonly messages: PageMessage[] = [];
+
   private constructor(
     readonly cdp: CdpConnection,
     private readonly kill: () => Promise<void>,
@@ -182,6 +190,7 @@ export class WebSession {
 
   private async setup(): Promise<void> {
     const { profile, determinism } = this.opts;
+    this.listen();
     await this.send('Page.enable');
     await this.send('Runtime.enable');
     await this.send('Emulation.setDeviceMetricsOverride', {
@@ -207,6 +216,48 @@ export class WebSession {
         source: `document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s)})`,
       });
     }
+  }
+
+  private listen(): void {
+    const text = (a: { value?: unknown; description?: string; type?: string }) =>
+      a.value !== undefined ? String(a.value) : (a.description ?? a.type ?? '');
+    this.cdp.on('Runtime.exceptionThrown', (p) => {
+      const d = (p as { exceptionDetails: { text: string; exception?: { description?: string } } })
+        .exceptionDetails;
+      this.messages.push({ kind: 'exception', text: d.exception?.description ?? d.text });
+    });
+    this.cdp.on('Runtime.consoleAPICalled', (p) => {
+      const c = p as { type: string; args: Parameters<typeof text>[0][] };
+      if (c.type === 'error' || c.type === 'assert')
+        this.messages.push({ kind: 'console-error', text: c.args.map(text).join(' ') });
+    });
+  }
+
+  /** What the pages of this session reported so far. The address and port of the server are cut, so two runs read the same. */
+  async pageLog(base: string): Promise<{ address: string; messages: PageMessage[] }> {
+    const cut = (t: string) => t.split(base).join('');
+    return {
+      address: cut(await this.eval<string>('location.href')),
+      messages: this.messages.map((m) => ({ ...m, text: cut(m.text) })),
+    };
+  }
+
+  /**
+   * Loads the current address again with JavaScript switched off (same cookies, same storage) and captures what is there: the HTML the
+   * server sent, laid out by the browser. Ends the session's useful life: scripts stay off.
+   */
+  async captureWithoutJs(base: string): Promise<ElementTree> {
+    const url = await this.eval<string>('location.href');
+    await this.send('Emulation.setScriptExecutionDisabled', { value: true });
+    const loaded = this.cdp.waitFor('Page.loadEventFired', 30_000);
+    await this.send('Page.navigate', { url });
+    await loaded;
+    // No script runs, so nothing can signal "settled": the load event covers styles and images, then a short pause for fonts.
+    await new Promise((r) => setTimeout(r, 300));
+    await this.screenshot(`${base}.png`);
+    const tree = await this.tree();
+    fs.writeFileSync(`${base}.tree.json`, `${JSON.stringify(tree, null, 2)}\n`);
+    return tree;
   }
 
   async goto(url: string): Promise<void> {
@@ -282,6 +333,19 @@ export class WebSession {
     await this.settle();
   }
 
+  async clickSelector(selector: string): Promise<void> {
+    const ok = await this.eval<boolean>(`(() => {
+      const el = Array.from(document.querySelectorAll(${JSON.stringify(selector)})).find((e) => {
+        const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+      });
+      if (!el) return false;
+      el.click();
+      return true;
+    })()`);
+    if (!ok) throw new Error(`nothing to click at "${selector}"`);
+    await this.settle();
+  }
+
   async type(selector: string, text: string): Promise<void> {
     await this.eval(`(() => {
       const el = document.querySelector(${JSON.stringify(selector)});
@@ -316,7 +380,7 @@ export class WebSession {
       contentTop: 0,
       contentBottom: raw.viewport.h,
       items: raw.items,
-      capabilities: { textBox: 'lines' },
+      capabilities: { textBox: 'lines', state: true },
       meta: { doc: raw.doc, profile: this.opts.profile },
     };
   }
@@ -335,11 +399,16 @@ export class WebSession {
   }
 }
 
-/** Static file server for a built web app (SPA fallback to index.html). Returns the base URL. */
+/**
+ * Static file server for a built web app. Returns the base URL. A path is looked up the way a static host does it: the file
+ * itself, then `<path>.html` and `<path>/index.html` (a multi-page export, e.g. Next.js `output: 'export'`), then the
+ * export's own `404.html` (served with status 404) when the build has one, then the SPA fallback: the root index.html.
+ */
 export function serveStatic(dir: string): Promise<{ url: string; close: () => Promise<void> }> {
   const root = path.resolve(dir);
   const types: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
+    '.txt': 'text/plain; charset=utf-8',
     '.js': 'text/javascript',
     '.css': 'text/css',
     '.json': 'application/json',
@@ -356,8 +425,21 @@ export function serveStatic(dir: string): Promise<{ url: string; close: () => Pr
       res.writeHead(403).end();
       return;
     }
-    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(root, 'index.html');
-    res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
+    const isFile = (f: string) =>
+      f.startsWith(root + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile();
+    let status = 200;
+    if (!isFile(file)) {
+      const bare = file.replace(/[\\/]+$/, '');
+      const rootPage = pathname === '/' || bare === root;
+      const found = rootPage ? undefined : [`${bare}.html`, path.join(bare, 'index.html')].find(isFile);
+      const notFound = path.join(root, '404.html');
+      if (found) file = found;
+      else if (!rootPage && isFile(notFound)) {
+        file = notFound;
+        status = 404;
+      } else file = path.join(root, 'index.html');
+    }
+    res.writeHead(status, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => {

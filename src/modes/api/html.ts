@@ -28,11 +28,15 @@ function findingCard(f: Finding): string {
     f.evidence.old !== undefined || f.evidence.new !== undefined
       ? `<details><summary>evidence</summary><pre>${esc(JSON.stringify(f.evidence, null, 2))}</pre></details>`
       : '';
+  const reqText = (r: NonNullable<Finding['repro']>) =>
+    `${r.method} ${r.path}\n${Object.entries(r.headers ?? {})
+      .map(([k, v]) => `${k}: ${v}`)
+      .join('\n')}${r.body ? `\n\n${r.body}` : ''}`;
   const rp = f.repro
     ? `<details><summary>repro request</summary><pre>${esc(
-        `${f.repro.method} ${f.repro.path}\n${Object.entries(f.repro.headers ?? {})
-          .map(([k, v]) => `${k}: ${v}`)
-          .join('\n')}${f.repro.body ? `\n\n${f.repro.body}` : ''}`,
+        f.repro.old
+          ? `NEW sent:\n${reqText(f.repro)}\n\nOLD sent:\n${reqText(f.repro.old)}`
+          : reqText(f.repro),
       )}</pre></details>`
     : '';
   return `<div class="card ${f.severity}"><span class="chip ${f.severity}">${f.severity}</span><span class="chip">${esc(f.area)}</span><span class="chip">${esc(f.category)}</span> <b>${esc(f.summary)}</b><div class="fix"><b>Fix:</b> ${esc(f.fixHint)}</div>${ev}${rp}<div style="color:var(--muted);font-size:12px;margin-top:4px">id <code>${esc(f.id)}</code></div></div>`;

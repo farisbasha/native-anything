@@ -24,6 +24,12 @@ export interface Prepared {
   cwd: string;
   /** The first (and only) message. */
   prompt: string;
+  /**
+   * More than one session in the same folder, run one after the other with nothing carried over but the files (a
+   * stopped session and the one that resumes). Replaces `prompt`. `maxTurns` stops a session after that many turns;
+   * that is the task's doing, not an agent error.
+   */
+  sessions?: { prompt: string; maxTurns?: number }[];
   /** Extra folders the agent may read. */
   addDirs?: string[];
   /** Extra environment for the agent, e.g. PATH with an `rwa` shim. */
@@ -95,6 +101,10 @@ export interface EvalSuite {
   runScripted(agent: string, task: EvalTask, p: Prepared, ctx: RunContext): Promise<RunMeta> | RunMeta;
   score(task: EvalTask, p: Prepared, ctx: RunContext): Scored | Promise<Scored>;
   cleanup?(p: Prepared, ctx: RunContext): void | Promise<void>;
+  /** True when a run that hits its time limit is scored as it stands (not finishing is a result, not an error). */
+  timeoutIsOutcome?: boolean;
+  /** Keep what a later re-score needs (final files, journal, judge report) in `dir`; called after score(). */
+  evidence?(p: Prepared, dir: string, ctx: RunContext): void | Promise<void>;
   /** The scripted check CI runs; default: good = 100 on every task, cheat < 100 on every task. */
   checkScripted?(rows: EvalRow[]): string[];
 }

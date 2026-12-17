@@ -7,7 +7,8 @@ Port of [training-gear/gymlog-react](https://github.com/training-gear/gymlog-rea
 | `<header class="topbar">` flex, gap 16, wraps | row, `flexWrap`, `columnGap` and `rowGap` 16, nav `flexGrow: 1` with auto basis | the nav wraps below the brand at 384 dp in both |
 | mock API with a 400 ms delay | static data in `src/data.ts`, no delay | the gate waits 1.5 s |
 | `toLocaleString()` weights, `formatDate` | `src/data.ts` (`kg`, `formatDate`), "kg" after a no-break space | Hermes locale data differs; the original's `.weight` is `nowrap` |
-| exercise card buttons squeezed by `min-content` | explicit widths 66 and 39 | Yoga has no automatic minimum size; the original's "Done" wraps onto two lines |
+| exercise card buttons squeezed by `min-content` | explicit widths 70 and 39 | Yoga has no automatic minimum size; the original's "Done" wraps onto two lines |
+| `<strong>name</strong> <span class="muscle">TAG</span>` (6 px side padding) | one `Text`: the name in bold, then a nested `Text` with the background and two no-break spaces on each side | `text.02`, `text.11`. Changed after the verdict run: the first port used a `View` row with two `Text`, which kept the tag beside a name the web wraps (21 dp) |
 | `✕` glyph inside a button named by `aria-label` | two rotated bars | a Text next to the button's own name would be a second text |
 | `<select>` | read-only `TextInput` with the selected option as placeholder | the accessibility tree calls a select a text box without a name |
 

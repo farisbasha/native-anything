@@ -1,0 +1,7 @@
+{
+  "states": [
+    { "name": "home", "start": "/", "actions": [ { "wait": 500 } ] },
+    { "name": "new-shift", "start": "/new-shift", "actions": [ { "wait": 500 } ] },
+    { "name": "history", "start": "/history", "actions": [ { "wait": 500 } ] }
+  ]
+}

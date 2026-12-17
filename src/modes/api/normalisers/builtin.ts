@@ -1,4 +1,5 @@
 import { maskCaptured } from './captured.js';
+import { decodeFlight } from './flight.js';
 import { NORMALISERS } from './registry.js';
 
 const JWT = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*$/;
@@ -61,4 +62,12 @@ NORMALISERS.register({
     return r === v ? undefined : r; // unchanged: let the rules registered after this one look at it
   },
   text: (s, ctx) => maskCaptured(s, ctx.captured),
+});
+
+NORMALISERS.register({
+  id: 'flight',
+  describe:
+    'React Flight bodies (`text/x-component`, what a Next.js server action answers) read as the JSON of the action result: row 0 points at the result row; $undefined, $D dates, $n bigints, $$ and $@ references resolved, hint rows ignored',
+  defaultOn: false,
+  decode: (text, media) => (media === 'text/x-component' ? decodeFlight(text) : undefined),
 });

@@ -1,9 +1,9 @@
 {
   "schema": "rewrite-anything/proof-report@0",
-  "generated": "2026-12-16 17:51",
+  "generated": "2026-12-16 21:05",
   "tool": {
     "name": "rewrite-anything",
-    "version": "0.4.0-alpha.1"
+    "version": "0.4.0-alpha.3"
   },
   "title": "Driftnote: React Native to SwiftUI",
   "mode": "app",
@@ -93,7 +93,7 @@
   "results": [
     {
       "id": "notes",
-      "status": "close",
+      "status": "pass",
       "iterations": 1,
       "metrics": {
         "inkMatch": 99.9,
@@ -111,7 +111,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:46:43.498Z"
+      "at": "2026-12-16T21:00:03.094Z"
     },
     {
       "id": "search",
@@ -133,7 +133,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:47:31.769Z"
+      "at": "2026-12-16T21:00:52.168Z"
     },
     {
       "id": "sync",
@@ -155,7 +155,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:48:20.535Z"
+      "at": "2026-12-16T21:01:43.576Z"
     },
     {
       "id": "settings",
@@ -177,7 +177,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:49:07.967Z"
+      "at": "2026-12-16T21:02:35.631Z"
     },
     {
       "id": "editor",
@@ -199,7 +199,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:49:52.356Z"
+      "at": "2026-12-16T21:03:18.790Z"
     },
     {
       "id": "history",
@@ -221,7 +221,7 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:50:25.470Z"
+      "at": "2026-12-16T21:04:18.009Z"
     },
     {
       "id": "trash",
@@ -243,16 +243,16 @@
           "worstDeltaPt": 0
         }
       },
-      "at": "2026-12-16T17:51:17.026Z"
+      "at": "2026-12-16T21:05:10.977Z"
     }
   ],
   "summary": {
     "total": 7,
-    "pass": 6,
+    "pass": 7,
     "candidate": 0,
-    "close": 1,
+    "close": 0,
     "fail": 0,
-    "verdict": "fail"
+    "verdict": "pass"
   },
   "waivers": [
     {

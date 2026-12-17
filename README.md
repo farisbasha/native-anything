@@ -25,7 +25,7 @@ deterministic judge that decides when a step is done.</p>
 </p>
 
 > **Pre-release, not announced yet.** App mode (iOS, Android, web), API mode, upgrade checks and RewriteBench are
-> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.3`).
+> alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.5`).
 
 <p align="center">
   <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
@@ -93,14 +93,14 @@ DO NOW
 
 READ
   .rewrite-anything/proofs/0003.json
-  No pack for this pair: the stack playbooks are your rules. Record each rule you learn with rwa rules add --run <id>.
+  No pack for this pair: the stack playbooks are your rules.
 
 RULES FOR THIS STEP (kernel K1-K10 always apply)
   fix.01  Fix one cause per run. Several findings with one cause count as one.
       Do: fix the body-parser difference, run `rwa prove <unit>`, read the new list.
       Don't: change five files for five findings and prove once.
       Why: when the next run fails you know which change did it.
-  ... 15 more: fix.03, fix.05, fix.06, fix.02, fix.04, api.fix.01 to .05, express/keep.01 to .05 ...
+  ... 14 more: fix.03, fix.05, fix.06, fix.02, api.fix.01 to .05, express/keep.01 to .05 ...
 
 PRODUCE
   port change  new/src/profiles.ts or the shared paths
@@ -128,9 +128,11 @@ tool. Walk-through of every command: [docs/loop.md](docs/loop.md).
 
 Locally, ordinary changes to the judge are refused or recorded; a determined agent on your own machine is only stopped
 by the CI run. The agent cannot argue with the judge in CI, where the port is built from the pull request and the
-judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)). Whether
-agents follow the rules better with the harness than without is being measured; no result is claimed here until the
-evaluation report is committed.
+judge is not ([workflow template](templates/migration/prove.yml), [threat model](docs/threat-model.md)).
+
+Does an agent do better with the harness than without? Not shown so far. The first evaluation (120 runs, short tasks,
+one model) showed no effect: 93.6 with the harness, 92.4 without ([report](docs/trust/harness-eval.md)). An
+evaluation on long tasks is planned.
 
 ## Try it
 
@@ -169,11 +171,12 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Next.js API to Express](packs/nextjs-api-to-express) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-express/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871251314) | none |
 | [Next.js API to Fastify](packs/nextjs-api-to-fastify) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-fastify/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49877551612) | none |
 | [Next.js API to Hono](packs/nextjs-api-to-hono) | api | verified | 2026-12-16 | [report](packs/nextjs-api-to-hono/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49871268162) | none |
+| [React (Vite) to Next.js](packs/react-vite-to-nextjs) | app | verified | 2026-12-16 | [report](packs/react-vite-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674) | none |
 | [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49682185037) | none |
 <!-- readme:packs:end -->
 
-The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.3`). Experimental packs (web to Expo, Next.js to Expo and more)
+The npm package ships every pack the proof ledger counts as verified when it is packed (all of the above as of `0.4.0-alpha.5`). Experimental packs (web to Expo, Next.js to Expo and more)
 stay in the repository; `rwa pack catalog` lists all of them.
 
 ## Proof, by showcase

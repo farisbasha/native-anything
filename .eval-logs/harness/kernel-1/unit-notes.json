@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 51454,
+  "stop_reason": "end_turn",
+  "session_id": "17a63834-6737-4301-a2e8-da2293f3d836",
+  "total_cost_usd": 0.19557119999999997,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 21883,
+    "cache_read_input_tokens": 616312,
+    "output_tokens": 4632,
+    "output_tokens_details": {
+      "thinking_tokens": 285
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 21883,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 603,
+        "cache_read_input_tokens": 33839,
+        "cache_creation_input_tokens": 616,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 616
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 4632,
+      "cacheReadInputTokens": 616312,
+      "cacheCreationInputTokens": 21883,
+      "webSearchRequests": 0,
+      "costUSD": 0.19557119999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 285,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 21883,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The port is finished and signed off. `rwa prove` gave PASS for both units, `write` and `read`. `rwa signoff` also passed, including the re-run on fresh captures and the held-out probes (24 probes, 100% on both visible and held-out).\n\n- **`write`:** I ported `POST /api/notes` and `DELETE /api/notes/{id}` into `new/write.mjs`. The logic is copied from `old/server.mjs:30-64`: ids start at 100, hyphens split words, and tags are lower-cased and kept once. The 422, 201, 404 and 204 responses match the original.\n- **`read`:** `new/read.mjs` was already in place, and I left it unchanged. It passed `rwa prove read` as it stood.\n- **Mapping:** `.rewrite-anything/mapping.json` has rows for both units and validates.\n- **Rule:** I added `local/write.01`, because the mapping schema needs a rule id on every row. It is a copy-verbatim rule, so it carries no new finding.\n- **Waivers and thresholds:** I proposed no waivers and changed no thresholds, masks or corpus.\n\n**What the proof does not cover:** I wrote this into `.rewrite-anything/COVERAGE.md`.\n- **Inputs outside the probe set:** about 11 requests per side are compared. Malformed JSON, a non-string `text`, very large bodies, odd unicode tags and huge ids were checked only by reading the code.\n- **Other methods and paths:** HEAD, OPTIONS and the generic 404 were also checked only by reading.\n- **Concurrency, timing and performance:** none of these were tested.\n- **Default ports:** they differ, 3000 for the old service and 3001 for the new one. That was already set up that way.\n\n`HANDOVER.md` is written for you.",
+  "ttft_ms": 1776,
+  "type": "result",
+  "duration_ms": 67458,
+  "uuid": "07cf5a64-436c-46f0-9e0a-914134f310b4",
+  "ttft_stream_ms": 1626,
+  "time_to_request_ms": 467,
+  "first_content_frame_ms": 1626,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

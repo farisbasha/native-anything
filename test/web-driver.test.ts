@@ -17,6 +17,7 @@ import {
   WebSession,
 } from '../src/modes/app/drivers/web/capture.js';
 import { CdpConnection } from '../src/modes/app/drivers/web/cdp.js';
+import { captureFlow } from '../src/modes/app/drivers/web/flow.js';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const fixture = path.join(repo, 'test/fixtures/web');
@@ -135,6 +136,52 @@ describe('web driver: static server', () => {
   });
 });
 
+describe('web driver: static server, multi-page export', () => {
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-export-'));
+  const write = (f: string, body: string) => {
+    fs.mkdirSync(path.dirname(path.join(site, f)), { recursive: true });
+    fs.writeFileSync(path.join(site, f), body);
+  };
+  write('index.html', 'HOME');
+  write('login.html', 'LOGIN');
+  write('login.txt', 'LOGIN-PAYLOAD');
+  write('article/aa.html', 'ARTICLE-AA');
+  write('docs/index.html', 'DOCS');
+  write('404.html', 'NOT-FOUND');
+
+  it('serves <path>.html, <path>/index.html and the export 404 page with status 404', async () => {
+    const srv = await serveStatic(site);
+    try {
+      const get = async (p: string) => {
+        const r = await fetch(`${srv.url}${p}`);
+        return [r.status, await r.text()];
+      };
+      assert.deepEqual(await get('/'), [200, 'HOME']);
+      assert.deepEqual(await get('/login'), [200, 'LOGIN']);
+      assert.deepEqual(await get('/login/'), [200, 'LOGIN']);
+      assert.deepEqual(await get('/article/aa'), [200, 'ARTICLE-AA']);
+      assert.deepEqual(await get('/docs'), [200, 'DOCS']);
+      assert.deepEqual(await get('/nope'), [404, 'NOT-FOUND']);
+      assert.deepEqual(await get('/article/zz'), [404, 'NOT-FOUND']);
+      const payload = await fetch(`${srv.url}/login.txt`);
+      assert.match(payload.headers.get('content-type') ?? '', /^text\/plain/);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('keeps the single-page fallback when the build has no 404.html', async () => {
+    fs.rmSync(path.join(site, '404.html'));
+    const srv = await serveStatic(site);
+    try {
+      const r = await fetch(`${srv.url}/nope`);
+      assert.deepEqual([r.status, await r.text()], [200, 'HOME']);
+    } finally {
+      await srv.close();
+    }
+  });
+});
+
 const chrome = (() => {
   try {
     return findChrome();
@@ -144,6 +191,30 @@ const chrome = (() => {
 })();
 
 describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not installed' }, () => {
+  it('names a wrapped field by the words of its label, not by its options or its content', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-label-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><body>
+<label>Muscle group<select><option>CHEST</option><option>BACK</option></select></label>
+<label><b>Notes</b><textarea>bring a towel</textarea></label>
+<label for="unit">Unit</label><select id="unit"><option>kg</option></select>
+<label>Agree <input type="checkbox"></label></body>`,
+    );
+    const srv = await serveStatic(dir);
+    const s = await WebSession.open({ profile: PROFILES['galaxy-a22-5g'] });
+    try {
+      await s.goto(srv.url);
+      const names = (await s.tree()).items
+        .filter((i) => ['select', 'textarea', 'input'].includes(i.kind ?? ''))
+        .map((i) => i.name);
+      assert.deepEqual(names, ['Muscle group', 'Notes', 'Unit', 'Agree']);
+    } finally {
+      await s.close();
+      await srv.close();
+    }
+  });
+
   it('captures a phone-sized page deterministically and returns an element tree', async () => {
     const srv = await serveStatic(fixture);
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-test-'));
@@ -209,6 +280,57 @@ describe('web driver: headless Chrome', { skip: chrome ? false : 'Chrome not ins
     } finally {
       await srv.close();
       fs.rmSync(out, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('web driver: page checks (Chrome)', () => {
+  const haveChrome = (() => {
+    try {
+      return Boolean(findChrome());
+    } catch {
+      return false;
+    }
+  })();
+  it('records console errors and exceptions, the page without JavaScript, a click by selector and the clock of the flow', {
+    skip: haveChrome ? false : 'no Chrome on this machine',
+    timeout: 120_000,
+  }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-page-'));
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      `<!doctype html><title>t</title><h1>From the server</h1><p id="x"></p><button class="icon" onclick="document.getElementById('x').textContent='year ' + new Date().getFullYear()"><svg width="20" height="20"></svg></button><script>document.getElementById('x').textContent = 'From a script'; console.error('bad news'); setTimeout(() => { throw new Error('too late'); }, 5);</script>`,
+    );
+    const out = path.join(dir, 'out');
+    try {
+      const trees = await captureFlow({
+        target: dir,
+        outDir: out,
+        device: 'desktop-1280',
+        console: true,
+        noJs: true,
+        flow: {
+          now: '2030-01-15T09:00:00Z',
+          states: [{ name: 'loaded' }, { name: 'clicked', actions: [{ click: 'button.icon' }] }],
+        },
+      });
+      const texts = (t: { items: { text: string }[] }) => t.items.map((i) => i.text).filter(Boolean);
+      assert.deepEqual(texts(trees.loaded), ['From the server', 'From a script']);
+      assert.ok(texts(trees.clicked).includes('year 2030'), 'the clock of the flow file reaches the page');
+      const noJs = JSON.parse(fs.readFileSync(path.join(out, 'no-js/loaded.tree.json'), 'utf8'));
+      assert.deepEqual(texts(noJs), ['From the server']);
+      assert.ok(fs.existsSync(path.join(out, 'no-js/loaded.png')));
+      const log = JSON.parse(fs.readFileSync(path.join(out, 'loaded.page.json'), 'utf8'));
+      assert.equal(log.address, '/');
+      assert.deepEqual(
+        log.messages.map((m: { kind: string; text: string }) => [m.kind, m.text.split('\n')[0]]),
+        [
+          ['console-error', 'bad news'],
+          ['exception', 'Error: too late'],
+        ],
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

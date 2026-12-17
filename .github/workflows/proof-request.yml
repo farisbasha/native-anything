@@ -104,6 +104,7 @@ jobs:
     if: needs.plan.outputs.matrix != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
@@ -121,6 +122,7 @@ jobs:
     if: needs.plan.outputs.web != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.web) }}
     permissions:

@@ -38,6 +38,7 @@ reads. Third-party hosts (fonts, avatars) are either mocked or left in both buil
 |---|---|---|
 | [`vue-to-react`](../packs/vue-to-react) | verified (ledger entry from the hosted run 49682185037, 16 Dec 2026) | One sample, the Conduit app (11 states), two viewports. Results in [packs/vue-to-react/proof](../packs/vue-to-react/proof/README.md) |
 | [`angular-to-react`](../packs/angular-to-react) | verified (ledger entry from the hosted run 49887974216, 16 Dec 2026) | One sample, the Angular RealWorld (Conduit) app (10 states), two viewports: 20 of 20 states at 0 px, 8 seeded defects measured. Results in [packs/angular-to-react/proof](../packs/angular-to-react/proof/README.md) |
+| [`react-vite-to-nextjs`](../packs/react-vite-to-nextjs) | verified (ledger entry from the hosted run 49910092674, 16 Dec 2026) | One sample, the React + Vite RealWorld (Conduit) app (11 states), two viewports, ported to a Next.js 16 static export. 22 of 22 states at 0 px, 9 seeded defects measured (2 missed by every check, listed). Results in [packs/react-vite-to-nextjs/proof](../packs/react-vite-to-nextjs/proof/README.md) |
 
 `rwa assess` reads Vue, Angular and Svelte projects (routes, router mode, state and UI libraries with their React equivalents)
 and names the pack that covers the pair, or says there is none. Svelte has no pack yet.
@@ -58,8 +59,11 @@ rwa web compare out/desktop/vue out/desktop/react --pixel --device desktop-1280 
   says so (`budget.source: noise-floor`). Better: mask or freeze what moves.
 - **Without `--noise` the floor is not measured**, the default thresholds judge and the report and the console say so. That is not a
   proof; capture the original twice.
-- `--tolerant` is the old rule on purpose (default thresholds only), kept to show what strict adds: on the Conduit sample the default
-  thresholds missed a one-word text change, a lost space and two text-node splits that strict mode caught.
+- `--tolerant` means no budget: the default thresholds only. They are stricter than they were: each region of differing pixels is also
+  held to the 98.5 % ink match locally, and two web trees are compared with a same-browser floor (1 px, 2 %, dE 3) and read the visible
+  text, colour, state and borders of controls. On the seeded defects of both packs the combined default checks now catch 7 of 8
+  (Angular) and 5 of 7 (Vue), up from 6 and 3; the misses are text nodes split into pieces (1 to 6 px of sub-pixel glyph edges), which only the strict budget
+  catches. Before and after, the reasons and what the choice rests on: [docs/trust/web-default-defects.md](trust/web-default-defects.md).
 - **Explicit override.** `--max-diff-px <n>` replaces the derived budget. A number looser than the measured floor (or above 0 when
   nothing was measured) is refused unless it carries `--justification "<why>"`, checked like every other waiver (a placeholder or a
   one-liner fails). In a config file the same override is `{"web": {"pixelBudget": {"maxDiffPx": 5}}}` plus a waiver entry with the id
@@ -109,7 +113,7 @@ the same shape applies, and `rwa assess` already counts SvelteKit routes, stores
 
 ## What is not proven
 
-- Any framework pair other than Vue 3 to React and Angular 21 to React, each on one sample app (the Conduit app in both).
+- Any framework pair other than Vue 3 to React, Angular 21 to React and React (Vite) to Next.js 16, each on one sample app (the Conduit app in all three). The Next.js proof loads a static export: pages created after the build, server rendering and `next start` are not covered.
 - Behaviour after the first paint (favourite, follow, comments, editing), scrolling below the first viewport, hover and focus,
   animations (switched off for capture), dark mode.
 - Browsers other than Chrome. Pixel results depend on the browser build and the fonts of the machine: compare captures taken on

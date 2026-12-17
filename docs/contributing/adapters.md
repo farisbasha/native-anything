@@ -97,7 +97,8 @@ Receives a batch of response bodies (`items: [{kind: "json" | "text", value, sid
 answers `{items: [{value}]}` in the same order. It must be deterministic and idempotent. Enable it with
 `{"normalise": {"commands": [{"id": "...", "command": "..."}]}}` in the API config. Scaffold with
 `rwa new normaliser <id>`; prove with `rwa conformance normaliser --source sample.json --golden golden.json -- <command>`.
-A working example is `examples/adapters/order-numbers`.
+A working example is `examples/adapters/order-numbers`. A built-in normaliser may also decode a whole non-JSON body
+(`decode`, see "Adding a body decoder" in [../api-mode.md](../api-mode.md); example: the `flight` decoder).
 
 ### Detector (`kind: "detector"`, required operation `detect`)
 

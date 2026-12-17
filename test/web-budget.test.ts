@@ -35,6 +35,27 @@ describe('pixel budget from the noise floor', () => {
     });
   });
 
+  it('the local ink-match limit is lowered only to what the original shows against itself', () => {
+    assert.equal(
+      resolvePixelBudget({ noiseDiffPx: [0], noiseLocalInkMatch: [100, 100] }).localInkMatch,
+      undefined,
+    );
+    assert.equal(
+      resolvePixelBudget({ noiseDiffPx: [9, 0], noiseLocalInkMatch: [92.5, 100] }).localInkMatch,
+      92.5,
+    );
+    // a region the original shows at or above the judge default changes nothing; nothing measured, no limit change
+    assert.equal(
+      resolvePixelBudget({ noiseDiffPx: [3], noiseLocalInkMatch: [99.1] }).localInkMatch,
+      undefined,
+    );
+    assert.equal(resolvePixelBudget({ noiseDiffPx: [], noiseLocalInkMatch: [] }).localInkMatch, undefined);
+    assert.equal(
+      resolvePixelBudget({ noiseDiffPx: [9], noiseLocalInkMatch: [92], tolerant: true }).localInkMatch,
+      undefined,
+    );
+  });
+
   it('an override looser than the floor needs a justification the waiver audit accepts', () => {
     assert.throws(
       () => resolvePixelBudget({ noiseDiffPx: [0], override: { maxDiffPx: 5 } }),

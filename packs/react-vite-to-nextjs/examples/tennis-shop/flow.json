@@ -1,0 +1,159 @@
+{
+  "start": "/",
+  "now": "2030-01-15T09:00:00.000Z",
+  "states": [
+    {
+      "name": "home",
+      "note": "carousel and five products (route loader)"
+    },
+    {
+      "name": "category",
+      "start": "/products/category/rakiety",
+      "note": "deep link: loader with a param, three products"
+    },
+    {
+      "name": "category-by-link",
+      "actions": [
+        {
+          "tap": "SHOES"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "client-side navigation: the menu link on the home page"
+    },
+    {
+      "name": "product",
+      "start": "/product-details/65f0c0de0000000000000001",
+      "note": "deep link to a product with three pictures"
+    },
+    {
+      "name": "product-add",
+      "start": "/product-details/65f0c0de0000000000000001",
+      "actions": [
+        {
+          "tap": "Add to cart"
+        }
+      ],
+      "note": "the button of the original calls the wrong function, so the cart stays at 0: the port must not repair it"
+    },
+    {
+      "name": "cart-empty",
+      "start": "/cart"
+    },
+    {
+      "name": "favourites-empty",
+      "start": "/favourites"
+    },
+    {
+      "name": "favourites-reloaded",
+      "actions": [
+        {
+          "click": "h2 + div > div:first-child button > div"
+        },
+        {
+          "goto": "/favourites"
+        }
+      ],
+      "note": "a heart button on the home page, then a full page load: the list of this visitor comes back from localStorage"
+    },
+    {
+      "name": "order-details",
+      "start": "/order-details"
+    },
+    {
+      "name": "registration",
+      "start": "/registration"
+    },
+    {
+      "name": "login",
+      "start": "/login"
+    },
+    {
+      "name": "login-invalid",
+      "start": "/login",
+      "actions": [
+        {
+          "tap": "Submit"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "validation messages"
+    },
+    {
+      "name": "guard-signed-out",
+      "start": "/products",
+      "actions": [
+        {
+          "wait": 300
+        }
+      ],
+      "note": "a guarded page without a session: sent to the sign-in form"
+    },
+    {
+      "name": "signed-in-menu",
+      "start": "/login",
+      "actions": [
+        {
+          "tap": "Use test acount"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": "ul > li:first-child > button"
+        },
+        {
+          "wait": 200
+        }
+      ],
+      "note": "sign-in form submitted, then the account menu: Logout and the admin links"
+    },
+    {
+      "name": "admin-products",
+      "start": "/login",
+      "actions": [
+        {
+          "tap": "Use test acount"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "goto": "/products"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "direct load of a signed-in page"
+    },
+    {
+      "name": "admin-edit",
+      "start": "/login",
+      "actions": [
+        {
+          "tap": "Use test acount"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "goto": "/edit-product/65f0c0de0000000000000001"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "note": "direct load of a signed-in page with a form filled from the API"
+    },
+    {
+      "name": "not-found",
+      "start": "/no-such-page",
+      "note": "no catch-all route: the router's own error page"
+    }
+  ]
+}

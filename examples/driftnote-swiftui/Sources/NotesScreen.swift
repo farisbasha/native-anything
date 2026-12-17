@@ -101,8 +101,8 @@ struct NotesScreen: View {
             }
             Feather(name: "plus", size: 24, color: .white)
                 .frame(width: 56, height: 56)
-                .background(theme.accent, in: Circle())
-                .shadow(color: .black.opacity(0.25), radius: 4, x: 0, y: 4)
+                // the shadow belongs to the circle only (RN draws it from the view's own background): on the whole group the "+" glyph cast one onto the fill
+                .background(Circle().fill(theme.accent).shadow(color: .black.opacity(0.25), radius: 4, x: 0, y: 4))
                 .rnPressable("Create note")
                 .padding(.trailing, 20).padding(.bottom, 34 + 20)   // max(insets.bottom + 20, 24)
         }

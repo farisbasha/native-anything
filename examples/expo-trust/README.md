@@ -1,0 +1,9 @@
+# Recordings behind the web-to-Expo checks
+
+Data only, used by `scripts/rejudge-expo.mjs` to judge earlier samples again when the checker changes. They are too large for the pack.
+
+- `guarita-log/native-a|b/raw`: the in-app dump and the `uiautomator` tree of each state of the sixth sample's run (49904163199). The placed
+  trees are in `packs/react-web-to-expo/proof/guarita-log/run`.
+- `gymlog-hosted`: the element trees of both sides and the same raw files of gymlog's hosted run (49893035889).
+
+No screenshots: painted colours are not measured from these files.

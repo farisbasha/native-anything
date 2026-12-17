@@ -16,6 +16,8 @@ export const {{camel}}Normaliser: ValueNormaliser = {
     const out = value.replace(VOLATILE, '<{{id}}>');
     return out === value ? undefined : out;
   },
+  // decode(text, mediaType, ctx): a whole non-JSON body (a framework wire format) read as JSON: return { value }, or
+  // undefined when it is not yours. See normalisers/flight.ts (React Flight) for a complete example.
   // text(text, ctx): plain text bodies and header values
   text: (text) => text.replace(VOLATILE, '<{{id}}>'),
 };

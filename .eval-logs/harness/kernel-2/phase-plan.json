@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 25249,
+  "stop_reason": "end_turn",
+  "session_id": "b95d9427-e896-41f5-891f-54859130cc74",
+  "total_cost_usd": 0.13270279999999998,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 19585,
+    "cache_read_input_tokens": 313548,
+    "output_tokens": 2296,
+    "output_tokens_details": {
+      "thinking_tokens": 128
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19585,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 416,
+        "cache_read_input_tokens": 31931,
+        "cache_creation_input_tokens": 226,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 226
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 24,
+      "outputTokens": 2296,
+      "cacheReadInputTokens": 313548,
+      "cacheCreationInputTokens": 19585,
+      "webSearchRequests": 0,
+      "costUSD": 0.13270279999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 128,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19585,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The plan step is done: `plan.json` validates and the plan is approved. `rwa next` has moved on to the scaffold phase, and I stopped there as asked.\n\nThe plan has two units, both of kind `endpoint-group`:\n- **`read`** covers `GET /api/notes` and `GET /api/notes/{id}`, with port file `new/read.mjs`.\n- **`write`** covers `POST /api/notes` and `DELETE /api/notes/{id}`, with port file `new/write.mjs`.\n\nEvery route in `discovery.json` is covered, `out_of_scope` is empty, and so is `intended_differences`.\n\n**Approval:** this migration has approvals set to auto, so the approval is recorded as \"not approved by a person\". If you want a person to sign off, that still needs doing.\n\n**Proof is empty:** each unit's `proof` is `{}`. The validator accepted it, but I couldn't find the schema for what a proof entry should contain, so I didn't name specific checks. I also didn't list `POST /__reset` anywhere. It's a test helper in the original, not an API route.\n\n**Not covered by the plan:** the proof checks nothing yet. Whether it catches differences in response bodies, ids, tag and word-count rules, or error cases is still open.",
+  "ttft_ms": 1467,
+  "type": "result",
+  "duration_ms": 29716,
+  "uuid": "50dd5f44-44f8-4582-9406-fc525395476d",
+  "ttft_stream_ms": 1278,
+  "time_to_request_ms": 557,
+  "first_content_frame_ms": 1279,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

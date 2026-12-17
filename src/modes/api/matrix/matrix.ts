@@ -92,10 +92,7 @@ export function matrixHooks(
       for (const role of s.roles) {
         if (s.setupFailed.includes(role)) continue;
         const headers = roleHeaders(cfg, req, role);
-        const ex = await ctx.exec(
-          { ...req, id: `matrix/${role}/${req.id}`, headers, captures: [] },
-          { capture: false },
-        );
+        const ex = await ctx.exec(roleRequest(cfg, req, role, headers), { capture: false });
         if (ex.unresolved.length === 0) row.cells[role] = { status: ex.status, access: accessOf(ex.status) };
       }
       s.rows.push(row);
@@ -132,10 +129,9 @@ export function matrixHooks(
           if (cfgRole) await setupRole(ctx, cfgRole, s);
           // the state the corpus had when it reached this request
           for (const earlier of ctx.main.slice(0, index)) await ctx.exec(earlier, { capture: true });
-          const ex = await ctx.exec(
-            { ...req, id: `matrix/${role}/${req.id}`, headers: roleHeaders(cfg, req, role), captures: [] },
-            { capture: false },
-          );
+          const ex = await ctx.exec(roleRequest(cfg, req, role, roleHeaders(cfg, req, role)), {
+            capture: false,
+          });
           if (ex.unresolved.length === 0)
             row.cells[role] = { status: ex.status, access: accessOf(ex.status) };
         }
@@ -158,6 +154,9 @@ export function matrixHooks(
         path: setup.path,
         headers: setup.headers ?? {},
         body: setup.body ?? (setup.json !== undefined ? JSON.stringify(setup.json) : undefined),
+        contentType: setup.contentType,
+        ...(setup.form ? { form: setup.form } : {}),
+        ...(setup.sides ? { sides: setup.sides } : {}),
         captures: setup.captures ?? [],
       });
       if (ex.status === 0 || ex.status >= 400) {
@@ -165,6 +164,24 @@ export function matrixHooks(
       }
     }
   }
+}
+
+/** The request as `role` sends it; a per-side header override loses its credentials too and gets the role's. */
+function roleRequest(
+  cfg: ApiConfig,
+  req: CorpusRequest,
+  role: string,
+  headers: Record<string, string>,
+): CorpusRequest {
+  const sides = req.sides
+    ? Object.fromEntries(
+        Object.entries(req.sides).map(([k, o]) => [
+          k,
+          o.headers ? { ...o, headers: roleHeaders(cfg, { ...req, headers: o.headers }, role) } : o,
+        ]),
+      )
+    : undefined;
+  return { ...req, id: `matrix/${role}/${req.id}`, headers, captures: [], ...(sides ? { sides } : {}) };
 }
 
 /** The request's own headers, minus credentials, plus the role's. */

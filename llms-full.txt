@@ -308,11 +308,15 @@ unit you port. Otherwise follow the method below and read the rule files in the 
    pixel snapping), `snippets/RNText.kt` (RN's own text path) and, if the app has text fields,
    `snippets/RNTextInput.kt`. Build every screen from them, not from `Column`, `Row`, `padding` and `Text`:
    Compose rounds each size on its own and drifts 1 to 3 px against RN (`mappings/layout-rules.md`).
+   Pick the rules for the app's React Native version once, at the root (`layout-rules.md`, "depend on the React Native
+   version"): RN 0.81 uses `LocalRNLayoutRules provides RNLayoutRules(floatDp = true, borderStroke = true)` and
+   `RNTextRules(linearText = false)`; the defaults are the RN 0.88 arithmetic.
 4. **Capture references.** `rwa capture` opens every route in the original app with its deep link and
    saves a screenshot plus the uiautomator element list (cached per day: dates on screen change at midnight).
 5. **Port one screen** in inventory order. Read the RN screen and every component it renders.
    Translate layout with `mappings/layout-rules.md`: RN `View` -> `RNView(row, gap, pad, margin, align, justify, flex,
-   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Do not add
+   width, height, shape, background)`, RN `<Text>` -> `RNText`, `StyleSheet` numbers stay in dp unchanged. Mirror RN's view tree: no wrapper `RNView` the
+   original does not have (each one rounds its offset once more, text.15). Do not add
    per-screen nudges (`+0.4.dp`, scaled density): if a gap remains, the helper or a rule is missing. Port the data logic too (formatters,
    derived values), not just the look.
 6. **Prove loop.** `rwa prove <screen>`. It builds, installs, captures and diffs.
@@ -1149,6 +1153,71 @@ Ids are short; the full id is `nextjs-to-expo/<id>`. Cite them in your mapping r
 
 ---
 
+## Pack skill: rewrite-anything-react-vite-to-nextjs
+
+# rewrite-anything pack: React (Vite) to Next.js, checked in the same browser
+
+Same method as the `vue-to-react` and `angular-to-react` packs (read `packs/vue-to-react/SKILL.md` for the capture and compare loop);
+this file keeps what is different: a router becomes folders, and code that assumed "always in the browser" meets a server.
+
+Status: proven on one sample. The React + Vite + react-router RealWorld (Conduit) app (MIT, pinned in `examples/README.md`) was
+ported with these mappings as a static export (`output: "export"`) and checked in the same headless Chrome at a phone and a
+desktop size; the result and its limits are in `proof/README.md`. The pack's status itself comes from the proof ledger
+(`rwa ledger show react-vite-to-nextjs`), not from this file.
+
+Requirements: Node 20.9+ (Next 16), Chrome or Chromium (`CHROME_BIN`), the project's own package manager. Run `npx rewrite-anything doctor`.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the Vite app beyond the one recorded API-host line, a tolerance or an ignore rule to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the unit you port.
+Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. Read the router setup (`main.jsx`, route files): paths, params, layout elements, guards, hash or browser router, the route
+   outside the shell. List what runs at load: `localStorage`, `window`, dates, random, `import.meta.env`.
+2. Write a flow file, one state per route and the states that need input. A hash-routed original starts at `/#/login`;
+   the port redirects old hash addresses itself (`routing.07`), so the same flow file serves both sides.
+3. Capture the original twice at a phone and a desktop size (`--device galaxy-a22-5g`, `--device desktop-1280`).
+4. Scaffold Next.js with `output: "export"` toggled by an env var. Copy global CSS (same import order), `public/` and the
+   third-party `<link>` tags unchanged. Keep the old components, move them to `src/views/`.
+5. Port route by route with `mappings/`: folders for routes, thin server pages, `"use client"` at the view, `next/link`,
+   `useRouter`, the session read after mount (`state.04`), absolute API host in an env var (`state.06`).
+6. Build the export (the API the dynamic routes list must be running), capture the port with the same flow, compare with
+   `--pixel` first and structure second, with noise floors. Check the port's console for hydration warnings.
+7. Seed defects once and confirm each check fails them. Write down what is not covered (pages created after the build,
+   server rendering, `next start`).
+
+## Rules in this pack
+
+Ids are short; the full id is `react-vite-to-nextjs/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (5) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (8) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
+| [mappings/routing-and-navigation.md](mappings/routing-and-navigation.md) | port, fix | navigation, routing | `routing.*` (15) |
+| [mappings/data-and-state.md](mappings/data-and-state.md) | port, fix | data, state, auth | `state.*` (10) |
+| [mappings/rendering-and-hydration.md](mappings/rendering-and-hydration.md) | port, fix | render, head, assets | `render.*` (8) |
+| [mappings/styles-and-assets.md](mappings/styles-and-assets.md) | scaffold, port, fix | styles, assets | `styles.*` (6) |
+| [mappings/build-and-config.md](mappings/build-and-config.md) | plan, scaffold, port, prove | build, config | `config.*` (6) |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | prove, fix | all | `check.*` (8) |
+
+## What the check cannot see
+
+Only the first paint after the page settled is compared: hydration warnings in the console, behaviour after the first
+load (favourite, follow, publish, the redirect of a signed-out user), pages that exist only after the build, server
+rendering of data and `next start` are not covered. Dynamic routes in an export hold only the pages `generateStaticParams`
+lists: say so in the report.
+
+Pitfalls and rules with their evidence are in `mappings/`.
+
+---
+
 ## Pack skill: rewrite-anything-react-web-to-expo
 
 # rewrite-anything pack: React web to Expo, checked by structure
@@ -1158,7 +1227,7 @@ engines, fonts, system bars), so `rwa web compare` reads both sides as element t
 user sees: which texts and controls exist, in what order, where, how big, and in which colours.
 A state is done only when `rwa web compare` prints **PASS** for it.
 
-Status: experimental. Measured on five samples; the pre-registered runs (3, 4, 5) did not all pass (see `proof/README.md`).
+Status: experimental. Measured on six samples; the pre-registered runs 3, 4 and 5 did not all pass, the sixth (3 states, hosted emulator) did (see `proof/README.md`, `proof/guarita-log/run/README.md`).
 On Android the tree has no link role, so a link that turns into a button is not detectable (`mappings/routing.md`): report
 that limit. Not measured: Mobile Safari, iOS, scrolling beyond the first viewport, dark mode, animations, behaviour. Say so.
 
@@ -1184,7 +1253,7 @@ With `rwa next` the step and this pack's rules for the unit are printed; otherwi
    the web code uses. Reuse data files and pure TypeScript (`utils/`, `types/`, data) unchanged.
 4. **Port one state at a time.** First read the state's web tree (`snippets/web-outline.mjs`): which texts are runs, which are
    blocks, what sits in a row or a stack. Then use `mappings/text-structure.md`, `stacking.md`, `forms.md`, `layout-and-text.md`,
-   `accessibility.md` and `routing.md`. Every control gets the web's accessible name.
+   `accessibility.md` and `routing.md`, and `tailwind.md` when the web code uses Tailwind. Every control gets the web's accessible name.
 5. **Fidelity check, before you capture.** Run `checklists/fidelity.md` for the state: the same strings (none invented), the same
    text structure (block = own `Text`, inline run = nested `Text`), the same row or stack, labels, names, insets, colours.
 6. **Capture the port** on the phone with the same flow, into `native-out/` (adb steps in `examples/*/gate`: launch, tap by name,
@@ -1208,13 +1277,14 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (8) |
 | [mappings/accessibility.md](mappings/accessibility.md) | port, fix | all | `a11y.*` (6) |
 | [mappings/bootstrap-pages.md](mappings/bootstrap-pages.md) | port, fix | all | `layout.*` (7) |
-| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (5) |
+| [mappings/determinism.md](mappings/determinism.md) | scaffold, port, fix | all | `determinism.*` (8) |
 | [checklists/fidelity.md](checklists/fidelity.md) | port, fix, prove | all | `fidelity.*` (8) |
-| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (5) |
+| [mappings/forms.md](mappings/forms.md) | port, fix | forms | `form.*` (9) |
 | [mappings/layout-and-text.md](mappings/layout-and-text.md) | port, fix | all | `layout.*` (10) |
-| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (9) |
-| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (5) |
-| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (6) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | navigation, routing | `routing.*` (12) |
+| [mappings/stacking.md](mappings/stacking.md) | port, fix | all | `stack.*` (8) |
+| [mappings/tailwind.md](mappings/tailwind.md) | plan, scaffold, port, fix | styling, theme | `tw.*` (10) |
+| [mappings/text-structure.md](mappings/text-structure.md) | port, fix | all | `text.*` (11) |
 
 ## What the check can and cannot see
 

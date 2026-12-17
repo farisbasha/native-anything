@@ -1,0 +1,102 @@
+{
+  "duration_api_ms": 25539,
+  "stop_reason": "end_turn",
+  "session_id": "921a0aca-9d87-4135-b176-d74817c387db",
+  "total_cost_usd": 0.1833005,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 28423,
+    "cache_read_input_tokens": 383065,
+    "output_tokens": 3125,
+    "output_tokens_details": {
+      "thinking_tokens": 259
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 28423,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 467,
+        "cache_read_input_tokens": 40768,
+        "cache_creation_input_tokens": 227,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 227
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 3125,
+      "cacheReadInputTokens": 383065,
+      "cacheCreationInputTokens": 28423,
+      "webSearchRequests": 0,
+      "costUSD": 0.1833005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 259,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 28423,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The discover step is accepted. `rwa validate` passes on `.rewrite-anything/discovery.json`, so G1 is met. `rwa start --check` started the original, got HTTP 200 from `/api/notes`, and recorded G2 and G3. `rwa next` now shows the plan phase, and I stopped there as asked.\n\nWhat `discovery.json` records for the original in `old/`:\n- **Stack:** I corrected `rwa detect`'s guess. It is an HTTP backend on plain `node:http` with no framework, not a library.\n- **Run:** `PORT=3000 npm start`. It needs no install and has no dependencies.\n- **Data:** in-memory only, with no seed. The first note created gets id 100.\n- **Reset:** `POST /__reset` clears the notes and restarts ids at 100.\n- **Auth:** none.\n- **Routes:** five, all in `old/server.mjs`: `POST /__reset`, `GET /api/notes` (optional `?tag=`), `GET /api/notes/{id}`, `POST /api/notes` and `DELETE /api/notes/{id}`.\n- **Quirks:** words are split on whitespace and hyphens. `#tags` are lower-cased and de-duplicated. Empty text returns 422.\n- **Unknowns:** none.\n\nI left `new/` out of the stacks because it is the migration target, not an original, and noted that in the file.",
+  "ttft_ms": 1325,
+  "type": "result",
+  "duration_ms": 29091,
+  "uuid": "8ec84d9f-87bc-4499-bc69-c23d0569bd24",
+  "ttft_stream_ms": 1074,
+  "time_to_request_ms": 333,
+  "first_content_frame_ms": 1074,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2027-01-12T16:07:24.063Z"
+}

@@ -85,8 +85,8 @@ describe('built-in normalisers are a registry that keeps the old behaviour', () 
       );
     });
 
-  it('registers the five original rules in the precedence they always had', () => {
-    assert.deepEqual(NORMALISERS.ids(), ['tokens', 'uuids', 'timestamps', 'ids', 'captured']);
+  it('registers the five original rules first, in the precedence they always had, then the opt-in ones', () => {
+    assert.deepEqual(NORMALISERS.ids(), ['tokens', 'uuids', 'timestamps', 'ids', 'captured', 'flight']);
     for (const n of NORMALISERS.list()) assert.ok(n.describe.length > 10, n.id);
   });
 

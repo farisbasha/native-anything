@@ -4,7 +4,8 @@
 #   <pair-dir>   a folder with web-proof.json (docs/web-proofs.md)
 #   <out-dir>    gets <device>/<side>-a and <device>/<side>-b, one <state>.png and <state>.tree.json each
 # Needs RWA (path of dist/src/cli.js) and Chrome (CHROME_BIN or google-chrome). The mock API of the pair, when it has one, is
-# started here on the port web-proof.json names. Never reads anything from the built app except by loading it in Chrome.
+# started here on the port web-proof.json names. A port that needs a server (`portServer`) is started with the pair's own script
+# and captured at its address; with `pageChecks` the captures also record the console and the page without JavaScript. Never reads anything from the built app except by loading it in Chrome.
 set -euo pipefail
 pair="$(cd "${1:?pair dir}" && pwd)"
 dist="$(cd "${2:?built app dir}" && pwd)"
@@ -18,18 +19,35 @@ flow="$pair/$(cfg flow)"
 mock="$(cfg mockApi.script)"
 api_port="$(cfg mockApi.port)"
 mock_pid=""
+server_pid=""
+trap 'for p in $server_pid $mock_pid; do kill "$p" 2>/dev/null || true; done' EXIT
 if [ -n "$mock" ]; then
   node "$pair/$mock" "$api_port" >/dev/null & mock_pid=$!
-  trap '[ -z "$mock_pid" ] || kill "$mock_pid" 2>/dev/null || true' EXIT
   sleep 1
 fi
+target="$dist"
+server="$(cfg portServer.script)"
+if [ "$side" = port ] && [ -n "$server" ]; then
+  server_port="$(cfg portServer.port)"
+  "$pair/$server" "$dist" "$server_port" >"$out/server.log" 2>&1 & server_pid=$!
+  target="http://127.0.0.1:$server_port"
+  for i in $(seq 1 60); do
+    kill -0 "$server_pid" 2>/dev/null || { echo "the port's server stopped:" >&2; tail -20 "$out/server.log" >&2; exit 1; }
+    curl -s -o /dev/null "$target/" && break
+    [ "$i" = 60 ] && { echo "the port's server did not answer on $target" >&2; tail -20 "$out/server.log" >&2; exit 1; }
+    sleep 1
+  done
+fi
+extra=()
+[ "$(cfg pageChecks.console)" != true ] || extra+=(--console)
+[ "$side" != port ] || [ -z "$(cfg pageChecks.withoutJavaScript)" ] || extra+=(--no-js)
 for device in $devices; do
   # Two captures of one side must agree to the pixel before they are used (the noise pair). A page that links third-party
   # fonts or icons can differ when one arrives late: retry up to 3 times, then keep the last pair and say so. A pair that
   # still differs widens the pixel budget of the original to its own noise, which the report shows.
   for attempt in 1 2 3; do
     for run in a b; do
-      node "$RWA" web capture "$dist" --flow "$flow" --device "$device" --out "$out/$device/$side-$run" >/dev/null
+      node "$RWA" web capture "$target" --flow "$flow" --device "$device" --out "$out/$device/$side-$run" ${extra[@]+"${extra[@]}"} >/dev/null
     done
     if node "$RWA" web compare "$out/$device/$side-a" "$out/$device/$side-b" --pixel --device "$device" --max-diff-px 0 >/dev/null 2>&1; then break; fi
     echo "noise: $device/$side captures differ (attempt $attempt)" >&2

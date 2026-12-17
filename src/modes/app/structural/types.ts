@@ -37,6 +37,27 @@ export interface ItemStyle {
   radius?: number;
   /** Where the colours came from: `css` (computed style) or `pixels` (sampled from the screenshot). */
   source?: 'css' | 'pixels';
+  /**
+   * Painted borders, by side, as `<width in px> #rrggbb` (a side with no border is absent). Computed style, web driver only
+   * (`capabilities.state`): the underline of the active tab and a focus ring are a border, not a colour of the text.
+   */
+  borders?: { t?: string; r?: string; b?: string; l?: string };
+  /** `text-decoration-line` when it is not `none` (`underline`, `line-through`). Web driver only. */
+  decoration?: string;
+  /** Computed opacity when below 1. Web driver only. */
+  opacity?: number;
+}
+
+/** State a user sees or an assistive technology announces, as the page declares it (web driver, `capabilities.state`). */
+export interface ItemStates {
+  checked?: boolean;
+  selected?: boolean;
+  /** `aria-current` value (`page`, `true`, `step`...) when it is not `false`. */
+  current?: string;
+  expanded?: boolean;
+  pressed?: boolean;
+  /** `disabled` or `aria-disabled="true"`. */
+  disabled?: boolean;
 }
 
 /** One run of a text with its own style: the `<strong>` inside a paragraph, a nested React Native `<Text>`. */
@@ -58,6 +79,11 @@ export interface TreeItem {
   name: string;
   /** Visible text this element draws itself (not its children's). */
   text: string;
+  /**
+   * What a person reads on a control or heading: the text of its whole subtree, whatever its accessible name says
+   * (`aria-label="global-feed"` on a link that reads "Global Feed"). Web driver only (`capabilities.state`).
+   */
+  shown?: string;
   rect: Rect;
   /** Bounding box of the drawn ink (text only), measured from the screenshot. Set by `inkRects`. */
   ink?: Rect;
@@ -96,6 +122,8 @@ export interface TreeItem {
   /** Selected / checked state when the source reports it. Only the a11y comparator reads it. */
   selected?: boolean;
   checked?: boolean;
+  /** Declared state of the element (web driver). Compared between two web trees by the structural check. */
+  states?: ItemStates;
 }
 
 export interface ElementTree {
@@ -141,6 +169,12 @@ export interface ElementTree {
      * layout frames): both sides are measured as drawn ink on the screenshot (`textBoxMode` in sample.ts).
      */
     textBox?: 'lines';
+    /**
+     * true = the web driver that also reports `shown` text, `states`, borders, text decoration and opacity. Two web trees
+     * that both say so are compared on those too (`sameBrowser` in compare.ts); a capture made by an older driver has none
+     * of them and is judged as before.
+     */
+    state?: boolean;
   };
   meta?: Record<string, unknown>;
 }

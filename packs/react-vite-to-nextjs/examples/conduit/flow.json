@@ -1,0 +1,121 @@
+{
+  "start": "/",
+  "states": [
+    {
+      "name": "home",
+      "note": "global feed, page 1 (three articles), popular tags, signed-out banner"
+    },
+    {
+      "name": "home-tag",
+      "actions": [
+        {
+          "tap": "dragons"
+        }
+      ],
+      "note": "tag feed after tapping a popular tag (client-side state, no navigation)"
+    },
+    {
+      "name": "article",
+      "start": "/#/article/bts-army-xcs21l",
+      "note": "article detail with markdown body, tags, signed-out comment prompt, comments"
+    },
+    {
+      "name": "profile",
+      "start": "/#/profile/daria",
+      "note": "author profile, My Articles tab (child route)"
+    },
+    {
+      "name": "profile-favorites",
+      "start": "/#/profile/daria/favorites",
+      "note": "second child route of the profile"
+    },
+    {
+      "name": "login",
+      "start": "/#/login"
+    },
+    {
+      "name": "register",
+      "start": "/#/register"
+    },
+    {
+      "name": "not-found",
+      "start": "/#/no-such-page",
+      "note": "the route that sits outside the page shell"
+    },
+    {
+      "name": "home-signed-in",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Login",
+          "nth": 1
+        }
+      ],
+      "note": "login form submitted: lands on the home page with the Your Feed tab and the signed-in navigation"
+    },
+    {
+      "name": "settings",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Login",
+          "nth": 1
+        },
+        {
+          "goto": "/#/settings"
+        }
+      ],
+      "note": "guarded route reached after signing in (the user menu is not a link or a button, so the flow sets the old hash address), form prefilled from the signed-in user"
+    },
+    {
+      "name": "editor",
+      "start": "/#/login",
+      "actions": [
+        {
+          "type": {
+            "selector": "input[name=email]",
+            "text": "plumrx@example.com"
+          }
+        },
+        {
+          "type": {
+            "selector": "input[name=password]",
+            "text": "secret-password"
+          }
+        },
+        {
+          "tap": "Login",
+          "nth": 1
+        },
+        {
+          "tap": "New Article"
+        }
+      ],
+      "note": "guarded route, empty article editor"
+    }
+  ]
+}

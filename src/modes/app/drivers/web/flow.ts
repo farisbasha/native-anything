@@ -2,14 +2,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { ElementTree } from '../../structural/types.js';
-import { type Determinism, type DeviceProfile, PROFILES, serveStatic, WebSession } from './capture.js';
+import {
+  DEFAULT_DETERMINISM,
+  type Determinism,
+  type DeviceProfile,
+  PROFILES,
+  serveStatic,
+  WebSession,
+} from './capture.js';
 
 /** One action in a state's script. Every state starts from a fresh page load, so states never depend on each other. */
 export type FlowAction =
   | { tap: string; nth?: number }
+  /** Clicks the first visible element the CSS selector finds: for a control with no text (an icon button) or a `div` with a handler. */
+  | { click: string }
   | { type: { selector: string; text: string } }
   | { goto: string }
   | { wait: number };
+
+export const PAGE_SCHEMA = 'rwa.web-page.v0';
 
 export interface FlowState {
   name: string;
@@ -22,6 +33,12 @@ export interface FlowState {
 export interface Flow {
   /** Path to open first (default `/`). */
   start?: string;
+  /**
+   * The frozen clock of both sides, ISO date (default 2026-03-02). The browser's cookie jar keeps real time: a page that sets a
+   * cookie expiring one hour after a clock frozen in the past sets a cookie that is already expired, and the sign-in is lost
+   * without an error. Set a date in the future for an app that does.
+   */
+  now?: string;
   states: FlowState[];
 }
 
@@ -32,6 +49,8 @@ export function loadFlow(file: string): Flow {
   for (const s of flow.states)
     if (!s.name || /[^\w.-]/.test(s.name))
       throw new Error(`${file}: bad state name "${s.name}" (use letters, digits, - _ .)`);
+  if (flow.now !== undefined && Number.isNaN(Date.parse(flow.now)))
+    throw new Error(`${file}: "now" must be an ISO date, got "${flow.now}"`);
   return flow;
 }
 
@@ -45,6 +64,10 @@ export interface CaptureFlowOptions {
   determinism?: Determinism | false;
   /** Folder for the private Chrome profiles (one fresh profile per state, removed afterwards). Default: system temp. */
   userDataRoot?: string;
+  /** Write `<state>.page.json`: the address, and the console errors and uncaught exceptions of every page the state loaded. */
+  console?: boolean;
+  /** After each state, load its address once more with JavaScript off and write that into `<outDir>/no-js/`: what the server sent. */
+  noJs?: boolean;
 }
 
 export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string, ElementTree>> {
@@ -53,19 +76,30 @@ export async function captureFlow(o: CaptureFlowOptions): Promise<Record<string,
   const served = /^https?:\/\//.test(o.target) ? null : await serveStatic(o.target);
   const base = (served?.url ?? o.target).replace(/\/$/, '');
   const trees: Record<string, ElementTree> = {};
+  const determinism =
+    o.determinism === undefined && o.flow.now
+      ? { ...DEFAULT_DETERMINISM, now: new Date(o.flow.now).toISOString() }
+      : o.determinism;
   try {
     for (const state of o.flow.states) {
       const userDataDir = o.userDataRoot ? fs.mkdtempSync(path.join(o.userDataRoot, 'chrome-')) : undefined;
-      const s = await WebSession.open({ profile, determinism: o.determinism, userDataDir });
+      const s = await WebSession.open({ profile, determinism, userDataDir });
       try {
         await s.goto(base + (state.start ?? o.flow.start ?? '/'));
         for (const a of state.actions ?? []) {
           if ('tap' in a) await s.tapText(a.tap, a.nth ?? 0);
+          else if ('click' in a) await s.clickSelector(a.click);
           else if ('type' in a) await s.type(a.type.selector, a.type.text);
           else if ('goto' in a) await s.goto(base + a.goto);
           else if ('wait' in a) await new Promise((r) => setTimeout(r, a.wait));
         }
         trees[state.name] = await s.capture(path.join(o.outDir, state.name));
+        if (o.console)
+          fs.writeFileSync(
+            path.join(o.outDir, `${state.name}.page.json`),
+            `${JSON.stringify({ schema: PAGE_SCHEMA, ...(await s.pageLog(base)) }, null, 2)}\n`,
+          );
+        if (o.noJs) await s.captureWithoutJs(path.join(o.outDir, 'no-js', state.name));
       } finally {
         await s.close();
         if (userDataDir)

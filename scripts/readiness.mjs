@@ -7,6 +7,8 @@
 //   node scripts/readiness.mjs --write         regenerate docs/readiness.md (offline checks only, so it is reproducible)
 //   node scripts/readiness.mjs --json          machine-readable
 //   node scripts/readiness.mjs --strict        exit 1 when any row fails (default: exit 0, informational)
+//   node scripts/readiness.mjs --selftest-outcome success|failure   the judge self-test already ran in this CI job (same command):
+//                                              use its result instead of running it a second time (90 s)
 //
 // Extending: add a function returning rows to `OFFLINE` or `ONLINE`; a row is { id, area, title, status, detail, owner? }.
 import { spawnSync } from 'node:child_process';
@@ -264,7 +266,7 @@ function apps(root) {
   ];
 }
 
-function tools(root) {
+function tools(root, { selftestOutcome } = {}) {
   const rows = [];
   const cli = path.join(root, 'dist/src/cli.js');
   if (!exists(root, 'dist/src/cli.js')) return [row('tools', 'Docs', 'docs check, badges and agent files are current', 'manual', 'run npm run build first')];
@@ -274,7 +276,10 @@ function tools(root) {
   rows.push(row('badges-current', 'Claims', 'Committed match badges are current (regenerated from the reports they show)', badges.status === 0 ? 'pass' : 'fail', (badges.stdout + badges.stderr).trim().split('\n').slice(0, 4).join('\n')));
   const agents = sh(root, process.execPath, [cli, 'agents', 'sync', '--check']);
   rows.push(row('agents-sync', 'Agents', 'Plugin, marketplace and llms-full.txt are up to date', agents.status === 0 ? 'pass' : 'fail', (agents.stdout + agents.stderr).trim().split('\n').slice(0, 4).join('\n')));
-  const trust = sh(root, process.execPath, [cli, 'selftest', '--compare', 'docs/trust/selftest.json', '--min-catch', '70', '--docs', 'README.md,docs/trust.md']);
+  const ran = { success: 0, failure: 1 }[selftestOutcome];
+  const trust = ran !== undefined
+    ? { status: ran, stdout: `the self-test step of this CI run: ${selftestOutcome}`, stderr: '' }
+    : sh(root, process.execPath, [cli, 'selftest', '--compare', 'docs/trust/selftest.json', '--min-catch', '70', '--docs', 'README.md,docs/trust.md']);
   rows.push(row('trust-current', 'PLAN 6', 'Trust: judge self-test result committed, current and published in the README', trust.status === 0 ? 'pass' : 'fail', (trust.stdout + trust.stderr).trim().split('\n').slice(-3).join('\n')));
   return rows;
 }
@@ -377,8 +382,8 @@ function online(root) {
 
 // ---------------------------------------------------------------- output
 
-export function runReadiness(root = defaultRoot, { online: withOnline = false } = {}) {
-  const rows = OFFLINE.flatMap((f) => f(root));
+export function runReadiness(root = defaultRoot, { online: withOnline = false, selftestOutcome } = {}) {
+  const rows = OFFLINE.flatMap((f) => f(root, { selftestOutcome }));
   if (withOnline) rows.push(...online(root));
   return rows;
 }
@@ -410,7 +415,8 @@ export function toMarkdown(rows, { generated = true } = {}) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
-  const rows = runReadiness(defaultRoot, { online: args.includes('--online') });
+  const at = args.indexOf('--selftest-outcome');
+  const rows = runReadiness(defaultRoot, { online: args.includes('--online'), selftestOutcome: at >= 0 ? args[at + 1] : undefined });
   if (args.includes('--write')) {
     const offline = args.includes('--online') ? rows : rows;
     fs.writeFileSync(path.join(defaultRoot, 'docs/readiness.md'), `${toMarkdown(offline)}\n`);

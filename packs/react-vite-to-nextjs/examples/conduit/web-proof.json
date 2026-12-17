@@ -1,0 +1,44 @@
+{
+  "schema": 0,
+  "id": "react-vite-to-nextjs-conduit",
+  "title": "RealWorld (Conduit): React 19 + Vite 7 to Next.js 16",
+  "pack": "react-vite-to-nextjs",
+  "from": {
+    "framework": "react-vite",
+    "version": "19"
+  },
+  "to": {
+    "framework": "nextjs",
+    "version": "16"
+  },
+  "flow": "flow.json",
+  "devices": [
+    "galaxy-a22-5g",
+    "desktop-1280"
+  ],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": {
+    "script": "mock-api/server.mjs",
+    "port": 18095
+  },
+  "stack": [
+    {
+      "id": "react",
+      "version": "19",
+      "package": "react"
+    },
+    {
+      "id": "next",
+      "version": "16",
+      "package": "next"
+    },
+    {
+      "id": "axios",
+      "version": "1",
+      "package": "axios"
+    }
+  ],
+  "failOn": "any"
+}

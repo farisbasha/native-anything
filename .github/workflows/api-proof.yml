@@ -98,7 +98,7 @@ jobs:
       - id: plan
         env:
           PAIR: ${{ inputs.pair || 'all' }}
-        run: echo "matrix=$(node scripts/api-proof/plan.mjs "$PAIR")" >> "$GITHUB_OUTPUT"
+        run: matrix=$(node scripts/api-proof/plan.mjs "$PAIR") && echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
       # Port commit and the git tree of each port folder, for the ledger. Git only: no port code runs here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -118,6 +118,7 @@ jobs:
     permissions: {}
     strategy:
       fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
@@ -153,6 +154,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 3 # leave runners for CI, docs/ci.md#fast-ci
       matrix:
         proof: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:

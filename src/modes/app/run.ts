@@ -17,7 +17,13 @@ import {
   formatFrames,
 } from './comparators/frames.js';
 import { bestOffset, comparePngs } from './comparators/pixel.js';
-import { captureScreen, confirmShotAfterHierarchy, nativeAppPath } from './drivers/ios/capture.js';
+import {
+  captureScreen,
+  confirmShotAfterHierarchy,
+  ensureNotBlank,
+  nativeAppPath,
+  stableShot,
+} from './drivers/ios/capture.js';
 import { hierarchy } from './drivers/ios/maestro.js';
 import {
   appDataContainer,
@@ -146,6 +152,7 @@ export async function reference(
     step(`capturing original ${screen.route}`);
     const shot = await captureScreen(cfg, device, 'original', screen, png);
     if (!shot.stable) warn('original frame was not stable; the reference may contain an animation frame');
+    let retakes = shot.retakes ?? 0;
     let hasHierarchy = false;
     if (wantHier) {
       step('reading original element hierarchy (maestro, ~30 s)');
@@ -153,6 +160,13 @@ export async function reference(
       hasHierarchy = true;
       // The hierarchy is only read once the target screen is up: confirm the screenshot is not a splash frame.
       await confirmShotAfterHierarchy(device.udid, png);
+      // The frame confirmed after the hierarchy may be a different one: it must not be blank either.
+      const final = await ensureNotBlank(
+        { file: png, captures: 0, stable: true, ms: 0 },
+        { screen: screen.name, side: 'original' },
+        () => stableShot(device.udid, png, cfg.settleTimeout),
+      );
+      retakes += final.retakes ?? 0;
     }
     const m: ReferenceMeta = {
       screen: screen.name,
@@ -160,6 +174,7 @@ export async function reference(
       capturedAt: new Date().toISOString(),
       day: today(),
       hasHierarchy,
+      ...(retakes ? { captureRetakes: retakes } : {}),
     };
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(m, null, 2));
   }
@@ -210,7 +225,7 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
   const dir = path.join(runsDir(cfg, screen), String(iteration).padStart(4, '0'));
   fs.mkdirSync(dir, { recursive: true });
   t = Date.now();
-  await captureScreen(cfg, device, 'native', screen, path.join(dir, 'native.png'));
+  const nativeShot = await captureScreen(cfg, device, 'native', screen, path.join(dir, 'native.png'));
   timings.capture = Date.now() - t;
 
   t = Date.now();
@@ -276,6 +291,9 @@ export async function parity(s: Session, screen: ScreenConfig, opts: ParityOptio
     offsets,
     timings,
     referenceDay: ref.meta.day,
+    ...(ref.meta.captureRetakes || nativeShot.retakes
+      ? { captureRetakes: { original: ref.meta.captureRetakes ?? 0, native: nativeShot.retakes ?? 0 } }
+      : {}),
     note: screen.note,
   };
   fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify(record, null, 2));

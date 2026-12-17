@@ -38,25 +38,27 @@ fun Txt(
     margin: RNPad = RNPad(),
     pad: RNPad = RNPad(),
     typeface: Typeface? = null,
+    /** RN `fontFamily` naming a system family (see RNText). */
+    fontFamily: String? = null,
     /** The original puts the padding on the Text itself (its element frame includes it), not on a parent View. */
     padInside: Boolean = false,
 ) {
     if (padInside) {
         RNText(text, sizeSp = size, weight = weight, color = color, modifier = modifier, align = align, maxLines = maxLines,
-            lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, pad = pad, typeface = typeface)
+            lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, pad = pad, typeface = typeface, fontFamily = fontFamily)
         return
     }
     if (pad != RNPad()) {
         // RN: padding belongs to the parent View; the Text element's own frame (what the frame check reads) excludes it
         RNView(pad = pad, flex = flex, margin = margin) {
             RNText(text, sizeSp = size, weight = weight, color = color, modifier = modifier, align = align, maxLines = maxLines,
-                lineHeightSp = lineHeight, letterSpacingDp = kerning, typeface = typeface)
+                lineHeightSp = lineHeight, letterSpacingDp = kerning, typeface = typeface, fontFamily = fontFamily)
         }
         return
     }
     RNText(
         text, sizeSp = size, weight = weight, color = color, modifier = modifier, align = align, maxLines = maxLines,
-        lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, typeface = typeface,
+        lineHeightSp = lineHeight, letterSpacingDp = kerning, flex = flex, margin = margin, typeface = typeface, fontFamily = fontFamily,
     )
 }
 
@@ -69,8 +71,8 @@ fun Modifier.tap(label: String): Modifier = semantics { contentDescription = lab
 /** The private-use character `<Feather name>` renders (RN reports it as the glyph's label). */
 fun glyph(name: String): String = String(Character.toChars(featherGlyphs[name] ?: 0xF000))
 
-/** Typography.fontFamily on Android in the original: 'sans-serif-medium'. */
-val MediumFace: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+/** Typography.fontFamily on Android in the original (NoteCard only): 'sans-serif-medium'. */
+const val MediumFamily = "sans-serif-medium"
 
 /** `<Feather name size color />`: the same Feather.ttf and glyph map as the original. */
 @Composable

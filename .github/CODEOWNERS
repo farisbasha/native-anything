@@ -5,6 +5,9 @@
 /src/modes/app/comparators/    @farisbasha
 /src/modes/app/structural/     @farisbasha
 /src/modes/api/compare/        @farisbasha
+/src/modes/app/web-pixel-kit.ts @farisbasha
+/src/modes/app/web-pixel-local.ts @farisbasha
+/src/modes/app/web-pixel.ts    @farisbasha
 /src/core/packs/check.ts       @farisbasha
 /.github/                      @farisbasha
 /SECURITY.md                   @farisbasha

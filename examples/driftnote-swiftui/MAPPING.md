@@ -45,7 +45,8 @@ icons are the same Feather font the original loads through `@expo/vector-icons`.
 ## Hosted proof result (16 Dec 2026)
 
 Hosted macOS runner (`macos-26`, iPhone 16 simulator, light, first viewport), board in `proof-hosted/light`:
-search 99.79, sync 99.96, settings 99.98, editor 99.18, history 99.08 and trash 99.44 pass. Notes is CLOSE
-(ink 99.90, element frames all within 2 pt): a 175 px² flat-colour difference in the tab-label row, one pixel
-of glyph placement. The editor's original screen reports no accessibility elements, so its frames are not
-compared. The judge self-test on the six passing screens is in `trust/selftest.md`.
+notes 99.90, search 99.79, sync 99.96, settings 99.98, editor 99.18, history 99.08 and trash 99.44: all seven pass
+(run 49900240589). Notes was CLOSE with a 175 px² flat-colour difference; it was not the tab labels but the floating
+button: a shadow on the whole button also fell on the fill from the glyph, so the shadow now sits on the circle only
+(pack rule box.12). The editor's original screen reports no accessibility elements, so its frames are not
+compared. The judge self-test on six of the screens is in `trust/selftest.md`.

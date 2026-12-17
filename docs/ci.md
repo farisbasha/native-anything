@@ -15,6 +15,68 @@ The hosted reproduction of an API proof (Docker on an ubuntu runner) is `.github
 monthly re-proofs are `.github/workflows/proof-schedule.yml` ([freshness](proof-freshness.md)). The same for a web-to-web pair
 (Chrome on an ubuntu runner) is `.github/workflows/web-proof.yml`, see [Web proofs on hosted runners](web-proofs.md).
 
+## Fast CI
+
+The account runs 20 hosted jobs at once, shared by CI, the recorders and the long hosted proofs. Every job, and every
+`needs:` hop, waits for a slot of its own: in the run that started this work, jobs that ran for 6 to 22 seconds waited more than
+ten minutes. So `ci.yml` uses few jobs:
+
+| Job | What it holds |
+|---|---|
+| `test` (Node 20 and 22) | build, lint, tests and every check that needs the build. The judge self-test and the agent evals are single-threaded, so they run side by side: `scripts/ci-bg.mjs start` begins them, and each has its own named `wait` step that prints its log and fails with it |
+| `small-checks` | the checks that take seconds: the changelog fragment (advisory) and the Next.js backend ports. Each step runs even when an earlier one failed |
+| `action` | the Action on committed reports. Alone because it holds a write token |
+| `ci-ok` | the one required check |
+
+Rules, pinned by `test/workflows-ci.test.ts`:
+
+- **`ci-ok` needs every job that is not advisory, and each must have succeeded.** Failed, cancelled and skipped all fail it. It
+  keeps `if: always()`, because GitHub [counts a skipped job as success, even for a required
+  check](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions):
+  with `!cancelled()`, cancelling a run would make its commit mergeable. So no CI job is skipped by path; a check
+  that should not always run decides that inside its own step, and an unknown path runs it.
+- **A check shorter than a minute is a step, not a job**, with a name that says what failed.
+- **A new push cancels the older commit's work** on the same pull request. `brand.yml` and the docs build cancel the run.
+  `ci.yml` cancels job by job, so the new push does not wait for the `ci-ok` of the old one, which still runs and fails there.
+- **Pull requests and main never share a concurrency group** in any workflow: one would drop the other's waiting run.
+- **A dropped CI run on main is expected.** Merges close together share one queue: the running one finishes, GitHub keeps only
+  the newest waiting one and marks those between as cancelled. The newest commit is always tested, and it contains theirs. When
+  it is red, look at every merge since the last green run.
+- **Proof, ledger, label and evidence workflows never share such a queue**: a dropped run there loses a proof or a comment.
+- **A proof matrix runs at most 3 jobs at once** (`max-parallel: 3`), so one run with many pairs leaves runners for CI. Nothing is
+  dropped, the rest waits its turn.
+
+Looked at and left as they are (17 Dec, measured):
+
+- **One recorder for Label and PR evidence.** Label is 3 jobs on every pull request push (recorder, `pr`, `label`), evidence 3 on
+  about two pushes in three. One recorder saves one job per push, but the evidence path filter lives on its recorder's trigger:
+  with one recorder, the privileged evidence half would start on every pull request and decide from the API. Fewer privileged runs
+  is the better trade than one short job.
+- **Skipping CI jobs by path.** After the changes above the longest path is `test`; skipping saves little there, and a skipped job
+  would have to count as success in `ci-ok`, one more way to skip something by mistake.
+
+To stop a whole CI run by hand, a normal cancel is not enough while runners are busy: `ci-ok` waits for a runner to say that the run
+failed. Use `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/force-cancel`.
+
+To add a check: a step in `test` when it needs the build, a step in `small-checks` when it does not. To add a slow one, give it a
+`start` line and a `wait` step.
+
+## When the ledger moves
+
+The [proof ledger](proof-ledger.md) changes without a pull request. When a proof fails today, the README table, a poster or a committed
+report can still call that pack verified. `scripts/check-proofs.mjs` finds every such disagreement; who it stops depends on where it runs:
+
+| Where | A disagreement |
+|---|---|
+| a pull request that brought it (it is not on the base commit with the same ledger) | fails `ci-ok` |
+| a pull request that changes the claim (README table, pack files, the report, the poster list), or code the checks run (`scripts/`, `src/core/`, `src/commands/`, `src/cli*`, package files) | fails `ci-ok` |
+| any other pull request | a warning that names the pack and the run |
+| CI on main, and `ledger-drift.yml` after every ledger publish and every merge that touches a claim | fails, and one issue (label `ledger-drift`) names the pack and the run; it closes by itself |
+
+When the base cannot be read, the pull request fails. A broken report or a missing board is not a ledger question: that fails everywhere,
+and so does `pack check --strict` of a pack the ledger counts as verified (its own CI step).
+The way out is a proof that passes again, or a pull request that takes the claim back. Nobody edits the ledger.
+
 ## PR evidence
 
 `.github/workflows/pr-evidence.yml` puts **one sticky comment** on a pull request that touches the proof, and removes

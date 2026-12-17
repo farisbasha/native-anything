@@ -1,0 +1,150 @@
+{
+  "schema": "rwa.element-tree.v0",
+  "source": "android-uiautomator",
+  "viewport": {
+    "w": 384,
+    "h": 856.1777777777778,
+    "scale": 2.8125
+  },
+  "contentTop": 24,
+  "contentBottom": 856.1777777777778,
+  "items": [
+    {
+      "id": "n0",
+      "role": "text",
+      "name": "GuaritaLog",
+      "text": "GuaritaLog",
+      "rect": {
+        "x": 106.31111111111112,
+        "y": 40.17777777777778,
+        "w": 171.37777777777777,
+        "h": 40.17777777777778
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n1",
+      "role": "text",
+      "name": "PASSAGEM DE PLANTÃO",
+      "text": "PASSAGEM DE PLANTÃO",
+      "rect": {
+        "x": 111.28888888888889,
+        "y": 96.35555555555555,
+        "w": 161.06666666666666,
+        "h": 16
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n2",
+      "role": "text",
+      "name": "Último vigilante registrado:",
+      "text": "Último vigilante registrado:",
+      "rect": {
+        "x": 44.8,
+        "y": 160.35555555555555,
+        "w": 294.75555555555553,
+        "h": 32
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "View"
+    },
+    {
+      "id": "n3",
+      "role": "text",
+      "name": "Nenhum registro encontrado",
+      "text": "Nenhum registro encontrado",
+      "rect": {
+        "x": 44.8,
+        "y": 192.35555555555555,
+        "w": 294.75555555555553,
+        "h": 24.177777777777777
+      },
+      "depth": 2,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n4",
+      "role": "button",
+      "name": "Nova Ocorrência",
+      "text": "",
+      "rect": {
+        "x": 108.8,
+        "y": 272.7111111111111,
+        "w": 166.4,
+        "h": 48
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n5",
+      "role": "text",
+      "name": "Nova Ocorrência",
+      "text": "Nova Ocorrência",
+      "rect": {
+        "x": 132.62222222222223,
+        "y": 284.44444444444446,
+        "w": 118.4,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    },
+    {
+      "id": "n6",
+      "role": "button",
+      "name": "Histórico",
+      "text": "",
+      "rect": {
+        "x": 108.8,
+        "y": 348.8,
+        "w": 166.4,
+        "h": 48
+      },
+      "depth": 2,
+      "interactive": true,
+      "kind": "Button"
+    },
+    {
+      "id": "n7",
+      "role": "text",
+      "name": "Histórico",
+      "text": "Histórico",
+      "rect": {
+        "x": 132.62222222222223,
+        "y": 360.53333333333336,
+        "w": 118.4,
+        "h": 24.177777777777777
+      },
+      "depth": 3,
+      "interactive": false,
+      "kind": "TextView"
+    }
+  ],
+  "capabilities": {
+    "boxes": false,
+    "headings": false,
+    "textStyle": false,
+    "roleGroups": [
+      [
+        "button",
+        "link"
+      ]
+    ],
+    "spans": false
+  },
+  "meta": {
+    "device": "emulator-5554",
+    "variant": "a",
+    "flowState": "home"
+  }
+}

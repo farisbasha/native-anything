@@ -13,6 +13,8 @@ export interface ReferenceMeta {
   /** Local date (YYYY-MM-DD): references with dates on screen go stale at midnight. */
   day: string;
   hasHierarchy: boolean;
+  /** Blank frames thrown away and retaken while capturing the original (absent when none). */
+  captureRetakes?: number;
 }
 
 export interface Offset {
@@ -34,6 +36,8 @@ export interface RunRecord {
   offsets: Offset[];
   timings: Record<string, number>;
   referenceDay: string;
+  /** Blank frames retaken per side (absent when none). A retake is only ever for a one-colour frame. */
+  captureRetakes?: { original: number; native: number };
   note?: string;
 }
 

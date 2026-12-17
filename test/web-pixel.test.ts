@@ -74,8 +74,9 @@ describe('web pixel (replica) check', () => {
   });
 
   it('a pixel budget fails a difference the default thresholds forgive', () => {
+    // a speck of 4 px: fewer than the 8 px a region needs to count as a changed element (web-pixel-local.ts)
     const dot = page(320, 200, (set) => {
-      for (let x = 20; x < 28; x++) set(x, 20, [255, 255, 255]);
+      for (let x = 20; x < 24; x++) set(x, 20, [255, 255, 255]);
     });
     const f = write(dir, 'dot.png', dot);
     assert.equal(comparePixelState(a, f, { device: 'desktop-1280' }).verdict, 'pass');
@@ -92,6 +93,102 @@ describe('web pixel (replica) check', () => {
 
   it('rejects an unknown device', () => {
     assert.throws(() => comparePixelState(a, a, { device: 'nope' }), /unknown device/);
+  });
+});
+
+describe('web pixel check: local ink match (default thresholds)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-webpx-local-'));
+  const a = write(dir, 'a.png', page(320, 200));
+  const white: [number, number, number] = [255, 255, 255];
+
+  it('fails a changed label that is small against the whole screen but large where it is', () => {
+    // 24 px of the heading bar repainted: 99.9 % of the whole screen's ink still matches, but 20 % of the ink around it does not
+    const changed = write(
+      dir,
+      'label.png',
+      page(320, 200, (set) => {
+        for (let y = 14; y < 18; y++) for (let x = 20; x < 26; x++) set(x, y, white);
+      }),
+    );
+    const r = comparePixelState(a, changed, { device: 'desktop-1280' });
+    assert.ok(r.pixel.inkMatch > 98.5, `whole-screen ink match ${r.pixel.inkMatch}`);
+    assert.equal(r.verdict, 'fail');
+    assert.match(r.reasons[0], /^local ink match \d+(\.\d+)?% < 98\.5% around \(\d+, \d+\)/);
+    assert.equal(r.local?.diffPx, 24);
+  });
+
+  it('a budget only adds to the local rule: a justified budget above the difference does not forgive a changed label', () => {
+    const changed = write(
+      dir,
+      'label2.png',
+      page(320, 200, (set) => {
+        for (let y = 14; y < 18; y++) for (let x = 20; x < 26; x++) set(x, y, white);
+      }),
+    );
+    const budgeted = comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 400 });
+    assert.equal(budgeted.verdict, 'fail');
+    assert.match(budgeted.reasons[0], /^local ink match/);
+  });
+
+  it('a noisy original lowers the local limit to its own worst region and no further', () => {
+    const changed = write(
+      dir,
+      'label3.png',
+      page(320, 200, (set) => {
+        for (let y = 14; y < 18; y++) for (let x = 20; x < 26; x++) set(x, y, white);
+      }),
+    );
+    const own = comparePixelState(a, changed, { device: 'desktop-1280' }).local?.inkMatch ?? 100;
+    // the original shows this region against itself: the port may differ in it by as much, not by more
+    assert.equal(
+      comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: own }).verdict,
+      'pass',
+    );
+    assert.equal(
+      comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: own - 1 })
+        .verdict,
+      'pass',
+    );
+    assert.equal(
+      comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: own + 1 })
+        .verdict,
+      'fail',
+      'worse than the original shows against itself',
+    );
+    // a limit above the judge default is capped at the default: it is never raised
+    const high = comparePixelState(a, changed, { device: 'desktop-1280', maxDiffPx: 24, localInkMatch: 100 });
+    assert.match(high.reasons[0], /< 98\.5%/);
+  });
+
+  it('forgives scattered edge pixels: 10 px spread over a 50 px word are 0.9 % of the ink around them', () => {
+    const edges = write(
+      dir,
+      'edges.png',
+      page(320, 200, (set) => {
+        for (let k = 0; k < 10; k++) set(20 + k * 5, 20, white);
+      }),
+    );
+    const r = comparePixelState(a, edges, { device: 'desktop-1280' });
+    assert.equal(r.verdict, 'pass');
+    assert.ok((r.local?.inkMatch ?? 0) >= 98.5);
+  });
+
+  it('leaves a speck of fewer than 8 pixels to the strict budget', () => {
+    const speck = write(
+      dir,
+      'speck.png',
+      page(320, 200, (set) => {
+        for (let x = 20; x < 27; x++) set(x, 20, white);
+      }),
+    );
+    assert.equal(comparePixelState(a, speck, { device: 'desktop-1280' }).verdict, 'pass');
+    assert.equal(comparePixelState(a, speck, { device: 'desktop-1280', maxDiffPx: 0 }).verdict, 'fail');
+  });
+
+  it('judges a region of a clean pair as nothing: no local field, no reason', () => {
+    const r = comparePixelState(a, write(dir, 'same2.png', page(320, 200)), { device: 'desktop-1280' });
+    assert.equal(r.local, undefined);
+    assert.deepEqual(r.reasons, []);
   });
 });
 

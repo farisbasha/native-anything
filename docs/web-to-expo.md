@@ -18,7 +18,8 @@ compares the two apps as element trees:
    `relation`, `position`, `size`, `color`, `background`. Exit code 1 when any state fails.
 
 Tolerances start from a platform floor (position 8 dp by edge, text size 15 %, control size 10 %, +4 dp,
-colour distance 14). A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
+colour distance 14). A state that one side (or a noise folder) did not capture fails; `--flow flow.json` names the states that
+must be there. A noise run (`--noise <a>,<b>`, the same app captured twice) can only widen them.
 Colours and text frames are read from the screenshots, the same way on both sides.
 
 ## What is proven
@@ -68,6 +69,16 @@ text, shifted block, smaller control) catches every planted defect in every stat
 ### Fifth sample: gymlog (NO-GO)
 
 [training-gear/gymlog-react](https://github.com/training-gear/gymlog-react) (MIT, pinned at `b729f3364bbb9dd747f444395d0470811fa3ecca`, mock mode, five routes), ported with the pack ([gymlog-expo](../packs/react-web-to-expo/examples/gymlog-expo)), pre-registered before the port and any Android capture ([PREREG](../packs/react-web-to-expo/proof/gymlog/PREREG.md)), run once with the line-box checker of the fourth-sample fix, web twice and Android twice. Result: **2 of 5 states pass** (home, records); workouts, workout-detail and lessons fail, read from the trees as port fidelity (title and description joined in one text, name and muscle side by side instead of stacked) plus one possible checker design gap (inline siblings versus nested text). The first compare crashed on an emoji in a styled run and was fixed with tests (#236) before the same captures were judged. The criterion (every state) is not met: **NO-GO**, no claim, the pack stays experimental. [proof](../packs/react-web-to-expo/proof/gymlog/README.md).
+
+### Sixth sample: guarita-log (GO, 3 of 3 states)
+
+[joaoaquino-dev/guarita-log](https://github.com/joaoaquino-dev/guarita-log) (MIT, pinned at `95ae2cdb36581f5d9dec592198331c8f79436f62`,
+React 19, Tailwind 4, three routes), pre-registered ([PREREG.md](../packs/react-web-to-expo/proof/guarita-log/PREREG.md)) before the port
+existed, ported by a fresh agent that followed only the pack, run **once** on the hosted emulator with the checker and workflow frozen at
+`74e763b`: home, new-shift and history all PASS, 100 % coverage, 0 findings, worst position 2.0 dp, worst text size 1 %, colour dE 0
+([the run](../packs/react-web-to-expo/proof/guarita-log/run/README.md)). Limits: one small app, static first-viewport states, an emulator, Chrome
+against Android. The pre-check of this sample found two faults in the checker's environment that were fixed before the freeze (colours in
+oklch(), which Tailwind 4 uses and the web driver could not read: PR #256; `system-ui` drawn in a wider Linux font: PR #264).
 
 ### How text frames are measured (since the fourth sample)
 
@@ -134,6 +145,15 @@ Roboto (Android's sans-serif and system-ui; a Linux runner would use DejaVu or N
 a reason that has nothing to do with the port). First run on gymlog, unchanged port: 4 of 5 states pass (home, workouts, records,
 lessons), workout-detail fails on the known name-and-tag wrapping fault ([`proof/gymlog/hosted-emulator`](../packs/react-web-to-expo/proof/gymlog/hosted-emulator)). The workflow is a report, not a gate (`continue-on-error`). To add a sample, add its
 `ci.json`; `test/expo-dev-proof.test.ts` checks the file against the repository.
+
+### Seeded defects: what the check sees and what it does not
+
+`packs/react-web-to-expo/proof/<sample>/defects.json` lists source-level porting mistakes (one find and replace in the port each, the state it shows
+in, the finding that is expected and the element it has to name). Dispatch the workflow with `defects: true`: after the normal capture each
+mistake is planted, its state is captured and the source is restored (`scripts/expo-defects.mjs`). The table says `caught` (the expected kind of
+finding on that element, and not in the clean pair), `other finding only`, `missed`, or `error` when the state was not captured: an error is
+never counted as caught. It also counts the changed pixels, so a planted mistake that changes nothing on the screen is recognised. To add
+a mistake, add an entry; `test/expo-defects.test.ts` checks that every `find` occurs exactly once in the port.
 
 ## The pack
 

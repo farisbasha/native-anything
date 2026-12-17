@@ -13,6 +13,7 @@ on:
       - 'src/core/schema/**'
       - 'src/core/packs/**'
       - 'scripts/check-proofs.mjs'
+      - 'scripts/ledger-claims.mjs'
       - 'src/core/ledger/**'
   push:
     branches: [main]
@@ -30,6 +31,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2 # the merge commit and its first parent, the base (check-proofs --pr)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
@@ -38,7 +41,7 @@ jobs:
       - name: Pull the proof ledger
         run: node dist/src/cli.js ledger pull || true
       - name: Re-validate the proof of every pack
-        run: node scripts/check-proofs.mjs
+        run: node scripts/check-proofs.mjs ${{ github.event_name == 'pull_request' && '--pr' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Badges match the reports

@@ -8,6 +8,7 @@ evidence: packs/react-web-to-expo/examples/notes-expo/app
 
 Evidence: second sample, [notes-expo](../examples/notes-expo) (a port of a Vite + React 19 + react-router-dom 7 notes app with
 five routes), seven states captured and compared on a phone. See [proof/README.md](../proof/README.md).
+`routing.10` to `routing.12`: the [Expo Router navigation](https://docs.expo.dev/router/basics/navigation/) reference, the sixth sample's [log](../examples/guarita-log-expo/PORT-LOG.md) point 9 and the fifth sample's [header](../examples/gymlog-expo/src/header.tsx). Navigation itself is **not measured**: every state so far started from a deep link.
 
 | id | react-router (web) | Expo Router (port) | Why |
 |---|---|---|---|
@@ -20,6 +21,9 @@ five routes), seven states captured and compared on a phone. See [proof/README.m
 | routing.07 | `navigate('/', { replace: true })`, `navigate('..')` after a save | `router.replace('/')` | The web uses a relative `..` from the form route; spell the target out. |
 | routing.08 | `<Link to="/new"><Button/></Link>` | `<Link href="/new" asChild><Pressable accessibilityRole="link"><Button onPress={() => router.push(href)}/></Pressable></Link>` | See below. |
 | routing.09 | `BrowserRouter` and page transitions | `Stack` with `headerShown: false`; `animation: 'none'` in test builds | The web driver turns animations off; slide transitions would otherwise be captured half way. |
+| routing.10 | `navigate('/new')`, `<Link to="/new">` (forward) | `router.push('/new')`, with a leading slash | `push` adds a screen, so the system back button returns, as the browser's does. |
+| routing.11 | A "back" or "home" button that calls `navigate('/')` | `router.navigate('/')` or `router.dismissTo('/')` | `push` would stack a second copy of the same screen, with fresh state. A button that calls `navigate(-1)` is `router.back()`. |
+| routing.12 | A layout with a header or tab bar around `<Outlet/>` | The header in `app/_layout.tsx` around `<Stack/>` or `<Slot/>`, the active item from `usePathname()` | One header for all screens, as on the web. Compare `pathname` with the same rule the web's `NavLink` uses (`end` is an exact match). |
 
 ## What the compare showed
 

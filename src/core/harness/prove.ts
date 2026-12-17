@@ -9,7 +9,7 @@ import { harnessDir, proofsDir } from './layout.js';
 import { type Mode, type Plan, type PlanUnit, sharedGlobs, unitGlobs } from './plan.js';
 import { matchesAny } from './routes.js';
 import { pinnedRules } from './rule-sources.js';
-import { type Context, loadContext, problems, type RunData, setupGates } from './state.js';
+import { type Context, loadContext, portFingerprint, problems, type RunData, setupGates } from './state.js';
 import { activeWaivers, applyWaivers } from './waiver-flow.js';
 
 /** One corpus item, screen or state as the mode's comparison judged it. */
@@ -237,6 +237,7 @@ export async function proveUnits(
       judge: after.now.judge as string,
       unit: after.now.units[u.id],
       shared: after.now.shared as string,
+      port: portFingerprint(after.now),
     };
     const used = [...new Set(findings.map((f) => f.waiver).filter((w): w is string => !!w))];
     const record = {
