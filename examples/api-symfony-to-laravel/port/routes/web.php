@@ -50,7 +50,7 @@ Route::prefix('{_locale}')->where(['_locale' => $locales])->group(function () us
     });
 });
 
-// `{slug:post}`, `{id:post}`, `#[MapEntity(mapping: ['postSlug' => 'slug'])]`: the entity is loaded before access checks, 404 if missing
+// `{slug:post}`, `{id:post}`: the entity is loaded before the access checks, 404 if missing (BlogController::commentNew loads its
+// post itself, after the user, as the original's argument order does)
 Route::bind('slug', fn (string $v) => \App\Models\Post::where('slug', $v)->firstOrFail());
-Route::bind('postSlug', fn (string $v) => \App\Models\Post::where('slug', $v)->firstOrFail());
 Route::bind('id', fn (string $v) => \App\Models\Post::findOrFail((int) $v));

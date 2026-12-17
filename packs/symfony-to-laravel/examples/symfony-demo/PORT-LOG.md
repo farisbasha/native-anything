@@ -54,6 +54,18 @@ proofs.
 14. artisan prints a command's exception on STDOUT (Symfony: STDERR, then the usage line); Laravel's `OutputStyle` wraps
     `[OK]` blocks differently: 7 of 10 command cases differed. `App\Console\Commands\SymfonyOutput`.
 
+15. The first complete local `rwa prove api` (original against port, matrix and noise run, 21 minutes on the Mac): 224 of
+    227 items pass, 3 findings the response comparison could not see. Two high: every comment sent its notification twice;
+    Laravel discovers listeners in `app/Listeners` and the provider registered the same one again (`->withEvents(discover:
+    false)` in `bootstrap/app.php`).
+16. Same run, one medium: an anonymous POST to a comment on an unknown post gets the sign-in redirect in the original and a
+    404 in the port. The original resolves arguments in order and its first one is `#[CurrentUser] User $user`; the admin
+    actions take the post first and answer 404. Measured on the original for four routes before the change. The comment action
+    now loads its post after the user.
+17. Same run, noise floor: one request (`jane-edit-flash`) differs between the original's own two runs. Two recordings of that
+    response differ only in the delete token, and the `match:` capture masks it (checked with the judge's masking functions on
+    both recordings); what differs in the run itself is not found yet. Not counted by the judge; open.
+
 Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 of 135 (table above).
 
 ## Turned into rules
@@ -72,12 +84,15 @@ Passes of the local comparison after each group of fixes: 29, 30, 91, 117, 135 o
 - forms.05: from entry 13
 - console.01: from entry 14
 - console.02: from entry 14
+- events.02: from entry 15
+- routing.09: from entry 16
 
 The other rows of `mappings/` come from reading the original and checking each against its responses before writing the
 code (the "What I read" list), not from a failure; their evidence is in `mappings/README.md`.
 
 ## Not turned into rules
 
+- Entry 17 (the noise on `jane-edit-flash`): open, see the entry.
 - Entry 1 (the skeleton's `.env`): a property of a fresh Laravel skeleton, already in `stacks/laravel/ARRIVING.md` (setup.04
   asks for fixed settings).
 - Entry 10 (`is_rtl()` without an argument): a quirk of this application's own Twig extension, kept as it is

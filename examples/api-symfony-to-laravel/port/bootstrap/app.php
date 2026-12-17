@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
             Firewall::class,
         ]);
     })
+    // listeners are registered in AppServiceProvider; discovery would register NotifyPostAuthor a second time (two mails)
+    ->withEvents(discover: false)
     ->withExceptions(function (Exceptions $exceptions): void {
         Errors::register($exceptions);
     })->create();

@@ -37,11 +37,15 @@ class BlogController
         return view('blog.post_show', ['post' => $slug]);
     }
 
-    /** POST only, signed-in users (#[IsGranted('IS_AUTHENTICATED')]). */
-    public function commentNew(Request $request, string $_locale, Post $postSlug)
+    /**
+     * POST only, signed-in users. The original's first argument is `#[CurrentUser] User $user`, resolved before the post:
+     * a visitor who is not signed in goes to the sign-in page even for an unknown post, so the post is loaded here, after the
+     * access check (routes/web.php has no binding for `postSlug`).
+     */
+    public function commentNew(Request $request, string $_locale, string $postSlug)
     {
-        $post = $postSlug;
         $user = Security::user(false);
+        $post = Post::where('slug', $postSlug)->firstOrFail();
         $form = self::commentForm_();
         $form->handle($request);
         if ($form->submitted) {

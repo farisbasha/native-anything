@@ -16,3 +16,4 @@ evidence: examples/symfony-demo/PORT-LOG.md
 | routing.06 | `{id:post}`, `#[MapEntity]`: the entity is loaded before `#[IsGranted]` | `Route::bind()` (404) and run the access check after `SubstituteBindings` | An unknown post is a 404 even for a visitor who is not signed in. |
 | routing.07 | `Requirement::POSITIVE_INT`, `ASCII_SLUG` | `[1-9][0-9]*`, `[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*` | `/blog/page/0` and an underscore in a slug are 404s. |
 | routing.08 | `methods: ['POST']` | `Route::post`; Laravel answers 405 with `Allow: POST` as Symfony does | Checked by two requests of the proof. |
+| routing.09 | arguments resolve in order: a non-nullable \`#[CurrentUser] User\` before the entity sends a visitor who is not signed in to the sign-in page before any 404 | check the user first, then load the entity in the action | An anonymous comment on an unknown post: 302 to the sign-in page, not 404 (log 16). |
