@@ -2,6 +2,46 @@
 
 ## Unreleased
 
+## 0.4.0-alpha.6 (2026-12-17)
+
+### Added
+
+- `rwa prove api`: `normalise.cookies: true` compares the `Set-Cookie` headers of every response by cookie name and attribute set (HttpOnly, Secure, SameSite, Path, Domain, Max-Age and Expires present or not; values and dates are masked). Off by default. New shared seeded-defect runner `scripts/api-proof/mutants.mjs` with a patch table per proof folder (`rig/mutants.json`) and a `restart new` rig command; the three Next.js ports now set and renew the NextAuth cookies the way the original does, and the corpus reads the third duplicate-title slug back.
+- Seeded porting mistakes for two web-to-Expo samples (24 each) and a runner that plants them one by one on the hosted emulator and reports which ones the check catches.
+- `android-proof.yml` takes an `original_build` command, so a Flutter app that is not Streakly can be the original. New example `examples/streaks-expo` (a Flutter habit app ported to Expo) and a `flutter-to-expo` mapping file with the rules found by measuring it on the emulator.
+- Agent eval suite `harness-long`: five long tasks on one fixture, scored by running the judge again on the final port; design and decision rule fixed before any run in docs/trust/harness-eval-v1-design.md. `rwa eval run` gets `--resume` and `--max-cost`, and keeps transcripts.
+- New API pack `rails-to-express` with a Ruby China (Rails 8, MIT) to Express 5 sample port: 818 requests per run, 925 of 925 items pass with a noise floor of 0, four planted defects (three caught, one masked by timestamp normalisation). The first hosted run is the verdict.
+- Web proofs: `originalServer` starts an original that must run on a server (a PHP site such as WordPress) for the capture, the same way `portServer` starts the port; `startSeconds` sets how long the capture waits for either.
+- Web proofs can run a port on its own server (`portServer`, for example `next start`) and check what a settled page hides: console errors and hydration errors (`rwa web capture --console`, `rwa web console`), and the page with JavaScript off (`--no-js`). Flow files take a `click` by CSS selector and their own frozen clock (`now`).
+
+### Fixed
+
+- iOS proof capture: a one-colour frame (cold-launch black, white flash) is never a valid screen. It is retaken up to 3 times, each retake is recorded in the run metadata (`captureRetakes`), and a frame that stays blank fails the run with `capture failed: <screen>, <side>`, for the original and the port alike. A frame that merely differs is still a result and is never retaken.
+- `rwa eval run`: each run of the `harness-long` suite gets its own temp folder, and scratch files an agent wrote to the shared `/tmp` during a run are removed afterwards and listed in the row, so one run's notes never reach the next.
+- API mode: the Flight decoder skips hint rows written without an id (`:HL[...]`), so a Next.js server action response that carries one is decoded instead of compared as raw text.
+- A unit that failed because of a bug in another unit is no longer called `flaky` after the fix; before, it stayed flaky for good and blocked `rwa signoff`.
+- `rwa prove <unit>` prints `WAITING`, not `PASS`, for a unit that matches only because of a waiver no person has approved yet.
+- Web driver: a `<select>` or `<textarea>` inside its `<label>` is named by the label's words only. Its options or content were part of the name, so a correct port was reported as missing that control (a false failure).
+- In-app tree: the origin is measured from text to text of the same size. A padded button named after its own text could be used before, which moved every frame of that state by the padding (gymlog `lessons`: 5.5 dp left, 4 dp up). `scripts/rejudge-expo.mjs` judges every recorded web-to-Expo sample again.
+- The pack catalog, version matrix and pass rate describe a pack's first application only: a proof on a second application (`app` in the ledger entry) no longer replaces the linked report, run, date or stack versions; it shows as `proven on 2 applications`.
+- The hosted web proof accepts a pack name (`angular-to-react`), and an unknown name fails with the list of known proofs instead of an empty run.
+
+### Changed
+
+- `rwa prove` offers `rwa rules add` with the failed run filled in when a unit passes after a failure; rule fix.04, which no agent followed in the first harness eval, is gone, and a local rule no longer asks a person to move the rule pin.
+- Proof ledger: a proof run that a maintainer cancelled before it finished is recorded as `cancelled`. It is shown, but the proof before it still decides the status. A run that had already failed counts as `fail`, a run that timed out stays an error, and two cancelled runs in a row take `verified` away.
+
+### Docs
+
+- First model run of the harness eval task set v0 (Claude Code, Sonnet, 5 rounds, 120 runs): no effect shown between full, kernel and bare; report in docs/trust/harness-eval.md.
+- react-vite-to-nextjs: the nine seeded defects judged again (eight caught, one missed by every check), and a second application pre-registered (online-tennis-shop, 17 states) before its port exists.
+- The docs site has a page for every pack (what is covered, proof numbers, known gaps, start commands, evidence and how to verify it), a "Pick your migration" table, an Evidence page (ledger, judge self-test, agent evals including the ones with no effect, NO-GO gates) and three get-started guides (migrate, use with your coding agent, contribute a pack). All of it is generated from `packs/`, the proof reports and the proof ledger when the site is built, so a new pack needs no site edit. CI runs `node site/scripts/check-generated.mjs` and fails when a page can no longer be generated from the repository; the site is rebuilt when the ledger changes. Colours, fonts and the radius moved to one token file (`site/src/styles/tokens.css`), the logo to two files in `site/src/assets/brand/`.
+
+### Internal
+
+- CI is faster: the readiness audit reuses the self-test result instead of running it again, the slow checks run side by side, short jobs are steps of one job, a new push cancels the older work of the same pull request, and merges close together test only the newest commit. `ci-ok` now also fails on a skipped job and covers the Next.js backend ports.
+- A change in the proof ledger no longer turns unrelated pull requests red. A disagreement between the ledger and the README, the posters or a committed report fails the pull request that brought or touched it, fails CI on main, and opens one issue.
+
 ## 0.4.0-alpha.5 (2026-12-17)
 
 ### Added

@@ -10,7 +10,7 @@
       "name": "rewrite-anything",
       "source": "./plugins/rewrite-anything",
       "description": "A migration harness for your agent: the rwa-loop skill (follow rwa next, prove each unit), one skill per migration pack, and the MCP server.",
-      "version": "0.4.0-alpha.5",
+      "version": "0.4.0-alpha.6",
       "category": "development",
       "keywords": [
         "migration",
