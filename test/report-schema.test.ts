@@ -115,3 +115,29 @@ describe('mini JSON Schema validator', () => {
     assert.equal(validateAgainst([], schema).length > 0, true);
   });
 });
+
+describe('report convert: a config with no flat colours', () => {
+  it('writes an empty flats list (not "auto") and says the flats were detected per screen', () => {
+    const board: BoardJson = {
+      title: 'auto flats',
+      thresholds: {
+        inkMatch: 98.5,
+        framePt: 2,
+        maxClusterPx: 150,
+        closeInkMatch: 96.5,
+        closeFrameShare: 0.8,
+      },
+      flats: 'auto',
+      generated: '2026-12-17 08:00',
+      screens: [{ screen: 'list', route: '/', status: 'pass', iterations: 1, ink: 100, frames: null }],
+    };
+    const r = boardToParityReport(board, {
+      toolVersion: '0.0.0',
+      direction: { from: 'android-views', to: 'jetpack-compose' },
+      config: { device: 'emulator-5554', appearance: 'light', screens: [] },
+    }) as { comparator: { flats: unknown; description: string } };
+    assert.deepEqual(r.comparator.flats, []);
+    assert.match(r.comparator.description, /detected per screen/);
+    assert.deepEqual(validateParityReport(r as never), []);
+  });
+});
