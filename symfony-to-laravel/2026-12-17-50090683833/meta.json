@@ -1,0 +1,45 @@
+{
+  "schema": "rewrite-anything/proof-entry@0",
+  "pack": "symfony-to-laravel",
+  "kind": "prove",
+  "mode": "api",
+  "surface": "api",
+  "recorded": "2026-12-17T16:15:49.403Z",
+  "result": "pass",
+  "run": {
+    "id": "50090683833",
+    "url": "https://github.com/farisbasha/rewrite-anything/actions/runs/50090683833",
+    "workflow": "API proof (hosted)",
+    "attempt": 1
+  },
+  "judge": {
+    "repo": "farisbasha/rewrite-anything",
+    "sha": "18569840f76fc733c78a24d2ff945fca18aee1b2"
+  },
+  "port": {
+    "sha": "18569840f76fc733c78a24d2ff945fca18aee1b2",
+    "tree": "37d354761ec85a35e30a4eac3fb298a419501bdf"
+  },
+  "report": {
+    "file": "report.json",
+    "sha256": "9f8c0c8717c41ea3a02805d108cabbfc83946479a236814212a0f6391b520047",
+    "verdict": "pass",
+    "generated": "2026-12-17T16:14:28.683Z"
+  },
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "13.48.0"
+    },
+    {
+      "id": "php",
+      "version": "8.3.37"
+    }
+  ],
+  "provenance": "attested",
+  "attestation": {
+    "repo": "farisbasha/rewrite-anything",
+    "subjectDigest": "sha256:9f8c0c8717c41ea3a02805d108cabbfc83946479a236814212a0f6391b520047"
+  },
+  "waivers": 0
+}
