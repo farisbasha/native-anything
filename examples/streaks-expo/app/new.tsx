@@ -42,18 +42,18 @@ export default function NewHabitSheet() {
           <Pressable
             accessibilityLabel="Dismiss"
             onPress={() => router.back()}
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 48, alignItems: 'center', justifyContent: 'center' }}
+            style={{ position: 'absolute', top: 0, alignSelf: 'center', width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
           >
-            <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: withAlpha(c.onSurfaceVariant, 0.4) }} />
+            <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: c.onSurfaceVariant }} />
           </Pressable>
           <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }} keyboardShouldPersistTaps="handled">
-            <Txt v="headlineSmall" color={c.onSurface}>
+            <Txt v="headlineSmall" color={c.onSurface} style={{ alignSelf: 'flex-start' }}>
               New habit
             </Txt>
             <View style={{ height: 16 }} />
             <NameField c={c} value={name} onChange={(v) => { setError(null); setName(v); }} onSubmit={save} error={error} />
             <View style={{ height: 18 }} />
-            <Txt v="titleSmall" color={c.onSurface}>
+            <Txt v="titleSmall" color={c.onSurface} style={{ alignSelf: 'flex-start' }}>
               Icon
             </Txt>
             <View style={{ height: 8 }} />
@@ -63,7 +63,7 @@ export default function NewHabitSheet() {
               ))}
             </View>
             <View style={{ height: 18 }} />
-            <Txt v="titleSmall" color={c.onSurface}>
+            <Txt v="titleSmall" color={c.onSurface} style={{ alignSelf: 'flex-start' }}>
               Color
             </Txt>
             <View style={{ height: 8 }} />
@@ -75,7 +75,7 @@ export default function NewHabitSheet() {
               ))}
             </View>
             <View style={{ height: 18 }} />
-            <Txt v="titleSmall" color={c.onSurface}>
+            <Txt v="titleSmall" color={c.onSurface} style={{ alignSelf: 'flex-start' }}>
               Goal
             </Txt>
             <View style={{ height: 8 }} />
@@ -114,9 +114,9 @@ function NameField({ c, value, onChange, onSubmit, error }: { c: Colors; value: 
           placeholderTextColor={c.onSurfaceVariant}
           autoCapitalize="sentences"
           accessibilityLabel="Name"
-          style={[textStyle('bodyLarge', c.onSurface), { padding: 0, margin: 0, height: 24 }]}
+          style={[textStyle('bodyLarge', c.onSurface), { padding: 0, margin: 0, height: 24, transform: [{ translateX: -2 / 2.625 }, { translateY: -2 / 2.625 }] }]}
         />
-        <View style={{ position: 'absolute', left: 12, top: -9, paddingHorizontal: 4, backgroundColor: c.surfaceContainerLow }}>
+        <View style={{ position: 'absolute', left: 10.5, top: -9, paddingHorizontal: 4, backgroundColor: c.surfaceContainerLow }}>
           <Txt v="bodySmall" color={error ? '#BA1A1A' : focused ? c.primary : c.onSurfaceVariant}>
             Name
           </Txt>
@@ -150,8 +150,8 @@ function Chip({ c, label, icon, selected, onPress }: { c: Colors; label: string;
           backgroundColor: selected ? c.secondaryContainer : c.surface,
           flexDirection: 'row',
           alignItems: 'center',
-          paddingLeft: selected ? 9.1 : 8.1,
-          paddingRight: selected ? 17.5 : 16.5,
+          paddingLeft: selected ? 8.7 : 7.7,
+          paddingRight: selected ? 16.7 : 16.5,
         }}
       >
         <View style={{ width: 20.2, height: 20.2, borderRadius: 10.1, backgroundColor: selected ? '#A7937F' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
@@ -162,7 +162,7 @@ function Chip({ c, label, icon, selected, onPress }: { c: Colors; label: string;
             </View>
           )}
         </View>
-        <View style={{ width: 9.1 }} />
+        <View style={{ width: 8 }} />
         <Txt v="labelLarge" color={selected ? c.onSecondaryContainer : c.onSurfaceVariant}>
           {label}
         </Txt>
@@ -171,15 +171,16 @@ function Chip({ c, label, icon, selected, onPress }: { c: Colors; label: string;
   );
 }
 
-/** SegmentedButton: three equal segments (the widest label plus 24 dp, 84.6 dp), each a 48 dp target around a 40 dp stadium part, 1 dp outline. */
+/** SegmentedButton: three equal segments (the widest label plus 24 dp, 84.6 dp), each a 48 dp target around a 40 dp stadium part, 1 dp outline. Widths are the capture's divider positions (84.0, 84.6, 85.1). */
 function Segmented({ c, options, value, onChange }: { c: Colors; options: [number, string][]; value: number; onChange: (v: number) => void }) {
   return (
     <View style={{ flexDirection: 'row', alignSelf: 'flex-start' }}>
       {options.map(([v, label], i) => {
         const first = i === 0;
+        const width = [84, 84.6, 85.1][i];
         const last = i === options.length - 1;
         return (
-          <Pressable key={v} accessibilityLabel={label} onPress={() => onChange(v)} style={{ width: 84.6, height: 48, justifyContent: 'center' }}>
+          <Pressable key={v} accessibilityLabel={label} onPress={() => onChange(v)} style={{ width, height: 48, justifyContent: 'center' }}>
             <View
               style={{
                 height: 40,
