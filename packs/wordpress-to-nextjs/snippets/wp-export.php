@@ -66,6 +66,8 @@ function rwa_render_content( $post ) {
 	$parts        = array();
 	while ( $q->have_posts() ) {
 		$q->the_post();
+		// the document title of the single view, as wp_get_document_title() writes it (it texturizes the joined title)
+		$GLOBALS['rwa_doc_title'][ $post->ID ] = wp_get_document_title();
 		$more = 1; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 		$n    = max( 1, (int) $numpages );
 		for ( $i = 1; $i <= $n; $i++ ) {
@@ -283,7 +285,7 @@ foreach ( $all as $p ) {
 		'search'        => array( 'title' => $p->post_title, 'excerpt' => $p->post_excerpt, 'content' => $p->post_content, 'password' => '' !== $p->post_password ),
 		'feed'          => null,
 		// the document title (wp_get_document_title() for the single view): the stored title through single_post_title
-		'titleDoc'      => apply_filters( 'single_post_title', $p->post_title, $p ),
+		'titleDoc'      => isset( $GLOBALS['rwa_doc_title'][ $p->ID ] ) ? $GLOBALS['rwa_doc_title'][ $p->ID ] : '',
 		'excerpt'       => 'publish' === $p->post_status ? rwa_excerpt( $p ) : '',
 		'bodyClass'     => array(),
 	);
@@ -348,6 +350,8 @@ foreach ( wp_get_nav_menus() as $m ) {
 			'type'        => $it->type,
 			'object'      => $it->object,
 			'objectId'    => (int) $it->object_id,
+			// the menu item's own post_parent: WordPress marks a parent item "current-page-parent" from it
+			'postParent'  => (int) $it->post_parent,
 		);
 	}
 	$rwa['menus']['menus'][] = array(
