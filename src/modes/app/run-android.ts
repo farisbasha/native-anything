@@ -13,7 +13,7 @@ import { compareFrames, type Element, type FrameResult, formatFrames } from './c
 import { bestOffset, comparePngs } from './comparators/pixel.js';
 import { diffWhere } from './comparators/where.js';
 import { Adb, type DeviceState } from './drivers/android/adb.js';
-import { captureScreen } from './drivers/android/capture.js';
+import { captureScreen, notInFrontReason } from './drivers/android/capture.js';
 import {
   extractAndroidElements,
   parseUiDump,
@@ -197,6 +197,7 @@ export async function referenceAndroid(
     !opts.refresh &&
     meta &&
     meta.day === today() &&
+    !meta.notInFront &&
     meta.route === screen.route &&
     fs.existsSync(png) &&
     (!wantHier || meta.hasHierarchy);
@@ -218,6 +219,8 @@ export async function referenceAndroid(
       capturedAt: new Date().toISOString(),
       day: today(),
       hasHierarchy,
+      ...(shot.reopened ? { reopened: true as const } : {}),
+      ...(shot.notInFront ? { notInFront: shot.notInFront } : {}),
     };
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(m, null, 2));
@@ -268,7 +271,7 @@ export async function parityAndroid(
   const dir = path.join(runsDir(cfg, screen), String(iteration).padStart(4, '0'));
   fs.mkdirSync(dir, { recursive: true });
   t = Date.now();
-  await captureScreen(cfg, s.adb, 'native', screen, path.join(dir, 'native.png'));
+  const nativeShot = await captureScreen(cfg, s.adb, 'native', screen, path.join(dir, 'native.png'));
   timings.capture = Date.now() - t;
 
   t = Date.now();
@@ -315,13 +318,19 @@ export async function parityAndroid(
     cfg.thresholds,
   );
   const verdict = judge(pixel, frames, cfg.thresholds, where);
+  // a capture that shows another app is a failed run of this screen, never a verdict on the port (#462)
+  const away = notInFrontReason(ref.meta.notInFront, nativeShot.notInFront);
+  const reopened = [
+    ...(ref.meta.reopened ? (['original'] as const) : []),
+    ...(nativeShot.reopened ? (['native'] as const) : []),
+  ];
   const record: RunRecord = {
     screen: screen.name,
     route: screen.route,
     iteration,
     at: new Date().toISOString(),
-    status: verdict.status,
-    reasons: verdict.reasons,
+    status: away ? 'fail' : verdict.status,
+    reasons: away ? [away, ...verdict.reasons] : verdict.reasons,
     pixel,
     frames: frames
       ? {
@@ -337,6 +346,7 @@ export async function parityAndroid(
     offsets,
     timings,
     referenceDay: ref.meta.day,
+    ...(reopened.length ? { reopened: [...reopened] } : {}),
     note: screen.note,
   };
   fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify(record, null, 2));

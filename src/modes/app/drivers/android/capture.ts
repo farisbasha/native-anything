@@ -20,6 +20,10 @@ export interface StableShot {
   ms: number;
   /** Phase of a focused field's cursor in the kept frame (see cursor.ts); absent when the step did not run. */
   cursor?: CursorPhase;
+  /** Android: the screen was opened a second time because another app was in front after the first launch. */
+  reopened?: true;
+  /** Android: the package still in front instead of the app under test when the kept frame was taken. */
+  notInFront?: string;
 }
 
 /**
@@ -83,8 +87,9 @@ export type Side = 'original' | 'native';
 /**
  * Force-stops both apps, opens `screen` in one of them (cold), captures a stable frame. The app under test must be the window
  * in front when the frame is taken: a launch that ends on the launcher or another app (a crash on start, a lost intent) is
- * opened once more, and if it still is not in front the capture stops with an error naming what is, instead of comparing a
- * picture of the launcher (#462). When the focused window cannot be read the capture goes on as before.
+ * opened once more (`reopened`). If it still is not in front, the shot says which package is (`notInFront`) and the last
+ * crash log lines are printed; the caller fails the screen instead of judging a picture of another app (#462). When the
+ * focused window cannot be read the capture goes on as before.
  */
 export async function captureScreen(
   cfg: RwaConfig,
@@ -121,21 +126,37 @@ export async function captureScreen(
   };
   let raw = await open();
   let front = await adb.focusedPackage();
+  let reopened = false;
   if (front && front !== want) {
     warn(`${side} ${screen.name}: ${front} is in front instead of ${want}; opening the screen again`);
+    reopened = true;
     raw = await open();
     front = await adb.focusedPackage();
-    if (front && front !== want) {
-      const crash = (await adb.sh('logcat -b crash -d -t 30').catch(() => '')).trim();
-      throw new Error(
-        `${side} ${screen.name}: ${want} is not in front after opening ${screen.route} twice (${front} is), so the capture ` +
-          'would show another app. Did it crash on start? Check the app on the device.' +
-          (crash ? `\nlast crash log lines:\n${crash.split('\n').slice(-15).join('\n')}` : ''),
-      );
-    }
+  }
+  const away = front && front !== want ? front : undefined;
+  if (away) {
+    const crash = (await adb.sh('logcat -b crash -d -t 30').catch(() => '')).trim();
+    warn(
+      `${side} ${screen.name}: ${want} is not in front after opening ${screen.route} twice (${away} is); ` +
+        'the screen fails without being judged. Did the app crash on start?' +
+        (crash ? `\nlast crash log lines:\n${crash.split('\n').slice(-15).join('\n')}` : ''),
+    );
   }
   const shot = await withVisibleCursor(adb, raw);
   if (!shot.stable)
     warn(`${side} ${screen.name}: screen did not settle in ${cfg.settleTimeout}s (animation?)`);
-  return shot;
+  return { ...shot, ...(reopened ? { reopened: true as const } : {}), ...(away ? { notInFront: away } : {}) };
+}
+
+/**
+ * The reason that fails a screen whose capture showed another app (`notInFront` of either side), or null. The pixels of such
+ * a capture compare the wrong app, so the screen is a failure of the run, never a verdict on the port.
+ */
+export function notInFrontReason(original: string | undefined, native: string | undefined): string | null {
+  const side = (who: string, pkg: string | undefined) =>
+    pkg ? `the ${who} was not in front when its frame was taken (${pkg} was)` : null;
+  const parts = [side('original', original), side('port', native)].filter((x): x is string => x !== null);
+  return parts.length
+    ? `${parts.join('; ')}: the capture shows another app, so this screen is not judged (did the app crash on start?)`
+    : null;
 }

@@ -8,7 +8,7 @@ import { PNG } from 'pngjs';
 
 import type { RwaConfig, ScreenConfig } from '../src/core/config.js';
 import { type Adb, parseFocusedPackage } from '../src/modes/app/drivers/android/adb.js';
-import { captureScreen } from '../src/modes/app/drivers/android/capture.js';
+import { captureScreen, notInFrontReason } from '../src/modes/app/drivers/android/capture.js';
 
 describe('parseFocusedPackage', () => {
   it('reads the package of the focused window', () => {
@@ -78,31 +78,32 @@ describe('captureScreen: the app under test must be in front (#462)', () => {
     const shot = await captureScreen(cfg, f.adb, 'original', screen, out());
     assert.equal(shot.stable, true);
     assert.equal(f.launches(), 1);
+    assert.equal(shot.reopened, undefined);
+    assert.equal(shot.notInFront, undefined);
   });
 
-  it('opens the screen again once when another app is in front, and keeps the second capture', async () => {
+  it('opens the screen again once when another app is in front, keeps the second capture and says so', async () => {
     const f = fakeAdb((n) => (n === 1 ? 'com.google.android.apps.nexuslauncher' : 'dev.rn'));
-    await captureScreen(cfg, f.adb, 'original', screen, out());
+    const shot = await captureScreen(cfg, f.adb, 'original', screen, out());
     assert.equal(f.launches(), 2);
+    assert.equal(shot.reopened, true);
+    assert.equal(shot.notInFront, undefined);
   });
 
-  it('stops with an error naming what is in front, never a capture of the launcher', async () => {
+  it('names the package still in front after the second launch, without throwing', async () => {
     const f = fakeAdb(
       () => 'com.google.android.apps.nexuslauncher',
       '--------- beginning of crash\nFATAL EXCEPTION: main\nProcess: dev.rn',
     );
-    await assert.rejects(captureScreen(cfg, f.adb, 'original', screen, out()), (e: Error) => {
-      assert.match(e.message, /dev\.rn is not in front/);
-      assert.match(e.message, /nexuslauncher/);
-      assert.match(e.message, /FATAL EXCEPTION/);
-      return true;
-    });
+    const shot = await captureScreen(cfg, f.adb, 'original', screen, out());
     assert.equal(f.launches(), 2);
+    assert.equal(shot.notInFront, 'com.google.android.apps.nexuslauncher');
   });
 
   it('checks the port the same way', async () => {
     const f = fakeAdb(() => 'com.google.android.apps.nexuslauncher');
-    await assert.rejects(captureScreen(cfg, f.adb, 'native', screen, out()), /dev\.port is not in front/);
+    const shot = await captureScreen(cfg, f.adb, 'native', screen, out());
+    assert.equal(shot.notInFront, 'com.google.android.apps.nexuslauncher');
   });
 
   it('goes on when the focused window cannot be read', async () => {
@@ -111,5 +112,19 @@ describe('captureScreen: the app under test must be in front (#462)', () => {
     const shot = await captureScreen(cfg, f.adb, 'native', screen, out());
     assert.equal(shot.stable, true);
     assert.equal(f.launches(), 1);
+    assert.equal(shot.notInFront, undefined);
+  });
+});
+
+describe('notInFrontReason: the screen fails, named, instead of judging another app', () => {
+  it('is null when both sides were in front', () => {
+    assert.equal(notInFrontReason(undefined, undefined), null);
+  });
+  it('names the side and the package', () => {
+    assert.match(
+      notInFrontReason('com.google.android.apps.nexuslauncher', undefined) ?? '',
+      /^the original was not in front when its frame was taken \(com\.google\.android\.apps\.nexuslauncher was\): .*not judged/,
+    );
+    assert.match(notInFrontReason(undefined, 'x.y') ?? '', /^the port was not in front/);
   });
 });
