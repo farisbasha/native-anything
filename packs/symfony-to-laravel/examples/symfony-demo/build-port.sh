@@ -9,7 +9,13 @@ here="$(cd "$(dirname "$0")" && pwd)"
 src="$(cd "${1:?port source dir}" && pwd)"
 out="$(mkdir -p "${2:?out dir}" && cd "$2" && pwd)"
 work="$(mktemp -d)"
-"$here/build-original.sh" "$work/original"
+# RWA_ORIGINAL_APP: an app.tgz build-original.sh already made for this pin (the API rig passes its own, so the seeded-defect
+# runs do not build the original again); otherwise build it here.
+if [ -n "${RWA_ORIGINAL_APP:-}" ] && [ -f "$RWA_ORIGINAL_APP" ]; then
+  mkdir -p "$work/original" && cp "$RWA_ORIGINAL_APP" "$work/original/app.tgz"
+else
+  "$here/build-original.sh" "$work/original"
+fi
 mkdir -p "$work/orig" "$work/app"
 tar -C "$work/orig" -xzf "$work/original/app.tgz"
 cp -R "$src/." "$work/app/"

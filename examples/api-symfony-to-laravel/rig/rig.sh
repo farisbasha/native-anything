@@ -105,7 +105,8 @@ case "$cmd" in
     src=${2:-$PAIR_DIR/port}
     # the monthly fresh run passes --build-arg RWA_FRESH=1: build-port.sh then lets Composer take the newest allowed versions
     case "${DOCKER_BUILD_FLAGS:-}" in *RWA_FRESH=1*) export RWA_FRESH=1 ;; esac
-    "$WEB_DIR/build-port.sh" "$src" "$RIG_DIR/new-dist"
+    # reuse the original this rig built (build-old), if any: same pin, same assets, no second build
+    RWA_ORIGINAL_APP="$RIG_DIR/old-dist/app.tgz" "$WEB_DIR/build-port.sh" "$src" "$RIG_DIR/new-dist"
     ctx="$RIG_DIR/new-ctx"
     rm -rf "$ctx" && mkdir -p "$ctx/app"
     tar -C "$ctx/app" -xzf "$RIG_DIR/new-dist/app.tgz"
