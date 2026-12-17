@@ -1318,6 +1318,23 @@
         "judge": "44c64ef4da"
       }
     },
+    "flask-to-axum": {
+      "title": "Flask to Rust (Axum)",
+      "from": "Flask",
+      "to": "Rust (Axum)",
+      "fromTech": "flask",
+      "toTech": "rust",
+      "mode": "api",
+      "driver": null,
+      "unit": "checks",
+      "status": "experimental",
+      "verdict": null,
+      "surfaces": {},
+      "counts": null,
+      "noise": null,
+      "applications": [],
+      "run": null
+    },
     "flutter-to-expo": {
       "title": "Flutter to React Native / Expo",
       "from": "Flutter",
