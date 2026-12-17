@@ -1,19 +1,30 @@
 package dev.rewriteanything.minimaltodo
 
-// The date picker of wdullaer/MaterialDateTimePicker 1.5.1 (Apache-2.0) drawn in Compose: header TextViews as ViewText, the month
-// grid as a port of MonthView.drawMonthTitle / drawMonthDayLabels / drawMonthNums and SimpleMonthView.drawMonthDay, with the
-// library's own integer arithmetic (pixel sizes from getDimensionPixelSize/Offset, int division) so every glyph lands on the same pixel.
+// wdullaer/MaterialDateTimePicker 1.5.1 (Apache-2.0) in Compose. Sizes from the library's layouts and its phone dimensions
+// (values-w270dp-h560dp): component width 270 dp, header 30 dp (12 dp text, accent darkened 0.8), selected date 190 dp (month 30 dp,
+// day 100 dp with -10 dp margins, year 30 dp, includeFontPadding false, the group centred), month view 252 dp with 8 dp side padding,
+// done row 56 dp (8 dp bottom padding) with CANCEL (marginEnd 8 dp) and OK (marginEnd 16 dp), minWidth 64 dp, 8 dp text padding.
+// The dialog is centred in the window, with the platform's 0.6 dim and 16 dp window elevation (floating_window_z).
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -21,8 +32,6 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.text.SimpleDateFormat
@@ -32,71 +41,106 @@ import java.util.Locale
 
 private fun darken(c: Color): Color = Color(c.red * 0.8f, c.green * 0.8f, c.blue * 0.8f)
 
-@Composable
-fun DatePicker(millis: Long, dark: Boolean) {
-    val ctx = LocalContext.current
-    val accent = if (dark) C.amber else C.accent
-    val medium = remember { Typeface.createFromAsset(ctx.assets, "fonts/Roboto-Medium.ttf") }
-    val d = Date(millis)
-    // dialog dim: black at 60 %
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)))
-    // dialog content 270 dp wide, from (70.5, 77.3) in content coordinates
-    // a dialog window's elevation is floating_window_z (16 dp), like the popup menu's; its background has 2 dp corners
-    Box(Modifier.at(70.5.dp, 77.3.dp).size(270.1.dp, 528.4.dp).shadow(16.dp, RoundedCornerShape(2.dp)).background(if (dark) Color(0xFF424242) else Color.White, RoundedCornerShape(2.dp))) {
-        Box(Modifier.at(0.dp, 0.dp).size(270.1.dp, 30.1.dp).background(darken(accent))) {
-            ViewText(SimpleDateFormat("EEEE", Locale.getDefault()).format(d).uppercase(), 12f, Color.White, Modifier.fillMaxSize(),
-                hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false)
-        }
-        Box(Modifier.at(0.dp, 30.1.dp).size(270.1.dp, 190.dp).background(accent)) {
-            // phone sizes come from the library's values-w270dp-h560dp: month 30 dp, day 100 dp, year 30 dp
-            ViewText(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 30f, Color.White, Modifier.at(0.dp, 11.1.dp).size(270.1.dp, 35.dp),
-                hGravity = HGravity.Center, vGravity = VGravity.Bottom, includePad = false, semanticsLabel = null)
-            ViewText(SimpleDateFormat("d", Locale.getDefault()).format(d), 100f, Color.White, Modifier.at(0.dp, 36.2.dp).size(270.1.dp, 107.4.dp),
-                hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false, semanticsLabel = null)
-            ViewText(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 30f, Color(0x76FFFFFF), Modifier.at(0.dp, 143.6.dp).size(270.1.dp, 35.dp),
-                hGravity = HGravity.Center, vGravity = VGravity.Top, includePad = false, semanticsLabel = null)
-        }
-        // The original's header views overlap (day TextView with -10 dp margins inside the "March 14" container). Compose reports only
-        // the uncovered part of overlapping semantics siblings, so these nodes are real Views, which the accessibility tree keeps whole.
-        HeaderNodes(
-            listOf(
-                Triple(SimpleDateFormat("MMMM d", Locale.getDefault()).format(d), 0f, 132.6f),
-                Triple(SimpleDateFormat("MMM", Locale.getDefault()).format(d).uppercase(), 0f, 35f),
-                Triple(SimpleDateFormat("d", Locale.getDefault()).format(d), 25.1f, 107.4f),
-                Triple(SimpleDateFormat("yyyy", Locale.getDefault()).format(d), 132.5f, 35f),
-            ),
-        )
-        MonthGrid(d, dark, accent, medium, Modifier.at(8.dp, 220.1.dp).size(254.dp, 252.dp))
-        Box(Modifier.at(0.dp, 220.1.dp).size(270.1.dp, 252.2.dp).semantics { contentDescription = "Month grid of days: " + SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(d) })
-        // one accessibility node per day, as MonthView's ExploreByTouchHelper reports them ("01 March 2030", "14 March 2030 selected")
-        run {
-            val first = Calendar.getInstance().apply { time = d; set(Calendar.DAY_OF_MONTH, 1) }
-            val offset = first.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
-            val sel = Calendar.getInstance().apply { time = d }.get(Calendar.DAY_OF_MONTH)
-            val fmt = SimpleDateFormat("dd MMMM yyyy", Locale.getDefault())
-            for (day in 1..first.getActualMaximum(Calendar.DAY_OF_MONTH)) {
-                val cell = offset + day - 1
-                val t = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, day) }.time
-                val text = fmt.format(t) + if (day == sel) " selected" else ""
-                Box(Modifier.at((8f + (cell % 7) * 36.2f).dp, (276.2f + (cell / 7) * 32.4f).dp).size(36.2.dp, 32.4.dp).semantics { contentDescription = text })
-            }
-        }
-        ViewText("CANCEL", 14f, accent, Modifier.at(112.7.dp, 472.4.dp).size(69.3.dp, 48.dp), typeface = medium,
-            hGravity = HGravity.Center, vGravity = VGravity.Center)
-        ViewText("OK", 14f, accent, Modifier.at(190.1.dp, 472.4.dp).size(64.dp, 48.dp), typeface = medium,
-            hGravity = HGravity.Center, vGravity = VGravity.Center)
-    }
+/** Height in px of a TextView with includeFontPadding false: descent - ascent of its paint at the whole-pixel size. */
+private fun lineNoPad(dp: Float, density: Float): Int {
+    val p = Paint().apply { textSize = Math.round(dp * density).toFloat() }
+    val fm = p.fontMetricsInt
+    return fm.descent - fm.ascent
 }
 
 @Composable
-private fun MonthGrid(date: Date, dark: Boolean, accent: Color, medium: Typeface, modifier: Modifier) {
+fun DatePicker(s: EditState, p: Palette) {
+    val ctx = LocalContext.current
+    val density = LocalDensity.current.density
+    val accent = p.accent
+    val medium = remember { Typeface.createFromAsset(ctx.assets, "fonts/Roboto-Medium.ttf") }
+    val millis = s.date ?: System.currentTimeMillis()
+    val d = Date(millis + if (Defect.on("d8-wrong-day")) 86_400_000L else 0L)
+    val f = { pattern: String -> SimpleDateFormat(pattern, Locale.getDefault()).format(d) }
+    // selected-date block: month + (day - 20 dp of margins) + year, centred in 190 dp
+    val mH = lineNoPad(30f, density)
+    val dH = lineNoPad(100f, density)
+    val yH = lineNoPad(30f, density)
+    val group = mH + dH - (20 * density).toInt() + yH
+    val top = (Math.round(190 * density) - group) / 2
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).tapNothing(), contentAlignment = Alignment.Center) {
+        Column(Modifier.width(270.dp).shadow(16.dp, RoundedCornerShape(2.dp)).background(if (p.dark) Color(0xFF424242) else Color.White, RoundedCornerShape(2.dp))) {
+            FloorCenter(Modifier.fillMaxWidth().height(30.dp).background(darken(accent)), horizontal = true) {
+                ViewText(f("EEEE").uppercase(), 12f, Color.White, includePad = false, semanticsLabel = null)
+            }
+            Box(Modifier.fillMaxWidth().height(190.dp).background(accent)) {
+                val px = { v: Int -> (v / density).dp }
+                ViewText(f("MMM").uppercase(), 30f, Color.White, Modifier.offset(y = px(top)).fillMaxWidth().height(px(mH)),
+                    hGravity = HGravity.Center, vGravity = VGravity.Bottom, includePad = false, semanticsLabel = null)
+                ViewText(f("d"), 100f, Color.White, Modifier.offset(y = px(top + mH - (10 * density).toInt())).fillMaxWidth().height(px(dH)),
+                    hGravity = HGravity.Center, vGravity = VGravity.Center, includePad = false, semanticsLabel = null)
+                ViewText(f("yyyy"), 30f, Color.White.copy(alpha = 0x76 / 255f),
+                    Modifier.offset(y = px(top + mH + dH - (20 * density).toInt())).fillMaxWidth().height(px(yH)),
+                    hGravity = HGravity.Center, includePad = false, semanticsLabel = null)
+                // the header's accessible views overlap (negative margins inside the "March 14" container): Views, which keep them whole
+                HeaderNodes(
+                    listOf(
+                        Triple(f("MMMM d"), top, mH + dH - (20 * density).toInt()),
+                        Triple(f("MMM").uppercase(), top, mH),
+                        Triple(f("d"), top + mH - (10 * density).toInt(), dH),
+                        Triple(f("yyyy"), top + mH + dH - (20 * density).toInt(), yH),
+                    ),
+                )
+            }
+            MonthGrid(d, p.dark, accent, medium, Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(252.dp)) { y, m, day ->
+                s.pickDay(y, m, day)
+            }
+            Row(Modifier.fillMaxWidth().height(56.dp).padding(bottom = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically) {
+                Button("CANCEL", accent, medium) { s.picker = false }
+                Spacer(Modifier.width(8.dp))
+                Button("OK", accent, medium) { s.picker = false }
+                Spacer(Modifier.width(16.dp))
+            }
+        }
+    }
+}
+
+private fun Modifier.tapNothing(): Modifier = this.tap(null) {}
+
+@Composable
+private fun Button(text: String, color: Color, tf: Typeface, onClick: () -> Unit) {
+    FloorCenter(Modifier.widthIn(min = 64.dp).height(48.dp).tap(null, onClick), horizontal = true) {
+        ViewText(text, 14f, color, Modifier.padding(horizontal = 8.dp), typeface = tf)
+    }
+}
+
+/** Accessibility-only Views at the frames the header layout computes (y and height in px inside the 190 dp block). */
+@Composable
+private fun HeaderNodes(nodes: List<Triple<String, Int, Int>>) {
+    AndroidView(
+        factory = { c ->
+            android.widget.FrameLayout(c).apply {
+                for ((label, y, h) in nodes) {
+                    addView(
+                        android.view.View(c).apply {
+                            contentDescription = label
+                            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                        },
+                        android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, h).apply { topMargin = y },
+                    )
+                }
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
+@Composable
+private fun MonthGrid(date: Date, dark: Boolean, accent: Color, medium: Typeface, modifier: Modifier, onPick: (Int, Int, Int) -> Unit) {
     val density = LocalDensity.current.density
     val cal = remember(date) { Calendar.getInstance().apply { time = date } }
     val px = { dp: Float -> (dp * density + 0.5f).toInt() } // getDimensionPixelSize / Offset rounding
     val dayText = if (dark) Color.White else Color(0xFF212121)
     val monthDay = if (dark) Color(0xFFB4B4B4) else Color(0xFF767676)
+    Box(modifier) {
     Box(
-        modifier.drawBehind {
+        Modifier.fillMaxSize().drawBehind {
             val c = drawContext.canvas.nativeCanvas
             val header = (56f * density).toInt()
             val labelSize = px(12f)
@@ -135,28 +179,28 @@ private fun MonthGrid(date: Date, dark: Boolean, accent: Color, medium: Typeface
             }
         },
     )
-}
-
-/** Accessibility-only Views at the original's frames (y and height in dp inside the dialog), full width of the dialog. */
-@Composable
-private fun HeaderNodes(nodes: List<Triple<String, Float, Float>>) {
-    val density = LocalDensity.current.density
-    AndroidView(
-        factory = { ctx ->
-            android.widget.FrameLayout(ctx).apply {
-                for ((label, y, h) in nodes) {
-                    addView(
-                        android.view.View(ctx).apply {
-                            contentDescription = label
-                            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                        },
-                        android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (h * density + 0.5f).toInt())
-                            .apply { topMargin = (y * density + 0.5f).toInt() },
-                    )
-                }
-            }
-        },
-        // starts below the THURSDAY header: an AndroidView is itself a semantics sibling and would hide what it covers
-        modifier = Modifier.at(0.dp, 41.2.dp).size(270.1.dp, 167.6.dp),
-    )
+    // one node per day, at MonthView's cells (ExploreByTouchHelper getItemBounds): x = column * width / 7, y = 56 dp + row * rowHeight,
+    // rowHeight = (252 dp - 56 dp) / 6 in px; a tap selects the day (DatePickerDialog.onDayOfMonthSelected)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w = constraints.maxWidth
+        val header = (56f * density).toInt()
+        val rowH = ((252f * density).toInt() - header) / 6
+        val first = (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+        val offset = first.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
+        val selected = cal.get(Calendar.DAY_OF_MONTH)
+        val fmt = SimpleDateFormat("dd MMMM yyyy", Locale.getDefault())
+        for (day in 1..cal.getActualMaximum(Calendar.DAY_OF_MONTH)) {
+            val cell = offset + day - 1
+            val t = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, day) }
+            val label = fmt.format(t.time) + if (day == selected) " selected" else ""
+            val x0 = cell % 7 * w / 7
+            val x1 = (cell % 7 + 1) * w / 7
+            Box(
+                Modifier.offset(x = (x0 / density).dp, y = ((header + cell / 7 * rowH) / density).dp)
+                    .size(((x1 - x0) / density).dp, (rowH / density).dp)
+                    .tap(label) { onPick(t.get(Calendar.YEAR), t.get(Calendar.MONTH), day) },
+            )
+        }
+    }
+    }
 }

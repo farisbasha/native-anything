@@ -21,10 +21,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
 
-/** Absolute position in dp from the top-left of the parent Box (frames measured on the original). */
-fun Modifier.at(x: Dp, y: Dp): Modifier = this.offset(x, y)
-
-fun Modifier.label(text: String): Modifier = this.semantics { contentDescription = text }
 
 /**
  * An Android Drawable (PNG, 9-patch or XML) drawn into a Compose box, like an ImageView/background would: the original's own
@@ -93,17 +89,5 @@ fun LetterCircle(letter: String, color: Int, modifier: Modifier) {
     )
 }
 
-object C {
-    val primary = Color(0xFF3F51B5)
-    val primaryDark = Color(0xFF303F9F)
-    val accent = Color(0xFF03A9F4)
-    val amber = Color(0xFFFFC107)
-    val secondaryText = Color(0xFF727272)
-    val grey600 = Color(0xFF757575)
-    val primaryLightest = Color(0xFFF0F1F9)
-    val darkWindow = Color(0xFF303030)
-    val lightWindow = Color(0xFFFAFAFA)
-    val dkGray = Color(0xFF444444)
-}
 
 val Medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
