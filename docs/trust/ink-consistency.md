@@ -179,13 +179,14 @@ differ by more than the flat tolerance. pixelmatch's threshold and AA heuristic 
 - **Honest label:** this bypasses pixelmatch's threshold for one class of pixels, so in substance it is a threshold
   change and is governed as one.
 
-Selftest, the committed fixture (5 clean SwiftUI light pairs, 27 planted defects, 115 trials), before and after:
+Selftest, the committed fixture (5 clean SwiftUI light pairs, 27 planted defects, 115 trials), before and after
+(`rwa selftest --compare docs/trust/selftest.json`; with the option off the run equals the committed table, exit 0):
 
 | | off (current judge) | `countFlatSwaps` |
 |---|---:|---:|
 | Planted caught | 82 / 115 | 90 / 115 |
 | Benign false alarms | 4 / 15 | 6 / 15 |
-| Clean pairs failing | 0 / 5 | **1 / 5** (Settings 98.94 → 90.31) |
+| Clean pairs failing | 0 / 5 | **1 / 5** (Settings 98.94 → 90.37) |
 | Real earlier defects caught | 6 / 6 | 6 / 6 |
 
 Most of the gain is not real. The clean Settings pair carries this very defect, so with the option on it fails by
@@ -193,7 +194,7 @@ itself. Every planted trial on Settings becomes "caught", and the two new benign
 `benign-status-bar`) are Settings trials too. Outside Settings, the real gains are:
 
 - **Hairline border missing** (`border-removed`), the judge's known 0/3 blind spot: now caught on Edit (pass → ink
-  97.64) and on Today (pass → 96.0).
+  97.65) and on Today (pass → 96.0).
 - Several trials that were already failing as `close` now fail as `fail`.
 - No trial lost a catch, and no planted defect went from caught to missed.
 

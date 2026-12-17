@@ -80,8 +80,10 @@ describe('flat swaps (judge option, off by default)', () => {
 
   it('does not count a small difference across the border of two close flats (#F8FAFC and #FFFFFF overlap at +-6)', () => {
     const run = (x: RGB, y: RGB) =>
-      comparePngs(page(x, x, 40, 120), page(y, y, 40, 120), { ...opts(['#F8FAFC', '#FFFFFF']), countFlatSwaps: true })
-        .result.diffPx;
+      comparePngs(page(x, x, 40, 120), page(y, y, 40, 120), {
+        ...opts(['#F8FAFC', '#FFFFFF']),
+        countFlatSwaps: true,
+      }).result.diffPx;
     assert.equal(run([254, 254, 254], [255, 255, 255]), 0);
     assert.ok(run([248, 250, 252], [255, 255, 255]) > 0);
   });

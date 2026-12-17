@@ -1,0 +1,346 @@
+{
+ "schema": "rewrite-anything/ink-consistency@0",
+ "pairs": [
+  {
+   "id": "swiftui-light",
+   "original": "examples/streakly-swiftui/trust/recorded/settings/original.png",
+   "port": "examples/streakly-swiftui/trust/recorded/settings/native.png",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "shift": {
+    "onePxFrom": 1070,
+    "twoPxFrom": 1575
+   },
+   "before": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.97,
+    "maskedMatch": 99.97,
+    "contentMatch": 99.93,
+    "inkMatch": 98.94,
+    "diffPx": 835,
+    "contentPx": 1222283,
+    "inkPx": 78574,
+    "flats": [
+     "#FFFFFF",
+     "#F0F0F3",
+     "#E0E1E6"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 10491,
+    "yellowBelowShift": 2845,
+    "rowsWith100PlusCounted": []
+   },
+   "afterUndoingShift": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.98,
+    "maskedMatch": 99.98,
+    "contentMatch": 99.95,
+    "inkMatch": 99.23,
+    "diffPx": 602,
+    "contentPx": 1221200,
+    "inkPx": 77800,
+    "flats": [
+     "#FFFFFF",
+     "#F0F0F3",
+     "#E0E1E6"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 8366,
+    "yellowBelowShift": 720,
+    "rowsWith100PlusCounted": []
+   }
+  },
+  {
+   "id": "swiftui-dark-as-recorded",
+   "original": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png",
+   "port": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "shift": {
+    "onePxFrom": 1061,
+    "twoPxFrom": 1560
+   },
+   "before": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.87,
+    "maskedMatch": 99.85,
+    "contentMatch": 99.85,
+    "inkMatch": 99.85,
+    "diffPx": 3924,
+    "contentPx": 2650495,
+    "inkPx": 2649962,
+    "flats": [
+     "#FFFFFF",
+     "#F0F0F3",
+     "#E0E1E6"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 7186,
+    "yellowBelowShift": 2875,
+    "rowsWith100PlusCounted": [
+     [
+      1128,
+      832
+     ],
+     [
+      1176,
+      831
+     ],
+     [
+      1626,
+      909
+     ],
+     [
+      1627,
+      831
+     ]
+    ]
+   },
+   "afterUndoingShift": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.99,
+    "inkMatch": 99.99,
+    "diffPx": 382,
+    "contentPx": 2650105,
+    "inkPx": 2649572,
+    "flats": [
+     "#FFFFFF",
+     "#F0F0F3",
+     "#E0E1E6"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 4462,
+    "yellowBelowShift": 151,
+    "rowsWith100PlusCounted": []
+   }
+  },
+  {
+   "id": "swiftui-dark",
+   "original": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png",
+   "port": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/native.png",
+   "flats": [
+    "#000000",
+    "#1A1B1E",
+    "#2E3135"
+   ],
+   "shift": {
+    "onePxFrom": 1061,
+    "twoPxFrom": 1560
+   },
+   "before": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.87,
+    "maskedMatch": 99.85,
+    "contentMatch": 99.85,
+    "inkMatch": 95.51,
+    "diffPx": 3924,
+    "contentPx": 2650495,
+    "inkPx": 87391,
+    "flats": [
+     "#000000",
+     "#1A1B1E",
+     "#2E3135"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 3480,
+    "yellow": 7186,
+    "yellowBelowShift": 2875,
+    "rowsWith100PlusCounted": [
+     [
+      1128,
+      832
+     ],
+     [
+      1176,
+      831
+     ],
+     [
+      1626,
+      909
+     ],
+     [
+      1627,
+      831
+     ]
+    ]
+   },
+   "afterUndoingShift": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.99,
+    "maskedMatch": 99.99,
+    "contentMatch": 99.99,
+    "inkMatch": 99.56,
+    "diffPx": 382,
+    "contentPx": 2650105,
+    "inkPx": 86131,
+    "flats": [
+     "#000000",
+     "#1A1B1E",
+     "#2E3135"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 4462,
+    "yellowBelowShift": 151,
+    "rowsWith100PlusCounted": []
+   }
+  },
+  {
+   "id": "flutter-ios-light",
+   "original": "examples/streakly-swiftui/trust/recorded/settings/original.png",
+   "port": "docs/trust/ink-consistency/flutter-ios-light-settings-native.png",
+   "flats": [
+    "#FFFFFF",
+    "#F0F0F3",
+    "#E0E1E6"
+   ],
+   "shift": {
+    "onePxFrom": 1070,
+    "twoPxFrom": 1575
+   },
+   "before": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 100,
+    "maskedMatch": 100,
+    "contentMatch": 99.99,
+    "inkMatch": 99.87,
+    "diffPx": 102,
+    "contentPx": 1221754,
+    "inkPx": 76624,
+    "flats": [
+     "#FFFFFF",
+     "#F0F0F3",
+     "#E0E1E6"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 2884,
+    "yellowBelowShift": 2666,
+    "rowsWith100PlusCounted": []
+   },
+   "afterUndoingShift": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 100,
+    "maskedMatch": 100,
+    "contentMatch": 100,
+    "inkMatch": 100,
+    "diffPx": 3,
+    "contentPx": 1220722,
+    "inkPx": 75840,
+    "flats": [
+     "#FFFFFF",
+     "#F0F0F3",
+     "#E0E1E6"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 218,
+    "yellowBelowShift": 0,
+    "rowsWith100PlusCounted": []
+   }
+  },
+  {
+   "id": "flutter-ios-dark",
+   "original": "examples/streakly-swiftui/proof-hosted/dark/captures/settings/original.png",
+   "port": "docs/trust/ink-consistency/flutter-ios-dark-settings-native.png",
+   "flats": [
+    "#000000",
+    "#1A1B1E",
+    "#2E3135"
+   ],
+   "shift": {
+    "onePxFrom": 1076,
+    "twoPxFrom": 1578
+   },
+   "before": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 99.88,
+    "maskedMatch": 99.86,
+    "contentMatch": 99.86,
+    "inkMatch": 95.81,
+    "diffPx": 3644,
+    "contentPx": 2649296,
+    "inkPx": 86898,
+    "flats": [
+     "#000000",
+     "#1A1B1E",
+     "#2E3135"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 3540,
+    "yellow": 3034,
+    "yellowBelowShift": 2820,
+    "rowsWith100PlusCounted": [
+     [
+      1128,
+      832
+     ],
+     [
+      1176,
+      802
+     ],
+     [
+      1626,
+      909
+     ],
+     [
+      1627,
+      831
+     ]
+    ]
+   },
+   "afterUndoingShift": {
+    "width": 1179,
+    "height": 2556,
+    "rawMatch": 100,
+    "maskedMatch": 100,
+    "contentMatch": 100,
+    "inkMatch": 99.99,
+    "diffPx": 5,
+    "contentPx": 2648906,
+    "inkPx": 85705,
+    "flats": [
+     "#000000",
+     "#1A1B1E",
+     "#2E3135"
+    ],
+    "largestClusterPx": 0,
+    "surfaceClusterPx": 0,
+    "flatToFlat": 0,
+    "yellow": 214,
+    "yellowBelowShift": 0,
+    "rowsWith100PlusCounted": []
+   }
+  }
+ ]
+}
