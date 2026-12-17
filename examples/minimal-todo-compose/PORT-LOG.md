@@ -282,3 +282,12 @@ H23. **An EditText whose text is taller than its box scrolls to its gravity** (`
      text height - space) and is clipped to its padding: the description's two lines sit on the box's bottom. 15 px off in the port.
 H24. **TextInputLayout draws its hints itself** (CollapsingTextHelper, design 23.1.0 sources): x = EditText left + compound padding left;
      collapsed baseline at the top minus ascent; the expanded hint's baseline at the EditText's bottom minus its compound padding bottom.
+
+### H25-H26 (after iteration 5: light 50055043568, dark 50055080079: 13/16 screens, 19/26 checkpoints)
+- H25 date: the native capture still showed the keyboard bar under the picker and a 23.7 dp frame offset. The original's picker is a
+  DialogFragment, its own window: it takes window focus (so the keyboard goes) and the window manager dims behind it with the theme's
+  `backgroundDimAmount` 0.6 (android-14 themes.xml). The port drew the picker inside the activity window. Now a Compose `Dialog`
+  with `FLAG_DIM_BEHIND` and dim 0.6.
+- H26 switch (dark add 180 px², edit 156 px² clusters): row scans at y 381 showed the original thumb 9 px further right and its track
+  ending 12 px earlier. `SwitchCompat.onLayout` (23.1.0) shifts the switch box by the thumb's optical insets beyond the track padding
+  (switchRight = width - paddingRight - insetRight; switchLeft = switchRight - switchWidth + insetLeft + insetRight). Ported; rule widgets.14.

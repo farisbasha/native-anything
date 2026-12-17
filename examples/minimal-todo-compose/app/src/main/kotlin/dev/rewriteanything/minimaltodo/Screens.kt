@@ -398,8 +398,12 @@ private fun SwitchView(on: Boolean, modifier: Modifier) {
     Box(
         modifier.heightIn(min = maxOf(line + 16.dp, (g.switchHeight / d.density).dp)).drawBehind {
             val pad = 8 * d.density
-            val right = size.width - pad
-            val left = right - g.switchWidth
+            // SwitchCompat.onLayout: the switch box loses the thumb's optical insets beyond the track padding on each side
+            val ins0 = g.insets
+            val opticalLeft = maxOf(0, ins0.left - g.trackPad.left)
+            val opticalRight = maxOf(0, ins0.right - g.trackPad.right)
+            val right = (size.width - pad).toInt() - opticalRight.toFloat()
+            val left = right - g.switchWidth + opticalLeft + opticalRight
             val top = ((size.height - g.switchHeight) / 2f).toInt().toFloat()
             // the track moves in by the thumb's optical insets where they exceed the track's padding (SwitchCompat.draw)
             val ins = g.insets
