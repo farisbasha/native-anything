@@ -4,7 +4,7 @@ Two evaluations, 120 short and 50 long runs, have not shown that the harness mak
 
 This is the sentence [the pre-registration](harness-eval-v1-design.md#what-we-will-say) fixed for this outcome before
 any run. Numbers, checks and limits: [harness-long-eval.md](harness-long-eval.md). Rows and the final state of every run:
-[.eval-logs/harness-long/](../../.eval-logs/harness-long/).
+[.eval-logs/harness-long/](../../.eval-logs/harness-long/). Tested commit: `606e1aa` (tag `eval/harness-v1-tested`), the design merge plus amendment 1.
 
 ## Numbers
 

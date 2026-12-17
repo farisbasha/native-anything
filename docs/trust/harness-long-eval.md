@@ -38,7 +38,7 @@ Limits:
 - One project-owned fixture (a Node service of 463 lines and 19 endpoints, ported to Python) and one model.
 - Runs use temporary folders on the maintainer machine, not containers.
 - bare has the same CLI, the same CLI docs and the same unit list; it lacks the started migration and the agent files.
-- Pre-registered in harness-eval-v1-design.md before any run (merged in 0d98aa6). Tested commit 606e1aa: 0d98aa6 plus amendment 1 (a temp folder per run, /tmp scratch removed after each run), which changes only src/modes/eval. Merged as 1c70bee.
+- Pre-registered in harness-eval-v1-design.md before any run (merged in 0d98aa6). Tested commit 606e1aa (tag eval/harness-v1-tested): 0d98aa6 plus amendment 1 (a temp folder per run, /tmp scratch removed after each run), which changes only src/modes/eval. Merged as 1c70bee.
 - Five rounds on one Mac on 17 Dec 2026, one run at a time, Sonnet. Claude Code updated itself from 2.1.349 to 2.1.351 after the sixth row: round 1 full and the first bare run of round 1 ran on 2.1.349, the other 44 on 2.1.351.
 - A usage limit cut 4 runs (rows kept in rows.jsonl, marked invalid, never scored; each cell was run again). One full run of long-port was stopped before amendment 1 and run again; it made no row.
 - Spent: 23.4 USD and 77 sessions of the 40 USD and 80 sessions allowed, pilot (5 bare runs, excluded) included.
