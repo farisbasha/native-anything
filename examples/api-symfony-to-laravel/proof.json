@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "symfony-to-laravel",
+  "title": "Symfony Demo application: Symfony 7.4 to Laravel 13",
+  "pack": "symfony-to-laravel",
+  "config": "symfony-vs-laravel.api.json",
+  "newImage": "rwa-sl-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "laravel", "version": "13.x", "probe": "php -r \"require 'vendor/autoload.php'; echo Illuminate\\\\Foundation\\\\Application::VERSION;\"" },
+    { "id": "php", "version": "8.3", "probe": "php -r 'echo PHP_VERSION;'" }
+  ]
+}

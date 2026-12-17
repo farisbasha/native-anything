@@ -6,7 +6,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { closeBrowser, htmlToPng, out, readJson, rootOut, write } from './src/lib.mjs';
+import { assertNoLayoutProblems, closeBrowser, htmlToPng, out, readJson, rootOut, write } from './src/lib.mjs';
 import { buildKit, checkKit } from './src/kit.mjs';
 import { checkTech, writeTech } from './src/tech.mjs';
 import { buildFacts, FACTS_FILE, loadFacts, verifiedIds } from './src/facts.mjs';
@@ -136,14 +136,11 @@ async function main() {
       const r = await htmlToPng(c.make({ w: c.w, h: c.h }).html, rootOut(c.file), c.w, c.h, { scale: c.scale });
       for (const p of r.problems) layout.push(`${c.file}: ${p}`);
     }
+    assertNoLayoutProblems(layout); // fail before the manifest says the posters are current
     for (const s of strays(list)) fs.rmSync(rootOut(s));
     write(out('posters', 'manifest.json'), `${JSON.stringify(manifest(), null, 2)}\n`);
     fs.copyFileSync(out('posters', 'social-preview.png'), rootOut('.github', 'assets', 'social-preview.png'));
     console.log('posters:', list.length, 'png');
-    if (layout.length) {
-      console.error(`layout problems (text overflowing its box, outside the canvas, or overlapping):\n${layout.join('\n')}`);
-      process.exitCode = 1;
-    }
   }
 }
 try {

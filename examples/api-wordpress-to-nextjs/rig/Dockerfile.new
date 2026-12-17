@@ -1,0 +1,21 @@
+# The Next.js port of the Theme Unit Test site, served by `next start`. The build context is the port folder after
+# prepare-port.sh filled content/ and public/ (the export and the pinned theme and WordPress files). SITE_URL is the original's
+# address, which the port keeps (a real move keeps the domain).
+ARG NODE_IMAGE
+FROM ${NODE_IMAGE} AS build
+WORKDIR /app
+ARG SITE_URL
+ENV NEXT_TELEMETRY_DISABLED=1 SITE_URL=${SITE_URL}
+COPY . .
+RUN npm ci --no-audit --no-fund && npm run build && npm prune --omit=dev --no-audit --no-fund && rm -rf node_modules/@next/swc-* node_modules/@img
+
+FROM ${NODE_IMAGE}
+WORKDIR /app
+ARG SITE_URL
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 SITE_URL=${SITE_URL} PORT=18111
+COPY --from=build /app/.next ./.next
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/public ./public
+COPY --from=build /app/content ./content
+COPY --from=build /app/package.json /app/next.config.mjs ./
+CMD ["sh", "-c", "exec node node_modules/next/dist/bin/next start -p ${PORT} -H 127.0.0.1"]

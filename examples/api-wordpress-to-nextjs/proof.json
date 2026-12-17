@@ -1,0 +1,15 @@
+{
+  "schema": 0,
+  "id": "wordpress-to-nextjs",
+  "title": "Theme Unit Test: WordPress 7.2 (Twenty Twenty-One) to Next.js 16, every old address",
+  "pack": "wordpress-to-nextjs",
+  "config": "../../packs/wordpress-to-nextjs/examples/theme-unit-test/addresses.api.json",
+  "newImage": "rwa-wp-next",
+  "portDir": "../../packs/wordpress-to-nextjs/examples/theme-unit-test/port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    { "id": "next", "version": "16", "probe": "node -p \"require('/app/node_modules/next/package.json').version\"" },
+    { "id": "react", "version": "19", "probe": "node -p \"require('/app/node_modules/react/package.json').version\"" }
+  ]
+}
