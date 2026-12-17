@@ -64,3 +64,10 @@ test('the attestation step covers entries of a named application (folder <date>-
   assert.match(publish, /ledger\/\*\/\*-\$\{\{ github\.event\.workflow_run\.id \}\}\/report\.json/);
   assert.match(publish, /ledger\/\*\/\*-\$\{\{ github\.event\.workflow_run\.id \}\}-\*\/report\.json/);
 });
+
+test('no workflow uploads the whole runner temp folder (checkout writes credential files there)', () => {
+  for (const f of fs.readdirSync(path.join(root, '.github', 'workflows'))) {
+    const text = wf(f);
+    assert.doesNotMatch(text, /path:\s*\$\{\{\s*runner\.temp\s*\}\}\s*$/m, `${f} uploads all of runner.temp`);
+  }
+});

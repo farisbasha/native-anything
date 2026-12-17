@@ -38,8 +38,8 @@ const SAMPLES = values.run
   : [
   ['shiyi', 'shiyi-expo/captures/web', 'shiyi-expo/captures/android'],
   ['notes', 'notes-expo/captures/web', 'notes-expo/captures/android'],
-  ['habit-tracker (uiautomator)', 'habit-tracker/captures/web-a', 'habit-tracker/captures/and-a', 'habit-tracker/captures/web-b', 'habit-tracker/captures/and-b'],
-  ['habit-tracker (in-app tree)', 'habit-tracker/captures/web-a', 'habit-tracker/rn-tree/rn-a', 'habit-tracker/captures/web-b', 'habit-tracker/rn-tree/rn-b'],
+  ['habit-tracker (uiautomator)', 'examples:habit-tracker/captures/web-a', 'examples:habit-tracker/captures/and-a', 'examples:habit-tracker/captures/web-b', 'examples:habit-tracker/captures/and-b'],
+  ['habit-tracker (in-app tree)', 'examples:habit-tracker/captures/web-a', 'examples:habit-tracker/rn-tree/rn-a', 'examples:habit-tracker/captures/web-b', 'examples:habit-tracker/rn-tree/rn-b'],
   ['todomvc', 'todomvc/captures/web-a', 'todomvc/captures/and-a', 'todomvc/captures/web-b', 'todomvc/captures/and-b'],
   ['todomvc rerun', 'todomvc/rerun/web-a', 'todomvc/rerun/and-a', 'todomvc/rerun/web-b', 'todomvc/rerun/and-b'],
   ['gymlog', 'gymlog/run/web-a', 'gymlog/run/and-a', 'gymlog/run/web-b', 'gymlog/run/and-b'],

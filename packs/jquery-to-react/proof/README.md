@@ -5,6 +5,13 @@ and EmpAdmin, a one-page admin with a Bootstrap 3 modal and pagination.js ([exam
 pack's status comes from the proof ledger (`rwa ledger show jquery-to-react`), written only by the hosted run on `main`; nothing on
 this page is that run.
 
+## Newest ledger run of the first application: fail, 35 of 36
+
+[results/ledger-50076864470.proof-report.v0.json](results/ledger-50076864470.proof-report.v0.json) is the report of run
+50076864470 on `main`, the first ledger run recorded without `app` (the earlier 36 of 36, run 50051469800, was recorded with
+`app: job-listing` by mistake, #435). Same port tree, Chrome and runner image as that run; `signup` at phone size differs from the
+original by sub-pixel anti-aliasing in the button label (1 px at the check's scale), while desktop and every other state match at 0 px. The fix follows in its own pull request, with a new ledger run.
+
 ## First complete local run (kept as it is)
 
 macOS, Chrome 159.0.8154.60, node 22, React 19, Vite 6, running clock, mock reset before each capture run, photo placeholders on both

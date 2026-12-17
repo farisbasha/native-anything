@@ -32,6 +32,13 @@ export interface PackManifest {
    */
   surfaces?: ('ios' | 'android' | 'web' | 'api')[];
   platforms?: ('ios' | 'android' | 'web' | 'api')[];
+  /**
+   * Ledger entries recorded under another application name that are this pack's application `value` (`""` = the first one),
+   * for example `{ saas-starter: "" }` after a proof named its first application by mistake. Accepted only when the entry's
+   * original (repository and pinned commit, recorded or read at its judge commit) equals that application's newest entry's; otherwise
+   * `rwa pack check` reports an error. Entries are never edited (docs/proof-ledger.md, "Application aliases").
+   */
+  applicationAliases?: Record<string, string>;
   /** Ignored: status is computed from the proof ledger. Kept so v0 manifests that still carry it load. */
   status?: PackStatus;
   maintainers: string[];

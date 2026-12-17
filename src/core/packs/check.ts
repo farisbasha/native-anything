@@ -3,9 +3,21 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
-import type { Ledger, Surface } from '../ledger/ledger.js';
+import type { Ledger, LedgerEntry, Surface } from '../ledger/ledger.js';
+import { type DerivedOriginal, originalAtJudge } from '../ledger/original.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
+
+/** `originalAtJudge` once per entry and repository: it runs git, and several aliases may ask for the same target. */
+const originals = new Map<string, DerivedOriginal>();
+function memoOriginal(root: string): (e: LedgerEntry) => DerivedOriginal {
+  return (e) => {
+    const k = `${root}\u0000${e.key}`;
+    if (!originals.has(k)) originals.set(k, originalAtJudge(root, e));
+    return originals.get(k) as DerivedOriginal;
+  };
+}
+
 import {
   boundaryRoot,
   declaredSurfaces,
@@ -55,6 +67,8 @@ export interface PackCheckResult {
       recorded: string;
       passed?: number;
       total?: number;
+      /** Set when an application alias counted this entry here: the name it was recorded under (same original). */
+      recordedAs?: string;
     }[];
   };
   /** The surfaces an app pack claims (`surfaces:` in pack.yaml, else the target's natural ones), with what the ledger says of each. */
@@ -585,7 +599,16 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
       `to.platform is ${m.to.platform} but \`surfaces\` does not list it: a pack cannot claim a surface it does not target`,
       'pack.yaml',
     );
-  const ps = proofStatus(opts.ledger, m.id, now, currentPortTree(root, m.id), surfaces);
+  const ps = proofStatus(
+    opts.ledger,
+    m.id,
+    now,
+    currentPortTree(root, m.id),
+    surfaces,
+    m.applicationAliases ?? {},
+    memoOriginal(root),
+  );
+  for (const e of ps.aliasErrors) add('error', 'application-alias', `applicationAliases: ${e}`, 'pack.yaml');
   const hardErrors = findings.filter((f) => f.level === 'error').length;
   const gaps: string[] = [...ps.reasons];
   if (result.mappings.withEvidence < result.mappings.total) gaps.push('some mappings have no evidence');
@@ -621,6 +644,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
           recorded: a.entry.meta.recorded,
           passed: sum?.pass,
           total: sum?.total,
+          ...(a.recordedAs !== undefined ? { recordedAs: a.recordedAs } : {}),
         };
       }),
     };

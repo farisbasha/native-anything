@@ -55,15 +55,30 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["ios", "android", "web", "api"] },
+      "items": {
+        "enum": ["ios", "android", "web", "api"]
+      },
       "description": "What the pack claims to port: ios, android, web (pages), api (endpoints). The status is verified only when the newest proof of every one of them passes, for every application. Default: the natural ones of the pack's kind and target."
     },
     "platforms": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["ios", "android", "web", "api"] },
+      "items": {
+        "enum": ["ios", "android", "web", "api"]
+      },
       "description": "The older name of `surfaces`; still read."
+    },
+    "applicationAliases": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(|[a-z0-9]+(?:-[a-z0-9]+)*)$"
+      },
+      "description": "Ledger entries recorded under another application name that are this pack's application (value; \"\" = the first one). Accepted only when the entry's original (repository and pinned commit, recorded, or read with git at its judge commit for older entries) equals the original of that application's newest entry; otherwise rwa pack check reports an error. The port is not part of the identity. See docs/proof-ledger.md."
     },
     "status": {
       "enum": ["experimental", "verified", "stable"],

@@ -1,0 +1,9 @@
+{
+  "web": { "repo": "https://github.com/ashish-kr09/GROCERY-MANAGMENT-SYSTEM-", "sha": "f0e7e37fb93c5c9057b4defdbc6fa082f6f94d96",
+           "install": "npm ci --ignore-scripts", "build": "npx vite build", "dist": "dist", "device": "android-emulator-34" },
+  "flow": "packs/react-web-to-expo/proof/grocery/flow.json",
+  "port": "packs/react-web-to-expo/examples/grocery-expo",
+  "androidPackage": "dev.rewriteanything.grocery", "scheme": "grocery-expo",
+  "device": { "width": 1080, "height": 2408, "density": 450 },
+  "fieldNames": { "input[placeholder='Search name, phone, email, city…']": "Search name, phone, email, city…" }
+}

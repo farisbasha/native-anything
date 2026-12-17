@@ -8,6 +8,8 @@ import {
   type EntryMeta,
   entryFolder,
   LEDGER_REPO,
+  type OriginalRef,
+  originalProblems,
   type ProofKind,
   type ProofResult,
   type StackVersion,
@@ -24,6 +26,8 @@ export interface ProofMeta {
   pack: string;
   /** The application the proof ran on (slug), when it is not the pack's first reference application. */
   app?: string;
+  /** The original the proof ran against, from the judge checkout (repository and pinned commit). */
+  original?: OriginalRef;
   kind: ProofKind;
   mode: string;
   judgeSha: string;
@@ -136,10 +140,17 @@ export function addEntry(o: AddOptions): AddResult {
     (pm.mode === 'api' || pm.mode === 'web' ? pm.mode : undefined);
   const recorded = (o.now ?? new Date()).toISOString();
   const folder = entryFolder(recorded, o.run.id, typeof pm.app === 'string' ? pm.app : undefined);
+  // The original comes from the judge-side meta scripts; a malformed one stops the entry rather than being dropped.
+  if (pm.original !== undefined) {
+    const bad = originalProblems(pm.original);
+    if (bad.length) throw new Error(`proof-meta.json: ${bad.join('; ')}`);
+  }
+  const original = pm.original as OriginalRef | undefined;
   const meta: EntryMeta = {
     schema: ENTRY_SCHEMA,
     pack: pm.pack,
     ...(pm.app ? { app: pm.app } : {}),
+    ...(original ? { original: { repo: original.repo, sha: original.sha } } : {}),
     kind: pm.kind,
     mode: String(pm.mode ?? 'api'),
     ...(surface ? { surface } : {}),
