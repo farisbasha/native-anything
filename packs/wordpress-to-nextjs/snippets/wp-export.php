@@ -32,6 +32,10 @@ function rwa_path( $url ) {
 
 /** Renders the content of one post the way the single view does: inside the loop, the post set up as the queried object. */
 function rwa_render_content( $post ) {
+	// a fresh store per post, so each post gets only its own layout rules
+	if ( class_exists( 'WP_Style_Engine_CSS_Rules_Store' ) ) {
+		WP_Style_Engine_CSS_Rules_Store::remove_all_stores();
+	}
 	global $wp_query, $wp_the_query, $pages, $page, $numpages, $multipage, $more;
 	$q = new WP_Query(
 		array(
@@ -52,6 +56,8 @@ function rwa_render_content( $post ) {
 			ob_start();
 			the_content();
 			$parts[] = rwa_rel( ob_get_clean() );
+			// the layout rules WordPress generated for this page's blocks (wp-container-* classes), printed in its <head>
+			$GLOBALS['rwa_block_css'][ $post->ID ] = wp_style_engine_get_stylesheet_from_context( 'block-supports', array( 'prettify' => false ) );
 		}
 	}
 	wp_reset_postdata();
@@ -76,6 +82,38 @@ function rwa_render_teaser( $post ) {
 		$out = rwa_rel( ob_get_clean() );
 	}
 	wp_reset_postdata();
+	return $out;
+}
+
+/**
+ * The first instances of the blocks a listing may show instead of the excerpt (a theme's per-format excerpt), each run through
+ * the_content as WordPress does: key "<block name>:<count>", a name ending in * matches by prefix. Core functions only.
+ */
+function rwa_first_blocks( $post ) {
+	$out = array();
+	foreach ( array( 'core/gallery:1', 'core/image:1', 'core/paragraph:1', 'core/paragraph:2', 'core/quote:1', 'core/pullquote:1', 'core/audio:1', 'core/video:1', 'core/embed:1', 'core-embed/*:1' ) as $key ) {
+		list( $name, $n ) = explode( ':', $key );
+		$html  = '';
+		$count = 0;
+		foreach ( parse_blocks( $post->post_content ) as $block ) {
+			if ( empty( $block['blockName'] ) ) {
+				continue;
+			}
+			$match = '*' === substr( $name, -1 ) ? 0 === strpos( $block['blockName'], rtrim( $name, '*' ) ) : $name === $block['blockName'];
+			if ( $match ) {
+				$html .= render_block( $block );
+				if ( ++$count >= (int) $n ) {
+					break;
+				}
+			}
+		}
+		if ( '' !== $html ) {
+			$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			setup_postdata( $post );
+			$out[ $key ] = rwa_rel( apply_filters( 'the_content', $html ) );
+			wp_reset_postdata();
+		}
+	}
 	return $out;
 }
 
@@ -202,6 +240,10 @@ foreach ( $all as $p ) {
 		'guid'          => $p->guid,
 		'pages'         => 'publish' === $p->post_status ? rwa_render_content( $p ) : array(),
 		'teaser'        => 'publish' === $p->post_status ? rwa_render_teaser( $p ) : '',
+		'blockCss'      => isset( $GLOBALS['rwa_block_css'][ $p->ID ] ) ? $GLOBALS['rwa_block_css'][ $p->ID ] : '',
+		'blocks'        => 'publish' === $p->post_status ? rwa_first_blocks( $p ) : array(),
+		// what WordPress's search reads: the stored title, excerpt and content (block comments and shortcodes included)
+		'search'        => array( 'title' => $p->post_title, 'excerpt' => $p->post_excerpt, 'content' => $p->post_content, 'password' => '' !== $p->post_password ),
 		'feed'          => 'publish' === $p->post_status ? rwa_render_feed( $p ) : null,
 		'excerpt'       => 'publish' === $p->post_status ? rwa_excerpt( $p ) : '',
 		'bodyClass'     => array(),

@@ -25,9 +25,12 @@ for (const [i, u] of urls.entries()) {
   r.headers.forEach((v, k) => {
     headers[k] = v;
   });
-  const file = `bodies/${String(i).padStart(4, '0')}`;
-  fs.writeFileSync(path.join(outDir, file), buf);
-  index.push({ path: u.path, status: r.status, headers, body: file });
+  // media bodies are in the export's uploads already: keep their hash and size only
+  const media = /^(image|audio|video)\//.test(headers['content-type'] ?? '');
+  const file = media ? undefined : `bodies/${String(i).padStart(4, '0')}`;
+  if (file) fs.writeFileSync(path.join(outDir, file), buf);
+  const sha256 = (await import('node:crypto')).createHash('sha256').update(buf).digest('hex');
+  index.push({ path: u.path, status: r.status, headers, body: file, sha256, size: buf.length });
   if (/html/.test(headers['content-type'] ?? '')) {
     for (const m of buf.toString('utf8').matchAll(/\b(?:href|src)=(["'])(.*?)\1/g)) {
       try {
