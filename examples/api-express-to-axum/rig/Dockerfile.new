@@ -1,0 +1,18 @@
+# The port. Built from the port directory (port/). This Dockerfile always comes from the judge checkout.
+# Two stages: the release build, then a slim runtime image. The dependency layer depends only on Cargo.toml and
+# Cargo.lock, so a change to src/ rebuilds the crate alone (about a minute) and CI can cache that layer
+# (proof.json `buildCache`, docs/api-proofs.md).
+FROM rust:1.92-slim-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir src && echo 'fn main() {}' > src/main.rs \
+ && cargo build --release --locked \
+ && rm -rf src target/release/conduit-axum-port* target/release/deps/conduit_axum_port* target/release/.fingerprint/conduit-axum-port*
+COPY src ./src
+RUN cargo build --release --locked && rustc --version > /src/rustc-version
+
+FROM debian:bookworm-slim
+COPY --from=build /src/target/release/conduit-axum-port /usr/local/bin/conduit-axum-port
+# kept for the proof metadata: the stack probes in proof.json read the versions from these two files
+COPY --from=build /src/Cargo.lock /src/rustc-version /app/
+CMD ["conduit-axum-port"]
