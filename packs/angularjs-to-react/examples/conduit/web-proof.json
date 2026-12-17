@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "angularjs-to-react-conduit",
+  "title": "RealWorld (Conduit): AngularJS 1.5 to React 19",
+  "pack": "angularjs-to-react",
+  "app": "conduit",
+  "from": { "framework": "angularjs", "version": "1.5" },
+  "to": { "framework": "react", "version": "19" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "mockApi": { "script": "mock-api/server.mjs", "port": 18095 },
+  "pageChecks": { "console": true },
+  "stack": [
+    { "id": "react", "version": "19", "package": "react" },
+    { "id": "react-router", "version": "7", "package": "react-router" },
+    { "id": "vite", "version": "6", "package": "vite" },
+    { "id": "typescript", "version": "5.8", "package": "typescript" }
+  ],
+  "failOn": "any"
+}

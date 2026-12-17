@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { describe, it } from 'node:test';
-import { cookieValue, send } from '../../src/modes/api/replay/http.js';
+import { cookieValue, matchPatternError, matchValue, send } from '../../src/modes/api/replay/http.js';
 
 describe('cookie captures', () => {
   it('reads one cookie from several Set-Cookie headers, ignoring attributes and deletions', () => {
@@ -32,5 +32,22 @@ describe('cookie captures', () => {
     } finally {
       srv.close();
     }
+  });
+});
+
+describe('match: captures (a value in the body text)', () => {
+  it('reads the first group, or the whole match without a group', () => {
+    const html =
+      '<form><input type="hidden" name="token" value="a1B2-c3_D4" /><input name="x" value="y"></form>';
+    assert.equal(matchValue(html, 'name="token" value="([^"]+)"'), 'a1B2-c3_D4');
+    assert.equal(matchValue(html, 'a1B2-c3_D4'), 'a1B2-c3_D4');
+    assert.equal(matchValue(html, 'name="nope" value="([^"]+)"'), undefined);
+    assert.equal(matchValue(undefined, '.'), undefined);
+  });
+
+  it('a pattern that is not a regular expression is a config error', () => {
+    assert.match(matchPatternError('(') ?? '', /not a valid regular expression/);
+    assert.match(matchPatternError('') ?? '', /needs a regular expression/);
+    assert.equal(matchPatternError('value="([^"]+)"'), undefined);
   });
 });
