@@ -35,6 +35,12 @@ found a difference, add one entry. Then turn the entries that will happen again 
   port inserts first and fails after, like the original.
 - 5. The original's database host has no port setting (`config/config.js`), so a local run uses a Postgres served on a
   private Unix socket directory. Local setup only; not a rule.
+- 6. JSON.parse messages: a Go parser written to V8's rules matched Node 22 on 31 bad inputs (`port/src/testdata/
+  v8-json-errors.json`, `jsonparse_test.go`) after three fixes: end of input inside an object is still "Expected ...",
+  a bad `\u` escape is reported at its first non-hex character, and the trailing-character message has no "in JSON".
+- 7. First local run of the port (17 Dec, Mac, Postgres 17 on a socket, both sides native): fast loop 204 of 204, then
+  the full run with probes and the noise floor 436 of 436, noise 0 of 419. Nothing to fix in the shared corpus; next,
+  requests for what it does not reach (amendment 1).
 
 ## Turned into rules
 

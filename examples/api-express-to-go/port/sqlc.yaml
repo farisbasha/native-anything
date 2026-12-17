@@ -1,0 +1,12 @@
+# sqlc generate (sqlc 1.31) writes src/store/*.go from the original's schema and queries.sql. The output is committed.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: src/store/schema.sql
+    queries: src/store/queries.sql
+    gen:
+      go:
+        package: store
+        out: src/store
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
