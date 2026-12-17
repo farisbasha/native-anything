@@ -86,7 +86,9 @@ export function loadNoiseFloor(fixtureDir: string): SelftestResult['noiseFloor']
 }
 
 export function selftestCommand(o: SelftestOptions): number {
-  const fx = loadFixture(o.fixture);
+  // Reported-only line (docs/trust/selftest-placeholders.md): RWA_SELFTEST_PLACEHOLDERS=1 keeps placeholder elements in the
+  // fixture. The gating self-test (CI, --min-catch) runs without it.
+  const fx = loadFixture(o.fixture, { placeholders: process.env.RWA_SELFTEST_PLACEHOLDERS === '1' });
   // Research knobs, not CLI surface (docs/trust/aa-tolerance.md): RWA_SELFTEST_EDGE_BAND=<px> [RWA_SELFTEST_EDGE_SHAPE=cross] [RWA_SELFTEST_EDGE_MATCH=<0-1>]
   const band = Number(process.env.RWA_SELFTEST_EDGE_BAND ?? 0);
   if (band > 0) {
