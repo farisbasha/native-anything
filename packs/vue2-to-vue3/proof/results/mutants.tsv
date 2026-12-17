@@ -1,0 +1,18 @@
+mutant	states	structural	pixel-default	pixel-strict	console
+control-unchanged	home home-typed home-checkbox home-modal-closed home-pager-next menu-open menu-outside not-found profile-guard news-from-header home-toast-navigate news-limit-20 login-ok logout login-invalid	pass	pass	pass	pass
+model-event-vue2	home-typed	fail	fail	fail	pass
+checkbox-model-option	home-checkbox	pass	pass	pass	pass
+sync-not-migrated	home-modal-closed	fail	fail	fail	pass
+pager-reads-prop	home-pager-next	pass	pass	pass	pass
+listeners-dropped	home	pass	pass	pass	pass
+class-on-inner	home	fail	fail	fail	pass
+slot-check-vue2	menu-open	pass	pass	pass	fail
+outside-listener-missing	menu-outside	fail	fail	fail	pass
+catch-all-missing	not-found	fail	fail	fail	pass
+guard-lets-through	profile-guard	fail	fail	fail	pass
+active-class-missing	news-from-header	fail	fail	fail	pass
+toast-route-watch-dropped	home-toast-navigate	fail	fail	fail	pass
+query-props-dropped	news-limit-20	fail	fail	fail	pass
+user-not-awaited	login-ok	pass	pass	pass	pass
+logout-keeps-user	logout	fail	fail	fail	pass
+error-text-status	login-invalid	fail	fail	fail	pass

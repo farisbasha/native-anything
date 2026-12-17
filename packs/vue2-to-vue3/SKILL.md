@@ -7,9 +7,9 @@ description: Port a Vue 2 app to Vue 3 (Composition API, Pinia, Vue Router 4, Vi
 
 Same capture and compare loop as `packs/vue-to-react/SKILL.md`; this file keeps what is specific to Vue 2 and Vue 3.
 
-Status: one application pre-registered, the Real World Vue.js Boilerplate (MIT), in `proof/PREREG.md`. The rules below were written
-from the migration guides and that application's source before its port. The pack's status comes from the proof ledger
-(`rwa ledger show vue2-to-vue3`), not from this file.
+Status: one application ported, the Real World Vue.js Boilerplate (MIT), pre-registered in `proof/PREREG.md`. Its local runs and
+planted defects are in `proof/README.md`. The pack's status comes from the proof ledger (`rwa ledger show vue2-to-vue3`), not from
+this file.
 
 Requirements: Node 20+, Chrome or Chromium (`CHROME_BIN`), the original's own build tools. Run `npx rewrite-anything doctor`.
 
@@ -32,7 +32,8 @@ If your `rwa` has the `next` command, run `rwa next`: it names the step and prin
 5. Scaffold Vue 3 with Vite (`build.*`). Copy `index.html`'s links, the SCSS and the assets unchanged.
 6. Port bottom-up: the app instance and plugins (`app.*`), stores (`store.*`), router (`router.*`), then components (`comp.*`).
    Keep each template and `<style>` as it is; change only what a rule names (`per-unit.05`).
-7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors.
+7. Capture the port with the same flow, compare with `--pixel` first and structure second, with noise floors. Under the default
+   frozen clock Vue 3 drops a parent's click handler after a child's (`check.01`): use `"clock": "running"` for such flows.
 8. Seed defects, behaviour ones included (a binding that no longer updates, a guard that lets through), and confirm each check
    fails them. Write down what is not covered.
 
@@ -46,10 +47,12 @@ Ids are short; the full id is `vue2-to-vue3/<id>`. Cite them in your mapping row
 | [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (4) |
 | [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (6) |
 | [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (6) |
-| [mappings/app-and-plugins.md](mappings/app-and-plugins.md) | port, fix | all | `app.*` (8) |
-| [mappings/components.md](mappings/components.md) | port, fix | all | `comp.*` (15) |
-| [mappings/router-and-store.md](mappings/router-and-store.md) | port, fix | all | `router.*` (10), `store.*` (6) |
-| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (7) |
+| [mappings/app-and-plugins.md](mappings/app-and-plugins.md) | port, fix | all | `app.*` (9) |
+| [mappings/components.md](mappings/components.md) | port, fix | all | `comp.*` (16) |
+| [mappings/router-and-store.md](mappings/router-and-store.md) | port, fix | all | `router.*` (11), `store.*` (6) |
+| [mappings/build.md](mappings/build.md) | scaffold, port, fix | all | `build.*` (9) |
+| [mappings/removed-apis.md](mappings/removed-apis.md) | port, fix | all | `removed.*` (4), docs only |
+| [mappings/what-the-check-sees.md](mappings/what-the-check-sees.md) | port, prove, fix | all | `check.*` (3) |
 
 ## What the check cannot see
 

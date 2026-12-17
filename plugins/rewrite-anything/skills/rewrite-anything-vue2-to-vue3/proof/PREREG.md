@@ -147,3 +147,18 @@ module (nothing reads it), the real supra-api-nodejs, other browsers, dark mode.
 ## Amendments
 
 <!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
+### 17 December 2026: the page clock runs (`"clock": "running"` in the flow)
+
+After the first complete local run (kept as it is: 38 of 42, see `proof/README.md`), the state `menu-news` failed on both
+viewports because the menu stayed open in the port. Measured: Vue 3's DOM event wrapper skips a handler when the event's
+first-seen time (`Date.now()`) is not later than the time the handler was attached (`e._vts <= invoker.attached`,
+`@vue/runtime-dom`). Under the frozen clock every `Date.now()` is the same, so a click that a child's Vue listener handles first
+(the router link) never reaches the parent's `@click` (the menu's `hideContent`). A probe on the built port, with `Date.now` frozen
+by hand and nothing else changed, reproduces it (menu still open after the click); with the clock running the menu closes. Vue 2
+compares the event's own `timeStamp`, which the capture does not freeze, so the original is not affected. A person never sees this:
+it is an effect of the capture's clock, not of the port.
+
+Change: the flow gets `"clock": "running"`, the option the driver has for applications whose behaviour depends on time passing
+(docs/web-proofs.md). The clock still starts at the same moment (2 March 2026 09:00 UTC). No state, action, wait, threshold,
+comparator or mock changed. The noise floor is measured again on the next run. Every result before this amendment is kept.

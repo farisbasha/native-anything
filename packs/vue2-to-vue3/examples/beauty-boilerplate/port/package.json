@@ -1,0 +1,27 @@
+{
+  "name": "beauty-vuejs-boilerplate-vue3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vue 3 port of the Real World Vue.js Boilerplate (zmts/beauty-vuejs-boilerplate, MIT)",
+  "type": "module",
+  "scripts": {
+    "serve": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "axios": "^0.19.2",
+    "fingerprintjs2": "^2.1.0",
+    "lodash": "^4.17.21",
+    "pinia": "^3.0.4",
+    "qs": "^6.9.4",
+    "ua-parser-js": "^0.7.21",
+    "util": "^0.12.3",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "sass": "^1.109.0",
+    "vite": "^6.4.6"
+  }
+}
