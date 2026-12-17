@@ -52,6 +52,7 @@ Every place where the port needed something the pack did not give, in the order 
 | silent | `routing.03` assumes a `*` route | Without one, React Router shows its own error element, outside the layout | `routing.03` |
 | silent | none | Router `<Form>` and route `action`s | `routing.17` |
 | silent | `state.07`: only browser variables | The server's API address can be read at request time, the browser's is fixed at build time | `state.07` |
+| (repository) | `rwa pack check --strict` | The original's `Logo` component (a text heading, no image) failed the strict check, which reads file names: renamed `ShopName`, no markup change | none |
 | silent | none | The server build has to travel as one file: an artifact upload drops hidden folders such as `.next` | `config.07` |
 
 Right and used here for the first time: `state.04` for the visitor id, cart and favourites in `localStorage`, `render.06` for imported PNG

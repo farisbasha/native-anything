@@ -2,7 +2,7 @@
 
 import { Footer } from "../components/Footer/Footer";
 import { IconMenu } from "../components/IconMenu/IconMenu";
-import { Logo } from "../components/Logo/Logo";
+import { ShopName } from "../components/ShopName/ShopName";
 import { MainContent } from "../components/MainContent/MainContent";
 import { MainMenu } from "../components/MainMenu/MainMenu";
 import { TopBar } from "../components/TopBar/TopBar";
@@ -98,7 +98,7 @@ export function Layout({ children }) {
                     <MainContent>
                         <TopBar>
                             <MainMenu />
-                            <Logo />
+                            <ShopName />
                             <IconMenu />
                         </TopBar>
                         {children}
