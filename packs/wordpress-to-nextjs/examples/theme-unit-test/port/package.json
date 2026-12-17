@@ -1,0 +1,21 @@
+{
+  "name": "theme-unit-test-nextjs",
+  "private": true,
+  "description": "The Theme Unit Test WordPress site (Twenty Twenty-One) ported to Next.js. GPL-2.0-or-later: see LICENSE.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}

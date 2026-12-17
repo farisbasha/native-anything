@@ -1,0 +1,21 @@
+{
+  "schema": 0,
+  "id": "wordpress-to-nextjs-theme-unit-test",
+  "title": "Theme Unit Test: WordPress 7.2 (Twenty Twenty-One) to Next.js 16",
+  "pack": "wordpress-to-nextjs",
+  "from": { "framework": "wordpress", "version": "7.2" },
+  "to": { "framework": "nextjs", "version": "16" },
+  "flow": "flow.json",
+  "devices": ["galaxy-a22-5g", "desktop-1280"],
+  "portDir": "port",
+  "buildOriginal": "build-original.sh",
+  "buildPort": "build-port.sh",
+  "originalServer": { "script": "start-original.sh", "port": 18110, "startSeconds": 300 },
+  "portServer": { "script": "start-port.sh", "port": 18110, "startSeconds": 120 },
+  "pageChecks": { "console": true },
+  "stack": [
+    { "id": "next", "version": "16", "package": "next" },
+    { "id": "react", "version": "19", "package": "react" }
+  ],
+  "failOn": "any"
+}

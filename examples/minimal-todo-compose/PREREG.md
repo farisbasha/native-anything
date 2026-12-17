@@ -150,3 +150,14 @@ A settle step, not a change of what is judged. In iteration 5 (run 50055043568, 
 now waits with Maestro `waitForAnimationToEnd` (timeout 5000 ms) after the picker's OK and after the save tap, before checkpoints
 03 and 04. The step is in the flow file, so the original and the port run it alike. Checkpoints, thresholds and screens are
 unchanged. A failure is resolved only when a run with this flow passes.
+
+## Amendment 3 (17 December 2026, after iteration 8, before iteration 9)
+
+A second settle condition, still not a change of what is judged. With amendment 2's 5000 ms `waitForAnimationToEnd`, the
+original's checkpoint 04 still landed in light with its list window under the status bar (run 50071274654: `DecorView`
+`[0,0][1080,1857]`, content at y 0). `flows/edit-date.yaml` now carries the Maestro tag `rwa-settle-insets`. Before every capture
+of the flow, on the original and the port alike, rwa waits up to 10 s until the app's content root (`android:id/content`)
+starts at the bottom of the status bar. The system reports that bottom at run time (`dumpsys window`). No number comes from a capture.
+The condition comes with the flow-runner change that reads the tag (a separate pull request). If the original still
+lands in the no-inset state after it, the run records `"settled": false`. The checkpoint stays failing, with the original's own
+nondeterminism as the reason, and is not excused. Whether to replace that checkpoint is decided in a later public amendment.

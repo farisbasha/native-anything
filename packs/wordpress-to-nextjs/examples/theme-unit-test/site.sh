@@ -5,6 +5,9 @@
 #
 #   site.sh build <out>            install, import and freeze the site; writes <out>/db.sql and <out>/wp-content/ (themes, uploads)
 #   site.sh serve <out> <port>     start the built site on 127.0.0.1:<port> in the foreground; SIGTERM stops and removes it
+#   site.sh start <out>            start the built site at ORIGIN and return (site.sh down stops it)
+#   site.sh export <out> <dest>    start the built site, write the content export (wp-export.php) to <dest>/content.json and copy
+#                                  wp-content/uploads to <dest>/uploads; stops the site again
 #   site.sh down                   remove every container and the network this script started
 #
 # The site answers at ORIGIN (pins.env) and nowhere else: WordPress writes its address into the content and redirects any
@@ -87,6 +90,8 @@ case "${1:-}" in
     start_web "$out/wp-content"
     wp core install --url="$ORIGIN" --title="$SITE_TITLE" --admin_user=admin --admin_password=$ADMINPASS \
       --admin_email=admin@example.test --skip-email >/dev/null
+    # the image is the pinned release of WP_REPOSITORY (pins.env)
+    v=$(wp core version); [ "$v" = "$WP_VERSION" ] || { echo "WordPress $v in the image, pins.env says $WP_VERSION" >&2; exit 1; }
     wp site empty --yes >/dev/null
     wp option update blogdescription "$SITE_TAGLINE" >/dev/null
     wp option update timezone_string UTC >/dev/null
@@ -152,6 +157,37 @@ case "${1:-}" in
     start_web "$out/wp-content"
     docker logs -f "$WEB" &
     wait
+    ;;
+  start)
+    out=$(cd "${2:?built dir}" && pwd)
+    SITE_PORT=$ORIGIN_PORT
+    start_db "$out/db.sql"
+    start_web "$out/wp-content"
+    ;;
+  export)
+    out=$(cd "${2:?built dir}" && pwd)
+    dest=$(mkdir -p "${3:?dest dir}" && cd "$3" && pwd)
+    WORK=$dest
+    SITE_PORT=$ORIGIN_PORT
+    trap 'docker rm -f "$WEB" "$DB" >/dev/null 2>&1; docker network rm "$NET" >/dev/null 2>&1' EXIT
+    start_db "$out/db.sql"
+    start_web "$out/wp-content"
+    cp "$HERE/../../snippets/wp-export.php" "$dest/wp-export.php"
+    chmod a+rw "$dest" "$dest/wp-export.php"
+    wp eval-file /work/wp-export.php /work/content.json
+    # feeds: one fresh process per published post (see wp-export.php)
+    for id in $(wp post list --post_type=post,page --post_status=publish --field=ID --format=ids); do
+      wp eval-file /work/wp-export.php /work/content.json feeds "$id"
+      # and once more after a post with blocks, which changes a classic post's paragraphs (see wp-export.php)
+      wp eval-file /work/wp-export.php /work/content.json feeds "$id" after-blocks
+    done
+    rm -f "$dest/wp-export.php"
+    # the content of each post as WordPress serves it on the post's own page (see the comment in the script)
+    docker run --rm --user 0 -v "$dest:/d" --entrypoint chown "$CLI_IMAGE" -R "$(id -u):$(id -g)" /d
+    node "$HERE/../../snippets/wp-content-from-pages.mjs" "$ORIGIN" "$dest/content.json"
+    mkdir -p "$dest/uploads" && cp -R "$out/wp-content/uploads/." "$dest/uploads/"
+    docker run --rm --user 0 -v "$dest:/d" --entrypoint chown "$CLI_IMAGE" -R "$(id -u):$(id -g)" /d
+    echo "exported: $dest/content.json, $dest/uploads/"
     ;;
   down)
     docker rm -f "$WEB" "$DB" >/dev/null 2>&1 || true
