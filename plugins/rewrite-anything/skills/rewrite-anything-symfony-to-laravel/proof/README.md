@@ -13,7 +13,19 @@ Status: experimental until a dispatched run on `main` writes the ledger.
 
 ## Result
 
-RESULT_PENDING
+Hosted runs on this pull request's branch (previews: they do not write the ledger; the ledger runs are dispatched on `main` after
+the merge). Both judged from the branch's own commit, on GitHub's ubuntu runners.
+
+| Proof | Run | Commit | Result |
+| --- | --- | --- | --- |
+| web | 50030725419 | `fc0d7906` | **54 of 54** results pass (27 states on phone and desktop): structure, replica at a pixel budget of 0 px (the original against itself: 0 px in all 54), console; verdict `pass` |
+| API | 50036236305 | `c1f5a54f` | **227 of 227** items pass: 135 requests, 8 logical tables (the schema, indexes and foreign keys included), mail, cookies, the access matrix; no finding; noise floor 0 of 135; verdict `pass` |
+
+Reports: [web/proof-report.v0.json](web/proof-report.v0.json),
+[the API report](../../../examples/api-symfony-to-laravel/results/proof-report.v0.json). Earlier runs, each with what it found, are
+in [PORT-LOG.md](../examples/symfony-demo/PORT-LOG.md) (entries 15 to 19). Planted defects: [DEFECTS.md](DEFECTS.md).
+Console commands (outside the ledger, PREREG.md): `cli-check.sh`, 10 of 10 cases the same (exit code, STDOUT, STDERR without log
+records, users table), run locally on the maintainer's Mac with PHP 8.3.
 
 ## Not covered
 
