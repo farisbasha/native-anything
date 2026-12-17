@@ -51,9 +51,9 @@ as the passing run). Each defect is one change to the overlay, built, served and
 | `hydration-mismatch`: a hidden text that differs between server and browser in the client root | pass | pass | **fail** | caught **only by the console** (React error 418) in every state |
 | `location-state-dropped`: `navigate` drops `state` | pass | pass | pass | **missed**: no compared state reads location state on its own page (`routing.19`) |
 | `search-params-dropped`: `useLocation` without the query | pass | pass | pass | **missed**: no state of the flow has a query in its address (the register's search is typed, not in the URL at the desktop width) |
-| `engine-hash-wrong`: the engine's worker file name not passed to the build | ENGINE |
+| `engine-hash-wrong`: the engine's worker file name not passed to the build | **fail** | **fail** | **fail** | caught: the worker cannot load its engine, the sign-in form never appears, 10 states unreachable |
 
-ENGINE_SUMMARY Two were missed, and both say what the flow does not exercise; neither is a difference a person sees on these 12
+9 of 11 caught. Two were missed, and both say what the flow does not exercise; neither is a difference a person sees on these 12
 screens.
 
 ## Not measured
