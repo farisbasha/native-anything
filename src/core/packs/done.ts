@@ -266,7 +266,7 @@ export function packDone(root: string, id: string, o: DoneOptions = {}): DoneLin
     });
   else {
     const t = tableRows(defects);
-    const ri = t.header.findIndex((h) => h === 'result');
+    const ri = t.header.indexOf('result');
     const wi = t.header.findIndex((h) => h.startsWith('why'));
     const rows = t.rows.filter((r) => r.some((x) => x && !x.includes(TODO_MARK)));
     const results = rows.map((r) => (ri >= 0 ? (r[ri] ?? '').toLowerCase() : ''));
