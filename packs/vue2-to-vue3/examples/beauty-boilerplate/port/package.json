@@ -9,7 +9,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "axios": "^0.19.2",
+    "axios": "^1.22.0",
     "fingerprintjs2": "^2.1.0",
     "lodash": "^4.17.21",
     "pinia": "^3.0.4",
