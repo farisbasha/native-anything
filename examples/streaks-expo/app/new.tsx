@@ -2,7 +2,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { habitIconName } from '../src/habit-icons';
 import type { IconName } from '../src/icon-paths';
 import { Icon } from '../src/icons';
@@ -13,7 +12,6 @@ import { Txt, textStyle } from '../src/type';
 export default function NewHabitSheet() {
   const c = useColors();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [icon, setIcon] = useState<HabitIconName>('water');
   const [color, setColor] = useState(palette[0]);
@@ -29,7 +27,7 @@ export default function NewHabitSheet() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.32)', justifyContent: 'flex-end' }}>
+    <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.54)', justifyContent: 'flex-end' }}>
       <Pressable style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} onPress={() => router.back()} />
       <KeyboardAvoidingView behavior="padding">
         <View
@@ -41,10 +39,14 @@ export default function NewHabitSheet() {
             paddingTop: 48,
           }}
         >
-          <View style={{ position: 'absolute', top: 22, left: 0, right: 0, alignItems: 'center' }}>
+          <Pressable
+            accessibilityLabel="Dismiss"
+            onPress={() => router.back()}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 48, alignItems: 'center', justifyContent: 'center' }}
+          >
             <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: withAlpha(c.onSurfaceVariant, 0.4) }} />
-          </View>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 + insets.bottom }} keyboardShouldPersistTaps="handled">
+          </Pressable>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }} keyboardShouldPersistTaps="handled">
             <Txt v="headlineSmall" color={c.onSurface}>
               New habit
             </Txt>
@@ -55,7 +57,7 @@ export default function NewHabitSheet() {
               Icon
             </Txt>
             <View style={{ height: 8 }} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 8 }}>
               {habitIcons.map((h) => (
                 <Chip key={h.id} c={c} label={h.label} icon={habitIconName[h.id]} selected={h.id === icon} onPress={() => setIcon(h.id)} />
               ))}
@@ -101,6 +103,8 @@ function NameField({ c, value, onChange, onSubmit, error }: { c: Colors; value: 
       <View style={{ height: 56, borderRadius: 4, borderWidth: focused ? 2 : 1, borderColor: border, justifyContent: 'center', paddingHorizontal: focused ? 15 : 16 }}>
         <TextInput
           autoFocus
+          cursorColor={c.primary}
+          showSoftInputOnFocus={process.env.EXPO_PUBLIC_RWA_PROOF !== '1'}
           value={value}
           onChangeText={onChange}
           onFocus={() => setFocused(true)}
@@ -129,55 +133,77 @@ function NameField({ c, value, onChange, onSubmit, error }: { c: Colors; value: 
   );
 }
 
-/** ChoiceChip: 32 dp high, radius 8, 1 dp outline; selected fills with secondaryContainer. */
+/**
+ * ChoiceChip with an avatar: a 48 dp tap target around a 32 dp chip (MaterialTapTargetSize.padded), radius 8. Unselected: surface
+ * fill, 1 dp outlineVariant border, primary icon. Selected: secondaryContainer, no border, and the avatar sits in a 20 dp disc
+ * with Flutter's checkmark over it (measured on the emulator capture: disc #A7937F, glyphs #403324).
+ */
 function Chip({ c, label, icon, selected, onPress }: { c: Colors; label: string; icon: IconName; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        height: 32,
-        borderRadius: 8,
-        borderWidth: selected ? 0 : 1,
-        borderColor: c.outlineVariant,
-        backgroundColor: selected ? c.secondaryContainer : 'transparent',
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingLeft: selected ? 9 : 8,
-        paddingRight: 8,
-      }}
-    >
-      <Icon name={icon} size={18} color={selected ? c.onSecondaryContainer : c.onSurfaceVariant} />
-      <View style={{ width: 8 }} />
-      <Txt v="labelLarge" color={selected ? c.onSecondaryContainer : c.onSurfaceVariant}>
-        {label}
-      </Txt>
-      <View style={{ width: 0 }} />
+    <Pressable accessibilityLabel={label} onPress={onPress} style={{ height: 48, justifyContent: 'center' }}>
+      <View
+        style={{
+          height: 32,
+          borderRadius: 8,
+          borderWidth: selected ? 0 : 1,
+          borderColor: c.outlineVariant,
+          backgroundColor: selected ? c.secondaryContainer : c.surface,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingLeft: selected ? 9.1 : 8.1,
+          paddingRight: selected ? 17.5 : 16.5,
+        }}
+      >
+        <View style={{ width: 20.2, height: 20.2, borderRadius: 10.1, backgroundColor: selected ? '#A7937F' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={18} color={selected ? '#403324' : c.primary} />
+          {selected && (
+            <View style={{ position: 'absolute' }}>
+              <Icon name="check_rounded" size={18} color="#403324" />
+            </View>
+          )}
+        </View>
+        <View style={{ width: 9.1 }} />
+        <Txt v="labelLarge" color={selected ? c.onSecondaryContainer : c.onSurfaceVariant}>
+          {label}
+        </Txt>
+      </View>
     </Pressable>
   );
 }
 
-/** SegmentedButton: 40 dp high, stadium outline, 1 dp dividers, selected segment filled with secondaryContainer. */
+/** SegmentedButton: three equal segments (the widest label plus 24 dp, 84.6 dp), each a 48 dp target around a 40 dp stadium part, 1 dp outline. */
 function Segmented({ c, options, value, onChange }: { c: Colors; options: [number, string][]; value: number; onChange: (v: number) => void }) {
   return (
-    <View style={{ height: 40, flexDirection: 'row', borderRadius: 20, borderWidth: 1, borderColor: c.outline, overflow: 'hidden' }}>
-      {options.map(([v, label], i) => (
-        <Pressable
-          key={v}
-          onPress={() => onChange(v)}
-          style={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: v === value ? c.secondaryContainer : 'transparent',
-            borderLeftWidth: i === 0 ? 0 : 1,
-            borderLeftColor: c.outline,
-          }}
-        >
-          <Txt v="labelLarge" color={v === value ? c.onSecondaryContainer : c.onSurface}>
-            {label}
-          </Txt>
-        </Pressable>
-      ))}
+    <View style={{ flexDirection: 'row', alignSelf: 'flex-start' }}>
+      {options.map(([v, label], i) => {
+        const first = i === 0;
+        const last = i === options.length - 1;
+        return (
+          <Pressable key={v} accessibilityLabel={label} onPress={() => onChange(v)} style={{ width: 84.6, height: 48, justifyContent: 'center' }}>
+            <View
+              style={{
+                height: 40,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: v === value ? c.secondaryContainer : 'transparent',
+                borderColor: c.outline,
+                borderTopWidth: 1,
+                borderBottomWidth: 1,
+                borderLeftWidth: 1,
+                borderRightWidth: last ? 1 : 0,
+                borderTopLeftRadius: first ? 20 : 0,
+                borderBottomLeftRadius: first ? 20 : 0,
+                borderTopRightRadius: last ? 20 : 0,
+                borderBottomRightRadius: last ? 20 : 0,
+              }}
+            >
+              <Txt v="labelLarge" color={v === value ? c.onSecondaryContainer : c.onSurface}>
+                {label}
+              </Txt>
+            </View>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

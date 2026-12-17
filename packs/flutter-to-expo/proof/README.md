@@ -14,7 +14,7 @@ at `1a7bcfa`, built in the job from `examples/streaks-expo/original/` (three beh
 | stats | pass | 99.08 % | 8 / 0 | 0.0 dp | 100 %, 0 px² cluster |
 | habit | pass | 99.06 % | 8 / 0 | 0.0 dp | 100 %, 0 px² cluster |
 
-**3 of 3 measured screens pass (the line is 98.5 % ink). Not covered:** the `new` habit bottom sheet (modal sheet over Today
+**3 of the application's 4 screens pass (the line is 98.5 % ink). Not covered:** the `new` habit bottom sheet (modal sheet over Today
 with a focused text field and a blinking caret). Its first draft failed (ink 9.8 %, layout not matched) and was never tuned, so it
 is **left out of the config and of any claim**. For that reason this run is not recorded in the proof ledger (a ledger run is all screens).
 The pack stays `experimental`.

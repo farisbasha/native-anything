@@ -12,7 +12,7 @@ port (Expo to Flutter). This page says what is built, what was measured and what
 | Build: `flutter build apk --release --target-platform android-arm64` (or your own `build` command) | `profiles/flutter/build.ts` | used for the proof |
 | CI build on a hosted runner, no Flutter SDK on your machine | [`.github/workflows/flutter-build.yml`](../.github/workflows/flutter-build.yml) | used for the proof |
 | Pack `expo-to-flutter` | [`packs/expo-to-flutter`](../packs/expo-to-flutter) | experimental, one measured port |
-| Pack `flutter-to-expo` | [`packs/flutter-to-expo`](../packs/flutter-to-expo) | experimental, one app measured: Streaks, 3 of 3 screens pass on the emulator ([proof](../packs/flutter-to-expo/proof/README.md)) |
+| Pack `flutter-to-expo` | [`packs/flutter-to-expo`](../packs/flutter-to-expo) | experimental, one app measured: Streaks, 3 of the application's 4 screens pass on the emulator ([proof](../packs/flutter-to-expo/proof/README.md)) |
 | Sample port: Streakly, Expo to Flutter, five screens | [`examples/streakly-flutter`](../examples/streakly-flutter) | measured, see below |
 
 iOS is not built or measured. Flutter on the web and desktop are out of scope.

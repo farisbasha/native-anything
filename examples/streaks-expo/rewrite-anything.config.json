@@ -19,6 +19,7 @@
   "screens": [
     { "name": "today", "route": "/", "note": "Today: summary ring, week strip, five seeded habits (live date)" },
     { "name": "stats", "route": "/stats", "note": "Stats tab: 7-day bars, 12-week heatmap, top streaks" },
-    { "name": "habit", "route": "/habit/h1", "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap" }
+    { "name": "habit", "route": "/habit/h1", "note": "Habit detail (Drink water): tiles, week row, 12-week heatmap" },
+    { "name": "new", "route": "/new", "note": "New habit bottom sheet over Today (the name field is autofocused)" }
   ]
 }
