@@ -1,0 +1,7 @@
+{
+  "title": "Spring Boot to Go",
+  "subtitle": "Same API, same rows: a Go port on net/http and sqlc proven against the Spring Boot original in hosted CI",
+  "from": { "label": "Spring Boot" },
+  "to": { "label": "Go" },
+  "status": "experimental"
+}

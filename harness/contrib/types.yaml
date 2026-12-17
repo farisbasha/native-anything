@@ -16,6 +16,8 @@
 #   scaffold_api the same for the backend (api) variant: commands in order, shown in AGENTS.md and allowed in the card
 #   guide        the page to read first
 #   card         the contributor card (harness/contrib/<id>.md), when it exists
+#   cards        more cards, read after `card` in this order (the pack path: one card per step, one per proof kind)
+#   tools        commands the cards may teach that `rwa pr ready` does not run itself (a proof, `rwa pack done`)
 #   must_pass    commands, in order. `{name}` is filled from the paths; a command with `<...>` needs a value only the
 #                contributor knows, so `rwa pr ready` lists it instead of running it
 #   pr_template  file under .github/PULL_REQUEST_TEMPLATE/, or `default` (.github/pull_request_template.md)
@@ -129,6 +131,23 @@ types:
   - id: pack
     title: Add a migration pair (a pack)
     card: harness/contrib/pack.md
+    cards:
+      - harness/contrib/pack/1-original.md
+      - harness/contrib/pack/2-prereg.md
+      - harness/contrib/pack/3-port.md
+      - harness/contrib/pack/4-prove.md
+      - harness/contrib/pack/5-fails.md
+      - harness/contrib/pack/6-submit.md
+      - harness/contrib/pack-api.md
+      - harness/contrib/pack-web.md
+      - harness/contrib/pack-app.md
+    tools:
+      - rwa pack done <id>
+      - rwa report validate <file>
+      - rwa new web-proof <id> <name>
+      - rwa prove api --config <file>
+      - node scripts/api-proof/mutants.mjs examples/api-<from>-to-<to>
+      - node scripts/web-proof/check.mjs
     want: Add a migration pair (a pack)
     paths:
       - packs/{name}/**
@@ -148,7 +167,7 @@ types:
     pr_template: pack.md
     changelog: required
     talk_first: false
-    time: an afternoon to a day; about two hours with an agent for a backend pair
+    time: a day or more with the proof; the definition of done is `rwa pack done <id>`
     needs: Node 20; for a backend pair Docker, git, curl
 
   - id: stack

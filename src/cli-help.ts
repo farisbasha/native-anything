@@ -121,6 +121,7 @@ ${BENCH_HELP}
                                           computed from the proof ledger, never from pack.yaml
   rwa pack ready <pack-id|path>           everything a pack pull request needs, each open item with the command that fixes it
                                           (checker, stale generated files, proof folder contract, report, changelog fragment)
+  rwa pack done <pack-id> [--base <ref>]  the definition of done of a new pack: pre-registration, port log, report, defects
   rwa pr ready [file...] [--base <ref>] [--type <id>] [--no-run] [--no-changelog "<reason>"]
                                           everything a pull request to this repository needs, any contribution type: names
                                           the type (harness/contrib/types.yaml), checks scope and never-list, generated
@@ -153,6 +154,10 @@ ${BENCH_HELP}
   rwa eval list|run|check|canary|report   agent evals with scripted scorers (repository checkout only): run a suite of
                                           evals/ (harness, contrib, discover) N rounds per arm, report mean and spread
                                           (docs/evals.md)
+  rwa trust mutate <pack> [--dry-run] [--limit N] [--out docs/trust]
+                                          plant realistic porting mistakes in a port's SOURCE (one per run, temp copy), run the pack's
+                                          own proof on each, record caught or missed (repository checkout only; docs/trust-source-mutants.md)
+  rwa trust render|check                  rewrite / verify docs/trust/source-mutants.md from the committed per-pack JSON files
   rwa new eval-task <id> [--from <task>]  scaffold a user-harness eval task in evals/harness/tasks/<id>/
   rwa docs check [--dir <repo>] [--json]  check Markdown links, anchors and repo paths named in contributor docs
   rwa poster <pack> [--theme dark|light] [--out f.svg] [--size 1280x640]

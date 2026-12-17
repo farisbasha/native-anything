@@ -102,4 +102,93 @@ describe('hosted emulator workflow for Expo dev-bundle ports', () => {
     assert.equal(value('port'), 'p');
     assert.equal(value('nothing.here'), '');
   });
+
+  it('pins the judge to one commit: all but the port and the sample come from it, and it says so (judge.json)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-judge-'));
+    const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
+    const put = (f: string, t: string) => {
+      fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+      fs.writeFileSync(path.join(dir, f), t);
+    };
+    const P = 'packs/react-web-to-expo';
+    git('init', '-q');
+    git('config', 'user.email', 't@example.com');
+    git('config', 'user.name', 't');
+    put('src/judge.ts', 'old judge');
+    put('test/judge.test.ts', 'old test');
+    put(`${P}/snippets/rwa-rn-tree.ts`, 'walker');
+    put('.github/workflows/expo-dev-proof.yml', 'wf');
+    git('add', '-A');
+    git('commit', '-qm', 'judge');
+    const judge = git('rev-parse', 'HEAD');
+    // later: another lane changes src and test together, and the sample is added
+    put('src/judge.ts', 'new judge');
+    put('test/judge.test.ts', 'new test that needs the new judge');
+    put('src/added-later.ts', 'later');
+    put(`${P}/examples/app/src/rwa-rn-tree.ts`, 'walker');
+    put(`${P}/examples/app/port.tsx`, 'port');
+    put(`${P}/proof/app/flow.json`, '{"states":[]}');
+    put(
+      `${P}/proof/app/ci.json`,
+      JSON.stringify({ port: `${P}/examples/app`, flow: `${P}/proof/app/flow.json` }),
+    );
+    git('add', '-A');
+    git('commit', '-qm', 'later');
+    const run = git('rev-parse', 'HEAD');
+    const pin = () =>
+      execFileSync(
+        'bash',
+        [
+          path.join(repo, 'scripts/expo-judge-pin.sh'),
+          judge,
+          `${P}/proof/app/ci.json`,
+          path.join(dir, 'out'),
+        ],
+        {
+          cwd: dir,
+          encoding: 'utf8',
+          stdio: 'pipe',
+        },
+      );
+    pin();
+    const rec = JSON.parse(fs.readFileSync(path.join(dir, 'out/judge.json'), 'utf8'));
+    assert.equal(rec.judgeCommit, judge);
+    assert.equal(rec.runCommit, run);
+    assert.equal(rec.workflowSameAsJudge, true);
+    assert.equal(rec.walkerEqualsJudgeSnippet, true);
+    assert.match(rec.flowSha256, /^[0-9a-f]{64}$/);
+    const has = (f: string) => fs.existsSync(path.join(dir, f));
+    assert.equal(fs.readFileSync(path.join(dir, 'src/judge.ts'), 'utf8'), 'old judge');
+    assert.equal(
+      fs.readFileSync(path.join(dir, 'test/judge.test.ts'), 'utf8'),
+      'old test',
+      'tests are the judge commit too',
+    );
+    assert.equal(has('src/added-later.ts'), false);
+    assert.equal(fs.readFileSync(path.join(dir, `${P}/examples/app/port.tsx`), 'utf8'), 'port');
+    assert.equal(has(`${P}/proof/app/flow.json`), true);
+    // a port with another walker is refused
+    git('checkout', '-q', '--force', run);
+    put(`${P}/examples/app/src/rwa-rn-tree.ts`, 'edited walker');
+    git('commit', '-qam', 'edited walker');
+    assert.throws(
+      pin,
+      (e: { stdout?: string; status?: number }) =>
+        e.status === 1 && /is not the judge's/.test(e.stdout ?? ''),
+    );
+  });
+
+  it('pins the judge before anything is built, and uploads judge.json', () => {
+    const wf = read(WORKFLOW);
+    assert.match(wf, /judge_ref:/);
+    assert.ok(wf.indexOf('expo-judge-pin.sh') < wf.indexOf('npm ci --ignore-scripts && npm run build'));
+    assert.match(wf, /expo-dev-proof-out\/judge\.json/);
+  });
+
+  it("keeps Gradle's downloads between runs (dependency cache only, pinned action)", () => {
+    const wf = read(WORKFLOW);
+    assert.match(wf, /actions\/cache@[0-9a-f]{40} # v\d/);
+    assert.match(wf, /\.gradle\/caches\/modules-2/);
+    assert.ok(wf.indexOf('.gradle/caches') < wf.indexOf('Build the port'));
+  });
 });

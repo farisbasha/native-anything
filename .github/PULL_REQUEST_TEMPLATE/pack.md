@@ -11,12 +11,21 @@
 - [ ] No scripts outside `snippets/` and `examples/`, no third-party logos
 - [ ] I am the maintainer and will answer when a new version breaks this pack
 
+A new pack (cards `harness/contrib/pack.md` and `harness/contrib/pack/`): `rwa pack done <id>` is green, so:
+- [ ] `proof/PREREG.md`: original application, full commit, licence, states or requests, criteria, committed before the port
+- [ ] `proof/PORT-LOG.md`: what I read, the log, the rule ids it became
+- [ ] A local proof report linked in `pack.yaml` (`proof.report`); numbers: <the MATCH line of your run>
+- [ ] `proof/DEFECTS.md`: planted defects, each `caught` or `missed` with the reason
+- [ ] `proof/README.md` "Not covered": what this proof does not show
+
+What is not covered (copy from `proof/README.md`):
+
 - [ ] Changelog fragment `changes/pack-<id>.md`, or `no-changelog: <reason>` below
 
 Proof path (which reference, driver and comparator):
 
 Hosted proof: backend packs get one from a maintainer, who adds the label `run-proof` after reading `rig/` and `port/`. Ask here:
-- [ ] Please run the hosted proof (my local run: report in `examples/api-<id>/results/`, numbers: <the MATCH line of your run>)
+- [ ] Please run the hosted proof (my local run, report linked in `pack.yaml`)
 
 What "green" means: the required check is **`ci-ok`**, which waits for every other CI job. It must be green to merge; the
 hosted proof is separate and never blocks the merge. The first pull request from a new contributor waits for a maintainer

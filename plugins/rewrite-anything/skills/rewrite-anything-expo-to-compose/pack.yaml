@@ -12,6 +12,7 @@ to:
   tested_versions: ["Compose BOM 2024.12.01", "Android 13", "AGP 8.7.2", "Kotlin 2.1.20"]
 profiles: [rn-expo, compose]
 driver: android
+platforms: [android]
 comparator: replica
 maintainers:
   - farisbasha

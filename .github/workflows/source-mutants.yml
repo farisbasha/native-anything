@@ -1,0 +1,133 @@
+name: Source mutants
+
+# Plants realistic porting mistakes in a pack's port SOURCE (one per run, temp copy), runs the pack's own proof on each and
+# records caught or missed (docs/trust-source-mutants.md).
+#   pull request   scaled down: the first 10 mutants of express-to-hono, outcomes compared with the committed report
+#   manual         any pack, any size; `full: true` runs the whole catalogue and uploads the report to commit
+# The no-Docker part (the plan is unchanged, every miss has a reason, planting is reversible) is in `npm test`.
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: 'Pack id, or all'
+        default: express-to-hono
+      full:
+        description: 'The whole catalogue (otherwise --limit)'
+        type: boolean
+        default: false
+      limit:
+        description: 'How many mutants (one of every class first); for a full run empty or 10 means all'
+        default: '10'
+      shards:
+        description: 'Split the run over this many parallel jobs (join with rwa trust merge)'
+        default: '1'
+  pull_request:
+    paths:
+      - '.github/workflows/source-mutants.yml'
+      - 'src/modes/trust/**'
+      - 'src/commands/trust.ts'
+      - 'docs/trust/source-mutants*'
+      - 'examples/api-express-to-hono/**'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          EVENT: ${{ github.event_name }}
+          PACK: ${{ inputs.pack || 'express-to-hono' }}
+          FULL: ${{ inputs.full }}
+          LIMIT: ${{ inputs.limit || '10' }}
+          SHARDS: ${{ inputs.shards || '1' }}
+        run: |
+          node -e '
+            const all = [
+              { pack: "express-to-hono", args: "" },
+              { pack: "express-to-nestjs", args: "" },
+              { pack: "django-to-express", args: "--prove-args=--no-probes --noise-runs 0" },
+              { pack: "vue-to-react", args: "" },
+            ];
+            const e = process.env;
+            let rows;
+            if (e.EVENT === "pull_request") rows = [{ ...all[0], full: false, limit: "10", shard: "" }];
+            else {
+              const n = Math.max(1, Number(e.SHARDS) || 1);
+              rows = all
+                .filter((p) => e.PACK === "all" || p.pack === e.PACK)
+                .flatMap((p) => Array.from({ length: n }, (_, i) => ({ ...p, full: e.FULL === "true", limit: e.FULL === "true" ? (e.LIMIT === "10" ? "" : e.LIMIT) : e.LIMIT, shard: n > 1 ? i + "/" + n : "" })));
+            }
+            console.log("matrix=" + JSON.stringify(rows));
+          ' >> "$GITHUB_OUTPUT"
+
+  mutants:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: corepack enable
+      - name: Pull the base images (Docker Hub now and then answers 429 to hosted runners, so fall back to Google's mirror of it)
+        if: matrix.run.pack != 'vue-to-react'
+        env:
+          PACK: ${{ matrix.run.pack }}
+        run: |
+          dirs=$(node -e 'const fs=require("fs");for(const d of fs.readdirSync("examples")){const f="examples/"+d+"/proof.json";if(fs.existsSync(f)&&JSON.parse(fs.readFileSync(f,"utf8")).pack===process.env.PACK)console.log("examples/"+d)}')
+          imgs=$( { grep -hE '^FROM ' $(for d in $dirs; do ls $d/rig/Dockerfile.* 2>/dev/null; done) | awk '{print $2}'; echo postgres:17-alpine; } | grep -v '^\$' | sort -u)
+          pull() {
+            docker pull -q "$1" >/dev/null 2>&1 && return 0
+            case "$1" in mirror.gcr.io/*) return 1 ;; esac
+            docker pull -q "mirror.gcr.io/library/$1" >/dev/null && docker tag "mirror.gcr.io/library/$1" "$1"
+          }
+          for i in $imgs; do
+            for n in 1 2 3; do pull "$i" && break || { echo "pull $i failed ($n)"; sleep $((n * 20)); }; done
+          done
+          docker images
+      - name: Plant, prove, record
+        env:
+          PACK: ${{ matrix.run.pack }}
+          ARGS: ${{ matrix.run.args }}
+          FULL: ${{ matrix.run.full }}
+          LIMIT: ${{ matrix.run.limit }}
+          SHARD: ${{ matrix.run.shard }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          extra=()
+          [ -n "$ARGS" ] && extra+=("$ARGS")
+          [ -n "$LIMIT" ] && extra+=(--limit "$LIMIT")
+          [ -n "$SHARD" ] && extra+=(--shard "$SHARD")
+          if [ "$FULL" = true ]; then
+            node dist/src/cli.js trust mutate "$PACK" --batch 2 --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/out" "${extra[@]}" | tee "$RUNNER_TEMP/out/run.txt"
+          else
+            node dist/src/cli.js trust mutate "$PACK" --batch 4 --work "$RUNNER_TEMP/work" --compare "docs/trust/source-mutants-$PACK.json" "${extra[@]}" | tee "$RUNNER_TEMP/out/run.txt"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: source-mutants-${{ matrix.run.pack }}${{ matrix.run.shard && format('-shard-{0}', strategy.job-index) || '' }}
+          path: |
+            ${{ runner.temp }}/out
+            ${{ runner.temp }}/work/log.txt
+          retention-days: 30

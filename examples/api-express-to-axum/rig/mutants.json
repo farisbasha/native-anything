@@ -1,0 +1,153 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "express->axum",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`. Each defect is a mistake a Rust port of an Express service makes: serde defaults, Axum defaults, a stricter or tidier rewrite of a quirk.",
+  "defects": [
+    {
+      "id": "tag-list-missing-is-empty",
+      "defect": "an article sent without tagList is created with no tags (the original answers 500 and leaves an author-less article)",
+      "file": "handlers.rs",
+      "old": "        _ => return Err(AppError::js(\"tagList is not iterable\")),",
+      "new": "        _ => Vec::new(),",
+      "expectedCaught": true
+    },
+    {
+      "id": "rollback-on-tag-failure",
+      "defect": "a failed tag loop deletes the article it just inserted (a transaction the original does not have)",
+      "file": "handlers.rs",
+      "old": "        _ => return Err(AppError::js(\"tagList is not iterable\")),",
+      "new": "        _ => {\n            sqlx::query(r#\"DELETE FROM \"Articles\" WHERE \"id\" = $1\"#).bind(id).execute(&st.db).await?;\n            return Err(AppError::js(\"tagList is not iterable\"));\n        }",
+      "expectedCaught": true
+    },
+    {
+      "id": "bad-json-422",
+      "defect": "a body that is not valid JSON answers 422 instead of 500",
+      "file": "express.rs",
+      "old": "Err(m) => return AppError::js(m).into_response(),",
+      "new": "Err(m) => return AppError::Validation(m).into_response(),",
+      "expectedCaught": true
+    },
+    {
+      "id": "null-bio-dropped",
+      "defect": "a null bio is left out of the JSON (skip_serializing_if) instead of written as null",
+      "file": "db.rs",
+      "old": "        m.insert(\"bio\".into(), json!(self.bio));",
+      "new": "        if let Some(b) = &self.bio {\n            m.insert(\"bio\".into(), json!(b));\n        }",
+      "expectedCaught": true
+    },
+    {
+      "id": "followers-count-snake-case",
+      "defect": "the profile field is serialised as followers_count (serde's default field name)",
+      "file": "handlers.rs",
+      "old": "    m.insert(\"followersCount\".into(), Value::from(count));\n    Ok(m)",
+      "new": "    m.insert(\"followers_count\".into(), Value::from(count));\n    Ok(m)",
+      "expectedCaught": true
+    },
+    {
+      "id": "dates-without-millis",
+      "defect": "createdAt and updatedAt lose their milliseconds (2026-12-17T01:18:00Z)",
+      "file": "db.rs",
+      "old": "\"%Y-%m-%dT%H:%M:%S%.3fZ\"",
+      "new": "\"%Y-%m-%dT%H:%M:%SZ\"",
+      "expectedCaught": false,
+      "missReason": "the comparator replaces ISO timestamps by a placeholder before it compares (createdAt and updatedAt are <ts> on both sides), so the format of a date is not compared"
+    },
+    {
+      "id": "token-scheme-required",
+      "defect": "only the `Token` scheme is accepted (the original takes the second word whatever the scheme)",
+      "file": "auth.rs",
+      "old": "let token = h.split(' ').nth(1).unwrap_or(\"\");",
+      "new": "let token = h.strip_prefix(\"Token \").unwrap_or(\"\");",
+      "expectedCaught": true
+    },
+    {
+      "id": "case-sensitive-routes",
+      "defect": "the Express path matching layer is dropped: routes become case-sensitive and a trailing slash no longer matches",
+      "file": "main.rs",
+      "old": "let rewritten = tower::util::MapRequestLayer::new(express::express_path).layer(app);",
+      "new": "let rewritten = app;",
+      "expectedCaught": true
+    },
+    {
+      "id": "cors-header-dropped",
+      "defect": "responses no longer carry Access-Control-Allow-Origin",
+      "file": "express.rs",
+      "old": "    r.headers_mut().insert(\"access-control-allow-origin\", HeaderValue::from_static(\"*\"));\n",
+      "new": "",
+      "expectedCaught": false,
+      "missReason": "the comparison reads status, content type, www-authenticate, allow and location only; CORS headers are not compared"
+    },
+    {
+      "id": "negative-limit-clamped",
+      "defect": "a negative or unparsable limit is clamped to 0 instead of reaching Postgres",
+      "file": "handlers.rs",
+      "old": "let limit = lim.map(|l| parse_int(&l.js_string())).unwrap_or(3.0);",
+      "new": "let limit = lim.map(|l| parse_int(&l.js_string()).max(0.0)).unwrap_or(3.0);",
+      "expectedCaught": true
+    },
+    {
+      "id": "count-distinct",
+      "defect": "articlesCount counts distinct articles instead of the original's article-tag rows",
+      "file": "db.rs",
+      "old": "r#\"SELECT count(\"Article\".\"id\") AS \"count\" FROM \"Articles\" AS \"Article\" {tag_join} {author_on}{};\"#",
+      "new": "r#\"SELECT count(DISTINCT \"Article\".\"id\") AS \"count\" FROM \"Articles\" AS \"Article\" {tag_join} {author_on}{};\"#",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-guard-fixed",
+      "defect": "PUT /api/user without a password keeps the old hash (the original always hashes and fails with 500)",
+      "file": "handlers.rs",
+      "old": "    let hash = bcrypt_hash(password)?;\n    let current",
+      "new": "    let hash = match password {\n        None => me.user.password.clone().unwrap_or_default(),\n        _ => bcrypt_hash(password)?,\n    };\n    let current",
+      "expectedCaught": true
+    },
+    {
+      "id": "favorite-without-lookup",
+      "defect": "favoriting inserts without looking for the pair first, so a second favorite hits the primary key",
+      "file": "handlers.rs",
+      "old": "        if exists.is_none() {\n            sqlx::query(&format!(\n                r#\"INSERT INTO \"Favorites\"",
+      "new": "        if exists.is_none() || true {\n            sqlx::query(&format!(\n                r#\"INSERT INTO \"Favorites\"",
+      "expectedCaught": true
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "a missing login answers 403 instead of 401",
+      "file": "errors.rs",
+      "old": "AppError::Unauthorized => (StatusCode::UNAUTHORIZED,",
+      "new": "AppError::Unauthorized => (StatusCode::FORBIDDEN,",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "file": "handlers.rs",
+      "old": "    if owner != Some(me.user.id) {\n        return Err(AppError::Forbidden(\"comment\"));\n    }\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "the password is stored without hashing",
+      "file": "handlers.rs",
+      "old": "    vals.push(Some(hash));",
+      "new": "    vals.push(as_param(password.unwrap()));",
+      "expectedCaught": true
+    },
+    {
+      "id": "method-not-allowed-405",
+      "defect": "Axum's 405 for a known path with another method is kept (Express answers 404)",
+      "file": "main.rs",
+      "old": "        .method_not_allowed_fallback(express::not_found)\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "article-delete-any-author",
+      "defect": "any logged-in user can delete any article",
+      "file": "handlers.rs",
+      "old": "    check_owner(me, &a)?;\n    sqlx::query(&format!(r#\"DELETE FROM \"Articles\"",
+      "new": "    sqlx::query(&format!(r#\"DELETE FROM \"Articles\"",
+      "expectedCaught": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# sqlc generate (sqlc 1.31) writes src/store/*.go from the schema and the queries. The generated files are committed.
+version: "2"
+sql:
+  - engine: sqlite
+    schema: src/store/schema.sql
+    queries: src/store/queries.sql
+    gen:
+      go:
+        package: store
+        out: src/store
+        emit_pointers_for_null_types: true
+        overrides:
+          # sqlite-jdbc stores java.sql.Timestamp as integer milliseconds; the port reads and writes the same integers
+          - db_type: TIMESTAMP
+            go_type: int64
+        rename:
+          articleid: ArticleID
+          articleslug: ArticleSlug
+          articletitle: ArticleTitle
+          articledescription: ArticleDescription
+          articlebody: ArticleBody
+          articlecreatedat: ArticleCreatedAt
+          articleupdatedat: ArticleUpdatedAt
+          tagname: TagName
+          userid: UserID
+          userusername: UserUsername
+          userbio: UserBio
+          userimage: UserImage
+          commentid: CommentID
+          commentbody: CommentBody
+          commentcreatedat: CommentCreatedAt
+          commentarticleid: CommentArticleID
+          commentuserid: CommentUserID
+          followuserid: FollowUserID

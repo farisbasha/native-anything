@@ -13,12 +13,39 @@ that matches yours:
 A backend pair also needs a proof folder: after step 2 run `rwa new proof <pack-id>` and follow
 [Add another pair](../api-proofs.md#add-another-pair), which is the eight-command version of this page for backends.
 
+**With a coding agent?** The same path is written as cards an agent follows step by step: start at
+[`harness/contrib/pack.md`](../../harness/contrib/pack.md), which lists the step cards in order (choose the original,
+pre-register, port with a log, prove, when a proof fails, submit) and one card per proof kind (api, web, app). AGENTS.md,
+CLAUDE.md and the Cursor and Copilot files all point there.
+
+## The definition of done
+
+A new pack is ready for review when `rwa pack done <id>` is green; `rwa pr ready` blocks on the same lines for a pack
+that has no proof report on main (a pull request with only the pre-registration is held to that part, a bare scaffold to
+none of it):
+
+| Line | What it needs | Card |
+| --- | --- | --- |
+| status | no `status` in `pack.yaml` (the ledger decides it) | `pack.md` 04 |
+| evidence | every mapping file has an evidence link; no `TODO(pack)` left | `pack.md` 03 |
+| pre-registration | `proof/PREREG.md`: application URL, full commit, permissive licence, at least 3 states or requests, criteria, what is not compared | `pack/1-original.md`, `pack/2-prereg.md` |
+| order | PREREG.md complete and committed before the first port file; after that only "Amendments" may change | `pack/2-prereg.md` |
+| port log | `proof/PORT-LOG.md`: what you read, at least 3 log entries, the rule ids they became (each must exist) | `pack/3-port.md` |
+| report | a local proof report linked as `proof.report`, valid schema v0; for api the noise floor is measured | `pack/4-prove.md` |
+| defects | `proof/DEFECTS.md`: at least 3 planted defects, each `caught` or `missed` with the reason | `pack/4-prove.md` |
+| not covered | `proof/README.md` "## Not covered" lists at least one thing | `pack/6-submit.md` |
+
+`rwa new pack` writes the three proof notes with `TODO(pack)` markers. A pack with several applications keeps them per
+application (`proof/<app>/` or `examples/<app>/`). A red proof result does not block: an honest
+failing report is a valid pull request (card `pack/5-fails.md`).
+
 Never fear the checker: `rwa pack check` runs on your machine and in CI, reads files and nothing
 else, and tells you what to fix. Nothing in your pack is ever executed by the project.
 
 ## 1. Check the pair is not taken
 
-Look at [PACKS.md](../../PACKS.md), the folders in [packs/](../../packs) and the open issues labelled `pack:new`. If someone has the pair,
+Pick a pair from the wanted migrations if there is a list, or an issue labelled `pack:new`. Look at
+[PACKS.md](../../PACKS.md), the folders in [packs/](../../packs) and the open issues labelled `pack:new`. If someone has the pair,
 offer to co-maintain. If you only want one, open a "Request a migration" issue.
 
 Looking for a pair to build? [`packs/wanted.yaml`](../../packs/wanted.yaml) lists the ones nobody has built yet (`rwa wanted`,

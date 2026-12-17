@@ -69,6 +69,15 @@ on:
         description: Noise probe instead of a proof (scripts/android-noise-probe.sh, screens = the screens to probe, empty = today habit)
         default: false
         type: boolean
+      defects:
+        description: After the proof, build and prove each planted defect of defects.json next to the config (RWA_DEFECT=<id>, only the screen it touches)
+        default: false
+        type: boolean
+      emu_profile:
+        description: 'Emulator device profile. pixel_6 (1080 x 2400) is the default; pixel_2 (1080 x 1920, 16:9) for an original that targets an SDK below 26, which Android letterboxes at a 1.86 aspect ratio on a taller screen'
+        default: pixel_6
+        type: choice
+        options: [pixel_6, pixel_2]
       kind:
         description: 'What this run is for the ledger: prove (maintainer proof), repro or fresh. Only a light, all-screens run of the Compose pack config on main, with the original built here, is recorded.'
         default: prove
@@ -81,6 +90,8 @@ on:
     paths:
       - '.github/workflows/android-proof.yml'
       - 'scripts/android-proof.sh'
+      - 'scripts/android-defects.sh'
+      - 'scripts/android-defects.mjs'
 
 env:
   CONFIG: ${{ inputs.config || 'examples/streakly-flutter/rewrite-anything.config.json' }}
@@ -104,7 +115,7 @@ env:
   LEDGER_STREAKS_SHA: 1a7bcfa0fa31cff26c418ca500bbabf6fb692652
   API_LEVEL: '34'
   EMU_TARGET: google_apis
-  EMU_PROFILE: pixel_6
+  EMU_PROFILE: ${{ inputs.emu_profile || 'pixel_6' }}
   EMU_ARCH: x86_64
 
 jobs:
@@ -146,7 +157,7 @@ jobs:
       - name: Prepare the config (appearance override, device = emulator)
         run: |
           CFGDIR=$(dirname "$CONFIG")
-          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";j.statusBarPt=48;j.launchWaitMs=6000;fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
+          node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1]));j.appearance=process.env.APPEARANCE;j.device="emulator-5554";if(process.env.EMU_PROFILE==="pixel_6")j.statusBarPt=48;j.launchWaitMs=6000;fs.writeFileSync(process.argv[2],JSON.stringify(j,null,2))' "$CONFIG" "$CFGDIR/ci.config.json"
           echo "CI_CONFIG=$GITHUB_WORKSPACE/$CFGDIR/ci.config.json" >> "$GITHUB_ENV"
           echo "CI_DIR=$GITHUB_WORKSPACE/$CFGDIR" >> "$GITHUB_ENV"
           echo "RWA_OUT=$RUNNER_TEMP/rwa-out" >> "$GITHUB_ENV"
@@ -257,6 +268,11 @@ jobs:
         timeout-minutes: 90
         run: bash scripts/android-proof.sh
 
+      - name: Planted defects, one by one
+        if: ${{ !inputs.probe && inputs.defects }}
+        timeout-minutes: 120
+        run: bash scripts/android-defects.sh
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -268,6 +284,7 @@ jobs:
             ${{ runner.temp }}/rwa-out/ref
             ${{ runner.temp }}/rwa-out/noise
             ${{ runner.temp }}/rwa-out/probe
+            ${{ runner.temp }}/rwa-out/defects
           if-no-files-found: warn
           retention-days: 30
 
@@ -277,7 +294,7 @@ jobs:
         # job is recorded: no screen subset, no structural capture, no other appearance. Emulator captures stay labelled as such.
         if: >-
           always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' &&
-          env.LEDGER_PACK != '' && (inputs.original || 'build') == 'build' && inputs.structural == ''
+          env.LEDGER_PACK != '' && (inputs.original || 'build') == 'build' && inputs.structural == '' && !inputs.defects
         env:
           KIND: ${{ inputs.kind || 'prove' }}
           PR: ${{ inputs.pr }}
@@ -310,7 +327,7 @@ jobs:
       - name: Upload the ledger artifact
         if: >-
           always() && github.event_name != 'pull_request' && !inputs.probe && env.APPEARANCE == 'light' && inputs.screens == '' &&
-          env.LEDGER_PACK != '' && (inputs.original || 'build') == 'build' && inputs.structural == ''
+          env.LEDGER_PACK != '' && (inputs.original || 'build') == 'build' && inputs.structural == '' && !inputs.defects
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-proof-ledger

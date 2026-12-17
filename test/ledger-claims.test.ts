@@ -72,7 +72,13 @@ describe('check-proofs --pr', () => {
     git('init', '-q', '-b', 'main');
     git('add', '-A');
     git('commit', '-q', '-m', 'base');
-    writeEntry(ledger, { pack: PACK, runId: '777', result: 'error' });
+    writeEntry(ledger, {
+      pack: PACK,
+      runId: '777',
+      result: 'error',
+      surface: 'web',
+      workflow: 'Web proof (hosted)',
+    });
   });
   after(() => fs.rmSync(dir, { recursive: true, force: true }));
 

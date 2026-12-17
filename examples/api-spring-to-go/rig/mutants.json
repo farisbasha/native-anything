@@ -1,0 +1,138 @@
+{
+  "schema": "rewrite-anything/seeded-defect-patches@0",
+  "pair": "spring->go",
+  "note": "One planted defect per entry: in port/src/<file> the text `old` (exactly once) becomes `new`. Run with scripts/api-proof/mutants.mjs. `expectedCaught: false` needs a `missReason`.",
+  "defects": [
+    {
+      "id": "no-author-check-article-delete",
+      "defect": "any user can delete any article",
+      "file": "handlers.go",
+      "old": "\tif art.UserID == nil || me(r).ID != *art.UserID {\n\t\treturn 0, nil, forbidden()\n\t}\n\treturn http.StatusNoContent, nil, a.q.DeleteArticle(ctx, art.ID)",
+      "new": "\treturn http.StatusNoContent, nil, a.q.DeleteArticle(ctx, art.ID)",
+      "expectedCaught": true
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "file": "handlers.go",
+      "old": "\tif !(art.UserID != nil && uid == *art.UserID) && !(c.CommentUserID != nil && uid == *c.CommentUserID) {\n\t\treturn 0, nil, forbidden()\n\t}\n",
+      "new": "\t_ = uid\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "tags-not-stored",
+      "defect": "tags of a new article are not linked to it",
+      "file": "commands.go",
+      "old": "if err := q.InsertArticleTag(ctx, store.InsertArticleTagParams{ArticleID: id, TagID: tagID}); err != nil {",
+      "new": "if err := error(nil); err != nil {",
+      "expectedCaught": true
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing at registration",
+      "file": "commands.go",
+      "old": "h, bio, image := string(hash), \"\", defaultImage",
+      "new": "h, bio, image := password, \"\", defaultImage\n\t_ = hash",
+      "expectedCaught": true
+    },
+    {
+      "id": "error-envelope",
+      "defect": "validation error body key renamed",
+      "file": "http.go",
+      "old": "Body: map[string]any{\"errors\": f}}",
+      "new": "Body: map[string]any{\"error\": f}}",
+      "expectedCaught": true
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "401 answered as 403",
+      "file": "http.go",
+      "old": "func unauthorized() *HTTPFail { return &HTTPFail{Status: http.StatusUnauthorized} }",
+      "new": "func unauthorized() *HTTPFail { return &HTTPFail{Status: http.StatusForbidden} }",
+      "expectedCaught": true
+    },
+    {
+      "id": "validation-message",
+      "defect": "another message for a blank username",
+      "file": "handlers.go",
+      "old": "errs.Add(\"username\", \"can't be empty\")",
+      "new": "errs.Add(\"username\", \"must not be blank\")",
+      "expectedCaught": true
+    },
+    {
+      "id": "pagination-limit-cap",
+      "defect": "limit above 100 is no longer capped",
+      "file": "queries.go",
+      "old": "\t\tp.limit = 100\n",
+      "new": "\t\tp.limit = limit\n",
+      "expectedCaught": false,
+      "missReason": "Too few rows: no request of the corpus has more than 100 articles to list, so a cap of 100 and no cap give the same answer. A corpus with more rows than the cap is needed to see it."
+    },
+    {
+      "id": "favorite-count-off",
+      "defect": "list views report one favourite too many",
+      "file": "queries.go",
+      "old": "art.favoritesCount = counts[art.id]",
+      "new": "art.favoritesCount = counts[art.id] + 1",
+      "expectedCaught": true
+    },
+    {
+      "id": "profile-following-always-false",
+      "defect": "profiles never show that the reader follows the author",
+      "file": "queries.go",
+      "old": "if p.following, err = a.isFollowing(ctx, current.ID, u.ID); err != nil {",
+      "new": "if _, err = a.isFollowing(ctx, current.ID, u.ID); err != nil {",
+      "expectedCaught": true
+    },
+    {
+      "id": "delete-article-200",
+      "defect": "deleting an article answers 200 with a body instead of 204",
+      "file": "handlers.go",
+      "old": "\treturn http.StatusNoContent, nil, a.q.DeleteArticle(ctx, art.ID)",
+      "new": "\treturn http.StatusOK, map[string]string{}, a.q.DeleteArticle(ctx, art.ID)",
+      "expectedCaught": true
+    },
+    {
+      "id": "content-type-charset",
+      "defect": "JSON answered with a charset",
+      "file": "http.go",
+      "old": "w.Header().Set(\"Content-Type\", \"application/json\")",
+      "new": "w.Header().Set(\"Content-Type\", \"application/json; charset=utf-8\")",
+      "expectedCaught": false,
+      "missReason": "The comparator compares the media type without its parameters (compare/response.ts mediaType), so `application/json; charset=utf-8` equals `application/json`. Not a header of normalise.headers either. Covered by the content type assertion in port/src/json_test.go (TestBootErrorPage) instead."
+    },
+    {
+      "id": "gate-after-routing",
+      "defect": "the security gate no longer stops anonymous requests before routing",
+      "file": "main.go",
+      "old": "if user == nil && !allowedAnonymously(r.Method, raw) {",
+      "new": "if user == nil && !allowedAnonymously(r.Method, raw) && false {",
+      "expectedCaught": true
+    },
+    {
+      "id": "cors-vary-missing",
+      "defect": "the Vary headers of the CORS filter are dropped",
+      "file": "cors.go",
+      "old": "\th.Add(\"Vary\", \"Origin\")\n\th.Add(\"Vary\", \"Access-Control-Request-Method\")\n\th.Add(\"Vary\", \"Access-Control-Request-Headers\")\n",
+      "new": "",
+      "expectedCaught": true
+    },
+    {
+      "id": "update-password-hashed",
+      "defect": "PUT /user hashes the new password (the original stores it as sent)",
+      "file": "commands.go",
+      "old": "\t\tu.Password = password\n",
+      "new": "\t\tif hb, err := bcrypt.GenerateFromPassword(bcryptInput(*password), 10); err == nil {\n\t\t\th := string(hb)\n\t\t\tu.Password = &h\n\t\t}\n",
+      "expectedCaught": true
+    },
+    {
+      "id": "time-format-trailing-zeros",
+      "defect": "timestamps drop trailing zeros of the milliseconds (time.RFC3339Nano)",
+      "file": "queries.go",
+      "old": "func isoMillis(ms int64) string { return time.UnixMilli(ms).UTC().Format(\"2006-01-02T15:04:05.000Z\") }",
+      "new": "func isoMillis(ms int64) string { return time.UnixMilli(ms).UTC().Format(time.RFC3339Nano) }",
+      "expectedCaught": false,
+      "missReason": "Timestamps are masked by the built-in timestamps normaliser before the bodies are compared, so a format change inside an ISO timestamp is invisible to the proof (and only about one in ten millisecond values ends in 0). Covered by TestIsoMillisKeepsTrailingZeros in port/src/json_test.go."
+    }
+  ]
+}

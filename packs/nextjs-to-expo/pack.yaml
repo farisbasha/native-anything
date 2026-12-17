@@ -12,6 +12,7 @@ to:
   tested_versions: ["Expo SDK 58", "Expo Router 58", "React Native 0.88", "Expo Go 58 (development bundle)", "Android 13"]
 profiles: []
 driver: web
+platforms: [ios, android]
 comparator: structural
 maintainers:
   - farisbasha

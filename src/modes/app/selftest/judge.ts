@@ -15,6 +15,8 @@ export interface PairContext {
   edgeBandPx?: number;
   edgeBandShape?: 'box' | 'cross';
   edgeMatchShare?: number;
+  /** Count flat-to-flat swaps (judge option, off = the judge as before). */
+  countFlatSwaps?: boolean;
 }
 
 /** The checks of the judge that can fire. */
@@ -50,6 +52,7 @@ export function judgePair(
     edgeBandPx: ctx.edgeBandPx,
     edgeBandShape: ctx.edgeBandShape,
     edgeMatchShare: ctx.edgeMatchShare,
+    countFlatSwaps: ctx.countFlatSwaps,
   });
   const frames =
     originalEls && nativeEls ? compareFrames(originalEls, nativeEls, ctx.thresholds.framePt) : null;

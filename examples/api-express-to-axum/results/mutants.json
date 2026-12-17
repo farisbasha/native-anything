@@ -1,0 +1,251 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "express->axum",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "tag-list-missing-is-empty",
+      "defect": "an article sent without tagList is created with no tags (the original answers 500 and leaves an author-less article)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 201 on axum; express returns 500",
+      "findings": 48,
+      "top": [
+        "POST /api/articles returns 201 on axum; express returns 500",
+        "POST /api/articles/{{slug}}/comments returns 201 on axum; express returns 404",
+        "GET /api/articles/{{slug}}/comments returns 200 on axum; express returns 404",
+        "GET /api/articles/{{slug}}/comments returns 200 on axum; express returns 404"
+      ]
+    },
+    {
+      "id": "rollback-on-tag-failure",
+      "defect": "a failed tag loop deletes the article it just inserted (a transaction the original does not have)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 500 on axum; express returns 422",
+      "findings": 3,
+      "top": [
+        "POST /api/articles returns 500 on axum; express returns 422",
+        "GET /api/articles returns 200 on axum; express returns 500",
+        "GET /api/articles (limit=0): value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "bad-json-422",
+      "defect": "a body that is not valid JSON answers 422 instead of 500",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users (body is not valid JSON) returns 422 on axum; express returns 500",
+      "findings": 25,
+      "top": [
+        "POST /api/users (body is not valid JSON) returns 422 on axum; express returns 500",
+        "POST /api/users (body is null) returns 422 on axum; express returns 500",
+        "POST /api/articles (body is not valid JSON) returns 422 on axum; express returns 500",
+        "POST /api/articles (body is null) returns 422 on axum; express returns 500"
+      ]
+    },
+    {
+      "id": "null-bio-dropped",
+      "defect": "a null bio is left out of the JSON (skip_serializing_if) instead of written as null",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users: axum omits field(s) `user.bio` that express returns",
+      "findings": 59,
+      "top": [
+        "POST /api/users: axum omits field(s) `user.bio` that express returns",
+        "POST /api/articles: axum omits field(s) `article.author.bio` that express returns",
+        "GET /api/articles: axum omits field(s) `articles[0].author.bio` that express returns",
+        "GET /api/articles: axum omits field(s) `articles[0].author.bio` that express returns"
+      ]
+    },
+    {
+      "id": "followers-count-snake-case",
+      "defect": "the profile field is serialised as followers_count (serde's default field name)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return",
+      "findings": 54,
+      "top": [
+        "POST /api/articles: axum adds field(s) `article.author.followers_count` that express does not return",
+        "POST /api/articles: axum omits field(s) `article.author.followersCount` that express returns",
+        "POST /api/profiles/feedc_{{uid}}/follow: axum adds field(s) `profile.followers_count` that express does not return",
+        "POST /api/profiles/feedc_{{uid}}/follow: axum omits field(s) `profile.followersCount` that express returns"
+      ]
+    },
+    {
+      "id": "dates-without-millis",
+      "defect": "createdAt and updatedAt lose their milliseconds (2026-12-17T01:18:00Z)",
+      "expectedCaught": false,
+      "missReason": "the comparator replaces ISO timestamps by a placeholder before it compares (createdAt and updatedAt are <ts> on both sides), so the format of a date is not compared",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "token-scheme-required",
+      "defect": "only the `Token` scheme is accepted (the original takes the second word whatever the scheme)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 1 row(s) stored by express are not stored by axum after the same requests",
+      "findings": 41,
+      "top": [
+        "articles: 1 row(s) stored by express are not stored by axum after the same requests",
+        "comments: 1 row(s) stored by express are not stored by axum after the same requests",
+        "follows: 1 row(s) stored by axum that express does not store",
+        "POST /api/articles (Authorization uses the scheme Bearer) returns 500 on axum; express returns 201"
+      ]
+    },
+    {
+      "id": "case-sensitive-routes",
+      "defect": "the Express path matching layer is dropped: routes become case-sensitive and a trailing slash no longer matches",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /API/Tags (limit=0) returns 404 on axum; express returns 200",
+      "findings": 30,
+      "top": [
+        "GET /API/Tags (limit=0) returns 404 on axum; express returns 200",
+        "GET /API/Tags (limit=-1) returns 404 on axum; express returns 200",
+        "GET /API/Tags (limit=1000000) returns 404 on axum; express returns 200",
+        "GET /API/Tags (limit=abc) returns 404 on axum; express returns 200"
+      ]
+    },
+    {
+      "id": "cors-header-dropped",
+      "defect": "responses no longer carry Access-Control-Allow-Origin",
+      "expectedCaught": false,
+      "missReason": "the comparison reads status, content type, www-authenticate, allow and location only; CORS headers are not compared",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "negative-limit-clamped",
+      "defect": "a negative or unparsable limit is clamped to 0 instead of reaching Postgres",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles (limit=-1) returns 200 on axum; express returns 500",
+      "findings": 2,
+      "top": [
+        "GET /api/articles (limit=-1) returns 200 on axum; express returns 500",
+        "GET /api/Articles/Feed (limit=-1) returns 200 on axum; express returns 500"
+      ]
+    },
+    {
+      "id": "count-distinct",
+      "defect": "articlesCount counts distinct articles instead of the original's article-tag rows",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /api/articles: value of `articlesCount` differs",
+      "findings": 8,
+      "top": [
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs",
+        "GET /api/articles: value of `articlesCount` differs"
+      ]
+    },
+    {
+      "id": "password-guard-fixed",
+      "defect": "PUT /api/user without a password keeps the old hash (the original always hashes and fails with 500)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "users.email: 2 row(s) with values that do not match /@/ in axum, 1 in express",
+      "findings": 36,
+      "top": [
+        "users.email: 2 row(s) with values that do not match /@/ in axum, 1 in express",
+        "users: 1 row(s) stored by axum that express does not store",
+        "users: 1 row(s) stored by express are not stored by axum after the same requests",
+        "PUT /api/user returns 200 on axum; express returns 500"
+      ]
+    },
+    {
+      "id": "favorite-without-lookup",
+      "defect": "favoriting inserts without looking for the pair first, so a second favorite hits the primary key",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 500 on axum; express returns 200",
+      "findings": 2,
+      "top": [
+        "POST /api/articles/{{slug}}/favorite (Authorization uses the scheme Bearer) returns 500 on axum; express returns 200",
+        "POST /api/articles/h-llo-w-rld-{{uid}}/favorite returns 500 on axum; express returns 200"
+      ]
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "a missing login answers 403 instead of 401",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/articles returns 403 on axum; express returns 401",
+      "findings": 66,
+      "top": [
+        "POST /api/articles returns 403 on axum; express returns 401",
+        "PUT /api/articles/some-slug returns 403 on axum; express returns 401",
+        "DELETE /api/articles/some-slug returns 403 on axum; express returns 401",
+        "GET /api/articles/feed returns 403 on axum; express returns 401"
+      ]
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/articles/{{slug}}/comments/{{cid}} returns 200 on axum; express returns 403",
+      "findings": 2,
+      "top": [
+        "DELETE /api/articles/{{slug}}/comments/{{cid}} returns 200 on axum; express returns 403",
+        "DELETE /api/articles/{{slug}}/comments/{{cid}} returns 404 on axum; express returns 200"
+      ]
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "the password is stored without hashing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /api/users/login returns 422 on axum; express returns 200",
+      "findings": 3,
+      "top": [
+        "POST /api/users/login returns 422 on axum; express returns 200",
+        "POST /api/users/login returns 422 on axum; express returns 200",
+        "users.password: stored value differs for 18 row(s), e.g. {username=role_other_r1}: \"bcrypt10\" vs \"other(11)\""
+      ]
+    },
+    {
+      "id": "method-not-allowed-405",
+      "defect": "Axum's 405 for a known path with another method is kept (Express answers 404)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /api/profiles/%E0%A4%A (DELETE on a GET route) returns 405 on axum; express returns 500",
+      "findings": 12,
+      "top": [
+        "DELETE /api/profiles/%E0%A4%A (DELETE on a GET route) returns 405 on axum; express returns 500",
+        "DELETE /api/articles (DELETE on a GET route): content type is \"none\" on axum, \"text/html\" on express",
+        "DELETE /api/articles (DELETE on a GET route) returns 405 on axum; express returns 404",
+        "PUT /api/articles/some-slug/favorite (PUT on a DELETE route): content type is \"none\" on axum, \"text/html\" on express"
+      ]
+    },
+    {
+      "id": "article-delete-any-author",
+      "defect": "any logged-in user can delete any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles: 1 row(s) stored by express are not stored by axum after the same requests",
+      "findings": 19,
+      "top": [
+        "articles: 1 row(s) stored by express are not stored by axum after the same requests",
+        "comments: 1 row(s) stored by express are not stored by axum after the same requests",
+        "favorites: 1 row(s) stored by express are not stored by axum after the same requests",
+        "DELETE /api/articles/{{slug}} returns 200 on axum; express returns 403"
+      ]
+    }
+  ]
+}

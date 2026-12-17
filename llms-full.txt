@@ -553,6 +553,77 @@ reports the stretched box and SwiftUI the glyph box (fine). One iteration takes 
 
 ---
 
+## Pack skill: rewrite-anything-express-to-axum
+
+# Express to Axum
+
+You port a running Express service to Rust with Axum. The original keeps running as the reference; `rwa prove api`
+replays one request corpus against both and compares status, headers, body, database rows and the permission
+matrix. An endpoint group is done when the same requests return the same responses from both services, the rows each
+side stored are the same, and the access matrix shows no new open door.
+
+Status: experimental until a hosted CI run of the proof is on the ledger (see `proof/README.md`). The proof here was
+measured on one pair (the RealWorld backend, Express 5 with Sequelize and Postgres, 19 endpoints). It does not cover
+CORS headers, uploads, streaming, websockets, background jobs or performance.
+
+## Guardrails
+
+- Do not change the original service. It is the reference.
+- Keep its database schema and its error texts. Many of the original's answers are JavaScript errors turned into
+  500s; they are part of the API until a person decides otherwise (`errors.02`, `behaviour-to-keep.md`).
+- Do not tighten what JavaScript accepts with Rust types: read bodies as `serde_json::Value` (`json.01`).
+- Do not add a transaction, a validation or a clamp the original does not have. Each one is a seeded defect the proof
+  catches (`examples/api-express-to-axum/rig/mutants.json`).
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below.
+
+1. **Inventory.** List the routes (`app.use`, routers and their order), the middleware, the models and their
+   associations, and every place that reads `req.body`, `req.query`, `req.params` and headers (`pre-port.*`).
+2. **Run the original once** from its pinned commit in a container with its own database, with the ORM's query log
+   on. Keep `exchanges/old.jsonl` and the SQL; dump the schema.
+3. **Scaffold the Axum service**: the layers in Express' order (`routing.*`), the `AppError` type (`errors.01`),
+   the JavaScript helpers (`json.*`), the schema and the pool (`data.01`), the auth extractor (`auth.*`), the
+   Dockerfile (`build.*`).
+4. **Port one endpoint group** in the original's statement order (`per-unit.*`).
+5. **Compare.** `npx rewrite-anything prove api --config <config>`. Use `--no-probes --noise-runs 0` for a fast
+   loop and the full run for the proof. Fix one cause per run, in the port, never in the original.
+6. **Plant defects.** Put one realistic mistake at a time in the port (a dropped owner check, a renamed key, a clamped
+   limit), run the proof, and expect a finding; give every miss a reason. The rewrite-anything repository has a runner
+   for this (`scripts/api-proof/mutants.mjs`).
+7. **Report.** Keep the report, the board, the seeded-defect table and the port log with the port. Say what the
+   corpus does not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `express-to-axum/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (6) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (7) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (7) |
+| [mappings/auth.md](mappings/auth.md) | port, fix | auth | `auth.*` (6) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (9) |
+| [mappings/build.md](mappings/build.md) | scaffold, prove | global, build | `build.*` (6) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data, query | `data.*` (11) |
+| [mappings/errors.md](mappings/errors.md) | port, fix | errors, handlers | `errors.*` (6) |
+| [mappings/json.md](mappings/json.md) | port, fix | handlers, serialization | `json.*` (7) |
+| [mappings/routing.md](mappings/routing.md) | scaffold, port, fix | global, routing, query | `routing.*` (10) |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, not against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it; a Rust
+port names its lock file as `buildCache` so the hosted build reuses its dependency layers.
+
+---
+
 ## Pack skill: rewrite-anything-express-to-fastify
 
 # Express to Fastify
@@ -1416,6 +1487,77 @@ Ids are short; the full id is `react-web-to-expo/<id>`. Cite them in your mappin
 - Inline runs: sibling inline elements are one text with spans on the web side, so the port needs one `Text` with nested `Text` (`text.02`).
 - Colour differences below about 14 (CIE76) are not detected. A 5 % wider string in another font is not a defect.
 - Decorative text is part of the tree (Unicode icons, ruby pinyin), so it must exist in the port.
+
+---
+
+## Pack skill: rewrite-anything-spring-to-go
+
+# Spring Boot to Go
+
+You port a running Spring Boot service to Go. The original keeps running as the reference; `rwa prove api` replays
+one request corpus against both and compares status, headers, body, database rows and the permission matrix. An
+endpoint is done when the same request returns the same response from both services, the rows each side stored are
+the same, and the access matrix shows no new open door.
+
+The target is the Go standard library: `net/http` with Go 1.22 method patterns (`"GET /articles/{slug}"`), sqlc for the
+SQL the original's mappers hold, `database/sql`, `log/slog`. Gin, Echo or chi are more code between you and the
+behaviour you must copy (their 404, 405, trailing slash and binding rules are their own); add a router only when the
+original's routing cannot be expressed with `ServeMux` and one wrapping handler.
+
+Status: experimental until the proof is in the ledger (see `proof/README.md`). Measured on one pair: the RealWorld
+backend (REST part, 19 endpoints, SQLite through MyBatis), the same original and corpus as `spring-to-nestjs`. It does
+not cover GraphQL, decimals, streaming, uploads, websockets, scheduled jobs or performance.
+
+## How to work
+
+The rewrite-anything kernel (K1 to K10) applies: the proof decides, a person decides waivers.
+Don't: edit the original, a tolerance or a waiver to get a pass (K2, K4).
+
+If your `rwa` has the `next` command, run `rwa next`: it names the step and prints the rules of this pack for the
+unit you port. Otherwise follow the method below and read the rule files in the table.
+
+## Method
+
+1. **Inventory.** List the `@RestController` classes and their paths, the security configuration (public paths, CORS),
+   custom filters, `@RestControllerAdvice` handlers, validation annotations, the mapper XML or repositories, and
+   `application.properties` (Jackson options, the database URL).
+2. **Run the original once** from its pinned commit in a container with a mounted data directory, call it with the
+   corpus, and read `exchanges/old.jsonl` of the run. The real answers settle what the source leaves open.
+3. **Scaffold the Go service.** `go.mod`, the original's schema in `store/schema.sql`, `sqlc.yaml` with the overrides of
+   `data.06` and `data.07`, one `server` type whose `ServeHTTP` runs CORS, the token filter and the security gate before
+   the mux (`routing.02`). Read the body yourself (`requests.01`).
+4. **Port the global behaviour first**: the gate (401, empty body), Spring Boot's error page, 405 with `Allow`,
+   `OPTIONS`, the trailing slash, `application/json` without a charset, `recover()` into a 500. These cause most of the
+   differences a first run shows.
+5. **Port one endpoint.** Static mapper SQL goes to `queries.sql` (run `sqlc generate`), dynamic SQL to `mapper.go`.
+   Keep the statement order: binding and validation run before the 404 lookup.
+6. **Compare.** `npx rewrite-anything prove api --config <config>`, with `--no-probes --noise-runs 0` while fixing. Each
+   finding names the request, what differs and a fix hint. Fix one cause per run.
+7. **Plant defects.** `node scripts/api-proof/mutants.mjs <proof dir>` checks that the proof catches what you would
+   break by mistake (auth, status, error body, stored rows). A miss is reported, never hidden.
+8. **Report.** Keep the report, the board, the exchanges and `mutants.json` with the port. Say what the corpus does
+   not reach.
+
+## Rules in this pack
+
+Ids are short; the full id is `spring-to-go/<id>`. Cite them in your mapping rows.
+
+| File | Phases | Areas | Rule ids |
+|---|---|---|---|
+| [checklists/done-when.md](checklists/done-when.md) | prove, signoff | all | `done-when.*` (7) |
+| [checklists/per-unit.md](checklists/per-unit.md) | port, fix | all | `per-unit.*` (9) |
+| [checklists/pre-port.md](checklists/pre-port.md) | plan, scaffold | all | `pre-port.*` (10) |
+| [mappings/routing.md](mappings/routing.md) | port, fix | global, routing, auth | `routing.*` (12), `cors.*` (6) |
+| [mappings/json.md](mappings/json.md) | port, fix | global, requests, errors | `json.*` (10) |
+| [mappings/requests.md](mappings/requests.md) | port, fix | requests, validation, errors, auth | `requests.*` (10), `auth.*` (4) |
+| [mappings/data.md](mappings/data.md) | scaffold, port, fix | data | `data.*` (12) |
+| [mappings/behaviour-to-keep.md](mappings/behaviour-to-keep.md) | port, fix | all | `keep.*` (19) |
+| [mappings/port-log.md](mappings/port-log.md) | port, fix | all | `log.*` |
+
+## Where to run it
+
+Run the proof in containers on a CI runner or a throw-away host, never against production: the corpus writes and
+deletes. `docs/api-proofs.md` in the rewrite-anything repository describes the hosted workflow that does it.
 
 ---
 

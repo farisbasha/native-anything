@@ -64,6 +64,25 @@ export function parseUiDump(xml: string): UiNode[] {
   return nodes;
 }
 
+/** Packages whose windows are system dialogs (warnings, "isn't responding", permission prompts), never an application's screen. */
+const SYSTEM_DIALOG_PACKAGES = new Set([
+  'android',
+  'com.android.permissioncontroller',
+  'com.google.android.permissioncontroller',
+]);
+
+/**
+ * When the dump's front window is a system dialog (its root node belongs to a system package), returns the dialog's first
+ * text; otherwise null. uiautomator dumps the focused window, so a warning or permission prompt over the application
+ * replaces the application's tree: such a capture shows the dialog, not the screen, and must not be judged as the screen.
+ */
+export function systemWindowCover(nodes: UiNode[]): string | null {
+  const root = nodes.find((n) => n.parent === -1);
+  if (!root || !SYSTEM_DIALOG_PACKAGES.has(root.pkg)) return null;
+  const text = nodes.find((n) => n.text.trim())?.text.trim() ?? '';
+  return `${root.pkg} window${text ? `: ${text.slice(0, 120)}` : ''}`;
+}
+
 /**
  * Drops nodes that another screen covers. A navigator that keeps the previous page mounted under
  * a transparent-modal page (expo-router `transparentModal`, react-native-screens) leaves its views in

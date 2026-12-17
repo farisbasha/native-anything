@@ -1,0 +1,36 @@
+# Pack manifest, schema v0 (src/core/schema/pack.v0.json). Packs hold knowledge, never engine code.
+# Status is computed from the proof ledger (docs/proof-ledger.md), never typed here.
+# Run `rwa pack ready spring-to-go` after every change: it lists what is still open.
+schema_version: 0
+id: spring-to-go
+title: Spring Boot to Go
+mode: api
+from:
+  framework: spring
+  tested_versions: ["Spring Boot 2.6.3", "Spring Security 5.6", "MyBatis 2.2.2", "Java 11", "SQLite (sqlite-jdbc 3.36)"]
+to:
+  framework: go
+  tested_versions: ["Go 1.26", "net/http ServeMux (Go 1.22 patterns)", "sqlc 1.31", "modernc.org/sqlite 1.64", "golang-jwt 5.4", "log/slog"]
+profiles: []
+maintainers:
+  - farisbasha
+targets_schema:
+  proof_report: 0
+entry:
+  skill: SKILL.md
+  poster: poster.json
+examples:
+  licence: MIT
+  source: https://github.com/gothinkster/spring-boot-realworld-example-app
+commands:
+  - run: npx rewrite-anything doctor
+    purpose: Check the machine before the first port.
+  - run: sqlc generate
+    purpose: Turn the mapper SQL (queries.sql) and the original's schema into typed Go methods.
+  - run: go test ./...
+    purpose: Check the Java helpers (hash order, slug, number parsing, email) before the first proof.
+  - run: npx rewrite-anything prove api --config rewrite-anything.api.json
+    purpose: Replay the corpus against the original and the port, then diff responses, database rows and the access matrix.
+proof:
+  report: ../../examples/api-spring-to-go/results/proof-report.v0.json
+  board: ../../examples/api-spring-to-go/results/report.html

@@ -128,6 +128,94 @@ proof: {}   # TODO(pack): optional: report: proof/proof-report.v0.json (your own
   "example": "TODO(pack): name of the sample the proof ran on"
 }
 
+===== proof/DEFECTS.md =====
+# Planted defects
+
+A proof that cannot fail proves nothing. Plant small, realistic bugs in a copy of the port, one at a time, run the
+proof on each and write down what it found. Card: `harness/contrib/pack/4-prove.md`. Result is `caught` or `missed`;
+a missed defect needs a reason in "Why missed". Keep every row, the missed ones too.
+
+| Id | Defect | Where | Expected finding | Result | Why missed |
+|---|---|---|---|---|---|
+| TODO(pack) | | | | | |
+
+How it ran: TODO(pack) the command, the date and the machine kind (for example "Linux, Docker 27").
+
+===== proof/PORT-LOG.md =====
+# Port log: alpha-to-beta
+
+Written while you port, not after. Each time the original surprised you, the pack was silent or wrong, or a proof run
+found a difference, add one entry. Then turn the entries that will happen again into rules (card
+`harness/contrib/pack/3-port.md`). `rwa pack done alpha-to-beta` checks this file.
+
+## What I read
+
+- TODO(pack) the files of this repository and of the original you read before you started
+
+## Log
+
+<!-- At least three entries. One line each is enough: what happened, the evidence (a file, a finding, a run), what you did. -->
+
+- TODO(pack) 1.
+- TODO(pack) 2.
+- TODO(pack) 3.
+
+## Turned into rules
+
+<!-- The rule ids (as in mappings/ or checklists/) that these entries became, one per line: `routing.03: from entry 2`. -->
+
+- TODO(pack)
+
+## Not turned into rules
+
+- TODO(pack) entries that are one-off quirks of this application, and why they stay here
+
+===== proof/PREREG.md =====
+# Pre-registration: alpha-to-beta
+
+Write this file before any port file exists and commit it on its own: `rwa pack done alpha-to-beta` checks that its commit
+comes before the first port commit. After the port starts, never edit a section above "Amendments": add an amendment
+instead. Cards: `harness/contrib/pack/1-original.md` and `harness/contrib/pack/2-prereg.md`.
+
+## Application
+
+<!-- The original application, as it is upstream. Keep every line. -->
+
+- Repository: TODO(pack) https://github.com/owner/name
+- Commit: TODO(pack) the full 40-character commit you pinned
+- Licence: TODO(pack) the SPDX id (MIT, Apache-2.0, BSD-3-Clause, ISC ...) and the path of the LICENSE file at that commit
+- What it is and who uses it: TODO(pack) one line; stars, forks or a public deployment show real use
+- Size: TODO(pack) endpoints (api) or screens and states (web, app)
+- Candidates you looked at and why you did not use them: TODO(pack)
+
+## Proof kind and setup
+
+- Kind: TODO(pack) api, web or app (cards `harness/contrib/pack-api.md`, `pack-web.md`, `pack-app.md`)
+- Setup: TODO(pack) how the original runs (database, seed, clock, accounts); for web and app the viewports, light or dark, the device or browser
+
+## What will be compared
+
+<!-- One row per request group (api) or per state (web, app). At least three rows. Errors, empty lists and signed-out
+states count: they are where ports differ. -->
+
+| Id | Request or state | How it is reached | Why it matters |
+|---|---|---|---|
+| TODO(pack) | | | |
+
+## Pass criteria
+
+<!-- Fixed now, before any result. The project's default thresholds, never wider ones. -->
+
+- TODO(pack) for example: every item passes with the default thresholds and no waiver; the noise floor is 0; at least 3 planted defects, each caught or missed with a reason
+
+## Not compared
+
+- TODO(pack) what this proof will not look at (and why), so nobody reads the result as more than it is
+
+## Amendments
+
+<!-- Empty until the port starts. Each change after that: date, what changed, why. Never change a criterion to fit a result. -->
+
 ===== proof/README.md =====
 # Proof
 
@@ -136,6 +224,18 @@ TODO(pack): link the proof report that backs this pack (schema v0, check it with
 
 Status: experimental until the report is reproduced in this project's CI. See
 [the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md) for what each status needs.
+
+## Result
+
+TODO(pack) the numbers of your local run, copied from the report: items that pass, findings, noise floor, planted
+defects caught (see DEFECTS.md). Say where and when it ran.
+
+## Not covered
+
+<!-- What this proof does not show. `rwa pack done` needs at least one line. -->
+
+- TODO(pack) for example: behaviour after the first paint, dark mode, uploads, concurrency, other versions
+
 
 ===== SKILL.md =====
 ---

@@ -51,6 +51,20 @@
       "type": "string",
       "minLength": 1
     },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["ios", "android", "web", "api"] },
+      "description": "What the pack claims to port: ios, android, web (pages), api (endpoints). The status is verified only when the newest proof of every one of them passes, for every application. Default: the natural ones of the pack's kind and target."
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["ios", "android", "web", "api"] },
+      "description": "The older name of `surfaces`; still read."
+    },
     "status": {
       "enum": ["experimental", "verified", "stable"],
       "deprecated": true,

@@ -1,0 +1,222 @@
+{
+  "schema": "rewrite-anything/seeded-defects@0",
+  "pair": "spring->go",
+  "mutants": [
+    {
+      "id": "baseline-unmodified",
+      "defect": "no defect (the run must stay green; a finding here is flakiness)",
+      "expectedCaught": false,
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "no-author-check-article-delete",
+      "defect": "any user can delete any article",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /articles/{{slug}} returns 204 on go; spring returns 403",
+      "findings": 4,
+      "top": [
+        "DELETE /articles/{{slug}} returns 204 on go; spring returns 403",
+        "DELETE /articles/{{slug}} returns 404 on go; spring returns 204",
+        "DELETE /articles/{{slug}}: content type is \"none\" on go, \"application/json\" on spring",
+        "DELETE /articles/{{slug}}: content type is \"application/json\" on go, \"none\" on spring"
+      ]
+    },
+    {
+      "id": "comment-delete-any-author",
+      "defect": "any logged-in user can delete someone else's comment",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on go; spring returns 403",
+      "findings": 4,
+      "top": [
+        "DELETE /articles/{{slug}}/comments/{{cid}} returns 204 on go; spring returns 403",
+        "DELETE /articles/{{slug}}/comments/{{cid}} returns 404 on go; spring returns 204",
+        "DELETE /articles/{{slug}}/comments/{{cid}}: content type is \"none\" on go, \"application/json\" on spring",
+        "DELETE /articles/{{slug}}/comments/{{cid}}: content type is \"application/json\" on go, \"none\" on spring"
+      ]
+    },
+    {
+      "id": "tags-not-stored",
+      "defect": "tags of a new article are not linked to it",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "articles.tags: stored value differs for 3 row(s), e.g. {author=ann_r1, title=Second, Flow? Article. r1}: \"flow,other\" vs null",
+      "findings": 45,
+      "top": [
+        "articles.tags: stored value differs for 3 row(s), e.g. {author=ann_r1, title=Second, Flow? Article. r1}: \"flow,other\" vs null",
+        "POST /articles: go omits field(s) `article.tagList[0]`, `article.tagList[1]` that spring returns",
+        "GET /articles: go omits field(s) `articles[0].tagList[0]`, `articles[0].tagList[1]` that spring returns",
+        "GET /articles: go omits field(s) `articles[0].tagList[0]`, `articles[0].tagList[1]` that spring returns"
+      ]
+    },
+    {
+      "id": "password-stored-plain",
+      "defect": "password stored without hashing at registration",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users/login returns 422 on go; spring returns 200",
+      "findings": 6,
+      "top": [
+        "POST /users/login returns 422 on go; spring returns 200",
+        "POST /users/login returns 422 on go; spring returns 200",
+        "POST /users/login returns 422 on go; spring returns 200",
+        "POST /users/login returns 422 on go; spring returns 200"
+      ]
+    },
+    {
+      "id": "error-envelope",
+      "defect": "validation error body key renamed",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users: error body shape differs (status 422)",
+      "findings": 22,
+      "top": [
+        "POST /users: error body shape differs (status 422)",
+        "POST /users/login: error body shape differs (status 422)",
+        "POST /articles: error body shape differs (status 422)",
+        "POST /articles: error body shape differs (status 422)"
+      ]
+    },
+    {
+      "id": "unauthorized-403",
+      "defect": "401 answered as 403",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /user returns 403 on go; spring returns 401",
+      "findings": 15,
+      "top": [
+        "GET /user returns 403 on go; spring returns 401",
+        "POST /articles returns 403 on go; spring returns 401",
+        "PUT /articles/some-slug returns 403 on go; spring returns 401",
+        "DELETE /articles/some-slug returns 403 on go; spring returns 401"
+      ]
+    },
+    {
+      "id": "validation-message",
+      "defect": "another message for a blank username",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users: error body wording differs (status 422)",
+      "findings": 1,
+      "top": [
+        "POST /users: error body wording differs (status 422)"
+      ]
+    },
+    {
+      "id": "pagination-limit-cap",
+      "defect": "limit above 100 is no longer capped",
+      "expectedCaught": false,
+      "missReason": "Too few rows: no request of the corpus has more than 100 articles to list, so a cap of 100 and no cap give the same answer. A corpus with more rows than the cap is needed to see it.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "favorite-count-off",
+      "defect": "list views report one favourite too many",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles: value of `articles[0].favoritesCount` differs",
+      "findings": 20,
+      "top": [
+        "GET /articles: value of `articles[0].favoritesCount` differs",
+        "GET /articles: value of `articles[0].favoritesCount` differs",
+        "GET /articles: value of `articles[0].favoritesCount` differs",
+        "GET /articles: value of `articles[0].favoritesCount` differs"
+      ]
+    },
+    {
+      "id": "profile-following-always-false",
+      "defect": "profiles never show that the reader follows the author",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /profiles/feedc_{{uid}}/follow: value of `profile.following` differs",
+      "findings": 6,
+      "top": [
+        "POST /profiles/feedc_{{uid}}/follow: value of `profile.following` differs",
+        "POST /profiles/ann_{{uid}}/follow: value of `profile.following` differs",
+        "GET /profiles/ann_{{uid}}: value of `profile.following` differs",
+        "POST /profiles/cat_{{uid}}/follow: value of `profile.following` differs"
+      ]
+    },
+    {
+      "id": "delete-article-200",
+      "defect": "deleting an article answers 200 with a body instead of 204",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "DELETE /articles/{{slug}}: content type is \"application/json\" on go, \"none\" on spring",
+      "findings": 6,
+      "top": [
+        "DELETE /articles/{{slug}}: content type is \"application/json\" on go, \"none\" on spring",
+        "DELETE /articles/{{slug}} returns 200 on go; spring returns 204",
+        "DELETE /articles/{{slug}}: content type is \"application/json\" on go, \"none\" on spring",
+        "DELETE /articles/{{slug}} returns 200 on go; spring returns 204"
+      ]
+    },
+    {
+      "id": "content-type-charset",
+      "defect": "JSON answered with a charset",
+      "expectedCaught": false,
+      "missReason": "The comparator compares the media type without its parameters (compare/response.ts mediaType), so `application/json; charset=utf-8` equals `application/json`. Not a header of normalise.headers either. Covered by the content type assertion in port/src/json_test.go (TestBootErrorPage) instead.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    },
+    {
+      "id": "gate-after-routing",
+      "defect": "the security gate no longer stops anonymous requests before routing",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "GET /articles/feed anonymously: spring denied (401), go error (500)",
+      "findings": 37,
+      "top": [
+        "GET /articles/feed anonymously: spring denied (401), go error (500)",
+        "GET /articles/feed with the credentials the corpus uses: spring denied (401), go error (500)",
+        "GET /tags/ anonymously: spring denied (401), go allowed (200) - NEW OPENED A DOOR",
+        "GET /tags/ with the credentials the corpus uses: spring denied (401), go allowed (200) - NEW OPENED A DOOR"
+      ]
+    },
+    {
+      "id": "cors-vary-missing",
+      "defect": "the Vary headers of the CORS filter are dropped",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users: header vary is \"(absent)\" on go, \"Origin, Access-Control-Request-Method, Access-Control-Request-Headers\" on spring",
+      "findings": 250,
+      "top": [
+        "POST /users: header vary is \"(absent)\" on go, \"Origin, Access-Control-Request-Method, Access-Control-Request-Headers\" on spring",
+        "POST /articles: header vary is \"(absent)\" on go, \"Origin, Access-Control-Request-Method, Access-Control-Request-Headers\" on spring",
+        "GET /articles: header vary is \"(absent)\" on go, \"Origin, Access-Control-Request-Method, Access-Control-Request-Headers\" on spring",
+        "GET /articles: header vary is \"(absent)\" on go, \"Origin, Access-Control-Request-Method, Access-Control-Request-Headers\" on spring"
+      ]
+    },
+    {
+      "id": "update-password-hashed",
+      "defect": "PUT /user hashes the new password (the original stores it as sent)",
+      "expectedCaught": true,
+      "caught": true,
+      "firstFinding": "POST /users/login returns 200 on go; spring returns 422",
+      "findings": 2,
+      "top": [
+        "POST /users/login returns 200 on go; spring returns 422",
+        "users.password: stored value differs for 2 row(s), e.g. {username=ea_dup_r1}: \"other(64)\" vs \"bcrypt10\""
+      ]
+    },
+    {
+      "id": "time-format-trailing-zeros",
+      "defect": "timestamps drop trailing zeros of the milliseconds (time.RFC3339Nano)",
+      "expectedCaught": false,
+      "missReason": "Timestamps are masked by the built-in timestamps normaliser before the bodies are compared, so a format change inside an ISO timestamp is invisible to the proof (and only about one in ten millisecond values ends in 0). Covered by TestIsoMillisKeepsTrailingZeros in port/src/json_test.go.",
+      "caught": false,
+      "firstFinding": "",
+      "findings": 0,
+      "top": []
+    }
+  ]
+}

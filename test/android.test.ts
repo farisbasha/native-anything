@@ -12,9 +12,11 @@ import {
   type AdbExec,
   type AdbResult,
   DEMO_COMMANDS,
+  oldTargetWarningButton,
   parseDevices,
   parseInsets,
   parseResolvedActivity,
+  parseTargetSdk,
   parseWmDensity,
   parseWmSize,
 } from '../src/modes/app/drivers/android/adb.js';
@@ -24,6 +26,7 @@ import {
   extractAndroidElements,
   parseUiDump,
   systemInsets,
+  systemWindowCover,
 } from '../src/modes/app/drivers/android/uidump.js';
 
 const fixture = (n: string) =>
@@ -326,5 +329,50 @@ describe('parity loop parity with iOS', () => {
       back.map((e) => [e.label, e.x, e.y, e.w, e.h]),
       [...els].sort((p, q) => p.y - q.y || p.x - q.x).map((e) => [e.label, e.x, e.y, e.w, e.h]),
     );
+  });
+});
+
+describe('android: old-target warning and system dialogs', () => {
+  const warning = parseUiDump(fixture('uidump-old-target-warning.xml'));
+
+  it('reads targetSdk from dumpsys package', () => {
+    assert.equal(parseTargetSdk('    versionCode=3 minSdk=16 targetSdk=23\n'), 23);
+    assert.equal(parseTargetSdk('no such package'), null);
+  });
+
+  it('finds the OK button of the warning, and nothing on an application screen', () => {
+    assert.deepEqual(oldTargetWarningButton(warning), { x: 936, y: 1497 });
+    assert.equal(oldTargetWarningButton(parseUiDump(fixture('uidump-sample.xml'))), null);
+  });
+
+  it('a system dialog in front is a cover; an application screen is not', () => {
+    assert.match(systemWindowCover(warning) ?? '', /^android window: Minimal/);
+    assert.equal(systemWindowCover(parseUiDump(fixture('uidump-sample.xml'))), null);
+  });
+
+  it('acknowledges the warning only for an old target, and taps OK', async () => {
+    const dump = fixture('uidump-old-target-warning.xml');
+    let tapped = false;
+    const calls: string[][] = [];
+    const exec: AdbExec = async (args) => {
+      calls.push(args);
+      const line = args.join(' ');
+      if (line.includes('min_supported_target_sdk')) return ok('28\n');
+      if (line.includes('dumpsys package')) return ok('    versionCode=3 minSdk=16 targetSdk=23\n');
+      if (line.includes('resolve-activity')) return ok('priority=0\ncom.old/.Main\n');
+      if (line.includes('uiautomator'))
+        return ok(tapped ? '<?xml version="1.0"?><hierarchy></hierarchy>' : dump);
+      if (line.includes('input tap')) tapped = true;
+      return ok();
+    };
+    assert.equal(await new Adb('SER', exec).acknowledgeOldTargetWarning('com.old', 3000), true);
+    assert.ok(calls.some((c) => c.join(' ').includes('input tap 936 1497')));
+    assert.ok(calls.some((c) => c.join(' ').includes('am force-stop com.old')));
+  });
+
+  it('does nothing for an application with a recent target', async () => {
+    const { adb, calls } = fake({ min_supported_target_sdk: '28\n', 'dumpsys package': 'targetSdk=35\n' });
+    assert.equal(await adb.acknowledgeOldTargetWarning('com.new', 1000), false);
+    assert.ok(!calls.some((c) => c.join(' ').includes('am start')));
   });
 });

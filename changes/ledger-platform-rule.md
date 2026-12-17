@@ -1,0 +1,4 @@
+---
+type: breaking
+---
+`verified` now needs the newest proof of every surface a pack claims (ios, android, web, api), for every application, so a later API pass can no longer hide an earlier web failure of a full-stack pack. Ledger entries record `surface`, set by `rwa ledger add` from the workflow that was recorded and never from the uploaded file; older entries read as the surface their workflow (or mode) implies. `pack.yaml` can list `surfaces:` (`platforms:` still works; default: an API pack `api`, an app pack its target's natural ones, checked by `rwa pack check`, and `--strict` asks for them when the target has none). A missing surface keeps a pack experimental with the reason "no android proof yet"; the catalog, the README table and the docs site show it as "iOS ✓, Android ✗ (4/5)". flutter-to-expo, nextjs-to-expo, react-web-to-expo and expo-to-flutter claim iOS and Android.

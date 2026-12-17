@@ -42,6 +42,14 @@ changed; `rwa pr ready --type <id>` names it yourself.
 | `bugfix` | Fix a bug or add a small feature | `harness/contrib/bugfix.md`, `CONTRIBUTING.md#your-first-pull-request` | - | for a new profile, driver or framework adapter, or anything in a judge path |
 | `comparator` | Add or change a comparator (a judge change) | `harness/contrib/comparator.md`, `docs/contributing/comparator.md` | `rwa new comparator <id>` | **yes** |
 
+## The pack path, step by step
+
+Read these cards in order, each before its step: `harness/contrib/pack.md`, `harness/contrib/pack/1-original.md`, `harness/contrib/pack/2-prereg.md`, `harness/contrib/pack/3-port.md`, `harness/contrib/pack/4-prove.md`, `harness/contrib/pack/5-fails.md`, `harness/contrib/pack/6-submit.md`, `harness/contrib/pack-api.md`, `harness/contrib/pack-web.md`, `harness/contrib/pack-app.md`.
+Commands they teach: `rwa pack done <id>`, `rwa report validate <file>`, `rwa new web-proof <id> <name>`, `rwa prove api --config <file>`, `node scripts/api-proof/mutants.mjs examples/api-<from>-to-<to>`, `node scripts/web-proof/check.mjs`.
+For a pack without a proof on main `rwa pr ready` blocks until `rwa pack done <id>` is green: pre-registration committed before the
+port, port log turned into rules, mappings with evidence, a local proof report, a planted-defect table, a
+"Not covered" list, no status claimed.
+
 ## Commands
 
 ```sh

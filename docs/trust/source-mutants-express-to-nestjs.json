@@ -1,0 +1,625 @@
+{
+  "schema": "rwa.source-mutants/0",
+  "pack": "express-to-nestjs",
+  "mode": "api",
+  "proof": "examples/api-express-to-nestjs",
+  "proofArgs": [],
+  "portDir": "examples/api-express-to-nestjs/port",
+  "portDigest": "b3d1c76a02cb042b3c456559126c4be97ef8d4edaec0c5a2c2c0ae929bba7f3b",
+  "baseline": {
+    "verdict": "pass",
+    "summary": "436/436 items pass, 0 counted finding(s)",
+    "seconds": 26
+  },
+  "summary": {
+    "planned": 26,
+    "stillborn": 0,
+    "judged": 26,
+    "caught": 21,
+    "missed": 5,
+    "catchRate": 80.8
+  },
+  "operators": [
+    {
+      "id": "status-code",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "missing-field",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "null-vs-missing",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "pagination-off-by-one",
+      "judged": 3,
+      "caught": 2,
+      "missed": 1
+    },
+    {
+      "id": "date-format",
+      "judged": 2,
+      "caught": 2,
+      "missed": 0
+    },
+    {
+      "id": "missing-auth",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "error-body",
+      "judged": 3,
+      "caught": 2,
+      "missed": 1
+    },
+    {
+      "id": "dropped-header",
+      "judged": 1,
+      "caught": 0,
+      "missed": 1
+    },
+    {
+      "id": "number-as-string",
+      "judged": 3,
+      "caught": 3,
+      "missed": 0
+    },
+    {
+      "id": "sort-order",
+      "judged": 2,
+      "caught": 0,
+      "missed": 2
+    }
+  ],
+  "mutants": [
+    {
+      "id": "status-code-1",
+      "operator": "status-code",
+      "rule": "status-call",
+      "file": "src/common/all-exceptions.filter.ts",
+      "line": 24,
+      "before": ".status(404)",
+      "after": ".status(400)",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 4,
+      "firstFailing": [
+        "probe/articles-03-list-all-articles/method-unsupported-delete-on-a-get-route",
+        "probe/errors-articles-07-unfavorite-no-auth/method-unsupported-put-on-a-delete-route",
+        "probe/errors-comments-02-delete-comment-no-auth/method-unsupported-put-on-a-delete-route",
+        "probe/tags-03-get-tags/method-unsupported-delete-on-a-get-route"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "missing-field-1",
+      "operator": "missing-field",
+      "rule": "field-assignment",
+      "file": "src/legacy/helper/helpers.js",
+      "line": 26,
+      "before": "    toAppend.author.dataValues.following = loggedUser ? following : false;\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 23,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "null-vs-missing-1",
+      "operator": "null-vs-missing",
+      "rule": "false-default",
+      "file": "src/legacy/helper/helpers.js",
+      "line": 35,
+      "before": "? following : false;",
+      "after": "? following : undefined;",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 2,
+      "firstFailing": [
+        "profiles/03-get-profile-without-auth",
+        "probe/flow-17-profile-authed/auth-missing-no-authorization-header"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "pagination-off-by-one-1",
+      "operator": "pagination-off-by-one",
+      "rule": "limit-parse",
+      "file": "src/articles/articles.service.ts",
+      "line": 46,
+      "before": "limit: parseInt(limit)",
+      "after": "limit: parseInt(limit) - 1",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "probe/articles-03-list-all-articles/pagination-limit-0"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "date-format-1",
+      "operator": "date-format",
+      "rule": "date-model-json",
+      "file": "src/legacy/models/Comment.js",
+      "line": 18,
+      "before": "toJSON() {\n      return {\n        ...this.get(),",
+      "after": "toJSON() {\n      return {\n        ...this.get(),\n        createdAt: this.createdAt?.toUTCString(),\n        updatedAt: this.updatedAt?.toUTCString(),",
+      "outcome": "caught",
+      "firedBy": [
+        "response:value"
+      ],
+      "failing": 2,
+      "firstFailing": [
+        "flow/19-comment",
+        "flow/20-comments"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "missing-auth-1",
+      "operator": "missing-auth",
+      "rule": "auth-check-line",
+      "file": "src/profiles/profiles.service.ts",
+      "line": 26,
+      "before": "    if (!loggedUser) throw new UnauthorizedError();\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 12,
+      "firstFailing": [
+        "errors-profiles/02-follow-no-auth",
+        "errors-profiles/03-unfollow-no-auth",
+        "probe/errors-profiles-02-follow-no-auth/unknown-id-resource-id-that-does-not-exist",
+        "probe/errors-profiles-02-follow-no-auth/unknown-id-resource-id-is-a-negative-number",
+        "probe/errors-profiles-03-unfollow-no-auth/unknown-id-resource-id-that-does-not-exist"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "error-body-1",
+      "operator": "error-body",
+      "rule": "error-envelope",
+      "file": "src/common/all-exceptions.filter.ts",
+      "line": 21,
+      "before": "{ errors: { body: [\"Not found\"] } }",
+      "after": "{ error: \"Not found\" }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:error-shape"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "probe/unknown-route"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "dropped-header-1",
+      "operator": "dropped-header",
+      "rule": "content-type-call",
+      "file": "src/common/all-exceptions.filter.ts",
+      "line": 25,
+      "before": ".type(\"text/html; charset=utf-8\")",
+      "after": "",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 30,
+      "why": {
+        "class": "equivalent",
+        "text": "Express answers res.send(string) with Content-Type text/html; charset=utf-8 when none is set, so removing the explicit .type() call gives the same header. The path is also only reached by a non-GET request to an unknown route, which the corpus does not send."
+      }
+    },
+    {
+      "id": "number-as-string-1",
+      "operator": "number-as-string",
+      "rule": "count-assignment",
+      "file": "src/legacy/helper/helpers.js",
+      "line": 29,
+      "before": ".dataValues.followersCount = followersCount;",
+      "after": ".dataValues.followersCount = String(followersCount);",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 23,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "sort-order-1",
+      "operator": "sort-order",
+      "rule": "order-sequelize",
+      "file": "src/articles/articles.service.ts",
+      "line": 48,
+      "before": "\"DESC\"",
+      "after": "\"ASC\"",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 30,
+      "why": {
+        "class": "corpus-gap",
+        "text": "Article lists hold at most one article in the corpus (the original answers the plain list with 500 on both sides and the flow creates a single article), so ascending and descending order return the same rows. Probe: seed two or more articles with distinct creation times before every list request."
+      }
+    },
+    {
+      "id": "status-code-2",
+      "operator": "status-code",
+      "rule": "status-decorator",
+      "file": "src/users/users.controller.ts",
+      "line": 15,
+      "before": "@HttpCode(200)",
+      "after": "@HttpCode(201)",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 2,
+      "firstFailing": [
+        "auth/02-login",
+        "flow/03-login-ann"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "missing-field-2",
+      "operator": "missing-field",
+      "rule": "field-inline-pair",
+      "file": "src/articles/articles.service.ts",
+      "line": 140,
+      "before": ", articlesCount: articles.count ",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 5,
+      "firstFailing": [
+        "feed/03-feed-for-new-user-returns-empty",
+        "feed/07-main-checks-feed",
+        "feed/08-feed-with-limit-1",
+        "feed/09-feed-with-limit-1-offset-1",
+        "flow/18-feed"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "null-vs-missing-2",
+      "operator": "null-vs-missing",
+      "rule": "false-default",
+      "file": "src/legacy/helper/helpers.js",
+      "line": 14,
+      "before": "? favorited : false;",
+      "after": "? favorited : undefined;",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 9,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/07-list-by-tag",
+        "articles/08-list-articles-without-auth",
+        "articles/09-get-single-article"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "pagination-off-by-one-2",
+      "operator": "pagination-off-by-one",
+      "rule": "offset-expression",
+      "file": "src/articles/articles.service.ts",
+      "line": 47,
+      "before": "offset: offset * limit",
+      "after": "offset: offset * limit + 1",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 9,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "date-format-2",
+      "operator": "date-format",
+      "rule": "date-model-json",
+      "file": "src/legacy/models/Article.js",
+      "line": 36,
+      "before": "toJSON() {\n      return {\n        ...this.get(),",
+      "after": "toJSON() {\n      return {\n        ...this.get(),\n        createdAt: this.createdAt?.toUTCString(),\n        updatedAt: this.updatedAt?.toUTCString(),",
+      "outcome": "caught",
+      "firedBy": [
+        "response:value"
+      ],
+      "failing": 26,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "missing-auth-2",
+      "operator": "missing-auth",
+      "rule": "auth-guard",
+      "file": "src/profiles/profiles.controller.ts",
+      "line": 6,
+      "before": "@UseGuards(AuthGuard)\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed",
+        "response:status",
+        "response:value"
+      ],
+      "failing": 39,
+      "firstFailing": [
+        "errors-profiles/05-follow-unknown-user-authed",
+        "errors-profiles/06-unfollow-unknown-user-authed",
+        "feed/04-main-follows-celeb",
+        "feed/12-cleanup-unfollow",
+        "profiles/05-follow-profile"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "error-body-2",
+      "operator": "error-body",
+      "rule": "error-envelope",
+      "file": "src/common/all-exceptions.filter.ts",
+      "line": 37,
+      "before": "{ errors: { body: [error.message] } }",
+      "after": "{ error: error.message }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:error-shape"
+      ],
+      "failing": 285,
+      "firstFailing": [
+        "articles/17-verify-deletion",
+        "auth/04-update-user",
+        "auth/06-update-user-bio-to-empty-string-should-normalize-to-null",
+        "auth/08-restore-bio-then-set-to-null",
+        "auth/09-update-user-bio-to-null-should-accept-for-nullable-field"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "number-as-string-2",
+      "operator": "number-as-string",
+      "rule": "count-property",
+      "file": "src/articles/articles.service.ts",
+      "line": 71,
+      "before": "articlesCount: articles.count }",
+      "after": "articlesCount: String(articles.count) }",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 14,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth",
+        "articles/06-list-by-author-with-auth",
+        "articles/07-list-by-tag"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "sort-order-2",
+      "operator": "sort-order",
+      "rule": "order-sequelize",
+      "file": "src/articles/articles.service.ts",
+      "line": 128,
+      "before": "\"DESC\"",
+      "after": "\"ASC\"",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 30,
+      "why": {
+        "class": "corpus-gap",
+        "text": "The feed returns a single article in the flow, so the order cannot show. Probe: seed several followed articles."
+      }
+    },
+    {
+      "id": "status-code-3",
+      "operator": "status-code",
+      "rule": "status-call",
+      "file": "src/common/all-exceptions.filter.ts",
+      "line": 21,
+      "before": ".status(404)",
+      "after": ".status(400)",
+      "outcome": "caught",
+      "firedBy": [
+        "response:status"
+      ],
+      "failing": 1,
+      "firstFailing": [
+        "probe/unknown-route"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "missing-field-3",
+      "operator": "missing-field",
+      "rule": "field-property-line",
+      "file": "src/legacy/models/User.js",
+      "line": 48,
+      "before": "        createdAt: undefined,\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-added"
+      ],
+      "failing": 85,
+      "firstFailing": [
+        "articles/01-setup-register",
+        "articles/02-create-article-with-tags",
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/05-list-all-articles-with-auth"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "null-vs-missing-3",
+      "operator": "null-vs-missing",
+      "rule": "false-default",
+      "file": "src/legacy/helper/helpers.js",
+      "line": 26,
+      "before": "? following : false;",
+      "after": "? following : undefined;",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-removed"
+      ],
+      "failing": 9,
+      "firstFailing": [
+        "articles/03-list-all-articles",
+        "articles/04-list-by-author",
+        "articles/07-list-by-tag",
+        "articles/08-list-articles-without-auth",
+        "articles/09-get-single-article"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "pagination-off-by-one-3",
+      "operator": "pagination-off-by-one",
+      "rule": "page-default",
+      "file": "src/articles/articles.service.ts",
+      "line": 121,
+      "before": "limit = 3",
+      "after": "limit = 4",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 30,
+      "why": {
+        "class": "corpus-gap",
+        "text": "The default page size of the feed changes from 3 to 4, but the feed never has more than three articles in the corpus. Probe: seed more than the default page size and ask without a limit."
+      }
+    },
+    {
+      "id": "missing-auth-3",
+      "operator": "missing-auth",
+      "rule": "auth-check-line",
+      "file": "src/articles/articles.service.ts",
+      "line": 119,
+      "before": "    if (!loggedUser) throw new UnauthorizedError();\n",
+      "after": "",
+      "outcome": "caught",
+      "firedBy": [
+        "permission:error",
+        "response:status"
+      ],
+      "failing": 7,
+      "firstFailing": [
+        "errors-articles/05-get-feed-no-auth",
+        "probe/errors-articles-05-get-feed-no-auth/pagination-limit-0",
+        "probe/errors-articles-05-get-feed-no-auth/pagination-limit-1",
+        "probe/errors-articles-05-get-feed-no-auth/pagination-limit-abc",
+        "probe/errors-articles-05-get-feed-no-auth/pagination-limit-1000000"
+      ],
+      "seconds": 30
+    },
+    {
+      "id": "error-body-3",
+      "operator": "error-body",
+      "rule": "error-envelope",
+      "file": "src/common/all-exceptions.filter.ts",
+      "line": 11,
+      "before": "{errors: {body: [message]}}",
+      "after": "{ error: message }",
+      "outcome": "missed",
+      "firedBy": [],
+      "failing": 0,
+      "firstFailing": [],
+      "seconds": 30,
+      "why": {
+        "class": "equivalent",
+        "text": "The mutated line is a code comment that quotes the error envelope, not code. This is a flaw of the mutation operator (it does not skip comment lines), kept in the report because the plan is fixed by the rules; no behaviour changed."
+      }
+    },
+    {
+      "id": "number-as-string-3",
+      "operator": "number-as-string",
+      "rule": "count-assignment",
+      "file": "src/legacy/helper/helpers.js",
+      "line": 38,
+      "before": ".dataValues.followersCount = followersCount;",
+      "after": ".dataValues.followersCount = String(followersCount);",
+      "outcome": "caught",
+      "firedBy": [
+        "response:field-type"
+      ],
+      "failing": 23,
+      "firstFailing": [
+        "articles/02-create-article-with-tags",
+        "feed/04-main-follows-celeb",
+        "feed/12-cleanup-unfollow",
+        "profiles/03-get-profile-without-auth",
+        "profiles/04-get-profile-with-auth"
+      ],
+      "seconds": 30
+    }
+  ],
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux x64",
+    "run": "https://github.com/farisbasha/rewrite-anything/actions/runs/49914195560",
+    "runner": "ubuntu26 20261129.15.1"
+  }
+}

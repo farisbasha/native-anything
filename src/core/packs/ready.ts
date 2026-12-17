@@ -140,6 +140,12 @@ export function packReadiness(
     }
   }
 
+  items.push({
+    ok: true,
+    blocking: false,
+    label: `the definition of done of a new pack (pre-registration, port log, proof report, defects, not covered): rwa pack done ${id}`,
+  });
+
   const changes = path.join(root, 'changes');
   if (fs.existsSync(changes)) {
     const has = fs

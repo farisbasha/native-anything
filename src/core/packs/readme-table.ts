@@ -18,6 +18,7 @@ export function verifiedPackTable(entries: CatalogEntry[]): string {
   const rows = entries.filter(isListed).map((e) => {
     const notes = [
       e.isolation === 'shared-user' ? 'hosted macOS simulator, run as the runner user' : '',
+      e.surfacesLine,
       ...e.flags.map((f) => NOTES[f] ?? f),
     ].filter(Boolean);
     const run = e.ciRun ? `[proof run](${e.ciRun})` : '';

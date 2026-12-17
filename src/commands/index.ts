@@ -18,6 +18,7 @@ import { cmdRules } from './rules.js';
 import { cmdSignoff } from './signoff.js';
 import { cmdStart } from './start.js';
 import { cmdStatus } from './status.js';
+import { cmdTrust } from './trust.js';
 import { cmdValidate } from './validate.js';
 import { cmdWaiver } from './waiver.js';
 import { cmdWanted } from './wanted.js';
@@ -54,5 +55,6 @@ export const COMMANDS: Record<string, Handler> = {
   signoff: cmdSignoff,
   rules: cmdRules,
   eval: cmdEval,
+  trust: cmdTrust,
   wanted: cmdWanted,
 };
