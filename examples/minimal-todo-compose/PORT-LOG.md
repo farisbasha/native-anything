@@ -349,3 +349,6 @@ the docs. No port change follows from this checkpoint.
 - Iteration 11 (it9 branch + H30 + H31; light 50105872014, dark 50105982934): **16/16 screens; 24 of 24 judgeable checkpoints**,
   1 excluded because the original varies (amendment 4). Light 13/13 (04 passed too: the original settled). Dark 12/13: only the
   excluded 04 fails, with the original `settled: false` and the port settled. First run at the full bar; a second follows.
+- Timing note: amendment 4 (#471) merged at 17:18 UTC; iteration 11 was dispatched at 16:49, before the exclusion was public. It is
+  recorded as supporting evidence only. The two runs that count at the full bar are taken after the amendment: iteration 12 (17:22)
+  and iteration 13.
