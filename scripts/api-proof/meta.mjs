@@ -67,6 +67,7 @@ if (cmd === 'trees') {
   const original = originalFromPins(f.proof);
   const meta = {
     pack: proof.pack ?? proof.id,
+    ...(proof.app ? { app: proof.app } : {}), // a second application of the pack (docs/proof-ledger.md)
     ...(original ? { original } : {}), // read from the judge checkout, never from the port
     kind: f.kind,
     mode: 'api',

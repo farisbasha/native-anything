@@ -42,6 +42,7 @@ for (const d of dirs) {
   }
   if (!FAIL_ON.includes(p.failOn)) fail(d, `failOn must be one of ${FAIL_ON.join(', ')}`);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(p.id ?? '')) fail(d, 'id must be kebab-case');
+  if (p.app !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.app)) fail(d, 'app must be a lower-case slug');
   for (const f of [p.config, `${p.portDir}/`, 'pins.env', 'rig/rig.sh', 'README.md'])
     if (f && !fs.existsSync(path.join(d, f))) fail(d, `missing ${f}`);
   const pins = fs.existsSync(path.join(d, 'pins.env')) ? fs.readFileSync(path.join(d, 'pins.env'), 'utf8') : '';
