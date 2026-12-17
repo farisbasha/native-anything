@@ -146,6 +146,12 @@ function keyboardShown() {
   return /mInputShown=true/.test(adbs('shell', 'dumpsys', 'input_method'));
 }
 async function hideKeyboard() {
+  // Back hides the keyboard, but when the keyboard is already on its way out, Back reaches the app and a root screen closes. With the
+  // in-app tree the app dismisses its own keyboard instead.
+  if (collector) {
+    if (keyboardShown()) await collector.command({ blur: true }, 20000);
+    return;
+  }
   if (keyboardShown()) {
     adb('shell', 'input', 'keyevent', '4');
     await sleep(500);
@@ -186,7 +192,6 @@ async function captureState(state) {
       tree = await settle(`${state.name}:after-type`);
     } else if ('scroll' in a || a.blur) {
       if (!collector) throw new Error('scroll and blur need the in-app tree (RWA_TREE=1)');
-      if (a.blur) await hideKeyboard();
       await collector.command(a.blur ? { blur: true } : { scroll: a.scroll }, 20000);
       tree = await settle(`${state.name}:after-${a.blur ? 'blur' : 'scroll'}`);
     } else if (a.wait) await sleep(a.wait);
