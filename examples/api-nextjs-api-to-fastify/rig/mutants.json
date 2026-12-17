@@ -63,7 +63,7 @@
       "id": "update-no-slug-required",
       "defect": "article update stops requiring slug (a quirk of the original)",
       "file": "lib/validation.ts",
-      "old": "z.object({ slug: z.string({ required_error: 'Slug is required' }) })",
+      "old": "z.object({ slug: z.string({ error: 'Slug is required' }) })",
       "new": "z.object({ slug: z.string().optional() })",
       "expectedCaught": true
     },

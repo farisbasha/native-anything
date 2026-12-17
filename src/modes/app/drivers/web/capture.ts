@@ -357,6 +357,83 @@ export class WebSession {
     await this.settle();
   }
 
+  private async focus(selector: string): Promise<void> {
+    const ok = await this.eval<boolean>(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el) return false;
+      el.focus();
+      return true;
+    })()`);
+    if (!ok) throw new Error(`nothing to focus at "${selector}"`);
+  }
+
+  private async key(name: string): Promise<void> {
+    const named: Record<string, { key: string; code: string; keyCode: number; text?: string }> = {
+      Enter: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
+      Tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
+      Escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
+      Backspace: { key: 'Backspace', code: 'Backspace', keyCode: 8 },
+      ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+      ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+      Space: { key: ' ', code: 'Space', keyCode: 32, text: ' ' },
+    };
+    let k = named[name];
+    if (!k) {
+      if ([...name].length !== 1)
+        throw new Error(`unknown key "${name}" (one character or ${Object.keys(named).join(', ')})`);
+      const upper = name.toUpperCase();
+      const letter = /^[A-Z]$/.test(upper);
+      k = {
+        key: name,
+        code: letter ? `Key${upper}` : /^\d$/.test(name) ? `Digit${name}` : '',
+        keyCode: letter ? upper.charCodeAt(0) : /^\d$/.test(name) ? name.charCodeAt(0) : 0,
+        text: name,
+      };
+    }
+    const base = {
+      key: k.key,
+      code: k.code,
+      windowsVirtualKeyCode: k.keyCode,
+      nativeVirtualKeyCode: k.keyCode,
+    };
+    await this.send('Input.dispatchKeyEvent', {
+      type: k.text ? 'keyDown' : 'rawKeyDown',
+      ...base,
+      text: k.text,
+      unmodifiedText: k.text,
+    });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+  }
+
+  /** Real keystrokes, one key down and up per character, into the element at `selector` (focused first). */
+  async keys(selector: string, text: string): Promise<void> {
+    await this.focus(selector);
+    for (const ch of text) await this.key(ch === '\n' ? 'Enter' : ch === ' ' ? 'Space' : ch);
+    await this.settle();
+  }
+
+  /** One key press on the focused element, or on `selector` after focusing it. */
+  async press(name: string, selector?: string): Promise<void> {
+    if (selector) await this.focus(selector);
+    await this.key(name);
+    await this.settle();
+  }
+
+  /** Chooses an option of a `<select>` by value, then fires `input` and `change` as a person's choice does. */
+  async select(selector: string, value: string): Promise<void> {
+    const ok = await this.eval<boolean>(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el || el.tagName !== 'SELECT' || !Array.from(el.options).some((o) => o.value === ${JSON.stringify(value)})) return false;
+      el.focus();
+      el.value = ${JSON.stringify(value)};
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    if (!ok) throw new Error(`no <select> at "${selector}" with an option "${value}"`);
+    await this.settle();
+  }
+
   async screenshot(file: string): Promise<void> {
     const { data } = await this.send<{ data: string }>('Page.captureScreenshot', {
       format: 'png',

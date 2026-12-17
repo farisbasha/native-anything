@@ -14,3 +14,4 @@ evidence: packs/react-vite-to-nextjs/proof/README.md
 - pre-port.06 Dynamic routes (`:slug`) are listed with where their values come from (the API at build time, or a server instead of an export)
 - pre-port.07 The original is captured twice at a phone and a desktop size for the noise floor
 - pre-port.08 Global CSS, `public/` and third-party `<link>` tags are copied unchanged, in the same order
+- pre-port.09 You chose `next start` or a static export and wrote why; CSS Modules were scanned for rules without a local class (`styles.02`); the session is a cookie (`routing.16`) or browser storage (`state.04`)
