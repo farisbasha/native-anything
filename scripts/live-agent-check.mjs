@@ -88,7 +88,7 @@ if (agent === 'claude' && rest.includes('--guard')) {
 }
 const prompt =
   'Call the rewrite-anything MCP tool pack_list (no arguments) and reply with only the pack ids, comma separated.';
-const want = fs.readdirSync(path.join(root, 'packs'));
+const want = fs.readdirSync(path.join(root, 'packs'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-live-'));
 
 let r;

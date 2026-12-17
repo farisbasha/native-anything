@@ -1,0 +1,11 @@
+# Mappings and their evidence
+
+Every mapping points at evidence. These files were written before the port of the first sample from the AngularJS developer guide,
+the ui-router 0.4 documentation and the pinned sources of the AngularJS RealWorld application; the port of that sample
+([examples/conduit](../examples/conduit/PREREG.md)) confirms or corrects them, and each correction is logged in the proof README.
+
+| Mapping | What it covers | Evidence |
+|---|---|---|
+| [components-and-directives.md](components-and-directives.md) | Components, bindings, transclusion, directives, watches, scope events, filters, ng-repeat, ng-show | Sample source: [article-list.component.js](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/components/article-helpers/article-list.component.js), [show-authed.directive.js](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/components/show-authed.directive.js); upstream: https://docs.angularjs.org/guide/component, https://docs.angularjs.org/guide/migration#migrate1.5to1.6-ng-services- |
+| [routing-and-http.md](routing-and-http.md) | ui-router states, resolves, otherwise, ui-sref; $http, interceptors, $q, services | Sample source: [app.config.js](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/config/app.config.js), [auth.interceptor.js](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/config/auth.interceptor.js), [user.service.js](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/services/user.service.js); upstream: https://docs.angularjs.org/api/ng/service/$http |
+| [forms.md](forms.md) | ng-model, ng-submit, fieldset ng-disabled, ng-keyup, server error lists | Sample source: [editor.html](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/editor/editor.html), [list-errors.html](https://github.com/gothinkster/angularjs-realworld-example-app/blob/08755ca543e13cb26bc7086d0596ad58567a6f78/src/js/components/list-errors.html); upstream: https://docs.angularjs.org/api/ng/directive/ngModel |

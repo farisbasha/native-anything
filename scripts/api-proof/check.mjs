@@ -34,6 +34,12 @@ for (const d of dirs) {
   for (const st of p.stack ?? [])
     if (!/^[a-z0-9][a-z0-9-]*$/.test(st?.id ?? '') || typeof st.version !== 'string' || (st.probe !== undefined && typeof st.probe !== 'string'))
       fail(d, 'stack entries need a kebab-case id, a string version and (optional) a string probe');
+  if (p.buildCache !== undefined) {
+    // a lock file under the port dir: the hosted build restores cached build layers keyed on its hash
+    if (typeof p.buildCache !== 'string' || !p.buildCache || p.buildCache.includes('..') || path.isAbsolute(p.buildCache))
+      fail(d, 'buildCache must be a relative path inside the port directory (for example "Cargo.lock")');
+    else if (!fs.existsSync(path.join(d, p.portDir ?? '', p.buildCache))) fail(d, `buildCache: missing ${p.portDir}/${p.buildCache}`);
+  }
   if (!FAIL_ON.includes(p.failOn)) fail(d, `failOn must be one of ${FAIL_ON.join(', ')}`);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(p.id ?? '')) fail(d, 'id must be kebab-case');
   for (const f of [p.config, `${p.portDir}/`, 'pins.env', 'rig/rig.sh', 'README.md'])

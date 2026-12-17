@@ -78,6 +78,7 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
   const { buildCatalog } = await import(path.join(dist, 'core/packs/catalog.js'));
   const { parseManifest } = await import(path.join(dist, 'core/packs/manifest.js'));
   const { loadLedgerFor, decidingEntries } = await import(path.join(dist, 'core/ledger/ledger.js'));
+  const { loadWanted, wantedRows, CATEGORIES: wantedCategories } = await import(path.join(dist, 'core/packs/wanted.js'));
   const ledger = loadLedgerFor(root);
   if (requireLedger && !ledger.root) throw new Error('no proof ledger was read (run `rwa ledger pull`): the site would show every pack as experimental');
   const catalog = buildCatalog(root, { ledger });
@@ -160,9 +161,15 @@ export async function loadModel({ root, dist, base, repo, requireLedger = false 
   const aa = path.join(root, 'docs/trust/aa-tolerance.md');
   const notAdopted = exists(aa) ? [{ title: firstLine(fs.readFileSync(aa, 'utf8'), /^#\s+(.+)$/m), path: 'docs/trust/aa-tolerance.md' }] : [];
 
+  // The wanted catalogue: statuses joined from the same catalog and ledger as the packs above, never typed.
+  const wantedFile = loadWanted(root);
+  const wanted = wantedFile ? wantedRows(wantedFile, catalog) : [];
+
   return {
     base,
     repo,
+    wanted,
+    wantedCategories,
     version: readJson(path.join(root, 'package.json')).version,
     ledgerRead: Boolean(ledger.root),
     packs,

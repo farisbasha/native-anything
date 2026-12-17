@@ -16,6 +16,7 @@ import {
   scaffoldWebProof,
   templatesDir,
 } from './scaffold.js';
+import { loadWanted } from './wanted.js';
 
 export interface PackFlags {
   out?: string;
@@ -131,11 +132,16 @@ export interface NewFlags {
 export function newCommand(rest: string[], flags: NewFlags): number {
   const [kind, name] = rest;
   if (kind === 'pack' && name) {
+    const packsRoot = flags.dir ? path.resolve(flags.dir) : findPacksRoot(process.cwd());
+    const catalogue = packsRoot ? loadWanted(packsRoot) : undefined;
+    const wanted = catalogue?.entries.find((e) => e.id === name.trim().toLowerCase());
+    const card = wanted ? catalogue?.cards[wanted.proof] : undefined;
     const r = scaffoldPack({
       name,
       mode: flags.mode as PackMode | undefined,
       maintainer: flags.maintainer,
       root: flags.dir,
+      wanted,
     });
     console.log(
       `${c.green('created')} ${path.relative(process.cwd(), r.dir) || r.dir} (${r.files.length} files)`,
@@ -149,9 +155,27 @@ export function newCommand(rest: string[], flags: NewFlags): number {
       console.log(
         `Backend pair: ${c.bold(`rwa new proof ${id}`)} then copies the gold proof folder with unique names and ports.`,
       );
+    const api = flags.mode ? flags.mode === 'api' : wanted?.proof === 'api';
     console.log(
-      `Gold pack for ${flags.mode === 'api' ? 'backends: packs/express-to-fastify' : 'apps: packs/expo-to-swiftui'}. Guide: docs/packs/WRITING-A-PACK.md`,
+      `Gold pack for ${api ? 'backends: packs/express-to-fastify' : 'apps: packs/expo-to-swiftui'}. Guide: docs/packs/WRITING-A-PACK.md`,
     );
+    if (wanted) {
+      console.log(
+        `\nFilled from the wanted catalogue (packs/wanted.yaml): ${wanted.from.name} to ${wanted.to.name}, proof ${wanted.proof}, difficulty ${wanted.difficulty}.`,
+      );
+      if (card) console.log(`Follow this card first: ${c.bold(card)}`);
+      if (wanted.gap)
+        console.log(
+          c.yellow(
+            `The judge cannot prove this pair today: ${wanted.gap} The pack stays experimental until that gap is closed.`,
+          ),
+        );
+      if (wanted.note) console.log(`Note: ${wanted.note}`);
+      if (wanted.issue)
+        console.log(
+          `Claim it on https://github.com/farisbasha/rewrite-anything/issues/${wanted.issue} if you have not.`,
+        );
+    }
     return 0;
   }
   if (kind === 'proof' && name) {

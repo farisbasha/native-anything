@@ -6,7 +6,7 @@ import { after, describe, it } from 'node:test';
 
 import { checkPack, type Finding } from '../src/core/packs/check.js';
 import { packCheck } from '../src/core/packs/commands.js';
-import { parseManifest } from '../src/core/packs/manifest.js';
+import { listPackDirs, parseManifest } from '../src/core/packs/manifest.js';
 import { validateAgainst } from '../src/core/schema/validate.js';
 import { ledgerOf } from './helpers/ledger.js';
 import { type Manifest, makePack, repo, tmpRoot } from './helpers/pack.js';
@@ -530,7 +530,7 @@ describe('pack check: rules (manifest version, rules, evals; docs/rules/STYLE.md
   });
 
   it('every pack in the repository has no rule errors', () => {
-    for (const id of fs.readdirSync(path.join(repo, 'packs'))) {
+    for (const id of listPackDirs(repo).map((d) => path.basename(d))) {
       const r = checkPack(path.join(repo, 'packs', id));
       assert.deepEqual(
         r.findings.filter((f) => f.code.startsWith('rules:')),
