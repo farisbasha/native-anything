@@ -1,0 +1,7 @@
+{
+  "title": "Express to Go",
+  "subtitle": "Same API, same rows: a Go port on net/http, pgx and sqlc checked against the Express original",
+  "from": { "label": "Express" },
+  "to": { "label": "Go" },
+  "status": "experimental"
+}

@@ -414,12 +414,12 @@
       "simpleIconsSlug": "angular",
       "guidelineUrl": "https://angular.dev/press-kit",
       "checked": "2026-12-17",
-      "reason": "The press kit licenses the logo graphics under CC BY 4.0 and names black and white as the default variants. The simple-icons glyph is the current Angular shield in its black default colour; shown unmodified on a white plate, never the former (2016) or AngularJS logo.",
+      "reason": "Kept as a logo (decided 2026-12-17): the press kit licenses the logo graphics under CC BY 4.0 and names black as a default variant, and we use the icon unmodified only to say which stack a migration starts from (\"from Angular\"), which is referential. The page says nothing about trademarks, so the name and mark stay Google's and no endorsement is implied. The glyph is the current shield, never the former (2016) or AngularJS logo.",
       "owner": "Google LLC (angular.dev footer: \"Super-powered by Google\")",
       "logoColour": "official",
       "clause": "\"The logo graphics available for download on this page are provided under CC BY 4.0\"; \"Black and white are the default color variations and should be used in most circumstances.\" Do/don't sheet (angular.dev/assets/images/press-kit/do_and_dont.png, read 2026-12-17): \"Don't use solid colors such as red or blue for the icon. Only black, white, or approved gradients should be used\"; no custom colours or gradients; the A icon is not to be used as a letterform. Our use: the icon alone, black, unmodified, on a white plate, with the name set separately as text.",
       "source": "simple-icons",
-      "credit": "Angular logo by Google, CC BY 4.0"
+      "credit": "Angular logo by Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from the [press kit](https://angular.dev/press-kit); unmodified"
     },
     {
       "id": "wordpress",
@@ -456,6 +456,30 @@
       "reason": "Same Broadcom policy as Spring: logo use is reserved to Broadcom.",
       "owner": "Broadcom",
       "clause": "Same as the Spring entry: use of any Spring logo is reserved solely for Broadcom in unaltered form."
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "category": "lang",
+      "decision": "text",
+      "simpleIconsSlug": "rust",
+      "guidelineUrl": "https://rustfoundation.org/policy/rust-trademark-policy/",
+      "checked": "2026-12-17",
+      "reason": "The policy licenses the logo artwork under CC BY and allows unmodified use in publications, but does not say whether a third-party project's promotional posters are allowed. Not a clear permission, so the name is set as text with a category icon.",
+      "owner": "Rust Foundation",
+      "clause": "\"distributed under the terms of the Creative Commons Attribution license (CC-BY)\"; \"Using unmodified Rust trademarks in books, blogs or publications ... is allowed\"; \"the Rust trademarks cannot be used in ways that appear (to a casual observer) official, affiliated, or endorsed\"."
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "category": "lang",
+      "decision": "text",
+      "simpleIconsSlug": "go",
+      "guidelineUrl": "https://go.dev/brand",
+      "checked": "2026-12-17",
+      "reason": "The Go logo needs review and approval to be placed close to or around another logo; only the word mark is covered by nominative use. Name as text.",
+      "owner": "Google LLC",
+      "clause": "Placing the Go Logo \"close to, within, or around another logo, badge, or stylized trademark\" needs review and approval; nominative fair use covers the word mark only."
     },
     {
       "id": "simple-icons",

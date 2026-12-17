@@ -18,10 +18,10 @@ deterministic judge that decides when a step is done.</p>
 > alpha. A pack is experimental unless the proof ledger marks it verified. Interfaces and the report format may still change (`0.4.0-alpha.6`).
 
 <p align="center">
-  <a href="examples/streakly-swiftui"><img src="docs/badges/match-ios.svg" alt="iOS: 5/5 match ✓"></a>
-  <a href="examples/streakly-compose"><img src="docs/badges/match-android.svg" alt="Android: 5/5 match ✓"></a>
-  <a href="examples/api-realworld"><img src="docs/badges/api-gin-vs-express.svg" alt="API check: 42/385"></a>
-  <a href="examples/api-express-to-fastify"><img src="docs/badges/api-express-to-fastify.svg" alt="API check express to fastify: 436/436"></a>
+  <a href="#verified-packs"><img src="docs/badges/verified-packs.svg" alt="Packs the proof ledger counts as verified"></a>
+  <a href="https://github.com/farisbasha/rewrite-anything/actions/workflows/ci.yml"><img src="https://github.com/farisbasha/rewrite-anything/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <a href="https://www.npmjs.com/package/rewrite-anything"><img src="https://img.shields.io/npm/v/rewrite-anything" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/rewrite-anything" alt="Licence"></a>
 </p>
 
 ## How it works
@@ -147,6 +147,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Django to FastAPI](packs/django-to-fastapi) | api | verified | 2026-12-16 | [report](examples/api-django-to-fastapi/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49886609476) | none |
 | [React Native / Expo to Jetpack Compose](packs/expo-to-compose) | app | verified | 2026-12-16 | [report](packs/expo-to-compose/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49827054399) | Android ✓ |
 | [React Native / Expo to SwiftUI](packs/expo-to-swiftui) | app | verified | 2026-12-16 | [report](examples/streakly-swiftui/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49778233481) | hosted macOS simulator, run as the runner user; iOS ✓ |
+| [Express to Axum (Rust)](packs/express-to-axum) | api | verified | 2026-12-17 | [report](examples/api-express-to-axum/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49983951559) | none |
 | [Express to Fastify](packs/express-to-fastify) | api | verified | 2026-12-16 | [report](examples/api-express-to-fastify/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Express to Hono](packs/express-to-hono) | api | verified | 2026-12-16 | [report](examples/api-express-to-hono/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Express to NestJS](packs/express-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-express-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
@@ -157,6 +158,7 @@ is in the [proof ledger](docs/proof-ledger.md). This table is generated from the
 | [Next.js API to Hono](packs/nextjs-api-to-hono) | api | verified | 2026-12-17 | [report](packs/nextjs-api-to-hono/proof/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49971964728) | none |
 | [Rails to Express](packs/rails-to-express) | api | verified | 2026-12-17 | [report](examples/api-rails-to-express/results/rails-vs-express/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49965414706) | none |
 | [React (Vite) to Next.js](packs/react-vite-to-nextjs) | app | verified | 2026-12-16 | [report](packs/react-vite-to-nextjs/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49910092674) | Web ✓ |
+| [Spring Boot to Go](packs/spring-to-go) | api | verified | 2026-12-17 | [report](examples/api-spring-to-go/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49985222161) | none |
 | [Spring Boot to NestJS](packs/spring-to-nestjs) | api | verified | 2026-12-16 | [report](examples/api-spring-to-nestjs/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49856817020) | none |
 | [Vue to React](packs/vue-to-react) | app | verified | 2026-12-16 | [report](packs/vue-to-react/proof/results/proof-report.v0.json), [proof run](https://github.com/farisbasha/rewrite-anything/actions/runs/49912878709) | Web ✓ |
 <!-- readme:packs:end -->
@@ -184,6 +186,10 @@ Every number is read from the proof ledger (`brand/posters/facts.json`, checked 
 <tr>
 <td width="50%"><a href="packs/django-to-fastapi"><img src="brand/posters/kinds/backend-languages.png" alt="Backend and API in other languages: Django, Flask, Laravel, Spring Boot and Ruby on Rails to Express, FastAPI and NestJS"></a></td>
 <td width="50%"><a href="examples/streakly-swiftui/proof/index.html"><img src="brand/posters/kinds/mobile.png" alt="Mobile: Expo applications rewritten in SwiftUI and in Jetpack Compose, every screen compared; Flutter to Expo is experimental"></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="packs/express-to-axum"><img src="brand/posters/kinds/backend-rust-go.png" alt="Backend and API to Rust and Go: Express to Axum (Rust) and Spring Boot to Go, every request replayed on both"></a></td>
+<td width="50%"><a href="packs/wanted.yaml"><img src="brand/posters/kinds/fullstack-cms.png" alt="Full-stack and CMS: Next.js to Laravel and WordPress to Next.js, packs in progress with no proof yet"></a></td>
 </tr>
 </table>
 

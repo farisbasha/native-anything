@@ -34,6 +34,8 @@ export const TECH = {
   vue: 'vue',
   rails: 'rails',
   flutter: 'flutter',
+  axum: 'rust',
+  go: 'go',
 };
 
 const short = (s) => s.replace(/^React Native \/ Expo$/, 'Expo');

@@ -1,0 +1,23 @@
+{
+  "schema": 0,
+  "id": "express-to-go",
+  "title": "RealWorld (Conduit): Express 5 to Go (net/http, pgx, sqlc)",
+  "pack": "express-to-go",
+  "config": "express-vs-go.api.json",
+  "newImage": "rwa-eg-new",
+  "portDir": "port",
+  "outDir": "results",
+  "failOn": "any",
+  "stack": [
+    {
+      "id": "go",
+      "version": "1.26",
+      "probe": "cat /app/versions/go"
+    },
+    {
+      "id": "pgx",
+      "version": "5.x",
+      "probe": "cat /app/versions/pgx"
+    }
+  ]
+}

@@ -2,6 +2,10 @@ import SwiftUI
 
 // Port of src/app/_layout.tsx: a stack with Today at the root and pages pushed over it.
 
+/// Text rounding of the original (pack rule text.11): Streakly is on react-native 0.88.1, which adds 0.001 pt before
+/// rounding a text size up to the pixel grid.
+let rnTextRounding: RNTextRounding = .epsilon
+
 enum Route: Hashable {
     case settings, new, habit(String), edit(String)
 
