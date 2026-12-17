@@ -37,13 +37,24 @@ wait_ready() {
   docker logs --tail 60 "$PREFIX-$1" >&2 || true
   return 1
 }
-stop_side() { docker rm -f "$PREFIX-$1" >/dev/null 2>&1 || true; "$WEB_DIR/db.sh" stop "$PREFIX-$1-db"; }
+stop_app() { docker rm -f "$PREFIX-$1" >/dev/null 2>&1 || true; }
+stop_side() { stop_app "$1"; "$WEB_DIR/db.sh" stop "$PREFIX-$1-db"; }
 stop_all() { stop_side old; stop_side new; }
+# A reset keeps the side's database server when it runs and only recreates the database `ip` from /seed.sql inside it (an empty
+# file for the port, which builds its own schema): a second, not the ten of a new server. The first reset starts the server.
+db_fresh() { # side seed-file
+  local db="$PREFIX-$1-db"
+  if [ "$(docker inspect -f '{{.State.Running}}' "$db" 2>/dev/null)" != true ]; then
+    "$WEB_DIR/db.sh" start "$db" "$(db_port_of "$1")"
+  fi
+  docker cp "$2" "$db:/seed.sql" >/dev/null
+  docker exec "$db" sh -c 'mariadb -uroot -proot -e "DROP DATABASE IF EXISTS ip; CREATE DATABASE ip; GRANT ALL ON ip.* TO ip@\"%\"" && mariadb -uroot -proot ip < /seed.sql'
+}
 
 start_original() { # side: the original on that side's address (RWA_RIG_AA=1 runs it as `new` too: the A/A check of the corpus)
   local side=$1 seed="$RIG_DIR/$1-seed.sql"
-  docker run --rm --entrypoint cat "$OLD_IMAGE" /seed/seed.sql > "$seed"
-  "$WEB_DIR/db.sh" start "$PREFIX-$side-db" "$(db_port_of "$side")" "$seed"
+  [ -s "$seed" ] || docker run --rm --entrypoint cat "$OLD_IMAGE" /seed/seed.sql > "$seed"
+  db_fresh "$side" "$seed"
   "$WEB_DIR/orig/env.sh" "$RIG_DIR/$side.env" "$(port_of "$side")" "$(db_port_of "$side")" "$URL"
   docker run -d --name "$PREFIX-$side" --network host -u "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$RIG_DIR/$side.env" \
     -e PORT="$(port_of "$side")" -e PHP_CLI_SERVER_WORKERS=4 "$OLD_IMAGE" >/dev/null
@@ -51,8 +62,9 @@ start_original() { # side: the original on that side's address (RWA_RIG_AA=1 run
 start_new() {
   local seed="$RIG_DIR/new-seed-data.sql"
   # the port builds its own schema (its migrations) on an empty database, then loads the rows of the original's seed
-  docker run --rm --entrypoint cat "$OLD_IMAGE" /seed/seed-data.sql > "$seed"
-  "$WEB_DIR/db.sh" start "$PREFIX-new-db" "$(db_port_of new)"
+  [ -s "$seed" ] || docker run --rm --entrypoint cat "$OLD_IMAGE" /seed/seed-data.sql > "$seed"
+  : > "$RIG_DIR/empty.sql"
+  db_fresh new "$RIG_DIR/empty.sql"
   "$WEB_DIR/orig/env.sh" "$RIG_DIR/new.env" "$(port_of new)" "$(db_port_of new)" "$URL"
   docker run -d --name "$PREFIX-new" --network host -u "$(id -u):$(id -g)" -e HOME=/tmp --env-file "$RIG_DIR/new.env" \
     -e PORT="$(port_of new)" -e PHP_CLI_SERVER_WORKERS=4 -v "$seed:/seed/seed-data.sql:ro" "$NEW_IMAGE" >/dev/null
@@ -66,6 +78,7 @@ case "$cmd" in
     [ "$(git -C "$RIG_DIR/orig-src" rev-parse HEAD)" = "$ORIGINAL_SHA" ] || { echo "pin mismatch" >&2; exit 1; }
     ;;
   build-old)
+    rm -f "$RIG_DIR"/*seed*.sql
     "$WEB_DIR/build-original.sh" "$RIG_DIR/old-dist"
     ctx="$RIG_DIR/old-ctx"
     rm -rf "$ctx" && mkdir -p "$ctx/app"
@@ -91,7 +104,7 @@ case "$cmd" in
   up) : ;;
   reset)
     side=${2:?old or new}
-    stop_side "$side"
+    stop_app "$side"
     case "$side" in
       old) start_original old ;;
       new) if [ "${RWA_RIG_AA:-}" = 1 ]; then start_original new; else start_new; fi ;;
@@ -101,7 +114,7 @@ case "$cmd" in
     ;;
   restart)
     [ "${2:-}" = new ] || { echo "restart new" >&2; exit 2; }
-    stop_side new; start_new; wait_ready new
+    stop_app new; start_new; wait_ready new
     ;;
   logs)
     out=${2:?dir}; mkdir -p "$out"
