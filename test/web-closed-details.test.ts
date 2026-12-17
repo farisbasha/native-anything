@@ -20,7 +20,9 @@ const chrome = (() => {
  * examples/admincore-expo, "A closed <details> is in the web tree"). Only what is rendered is listed: the summary of a closed details, and
  * everything of an open one.
  */
-describe('web driver: a closed <details> lists its summary only', { skip: chrome ? false : 'Chrome not installed' }, () => {
+describe('web driver: a closed <details> lists its summary only', {
+  skip: chrome ? false : 'Chrome not installed',
+}, () => {
   it('leaves out the content of a closed details and keeps an open one', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-web-details-'));
     fs.writeFileSync(
@@ -37,8 +39,10 @@ describe('web driver: a closed <details> lists its summary only', { skip: chrome
       await s.goto(srv.url);
       const texts = (await s.tree()).items.map((i) => i.text || i.name).filter(Boolean);
       assert.ok(texts.includes('View chart data'), texts.join(' | '));
-      for (const hidden of ['Joined', 'Users', 'Feb 20', '3']) assert.ok(!texts.includes(hidden), `${hidden} is not drawn`);
-      for (const shown of ['Open one', 'Visible row', 'After']) assert.ok(texts.includes(shown), `${shown} is drawn`);
+      for (const hidden of ['Joined', 'Users', 'Feb 20', '3'])
+        assert.ok(!texts.includes(hidden), `${hidden} is not drawn`);
+      for (const shown of ['Open one', 'Visible row', 'After'])
+        assert.ok(texts.includes(shown), `${shown} is drawn`);
     } finally {
       await s.close();
       await srv.close();
