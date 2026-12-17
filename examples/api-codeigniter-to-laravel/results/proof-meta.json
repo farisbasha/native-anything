@@ -1,0 +1,18 @@
+{
+  "pack": "codeigniter-to-laravel",
+  "kind": "prove",
+  "mode": "api",
+  "judgeSha": "ec44eea79a80e89f54481feeacdfb6ee5635bc44",
+  "portSha": "ec44eea79a80e89f54481feeacdfb6ee5635bc44",
+  "portTree": "5dde835e8320762e61986711a9f63394b2b1d720",
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "13.48.0"
+    },
+    {
+      "id": "php",
+      "version": "8.3.37"
+    }
+  ]
+}

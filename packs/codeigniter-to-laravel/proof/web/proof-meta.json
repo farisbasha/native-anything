@@ -1,0 +1,30 @@
+{
+  "pack": "codeigniter-to-laravel",
+  "kind": "prove",
+  "mode": "web",
+  "judgeSha": "25c52d0b0f0a7b54109f1157528fe927ea7512aa",
+  "portSha": "25c52d0b0f0a7b54109f1157528fe927ea7512aa",
+  "portTree": "ab564877dc9a31215656949cea2681841f576585",
+  "stack": [
+    {
+      "id": "laravel",
+      "version": "13"
+    },
+    {
+      "id": "php",
+      "version": "8.3"
+    },
+    {
+      "id": "chrome",
+      "version": "Google Chrome 159.0.8154.58"
+    },
+    {
+      "id": "node",
+      "version": "v22.24.0"
+    },
+    {
+      "id": "runner",
+      "version": "ubuntu26 20261214.36.1"
+    }
+  ]
+}
