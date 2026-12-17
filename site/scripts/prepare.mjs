@@ -16,7 +16,7 @@ const dist = path.join(root, 'dist/src');
 if (!fs.existsSync(path.join(dist, 'cli.js'))) throw new Error('run `npm run build` in the repository root first');
 
 import { loadModel } from './lib/model.mjs';
-import { evidencePage, matrixRows, packPage } from './lib/render.mjs';
+import { evidencePage, matrixRows, packPage, wantedPageRows } from './lib/render.mjs';
 import { startPages } from './lib/start.mjs';
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 
@@ -118,6 +118,7 @@ function reportFacts(rel) {
 const model = await loadModel({ root, dist, base: BASE, repo: REPO, requireLedger: process.env.RWA_SITE_REQUIRE_LEDGER === '1' });
 write(path.join(gen, 'packs.json'), JSON.stringify(model.packs.map((p) => ({ id: p.id, title: p.title, status: p.status, mode: p.mode })), null, 2));
 write(path.join(gen, 'matrix.json'), JSON.stringify(matrixRows(model), null, 2));
+write(path.join(gen, 'wanted.json'), JSON.stringify(wantedPageRows(model), null, 2));
 for (const p of model.packs) write(path.join(synced, `migrations/${p.id}.md`), packPage(p, model));
 write(path.join(synced, 'evidence.md'), evidencePage(model));
 for (const [out, text] of Object.entries(startPages(root, rewriteLinks, BASE))) write(path.join(synced, out), text);
