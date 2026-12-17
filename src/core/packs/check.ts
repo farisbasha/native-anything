@@ -3,9 +3,21 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { lintRules, parseRuleFile } from '../harness/rules.js';
 import { type Freshness, freshness } from '../ledger/freshness.js';
-import type { Ledger, Surface } from '../ledger/ledger.js';
+import type { Ledger, LedgerEntry, Surface } from '../ledger/ledger.js';
+import { type DerivedOriginal, originalAtJudge } from '../ledger/original.js';
 import { currentPortTree, ladderFromProof, proofStatus } from '../ledger/status.js';
 import { validateParityReport } from '../schema/validate.js';
+
+/** `originalAtJudge` once per entry and repository: it runs git, and several aliases may ask for the same target. */
+const originals = new Map<string, DerivedOriginal>();
+function memoOriginal(root: string): (e: LedgerEntry) => DerivedOriginal {
+  return (e) => {
+    const k = `${root}\u0000${e.key}`;
+    if (!originals.has(k)) originals.set(k, originalAtJudge(root, e));
+    return originals.get(k) as DerivedOriginal;
+  };
+}
+
 import {
   boundaryRoot,
   declaredSurfaces,
@@ -553,6 +565,7 @@ export function checkPack(dir: string, opts: CheckOptions = {}): PackCheckResult
     currentPortTree(root, m.id),
     surfaces,
     m.applicationAliases ?? {},
+    memoOriginal(root),
   );
   for (const e of ps.aliasErrors) add('error', 'application-alias', `applicationAliases: ${e}`, 'pack.yaml');
   const hardErrors = findings.filter((f) => f.level === 'error').length;

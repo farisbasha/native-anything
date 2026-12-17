@@ -6,6 +6,10 @@ title: Next.js (full stack) to Laravel
 mode: api
 # Pages are proven by the web proof, endpoints and form submissions by the API proof; verified needs both.
 surfaces: [web, api]
+# The web proofs of runs 50033988775 and 50053039493 named this first application "saas-starter" by mistake (fixed in #426).
+# Accepted only because those entries are the same original as the first application's (docs/proof-ledger.md).
+applicationAliases:
+  saas-starter: ""
 from:
   framework: nextjs
   tested_versions: ["Next.js 15.6.0-canary.59 (App Router, partial prerendering)", "React 19.1", "Drizzle ORM 0.43", "PostgreSQL 17", "Tailwind 4.1.7"]

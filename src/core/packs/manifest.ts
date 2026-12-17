@@ -34,8 +34,8 @@ export interface PackManifest {
   platforms?: ('ios' | 'android' | 'web' | 'api')[];
   /**
    * Ledger entries recorded under another application name that are this pack's application `value` (`""` = the first one),
-   * for example `{ saas-starter: "" }` after a proof named its first application by mistake. Accepted only when the entry
-   * records the same original (repository and pinned commit) and port tree as that application's newest entry; otherwise
+   * for example `{ saas-starter: "" }` after a proof named its first application by mistake. Accepted only when the entry's
+   * original (repository and pinned commit, recorded or read at its judge commit) equals that application's newest entry's; otherwise
    * `rwa pack check` reports an error. Entries are never edited (docs/proof-ledger.md, "Application aliases").
    */
   applicationAliases?: Record<string, string>;

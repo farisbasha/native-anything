@@ -88,19 +88,23 @@ applicationAliases:
   saas-starter: ""      # entries recorded as "saas-starter" are the first application
 ```
 
-An alias is accepted for an entry only when that entry is provably the same application as the newest entry of the target:
+An application **is its original**: the repository and the commit it was pinned to. An alias is accepted for an entry only when
+that entry's original equals the original of the target application's newest entry:
 
-- both record an `original`: the repository URL and the full commit it was pinned to. The judge-side meta scripts write it from the
-  judge checkout, never from the port: an API proof's `pins.env` (`OLD_REPO`, `OLD_SHA`), a web proof's `original` field in
-  `web-proof.json` (whose `sha` must appear in its build-original script, `scripts/web-proof/check.mjs`);
-- the two originals are equal (repository and commit);
-- the port trees are equal when both entries record one.
+- New entries record `original` themselves. The judge-side meta scripts write it from the judge checkout, never from the port: an
+  API proof's `pins.env` (`OLD_REPO`, `OLD_SHA`), a web proof's `original` field in `web-proof.json` (whose `sha` must appear in its
+  build-original script, `scripts/web-proof/check.mjs`).
+- For an entry recorded before the field existed, `rwa pack check` reads the same files with git at the entry's recorded judge
+  commit (attested and on `main`): `pins.env` for an API proof; for a web proof the `original` field, else the one 40-character
+  commit its build-original script names, with the repository of its `REPO=` line or of the `pins.env` it checks (which must pin
+  that same commit). A judge commit missing from a shallow clone is fetched once from origin.
+- The port is not part of the identity: a dependency bump of the port does not make another application.
 
-Otherwise the entry keeps its own name, so it still decides as that application, and `rwa pack check` reports an
-`application-alias` error that names the entry and what differs. Entries recorded before `original` existed record none and are
-never merged. An alias only moves entries: a newer failing entry under the aliased name fails the target application, and two
-different originals can never be counted as one. The catalog shows a merged entry as `web entry recorded as saas-starter, same
-original`.
+When the original cannot be read (git or the commit unavailable, no pin, a script that names more than one commit) or the two
+differ, the entry keeps its own name, so it still decides as that application, and `rwa pack check` reports an
+`application-alias` error that names the entry and the reason. An alias only moves entries: a newer failing entry under the
+aliased name fails the target application, and two different originals are never counted as one. The catalog shows a merged
+entry as `web entry recorded as saas-starter, same original`. `nextjs-to-laravel` declares the first alias.
 
 ### More than one surface
 

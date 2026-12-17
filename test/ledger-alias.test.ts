@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
 import { addEntry } from '../src/core/ledger/add.js';
+import type { EntryMeta, LedgerEntry } from '../src/core/ledger/ledger.js';
+import { originalAtJudge } from '../src/core/ledger/original.js';
 import { proofStatus } from '../src/core/ledger/status.js';
 import { applicationsLine } from '../src/core/packs/catalog.js';
 import { checkPack } from '../src/core/packs/check.js';
@@ -103,21 +106,21 @@ describe('ledger: application aliases (pack.yaml applicationAliases)', () => {
     assert.match(st.aliasErrors[0], /records no original/);
     assert.ok(st.reasons.includes('no web proof yet'));
     const st2 = status([api({ original: undefined }), web()]);
-    assert.match(st2.aliasErrors[0], /newest entry of the first application, records no original/);
+    assert.match(
+      st2.aliasErrors[0],
+      /the newest entry of the first application: the entry records no original/,
+    );
   });
 
-  it('a different port tree is a mismatch, also when the first application has a newer entry with another tree', () => {
-    assert.match(
-      status([api(), web({ portTree: 'e'.repeat(40) })]).aliasErrors[0],
-      /port tree eeeeeeeeeeee vs cccccccccccc/,
-    );
-    // the comparison is with the first application's NEWEST entry: a later port change turns a valid alias into an error
+  it('the port is not part of the application: another port tree, or a newer first-application entry after a bump, still merges', () => {
+    assert.deepEqual(status([api(), web({ portTree: 'e'.repeat(40) })]).aliasErrors, []);
     const st = status([
       api(),
       web(),
       api({ recorded: '2026-12-17T14:00:00.000Z', portTree: 'f'.repeat(40) }),
     ]);
-    assert.match(st.aliasErrors[0], /port tree cccccccccccc vs ffffffffffff/);
+    assert.deepEqual(st.aliasErrors, []);
+    assert.deepEqual(st.reasons, []);
   });
 
   it('the alias only merges: a newer failing entry under the alias fails the first application', () => {
@@ -177,5 +180,100 @@ describe('ledger add: the recorded original', () => {
       () => add({ repo: 'not a url', sha: 'abc' }),
       /original\.repo must be an https URL; original\.sha must be a full 40-character commit/,
     );
+  });
+});
+
+describe('ledger: the original of an entry from before the field, read at its judge commit', () => {
+  const repo = path.join(tmp, 'judge-repo');
+  const git = (...a: string[]) => spawnSync('git', ['-C', repo, ...a], { encoding: 'utf8' });
+  const w = (f: string, text: string) => {
+    fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true });
+    fs.writeFileSync(path.join(repo, f), text);
+  };
+  fs.mkdirSync(repo, { recursive: true });
+  git('init', '-q');
+  const pin = O.sha;
+  w('examples/api-x/proof.json', JSON.stringify({ pack: 'alpha-to-beta', portDir: 'port' }));
+  w('examples/api-x/pins.env', `OLD_REPO=${O.repo}.git\nOLD_SHA=${pin}\n`);
+  // the legacy web shape: no original field, the build script checks the API folder's pins.env
+  w(
+    'packs/alpha-to-beta/examples/site/web-proof.json',
+    JSON.stringify({ pack: 'alpha-to-beta', app: 'saas-starter', buildOriginal: 'build-original.sh' }),
+  );
+  w(
+    'packs/alpha-to-beta/examples/site/build-original.sh',
+    `grep -q '^OLD_SHA=${pin}$' "$here/../../../../examples/api-x/pins.env"\n`,
+  );
+  w(
+    'packs/alpha-to-beta/examples/plain/web-proof.json',
+    JSON.stringify({ pack: 'alpha-to-beta', buildOriginal: 'b.sh' }),
+  );
+  w('packs/alpha-to-beta/examples/plain/b.sh', `REPO=${O.repo}\nPIN=${pin}\n`);
+  git('add', '-A');
+  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x');
+  const sha = git('rev-parse', 'HEAD').stdout.trim();
+  const entry = (o: Partial<EntryMeta>): LedgerEntry =>
+    ({
+      key: 'alpha-to-beta/e',
+      meta: { pack: 'alpha-to-beta', judge: { repo: 'r', sha }, ...o },
+    }) as unknown as LedgerEntry;
+
+  it('reads an API proof from pins.env and a legacy web proof through the pins.env its build script checks', () => {
+    assert.deepEqual(originalAtJudge(repo, entry({ mode: 'api', surface: 'api' })), { original: O });
+    assert.deepEqual(originalAtJudge(repo, entry({ mode: 'web', surface: 'web', app: 'saas-starter' })), {
+      original: O,
+    });
+    assert.deepEqual(
+      originalAtJudge(repo, entry({ mode: 'web', surface: 'web' })),
+      { original: O },
+      'REPO= line',
+    );
+  });
+
+  it('fails closed: an unknown judge commit, an ambiguous script, a pins.env that pins another commit', () => {
+    const missing = originalAtJudge(repo, {
+      key: 'k',
+      meta: { pack: 'alpha-to-beta', mode: 'api', surface: 'api', judge: { repo: 'r', sha: '1'.repeat(40) } },
+    } as unknown as LedgerEntry);
+    assert.match(missing.error ?? '', /judge commit 111111111111 is not available/);
+    w('packs/alpha-to-beta/examples/plain/b.sh', `REPO=${O.repo}\nPIN=${pin}\nOTHER=${'2'.repeat(40)}\n`);
+    w('examples/api-x/pins.env', `OLD_REPO=${O.repo}\nOLD_SHA=${'3'.repeat(40)}\n`);
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'y');
+    const sha2 = git('rev-parse', 'HEAD').stdout.trim();
+    const e2 = (o: Partial<EntryMeta>) =>
+      ({
+        key: 'k',
+        meta: { pack: 'alpha-to-beta', judge: { repo: 'r', sha: sha2 }, ...o },
+      }) as unknown as LedgerEntry;
+    assert.match(originalAtJudge(repo, e2({ mode: 'web', surface: 'web' })).error ?? '', /names 2 commits/);
+    assert.match(
+      originalAtJudge(repo, e2({ mode: 'web', surface: 'web', app: 'saas-starter' })).error ?? '',
+      /pins 3{40}, but build-original\.sh builds/,
+    );
+  });
+
+  it('proofStatus merges two older entries through the reader, and refuses when the reader cannot tell', () => {
+    const ok = proofStatus(
+      ledgerOf(tmp, `l${n++}`, [api({ original: undefined }), web({ original: undefined })]),
+      'alpha-to-beta',
+      now,
+      undefined,
+      WEB_API,
+      { 'saas-starter': '' },
+      () => ({ original: O }),
+    );
+    assert.deepEqual(ok.aliasErrors, []);
+    assert.deepEqual(ok.reasons, []);
+    const no = proofStatus(
+      ledgerOf(tmp, `l${n++}`, [api({ original: undefined }), web({ original: undefined })]),
+      'alpha-to-beta',
+      now,
+      undefined,
+      WEB_API,
+      { 'saas-starter': '' },
+      () => ({ error: 'the judge commit 111111111111 is not available' }),
+    );
+    assert.match(no.aliasErrors[0], /not available, so it cannot be shown to be the first application/);
   });
 });

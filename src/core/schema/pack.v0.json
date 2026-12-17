@@ -78,7 +78,7 @@
         "type": "string",
         "pattern": "^(|[a-z0-9]+(?:-[a-z0-9]+)*)$"
       },
-      "description": "Ledger entries recorded under another application name that are this pack's application (value; \"\" = the first one). Accepted only when the entry records the same original (repository and pinned commit) and port tree as that application's newest entry; otherwise rwa pack check reports an error. See docs/proof-ledger.md."
+      "description": "Ledger entries recorded under another application name that are this pack's application (value; \"\" = the first one). Accepted only when the entry's original (repository and pinned commit, recorded, or read with git at its judge commit for older entries) equals the original of that application's newest entry; otherwise rwa pack check reports an error. The port is not part of the identity. See docs/proof-ledger.md."
     },
     "status": {
       "enum": ["experimental", "verified", "stable"],

@@ -9,6 +9,7 @@ import {
   entrySurface,
   type Ledger,
   type LedgerEntry,
+  type OriginalRef,
   PRIMARY_APP,
   proofEntries,
   type Surface,
@@ -58,9 +59,17 @@ export interface ProofStatus {
 
 const appName = (a: string) => (a === PRIMARY_APP ? 'the first application' : `application "${a}"`);
 
+/** How the status learns an entry's original: the recorded one, else (older entries) a reader such as `originalAtJudge`. */
+export type OriginalReader = (e: LedgerEntry) => { original?: OriginalRef; error?: string };
+const recordedOnly: OriginalReader = (e) =>
+  e.meta.original
+    ? { original: e.meta.original }
+    : { error: 'the entry records no original (repository and pinned commit)' };
+
 /**
- * Why `e` (recorded under `from`) may NOT count as application `to`, or undefined when it may: both must record an original
- * (repository and pinned commit) and the two must be equal, and the port trees must be equal when both are recorded. The
+ * Why `e` (recorded under `from`) may NOT count as application `to`, or undefined when it may. An application is its original:
+ * the repository and the pinned commit, recorded in the entry or, for an entry from before the field, read at its judge commit.
+ * Both must be known and equal; the port is not part of it (a dependency bump of the port is still the same application). The
  * comparison is with the newest entry of `to` itself, so an alias can never join two different originals.
  */
 export function aliasMismatch(
@@ -68,19 +77,20 @@ export function aliasMismatch(
   target: LedgerEntry | undefined,
   from: string,
   to: string,
+  read: OriginalReader = recordedOnly,
 ): string | undefined {
   const at = `${e.key} (recorded as "${from}")`;
   if (!target) return `${at}: ${appName(to)} has no entry to compare with`;
-  const a = e.meta.original;
-  const b = target.meta.original;
-  if (!a)
-    return `${at}: the entry records no original (repository and pinned commit), so it cannot be shown to be ${appName(to)}`;
-  if (!b) return `${at}: ${target.key}, the newest entry of ${appName(to)}, records no original`;
+  const ra = e.meta.original ? { original: e.meta.original } : read(e);
+  if (!ra.original) return `${at}: ${ra.error ?? 'no original'}, so it cannot be shown to be ${appName(to)}`;
+  const rb = target.meta.original ? { original: target.meta.original } : read(target);
+  if (!rb.original)
+    return `${at}: ${target.key}, the newest entry of ${appName(to)}: ${rb.error ?? 'no original'}`;
+  const a = ra.original;
+  const b = rb.original;
   const diff: string[] = [];
   if (a.repo !== b.repo) diff.push(`repository ${a.repo} vs ${b.repo}`);
   if (a.sha !== b.sha) diff.push(`pinned commit ${a.sha.slice(0, 12)} vs ${b.sha.slice(0, 12)}`);
-  if (e.meta.port.tree && target.meta.port.tree && e.meta.port.tree !== target.meta.port.tree)
-    diff.push(`port tree ${e.meta.port.tree.slice(0, 12)} vs ${target.meta.port.tree.slice(0, 12)}`);
   return diff.length
     ? `${at} is not ${appName(to)} (newest entry ${target.key}): ${diff.join(', ')}`
     : undefined;
@@ -98,6 +108,8 @@ export function proofStatus(
   surfaces: readonly Surface[] = [],
   /** pack.yaml `applicationAliases`: a recorded application name to the application it is (`''` = the first one). */
   aliases: Readonly<Record<string, string>> = {},
+  /** Reads the original of an entry that records none (default: none is read, such an alias fails). */
+  readOriginal?: OriginalReader,
 ): ProofStatus {
   const st: ProofStatus = {
     ledgerRead: !!ledger?.root,
@@ -137,7 +149,7 @@ export function proofStatus(
     if (from === to) continue;
     const target = entries.find((x) => entryApp(x) === to);
     for (const e of entries.filter((x) => entryApp(x) === from)) {
-      const why = aliasMismatch(e, target, from, to);
+      const why = aliasMismatch(e, target, from, to, readOriginal);
       if (why) st.aliasErrors.push(why);
       else {
         aliasOf.set(e, to);
