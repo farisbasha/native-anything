@@ -96,6 +96,18 @@ function launch(start = '/') {
   adb('shell', `am start -a android.intent.action.VIEW -d '${url}' -p ${APP}`);
 }
 
+async function answers() {
+  try {
+    await collector.request(4000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** What is in front: the window with the focus. */
+const focused = () => (/mCurrentFocus=Window\{\S+ \S+ ([^}\s]+)/.exec(adbs('shell', 'dumpsys', 'window', 'windows')) ?? [])[1] ?? 'unknown';
+
 async function settle(label, timeoutMs = 120000) {
   const t0 = Date.now();
   let prev = '';
@@ -104,12 +116,14 @@ async function settle(label, timeoutMs = 120000) {
     await sleep(900);
     const tree = treeNow();
     const sig = JSON.stringify(tree.items.map((i) => [i.text || i.name, Math.round(i.rect.x), Math.round(i.rect.y)]));
-    const hasApp = tree.items.length >= 3;
+    // A splash screen has nodes too: with the in-app tree, the app is there when it answers (the first launch after `pm clear`
+    // loads the bundle from Metro and can take a minute).
+    const hasApp = tree.items.length >= 3 && (!collector || (await answers()));
     same = hasApp && sig === prev ? same + 1 : 0;
     prev = sig;
     if (same >= 2) return tree;
   }
-  throw new Error(`state "${label}" never settled (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  throw new Error(`state "${label}" never settled (${((Date.now() - t0) / 1000).toFixed(0)} s, in front: ${focused()})`);
 }
 
 // React Native joins the texts of a pressable with ", " in its accessible name; the web joins them with a space.
@@ -159,6 +173,7 @@ async function typeInto(tree, selector, text) {
 }
 
 async function captureState(state) {
+  adbs('logcat', '-c');
   launch(state.start ?? '/');
   let tree = await settle(`${state.name}:load`);
   for (const a of state.actions ?? []) {
@@ -199,7 +214,7 @@ async function captureState(state) {
 const failed = [];
 for (const state of flow.states) {
   const base = path.join(outDir, state.name);
-  for (const ext of ['png', 'tree.json', 'uia.tree.json', 'rn-dump.json', 'ui.xml', 'failed.json']) fs.rmSync(`${base}.${ext}`, { force: true });
+  for (const ext of ['png', 'tree.json', 'uia.tree.json', 'rn-dump.json', 'ui.xml', 'failed.json', 'failed.png', 'failed.ui.xml', 'failed.log']) fs.rmSync(`${base}.${ext}`, { force: true });
   try {
     await captureState(state);
   } catch (e) {
@@ -207,6 +222,9 @@ for (const state of flow.states) {
     // what is on the screen explains the failure; a name of its own, so nothing takes it for a capture of the state
     try {
       fs.writeFileSync(`${base}.failed.png`, adb('exec-out', 'screencap', '-p'));
+      fs.writeFileSync(`${base}.failed.ui.xml`, dump());
+      // the app's own errors and crashes of the last minute
+      fs.writeFileSync(`${base}.failed.log`, adbs('logcat', '-d', '-t', '400', '*:W'));
     } catch {}
     fs.rmSync(`${base}.png`, { force: true });
     fs.rmSync(`${base}.tree.json`, { force: true });
