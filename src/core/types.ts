@@ -73,6 +73,8 @@ export interface ColourChange {
   port: string;
   /** Largest per-channel difference of the two (0-255). */
   delta: number;
+  /** The port shows the element's background where the original has ink: the ink is gone or moved, not recoloured. */
+  inkGone?: true;
 }
 
 /** Per failed pixel check: the elements its counted pixels fall in (empty = none holds 10 % of them). */

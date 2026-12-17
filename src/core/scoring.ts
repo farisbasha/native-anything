@@ -145,7 +145,11 @@ export function judge(
   if (!colourOk) {
     const list = colours
       .slice(0, 4)
-      .map((c) => `${quote(c.label)} ${c.original} in the original, ${c.port} in the port`)
+      .map((c) =>
+        c.inkGone
+          ? `${quote(c.label)} ${c.original} in the original, not found in the port (background there: moved, changed or gone)`
+          : `${quote(c.label)} ${c.original} in the original, ${c.port} in the port`,
+      )
       .join('; ');
     reasons.push(
       `ink colour differs in ${colours.length} element(s) by more than ${t.textColourDelta} levels: ${list}${colours.length > 4 ? ` and ${colours.length - 4} more` : ''}`,

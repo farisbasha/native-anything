@@ -106,6 +106,22 @@ describe('judge: an element in another colour stops a pass', () => {
     );
   });
 
+  it('says "not found" when the port shows background where the ink was', () => {
+    const v = judge(pixel, frames, DEFAULT_THRESHOLDS, undefined, [
+      { ...change, port: '#FFFFFF', delta: 255, inkGone: true },
+    ]);
+    assert.match(
+      v.reasons.at(-1) ?? '',
+      /"T" #000000 in the original, not found in the port \(background there/,
+    );
+    const a = img(glyph(22, 12, [0, 0, 0]));
+    assert.equal(elementColours(a, img([]), [letter], opts)[0].inkGone, true);
+    assert.equal(
+      elementColours(a, img(glyph(22, 12, [185, 187, 198])), [letter], opts)[0].inkGone,
+      undefined,
+    );
+  });
+
   it('is no candidate either when frames were not read', () => {
     assert.equal(judge(pixel, null, DEFAULT_THRESHOLDS, undefined, [change]).status, 'close');
   });

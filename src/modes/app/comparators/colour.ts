@@ -145,7 +145,14 @@ export function elementColours(
       }
     const ca = [0, 1, 2].map((k) => median(cores.map((p) => a.data[p * 4 + k])));
     const cb = [0, 1, 2].map((k) => median(found.at.filter((j) => j >= 0).map((j) => b.data[j + k])));
-    out.push({ label: e.label, original: hex(ca), port: hex(cb), delta: found.score });
+    const gone = Math.max(...cb.map((v, k) => Math.abs(v - bg[k]))) <= INK_LEVELS;
+    out.push({
+      label: e.label,
+      original: hex(ca),
+      port: hex(cb),
+      delta: found.score,
+      ...(gone ? { inkGone: true as const } : {}),
+    });
   }
   return out.sort((p, q) => q.delta - p.delta);
 }
