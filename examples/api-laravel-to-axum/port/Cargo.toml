@@ -1,0 +1,32 @@
+[package]
+name = "conduit-axum-laravel-port"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "RealWorld (Conduit) backend: an Axum port of f1amy/laravel-realworld-example-app (Laravel 9, Eloquent, PostgreSQL), with its mail and webhook side effects."
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query"] }
+base64 = "0.22"
+bcrypt = "0.17"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+hex = "0.4"
+hmac = "0.12"
+percent-encoding = "2"
+regex = "1"
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+# sqlx-core and sqlx-postgres directly, not the `sqlx` facade (stacks/rust setup.06): no sqlx-mysql or rsa in Cargo.lock.
+sqlx-core = { version = "=0.8.6", default-features = false, features = ["_rt-tokio"] }
+sqlx-postgres = { version = "=0.8.6", default-features = false, features = ["chrono"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
+tower = { version = "0.5", features = ["util"] }
+unicode-normalization = "0.1"
+
+[profile.release]
+codegen-units = 16
+debug = false
+incremental = false

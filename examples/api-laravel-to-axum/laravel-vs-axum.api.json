@@ -1,0 +1,176 @@
+{
+  "title": "RealWorld (Conduit): Laravel to Axum",
+  "outDir": "results",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "old": {
+    "name": "laravel",
+    "baseUrl": "http://127.0.0.1:18281",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset old >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "new": {
+    "name": "axum",
+    "baseUrl": "http://127.0.0.1:18282",
+    "reset": "${PAIR_DIR}/rig/rig.sh reset new >/dev/null",
+    "ready": {
+      "path": "/api/tags",
+      "timeoutMs": 90000
+    }
+  },
+  "corpus": [
+    {
+      "kind": "bruno",
+      "path": "${RIG_DIR}/spec/specs/api/bruno"
+    },
+    {
+      "kind": "command",
+      "command": "node ../adapters/config-requests/adapter.mjs",
+      "source": "../api-laravel-express/laravel-vs-express.api.json"
+    }
+  ],
+  "probes": {
+    "maxPerRequest": 8
+  },
+  "noiseRuns": 1,
+  "timeoutMs": 20000,
+  "determinism": {
+    "runId": "r1"
+  },
+  "sinks": {
+    "smtp": {},
+    "http": {},
+    "settleMs": 150
+  },
+  "db": {
+    "logical": {
+      "users": {
+        "key": [
+          "username"
+        ],
+        "columns": {
+          "email": {
+            "pattern": "@"
+          },
+          "username": {
+            "notEmpty": true
+          },
+          "password": {
+            "as": "bcrypt-cost"
+          }
+        }
+      },
+      "articles": {
+        "key": [
+          "author",
+          "title"
+        ],
+        "softDelete": "deleted"
+      },
+      "comments": {
+        "key": [
+          "article",
+          "author",
+          "body"
+        ],
+        "softDelete": "deleted"
+      },
+      "follows": {
+        "key": [
+          "follower",
+          "followed"
+        ],
+        "softDelete": "deleted"
+      },
+      "favorites": {
+        "key": [
+          "username",
+          "article"
+        ],
+        "softDelete": "deleted"
+      },
+      "tags": {
+        "key": [
+          "tag"
+        ]
+      }
+    },
+    "old": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh laravel"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(t.name,',' order by t.name) from article_tag at join tags t on t.id=at.tag_id where at.article_id=a.id) as tags, false as deleted from articles a join users u on u.id=a.author_id",
+        "comments": "select a.title as article,u.username as author,c.body,(c.deleted_at is not null) as deleted from comments c join articles a on a.id=c.article_id join users u on u.id=c.author_id",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from author_follower f join users u1 on u1.id=f.author_id join users u2 on u2.id=f.follower_id",
+        "favorites": "select u.username,a.title as article,false as deleted from article_favorite f join users u on u.id=f.user_id join articles a on a.id=f.article_id",
+        "tags": "select name as tag from tags"
+      }
+    },
+    "new": {
+      "connection": {
+        "kind": "command",
+        "command": "${PAIR_DIR}/rig/sqlq-pg.sh axum"
+      },
+      "tables": {
+        "users": "select username,email,bio,image,password from users",
+        "articles": "select a.title,a.description,a.body,u.username as author,(select string_agg(t.name,',' order by t.name) from article_tag at join tags t on t.id=at.tag_id where at.article_id=a.id) as tags, false as deleted from articles a join users u on u.id=a.author_id",
+        "comments": "select a.title as article,u.username as author,c.body,(c.deleted_at is not null) as deleted from comments c join articles a on a.id=c.article_id join users u on u.id=c.author_id",
+        "follows": "select u1.username as follower,u2.username as followed,false as deleted from author_follower f join users u1 on u1.id=f.author_id join users u2 on u2.id=f.follower_id",
+        "favorites": "select u.username,a.title as article,false as deleted from article_favorite f join users u on u.id=f.user_id join articles a on a.id=f.article_id",
+        "tags": "select name as tag from tags"
+      }
+    }
+  },
+  "matrix": {
+    "isolatedWrites": true
+  },
+  "roles": [
+    {
+      "name": "other-user",
+      "setup": [
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "json": {
+            "user": {
+              "username": "role_other_{{uid}}",
+              "email": "role_other_{{uid}}@test.com",
+              "password": "password123"
+            }
+          },
+          "captures": [
+            {
+              "var": "tok_other",
+              "from": "body.user.token"
+            }
+          ]
+        }
+      ],
+      "headers": {
+        "Authorization": "Token {{tok_other}}"
+      }
+    }
+  ],
+  "waivers": [
+    {
+      "id": "json-only",
+      "area": "response",
+      "step": "fx-no-accept-header-*",
+      "reason": "Laravel negotiates content: without `Accept: application/json` it answers HTML (500 on /api/user because route('login') is not defined) or a 302 redirect on validation errors. The port always answers JSON, as API clients expect. Decision D3 in express/MAPPING.md."
+    },
+    {
+      "id": "no-duplicate-titles",
+      "area": "response",
+      "step": "errors-articles/20-delete-slug2",
+      "category": "cascade",
+      "reason": "The collection expects a third article with a duplicate title to be created (201) and its slug captured as slug2. The Laravel app validates the slug as unique and answers 422, on both sides, so slug2 is never captured and the DELETE that follows cannot be sent faithfully. Both sides answer 404 to it. A cascade of that one original-app difference; nothing in the port is hidden by it."
+    }
+  ]
+}

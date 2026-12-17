@@ -1,0 +1,25 @@
+# Proof
+
+Report: [proof-report.v0.json](../../../examples/api-laravel-to-axum/results/proof-report.v0.json) (schema v0, check it
+with `rwa report validate <file>`), board: [report.html](../../../examples/api-laravel-to-axum/results/report.html),
+agent file `findings.json` next to them. Produced by the hosted workflow `API proof (hosted)` on a GitHub-hosted
+ubuntu runner; the run is named in [examples/api-laravel-to-axum/README.md](../../../examples/api-laravel-to-axum/README.md).
+
+Status: experimental until a run from `main` is on the proof ledger. See
+[the style guide](https://github.com/farisbasha/rewrite-anything/blob/main/docs/packs/STYLE.md).
+
+## Result
+
+Hosted run 50095376966: 455 of 455, noise floor 0 of 403, 16 side effects (mails and webhook calls) captured on each
+side, the two waivers inherited from the laravel-to-express config (`json-only`, `no-duplicate-titles`). The local run
+(a Mac, the original on PHP 8.1, the port's release build, no noise run) gave 455 of 455 too. Planted defects: see
+[DEFECTS.md](DEFECTS.md).
+
+## Not covered
+
+- Requests without `Accept: application/json`: Laravel answers HTML or a redirect, the port JSON (the two waived
+  `fx-no-accept-header-*` requests).
+- The `email` rule: Laravel uses egulias RFCValidation, the port a simpler pattern; `Str::slug` transliteration of
+  non-Latin scripts (the port strips combining marks only).
+- Mail texts with `& < > " '` (Blade escapes them; the corpus sends none), rate limits, CORS beyond the preflight.
+- The original on MySQL; queues on a real driver; load, latency and concurrent requests.

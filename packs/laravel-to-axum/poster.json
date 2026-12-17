@@ -1,0 +1,11 @@
+{
+  "title": "Laravel to Rust (Axum)",
+  "subtitle": "A Laravel backend rewritten in Rust: every answer, row, mail and permission checked against the original",
+  "from": {
+    "label": "Laravel"
+  },
+  "to": {
+    "label": "Rust (Axum)"
+  },
+  "status": "experimental"
+}
