@@ -8,12 +8,21 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const brand = path.join(root, 'brand');
 const hasBrand = fs.existsSync(path.join(brand, 'node_modules'));
+// In CI these tests must run: missing brand dependencies or Chrome fail there instead of skipping.
+const inCi = process.env.CI === 'true';
+const skip = !hasBrand && !inCi && 'run npm ci in brand/';
+const needBrand = () =>
+  assert.ok(
+    hasBrand,
+    'brand/node_modules is missing in CI: install it (npm ci --prefix brand) so the brand tests run',
+  );
 // biome-ignore lint/suspicious/noExplicitAny: the brand generator is plain JavaScript outside the TypeScript project
 const load = (f: string): Promise<any> => import(path.join(brand, f));
 
 test('the poster build fails on any layout problem', {
-  skip: !hasBrand && 'run npm ci in brand/',
+  skip,
 }, async () => {
+  needBrand();
   const { assertNoLayoutProblems } = await load('src/lib.mjs');
   assert.doesNotThrow(() => assertNoLayoutProblems([]));
   assert.throws(
@@ -23,15 +32,19 @@ test('the poster build fails on any layout problem', {
 });
 
 test('the overview, kind and illustrated posters have no overlap or overflow at every size', {
-  skip: !hasBrand && 'run npm ci in brand/',
+  skip,
 }, async () => {
+  needBrand();
   const lib = await load('src/lib.mjs');
   const posters = await load('src/posters.mjs');
   const { loadFacts } = await load('src/facts.mjs');
+  // The renderer needs the global WebSocket (Node 22+); on the Node 20 leg of the CI matrix the Node 22 leg renders.
+  if (typeof WebSocket === 'undefined') return;
   try {
     lib.chromeBin();
-  } catch {
-    return; // no Chrome here; CI with Chrome runs it
+  } catch (e) {
+    if (inCi) throw e; // CI has Chrome: the layout test must run there
+    return; // no Chrome here; CI runs it
   }
   const f = loadFacts();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rwa-layout-'));
@@ -68,8 +81,9 @@ test('the overview, kind and illustrated posters have no overlap or overflow at 
 });
 
 test('illustrated posters claim no run, say "Illustration" and use a verified pair', {
-  skip: !hasBrand && 'run npm ci in brand/',
+  skip,
 }, async () => {
+  needBrand();
   const posters = await load('src/posters.mjs');
   const { loadFacts, verifiedIds } = await load('src/facts.mjs');
   const f = loadFacts();

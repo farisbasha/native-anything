@@ -40,6 +40,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Brand dependencies (the poster tests in npm test need them and fail in CI without them)
+        run: npm ci --prefix brand
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
